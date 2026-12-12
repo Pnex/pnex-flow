@@ -23,7 +23,6 @@ fn main() {
     println!("cargo:rustc-env=PNEX_FLOW_VERSION={version}");
 
     set_git_revision_hash();
-    check_patch();
     gen_use_plugins_file();
     build_static_files();
 }
@@ -72,27 +71,19 @@ fn set_git_revision_hash() {
         return;
     }
     println!("cargo:rustc-env=PNEX_FLOW_BUILD_GIT_HASH={rev}");
-}
-
-fn check_patch() {
-    if env::consts::OS == "windows" {
-        let output = Command::new("patch.exe")
-            .arg("--version")
-            .output()
-            .expect("Failed to execute `patch.exe --version`, the GNU Patch program is required to build this project");
-
-        if output.status.success() {
-            let version_info = String::from_utf8_lossy(&output.stdout);
-            let first_line = version_info.lines().next().unwrap_or("Unknown version");
-            if !first_line.to_lowercase().contains("patch") {
-                eprintln!("Error: The Patch program is required to build this project, but got: {first_line}");
-                std::process::exit(1);
-            }
-        } else {
-            let error_info = String::from_utf8_lossy(&output.stderr);
-            eprintln!("Error: Failed to get patch.exe version: {error_info}");
-            std::process::exit(1);
-        }
+    // Build again on a new commit, else `--version` shows an old hash. `--git-path` also finds the
+    // git directory of a submodule (pnex-rust vendors this repository).
+    let git_path = |path: &str| {
+        let out = Command::new("git").args(["rev-parse", "--git-path", path]).output().ok()?;
+        Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|p| !p.is_empty())
+    };
+    let head = git_path("HEAD");
+    let branch = head
+        .as_ref()
+        .and_then(|h| fs::read_to_string(h).ok())
+        .and_then(|text| text.trim().strip_prefix("ref: ").map(str::to_owned));
+    for path in [head, branch.as_deref().and_then(git_path), git_path("packed-refs")].into_iter().flatten() {
+        println!("cargo:rerun-if-changed={path}");
     }
 }
 

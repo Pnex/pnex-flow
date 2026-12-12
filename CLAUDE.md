@@ -130,7 +130,6 @@ Runtime model: the engine owns flows. Each node is one tokio task with a bounded
 - Submodules: `git submodule update --init --recursive`. The audit script also needs `node_modules` inside `3rd-party/node-red` (mocha).
 - The pytest suite loads `target/<PNEX_FLOW_BUILD_TARGET>/<PNEX_FLOW_BUILD_PROFILE>/pnex_flow_pymod.*`. The two env vars must match your build (`PNEX_FLOW_BUILD_PROFILE` is `debug` by default, `ci` in CI). On Windows the loader copies the `.dll` to `.pyd`: **rebuild before you run the tests**.
 - PyO3 needs Python 3.12 or 3.13. `uv sync` creates `.venv` with the version of `.python-version` (3.12, as in CI). `Taskfile.yaml` sets `PYO3_PYTHON` to `.venv/bin/python`. Without `task`, set `PYO3_PYTHON` yourself.
-- Windows: `patch.exe` (shipped with Git) must be on `PATH` for `build.rs`.
 - `pytest.ini` sets `asyncio_mode = strict` (each async test needs `@pytest.mark.asyncio`) and a 5 s timeout per test.
 
 ## graphify

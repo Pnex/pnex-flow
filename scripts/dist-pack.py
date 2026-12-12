@@ -170,7 +170,8 @@ def main():
                 with tarfile.open(archive_path, "w:gz") as tf:
                     for path in tmp.rglob("*"):
                         print(f"Adding to archive: {path.relative_to(tmp)}", file=sys.stderr)
-                        tf.add(path, arcname=path.relative_to(tmp))
+                        # rglob lists each file: a recursive add puts it once per folder level.
+                        tf.add(path, arcname=path.relative_to(tmp), recursive=False)
             else:
                 print(f"Unknown archive format for {archive_path}", file=sys.stderr)
                 sys.exit(-1)

@@ -58,16 +58,18 @@ cargo build --release
 
 The editor opens at <http://127.0.0.1:1888>. Data and configuration go to `~/.pnex-flow`.
 
-| Option | Effect |
+Without a command, `pnex-flow` runs with the default options. To set the options, use the `run` command: `pnex-flow run [FLOWS_PATH] --bind <ADDR>`.
+
+| Option of `run` | Effect |
 |---|---|
 | `[FLOWS_PATH]` | flow file (default `~/.pnex-flow/flows.json`) |
 | `--headless` | no editor and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
-| `--bind <ADDR>` | address of the editor, the admin API and the node routes (default `127.0.0.1:1888`) |
+| `--bind <ADDR>` | address of the editor, the admin API and the node routes (default: `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`) |
 | `-u, --user-dir <DIR>` | user directory (default `~/.pnex-flow`) |
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.
 
-Build requirements: Rust 1.88, Node.js 22.9 or later (to build the editor), and on Windows `patch.exe` (shipped with Git). Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
+Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the editor). Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
 
 ## Compatibility
 

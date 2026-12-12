@@ -56,9 +56,9 @@ pub enum Commands {
         #[arg(long, default_value_t = false)]
         headless: bool,
 
-        /// Server bind address for web interface
-        #[arg(long, default_value = "127.0.0.1:1888")]
-        bind: String,
+        /// Server bind address for web interface: the `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`
+        #[arg(long)]
+        bind: Option<String>,
     },
     /// List all available node types
     List,
@@ -97,7 +97,9 @@ impl CliArgs {
             if let Some(fp) = flows_path {
                 builder = builder.set_override("flows_path", fp.clone())?;
             }
-            builder = builder.set_override("bind", bind.clone())?;
+            if let Some(bind) = bind {
+                builder = builder.set_override("bind", bind.clone())?;
+            }
             builder = builder.set_override("headless", *headless)?;
         }
         // verbose
