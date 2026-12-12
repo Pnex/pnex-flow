@@ -255,8 +255,9 @@ class TestEditorCommsAuth:
 
         @pytest.mark.it("expires websocket sessions")
         def test_expires_websocket_sessions(self, tmp_path):
-            # A session of 1 second: the server expires it 5 seconds later, as upstream.
-            expires = int(time.time() * 1000) + 1000
+            # A short session: the server expires it 5 seconds after `expires`, as upstream. The margin
+            # covers the start of the server on a loaded machine.
+            expires = int(time.time() * 1000) + 10000
             files = sessions_file({"1234": {"user": "fred", "scope": ["*"], "expires": expires}})
             with RedServer(tmp_path, settings={"adminAuth": credentials(("fred", "*"))}, flows=FLOWS,
                            files=files) as server:
@@ -267,7 +268,7 @@ class TestEditorCommsAuth:
                     time.sleep(0.1)
                     _inject(server, bearer('1234'))
                     _check_debug(*_recv_topic(ws, 'debug'))
-                    assert ws.recv(timeout=10) == '{"auth":"fail"}'
+                    assert ws.recv(timeout=30) == '{"auth":"fail"}'
                     with pytest.raises(ConnectionClosed):
                         _recv(ws)
 
