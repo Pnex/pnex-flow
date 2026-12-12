@@ -438,7 +438,7 @@ async fn handle_websocket(socket: WebSocket, state: Arc<WebState>) {
                             }
                             last_sent = tokio::time::Instant::now();
                         }
-                        // shortcut: a slow editor loses the oldest messages and keeps its connection;
+                        // D29: a slow editor loses the oldest messages and keeps its connection;
                         // upstream buffers them without a limit.
                         Err(broadcast::error::RecvError::Lagged(skipped)) => {
                             log::warn!("WebSocket connection {connection_id_clone} lagged, skipped {skipped} messages");

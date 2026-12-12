@@ -347,7 +347,11 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D27 Inbound MQTT queue without a limit, as Upstream**: as MQTT.js, the `mqtt in` Node does not limit its queue. A limit needs back-pressure on the event loop of the shared broker connection. That stops the keep-alive of all the users of the broker.
 
-Next free number: **D28**.
+- **D28 The process environment stays out of the flows (SEC-3)**: Upstream gives the environment variables of the process to the flows. PNeX Flow does not, because the host environment carries secrets of the platform. An embedder can give them with `RedEnvStoreBuilder::with_process_env`.
+
+- **D29 A slow Editor connection loses its oldest messages**: Upstream keeps the messages for a slow `/comms` connection without a limit. PNeX Flow keeps 100 messages for each connection. When a connection lags, it skips the oldest messages, logs a warning and stays open. This keeps the memory bounded on an embedded device.
+
+Next free number: **D30**.
 
 ## 6. Remaining work
 

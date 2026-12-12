@@ -41,4 +41,3 @@ flowchart LR
 - App: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback (`ui.md`).
 - Which Node-RED release is the target of P2.
 - Detach the GitHub repository from the `oldrev/edgelinkd` fork network.
-- Process environment: PNeX Flow does not give the environment variables of the process to the flows (SEC-3). Node-RED gives them. An embedder can give them with `RedEnvStoreBuilder::with_process_env`. Choose if the default stays, or if the default becomes the Upstream behaviour.

@@ -86,6 +86,8 @@ The Editor files of the Plug-ins come from `3rd-party/node-red-nodes`. Node.js i
 - **D20 Telemetry as Upstream, off until the user chooses** (`overview.md`).
 - **D24 A message is a tree of data values**: a message or context value cannot hold a circular reference or a JavaScript function. A function node that sends one gets the error `a circular reference cannot leave the JavaScript sandbox`.
 - **D27 Inbound MQTT queue without a limit, as Upstream** (`overview.md`).
+- **D28 The process environment stays out of the flows (SEC-3)** (`overview.md`).
+- **D29 A slow Editor connection loses its oldest messages** (`overview.md`).
 
 ## 6. Interfaces
 
