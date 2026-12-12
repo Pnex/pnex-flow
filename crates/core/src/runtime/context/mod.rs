@@ -40,7 +40,7 @@ pub struct ContextStorageSettings {
     #[serde(default)]
     pub default: Option<String>,
     #[serde(default)]
-    pub stores: HashMap<String, ContextStoreOptions>,
+    pub stores: indexmap::IndexMap<String, ContextStoreOptions>,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -169,7 +169,7 @@ pub type ContextStoreHandle = Arc<dyn ContextStore>;
 pub struct ContextManager {
     default_store: ContextStoreHandle,
     default_name: String,
-    stores: HashMap<String, ContextStoreHandle>,
+    stores: indexmap::IndexMap<String, ContextStoreHandle>,
     /// `contextStorage` was set: Node-RED then never deletes a node or flow context.
     has_configured_store: bool,
     /// `functionGlobalContext`: what the global context reads when its store has no value.
@@ -180,7 +180,7 @@ pub struct ContextManager {
 }
 
 pub struct ContextManagerBuilder {
-    stores: HashMap<String, ContextStoreHandle>,
+    stores: indexmap::IndexMap<String, ContextStoreHandle>,
     default_store: String,
     has_configured_store: bool,
     seed: Option<Variant>,
@@ -404,7 +404,8 @@ impl Default for ContextManager {
         let memory_metadata = x.into_iter().find(|x| x.type_ == "memory").unwrap();
         let memory_store =
             (memory_metadata.factory)("memory".into(), None).expect("Create memory storage cannot go wrong.");
-        let mut stores: HashMap<std::string::String, ContextStoreHandle> = HashMap::with_capacity(1);
+        let mut stores: indexmap::IndexMap<std::string::String, ContextStoreHandle> =
+            indexmap::IndexMap::with_capacity(1);
         stores.insert("memory".to_owned(), Arc::from(memory_store));
         Self {
             default_store: stores["memory"].clone(),
@@ -427,7 +428,7 @@ impl Default for ContextManagerBuilder {
 
 impl ContextManagerBuilder {
     pub fn new() -> Self {
-        let stores = HashMap::with_capacity(inventory::iter::<ProviderMetadata>.into_iter().count());
+        let stores = indexmap::IndexMap::with_capacity(inventory::iter::<ProviderMetadata>.into_iter().count());
         Self {
             stores,
             default_store: "memory".into(),
@@ -471,7 +472,7 @@ impl ContextManagerBuilder {
             Err(e) => return Err(e).context("Invalid context storage settings"),
         };
         // "_" is a reserved name: Node-RED does not allow it to be overridden.
-        settings.stores.remove(DEFAULT_STORE_NAME_ALIAS);
+        settings.stores.shift_remove(DEFAULT_STORE_NAME_ALIAS);
         if let Some(name) = settings.stores.keys().find(|n| !n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')) {
             return Err(PnexFlowError::Configuration).with_context(|| format!("Invalid context store name: '{name}'"));
         }
@@ -482,13 +483,8 @@ impl ContextManagerBuilder {
                     .with_context(|| format!("Invalid default context store: '{default}'"));
             }
             None if settings.stores.contains_key(DEFAULT_STORE_NAME) => DEFAULT_STORE_NAME.to_owned(),
-            None if settings.stores.len() == 1 => settings.stores.keys().next().cloned().unwrap_or_default(),
-            // shortcut: Node-RED takes the first store of `contextStorage`, but the order of a
-            // configuration table is lost here. Ask for `default` instead of guessing.
-            None if settings.stores.len() > 1 => {
-                return Err(PnexFlowError::Configuration)
-                    .context("Several context stores and no `default`: name the default context store");
-            }
+            // Node-RED: without a `default` store, the first store of `contextStorage`.
+            None if !settings.stores.is_empty() => settings.stores.keys().next().cloned().unwrap_or_default(),
             None => {
                 self.load_default();
                 self.has_configured_store = true;
@@ -609,11 +605,8 @@ impl ContextManager {
 
     /// Node-RED `listStores`: the name of the default store and the names of all stores.
     pub fn list_stores(&self) -> (String, Vec<String>) {
-        // shortcut: sorted, as the configuration table has no order. Node-RED keeps the order of
-        // `contextStorage`.
-        let mut stores: Vec<String> = self.stores.keys().cloned().collect();
-        stores.sort();
-        (self.default_name.clone(), stores)
+        // The order of `contextStorage`, as Node-RED.
+        (self.default_name.clone(), self.stores.keys().cloned().collect())
     }
 
     /// Node-RED `deleteContext`: the global context is deleted from every store. A node or flow
@@ -748,5 +741,16 @@ mod tests {
 
         let foo = global.get_one(None, "foo", &[]).await.unwrap();
         assert_eq!(foo, "bar".into());
+    }
+
+    #[test]
+    fn stores_keep_the_order_of_the_settings_and_the_first_is_default() {
+        let toml = "[runtime.context.stores.zeta]\nprovider = \"memory\"\n[runtime.context.stores.alpha]\nprovider = \"memory\"\n";
+        let cfg = config::Config::builder()
+            .add_source(config::File::from_str(toml, config::FileFormat::Toml))
+            .build()
+            .unwrap();
+        let manager = ContextManagerBuilder::new().with_config(&cfg).unwrap().build().unwrap();
+        assert_eq!(manager.list_stores(), ("zeta".to_owned(), vec!["zeta".to_owned(), "alpha".to_owned()]));
     }
 }

@@ -106,7 +106,6 @@ Known Out-of-scope features:
 | A regular expression in the URL of an `http in` Node (`/a/:id(\d+)`) | `NotSupported` at deploy |
 | The multi-label public suffixes (`co.uk`, `github.io`) in the cookie jar of `http request` (D26) | the jar keeps a cookie with such a `Domain` for the redirects of one message. A top-level label or an IPv4 address is refused, as Upstream |
 | TLS keys and PKCS#12 files encrypted with 3DES, RC2 or RC4 (AES only) | `NotSupported` at the connection. Node.js 18 and later also refuse RC2 and RC4 |
-| Several context stores and no `default` (Node-RED takes the first store) | configuration error at start. The settings table has no order |
 | MQTT v5 properties (`userProperties`, `sessionExpiry`, `topicAliasMaximum`, the `properties` of `birth`, `close`, `will`) in the `msg.broker` of a `connect` action | node error `NotSupported`. The other broker options apply, as Upstream `setOptions` |
 
 Deploy: `POST /flows` reads the `Node-RED-Deployment-Type` header (`full`, `flows`, `nodes`, `reload`). `Engine::deploy_flows` compares the new configuration with the running one (`flows_util::diff_configs`). A `nodes` deploy restarts the changed and removed nodes. A `flows` deploy also restarts the linked and rewired nodes. The other nodes keep running and get their new wires. Another value gives HTTP 400.

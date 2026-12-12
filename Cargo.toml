@@ -49,6 +49,8 @@ semver = "1"
 config = { version = "^0.15", default-features = false, features = [
     "convert-case",
     "toml",
+    # Tables keep their order: Node-RED takes the first store of `contextStorage` as default.
+    "preserve_order",
 ] }
 once_cell = { version = "1" }
 serde = { version = "1" }
