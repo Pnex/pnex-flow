@@ -844,6 +844,23 @@ mod tests {
         assert_eq!(msgs[0].as_variant_object().get("payload").unwrap(), &Variant::from("foo"));
     }
 
+    /// A19: a wire loop (A -> B -> A) deploys and runs, as upstream.
+    #[cfg(feature = "js")]
+    #[tokio::test]
+    async fn a_wire_loop_runs() {
+        let flows_json = json!([
+            { "id": "100", "type": "tab" },
+            { "id": "1", "z": "100", "type": "function", "outputs": 2, "wires": [["2"], ["3"]],
+              "func": "msg.n = (msg.n || 0) + 1; return msg.n < 3 ? [msg, null] : [null, msg];" },
+            { "id": "2", "z": "100", "type": "change", "rules": [], "wires": [["1"]] },
+            { "id": "3", "z": "100", "type": "test-once" }
+        ]);
+        let engine = build_test_engine(flows_json).unwrap();
+        let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "x"}]])).unwrap();
+        let msgs = engine.run_once_with_inject(1, Duration::from_millis(500), msgs_to_inject).await.unwrap();
+        assert_eq!(msgs[0].as_variant_object().get("n").unwrap(), &Variant::from(3));
+    }
+
     #[tokio::test]
     async fn test_it_should_json_flows_multiple_times() {
         let flows_json = make_flows_json_that_contains_subflows();

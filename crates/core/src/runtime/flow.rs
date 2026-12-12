@@ -452,7 +452,7 @@ impl Flow {
         let new_nodes = self.populate_nodes(flow_config, reg, engine, settings)?;
         for cfg in flow_config.nodes.iter().filter(|cfg| kept.contains(&cfg.id)) {
             if let Some(node) = self.inner.nodes.get(&cfg.id).map(|x| x.value().clone()) {
-                for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine)?) {
+                for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine, true)?) {
                     port.set_wires(wires);
                 }
             }
@@ -557,6 +557,14 @@ impl Flow {
 
             log::debug!("------ {arc_node} has been loaded!");
             new_nodes.push(arc_node);
+        }
+        // All the nodes exist now: give each new node its complete wires.
+        for node in new_nodes.iter() {
+            if let Some(cfg) = flow_config.nodes.iter().find(|cfg| cfg.id == node.id()) {
+                for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine, true)?) {
+                    port.set_wires(wires);
+                }
+            }
         }
 
         self.register_internal_nodes(flow_config)?;
@@ -942,19 +950,30 @@ impl Flow {
 
     /// The wires of each output port of a node, from its `wires`, the output ports of the subflow
     /// and the status port of the subflow.
-    fn compute_wires(&self, node_config: &RedFlowNodeConfig, engine: &Engine) -> crate::Result<Vec<Vec<PortWire>>> {
+    /// With `strict` false, a target that is not built yet is left out: `populate_nodes` wires
+    /// the nodes again once all of them exist, so a wire loop (A -> B -> A) works.
+    fn compute_wires(
+        &self,
+        node_config: &RedFlowNodeConfig,
+        engine: &Engine,
+        strict: bool,
+    ) -> crate::Result<Vec<Vec<PortWire>>> {
         let mut ports = Vec::new();
         for red_port in node_config.wires.iter() {
             let mut wires = Vec::new();
             for nid in red_port.node_ids.iter() {
                 // First we find the node in this flow, next in the entire engine.
                 let node_in_flow = self.inner.nodes.get(nid).map(|x| x.value().clone());
-                let node_entry = node_in_flow.or_else(|| engine.find_flow_node_by_id(nid)).ok_or(
-                    PnexFlowError::InvalidOperation(format!(
+                let Some(node_entry) = node_in_flow.or_else(|| engine.find_flow_node_by_id(nid)) else {
+                    if !strict {
+                        continue;
+                    }
+                    return Err(PnexFlowError::InvalidOperation(format!(
                         "[flow:{}] Referenced node not found [this_node.id='{}' this_node.name='{}', referenced_node.id='{}']",
                         self.name(), node_config.id, node_config.name, nid
-                    )),
-                )?;
+                    ))
+                    .into());
+                };
                 wires.push(PortWire { target: *nid, msg_sender: node_entry.get_base().msg_tx.to_owned() });
             }
             ports.push(wires);
@@ -999,7 +1018,7 @@ impl Flow {
         node_config: &RedFlowNodeConfig,
         engine: &Engine,
     ) -> crate::Result<BaseFlowNodeState> {
-        let ports = self.compute_wires(node_config, engine)?.into_iter().map(Port::new).collect();
+        let ports = self.compute_wires(node_config, engine, false)?.into_iter().map(Port::new).collect();
         let (tx_root, rx) = tokio::sync::mpsc::channel(self.inner.args.node_msg_queue_capacity);
 
         let group = match &node_config.g {
