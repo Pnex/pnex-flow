@@ -2463,7 +2463,6 @@ dependencies = [
  "once_cell",
  "pnex-flow-core",
  "pnex-flow-nodes-cbor",
- "pnex-flow-nodes-dummy",
  "pnex-flow-nodes-serialport",
  "pnex-flow-web",
  "semver",
@@ -2568,19 +2567,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pnex-flow-nodes-dummy"
-version = "5.0.9"
-dependencies = [
- "async-trait",
- "config",
- "inventory",
- "log 0.4.27",
- "pnex-flow-core",
- "pnex-flow-macro",
- "tokio-util",
-]
-
-[[package]]
 name = "pnex-flow-nodes-serialport"
 version = "5.0.9"
 dependencies = [
@@ -2609,7 +2595,6 @@ dependencies = [
  "log4rs",
  "pnex-flow-core",
  "pnex-flow-nodes-cbor",
- "pnex-flow-nodes-dummy",
  "pnex-flow-nodes-serialport",
  "pnex-flow-web",
  "pyo3",

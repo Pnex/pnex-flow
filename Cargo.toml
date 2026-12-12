@@ -167,7 +167,6 @@ once_cell.workspace = true
 pnex-flow-core = { path = "crates/core", default-features = false }
 
 # Node plug-ins:
-pnex-flow-nodes-dummy = { path = "node-plugins/pnex-flow-nodes-dummy" }
 pnex-flow-nodes-serialport = { path = "node-plugins/pnex-flow-nodes-serialport", optional = true }
 pnex-flow-nodes-cbor = { path = "node-plugins/pnex-flow-nodes-cbor", optional = true }
 

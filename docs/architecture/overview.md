@@ -65,7 +65,7 @@ flowchart LR
 | `crates/macro/` | `#[flow_node]` and `#[global_node]`: Node self-registration |
 | `crates/pymod/` | `pnex_flow_pymod`: the Python extension that the Spec tests use |
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
-| `node-plugins/` | Plug-ins: serial port, CBOR, dummy |
+| `node-plugins/` | Plug-ins: serial port, CBOR |
 | `tests/` | the Spec tests (pytest) |
 | `3rd-party/node-red` | Upstream, git submodule, v5.0.9 |
 

@@ -27,6 +27,5 @@ pnex-flow-core = { path = "../../crates/core", default-features = true, features
 ] }
 pnex-flow-web = { path = "../../crates/web" }
 # Node plug-ins:
-pnex-flow-nodes-dummy = { path = "../../node-plugins/pnex-flow-nodes-dummy" }
 pnex-flow-nodes-serialport = { path = "../../node-plugins/pnex-flow-nodes-serialport" }
 pnex-flow-nodes-cbor = { path = "../../node-plugins/pnex-flow-nodes-cbor" }
