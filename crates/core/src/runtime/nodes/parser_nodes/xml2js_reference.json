@@ -1,0 +1,652 @@
+{
+ "parse": [
+  [
+   "<a><b/><c>t</c><c><![CDATA[x<y]]></c></a>",
+   {},
+   {
+    "a": {
+     "b": [
+      ""
+     ],
+     "c": [
+      "t",
+      "x<y"
+     ]
+    }
+   }
+  ],
+  [
+   "<a><b/><c>t</c><c><![CDATA[x<y]]></c></a>",
+   {
+    "mergeAttrs": true
+   },
+   {
+    "a": {
+     "b": [
+      ""
+     ],
+     "c": [
+      "t",
+      "x<y"
+     ]
+    }
+   }
+  ],
+  [
+   "<a><b/><c>t</c><c><![CDATA[x<y]]></c></a>",
+   {
+    "explicitArray": false,
+    "trim": true
+   },
+   {
+    "a": {
+     "b": "",
+     "c": [
+      "t",
+      "x<y"
+     ]
+    }
+   }
+  ],
+  [
+   "<a><b/><c>t</c><c><![CDATA[x<y]]></c></a>",
+   {
+    "explicitCharkey": true,
+    "normalize": true,
+    "normalizeTags": true,
+    "explicitRoot": false
+   },
+   {
+    "b": [
+     ""
+    ],
+    "c": [
+     {
+      "_": "t"
+     },
+     {
+      "_": "x<y"
+     }
+    ]
+   }
+  ],
+  [
+   "<a><b/><c>t</c><c><![CDATA[x<y]]></c></a>",
+   {
+    "ignoreAttrs": true,
+    "emptyTag": "E"
+   },
+   {
+    "a": {
+     "b": [
+      "E"
+     ],
+     "c": [
+      "t",
+      "x<y"
+     ]
+    }
+   }
+  ],
+  [
+   "<root>only text</root>",
+   {},
+   {
+    "root": "only text"
+   }
+  ],
+  [
+   "<root>only text</root>",
+   {
+    "mergeAttrs": true
+   },
+   {
+    "root": "only text"
+   }
+  ],
+  [
+   "<root>only text</root>",
+   {
+    "explicitArray": false,
+    "trim": true
+   },
+   {
+    "root": "only text"
+   }
+  ],
+  [
+   "<root>only text</root>",
+   {
+    "explicitCharkey": true,
+    "normalize": true,
+    "normalizeTags": true,
+    "explicitRoot": false
+   },
+   {
+    "_": "only text"
+   }
+  ],
+  [
+   "<root>only text</root>",
+   {
+    "ignoreAttrs": true,
+    "emptyTag": "E"
+   },
+   {
+    "root": "only text"
+   }
+  ],
+  [
+   "<a x=\"1\"><b y=\"2\">t</b>  <e></e></a>",
+   {},
+   {
+    "a": {
+     "$": {
+      "x": "1"
+     },
+     "b": [
+      {
+       "_": "t",
+       "$": {
+        "y": "2"
+       }
+      }
+     ],
+     "e": [
+      ""
+     ]
+    }
+   }
+  ],
+  [
+   "<a x=\"1\"><b y=\"2\">t</b>  <e></e></a>",
+   {
+    "mergeAttrs": true
+   },
+   {
+    "a": {
+     "x": [
+      "1"
+     ],
+     "b": [
+      {
+       "_": "t",
+       "y": [
+        "2"
+       ]
+      }
+     ],
+     "e": [
+      ""
+     ]
+    }
+   }
+  ],
+  [
+   "<a x=\"1\"><b y=\"2\">t</b>  <e></e></a>",
+   {
+    "explicitArray": false,
+    "trim": true
+   },
+   {
+    "a": {
+     "$": {
+      "x": "1"
+     },
+     "b": {
+      "_": "t",
+      "$": {
+       "y": "2"
+      }
+     },
+     "e": ""
+    }
+   }
+  ],
+  [
+   "<a x=\"1\"><b y=\"2\">t</b>  <e></e></a>",
+   {
+    "explicitCharkey": true,
+    "normalize": true,
+    "normalizeTags": true,
+    "explicitRoot": false
+   },
+   {
+    "$": {
+     "x": "1"
+    },
+    "b": [
+     {
+      "_": "t",
+      "$": {
+       "y": "2"
+      }
+     }
+    ],
+    "e": [
+     ""
+    ]
+   }
+  ],
+  [
+   "<a x=\"1\"><b y=\"2\">t</b>  <e></e></a>",
+   {
+    "ignoreAttrs": true,
+    "emptyTag": "E"
+   },
+   {
+    "a": {
+     "b": [
+      "t"
+     ],
+     "e": [
+      "E"
+     ]
+    }
+   }
+  ],
+  [
+   "<a>  x  <b/> y &amp; &#65;</a>",
+   {},
+   {
+    "a": {
+     "_": "  x   y & A",
+     "b": [
+      ""
+     ]
+    }
+   }
+  ],
+  [
+   "<a>  x  <b/> y &amp; &#65;</a>",
+   {
+    "mergeAttrs": true
+   },
+   {
+    "a": {
+     "_": "  x   y & A",
+     "b": [
+      ""
+     ]
+    }
+   }
+  ],
+  [
+   "<a>  x  <b/> y &amp; &#65;</a>",
+   {
+    "explicitArray": false,
+    "trim": true
+   },
+   {
+    "a": {
+     "_": "x   y & A",
+     "b": ""
+    }
+   }
+  ],
+  [
+   "<a>  x  <b/> y &amp; &#65;</a>",
+   {
+    "explicitCharkey": true,
+    "normalize": true,
+    "normalizeTags": true,
+    "explicitRoot": false
+   },
+   {
+    "_": "x y & A",
+    "b": [
+     ""
+    ]
+   }
+  ],
+  [
+   "<a>  x  <b/> y &amp; &#65;</a>",
+   {
+    "ignoreAttrs": true,
+    "emptyTag": "E"
+   },
+   {
+    "a": {
+     "_": "  x   y & A",
+     "b": [
+      "E"
+     ]
+    }
+   }
+  ]
+ ],
+ "build": [
+  [
+   {
+    "a": {
+     "$": {
+      "x": "1&\"<\n"
+     },
+     "_": "t&<>\r",
+     "b": [
+      {
+       "_": "t",
+       "$": {
+        "y": "2"
+       }
+      }
+     ],
+     "e": [
+      ""
+     ],
+     "n": [
+      5,
+      null,
+      true
+     ],
+     "z": null,
+     "o": {}
+    }
+   },
+   null,
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><a x=\"1&amp;&quot;&lt;&#xA;\">t&amp;&lt;&gt;&#xD;<b y=\"2\">t</b><e/><n>5</n><n/><n>true</n><z/><o/></a>"
+  ],
+  [
+   {
+    "a": {
+     "$": {
+      "x": "1&\"<\n"
+     },
+     "_": "t&<>\r",
+     "b": [
+      {
+       "_": "t",
+       "$": {
+        "y": "2"
+       }
+      }
+     ],
+     "e": [
+      ""
+     ],
+     "n": [
+      5,
+      null,
+      true
+     ],
+     "z": null,
+     "o": {}
+    }
+   },
+   {},
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a x=\"1&amp;&quot;&lt;&#xA;\">\n  t&amp;&lt;&gt;&#xD;\n  <b y=\"2\">t</b>\n  <e/>\n  <n>5</n>\n  <n/>\n  <n>true</n>\n  <z/>\n  <o/>\n</a>"
+  ],
+  [
+   {
+    "a": {
+     "$": {
+      "x": "1&\"<\n"
+     },
+     "_": "t&<>\r",
+     "b": [
+      {
+       "_": "t",
+       "$": {
+        "y": "2"
+       }
+      }
+     ],
+     "e": [
+      ""
+     ],
+     "n": [
+      5,
+      null,
+      true
+     ],
+     "z": null,
+     "o": {}
+    }
+   },
+   {
+    "headless": true,
+    "rootName": "R"
+   },
+   "<R>\n  <a x=\"1&amp;&quot;&lt;&#xA;\">\n    t&amp;&lt;&gt;&#xD;\n    <b y=\"2\">t</b>\n    <e/>\n    <n>5</n>\n    <n/>\n    <n>true</n>\n    <z/>\n    <o/>\n  </a>\n</R>"
+  ],
+  [
+   {
+    "a": {
+     "$": {
+      "x": "1&\"<\n"
+     },
+     "_": "t&<>\r",
+     "b": [
+      {
+       "_": "t",
+       "$": {
+        "y": "2"
+       }
+      }
+     ],
+     "e": [
+      ""
+     ],
+     "n": [
+      5,
+      null,
+      true
+     ],
+     "z": null,
+     "o": {}
+    }
+   },
+   {
+    "cdata": true,
+    "xmldec": {
+     "version": "1.0"
+    }
+   },
+   "<?xml version=\"1.0\"?>\n<a x=\"1&amp;&quot;&lt;&#xA;\">\n  <![CDATA[t&<>\r]]>\n  <b y=\"2\">t</b>\n  <e/>\n  <n>5</n>\n  <n/>\n  <n>true</n>\n  <z/>\n  <o/>\n</a>"
+  ],
+  [
+   {
+    "a": 1,
+    "b": "two"
+   },
+   null,
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><root><a>1</a><b>two</b></root>"
+  ],
+  [
+   {
+    "a": 1,
+    "b": "two"
+   },
+   {},
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<root>\n  <a>1</a>\n  <b>two</b>\n</root>"
+  ],
+  [
+   {
+    "a": 1,
+    "b": "two"
+   },
+   {
+    "headless": true,
+    "rootName": "R"
+   },
+   "<R>\n  <a>1</a>\n  <b>two</b>\n</R>"
+  ],
+  [
+   {
+    "a": 1,
+    "b": "two"
+   },
+   {
+    "cdata": true,
+    "xmldec": {
+     "version": "1.0"
+    }
+   },
+   "<?xml version=\"1.0\"?>\n<root>\n  <a>1</a>\n  <b>two</b>\n</root>"
+  ],
+  [
+   [
+    {
+     "k": "v"
+    },
+    {
+     "k": "w"
+    }
+   ],
+   null,
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><root><k>v</k><k>w</k></root>"
+  ],
+  [
+   [
+    {
+     "k": "v"
+    },
+    {
+     "k": "w"
+    }
+   ],
+   {},
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<root>\n  <k>v</k>\n  <k>w</k>\n</root>"
+  ],
+  [
+   [
+    {
+     "k": "v"
+    },
+    {
+     "k": "w"
+    }
+   ],
+   {
+    "headless": true,
+    "rootName": "R"
+   },
+   "<R>\n  <k>v</k>\n  <k>w</k>\n</R>"
+  ],
+  [
+   [
+    {
+     "k": "v"
+    },
+    {
+     "k": "w"
+    }
+   ],
+   {
+    "cdata": true,
+    "xmldec": {
+     "version": "1.0"
+    }
+   },
+   "<?xml version=\"1.0\"?>\n<root>\n  <k>v</k>\n  <k>w</k>\n</root>"
+  ],
+  [
+   {
+    "r": {
+     "c": [
+      {
+       "d": "1"
+      },
+      "s"
+     ]
+    }
+   },
+   null,
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><r><c><d>1</d></c><c>s</c></r>"
+  ],
+  [
+   {
+    "r": {
+     "c": [
+      {
+       "d": "1"
+      },
+      "s"
+     ]
+    }
+   },
+   {},
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<r>\n  <c>\n    <d>1</d>\n  </c>\n  <c>s</c>\n</r>"
+  ],
+  [
+   {
+    "r": {
+     "c": [
+      {
+       "d": "1"
+      },
+      "s"
+     ]
+    }
+   },
+   {
+    "headless": true,
+    "rootName": "R"
+   },
+   "<R>\n  <r>\n    <c>\n      <d>1</d>\n    </c>\n    <c>s</c>\n  </r>\n</R>"
+  ],
+  [
+   {
+    "r": {
+     "c": [
+      {
+       "d": "1"
+      },
+      "s"
+     ]
+    }
+   },
+   {
+    "cdata": true,
+    "xmldec": {
+     "version": "1.0"
+    }
+   },
+   "<?xml version=\"1.0\"?>\n<r>\n  <c>\n    <d>1</d>\n  </c>\n  <c>s</c>\n</r>"
+  ],
+  [
+   {
+    "c": {
+     "x": "a<b"
+    }
+   },
+   null,
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><c><x>a&lt;b</x></c>"
+  ],
+  [
+   {
+    "c": {
+     "x": "a<b"
+    }
+   },
+   {},
+   "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<c>\n  <x>a&lt;b</x>\n</c>"
+  ],
+  [
+   {
+    "c": {
+     "x": "a<b"
+    }
+   },
+   {
+    "headless": true,
+    "rootName": "R"
+   },
+   "<R>\n  <c>\n    <x>a&lt;b</x>\n  </c>\n</R>"
+  ],
+  [
+   {
+    "c": {
+     "x": "a<b"
+    }
+   },
+   {
+    "cdata": true,
+    "xmldec": {
+     "version": "1.0"
+    }
+   },
+   "<?xml version=\"1.0\"?>\n<c>\n  <x><![CDATA[a<b]]></x>\n</c>"
+  ]
+ ]
+}
