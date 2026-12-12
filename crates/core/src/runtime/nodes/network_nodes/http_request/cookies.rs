@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 use indexmap::IndexMap;
 
 /// `encodeURIComponent`.
-pub(super) fn encode_uri_component(text: &str) -> String {
+pub(crate) fn encode_uri_component(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for b in text.bytes() {
         match b {
@@ -22,7 +22,7 @@ pub(super) fn encode_uri_component(text: &str) -> String {
 }
 
 /// `decodeURIComponent`, or `None` where JavaScript throws a `URIError`.
-pub(super) fn decode_uri_component(text: &str) -> Option<String> {
+pub(crate) fn decode_uri_component(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -40,7 +40,7 @@ pub(super) fn decode_uri_component(text: &str) -> Option<String> {
 }
 
 /// `cookie.parse(str, { decode })`: `decode` false is `{decode: String}`.
-pub(super) fn parse(text: &str, decode: bool) -> IndexMap<String, String> {
+pub(crate) fn parse(text: &str, decode: bool) -> IndexMap<String, String> {
     let mut out = IndexMap::new();
     let len = text.len();
     if len < 2 {
@@ -110,7 +110,7 @@ fn is_cookie_value(value: &str) -> bool {
 
 /// `cookie.serialize(name, value, { encode })`: `encode` false is `{encode: String}`. The error
 /// is the message of the `TypeError` upstream throws.
-pub(super) fn serialize(name: &str, value: &str, encode: bool) -> Result<String, String> {
+pub(crate) fn serialize(name: &str, value: &str, encode: bool) -> Result<String, String> {
     if !is_token(name) {
         return Err("argument name is invalid".to_owned());
     }

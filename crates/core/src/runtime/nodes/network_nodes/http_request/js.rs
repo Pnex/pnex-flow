@@ -9,7 +9,7 @@ use super::cookies::encode_uri_component;
 /// `String(number)`.
 // shortcut: Rust's float format has no exponent where JavaScript writes one (1e21 and up,
 // below 1e-6). Write the full ECMAScript algorithm if such values reach headers or URLs.
-pub(super) fn number_string(n: &serde_json::Number) -> String {
+pub(crate) fn number_string(n: &serde_json::Number) -> String {
     if let Some(i) = n.as_i64() {
         return i.to_string();
     }
@@ -25,7 +25,7 @@ pub(super) fn number_string(n: &serde_json::Number) -> String {
 }
 
 /// `String(value)`.
-pub(super) fn string(value: &Variant) -> String {
+pub(crate) fn string(value: &Variant) -> String {
     match value {
         Variant::String(s) => s.clone(),
         Variant::Number(n) => number_string(n),
@@ -43,7 +43,7 @@ pub(super) fn string(value: &Variant) -> String {
 }
 
 /// JavaScript truthiness.
-pub(super) fn truthy(value: &Variant) -> bool {
+pub(crate) fn truthy(value: &Variant) -> bool {
     match value {
         Variant::Null => false,
         Variant::Bool(b) => *b,
@@ -54,12 +54,12 @@ pub(super) fn truthy(value: &Variant) -> bool {
 }
 
 /// `typeof value === "object"` (a Buffer, an array and `null` are objects).
-pub(super) fn is_object(value: &Variant) -> bool {
+pub(crate) fn is_object(value: &Variant) -> bool {
     matches!(value, Variant::Object(_) | Variant::Array(_) | Variant::Null | Variant::Bytes(_))
 }
 
 /// `Number(value)`, for `isNaN` and comparisons.
-pub(super) fn number(value: &Variant) -> f64 {
+pub(crate) fn number(value: &Variant) -> f64 {
     match value {
         Variant::Number(n) => n.as_f64().unwrap_or(f64::NAN),
         Variant::Bool(b) => f64::from(u8::from(*b)),
@@ -73,7 +73,7 @@ pub(super) fn number(value: &Variant) -> f64 {
 }
 
 /// `querystring.stringify(value)`.
-pub(super) fn querystring(value: &Variant) -> String {
+pub(crate) fn querystring(value: &Variant) -> String {
     fn primitive(v: &Variant) -> String {
         match v {
             Variant::String(s) => s.clone(),
@@ -102,7 +102,7 @@ pub(super) fn querystring(value: &Variant) -> String {
 }
 
 /// The npm `hash-sum` 2.0 of a value, as `msg.headers['x-node-red-request-node']`.
-pub(super) fn hash_sum(value: &Variant) -> String {
+pub(crate) fn hash_sum(value: &Variant) -> String {
     format!("{:0>8}", format!("{:x}", fold_value(0.0, value, "") as u64))
 }
 

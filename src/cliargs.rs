@@ -51,7 +51,8 @@ pub enum Commands {
         #[arg()]
         flows_path: Option<String>,
 
-        /// Run in headless mode (do not start web server)
+        /// Run without the admin API and the editor (upstream `httpAdminRoot: false`): the node routes
+        /// (`httpNodeRoot`) and `httpStatic` are still served on `--bind`.
         #[arg(long, default_value_t = false)]
         headless: bool,
 

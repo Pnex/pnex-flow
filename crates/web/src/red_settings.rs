@@ -31,14 +31,18 @@ impl RedSettings {
     pub fn admin_root(&self) -> Option<String> {
         match self.get("httpAdminRoot") {
             Some(Value::Bool(false)) => None,
-            Some(Value::String(root)) => Some(format_root(root)),
-            _ => Some("/".to_owned()),
+            Some(Value::String(root)) if !root.is_empty() => Some(format_root(root)),
+            // Upstream `httpAdminRoot || httpRoot || "/"`.
+            _ => match self.get("httpRoot") {
+                Some(Value::String(root)) if !root.is_empty() => Some(format_root(root)),
+                _ => Some("/".to_owned()),
+            },
         }
     }
 
-    /// Upstream `httpNodeRoot`, formatted.
-    pub fn node_root(&self) -> String {
-        self.get("httpNodeRoot").and_then(Value::as_str).map(format_root).unwrap_or_else(|| "/".to_owned())
+    /// Upstream `httpNodeRoot`, formatted: `false` when there are no node routes.
+    pub fn node_root(&self) -> Value {
+        pnex_flow_core::runtime::http_node::node_root(&self.0).map(Value::from).unwrap_or(Value::Bool(false))
     }
 
     pub fn disable_editor(&self) -> bool {
@@ -62,12 +66,7 @@ impl RedSettings {
 
     /// `apiMaxLength` in bytes (default `5mb`), with the units of the `bytes` package.
     pub fn api_max_length(&self) -> usize {
-        match self.get("apiMaxLength") {
-            Some(Value::Number(n)) => n.as_u64().map(|n| n as usize),
-            Some(Value::String(s)) => parse_bytes(s),
-            _ => None,
-        }
-        .unwrap_or(5 * 1024 * 1024)
+        pnex_flow_core::runtime::http_node::api_max_length(&self.0)
     }
 
     /// The `editorTheme` object, or an empty one.
@@ -85,33 +84,7 @@ impl RedSettings {
     }
 }
 
-/// Upstream `formatRoot`: a root with a leading and a trailing `/`.
-pub fn format_root(root: &str) -> String {
-    let mut root = root.to_owned();
-    if !root.starts_with('/') {
-        root.insert(0, '/');
-    }
-    if !root.ends_with('/') {
-        root.push('/');
-    }
-    root
-}
-
-/// A size such as `5mb` or `100kb` (the `bytes` package that body-parser uses).
-fn parse_bytes(text: &str) -> Option<usize> {
-    let text = text.trim().to_ascii_lowercase();
-    let split = text.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(text.len());
-    let (number, unit) = text.split_at(split);
-    let number: f64 = number.parse().ok()?;
-    let factor = match unit.trim() {
-        "" | "b" => 1.0,
-        "kb" => 1024.0,
-        "mb" => 1024.0 * 1024.0,
-        "gb" => 1024.0 * 1024.0 * 1024.0,
-        _ => return None,
-    };
-    Some((number * factor) as usize)
-}
+pub use pnex_flow_core::runtime::http_node::format_root;
 
 /// Upstream `extend(target, source)` of `admin/settings.js`: a scalar or an array of `source`
 /// replaces the one of `target`, `null` deletes it, an object is merged.
@@ -147,9 +120,8 @@ mod tests {
         assert_eq!(format_root("adminPath"), "/adminPath/");
         assert_eq!(format_root("/adminPath/"), "/adminPath/");
         assert_eq!(RedSettings(json!({"httpAdminRoot": false})).admin_root(), None);
-        assert_eq!(parse_bytes("5mb"), Some(5 * 1024 * 1024));
-        assert_eq!(parse_bytes("1kb"), Some(1024));
-        assert_eq!(parse_bytes("x"), None);
+        assert_eq!(RedSettings(json!({"httpNodeRoot": false})).node_root(), json!(false));
+        assert_eq!(RedSettings(json!({"httpNodeRoot": "api"})).node_root(), json!("/api/"));
     }
 
     #[test]

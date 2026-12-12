@@ -74,16 +74,16 @@ pub async fn run_app_internal(cli_args: Arc<CliArgs>) -> pnex_flow_core::Result<
 
     let headless = app.env().config.get_bool("headless").unwrap_or(false);
     use tokio::try_join;
-    if headless {
-        try_join!(app.run(cancel.child_token()), async { Ok(()) })?;
-    } else {
-        let handle = start_web_server(app.clone(), &app.env().config, cancel.clone()).await?;
+    let handle = start_web_server(app.clone(), &app.env().config, headless, cancel.clone()).await?;
+    if let Some(handle) = handle {
         let app_fut = app.run(cancel.child_token());
         let web_fut = async {
             handle.await.map_err(|e| anyhow::anyhow!("Web server task failed: {e}"))?;
             Ok(())
         };
         try_join!(app_fut, web_fut)?;
+    } else {
+        app.run(cancel.child_token()).await?;
     }
 
     // Wait for the cancel token
@@ -93,12 +93,15 @@ pub async fn run_app_internal(cli_args: Arc<CliArgs>) -> pnex_flow_core::Result<
     Ok(())
 }
 
-/// Start the web server with the given configuration
+/// Start the web server with the given configuration. With `headless`, the server has no admin API
+/// and no editor, and there is no server when it has nothing to serve (`httpNodeRoot: false`
+/// without `httpStatic`).
 async fn start_web_server(
     app: Arc<App>,
     cfg: &config::Config,
+    headless: bool,
     cancel: CancellationToken,
-) -> pnex_flow_core::Result<JoinHandle<()>> {
+) -> pnex_flow_core::Result<Option<JoinHandle<()>>> {
     // Determine static directory at runtime
     let static_dir = paths::ui_static_dir();
     log::info!("Using static directory: {}", static_dir.display());
@@ -119,7 +122,14 @@ async fn start_web_server(
         })
     });
 
-    let web_server = WebServer::try_new(static_dir, cancel.clone(), cfg)?
+    let mut web_server = WebServer::try_new(static_dir, cancel.clone(), cfg)?;
+    if headless {
+        web_server = web_server.headless();
+    }
+    if !web_server.has_routes() {
+        return Ok(None);
+    }
+    let web_server = web_server
         .with_registry(app.registry().clone())
         .await
         .with_flows_file_path(flows_path)
@@ -142,12 +152,5 @@ async fn start_web_server(
         bind_addr.parse().map_err(|_| anyhow::anyhow!("Invalid bind address: {}", bind_addr))?;
 
     log::info!("Starting web server at http://{addr}");
-    log::info!("Admin API available at:");
-    log::info!("  GET  http://{addr}/api/admin/flows");
-    log::info!("  POST http://{addr}/api/admin/flows");
-    log::info!("  GET  http://{addr}/api/admin/nodes");
-    log::info!("  GET  http://{addr}/api/admin/settings");
-    log::info!("Health check: http://{addr}/api/health");
-
-    web_server.spawn(addr, cancel.clone()).await
+    web_server.spawn(addr, cancel.clone()).await.map(Some)
 }

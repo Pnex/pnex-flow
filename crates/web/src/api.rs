@@ -285,26 +285,69 @@ pub fn static_routes(settings: &RedSettings) -> pnex_flow_core::Result<Vec<Route
     Ok(routers)
 }
 
-/// The routers in order, as express mounts them on one app: the first answer that is not a 404
-/// is the response. Only the first router gets the body: the next ones serve files.
-pub fn first_found(routers: Vec<Router>) -> Router {
-    let routers = Arc::new(routers);
+/// The admin router, the node app and the static routers in order, as express mounts them on one
+/// app: a router that does not take the request (`404`, or `405` of a path without this method)
+/// passes it on. The websocket upgrades of the listener paths come first (upstream `upgrade` event
+/// of the server). The body goes to the admin router, and to the node app when it answers.
+pub fn mount_all(
+    admin: Router,
+    node: Option<pnex_flow_core::runtime::http_node::HttpNodeApp>,
+    statics: Vec<Router>,
+    state: Arc<WebState>,
+) -> Router {
+    let statics = Arc::new(statics);
+    let limit = state.settings.api_max_length();
     Router::new().fallback(move |request: Request| {
-        let routers = routers.clone();
+        let (admin, node, statics, state) = (admin.clone(), node.clone(), statics.clone(), state.clone());
         async move {
-            let (parts, body) = request.into_parts();
-            let mut body = Some(body);
-            let mut response = StatusCode::NOT_FOUND.into_response();
-            // `express.static` serves only GET and HEAD.
-            let count = if matches!(parts.method, Method::GET | Method::HEAD) { routers.len() } else { 1 };
-            for router in routers.iter().take(count) {
-                let body = body.take().unwrap_or_else(axum::body::Body::empty);
-                response = match router.clone().oneshot(Request::from_parts(parts.clone(), body)).await {
-                    Ok(response) => response,
-                    Err(never) => match never {},
+            let engine = state.engine.read().await.clone();
+            let engine = engine.as_deref();
+            let mut request = request;
+            if let (Some(node), Some(engine)) = (&node, engine) {
+                request = match pnex_flow_core::runtime::http_node::websocket_upgrade(node, engine, request).await {
+                    Ok(response) => return response,
+                    Err(request) => request,
                 };
-                if response.status() != StatusCode::NOT_FOUND {
-                    break;
+            }
+            let (parts, body) = request.into_parts();
+            let get = matches!(parts.method, Method::GET | Method::HEAD);
+            let node_answers = node.as_ref().is_some_and(|n| n.answers(engine, &parts.method, parts.uri.path()));
+            let (admin_body, node_body) = if !get && node_answers {
+                // shortcut: the node app needs the body after the admin router, so a body for a
+                // node route is read at once, with `apiMaxLength` as its limit.
+                match axum::body::to_bytes(body, limit).await {
+                    Ok(bytes) => (axum::body::Body::from(bytes.clone()), axum::body::Body::from(bytes)),
+                    Err(_) => return StatusCode::PAYLOAD_TOO_LARGE.into_response(),
+                }
+            } else {
+                (body, axum::body::Body::empty())
+            };
+            let response = match admin.oneshot(Request::from_parts(parts.clone(), admin_body)).await {
+                Ok(response) => response,
+                Err(never) => match never {},
+            };
+            if !matches!(response.status(), StatusCode::NOT_FOUND | StatusCode::METHOD_NOT_ALLOWED) {
+                return response;
+            }
+            if let Some(node) = &node
+                && let Ok(answer) = node.handle(engine, Request::from_parts(parts.clone(), node_body)).await
+            {
+                return answer;
+            }
+            // `express.static` serves only GET and HEAD.
+            if get {
+                for router in statics.iter() {
+                    let answer = match router
+                        .clone()
+                        .oneshot(Request::from_parts(parts.clone(), axum::body::Body::empty()))
+                        .await
+                    {
+                        Ok(answer) => answer,
+                        Err(never) => match never {},
+                    };
+                    if answer.status() != StatusCode::NOT_FOUND {
+                        return answer;
+                    }
                 }
             }
             response

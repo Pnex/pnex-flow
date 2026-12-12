@@ -61,8 +61,8 @@ The editor opens at <http://127.0.0.1:1888>. Data and configuration go to `~/.pn
 | Option | Effect |
 |---|---|
 | `[FLOWS_PATH]` | flow file (default `~/.pnex-flow/flows.json`) |
-| `--headless` | no editor, for production |
-| `--bind <ADDR>` | editor and admin API address (default `127.0.0.1:1888`) |
+| `--headless` | no editor and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
+| `--bind <ADDR>` | address of the editor, the admin API and the node routes (default `127.0.0.1:1888`) |
 | `-u, --user-dir <DIR>` | user directory (default `~/.pnex-flow`) |
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.
@@ -87,7 +87,9 @@ Status on 2026-12-12: **all 2998 upstream spec tests are ported** (`scripts/spec
 
 All core node types of Node-RED have a Rust implementation. The editor client specs run with mocha in Node.js on the editor code that the server serves.
 
-Out of scope, by decision: npm install of palette modules, the `libs` of the `function` node and `$moment` in JSONata (they need Node.js). The list with the reasons is in `docs/architecture/compatibility.md`.
+The `http in` and websocket listener routes are on the server of the editor, under `httpNodeRoot`, as in Node-RED.
+
+Out of scope, by decision: npm install of palette modules, the `libs` of the `function` node, `httpNodeMiddleware` and `$moment` in JSONata (they need Node.js). The list with the reasons is in `docs/architecture/compatibility.md`.
 
 The per-test report for the registered nodes is [`tests/REDNODES-SPECS-DIFF.md`](tests/REDNODES-SPECS-DIFF.md) (`task specs`).
 

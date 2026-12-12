@@ -22,6 +22,10 @@ pub struct WebServer {
     statics: Vec<Router>,
     /// The TLS configuration of `https`.
     tls: Option<Arc<rustls::ServerConfig>>,
+    /// The node routes under `httpNodeRoot` (upstream `RED.httpNode`): none when it is `false`.
+    node_app: Option<pnex_flow_core::runtime::http_node::HttpNodeApp>,
+    /// `false` without the admin API and the editor (`run --headless`).
+    admin: bool,
 }
 
 /// The TLS configuration of the `https` setting: `key` and `cert` hold PEM text, as the files that
@@ -94,6 +98,16 @@ impl TlsListener {
             }
         });
         Ok(Self { connections, addr })
+    }
+}
+
+/// The peer address of a TLS connection (`ConnectInfo` of the node routes).
+#[derive(Clone, Copy, Debug)]
+struct TlsPeer(SocketAddr);
+
+impl axum::extract::connect_info::Connected<axum::serve::IncomingStream<'_, TlsListener>> for TlsPeer {
+    fn connect_info(stream: axum::serve::IncomingStream<'_, TlsListener>) -> Self {
+        TlsPeer(*stream.remote_addr())
     }
 }
 
@@ -177,6 +191,7 @@ impl WebServer {
         }
         let statics = crate::api::static_routes(&settings)?;
         let tls = tls_config(&settings)?;
+        let node_app = pnex_flow_core::runtime::http_node::HttpNodeApp::from_settings(&settings.0)?;
         let comms = crate::handlers::CommsManager::new();
         let (runtime_settings, telemetry) =
             crate::handlers::web_state::runtime_settings(&local_settings(&settings, cfg), user_dir.as_deref(), &comms);
@@ -219,7 +234,22 @@ impl WebServer {
             projects.set_runtime(crate::handlers::projects::WebProjectsRuntime::new(&web_state));
         }
 
-        Ok(Self { static_dir: web_state.static_dir.clone(), state: web_state, statics, tls })
+        Ok(Self { static_dir: web_state.static_dir.clone(), state: web_state, statics, tls, node_app, admin: true })
+    }
+
+    /// A server without the admin API and the editor, as upstream with `httpAdminRoot: false`: the
+    /// node routes and the `httpStatic` files only.
+    pub fn headless(mut self) -> Self {
+        self.admin = false;
+        self
+    }
+
+    /// Whether the server has something to serve: upstream starts no server when the admin API,
+    /// the node routes and `httpStatic` are all off.
+    pub fn has_routes(&self) -> bool {
+        (self.admin && self.state.settings.admin_root().is_some())
+            || self.node_app.is_some()
+            || !self.statics.is_empty()
     }
 
     pub async fn with_registry(self, registry: RegistryHandle) -> Self {
@@ -283,18 +313,31 @@ impl WebServer {
     }
 
     pub fn router(&self) -> Router {
-        // The admin API and the editor, under `httpAdminRoot` (none when it is `false`), then the
-        // `httpStatic` files.
-        let admin = create_all_routes(&self.state)
-            .layer(axum::middleware::from_fn(crate::handlers::websocket_node_handler))
-            .layer(Extension(self.state.clone()))
-            .layer(Extension(
-                self.state.clone() as Arc<dyn pnex_flow_core::web::web_state_trait::WebStateCore + Send + Sync>
+        // The admin API and the editor under `httpAdminRoot` (none when it is `false`), then the
+        // node routes under `httpNodeRoot`, then the `httpStatic` files, as `red.js` mounts them.
+        let admin = if self.admin { create_all_routes(&self.state) } else { Router::new() };
+        let admin = admin.layer(Extension(self.state.clone())).layer(Extension(
+            self.state.clone() as Arc<dyn pnex_flow_core::web::web_state_trait::WebStateCore + Send + Sync>
+        ));
+        let router = if self.statics.is_empty() && self.node_app.is_none() {
+            admin
+        } else {
+            crate::api::mount_all(admin, self.node_app.clone(), self.statics.clone(), self.state.clone())
+        };
+        if self.tls.is_some() {
+            // Upstream `req.secure` and `req.ip` of the node routes.
+            return router.layer(axum::middleware::from_fn(
+                |mut request: axum::extract::Request, next: axum::middleware::Next| async move {
+                    request.extensions_mut().insert(pnex_flow_core::runtime::http_node::SecureConnection);
+                    if let Some(peer) = request.extensions().get::<axum::extract::ConnectInfo<TlsPeer>>().map(|c| c.0.0)
+                    {
+                        request.extensions_mut().insert(axum::extract::ConnectInfo(peer));
+                    }
+                    next.run(request).await
+                },
             ));
-        if self.statics.is_empty() {
-            return admin;
         }
-        crate::api::first_found(std::iter::once(admin).chain(self.statics.iter().cloned()).collect())
+        router
     }
 
     /// Start the web server and return a JoinHandle
@@ -307,6 +350,7 @@ impl WebServer {
         let listener = TcpListener::bind(&addr).await?;
         if let Some(tls) = self.tls.clone() {
             let listener = TlsListener::new(listener, tls)?;
+            let router = router.into_make_service_with_connect_info::<TlsPeer>();
             return Ok(tokio::spawn(async move {
                 tokio::select! {
                     result = serve(listener, router) => {
@@ -318,6 +362,7 @@ impl WebServer {
                 }
             }));
         }
+        let router = router.into_make_service_with_connect_info::<SocketAddr>();
         Ok(tokio::spawn(async move {
             let server = serve(listener, router);
             tokio::select! {

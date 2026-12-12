@@ -93,6 +93,8 @@ struct InnerEngine {
     flow_config_nodes: DashMap<ElementId, Arc<dyn GlobalNodeBehavior>>,
     all_flow_nodes: DashMap<ElementId, Arc<dyn FlowNodeBehavior>>,
     request_sessions: Arc<crate::runtime::request_session::RequestSessionManager>,
+    /// The routes of the `http in` nodes (upstream `RED.httpNode`).
+    http_node_routes: Arc<crate::runtime::http_node::HttpNodeRoutes>,
     debug_channel: DebugChannel,
     status_channel: StatusChannel,
     node_log_channel: NodeLogChannel,
@@ -259,6 +261,7 @@ impl Engine {
                 context_manager,
                 context,
                 request_sessions: Arc::new(Default::default()),
+                http_node_routes: Arc::new(Default::default()),
                 debug_channel: DebugChannel::new(1000),
                 status_channel: StatusChannel::new(1000),
                 node_log_channel: NodeLogChannel::new(1000),
@@ -678,6 +681,11 @@ pub fn build_test_engine(flows_json: serde_json::Value) -> crate::Result<Engine>
 impl Engine {
     pub fn request_sessions(&self) -> &crate::runtime::request_session::RequestSessionManager {
         &self.inner.request_sessions
+    }
+
+    /// The routes of the `http in` nodes, that a server gives to [`crate::runtime::http_node::HttpNodeApp`].
+    pub fn http_node_routes(&self) -> &Arc<crate::runtime::http_node::HttpNodeRoutes> {
+        &self.inner.http_node_routes
     }
 }
 

@@ -102,6 +102,8 @@ Known Out-of-scope features:
 | Node modules written in JavaScript (`RED.nodes.registerType`) | no loader. Node types are Rust and register at build time (D5). A package of `<userDir>/node_modules` with a JavaScript Node is not loaded, the log says it. Subflow modules load (D23, `palette.md`) |
 | `$moment` in JSONata | expression error |
 | A `logging` logger with a JavaScript `handler` | `NotSupported` when the Engine loads |
+| `httpNodeMiddleware` (an express middleware function) | `NotSupported` at start |
+| A regular expression in the URL of an `http in` Node (`/a/:id(\d+)`) | `NotSupported` at deploy |
 | TLS keys and PKCS#12 files encrypted with 3DES, RC2 or RC4 (AES only) | `NotSupported` at the connection. Node.js 18 and later also refuse RC2 and RC4 |
 | Several context stores and no `default` (Node-RED takes the first store) | configuration error at start. The settings table has no order |
 | MQTT v5 properties (`userProperties`, `sessionExpiry`, `topicAliasMaximum`, the `properties` of `birth`, `close`, `will`) in the `msg.broker` of a `connect` action | node error `NotSupported`. The other broker options apply, as Upstream `setOptions` |
@@ -124,7 +126,7 @@ An environment variable of type `conf-type` with the value `${NAME}` reads the s
 
 Context settings: `runtime.context` is the Node-RED `contextStorage` (`default`, `stores.<name>.provider`). The top-level keys `functionGlobalContext` and `exportGlobalContextKeys` have the Node-RED meaning.
 
-Admin API settings: the `[web]` table holds the Node-RED settings of the Admin API, with their Node-RED names. The server reads `httpAdminRoot` (`false` removes the Admin API), `httpNodeRoot`, `disableEditor`, `httpAdminCors`, `apiMaxLength`, `webSocketKeepAliveTime`, `diagnostics`, `runtimeState`, `editorTheme`, `paletteCategories`, `flowFilePretty`, `externalModules`, `nodeDefaults`, `httpStatic` and `httpStaticRoot`. The security settings (`adminAuth`, `httpNodeAuth`, `httpStaticAuth`, `https`, `requireHttps`) are in `overview.md` §3.7. `editorTheme` is the Upstream theme (`editor/theme.js`). `editorTheme.codeEditor.lib` can be `monaco`, `ace` or `basic` (other values give `basic`). `editorTheme.schemes` can hold `light` and `dark`: both by default.
+Admin API settings: the `[web]` table holds the Node-RED settings of the Admin API, with their Node-RED names. The server reads `httpAdminRoot` (`false` removes the Admin API), `httpNodeRoot`, `httpNodeCors` (`overview.md` §3.9), `disableEditor`, `httpAdminCors`, `apiMaxLength`, `webSocketKeepAliveTime`, `diagnostics`, `runtimeState`, `editorTheme`, `paletteCategories`, `flowFilePretty`, `externalModules`, `nodeDefaults`, `httpStatic` and `httpStaticRoot`. The security settings (`adminAuth`, `httpNodeAuth`, `httpStaticAuth`, `https`, `requireHttps`) are in `overview.md` §3.7. `editorTheme` is the Upstream theme (`editor/theme.js`). `editorTheme.codeEditor.lib` can be `monaco`, `ace` or `basic` (other values give `basic`). `editorTheme.schemes` can hold `light` and `dark`: both by default.
 
 Admin API files in the user directory, as Upstream: `.config.nodes.json` (Node set states, `palette.md`), `.config.users.json` (the settings of each Editor user) and `lib/<type>/` (the `local` library). `.sessions.json` holds the sessions of `adminAuth`. A library path that leaves `lib/<type>/` gives HTTP 403.
 
@@ -162,5 +164,4 @@ The Python test bridge encodes a binary value as `{"$__el_type":"Buffer","data":
 - Upgrade to the latest Node-RED release (D12): see `roadmap.md`.
 - Fix the faked behaviours of `docs/journal/2026-12-10-audit.md`. They break requirement 3.
 - Serial nodes: test on a real device.
-- The `http in` Node listens on its own port (`port`, default 1880), not on the server under `httpNodeRoot` as Upstream.
 - A partial deploy restarts the whole flow when a group of the flow changes. Node-RED restarts only the changed nodes.

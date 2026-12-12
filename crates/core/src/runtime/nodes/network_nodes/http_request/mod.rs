@@ -8,10 +8,10 @@
 //! transport is `client`, a HTTP/1.1 client of our own (D16).
 
 mod client;
-mod cookies;
+pub(crate) mod cookies;
 mod digest;
 mod form_data;
-mod js;
+pub(crate) mod js;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};

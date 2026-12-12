@@ -183,7 +183,7 @@ The web server applies the Upstream security settings of the `[web]` table (D19)
 | Setting | Effect |
 |---|---|
 | `adminAuth` | Login with the OAuth2 password grant (`POST /auth/token`), bearer tokens on the Admin API, a permission for each route (`crates/web/src/auth.rs`) |
-| `httpNodeAuth`, `httpAuth` | Basic authentication on the `http in` routes |
+| `httpNodeAuth`, `httpAuth` | Basic authentication on the Node routes (§3.9) |
 | `httpStaticAuth` | Basic authentication on the `httpStatic` files |
 | `httpAdminAuth` | Basic authentication on the Admin API (deprecated Upstream) |
 | `https` | TLS with `key` and `cert` (PEM text), on `rustls` |
@@ -219,7 +219,7 @@ sequenceDiagram
 
 - `adminAuth.type = "strategy"` (a Passport.js strategy).
 - A `users`, `authenticate`, `default` or `tokens` function, `tokenHeader`, and `adminAuth.module` as a module name.
-- An array of middleware in `httpNodeAuth`, and the `middleware` and `options` of `httpStatic`.
+- An array of middleware in `httpNodeAuth`, `httpNodeMiddleware`, and the `middleware` and `options` of `httpStatic`.
 - An `https` option other than `key` and `cert` (`pfx`, `passphrase`, `ca`).
 
 ### 3.8 Storage and Projects
@@ -262,6 +262,40 @@ flowchart LR
 5. The private keys are in `<userDir>/projects/.sshkeys/<user>_<name>`, with the mode `0600`.
 
 **Caution:** On Windows, the response server is not available. A remote that needs a password or a key passphrase fails there.
+
+### 3.9 Node routes
+
+The Node routes are the routes of the `http in` Nodes and the paths of the `websocket-listener` Nodes (Upstream `RED.httpNode`). The server of the Editor serves them, on the same address as the Admin API, under `httpNodeRoot` (D25). The Engine keeps the routes (`Engine::http_node_routes`). `crates/core/src/runtime/http_node.rs` holds the Node app: `httpNodeAuth`, `httpNodeCors`, the route match and the websocket upgrade.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    client[HTTP client] --> server[Server, uiHost:uiPort]
+    server -->|websocket upgrade of a listener path| ws[websocket-listener]
+    server --> admin[Admin API, httpAdminRoot]
+    admin -->|404 or 405| nodeapp[Node app, httpNodeRoot]
+    nodeapp -->|no route| statics[httpStatic]
+    nodeapp --> httpin[http in Node]
+    httpin -->|Msg| flow[Flow]
+    flow --> httpout[http response Node]
+    httpout -->|response| httpin
+```
+
+1. The server gives each request to the Admin API first. A `404` or a `405` of the Admin API gives the request to the Node app, then to the `httpStatic` files, as express does.
+2. `httpNodeRoot` is `/` by default (`httpRoot` when it is set). `httpNodeRoot = false` removes the Node routes: an `http in` Node then logs `Cannot create http-in node when httpNodeRoot set to false`.
+3. `httpNodeAuth` (or `httpAuth`) applies to each path under `httpNodeRoot`, except `OPTIONS`. A websocket upgrade does not pass through it, as Upstream.
+4. `httpNodeCors` answers each `OPTIONS` request under `httpNodeRoot` and adds the CORS headers to the answers of the routes, as the npm `cors` package.
+5. A route path is an express 4 path: `:name`, `:name?` and `*`. A regular expression in the path gives `NotSupported` at deploy.
+6. The body parsers are the Upstream ones: JSON (`strict`) and URL-encoded bodies up to `apiMaxLength`, `multipart/form-data` with `upload`, and a text or a Buffer body after the content type. `skipBodyParsing` gives a Buffer.
+7. A request waits for its `http response` Node without a time limit, as Upstream. The session ends when the client closes the connection or the Flow stops.
+8. `run --headless` starts the server without the Admin API and the Editor. The server then has only the Node routes and the `httpStatic` files. It does not start when `httpNodeRoot` is `false` and `httpStatic` is not set.
+
+An embedder without `pnex-flow-web` can serve the Node routes. It must ask for it: `HttpNodeApp::from_config(cfg)` gives the Node app, then `HttpNodeApp::serve(listener, engine, cancel)` serves it on plain HTTP. `HttpNodeApp::handle` puts the Node app in the router of the embedder. Without this call, the Engine serves nothing.
+
+**Caution:** Do not set `httpNodeMiddleware`. It is a JavaScript function, so the start fails with `NotSupported`. The old `port` and `host` options of the `http in` Node are not Node-RED options: they give `NotSupported` at deploy.
 
 ## 4. Requirements
 
@@ -307,7 +341,9 @@ flowchart LR
 
 - **D24 A message is a tree of data values**: no circular reference, no JavaScript function in a message or a context value (`compatibility.md`).
 
-Next free number: **D25**.
+- **D25 Node routes on the server of the Editor, a server of their own only on request**: as Upstream, the `http in` and websocket listener routes are under `httpNodeRoot` on the address of the Admin API. An embedder without `pnex-flow-web` calls `HttpNodeApp::serve` to serve them (§3.9).
+
+Next free number: **D26**.
 
 ## 6. Remaining work
 

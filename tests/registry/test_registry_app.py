@@ -6,7 +6,6 @@ lists, and the icons of `<userDir>/lib/icons`.
 """
 
 import json
-import socket
 import urllib.request
 
 import pytest
@@ -37,13 +36,9 @@ class TestRegistryApp:
 
     @pytest.mark.it('runs the subflow modules of the user directory')
     def test_subflow_module(self, tmp_path):
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
         flows = [
             {"id": "t1", "type": "tab", "label": "Flow 1"},
-            {"id": "h1", "z": "t1", "type": "http in", "url": "/greet", "method": "get", "host": "127.0.0.1",
-             "port": port, "wires": [["g1"]]},
+            {"id": "h1", "z": "t1", "type": "http in", "url": "/greet", "method": "get", "wires": [["g1"]]},
             {"id": "g1", "z": "t1", "type": "greeter", "GREETING": "hello", "wires": [["r1"]]},
             {"id": "r1", "z": "t1", "type": "http response", "wires": []},
         ]
@@ -56,7 +51,7 @@ class TestRegistryApp:
         with RedServer(tmp_path / 'user', flows=flows, files=files) as server:
             def greet():
                 try:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/greet', timeout=2) as res:
+                    with urllib.request.urlopen(f'http://127.0.0.1:{server.port}/greet', timeout=2) as res:
                         return res.read().decode()
                 except OSError:
                     return None
