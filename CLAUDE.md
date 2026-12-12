@@ -34,12 +34,12 @@ PNeX Flow targets **embedded and resource-constrained hardware**. It is compatib
 - **What we ship behaves like Node-RED.** For each node, option and property type we offer, the behaviour matches upstream v5.0.9: message semantics, errors and status, editor contract. The ported spec tests in `tests/` check it.
 - **What does not fit the budget, we do not offer.** A feature with a high memory or binary-size cost, or that needs the Node.js ecosystem, is out of scope. That is a decision, not a TODO.
 
-Consequences:
+This has two results:
 
 1. **The Node-RED editor is the PNeX Flow UI today** (D9). The user designs a flow in the editor and runs it at once. All that the editor can produce must work, or fail loudly and at once (deploy error, node error or status, `PnexFlowError::NotSupported`). Never ignore it in silence. Never reinterpret it in silence.
-2. **Never fake support.** No `todo!()`, no silent no-op, no stub that returns a plausible value, no option that is accepted and then ignored. Known cases to fix: `docs/journal/2026-12-10-audit.md`.
+2. **Never fake support.** No `todo!()`, no silent no-op, no stub that returns a plausible value, no option that is accepted and then ignored. The audit of these cases is closed: `docs/journal/2026-12-12-audit-closure.md`.
 
-Where scope decisions are recorded:
+We keep the scope decisions in these places:
 
 | Place | What it records |
 |---|---|
@@ -92,7 +92,15 @@ Same rules as pnex-geo. Every document in `docs/` follows ASD-STE100 Issue 9: ab
 - **Warning**: `**Danger:**` (data loss or leak, security), `**Caution:**` (failure, degraded service), then the instruction, then the risk.
 - Identifiers, routes, types, env vars: in `code`, as written in the code.
 
-Template of a domain doc (omit an empty section): 1. Summary, 2. Concepts (terms + one diagram), 3. Operation (diagrams + text), 4. Requirements (numbered, verifiable), 5. Decisions (Dn + title + one line), 6. Interfaces, 7. Remaining work.
+A domain doc has these sections. Omit an empty one.
+
+1. Summary
+2. Concepts: terms and one diagram
+3. Operation: diagrams and text
+4. Requirements: numbered, each one can be checked
+5. Decisions: Dn, title, one line
+6. Interfaces
+7. Remaining work
 
 Mermaid: a diagram for each flow, life cycle or concept with more than two actors. Never ASCII art. 15 nodes maximum. `flowchart` header: `---` / `config:` / `  layout: elk` / `---`.
 
@@ -105,7 +113,7 @@ Change to an existing doc:
 ## Organisation of `docs/`
 
 - `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `ui`, `palette`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
-- Decisions Dn are global and never reused. Next free number: **D27**.
+- Decisions Dn are global and never reused. Next free number: **D28**.
 - `docs/journal/`: dated records (`YYYY-MM-DD-topic.md`): audits, decisions, benchmarks, field tests. Do not rewrite them. Add new ones.
 - `roadmap.md` says only what comes next.
 - If a code change changes a behaviour in `docs/`, update the doc in the same commit.
@@ -120,7 +128,7 @@ Change to an existing doc:
 | `crates/core/src/runtime/nodes/<category>/` | node implementations by category |
 | `crates/core/src/runtime/model/` | `Msg`, `MsgHandle`, `Variant`, `ElementId`, JSON deserialisers |
 | `crates/core/src/runtime/context/` | context stores (memory, local fs) |
-| `tests/__init__.py` | Python harness: `run_single_node_with_msgs_ntimes`, `run_flow_with_msgs_ntimes`, ... |
+| `tests/__init__.py` | Python test helpers: `run_single_node_with_msgs_ntimes`, `run_flow_with_msgs_ntimes`, ... |
 | `scripts/specs_diff.json` | registry that maps each ported node to its upstream spec file |
 
 Runtime model: the engine owns flows. Each node is one tokio task with a bounded input channel and processes **one message at a time**, in order (D4). Messages are `Arc<RwLock<Msg>>` handles sent through per-port wire senders, which apply back-pressure. Nodes self-register through `#[flow_node]` and `inventory` (D5), so there is no central node list: only the `mod` declaration.

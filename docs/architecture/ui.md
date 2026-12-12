@@ -81,8 +81,4 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Serve `ui/dist` from the binary at `/app` (`crates/web`), with a feature to remove it from minimal builds.
-- Port the pnex-rust flow editor (`crates/pnex-frontend/src/components/flow_editor`) to the Admin API: load `GET /flows`, deploy `POST /flows` with `rev`.
-- Debug view: the `debug` messages of the `/comms` websocket.
-- Inject buttons (`POST /inject/{id}`), runtime start and stop (`POST /flows/state`).
-- Open question for the user: does the Dioxus flow editor replace the Editor completely, or does the Editor stay as a fallback?
+- Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

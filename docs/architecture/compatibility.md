@@ -85,6 +85,7 @@ The Editor files of the Plug-ins come from `3rd-party/node-red-nodes`. Node.js i
 - **D12 Upgrade with Upstream**.
 - **D20 Telemetry as Upstream, off until the user chooses** (`overview.md`).
 - **D24 A message is a tree of data values**: a message or context value cannot hold a circular reference or a JavaScript function. A function node that sends one gets the error `a circular reference cannot leave the JavaScript sandbox`.
+- **D27 Inbound MQTT queue without a limit, as Upstream** (`overview.md`).
 
 ## 6. Interfaces
 
@@ -161,7 +162,7 @@ The Python test bridge encodes a binary value as `{"$__el_type":"Buffer","data":
 
 ## 7. Remaining work
 
-- Upgrade to the latest Node-RED release (D12): see `roadmap.md`.
-- Close the open findings of `docs/journal/2026-12-10-audit.md`. The code still shows A8 (`check_patch`), A10 (`editorTheme` CSS), A13 (`dummy` node in each build) and A30 (no SIGTERM handler).
-- Serial nodes: test on a real device.
-- A partial deploy restarts the whole flow when a group of the flow changes. Node-RED restarts only the changed nodes.
+- Serial Nodes: test them on a real device. This is a manual test, because CI has no serial device.
+  1. Connect a serial device, or two USB serial adapters with a null-modem cable.
+  2. Deploy a flow with `serial in`, `serial out` and `serial request` on the port.
+  3. Make sure that the messages go out and come back with the configured delimiter and timeout.

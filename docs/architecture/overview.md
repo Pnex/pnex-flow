@@ -289,7 +289,7 @@ flowchart LR
 3. `httpNodeAuth` (or `httpAuth`) applies to each path under `httpNodeRoot`, except `OPTIONS`. A websocket upgrade does not pass through it, as Upstream.
 4. `httpNodeCors` answers each `OPTIONS` request under `httpNodeRoot` and adds the CORS headers to the answers of the routes, as the npm `cors` package.
 5. A route path is an express 4 path: `:name`, `:name?` and `*`. A regular expression in the path gives `NotSupported` at deploy.
-6. The body parsers are the Upstream ones: JSON (`strict`) and URL-encoded bodies up to `apiMaxLength`, `multipart/form-data` with `upload`, and a text or a Buffer body after the content type. `skipBodyParsing` gives a Buffer.
+6. The body parsers are the Upstream ones. JSON (`strict`) and URL-encoded bodies stop at `apiMaxLength`. `multipart/form-data` needs `upload`. Other bodies are text or a Buffer, after the content type. `skipBodyParsing` gives a Buffer.
 7. A request waits for its `http response` Node without a time limit, as Upstream. The session ends when the client closes the connection or the Flow stops.
 8. `run --headless` starts the server without the Admin API and the Editor. The server then has only the Node routes and the `httpStatic` files. It does not start when `httpNodeRoot` is `false` and `httpStatic` is not set.
 
@@ -341,11 +341,13 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D24 A message is a tree of data values**: no circular reference, no JavaScript function in a message or a context value (`compatibility.md`).
 
-- **D25 Node routes on the server of the Editor, a server of their own only on request**: as Upstream, the `http in` and websocket listener routes are under `httpNodeRoot` on the address of the Admin API. An embedder without `pnex-flow-web` calls `HttpNodeApp::serve` to serve them (§3.9).
+- **D25 Node routes on the server of the Editor, a server of their own only on request**: the Node routes are under `httpNodeRoot`, as Upstream. These are the `http in` and websocket listener routes. They use the address of the Admin API. An embedder without `pnex-flow-web` calls `HttpNodeApp::serve` to serve them (§3.9).
 
 - **D26 Public suffixes of cookies by rule `*` only**: the cookie jar of `http request` refuses a `Domain` that is a top-level label or an IPv4 address. The full public suffix list (`co.uk`, `github.io`) costs about 200 KB and needs updates, so it is out of scope. The jar lives for one message only.
 
-Next free number: **D27**.
+- **D27 Inbound MQTT queue without a limit, as Upstream**: as MQTT.js, the `mqtt in` Node does not limit its queue. A limit needs back-pressure on the event loop of the shared broker connection. That stops the keep-alive of all the users of the broker.
+
+Next free number: **D28**.
 
 ## 6. Remaining work
 

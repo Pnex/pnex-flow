@@ -56,7 +56,7 @@ cargo build --release
 ./target/release/pnex-flow
 ```
 
-The editor opens at <http://127.0.0.1:1888>. Data and configuration go to `~/.pnex-flow`.
+Open <http://127.0.0.1:1888> to use the editor. The flows and the settings are in `~/.pnex-flow`.
 
 Without a command, `pnex-flow` runs with the default options. To set the options, use the `run` command: `pnex-flow run [FLOWS_PATH] --bind <ADDR>`.
 
