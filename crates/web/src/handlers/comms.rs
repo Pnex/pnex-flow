@@ -73,6 +73,11 @@ impl Default for CommsManager {
     }
 }
 
+/// A status is text and a JSON map: its serialization does not fail.
+fn status_json(status: &pnex_flow_core::runtime::nodes::StatusObject) -> serde_json::Value {
+    serde_json::to_value(status).unwrap_or_default()
+}
+
 impl CommsManager {
     /// Start status message listener task
     pub async fn start_status_listener(
@@ -88,7 +93,7 @@ impl CommsManager {
                     result = status_rx.recv() => {
                         match result {
                             Ok(status_msg) => {
-                                let jv = serde_json::to_value(status_msg.status).unwrap(); // FIXME
+                                let jv = status_json(&status_msg.status);
                                 comms_manager.send_node_status_json(format!("{}", status_msg.sender_id).as_ref(), jv).await;
                             }
                             Err(tokio::sync::broadcast::error::RecvError::Lagged(skipped)) => {
@@ -113,7 +118,7 @@ impl CommsManager {
                                 match result {
                                     Ok(status_msg) => {
                                         log::debug!("Received final status message: {status_msg:?}");
-                                        let jv = serde_json::to_value(status_msg.status).unwrap(); // FIXME
+                                        let jv = status_json(&status_msg.status);
                                         comms_manager.send_node_status_json(format!("{}", status_msg.sender_id).as_ref(), jv).await;
                                     }
                                     Err(_) => {
