@@ -159,6 +159,18 @@ where
     deserializer.deserialize_any(OperatorVisitor)
 }
 
+/// `JSON.parse(a)` does not throw: `a` is first converted with `String(a)`.
+fn json_parses(a: &Variant) -> bool {
+    match a {
+        Variant::String(s) => serde_json::Value::from_str(s).is_ok(),
+        Variant::Bytes(b) => serde_json::Value::from_str(&String::from_utf8_lossy(b)).is_ok(),
+        Variant::Number(_) | Variant::Bool(_) | Variant::Null => true,
+        // `String([x])` is `String(x)`, but `""` for null. Other arrays join with "," or are empty.
+        Variant::Array(items) => matches!(items.as_slice(), [item] if !item.is_null() && json_parses(item)),
+        _ => false,
+    }
+}
+
 impl SwitchRuleOperator {
     fn apply(&self, a: &Variant, b: &Variant, c: &Variant, case: bool, _parts: &[Variant]) -> crate::Result<bool> {
         match self {
@@ -202,14 +214,15 @@ impl SwitchRuleOperator {
             Self::IsType => match b.as_str() {
                 Some("array") => Ok(a.is_array()),
                 Some("buffer") => Ok(a.is_bytes()),
-                Some("json") => Ok(serde_json::Value::from_str(a.as_str().unwrap_or_default()).is_ok()), // TODO FIXME
+                Some("json") => Ok(json_parses(a)),
                 Some("null") => Ok(a.is_null()),
                 // `typeof a === "number" && !isNaN(a)`
                 Some("number") => Ok(a.as_f64().is_some_and(|f| !f.is_nan())),
                 Some("boolean") => Ok(a.is_bool()),
                 Some("string") => Ok(a.is_string()),
                 Some("object") => Ok(a.is_object()),
-                _ => Ok(false), // TODO
+                // `typeof a === b`: "undefined" is handled before, for a missing property.
+                _ => Ok(false),
             },
             Self::HasKey => match (a, b.as_str()) {
                 (Variant::Object(a), Some(b)) => Ok(a.contains_key(b)),

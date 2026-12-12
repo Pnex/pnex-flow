@@ -642,3 +642,14 @@ async fn test_should_check_if_input_is_indeed_false() {
     assert_eq!(msgs.len(), 1);
     assert_eq!(msgs[0]["payload"], false.into());
 }
+
+#[test]
+fn istype_json_follows_json_parse_of_string() {
+    let v = |j: serde_json::Value| Variant::deserialize(j).unwrap();
+    for yes in [json!("{\"a\":1}"), json!(5), json!(true), json!(null), json!([1]), json!(" [] ")] {
+        assert!(json_parses(&v(yes.clone())), "{yes}");
+    }
+    for no in [json!("{a:1}"), json!([]), json!([1, 2]), json!([null]), json!({"a": 1})] {
+        assert!(!json_parses(&v(no.clone())), "{no}");
+    }
+}

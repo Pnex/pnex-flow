@@ -101,9 +101,9 @@ Known Out-of-scope features:
 | External modules of the `function` node (`libs`) | deploy error, as upstream with `functionExternalModules: false` |
 | Node modules written in JavaScript (`RED.nodes.registerType`) | no loader. Node types are Rust and register at build time (D5). A package of `<userDir>/node_modules` with a JavaScript Node is not loaded, the log says it. Subflow modules load (D23, `palette.md`) |
 | `$moment` in JSONata | expression error |
-| A `logging` logger with a JavaScript `handler` | `NotSupported` when the Engine loads |
 | `httpNodeMiddleware` (an express middleware function) | `NotSupported` at start |
 | A regular expression in the URL of an `http in` Node (`/a/:id(\d+)`) | `NotSupported` at deploy |
+| A `logging` logger with a JavaScript `handler` | `NotSupported` when the Engine loads |
 | The multi-label public suffixes (`co.uk`, `github.io`) in the cookie jar of `http request` (D26) | the jar keeps a cookie with such a `Domain` for the redirects of one message. A top-level label or an IPv4 address is refused, as Upstream |
 | TLS keys and PKCS#12 files encrypted with RC2 or RC4 (AES and 3DES only) | `NotSupported` at the connection. Node.js 18 and later also refuse RC2 and RC4 |
 | MQTT v5 properties (`userProperties`, `sessionExpiry`, `topicAliasMaximum`, the `properties` of `birth`, `close`, `will`) in the `msg.broker` of a `connect` action | node error `NotSupported`. The other broker options apply, as Upstream `setOptions` |
@@ -162,6 +162,6 @@ The Python test bridge encodes a binary value as `{"$__el_type":"Buffer","data":
 ## 7. Remaining work
 
 - Upgrade to the latest Node-RED release (D12): see `roadmap.md`.
-- Fix the faked behaviours of `docs/journal/2026-12-10-audit.md`. They break requirement 3.
+- Close the open findings of `docs/journal/2026-12-10-audit.md`. The code still shows A8 (`check_patch`), A10 (`editorTheme` CSS), A13 (`dummy` node in each build) and A30 (no SIGTERM handler).
 - Serial nodes: test on a real device.
 - A partial deploy restarts the whole flow when a group of the flow changes. Node-RED restarts only the changed nodes.
