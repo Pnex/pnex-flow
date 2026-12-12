@@ -46,14 +46,23 @@ pub async fn serve_debug_view_html(Extension(state): Extension<Arc<WebState>>) -
 
     match tokio::fs::read_to_string(&file_path).await {
         Ok(content) => {
-            // TODO: Inject custom theme CSS like Node-RED does
-            // For now, just return the raw content
+            let css = state.theme.context["page"]["css"].as_array().cloned().unwrap_or_default();
             let mut headers = HeaderMap::new();
             headers.insert(header::CONTENT_TYPE, "text/html".parse().unwrap());
-            (headers, content).into_response()
+            (headers, insert_theme_css(&content, &css)).into_response()
         }
         Err(_) => (StatusCode::NOT_FOUND, "File not found").into_response(),
     }
+}
+
+/// Upstream `21-debug.js`: the CSS files of `editorTheme.page.css` in the pop-out debug window.
+fn insert_theme_css(content: &str, css: &[serde_json::Value]) -> String {
+    let links: String = css
+        .iter()
+        .filter_map(serde_json::Value::as_str)
+        .map(|style| format!("<link rel=\"stylesheet\" href=\"../../{style}\">\n"))
+        .collect();
+    content.replace("<!-- INSERT-THEME-CSS -->", &links)
 }
 
 /// Handle debug.js at root path (for main editor)
@@ -112,5 +121,15 @@ async fn serve_static_file(file_path: &std::path::Path, resource_path: &str) -> 
             (headers, content).into_response()
         }
         Err(_) => (StatusCode::NOT_FOUND, "File not found").into_response(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn debug_view_links_the_theme_css() {
+        let page = "<head><!-- INSERT-THEME-CSS --></head>";
+        let html = super::insert_theme_css(page, &[serde_json::json!("theme/css/a.css")]);
+        assert_eq!(html, "<head><link rel=\"stylesheet\" href=\"../../theme/css/a.css\">\n</head>");
     }
 }
