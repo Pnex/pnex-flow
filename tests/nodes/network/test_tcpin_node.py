@@ -22,14 +22,14 @@ async def _server_case(node, writes, expected):
     task = await _flow({"server": True, "host": "127.0.0.1", **node}, port, len(expected))
     try:
         await asyncio.sleep(0.15)
-        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        # Upstream `send`: one connection for each write, closed after it.
         for value in writes:
+            _, writer = await asyncio.open_connection("127.0.0.1", port)
             writer.write(value)
             await writer.drain()
+            writer.close(); await writer.wait_closed()
             await asyncio.sleep(0.15)
-        writer.write_eof()
         result = await task
-        writer.close(); await writer.wait_closed()
     finally:
         if not task.done():
             task.cancel()

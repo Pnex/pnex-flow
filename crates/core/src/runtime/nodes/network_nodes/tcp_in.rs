@@ -45,7 +45,10 @@ impl TcpInNode {
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn FlowNodeBehavior>> {
-        let tcp_config = TcpInNodeConfig::deserialize(&config.rest)?;
+        let mut tcp_config = TcpInNodeConfig::deserialize(&config.rest)?;
+        // Upstream: the editor stores `\n`, `\r` and `\t` as text.
+        tcp_config.newline =
+            tcp_config.newline.map(|n| n.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t"));
         let node = TcpInNode { base: state, config: tcp_config };
         Ok(Box::new(node))
     }
@@ -218,7 +221,8 @@ impl TcpInNode {
                             let end = index + delimiter.len();
                             let mut message = buffer.drain(..end).collect::<Vec<_>>();
                             message.truncate(index);
-                            if self.config.trim && delimiter.len() > 1 {
+                            // Upstream `trim` puts the delimiter back.
+                            if self.config.trim {
                                 message.extend_from_slice(delimiter);
                             }
                             return Ok(Some(message));
@@ -228,11 +232,7 @@ impl TcpInNode {
                         if bytes_read == 0 {
                             return if buffer.is_empty() { Ok(None) } else { Ok(Some(std::mem::take(buffer))) };
                         }
-                        let had_pending = !buffer.is_empty();
                         buffer.extend_from_slice(&temp_buf[..bytes_read]);
-                        if !had_pending && !buffer.windows(delimiter.len()).any(|part| part == delimiter) {
-                            return Ok(Some(std::mem::take(buffer)));
-                        }
                     }
                 }
 
