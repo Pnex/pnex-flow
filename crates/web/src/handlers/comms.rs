@@ -438,7 +438,12 @@ async fn handle_websocket(socket: WebSocket, state: Arc<WebState>) {
                             }
                             last_sent = tokio::time::Instant::now();
                         }
-                        Err(_) => {
+                        // shortcut: a slow editor loses the oldest messages and keeps its connection;
+                        // upstream buffers them without a limit.
+                        Err(broadcast::error::RecvError::Lagged(skipped)) => {
+                            log::warn!("WebSocket connection {connection_id_clone} lagged, skipped {skipped} messages");
+                        }
+                        Err(broadcast::error::RecvError::Closed) => {
                             log::debug!("WebSocket broadcast channel closed for connection: {connection_id_clone}");
                             if close_sender.is_cancelled() {
                                 let _ = sender.send(axum::extract::ws::Message::Close(None)).await;
