@@ -130,15 +130,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "69f7f8c3906b62b754cd5326047894316021dcfe5a194c8ea52bdd94934a3457"
 
 [[package]]
-name = "arrayvec"
-version = "0.7.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "async-lock"
 version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2465,8 +2456,6 @@ dependencies = [
  "pnex-flow-nodes-cbor",
  "pnex-flow-nodes-serialport",
  "pnex-flow-web",
- "semver",
- "serde",
  "serde_json",
  "tokio",
  "tokio-util",
@@ -2477,14 +2466,12 @@ name = "pnex-flow-core"
 version = "5.0.9"
 dependencies = [
  "anyhow",
- "arrayvec",
  "async-trait",
  "aws-lc-rs",
  "axum",
  "base64 0.22.1",
  "bcrypt",
  "bincode",
- "bumpalo",
  "bytes",
  "chrono",
  "config",
@@ -2522,12 +2509,10 @@ dependencies = [
  "scraper",
  "semver",
  "serde",
- "serde-xml-rs",
  "serde_json",
  "serde_with",
  "serde_yaml_ng",
  "sha2",
- "smallstr",
  "smallvec",
  "socket2",
  "thiserror 2.0.12",
@@ -2537,7 +2522,6 @@ dependencies = [
  "tokio-tungstenite",
  "tokio-util",
  "url",
- "urlencoding",
  "uuid",
  "webpki-roots",
 ]
@@ -2627,7 +2611,6 @@ dependencies = [
  "sha2",
  "tokio",
  "tokio-rustls",
- "tokio-tungstenite",
  "tokio-util",
  "tower",
  "tower-http",
@@ -3332,18 +3315,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde-xml-rs"
-version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53630160a98edebde0123eb4dfd0fce6adff091b2305db3154a9e920206eb510"
-dependencies = [
- "log 0.4.27",
- "serde",
- "thiserror 1.0.69",
- "xml-rs",
-]
-
-[[package]]
 name = "serde_core"
 version = "1.0.229"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3546,16 +3517,6 @@ name = "slab"
 version = "0.4.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
-
-[[package]]
-name = "smallstr"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63b1aefdf380735ff8ded0b15f31aab05daf1f70216c01c02a12926badd1df9d"
-dependencies = [
- "serde",
- "smallvec",
-]
 
 [[package]]
 name = "smallvec"
@@ -4210,12 +4171,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "urlencoding"
-version = "2.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "daf8dba3b7eb870caf1ddeed7bc9d2a049f3cfdfae7cb521b087cc33ae4c49da"
-
-[[package]]
 name = "utf-8"
 version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4649,12 +4604,6 @@ name = "writeable"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ea2f10b9bb0928dfb1b42b65e1f9e36f7f54dbdf08457afefb38afcdec4fa2bb"
-
-[[package]]
-name = "xml-rs"
-version = "0.8.26"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a62ce76d9b56901b19a74f19431b0d8b3bc7ca4ad685a746dfd78ca8f4fc6bda"
 
 [[package]]
 name = "yoke"

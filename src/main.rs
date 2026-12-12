@@ -10,7 +10,6 @@ include!(concat!(env!("OUT_DIR"), "/__use_node_plugins.rs"));
 
 mod app;
 mod cliargs;
-mod commands;
 mod config;
 mod consts;
 mod defaults;

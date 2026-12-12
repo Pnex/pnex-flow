@@ -68,12 +68,9 @@ regex = "1"
 thiserror = "2"
 nom = "^8.0"
 tokio-cron-scheduler = "^0.15"
-bumpalo = "3"
 clap = { version = "4", features = ["derive"] }
 itertools = "^0.14"
-arrayvec = "0.7"
 smallvec = "1"
-smallstr = { version = "0.3", features = ["serde", "std", "union"] }
 inventory = "0.3"
 uuid = { version = "1.0", features = ["v4", "serde"] }
 futures = "0.3"
@@ -133,7 +130,6 @@ httpdate = "1"
 tokio-tungstenite = { version = "0.26.2", features = [
     "rustls-tls-native-roots",
 ] }
-serde-xml-rs = { version = "0.8.1" }
 quick-xml = { version = "0.42", features = ["serialize"] }
 scraper = "0.22"
 axum = { version = "0.8.4", default-features = false, features = [
@@ -157,9 +153,7 @@ log.workspace = true
 tokio = { workspace = true, features = ["signal"] }
 tokio-util.workspace = true
 config.workspace = true
-semver.workspace = true
 serde_json.workspace = true
-serde = { workspace = true, features = ["derive"] }
 log4rs.workspace = true
 async-trait.workspace = true
 once_cell.workspace = true

@@ -65,27 +65,6 @@ pub enum Commands {
 }
 
 impl CliArgs {
-    /*
-    /// Get the actual flows path, considering user_dir if provided
-    pub fn get_flows_path(&self, flows_path: Option<String>) -> String {
-        if let Some(flows_path) = flows_path {
-            flows_path
-        } else {
-            let base_dir = if let Some(ref user_dir) = self.user_dir {
-                std::path::PathBuf::from(user_dir)
-            } else {
-                std::env::home_dir().expect("Can not found the $HOME dir!!!").join(consts::DEFAULT_HOME_DIR_NAME)
-            };
-            base_dir.join("flows.json").to_string_lossy().to_string()
-        }
-    }
-
-    /// Returns true if flows_path is user-specified, false if default
-    pub fn is_flows_path_user(&self, flows_path: &Option<String>) -> bool {
-        flows_path.is_some()
-    }
-    */
-
     /// Merge CliArgs into config::Config, overriding config values with CLI values if set
     pub fn merge_into_config_builder(
         &self,

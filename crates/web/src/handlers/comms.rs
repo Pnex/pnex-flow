@@ -28,8 +28,6 @@ pub type NodeRedMessageBatch = Vec<NodeRedMessage>;
 /// WebSocket connection manager
 #[derive(Debug, Clone)]
 pub struct CommsManager {
-    /// Broadcast channel sender
-    pub broadcast_tx: broadcast::Sender<String>,
     /// Active connections
     pub connections: Arc<RwLock<HashMap<String, ConnectionInfo>>>,
     /// The retained messages by topic, sent to a connection when it subscribes to a matching topic
@@ -134,18 +132,12 @@ impl CommsManager {
         });
     }
     pub fn new() -> Self {
-        let (broadcast_tx, _) = broadcast::channel(1000);
-        Self { broadcast_tx, connections: Arc::new(RwLock::new(HashMap::new())), retained: Default::default() }
+        Self { connections: Arc::new(RwLock::new(HashMap::new())), retained: Default::default() }
     }
 
     /// Create a single Node-RED message
     pub fn create_message(topic: &str, data: &serde_json::Value) -> NodeRedMessage {
         NodeRedMessage { topic: topic.to_string(), data: data.clone() }
-    }
-
-    /// Create a batch of Node-RED messages
-    pub fn create_batch(messages: Vec<(String, serde_json::Value)>) -> NodeRedMessageBatch {
-        messages.into_iter().map(|(topic, data)| NodeRedMessage { topic, data }).collect()
     }
 
     /// Serialize message batch to string
@@ -199,11 +191,6 @@ impl CommsManager {
             let mut subscriptions = connection.subscriptions.write().await;
             subscriptions.remove(topic);
         }
-    }
-
-    /// Broadcast message to all connections (legacy format, for compatibility)
-    pub async fn broadcast(&self, message: &str) {
-        let _ = self.broadcast_tx.send(message.to_string());
     }
 
     /// Send message to subscribers of a specific topic (Node-RED format)
@@ -262,50 +249,6 @@ impl CommsManager {
             .collect();
         messages.sort_by(|a, b| a.topic.cmp(&b.topic));
         messages
-    }
-
-    /// Send a single message to a connection
-    pub async fn send_to_connection(&self, connection_id: &str, topic: &str, data: &serde_json::Value) {
-        let message = Self::create_message(topic, data);
-        let batch = vec![message];
-        let message_str = Self::serialize_batch(&batch);
-
-        let connections = self.connections.read().await;
-        if let Some(connection) = connections.get(connection_id) {
-            let _ = connection.tx.send(message_str);
-        }
-    }
-
-    /// Send a batch of messages to subscribers of a specific topic
-    pub async fn send_batch_to_topic(&self, topic: &str, batch: &NodeRedMessageBatch) {
-        let message_str = Self::serialize_batch(batch);
-
-        log::debug!("Sending batch to topic '{topic}': {message_str}");
-
-        let connections = self.connections.read().await;
-        for connection in connections.values() {
-            let subscriptions = connection.subscriptions.read().await;
-            if subscriptions.iter().any(|sub| topic_matches(sub, topic)) {
-                let _ = connection.tx.send(message_str.clone());
-            }
-        }
-    }
-
-    /// Broadcast message to all connections (Node-RED format)
-    pub async fn broadcast_message(&self, topic: &str, data: &serde_json::Value) {
-        let message = Self::create_message(topic, data);
-        let batch = vec![message];
-        let message_str = Self::serialize_batch(&batch);
-
-        log::debug!("Broadcasting message to all connections: {message_str}");
-
-        let _ = self.broadcast_tx.send(message_str);
-    }
-
-    /// Broadcast a batch of messages to all connections
-    pub async fn broadcast_batch(&self, batch: &NodeRedMessageBatch) {
-        let message_str = Self::serialize_batch(batch);
-        let _ = self.broadcast_tx.send(message_str);
     }
 
     /// Start debug message listener task
@@ -388,19 +331,6 @@ impl CommsManager {
                 }
             }
         });
-    }
-
-    /// Send debug message
-    pub async fn send_debug_message(&self, node_id: &str, node_name: &str, msg_data: serde_json::Value) {
-        let debug_data = serde_json::json!({
-            "id": node_id,
-            "name": node_name,
-            "msg": msg_data,
-            "timestamp": chrono::Utc::now().timestamp_millis(),
-            "_msgid": uuid::Uuid::new_v4().to_string()
-        });
-
-        self.send_to_topic("debug", &debug_data).await;
     }
 
     /// Send node status update
