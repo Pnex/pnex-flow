@@ -986,64 +986,12 @@ fn escape_stray_percent(url: &str) -> String {
     format!("{host_path}?{out}")
 }
 
-/// The characters that mustache.js escapes and the mustache crate does not, each with a
-/// private-use marker that stands for it in the data during the render.
-const JS_ONLY_ESCAPES: [(char, &str, char); 3] =
-    [('/', "&#x2F;", '\u{E000}'), ('`', "&#x60;", '\u{E001}'), ('=', "&#x3D;", '\u{E002}')];
-/// The bounds of the output of an unescaped tag (`{{{name}}}`, `{{& name}}`).
-const RAW_OPEN: char = '\u{E003}';
-const RAW_CLOSE: char = '\u{E004}';
-
-/// The data of a render: the markers in the strings, and the numbers as JavaScript writes them.
-fn mustache_data(value: serde_json::Value) -> serde_json::Value {
-    use serde_json::Value;
-    match value {
-        Value::String(text) => Value::String(
-            text.chars()
-                .map(|c| JS_ONLY_ESCAPES.iter().find(|(ch, _, _)| *ch == c).map(|(_, _, m)| *m).unwrap_or(c))
-                .collect(),
-        ),
-        // A float that is not an integer, or a large one: `String(number)` (it is truthy anyway).
-        Value::Number(n) if n.as_i64().is_none() && n.as_u64().is_none() => Value::String(js::number_string(&n)),
-        Value::Array(items) => Value::Array(items.into_iter().map(mustache_data).collect()),
-        Value::Object(map) => Value::Object(map.into_iter().map(|(k, v)| (k, mustache_data(v))).collect()),
-        other => other,
-    }
-}
-
-/// `mustache.render(nodeUrl, msg)`, with the escape table of mustache.js: an escaped tag also
-/// escapes `/`, `` ` `` and `=`.
+/// `mustache.render(nodeUrl, msg)`. A template that does not compile stays as it is.
 fn render_mustache(template: &str, msg: &Msg) -> String {
-    let render = |template: &str, data: serde_json::Value| {
-        let data = mustache::to_data(data).ok()?;
-        mustache::compile_str(template).ok()?.render_data_to_string(&data).ok()
-    };
-    let Ok(data) = serde_json::to_value(msg) else {
-        return template.to_owned();
-    };
-    // A template with its own delimiters or with the markers: the escape of the crate only.
-    if template.contains("{{=") || template.chars().any(|c| ('\u{E000}'..='\u{E004}').contains(&c)) {
-        return render(template, data).unwrap_or_else(|| template.to_owned());
+    match serde_json::to_value(msg) {
+        Ok(data) => crate::text::mustache::render(template, data).unwrap_or_else(|_| template.to_owned()),
+        Err(_) => template.to_owned(),
     }
-    let raw_tags = regex::Regex::new(r"\{\{\{[^}]*\}\}\}|\{\{&[^}]*\}\}").expect("regex");
-    let marked = raw_tags.replace_all(template, |c: &regex::Captures| format!("{RAW_OPEN}{}{RAW_CLOSE}", &c[0]));
-    let Some(rendered) = render(&marked, mustache_data(data)) else {
-        return template.to_owned();
-    };
-    let mut out = String::with_capacity(rendered.len());
-    let mut raw = false;
-    for c in rendered.chars() {
-        match c {
-            RAW_OPEN => raw = true,
-            RAW_CLOSE => raw = false,
-            _ => match JS_ONLY_ESCAPES.iter().find(|(_, _, m)| *m == c) {
-                Some((ch, _, _)) if raw => out.push(*ch),
-                Some((_, entity, _)) => out.push_str(entity),
-                None => out.push(c),
-            },
-        }
-    }
-    out
 }
 
 #[async_trait::async_trait]

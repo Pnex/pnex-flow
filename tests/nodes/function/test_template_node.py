@@ -1,8 +1,4 @@
-import json
 import pytest
-import pytest_asyncio
-import asyncio
-import os
 
 from tests import *
 
@@ -97,193 +93,86 @@ class TestTemplateNode:
     @pytest.mark.asyncio
     @pytest.mark.it('env var should modify payload from env variable')
     async def test_0005(self):
-        # Set environment variable for test
-        os.environ['TEST'] = 'xyzzy'
-        try:
-            node = {
-                "id": "1", "type": "template", "z": "1", "field": "payload", 
-                "template": "payload={{env.TEST}}", "wires": [["2"]]
-            }
-            console_node = {"id": "2", "type": "test-once", "z": "1"}
-            flows = [{"id": "1", "type": "tab"}, node, console_node]
-            
-            msgs = await run_flow_with_msgs_ntimes(flows, [
-                {"payload": "foo", "topic": "bar"}
-            ], 1)
-            
-            assert msgs[0]['payload'] == 'payload=xyzzy'
-        finally:
-            if 'TEST' in os.environ:
-                del os.environ['TEST']
+        """Upstream sets `process.env.TEST`. PNeX Flow never gives the process env to flows (SEC-3),
+        so the variable is an env variable of the tab: the lookup of the node is the same."""
+        flows = [{"id": "t1", "type": "tab", "env": [{"name": "TEST", "value": "xyzzy", "type": "str"}]},
+                 {"id": "1", "type": "template", "z": "t1", "field": "payload",
+                  "template": "payload={{env.TEST}}", "wires": [["2"]]},
+                 {"id": "2", "type": "test-once", "z": "t1"}]
+        msgs = await run_flow_with_msgs_ntimes(flows, [{"payload": "foo", "topic": "bar"}], 1)
+        assert msgs[0]['payload'] == 'payload=xyzzy'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from flow context')
     async def test_0006(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{flow.value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        # We'll test this with a simple template that should work
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
-        # The context value might not be set, so we just verify the template processing
+        msgs = await _run_with_context('payload={{flow.value}}', [{'t': 'set', 'p': 'value', 'pt': 'flow', 'to': 'foo', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
-        # The actual payload will depend on whether flow context is supported
+        assert msgs[0]['payload'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from persistable flow context')
     async def test_0007(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{flow[memory1].value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{flow[memory1].value}}', [{'t': 'set', 'p': '#:(memory1)::value', 'pt': 'flow', 'to': 'foo', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
-        # Context handling may not be fully implemented
+        assert msgs[0]['payload'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should handle nested context tags - property not set')
     async def test_0008(self):
-        template = "{{#flow.time}}time={{flow.time}}{{/flow.time}}{{^flow.time}}!time{{/flow.time}}{{#flow.random}}random={{flow.random}}randomtime={{flow.randomtime}}{{/flow.random}}{{^flow.random}}!random{{/flow.random}}"
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": template, "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('{{#flow.time}}time={{flow.time}}{{/flow.time}}{{^flow.time}}!time{{/flow.time}}{{#flow.random}}random={{flow.random}}randomtime={{flow.randomtime}}{{/flow.random}}{{^flow.random}}!random{{/flow.random}}', [])
         assert msgs[0]['topic'] == 'bar'
-        # Should output '!time!random' when properties not set
-        # assert msgs[0]['payload'] == '!time!random'
+        assert msgs[0]['payload'] == '!time!random'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should handle nested context tags - property set')
     async def test_0009(self):
-        template = "{{#flow.time}}time={{flow.time}}{{/flow.time}}{{^flow.time}}!time{{/flow.time}}{{#flow.random}}random={{flow.random}}randomtime={{flow.randomtime}}{{/flow.random}}{{^flow.random}}!random{{/flow.random}}"
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": template, "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('{{#flow.time}}time={{flow.time}}{{/flow.time}}{{^flow.time}}!time{{/flow.time}}{{#flow.random}}random={{flow.random}}randomtime={{flow.randomtime}}{{/flow.random}}{{^flow.random}}!random{{/flow.random}}', [{'t': 'set', 'p': 'time', 'pt': 'flow', 'to': '123', 'tot': 'str'}, {'t': 'set', 'p': 'random', 'pt': 'flow', 'to': '456', 'tot': 'str'}, {'t': 'set', 'p': 'randomtime', 'pt': 'flow', 'to': '789', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
-        # Should output 'time=123random=456randomtime=789' when properties are set
+        assert msgs[0]['payload'] == 'time=123random=456randomtime=789'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from two persistable flow context')
     async def test_0010(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{flow[memory1].value}}/{{flow[memory2].value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{flow[memory1].value}}/{{flow[memory2].value}}', [{'t': 'set', 'p': '#:(memory1)::value', 'pt': 'flow', 'to': 'foo', 'tot': 'str'}, {'t': 'set', 'p': '#:(memory2)::value', 'pt': 'flow', 'to': 'bar', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
+        assert msgs[0]['payload'] == 'payload=foo/bar'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from global context')
     async def test_0011(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{global.value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{global.value}}', [{'t': 'set', 'p': 'value', 'pt': 'global', 'to': 'foo', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
+        assert msgs[0]['payload'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from persistable global context')
     async def test_0012(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{global[memory1].value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{global[memory1].value}}', [{'t': 'set', 'p': '#:(memory1)::value', 'pt': 'global', 'to': 'foo', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
+        assert msgs[0]['payload'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from two persistable global context')
     async def test_0013(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{global[memory1].value}}/{{global[memory2].value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{global[memory1].value}}/{{global[memory2].value}}', [{'t': 'set', 'p': '#:(memory1)::value', 'pt': 'global', 'to': 'foo', 'tot': 'str'}, {'t': 'set', 'p': '#:(memory2)::value', 'pt': 'global', 'to': 'bar', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
+        assert msgs[0]['payload'] == 'payload=foo/bar'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify payload from persistable flow & global context')
     async def test_0014(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", 
-            "template": "payload={{flow[memory1].value}}/{{global[memory1].value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        msgs = await _run_with_context('payload={{flow[memory1].value}}/{{global[memory1].value}}', [{'t': 'set', 'p': '#:(memory1)::value', 'pt': 'flow', 'to': 'foo', 'tot': 'str'}, {'t': 'set', 'p': '#:(memory1)::value', 'pt': 'global', 'to': 'bar', 'tot': 'str'}])
         assert msgs[0]['topic'] == 'bar'
+        assert msgs[0]['payload'] == 'payload=foo/bar'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should handle missing node context')
     async def test_0015(self):
-        # Missing z property test
-        node = {
-            "id": "1", "type": "template", "field": "payload", 
-            "template": "payload={{flow.value}},{{global.value}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once"}
-        flows = [node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
+        # Without `z`, the nodes are in the global flow, as upstream.
+        node = {"id": "1", "type": "template", "field": "payload",
+                "template": "payload={{flow.value}},{{global.value}}", "wires": [["2"]]}
+        msgs = await run_flow_with_msgs_ntimes([node, {"id": "2", "type": "test-once"}],
+                                               [{"payload": "foo", "topic": "bar"}], 1)
         assert msgs[0]['topic'] == 'bar'
         assert msgs[0]['payload'] == 'payload=,'
 
@@ -327,75 +216,39 @@ class TestTemplateNode:
     @pytest.mark.asyncio
     @pytest.mark.it('should modify flow context')
     async def test_0018(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", "fieldType": "flow",
-            "template": "payload={{payload}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
-        # Message should be intact
+        msgs = await _run_and_read_context('payload', 'flow', 'payload')
+        # The message is intact, the result is in the context.
         assert msgs[0]['topic'] == 'bar'
         assert msgs[0]['payload'] == 'foo'
-        # Result should be in flow context (not directly testable here)
+        assert msgs[0]['ctx'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify persistable flow context')
     async def test_0019(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "#:(memory1)::payload", "fieldType": "flow",
-            "template": "payload={{payload}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
-        # Message should be intact
+        msgs = await _run_and_read_context('#:(memory1)::payload', 'flow', '#:(memory1)::payload')
+        # The message is intact, the result is in the context.
         assert msgs[0]['topic'] == 'bar'
         assert msgs[0]['payload'] == 'foo'
+        assert msgs[0]['ctx'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify global context')
     async def test_0020(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "payload", "fieldType": "global",
-            "template": "payload={{payload}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
-        # Message should be intact
+        msgs = await _run_and_read_context('payload', 'global', 'payload')
+        # The message is intact, the result is in the context.
         assert msgs[0]['topic'] == 'bar'
         assert msgs[0]['payload'] == 'foo'
+        assert msgs[0]['ctx'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should modify persistable global context')
     async def test_0021(self):
-        node = {
-            "id": "1", "type": "template", "z": "1", "field": "#:(memory1)::payload", "fieldType": "global",
-            "template": "payload={{payload}}", "wires": [["2"]]
-        }
-        console_node = {"id": "2", "type": "test-once", "z": "1"}
-        flows = [{"id": "1", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": "foo", "topic": "bar"}
-        ], 1)
-        
-        # Message should be intact
+        msgs = await _run_and_read_context('#:(memory1)::payload', 'global', '#:(memory1)::payload')
+        # The message is intact, the result is in the context.
         assert msgs[0]['topic'] == 'bar'
         assert msgs[0]['payload'] == 'foo'
+        assert msgs[0]['ctx'] == 'payload=foo'
+
 
     @pytest.mark.asyncio
     @pytest.mark.it('should handle if the field isn\'t set')
@@ -423,15 +276,8 @@ class TestTemplateNode:
         }
         console_node = {"id": "2", "type": "test-once", "z": "0"}
         flows = [{"id": "0", "type": "tab"}, node, console_node]
-        
-        msgs = await run_flow_with_msgs_ntimes(flows, [
-            {"payload": {"doh": {"rei": {"me": "foo"}}}}
-        ], 1)
-        
-        # Should have deep property set
-        assert 'topic' in msgs[0]
-        if isinstance(msgs[0]['topic'], dict) and 'foo' in msgs[0]['topic']:
-            assert msgs[0]['topic']['foo']['bar'] == 'payload=foo'
+        msgs = await run_flow_with_msgs_ntimes(flows, [{"payload": {"doh": {"rei": {"me": "foo"}}}}], 1)
+        assert msgs[0]['topic']['foo']['bar'] == 'payload=foo'
 
     @pytest.mark.asyncio
     @pytest.mark.it('should handle block contexts objects')
@@ -454,14 +300,30 @@ class TestTemplateNode:
     async def test_0025(self):
         node = {
             "id": "1", "z": "0", "type": "template", "field": "payload",
-            "template": "payload={{payload", "wires": [["2"]]  # Unclosed tag
+            "template": "payload={{payload", "wires": [["2"]]
         }
-        console_node = {"id": "2", "type": "test-once", "z": "0"}
-        flows = [{"id": "0", "type": "tab"}, node, console_node]
-        
-        flows.append({"id": "3", "z": "0", "type": "catch", "scope": ["1"], "uncaught": False, "wires": [["2"]]})
-        take_node_logs()
+        flows = [{"id": "0", "type": "tab"}, node, {"id": "2", "type": "test-once", "z": "0"},
+                 {"id": "3", "z": "0", "type": "catch", "scope": ["1"], "uncaught": False, "wires": [["2"]]}]
         msgs = await run_flow_with_msgs_ntimes(flows, [{"nid": "1", "msg": {"payload": "foo"}}], 1)
-        assert "error" in msgs[0]
         assert msgs[0]["error"]["source"]["type"] == "template"
-        assert "Template compilation error" in msgs[0]["error"]["message"]
+        assert msgs[0]["error"]["message"].startswith("Unclosed tag at ")
+
+
+async def _run_with_context(template, rules):
+    """Upstream sets the context with `n1.context()` before `n1.receive`: here a change node does it."""
+    flows = [{"id": "t1", "type": "tab"},
+             {"id": "0", "type": "change", "z": "t1", "rules": rules, "wires": [["1"]]},
+             {"id": "1", "type": "template", "z": "t1", "field": "payload", "template": template, "wires": [["2"]]},
+             {"id": "2", "type": "test-once", "z": "t1"}]
+    return await run_flow_with_msgs_ntimes(flows, [{"nid": "0", "msg": {"payload": "foo", "topic": "bar"}}], 1)
+
+
+async def _run_and_read_context(field, field_type, key):
+    """Upstream reads the context with `n2.context()`: here a change node copies it to `msg.ctx`."""
+    flows = [{"id": "t1", "type": "tab"},
+             {"id": "1", "type": "template", "z": "t1", "field": field, "fieldType": field_type,
+              "template": "payload={{payload}}", "wires": [["3"]]},
+             {"id": "3", "type": "change", "z": "t1", "wires": [["2"]],
+              "rules": [{"t": "set", "p": "ctx", "pt": "msg", "to": key, "tot": field_type}]},
+             {"id": "2", "type": "test-once", "z": "t1"}]
+    return await run_flow_with_msgs_ntimes(flows, [{"payload": "foo", "topic": "bar"}], 1)

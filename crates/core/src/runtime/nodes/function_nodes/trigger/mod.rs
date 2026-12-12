@@ -2,7 +2,6 @@ use crate::runtime::eval;
 use crate::runtime::flow::Flow;
 use crate::runtime::model::RedPropertyType;
 use crate::runtime::nodes::{with_uow, *};
-use mustache::MapBuilder;
 use pnex_flow_macro::*;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -402,7 +401,10 @@ impl TriggerNode {
         match payload_type {
             PayloadType::NoOutput => Ok(None),
             PayloadType::String if value.contains("{{") => {
-                Ok(Some(Variant::String(render_mustache_template(value, msg).unwrap_or_else(|_| value.to_string()))))
+                // Upstream `mustache.render(node.op1, msg)`.
+                let rendered = crate::text::mustache::render(value, serde_json::to_value(msg)?)
+                    .map_err(crate::PnexFlowError::InvalidOperation)?;
+                Ok(Some(Variant::String(rendered)))
             }
             other => Ok(self.config.get_payload_value(other, value, msg.get("payload"))),
         }
@@ -732,38 +734,4 @@ impl FlowNodeBehavior for TriggerNode {
             event.cancel_token.cancel();
         }
     }
-}
-
-fn render_mustache_template(template_str: &str, msg: &Msg) -> crate::Result<String> {
-    let msg_json = serde_json::to_value(msg)?;
-    let mut context_map = MapBuilder::new();
-    if let serde_json::Value::Object(obj) = &msg_json {
-        for (key, value) in obj {
-            match value {
-                serde_json::Value::String(s) => {
-                    context_map = context_map.insert_str(key, s);
-                }
-                serde_json::Value::Number(n) => {
-                    context_map = context_map.insert_str(key, n.to_string());
-                }
-                serde_json::Value::Bool(b) => {
-                    context_map = context_map.insert_str(key, b.to_string());
-                }
-                serde_json::Value::Null => {
-                    context_map = context_map.insert_str(key, "");
-                }
-                _ => {
-                    let s = serde_json::to_string(value).unwrap_or_default();
-                    context_map = context_map.insert_str(key, &s);
-                }
-            }
-        }
-    }
-    let context = context_map.build();
-    let template = mustache::compile_str(template_str)
-        .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Mustache compile error: {e}")))?;
-    let result = template
-        .render_data_to_string(&context)
-        .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Mustache render error: {e}")))?;
-    Ok(result)
 }

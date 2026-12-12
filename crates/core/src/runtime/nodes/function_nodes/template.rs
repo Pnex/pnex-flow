@@ -3,7 +3,6 @@
 // Based on Node-RED 80-template.js
 
 use async_trait::async_trait;
-use mustache::{Data, MapBuilder};
 use pnex_flow_macro::*;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -108,130 +107,178 @@ impl TemplateNode {
         Ok(Box::new(TemplateNode { base: base_node, config }))
     }
 
-    /// Set a nested field in the message using dot notation
-    fn set_nested_field(&self, msg: &mut Msg, field_path: &str, value: Variant) -> crate::Result<()> {
-        // Use the Msg's set_nav method for proper nested property assignment
-        msg.set_nav(field_path, value, true)
+    /// The names of the tags of a template that read the env or a context (upstream
+    /// `extractTokens` with `parseEnv` and `parseContext`).
+    fn context_tokens(template: &str) -> Vec<String> {
+        static TAG: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+            regex::Regex::new(r"\{\{\{?\s*[#^/&]?\s*((?:env|flow|global)[^\s}]*)\s*\}?\}\}").expect("regex")
+        });
+        let mut names: Vec<String> = TAG.captures_iter(template).map(|c| c[1].to_owned()).collect();
+        names.sort();
+        names.dedup();
+        names
     }
 
-    /// Create template context from message
-    fn create_template_context(&self, msg: &Msg) -> crate::Result<Data> {
-        // Convert message to JSON and use that as the context
-        let msg_json = serde_json::to_value(msg)?;
+    /// The value of a token: an env variable of the node, or a flow or global context value.
+    async fn resolve_token(&self, name: &str) -> crate::Result<Option<Variant>> {
+        static CONTEXT: std::sync::LazyLock<regex::Regex> =
+            std::sync::LazyLock::new(|| regex::Regex::new(r"^(flow|global)(\[(\w+)\])?\.(.+)").expect("regex"));
+        if let Some(env_name) = name.strip_prefix("env.") {
+            return Ok(Some(self.base.envs.evalute_env(env_name).unwrap_or_else(|| Variant::String(String::new()))));
+        }
+        let Some(caps) = CONTEXT.captures(name) else {
+            return Ok(None);
+        };
+        let context = match &caps[1] {
+            "flow" => self.flow().map(|f| f.context().clone()),
+            _ => self.engine().map(|e| e.context().clone()),
+        };
+        let Some(context) = context else {
+            return Ok(None);
+        };
+        context.get_value(&caps[4], caps.get(3).map(|m| m.as_str()), &[]).await
+    }
 
-        // Create a context map that includes the message data and environment
-        let mut context_map = MapBuilder::new();
-        let is_json_output = self.config.output == TemplateOutputType::Json;
-
-        // Add all message properties to context
-        if let serde_json::Value::Object(obj) = &msg_json {
-            for (key, value) in obj {
-                match value {
-                    serde_json::Value::String(s) => {
-                        if is_json_output {
-                            // For JSON output mode, automatically escape the string value
-                            let json_escaped = serde_json::to_string(s).unwrap_or_else(|_| format!("\"{s}\""));
-                            // Remove the surrounding quotes from the JSON string since mustache will add them
-                            let trimmed = if json_escaped.len() >= 2
-                                && json_escaped.starts_with('"')
-                                && json_escaped.ends_with('"')
-                            {
-                                &json_escaped[1..json_escaped.len() - 1]
-                            } else {
-                                &json_escaped
-                            };
-                            context_map = context_map.insert_str(key, trimmed);
-                            // Also provide a *_json field with proper JSON escaping/quoting for backward compatibility
-                            context_map = context_map.insert_str(format!("{key}_json"), trimmed);
-                        } else {
-                            context_map = context_map.insert_str(key, s);
-                        }
-                    }
-                    serde_json::Value::Number(n) => {
-                        context_map = context_map.insert_str(key, n.to_string());
-                        if is_json_output {
-                            context_map = context_map.insert_str(format!("{key}_json"), n.to_string());
-                        }
-                    }
-                    serde_json::Value::Bool(b) => {
-                        context_map = context_map.insert_str(key, b.to_string());
-                        if is_json_output {
-                            context_map = context_map.insert_str(format!("{key}_json"), b.to_string());
-                        }
-                    }
-                    serde_json::Value::Null => {
-                        let null_str = if is_json_output { "null" } else { "" };
-                        context_map = context_map.insert_str(key, null_str);
-                        if is_json_output {
-                            context_map = context_map.insert_str(format!("{key}_json"), "null");
-                        }
-                    }
-                    _ => {
-                        // For complex types, serialize them and use serde_json directly
-                        context_map = context_map.insert(key, value).map_err(|e| {
-                            crate::PnexFlowError::invalid_operation(&format!("Template context error: {e}"))
-                        })?;
-                        if is_json_output {
-                            let json_escaped = serde_json::to_string(value).unwrap_or_else(|_| "null".to_string());
-                            context_map = context_map.insert_str(format!("{key}_json"), &json_escaped);
-                        }
-                    }
-                }
+    /// `mustache.render(template, new NodeContext(msg, ...))`: the message first, then the
+    /// resolved env and context tokens.
+    async fn render(&self, template: &str, msg: &Msg) -> crate::Result<String> {
+        let mut data = serde_json::to_value(msg)?;
+        // `escapeStrings` of the JSON output: the strings of the message stay valid in a JSON string.
+        if self.config.output == TemplateOutputType::Json {
+            escape_strings(&mut data);
+        }
+        for name in Self::context_tokens(template) {
+            let path: Vec<&str> = name.split('.').collect();
+            if lookup(&data, &path).is_some() {
+                continue;
+            }
+            if let Some(value) = self.resolve_token(&name).await? {
+                insert(&mut data, &path, serde_json::to_value(&value)?);
             }
         }
-
-        // Add environment variables
-        let env_vars: std::collections::HashMap<String, String> = std::env::vars().collect();
-        context_map = context_map
-            .insert("env", &env_vars)
-            .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Template context error: {e}")))?;
-
-        Ok(context_map.build())
+        crate::text::mustache::render(template, data).map_err(|e| crate::PnexFlowError::InvalidOperation(e).into())
     }
 
-    /// Parse and render template
-    fn render_template(&self, template_str: &str, msg: &Msg) -> crate::Result<String> {
-        // Check if syntax is plain - if so, return template as-is without processing
-        if self.config.syntax == TemplateSyntaxType::Plain {
-            return Ok(template_str.to_string());
-        }
-
-        let context = self.create_template_context(msg)?;
-
-        // Use mustache::compile and render
-        let template = mustache::compile_str(template_str)
-            .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Template compilation error: {e}")))?;
-
-        let result = template
-            .render_data_to_string(&context)
-            .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Template rendering error: {e}")))?;
-        Ok(result)
-    }
-
-    /// Convert output to specified format
-    fn convert_output(&self, rendered: String) -> crate::Result<Variant> {
+    /// Upstream `output`: parse the text of the JSON and YAML outputs.
+    fn convert_output(&self, rendered: Variant) -> crate::Result<Variant> {
+        let text = || rendered.as_str().map(str::to_owned).unwrap_or_default();
         match self.config.output {
             TemplateOutputType::Json => {
-                let json_value: serde_json::Value = serde_json::from_str(&rendered)
-                    .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("JSON parsing error: {e}")))?;
+                let json_value: serde_json::Value =
+                    serde_json::from_str(&text()).map_err(|e| crate::PnexFlowError::InvalidOperation(e.to_string()))?;
                 Ok(Variant::from(json_value))
             }
             TemplateOutputType::Yaml => {
                 #[cfg(feature = "nodes_yaml")]
                 {
-                    let yaml_value: serde_json::Value = serde_yaml_ng::from_str(&rendered)
-                        .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("YAML parsing error: {e}")))?;
+                    let yaml_value: serde_json::Value = serde_yaml_ng::from_str(&text())
+                        .map_err(|e| crate::PnexFlowError::InvalidOperation(e.to_string()))?;
                     Ok(Variant::from(yaml_value))
                 }
                 #[cfg(not(feature = "nodes_yaml"))]
                 {
-                    Err(crate::PnexFlowError::invalid_operation(
-                        "YAML format requires 'nodes_yaml' feature to be enabled",
-                    ))
+                    Err(crate::PnexFlowError::NotSupported(
+                        "the YAML output of the template node needs the `nodes_yaml` feature".to_owned(),
+                    )
+                    .into())
                 }
             }
-            TemplateOutputType::Str => Ok(Variant::String(rendered)), // Default to string
+            TemplateOutputType::Str => Ok(rendered),
         }
+    }
+
+    async fn handle(&self, msg: MsgHandle, cancel: CancellationToken) -> crate::Result<()> {
+        let guard = msg.read().await;
+        // `msg.template` is the template when the node has none.
+        let template = match guard.get("template") {
+            Some(from_msg) if self.config.template.is_empty() => from_msg.clone(),
+            _ => Variant::String(self.config.template.clone()),
+        };
+        let value = match self.config.syntax {
+            TemplateSyntaxType::Mustache => {
+                let Some(text) = template.as_str() else {
+                    return Err(crate::PnexFlowError::InvalidOperation(format!(
+                        "Invalid template! Template should be a \"string\" but \"{}\" was given as the first argument for mustache#render(template, view, partials)",
+                        js_type_name(&template)
+                    ))
+                    .into());
+                };
+                Variant::String(self.render(text, &guard).await?)
+            }
+            TemplateSyntaxType::Plain => template,
+        };
+        drop(guard);
+        let value = self.convert_output(value)?;
+
+        match self.config.field_type.as_str() {
+            "flow" | "global" => {
+                let context = match self.config.field_type.as_str() {
+                    "flow" => self.flow().map(|f| f.context().clone()),
+                    _ => self.engine().map(|e| e.context().clone()),
+                };
+                if let Some(context) = context {
+                    let key = crate::runtime::context::evaluate_key(&self.config.field)?;
+                    context.set_value(key.key, Some(value), key.store, &[]).await?;
+                }
+            }
+            _ => msg.write().await.set_nav(&self.config.field, value, true)?,
+        }
+        self.fan_out_one(Envelope { port: 0, msg }, cancel).await
+    }
+}
+
+/// The `typeof` of mustache.js `typeStr`: `array` for an array, `null` for null.
+fn js_type_name(value: &Variant) -> &'static str {
+    match value {
+        Variant::Null => "null",
+        Variant::Array(_) => "array",
+        Variant::Bool(_) => "boolean",
+        Variant::Number(_) => "number",
+        Variant::String(_) => "string",
+        _ => "object",
+    }
+}
+
+/// The escapes of `NodeContext.lookup` for the JSON output.
+fn escape_strings(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::String(text) => {
+            *text = text
+                .replace('\\', "\\\\")
+                .replace('\n', "\\n")
+                .replace('\t', "\\t")
+                .replace('\r', "\\r")
+                .replace('\u{c}', "\\f")
+                .replace('\u{8}', "\\b");
+        }
+        serde_json::Value::Array(items) => items.iter_mut().for_each(escape_strings),
+        serde_json::Value::Object(map) => map.values_mut().for_each(escape_strings),
+        _ => {}
+    }
+}
+
+fn lookup<'a>(data: &'a serde_json::Value, path: &[&str]) -> Option<&'a serde_json::Value> {
+    path.iter().try_fold(data, |value, key| value.get(key))
+}
+
+/// Put a token value at the path of its name, where the message has no value.
+fn insert(data: &mut serde_json::Value, path: &[&str], value: serde_json::Value) {
+    let Some((last, parents)) = path.split_last() else {
+        return;
+    };
+    let mut target = data;
+    for key in parents {
+        let Some(map) = target.as_object_mut() else {
+            return;
+        };
+        let entry = map.entry(key.to_string()).or_insert_with(|| serde_json::json!({}));
+        if entry.is_null() {
+            *entry = serde_json::json!({});
+        }
+        target = entry;
+    }
+    if let Some(map) = target.as_object_mut() {
+        map.insert(last.to_string(), value);
     }
 }
 
@@ -244,102 +291,8 @@ impl FlowNodeBehavior for TemplateNode {
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         while !stop_token.is_cancelled() {
             let cancel = stop_token.clone();
-            let node_arc = self.clone();
             with_uow(self.as_ref(), cancel.child_token(), |node, msg| async move {
-                let msg_guard = msg.read().await;
-
-                // Determine template to use
-                let template_str = if let Some(msg_template) = msg_guard.get("template") {
-                    if let Some(template_from_msg) = msg_template.as_str() {
-                        // Use template from message if node template is empty
-                        if node.config.template.is_empty() {
-                            template_from_msg.to_string()
-                        } else {
-                            node.config.template.clone()
-                        }
-                    } else {
-                        node.config.template.clone()
-                    }
-                } else {
-                    node.config.template.clone()
-                };
-
-                if template_str.is_empty() {
-                    log::warn!("TemplateNode '{}': No template specified", node.id());
-                    return Ok(());
-                }
-
-                // Render template
-                let rendered = node.render_template(&template_str, &msg_guard)?;
-
-                // Convert output format
-                let converted_result = node.convert_output(rendered)?;
-
-                drop(msg_guard);
-
-                // Store result based on field type
-                match node.config.field_type.as_str() {
-                    "msg" => {
-                        // Store in message property
-                        let mut msg_guard = msg.write().await;
-                        if node.config.field.contains('.') {
-                            node.set_nested_field(&mut msg_guard, &node.config.field, converted_result)?;
-                        } else {
-                            msg_guard.set(node.config.field.clone(), converted_result);
-                        }
-                        drop(msg_guard);
-                    }
-                    "flow" => {
-                        // Store in flow context
-                        if let Some(flow) = node.flow() {
-                            let ctx = flow.context();
-                            let ctx_prop = crate::runtime::context::evaluate_key(&node.config.field)?;
-                            let msg_guard = msg.read().await;
-                            ctx.set_one(
-                                ctx_prop.store,
-                                ctx_prop.key,
-                                Some(converted_result),
-                                &[PropexEnv::ExtRef("msg", msg_guard.as_variant())],
-                            )
-                            .await?;
-                            drop(msg_guard);
-                        }
-                        // For flow context, we don't modify the message, just pass it through
-                    }
-                    "global" => {
-                        // Store in global context
-                        if let Some(engine) = node.engine() {
-                            let ctx = engine.context();
-                            let ctx_prop = crate::runtime::context::evaluate_key(&node.config.field)?;
-                            let msg_guard = msg.read().await;
-                            ctx.set_one(
-                                ctx_prop.store,
-                                ctx_prop.key,
-                                Some(converted_result),
-                                &[PropexEnv::ExtRef("msg", msg_guard.as_variant())],
-                            )
-                            .await?;
-                            drop(msg_guard);
-                        }
-                        // For global context, we don't modify the message, just pass it through
-                    }
-                    _ => {
-                        // Default to message property
-                        let mut msg_guard = msg.write().await;
-                        if node.config.field.contains('.') {
-                            node.set_nested_field(&mut msg_guard, &node.config.field, converted_result)?;
-                        } else {
-                            msg_guard.set(node.config.field.clone(), converted_result);
-                        }
-                        drop(msg_guard);
-                    }
-                }
-
-                // Send the message
-                let env = Envelope { port: 0, msg };
-                node_arc.fan_out_one(env, cancel.child_token()).await?;
-
-                Ok(())
+                node.handle(msg, cancel.child_token()).await
             })
             .await;
         }
