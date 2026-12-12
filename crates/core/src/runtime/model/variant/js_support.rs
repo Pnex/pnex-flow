@@ -230,7 +230,7 @@ impl<'js> js::IntoJs<'js> for UndefinableVariant {
 
 #[cfg(test)]
 mod tests {
-    use js::IntoJs;
+    use js::{FromJs, IntoJs};
     use serde_json::*;
 
     use super::*;
@@ -261,6 +261,21 @@ mod tests {
 
             let v: Vec<Variant> = ctx.eval("foo.arrayValue").unwrap();
             assert_eq!(v, vec![Variant::from(1), Variant::from(2), Variant::from(3)]);
+        });
+    }
+
+    /// A21: a cyclic message and a throwing getter give an error, not a crash.
+    #[test]
+    fn cyclic_message_and_throwing_getter_are_errors() {
+        let js_rt = js::Runtime::new().unwrap();
+        let ctx = js::Context::full(&js_rt).unwrap();
+        ctx.with(|ctx| {
+            let cyclic: js::Value = ctx.eval("var m = {payload: 1}; m.self = m; m").unwrap();
+            assert!(crate::runtime::model::Msg::from_js(&ctx, cyclic).is_err());
+            let getter: js::Value = ctx
+                .eval("Object.defineProperty({}, 'x', {enumerable: true, get() { throw new Error('boom') }})")
+                .unwrap();
+            assert!(crate::runtime::model::Msg::from_js(&ctx, getter).is_err());
         });
     }
 }

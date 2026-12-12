@@ -330,10 +330,8 @@ impl<'js> js::FromJs<'js> for Msg {
                                     body.insert(k.clone(), Variant::from_js(ctx, v)?);
                                 }
                             },
-                            Err(e) => {
-                                log::error!("Error occurred: {e:?}");
-                                unreachable!();
-                            }
+                            // A getter that throws: the error goes to the node, as upstream `cloneMessage`.
+                            Err(e) => return Err(e),
                         }
                     }
                     Ok(Msg { link_call_stack, body: Variant::Object(body) })
