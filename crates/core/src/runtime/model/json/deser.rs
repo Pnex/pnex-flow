@@ -436,12 +436,9 @@ pub fn parse_red_id_str(id_str: &str) -> Option<ElementId> {
 
     log::info!("Mapping Node-RED ID '{id_str}' to an internal numeric ID");
 
-    use std::collections::hash_map::DefaultHasher;
-    use std::hash::{Hash, Hasher};
-
-    let mut hasher = DefaultHasher::new();
-    id_str.hash(&mut hasher);
-    let hash_value = hasher.finish();
+    // FNV-1a 64: the same ID on each Rust release, so the context files of the node stay its own.
+    let hash_value =
+        id_str.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3));
 
     Some(ElementId::from(hash_value))
 }
@@ -923,5 +920,16 @@ where
         Value::Number(n) => n.as_u64().map(|u| u as usize).ok_or_else(|| Error::custom("Invalid number")),
         Value::String(s) => s.parse::<usize>().map_err(|_| Error::custom("Invalid number string")),
         _ => Err(Error::custom("Expected number or string")),
+    }
+}
+
+#[cfg(test)]
+mod stable_id_tests {
+    use super::*;
+
+    #[test]
+    fn a_non_hex_id_maps_to_the_same_id_on_each_build() {
+        // FNV-1a 64 of "n1".
+        assert_eq!(parse_red_id_str("n1"), Some(ElementId::from(0x08b3_7b07_b558_d4c0u64)));
     }
 }
