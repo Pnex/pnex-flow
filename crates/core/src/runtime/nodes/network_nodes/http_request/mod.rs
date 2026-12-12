@@ -63,6 +63,9 @@ pub(crate) async fn post_json(
     serde_json::from_slice(&response.body).map_err(|e| e.to_string())
 }
 
+/// The default `user-agent` of got (14), the HTTP client of upstream.
+const GOT_USER_AGENT: &str = "got (https://github.com/sindresorhus/got)";
+
 /// got's `redirectCodes`.
 const REDIRECT_CODES: [u16; 7] = [300, 301, 302, 303, 304, 307, 308];
 const MAX_REDIRECTS: usize = 21;
@@ -561,10 +564,15 @@ impl HttpRequestNode {
             }
         };
 
+        let mut headers = headers.into_strings();
+        // got sends its own `user-agent` first, unless the request has one.
+        if !headers.iter().any(|(n, _)| n.eq_ignore_ascii_case("user-agent")) {
+            headers.insert(0, ("user-agent".to_owned(), GOT_USER_AGENT.to_owned()));
+        }
         Ok(Some(Prepared {
             url,
             method,
-            headers: headers.into_strings(),
+            headers,
             body,
             jar,
             follow_redirects,
@@ -978,15 +986,64 @@ fn escape_stray_percent(url: &str) -> String {
     format!("{host_path}?{out}")
 }
 
-/// `mustache.render(nodeUrl, msg)`.
-// shortcut: the mustache crate escapes `& < > " '` only, mustache.js also escapes `/ = \``.
-// Port the mustache.js escape table if a URL template needs it.
-fn render_mustache(template: &str, msg: &Msg) -> String {
-    let data = serde_json::to_value(msg).ok().and_then(|v| mustache::to_data(v).ok());
-    match (mustache::compile_str(template), data) {
-        (Ok(compiled), Some(data)) => compiled.render_data_to_string(&data).unwrap_or_else(|_| template.to_owned()),
-        _ => template.to_owned(),
+/// The characters that mustache.js escapes and the mustache crate does not, each with a
+/// private-use marker that stands for it in the data during the render.
+const JS_ONLY_ESCAPES: [(char, &str, char); 3] =
+    [('/', "&#x2F;", '\u{E000}'), ('`', "&#x60;", '\u{E001}'), ('=', "&#x3D;", '\u{E002}')];
+/// The bounds of the output of an unescaped tag (`{{{name}}}`, `{{& name}}`).
+const RAW_OPEN: char = '\u{E003}';
+const RAW_CLOSE: char = '\u{E004}';
+
+/// The data of a render: the markers in the strings, and the numbers as JavaScript writes them.
+fn mustache_data(value: serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    match value {
+        Value::String(text) => Value::String(
+            text.chars()
+                .map(|c| JS_ONLY_ESCAPES.iter().find(|(ch, _, _)| *ch == c).map(|(_, _, m)| *m).unwrap_or(c))
+                .collect(),
+        ),
+        // A float that is not an integer, or a large one: `String(number)` (it is truthy anyway).
+        Value::Number(n) if n.as_i64().is_none() && n.as_u64().is_none() => Value::String(js::number_string(&n)),
+        Value::Array(items) => Value::Array(items.into_iter().map(mustache_data).collect()),
+        Value::Object(map) => Value::Object(map.into_iter().map(|(k, v)| (k, mustache_data(v))).collect()),
+        other => other,
     }
+}
+
+/// `mustache.render(nodeUrl, msg)`, with the escape table of mustache.js: an escaped tag also
+/// escapes `/`, `` ` `` and `=`.
+fn render_mustache(template: &str, msg: &Msg) -> String {
+    let render = |template: &str, data: serde_json::Value| {
+        let data = mustache::to_data(data).ok()?;
+        mustache::compile_str(template).ok()?.render_data_to_string(&data).ok()
+    };
+    let Ok(data) = serde_json::to_value(msg) else {
+        return template.to_owned();
+    };
+    // A template with its own delimiters or with the markers: the escape of the crate only.
+    if template.contains("{{=") || template.chars().any(|c| ('\u{E000}'..='\u{E004}').contains(&c)) {
+        return render(template, data).unwrap_or_else(|| template.to_owned());
+    }
+    let raw_tags = regex::Regex::new(r"\{\{\{[^}]*\}\}\}|\{\{&[^}]*\}\}").expect("regex");
+    let marked = raw_tags.replace_all(template, |c: &regex::Captures| format!("{RAW_OPEN}{}{RAW_CLOSE}", &c[0]));
+    let Some(rendered) = render(&marked, mustache_data(data)) else {
+        return template.to_owned();
+    };
+    let mut out = String::with_capacity(rendered.len());
+    let mut raw = false;
+    for c in rendered.chars() {
+        match c {
+            RAW_OPEN => raw = true,
+            RAW_CLOSE => raw = false,
+            _ => match JS_ONLY_ESCAPES.iter().find(|(_, _, m)| *m == c) {
+                Some((ch, _, _)) if raw => out.push(*ch),
+                Some((_, entity, _)) => out.push_str(entity),
+                None => out.push(c),
+            },
+        }
+    }
+    out
 }
 
 #[async_trait::async_trait]
@@ -1017,6 +1074,16 @@ mod tests {
     fn stray_percent_signs_are_escaped() {
         assert_eq!(escape_stray_percent("http://a/b?a=hello%20there&b=20%"), "http://a/b?a=hello%20there&b=20%25");
         assert_eq!(escape_stray_percent("http://a/b%zz"), "http://a/b%zz");
+    }
+
+    #[test]
+    fn mustache_escapes_as_mustache_js() {
+        let mut msg = Msg::default();
+        msg.set("payload".to_owned(), Variant::String("a/b=c`d&e".into()));
+        msg.set("n".to_owned(), Variant::Number(serde_json::Number::from_f64(1e21).unwrap()));
+        assert_eq!(render_mustache("http://x/{{payload}}", &msg), "http://x/a&#x2F;b&#x3D;c&#x60;d&amp;e");
+        assert_eq!(render_mustache("http://x/{{{payload}}}", &msg), "http://x/a/b=c`d&e");
+        assert_eq!(render_mustache("http://x/{{& payload}}?n={{n}}", &msg), "http://x/a/b=c`d&e?n=1e+21");
     }
 
     #[test]

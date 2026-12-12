@@ -997,3 +997,15 @@ class TestHttpRequestNode:
             msg = await _run({"method": "GET", "ret": "obj", "url": f"http://localhost:{S.broken_port}/"},
                              {"payload": "foo"})
             assert re.search(r"RequestError: Parse Error", msg["payload"])
+
+
+@pytest.mark.asyncio
+async def test_default_user_agent_is_the_one_of_got():
+    """got, the client of upstream, sends its own `user-agent` unless the message has one."""
+    msg = await _run({"method": "GET", "ret": "obj", "url": S.url("/rawHeaders")}, {"payload": "foo"})
+    headers = {k.lower(): v for k, v in msg["payload"]["headers"].items()}
+    assert headers["user-agent"] == "got (https://github.com/sindresorhus/got)"
+    msg = await _run({"method": "GET", "ret": "obj", "url": S.url("/rawHeaders")},
+                     {"payload": "foo", "headers": {"User-Agent": "mine"}})
+    headers = {k.lower(): v for k, v in msg["payload"]["headers"].items()}
+    assert headers["user-agent"] == "mine"

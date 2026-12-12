@@ -134,8 +134,6 @@ struct Cookie {
 }
 
 /// The cookie jar of one request and its redirects (`new CookieJar()` for each message).
-// shortcut: no public suffix list, so a `Domain` like `co.uk` is accepted. A jar lives for one
-// message only, which limits the effect. Add the list if jars become shared.
 #[derive(Debug, Default)]
 pub(super) struct Jar {
     cookies: Vec<Cookie>,
@@ -155,6 +153,17 @@ fn domain_match(host: &str, domain: &str) -> bool {
         || (host.ends_with(domain)
             && host.as_bytes().get(host.len() - domain.len() - 1) == Some(&b'.')
             && host.parse::<std::net::IpAddr>().is_err())
+}
+
+/// tough-cookie `rejectPublicSuffixes`: a `Domain` that has no registrable part. The rule `*` of
+/// the public suffix list makes each top-level label a public suffix (`localhost` and `invalid`
+/// are special-use names), and an IPv4 address has no registrable domain. The multi-label public
+/// suffixes of the list (`co.uk`, `github.io`) are not known: decision D26.
+fn is_public_suffix(domain: &str) -> bool {
+    if domain.parse::<std::net::Ipv4Addr>().is_ok() {
+        return true;
+    }
+    !domain.contains('.') && !matches!(domain, "localhost" | "invalid")
 }
 
 fn path_match(request: &str, cookie: &str) -> bool {
@@ -199,7 +208,7 @@ impl Jar {
                 "domain" => {
                     let domain = val.trim_start_matches('.').to_ascii_lowercase();
                     if !domain.is_empty() {
-                        if !domain_match(&host, &domain) {
+                        if !domain_match(&host, &domain) || is_public_suffix(&domain) {
                             return;
                         }
                         cookie.domain = domain;
@@ -288,6 +297,19 @@ mod tests {
         assert_eq!(serialize("a", "hello world", true).unwrap(), "a=hello%20world");
         assert_eq!(serialize("a", "a b", false).unwrap_err(), "argument val is invalid");
         assert_eq!(serialize("a b", "x", true).unwrap_err(), "argument name is invalid");
+    }
+
+    #[test]
+    fn jar_drops_a_domain_that_is_a_public_suffix() {
+        let url = url::Url::parse("http://a.example.com/").unwrap();
+        let mut jar = Jar::default();
+        jar.set("a=1; Domain=com", &url);
+        jar.set("b=2; Domain=example.com", &url);
+        assert_eq!(jar.header_for(&url), "b=2");
+        let local = url::Url::parse("http://127.0.0.1/").unwrap();
+        jar.set("c=3; Domain=127.0.0.1", &local);
+        jar.set("d=4", &local);
+        assert_eq!(jar.header_for(&local), "d=4");
     }
 
     #[test]

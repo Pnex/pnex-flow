@@ -104,6 +104,7 @@ Known Out-of-scope features:
 | A `logging` logger with a JavaScript `handler` | `NotSupported` when the Engine loads |
 | `httpNodeMiddleware` (an express middleware function) | `NotSupported` at start |
 | A regular expression in the URL of an `http in` Node (`/a/:id(\d+)`) | `NotSupported` at deploy |
+| The multi-label public suffixes (`co.uk`, `github.io`) in the cookie jar of `http request` (D26) | the jar keeps a cookie with such a `Domain` for the redirects of one message. A top-level label or an IPv4 address is refused, as Upstream |
 | TLS keys and PKCS#12 files encrypted with 3DES, RC2 or RC4 (AES only) | `NotSupported` at the connection. Node.js 18 and later also refuse RC2 and RC4 |
 | Several context stores and no `default` (Node-RED takes the first store) | configuration error at start. The settings table has no order |
 | MQTT v5 properties (`userProperties`, `sessionExpiry`, `topicAliasMaximum`, the `properties` of `birth`, `close`, `will`) in the `msg.broker` of a `connect` action | node error `NotSupported`. The other broker options apply, as Upstream `setOptions` |

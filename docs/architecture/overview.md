@@ -343,7 +343,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D25 Node routes on the server of the Editor, a server of their own only on request**: as Upstream, the `http in` and websocket listener routes are under `httpNodeRoot` on the address of the Admin API. An embedder without `pnex-flow-web` calls `HttpNodeApp::serve` to serve them (§3.9).
 
-Next free number: **D26**.
+- **D26 Public suffixes of cookies by rule `*` only**: the cookie jar of `http request` refuses a `Domain` that is a top-level label or an IPv4 address. The full public suffix list (`co.uk`, `github.io`) costs about 200 KB and needs updates, so it is out of scope. The jar lives for one message only.
+
+Next free number: **D27**.
 
 ## 6. Remaining work
 
