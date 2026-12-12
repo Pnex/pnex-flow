@@ -123,6 +123,9 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc
 webpki-roots = "1"
 httparse = "1"
 md-5 = "0.10"
+# tls-config: keys and PKCS#12 files encrypted with 3DES, which Node.js reads. aws-lc-rs has DES
+# only behind `legacy-des`, which needs bindgen on armv7.
+des = "0.9"
 # adminAuth, httpNodeAuth, httpStaticAuth: Node-RED stores the passwords as bcrypt hashes.
 bcrypt = { version = "0.19", default-features = false, features = ["std"] }
 mime_guess = "2"

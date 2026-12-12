@@ -3,10 +3,9 @@
 //! Decrypt the TLS identities that Node.js reads with a `passphrase`: a PKCS#12 (`pfx`) file, a
 //! PKCS#8 `ENCRYPTED PRIVATE KEY`, and an OpenSSL `Proc-Type: 4,ENCRYPTED` PEM key.
 //!
-//! Ciphers: PBES2 with PBKDF2 and AES-CBC, the default of OpenSSL 3. RC2 and RC4 are refused, as
-//! Node.js 18 and later refuse them (OpenSSL 3 without its legacy provider).
-//! shortcut: 3DES is refused too (Node.js accepts it): aws-lc-rs has DES only behind its
-//! `legacy-des` feature, which needs all the aws-lc-sys bindings. Add it if users need old files.
+//! Ciphers: PBES2 with PBKDF2 and AES-CBC or 3DES-CBC (OpenSSL 3 default), and the PKCS#12
+//! `pbeWithSHAAnd3-KeyTripleDES-CBC` scheme (OpenSSL 1.x default for keys). RC2 and RC4 are
+//! refused, as Node.js 18 and later refuse them (OpenSSL 3 without its legacy provider).
 
 use std::num::NonZeroU32;
 
@@ -41,9 +40,6 @@ const OID_SHA1: &[u8] = &[0x2b, 0x0e, 0x03, 0x02, 0x1a];
 const OID_SHA256: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
 const OID_SHA384: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02];
 const OID_SHA512: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03];
-
-const THREE_DES: &str =
-    "keys and certificates encrypted with 3DES are not supported: re-export them with AES (OpenSSL 3 default)";
 
 const SEQUENCE: u8 = 0x30;
 const SET: u8 = 0x31;
@@ -116,6 +112,29 @@ fn cbc_decrypt(algorithm: &'static Algorithm, key: &[u8], iv: &[u8], data: &[u8]
     Ok(plain.to_vec())
 }
 
+/// 3DES (EDE, three keys) CBC decryption with PKCS#7 padding. A wrong key gives a bad padding.
+fn des3_cbc_decrypt(key: &[u8], iv: &[u8], data: &[u8]) -> crate::Result<Vec<u8>> {
+    use des::cipher::{BlockCipherDecrypt, KeyInit};
+    let cipher = des::TdesEde3::new_from_slice(key).map_err(|_| bad_decrypt())?;
+    let mut previous: [u8; 8] = iv.try_into().map_err(|_| invalid("Unsupported PKCS12 PFX data"))?;
+    if data.is_empty() || !data.len().is_multiple_of(8) {
+        return Err(bad_decrypt());
+    }
+    let mut out = Vec::with_capacity(data.len());
+    for chunk in data.as_chunks::<8>().0 {
+        let mut block = des::cipher::Block::<des::TdesEde3>::from(*chunk);
+        cipher.decrypt_block(&mut block);
+        out.extend(block.iter().zip(previous).map(|(b, p)| b ^ p));
+        previous = *chunk;
+    }
+    let pad = *out.last().unwrap_or(&0) as usize;
+    if !(1..=8).contains(&pad) || !out[out.len() - pad..].iter().all(|b| *b as usize == pad) {
+        return Err(bad_decrypt());
+    }
+    out.truncate(out.len() - pad);
+    Ok(out)
+}
+
 /// Decrypt `data` with an `AlgorithmIdentifier` of a password-based scheme (PKCS#5 PBES2, or the
 /// PKCS#12 3DES scheme).
 fn pbe_decrypt(algorithm_id: &[u8], password: &[u8], data: &[u8]) -> crate::Result<Vec<u8>> {
@@ -150,18 +169,40 @@ fn pbe_decrypt(algorithm_id: &[u8], password: &[u8], data: &[u8]) -> crate::Resu
         let (cipher_oid, iv) = expect(scheme, OID)?;
         let (iv, _) = expect(iv, OCTET_STRING)?;
         let (algorithm, key_len) = match cipher_oid {
-            OID_AES128_CBC => (&AES_128, 16),
-            OID_AES192_CBC => (&AES_192, 24),
-            OID_AES256_CBC => (&AES_256, 32),
-            OID_DES_EDE3_CBC => return Err(unsupported(THREE_DES)),
-            _ => return Err(unsupported("this PBES2 cipher is not supported (AES-CBC only)")),
+            OID_AES128_CBC => (Some(&AES_128), 16),
+            OID_AES192_CBC => (Some(&AES_192), 24),
+            OID_AES256_CBC => (Some(&AES_256), 32),
+            OID_DES_EDE3_CBC => (None, 24),
+            _ => return Err(unsupported("this PBES2 cipher is not supported (AES-CBC and 3DES-CBC only)")),
         };
         let mut key = vec![0u8; key_len];
         pbkdf2::derive(prf, count, salt, password, &mut key);
-        return cbc_decrypt(algorithm, &key, iv, data);
+        return match algorithm {
+            Some(algorithm) => cbc_decrypt(algorithm, &key, iv, data),
+            None => des3_cbc_decrypt(&key, iv, data),
+        };
     }
     if oid == OID_PBE_SHA1_3DES {
-        return Err(unsupported(THREE_DES));
+        let (params, _) = expect(params, SEQUENCE)?;
+        let (salt, rest) = expect(params, OCTET_STRING)?;
+        let (count, _) = expect(rest, INTEGER)?;
+        let count = integer(count)?;
+        let sha1 = &digest::SHA1_FOR_LEGACY_USE_ONLY;
+        // OpenSSL tries an empty password as both `""` and no password, as for the MAC.
+        let mut candidates = vec![bmp_password(password)];
+        if password.is_empty() {
+            candidates.push(Vec::new());
+        }
+        let mut result = Err(bad_decrypt());
+        for candidate in candidates {
+            let key = pkcs12_kdf(sha1, &candidate, salt, 1, count, 24);
+            let iv = pkcs12_kdf(sha1, &candidate, salt, 2, count, 8);
+            result = des3_cbc_decrypt(&key, &iv, data);
+            if result.is_ok() {
+                break;
+            }
+        }
+        return result;
     }
     // RC2 and RC4 (the PKCS#12 default of OpenSSL 1.x for certificates).
     Err(unsupported(
@@ -386,15 +427,18 @@ pub(crate) fn decrypt_pem_key(pem: &[u8], passphrase: Option<&str>) -> crate::Re
             .collect::<Result<Vec<u8>, _>>()
             .map_err(|_| invalid("Invalid private key"))?;
         let (algorithm, key_len) = match cipher.trim() {
-            "AES-128-CBC" => (&AES_128, 16),
-            "AES-192-CBC" => (&AES_192, 24),
-            "AES-256-CBC" => (&AES_256, 32),
-            "DES-EDE3-CBC" => return Err(unsupported(THREE_DES)),
+            "AES-128-CBC" => (Some(&AES_128), 16),
+            "AES-192-CBC" => (Some(&AES_192), 24),
+            "AES-256-CBC" => (Some(&AES_256), 32),
+            "DES-EDE3-CBC" => (None, 24),
             other => return Err(unsupported(&format!("PEM keys encrypted with {other} are not supported"))),
         };
         let salt = iv.get(..8).ok_or_else(|| invalid("Invalid private key"))?;
         let key = evp_bytes_to_key(password, salt, key_len);
-        let der = cbc_decrypt(algorithm, &key, &iv, &base64(data)?)?;
+        let der = match algorithm {
+            Some(algorithm) => cbc_decrypt(algorithm, &key, &iv, &base64(data)?)?,
+            None => des3_cbc_decrypt(&key, &iv, &base64(data)?)?,
+        };
         return Ok(match kind {
             1 => PrivateKeyDer::Pkcs1(PrivatePkcs1KeyDer::from(der)),
             2 => PrivateKeyDer::Sec1(PrivateSec1KeyDer::from(der)),
@@ -483,9 +527,18 @@ mod tests {
     }
 
     #[test]
-    fn a_3des_key_is_not_supported() {
-        let error = decrypt_pem_key(&fixture("client-3des-secret.key"), Some("secret")).err().unwrap();
-        assert!(matches!(error.downcast_ref(), Some(crate::PnexFlowError::NotSupported(_))), "{error}");
+    fn decrypts_3des_keys_and_pfx() {
+        let key = decrypt_pem_key(&fixture("client-3des-secret.key"), Some("secret")).unwrap();
+        rustls::crypto::aws_lc_rs::default_provider().key_provider.load_private_key(key).unwrap();
+        let key = decrypt_pem_key(&fixture("client-pkcs8-3des-secret.key"), Some("secret")).unwrap();
+        assert_eq!(key.secret_der(), plain_key());
+        let identity = parse_pfx(&fixture("client-3des-secret.pfx"), Some("secret")).unwrap();
+        assert_eq!(identity.key.secret_der(), plain_key());
+        assert_eq!(identity.ca.len(), 1);
+        for name in ["client-3des-secret.key", "client-pkcs8-3des-secret.key"] {
+            let error = decrypt_pem_key(&fixture(name), Some("wrong")).err().unwrap();
+            assert!(error.to_string().contains("bad decrypt"), "{name}: {error}");
+        }
     }
 
     #[test]
