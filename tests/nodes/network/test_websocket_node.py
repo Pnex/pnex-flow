@@ -4,7 +4,10 @@ import asyncio
 import json
 import websockets
 import pytest
-from websocket_runtime import websocket_runtime
+from websocket_runtime import READY_TIMEOUT, websocket_runtime
+
+# Each test starts the binary: see `websocket_runtime`.
+pytestmark = pytest.mark.timeout(READY_TIMEOUT + 10)
 
 
 async def _echo(wholemsg):
