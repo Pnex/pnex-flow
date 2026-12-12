@@ -97,16 +97,22 @@ async fn set_flows(state: &WebState, flows: Vec<Value>, deployment_type: Deploym
     // The flows file never holds credentials: they go to `flows_cred.json` after the deploy.
     let mut stored = Value::Array(flows.clone());
     pnex_flow_core::runtime::credentials::strip_credentials(&mut stored);
-    save_flows_to_file(stored.as_array().map(Vec::as_slice).unwrap_or_default(), &path)
-        .await
-        .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
+    let save = || async {
+        save_flows_to_file(stored.as_array().map(Vec::as_slice).unwrap_or_default(), &path)
+            .await
+            .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))
+    };
     if state.engine.read().await.is_none() {
+        save().await?;
         restart_engine_if_available(state).await;
     } else {
+        // The file changes only after a deploy that works: a failed deploy keeps the running
+        // flows (the engine restores them) and their file, so the next start works.
         state.deploy_flows(Value::Array(flows), deployment_type).await.map_err(|e| {
             log::warn!("Error saving flows: {e}");
             ApiError::bad_request("unexpected_error", e.to_string())
         })?;
+        save().await?;
         save_credentials(state, &path).await.map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
     }
     let rev = current_rev(state).await;
@@ -124,15 +130,15 @@ async fn set_project_flows(
 ) -> Result<String, ApiError> {
     let mut stored = Value::Array(flows.clone());
     pnex_flow_core::runtime::credentials::strip_credentials(&mut stored);
+    state.deploy_flows(Value::Array(flows), deployment_type).await.map_err(|e| {
+        log::warn!("Error saving flows: {e}");
+        ApiError::bad_request("unexpected_error", e.to_string())
+    })?;
     let task_storage = storage.clone();
     tokio::task::spawn_blocking(move || task_storage.save_flows(&stored, None, None))
         .await
         .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
         .map_err(ApiError::from)?;
-    state.deploy_flows(Value::Array(flows), deployment_type).await.map_err(|e| {
-        log::warn!("Error saving flows: {e}");
-        ApiError::bad_request("unexpected_error", e.to_string())
-    })?;
     let exported = match state.engine.read().await.as_ref() {
         Some(engine) => engine.export_credentials_if_dirty()?,
         None => None,

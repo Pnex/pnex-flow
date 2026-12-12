@@ -37,6 +37,7 @@ impl Engine {
     pub(super) fn set_active_config(&self, json: &serde_json::Value, reg: &RegistryHandle) -> serde_json::Value {
         let mut parsed =
             flows_util::parse_config(json.as_array().map(Vec::as_slice).unwrap_or_default(), &|t| reg.get(t).is_some());
+        *self.inner.deployed_json.lock().expect("deployed json lock") = Some(json.clone());
         let old = self.inner.active_config.lock().expect("active config lock").take();
         // Credentials take part in the diff, never in the next one (upstream `setFlows`).
         if let Some(all) = parsed.get_mut("allNodes").and_then(serde_json::Value::as_object_mut) {
@@ -71,6 +72,8 @@ impl Engine {
         reg.expand_subflow_modules(&mut json);
         let new_config =
             flows_util::parse_config(json.as_array().map(Vec::as_slice).unwrap_or_default(), &|t| reg.get(t).is_some());
+        let previous = self.inner.deployed_json.lock().expect("deployed json lock").clone();
+        let was_running = self.is_running();
         let old_config = self.set_active_config(&json, reg);
         let diff = flows_util::diff_configs(Some(&old_config).filter(|c| !c.is_null()), &new_config);
         let partial = deployment_type != DeploymentType::Full
@@ -78,11 +81,21 @@ impl Engine {
             && self.blocking_missing_types().is_empty()
             && !diff.global_config_changed
             && self.is_running();
-        if partial {
+        let result = if partial {
             self.redeploy_partial(json, reg, elcfg, deployment_type, &diff, &old_config, &new_config).await
         } else {
             self.redeploy_full(json, reg, elcfg, true).await
+        };
+        // A deploy that fails puts back the flows that ran before it, so that the runtime never
+        // stays empty (the caller then keeps the flows file of these flows).
+        if let (Err(error), Some(previous)) = (&result, previous) {
+            crate::runtime::red_log::warn(format!("Deploy failed, the previous flows are restored: {error}").as_str());
+            self.set_active_config(&previous, reg);
+            if let Err(e) = Box::pin(self.redeploy_full(previous, reg, elcfg, was_running)).await {
+                crate::runtime::red_log::error(format!("The previous flows cannot be restored: {e}").as_str());
+            }
         }
+        result
     }
 
     /// Load a new configuration in a stopped engine, without starting it.

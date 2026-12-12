@@ -106,6 +106,8 @@ struct InnerEngine {
     removed_nodes: std::sync::Mutex<std::collections::HashSet<ElementId>>,
     /// The parsed configuration of the running flows (upstream `activeFlowConfig`).
     active_config: std::sync::Mutex<Option<serde_json::Value>>,
+    /// The flows JSON of the active configuration: a failed deploy goes back to it.
+    deployed_json: std::sync::Mutex<Option<serde_json::Value>>,
 
     #[cfg(any(test, feature = "pymod"))]
     final_msgs_rx: MsgUnboundedReceiverHolder,
@@ -249,6 +251,7 @@ impl Engine {
                 shutdown: tokio::sync::RwLock::new(true),
                 removed_nodes: Default::default(),
                 active_config: Default::default(),
+                deployed_json: Default::default(),
                 stop_token: tokio::sync::RwLock::new(CancellationToken::new()),
                 all_flow_nodes: DashMap::new(),
                 global_nodes: DashMap::new(),
@@ -694,6 +697,31 @@ mod tests {
     use super::*;
     use serde_json::json;
     use std::time::Duration;
+
+    /// A18: a deploy that fails keeps the flows that ran before it.
+    #[cfg(feature = "nodes_http")]
+    #[tokio::test]
+    async fn failed_deploy_restores_the_previous_flows() {
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let good = json!([
+            { "id": "100", "type": "tab" },
+            { "id": "1", "z": "100", "type": "http in", "url": "/a", "method": "get", "wires": [] }
+        ]);
+        let engine = Engine::with_json(&registry, good, None).unwrap();
+        engine.start().await.unwrap();
+        let rev = engine.flows_rev().await;
+        let bad = json!([
+            { "id": "100", "type": "tab" },
+            { "id": "2", "z": "100", "type": "http in", "url": "/b", "port": 1880, "wires": [] }
+        ]);
+        let error = engine.deploy_flows(bad, &registry, None, DeploymentType::Full).await.unwrap_err();
+        assert!(error.to_string().contains("port") || format!("{error:?}").contains("port"), "{error:?}");
+        assert!(engine.is_running());
+        assert!(engine.find_flow_node_by_id(&"1".parse().unwrap()).is_some());
+        assert!(engine.find_flow_node_by_id(&"2".parse().unwrap()).is_none());
+        assert_eq!(engine.flows_rev().await, rev);
+        engine.stop().await.unwrap();
+    }
 
     #[tokio::test]
     async fn missing_types_wait_or_run_as_placeholder() {
