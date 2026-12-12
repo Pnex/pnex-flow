@@ -193,7 +193,7 @@ class TestAdminNodes:
 
         @pytest.mark.it('returns message catalog')
         def test_returns_message_catalog(self, server):
-            res = server.get('/nodes/node-red-node-serialport/serial/messages')
+            res = server.get('/nodes/node-red-node-serialport/serialport/messages')
             assert res.status == 200
             assert res.json()['serial']['label']['serialport'] == 'Serial Port'
 
@@ -202,6 +202,6 @@ class TestAdminNodes:
             res = server.get('/nodes/messages')
             assert res.status == 200
             catalogs = res.json()
-            assert catalogs['node-red-node-serialport/serial']['serial']['label']['serialport'] == 'Serial Port'
+            assert catalogs['node-red-node-serialport/serialport']['serial']['label']['serialport'] == 'Serial Port'
             # The core nodes use the `node-red` catalog.
             assert not any(key.startswith('node-red/') for key in catalogs)

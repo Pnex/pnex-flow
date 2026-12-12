@@ -15,7 +15,7 @@ use crate::{
     transport::{self, Command, Event},
 };
 
-#[global_node("serial-port", red_name = "serial", module = "node-red-node-serialport", version = "2.0.3")]
+#[global_node("serial-port", red_name = "serialport", module = "node-red-node-serialport", version = "2.0.3")]
 pub struct SerialPortNode {
     base: BaseGlobalNodeState,
     settings: tokio::sync::RwLock<Settings>,
@@ -268,7 +268,7 @@ fn status(fill: StatusFill, shape: StatusShape, text: &str) -> StatusObject {
     StatusObject { fill: Some(fill), shape: Some(shape), text: Some(text.to_owned()), ..Default::default() }
 }
 
-#[flow_node("serial in", red_name = "serial in", module = "node-red-node-serialport", version = "2.0.3")]
+#[flow_node("serial in", red_name = "serialport", module = "node-red-node-serialport", version = "2.0.3")]
 pub struct InputNode {
     base: BaseFlowNodeState,
     _config: Arc<dyn GlobalNodeBehavior>,
@@ -326,8 +326,8 @@ fn payload_bytes(payload: &Variant) -> Result<Vec<u8>> {
 }
 
 macro_rules! output_impl {
-    ($node:ident, $name:literal, $red:literal, $request:expr) => {
-#[flow_node($name, red_name = $red, module = "node-red-node-serialport", version = "2.0.3")]
+    ($node:ident, $name:literal, $request:expr) => {
+#[flow_node($name, red_name = "serialport", module = "node-red-node-serialport", version = "2.0.3")]
         pub struct $node { base: BaseFlowNodeState, _config: Arc<dyn GlobalNodeBehavior>, serial: SerialHandle }
         impl $node {
             pub fn build(flow: &Flow, state: BaseFlowNodeState, config: &RedFlowNodeConfig, _: Option<&config::Config>) -> Result<Box<dyn FlowNodeBehavior>> {
@@ -422,10 +422,10 @@ macro_rules! output_impl {
         }
     };
 }
-output_impl!(OutputNode, "serial out", "serial out", false);
-output_impl!(RequestNode, "serial request", "serial request", true);
+output_impl!(OutputNode, "serial out", false);
+output_impl!(RequestNode, "serial request", true);
 
-#[flow_node("serial control", red_name = "serial control", module = "node-red-node-serialport", version = "2.0.3")]
+#[flow_node("serial control", red_name = "serialport", module = "node-red-node-serialport", version = "2.0.3")]
 pub struct ControlNode {
     base: BaseFlowNodeState,
     _config: Arc<dyn GlobalNodeBehavior>,

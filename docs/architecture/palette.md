@@ -63,6 +63,7 @@ The icons of `<userDir>/lib/icons` (`.png`, `.gif`, `.svg`) belong to the `node-
 5. `POST /nodes` and `DELETE /nodes/<module>` must never answer a success.
 6. A Node type must belong to one Node set only. A conflict must show as the `err` of the other Node set.
 7. A Node of a Subflow module type must run the Subflow of the module.
+8. The Node sets of a Plug-in must have the names of the `node-red.nodes` keys of the Upstream package. For example, `node-red-node-serialport/serialport` has the four serial Node types.
 
 ## 5. Decisions
 
@@ -95,7 +96,3 @@ The Rust interfaces are in `crates/core/src/runtime/registry/`:
 | `RegistryBuilder::with_palette_lists`, `with_subflow_module`, `with_subflow_modules_dir` | see §3.1 |
 | `RegistryHandle::expand_subflow_modules` | see §3.3 |
 | `registry::builtins()` | the linked Node types |
-
-## 7. Remaining work
-
-- Node set names: some Plug-ins have one Node set for each Node type. The Upstream package has one Node set for several types (for example `node-red-node-serialport`).
