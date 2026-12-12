@@ -5,7 +5,6 @@ use std::{
 
 use dashmap::DashMap;
 use itertools::Itertools;
-use nom::{self, Parser};
 use serde::Deserialize;
 use serde_json::Value as JsonValue;
 use utils::topo::TopologicalSorter;
@@ -78,21 +77,7 @@ impl RedEnvs {
     }
 
     fn get_normalized(&self, env_expr: &str) -> Option<Variant> {
-        let trimmed = env_expr.trim();
-        if trimmed.starts_with("${") && env_expr.ends_with("}") {
-            // ${ENV_VAR}
-            let to_match = &trimmed[2..(env_expr.len() - 1)];
-            self.get_raw_env(to_match)
-        } else if !trimmed.contains("${") {
-            // ENV_VAR
-            self.get_raw_env(trimmed)
-        } else {
-            // FOO${ENV_VAR}BAR
-            Some(Variant::String(replace_vars(trimmed, |env_name| match self.get_raw_env(env_name) {
-                Some(v) => env_value_to_text(&v),
-                _ => "".to_owned(),
-            })))
-        }
+        evaluate_env_expr(env_expr, |name| self.get_raw_env(name))
     }
 }
 
@@ -311,21 +296,28 @@ impl RedEnvStoreBuilder {
     }
 
     fn normalized_and_get_existed(&self, value: &str) -> Option<Variant> {
-        let trimmed = value.trim();
-        if trimmed.starts_with("${") && value.ends_with("}") {
-            // ${ENV_VAR}
-            let to_match = &trimmed[2..(value.len() - 1)];
-            self.get_existed(to_match)
-        } else if !trimmed.contains("${") {
-            // ENV_VAR
-            self.get_existed(trimmed)
-        } else {
-            // FOO${ENV_VAR}BAR
-            Some(Variant::String(replace_vars(trimmed, |env_name| match self.get_existed(env_name) {
-                Some(v) => env_value_to_text(&v),
-                _ => "".to_owned(),
-            })))
-        }
+        evaluate_env_expr(value, |name| self.get_existed(name))
+    }
+}
+
+/// Upstream `evaluateEnvProperty`: `${NAME}` is the value of `NAME`, a text without `${...}` is a
+/// name, and `${NAME}` in a longer text is replaced by the text of the value.
+fn evaluate_env_expr(value: &str, get: impl Fn(&str) -> Option<Variant>) -> Option<Variant> {
+    static SINGLE: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^\$\{([^}]+)\}$").expect("regex"));
+    static ANY: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"\$\{\S+\}").expect("regex"));
+    static EACH: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"\$\{([^}]+)\}").expect("regex"));
+    if let Some(caps) = SINGLE.captures(value) {
+        get(&caps[1])
+    } else if !ANY.is_match(value) {
+        get(value)
+    } else {
+        let text = EACH.replace_all(value, |caps: &regex::Captures| {
+            get(&caps[1]).map(|v| env_value_to_text(&v)).unwrap_or_default()
+        });
+        Some(Variant::String(text.into_owned()))
     }
 }
 
@@ -341,56 +333,6 @@ fn env_value_to_text(value: &Variant) -> String {
             String::new()
         }
     }
-}
-
-pub fn replace_vars<'a, F, R>(input: &'a str, converter: F) -> String
-where
-    F: Fn(&'a str) -> R,
-    R: AsRef<str>,
-{
-    fn variable_name(input: &str) -> nom::IResult<&str, &str> {
-        nom::sequence::delimited(
-            nom::bytes::complete::tag("${"), // Starts with "${"
-            nom::sequence::preceded(
-                nom::character::complete::space0,
-                nom::bytes::complete::take_while(|c: char| c.is_alphanumeric() || c == '_'),
-            ),
-            nom::sequence::preceded(nom::character::complete::space0, nom::bytes::complete::tag("}")), // Ends with "}"
-        )
-        .parse(input)
-    }
-
-    let mut output = input.to_string();
-    let mut remaining_input = input;
-
-    // Continue the parsing until it end
-    while let Ok((remaining, var)) = variable_name(remaining_input) {
-        let replacement = converter(var);
-        output = output.replace(&format!("${{{}}}", var.trim()), replacement.as_ref());
-        remaining_input = remaining;
-    }
-
-    output
-}
-
-pub fn parse_complex_env(expr: &str) -> Option<&str> {
-    match parse_complex_env_internal(expr) {
-        Ok((_, x)) => Some(x),
-        Err(_) => None,
-    }
-}
-
-fn parse_complex_env_internal(input: &str) -> nom::IResult<&str, &str> {
-    nom::sequence::delimited(
-        nom::bytes::complete::tag("${"),
-        nom::sequence::delimited(
-            nom::character::complete::multispace0,
-            nom::bytes::complete::take_while(|c: char| c.is_alphanumeric() || c == '_'),
-            nom::character::complete::multispace0,
-        ),
-        nom::bytes::complete::tag("}"),
-    )
-    .parse(input)
 }
 
 #[cfg(test)]
@@ -413,6 +355,21 @@ mod tests {
         let node = RedEnvStoreBuilder::default().with_parent(&flow).load_json(&json).build();
         assert_eq!(node.get_raw_env("CONF").unwrap().as_str().unwrap(), "b1");
         assert_eq!(node.get_raw_env("PLAIN").unwrap().as_str().unwrap(), "b2");
+    }
+
+    /// A22: upstream `evaluateEnvProperty`, with leading spaces and text around the names.
+    #[test]
+    fn env_expressions_as_upstream() {
+        let envs = RedEnvStoreBuilder::default()
+            .load_json(
+                &json!([{"name": "FOO", "value": "foo", "type": "str"}, {"name": "N", "value": "1", "type": "num"}]),
+            )
+            .build();
+        assert_eq!(envs.evalute_env("${FOO}").unwrap().as_str().unwrap(), "foo");
+        assert_eq!(envs.evalute_env("FOO").unwrap().as_str().unwrap(), "foo");
+        assert_eq!(envs.evalute_env("  ${FOO}").unwrap().as_str().unwrap(), "  foo");
+        assert_eq!(envs.evalute_env("a${FOO}b${N}${NONE}").unwrap().as_str().unwrap(), "afoob1");
+        assert!(envs.evalute_env("  FOO").is_none());
     }
 
     #[test]
