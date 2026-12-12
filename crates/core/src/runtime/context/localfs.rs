@@ -177,7 +177,18 @@ async fn write_scope(scope_path: &Path, value: &Variant) -> crate::Result<()> {
     if let Some(parent) = final_file.parent() {
         fs::create_dir_all(parent).await?;
     }
-    fs::write(&tmp_file, content).await?;
+    // Upstream has no fsync. An embedded device can lose power: without it, the rename can land
+    // before the data and leave an empty context file.
+    let written = async {
+        use tokio::io::AsyncWriteExt;
+        let mut file = fs::File::create(&tmp_file).await?;
+        file.write_all(content.as_bytes()).await?;
+        file.sync_all().await
+    };
+    if let Err(e) = written.await {
+        let _ = fs::remove_file(&tmp_file).await;
+        return Err(e.into());
+    }
     if let Err(e) = fs::rename(&tmp_file, &final_file).await {
         let _ = fs::remove_file(&tmp_file).await;
         return Err(e.into());
@@ -268,10 +279,11 @@ impl InnerStore {
 
     /// Write every scope that changed since the last flush back to disk.
     async fn flush_pending_writes(&self) -> crate::Result<()> {
-        let scopes: Vec<String> = self.pending_writes.lock().await.drain().collect();
-        // Detach the schedule before writing, so a write landing during the flush schedules its
-        // own. Dropping the handle never cancels it: when the timer fired, this *is* that task.
+        // Detach the schedule before taking the scopes, so a write landing during the flush
+        // schedules its own. Dropping the handle never cancels it: when the timer fired, this *is*
+        // that task.
         let _ = self.pending_flush.lock().await.take();
+        let scopes: Vec<String> = self.pending_writes.lock().await.drain().collect();
 
         let Some(cache) = &self.cache else {
             return Ok(());
