@@ -7,6 +7,14 @@ impl Engine {
         if !(*shutdown_lock) {
             return Err(PnexFlowError::invalid_operation("already started."));
         }
+        // Upstream `flows.start` creates the flows again: a stopped node never runs again.
+        if self.inner.flows_stale.load(std::sync::atomic::Ordering::Acquire) {
+            let json = self.inner.deployed_json.lock().expect("deployed json lock").clone();
+            if let Some(json) = json {
+                let registry = self.inner.registry.clone();
+                self.build_flows(json, &registry, self.inner.elcfg.as_ref()).await?;
+            }
+        }
 
         // Upstream `flows.start`: with node types that the runtime does not have, no flow starts.
         // PNeX Flow registers its node types at build time (D5), so the wait never ends.
@@ -84,6 +92,7 @@ impl Engine {
         self.inner.context_manager.close_all().await?;
 
         *shutdown_lock = true;
+        self.inner.flows_stale.store(true, std::sync::atomic::Ordering::Release);
         self.publish_event(EngineEvent::EngineStopped);
         crate::runtime::red_log::info("Stopped flows");
         Ok(())

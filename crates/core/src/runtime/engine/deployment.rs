@@ -183,6 +183,23 @@ impl Engine {
             self.inner.removed_nodes.lock().expect("removed nodes lock").clear();
             stopped?;
         }
+        self.build_flows(json, reg, elcfg).await?;
+        self.clean_context().await?;
+        if start {
+            self.start().await?;
+        }
+        self.publish_event(EngineEvent::FlowDeploymentCompleted);
+        log::info!("-- Flows redeployed successfully.");
+        Ok(())
+    }
+
+    /// Forget the nodes and build new ones from the flows JSON.
+    pub(super) async fn build_flows(
+        &self,
+        json: serde_json::Value,
+        reg: &RegistryHandle,
+        elcfg: Option<&config::Config>,
+    ) -> crate::Result<()> {
         // A loaded but never-started engine also owns configuration sessions.
         self.inner.request_sessions.close_all();
 
@@ -196,13 +213,7 @@ impl Engine {
         self.inner.request_sessions.reopen();
         self.load_global_nodes(json_values.global_nodes, reg.clone(), elcfg)?;
         self.load_flows(json_values.flows, reg, elcfg)?;
-
-        self.clean_context().await?;
-        if start {
-            self.start().await?;
-        }
-        self.publish_event(EngineEvent::FlowDeploymentCompleted);
-        log::info!("-- Flows redeployed successfully.");
+        self.inner.flows_stale.store(false, std::sync::atomic::Ordering::Release);
         Ok(())
     }
 

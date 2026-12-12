@@ -108,6 +108,10 @@ struct InnerEngine {
     active_config: std::sync::Mutex<Option<serde_json::Value>>,
     /// The flows JSON of the active configuration: a failed deploy goes back to it.
     deployed_json: std::sync::Mutex<Option<serde_json::Value>>,
+    /// The registry the engine was built with: a start after a stop builds the flows again with it.
+    registry: RegistryHandle,
+    /// The nodes ran and stopped: the next start builds new ones, as upstream `flows.start`.
+    flows_stale: std::sync::atomic::AtomicBool,
 
     #[cfg(any(test, feature = "pymod"))]
     final_msgs_rx: MsgUnboundedReceiverHolder,
@@ -252,6 +256,8 @@ impl Engine {
                 removed_nodes: Default::default(),
                 active_config: Default::default(),
                 deployed_json: Default::default(),
+                registry: reg.clone(),
+                flows_stale: Default::default(),
                 stop_token: tokio::sync::RwLock::new(CancellationToken::new()),
                 all_flow_nodes: DashMap::new(),
                 global_nodes: DashMap::new(),
@@ -842,6 +848,22 @@ mod tests {
         let engine = build_test_engine(flows_json).unwrap();
         let msgs = engine.run_once(1, Duration::from_millis(200)).await.unwrap();
         assert_eq!(msgs[0].as_variant_object().get("payload").unwrap(), &Variant::from("foo"));
+    }
+
+    /// A20: stop then start runs the flows again (`POST /flows/state`, `Engine::restart`).
+    #[tokio::test]
+    async fn stop_then_start_runs_the_flows_again() {
+        let flows_json = json!([
+            { "id": "100", "type": "tab" },
+            { "id": "1", "z": "100", "type": "change", "rules": [], "wires": [["2"]] },
+            { "id": "2", "z": "100", "type": "test-once" }
+        ]);
+        let engine = build_test_engine(flows_json).unwrap();
+        for payload in ["a", "b"] {
+            let inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": payload}]])).unwrap();
+            let msgs = engine.run_once_with_inject(1, Duration::from_millis(500), inject).await.unwrap();
+            assert_eq!(msgs[0].as_variant_object().get("payload").unwrap(), &Variant::from(payload));
+        }
     }
 
     /// A19: a wire loop (A -> B -> A) deploys and runs, as upstream.
