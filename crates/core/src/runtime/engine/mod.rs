@@ -866,6 +866,33 @@ mod tests {
         }
     }
 
+    /// A partial deploy that changes a group restarts the nodes of the group only, as upstream
+    /// (`diffConfigs` marks the nodes of a changed group as changed).
+    #[tokio::test]
+    async fn a_changed_group_restarts_its_nodes_only() {
+        let flows = |value: &str| {
+            json!([
+                { "id": "100", "type": "tab" },
+                { "id": "200", "z": "100", "type": "group", "nodes": ["1"],
+                  "env": [{ "name": "G", "value": value, "type": "str" }] },
+                { "id": "1", "z": "100", "g": "200", "type": "change", "rules": [], "wires": [] },
+                { "id": "2", "z": "100", "type": "change", "rules": [], "wires": [] }
+            ])
+        };
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = Engine::with_json(&registry, flows("a"), None).unwrap();
+        engine.start().await.unwrap();
+        let node = |id: &str| engine.find_flow_node_by_id(&id.parse().unwrap()).unwrap();
+        let (in_group, outside) = (node("1"), node("2"));
+        assert_eq!(in_group.get_base().envs.evalute_env("G").unwrap(), Variant::from("a"));
+
+        engine.deploy_flows(flows("b"), &registry, None, DeploymentType::Nodes).await.unwrap();
+        assert!(!Arc::ptr_eq(&in_group, &node("1")), "the node of the changed group restarts");
+        assert!(Arc::ptr_eq(&outside, &node("2")), "the other nodes of the flow keep running");
+        assert_eq!(node("1").get_base().envs.evalute_env("G").unwrap(), Variant::from("b"));
+        engine.stop().await.unwrap();
+    }
+
     /// A19: a wire loop (A -> B -> A) deploys and runs, as upstream.
     #[cfg(feature = "js")]
     #[tokio::test]

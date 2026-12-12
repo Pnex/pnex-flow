@@ -421,7 +421,8 @@ impl Flow {
 
     /// Upstream `Flow#update` then `Flow#start(diff)` of a partial deploy: keep the running nodes,
     /// build and start the nodes that the flow does not have, and rewire the kept nodes
-    /// (`Node#updateWires`). The caller first removes the nodes of the `stopList`.
+    /// (`Node#updateWires`). The caller first removes the nodes of the `stopList`: `changed` holds
+    /// its ids. A changed group is built again; the diff has put its nodes in the `stopList`.
     /// Returns the nodes it built, which the caller registers in the engine.
     pub(crate) async fn update(
         &self,
@@ -429,6 +430,7 @@ impl Flow {
         reg: &dyn Registry,
         engine: &Engine,
         settings: Option<&config::Config>,
+        changed: &std::collections::HashSet<ElementId>,
     ) -> crate::Result<(Vec<Arc<dyn FlowNodeBehavior>>, Vec<Arc<dyn FlowNodeBehavior>>)> {
         // A kept node with another number of outputs cannot take the new wires: build it again.
         let rebuild: Vec<ElementId> = flow_config
@@ -449,6 +451,10 @@ impl Flow {
         removed.extend(self.remove_nodes(&gone).await);
 
         let kept: Vec<ElementId> = self.inner.nodes.iter().map(|n| *n.key()).collect();
+        // Upstream builds all the groups again; a kept node holds its group, so keep the groups
+        // that did not change and build the others.
+        self.inner.groups.retain(|id, _| !changed.contains(id) && flow_config.groups.iter().any(|g| g.id == *id));
+        self.populate_groups(flow_config)?;
         let new_nodes = self.populate_nodes(flow_config, reg, engine, settings)?;
         for cfg in flow_config.nodes.iter().filter(|cfg| kept.contains(&cfg.id)) {
             if let Some(node) = self.inner.nodes.get(&cfg.id).map(|x| x.value().clone()) {
@@ -467,12 +473,10 @@ impl Flow {
         self.start_node_list(nodes, &token).await
     }
 
+    /// Build the groups of the flow that it does not have, a parent group before its children.
     fn populate_groups(&self, flow_config: &RedFlowConfig) -> crate::Result<()> {
-        if !self.inner.groups.is_empty() {
-            self.inner.groups.clear();
-        }
-        // Adding root groups
-        let root_group_configs = flow_config.groups.iter().filter(|gc| gc.z == self.id());
+        let root_group_configs =
+            flow_config.groups.iter().filter(|gc| gc.z == self.id() && !self.inner.groups.contains_key(&gc.id));
         for gc in root_group_configs {
             let group = match &gc.g {
                 // Subgroup

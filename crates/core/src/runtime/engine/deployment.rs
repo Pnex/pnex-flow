@@ -82,7 +82,7 @@ impl Engine {
             && !diff.global_config_changed
             && self.is_running();
         let result = if partial {
-            self.redeploy_partial(json, reg, elcfg, deployment_type, &diff, &old_config, &new_config).await
+            self.redeploy_partial(json, reg, elcfg, deployment_type, &diff).await
         } else {
             self.redeploy_full(json, reg, elcfg, true).await
         };
@@ -279,8 +279,6 @@ impl Engine {
         elcfg: Option<&config::Config>,
         deployment_type: DeploymentType,
         diff: &ConfigDiff,
-        old_config: &serde_json::Value,
-        new_config: &serde_json::Value,
     ) -> crate::Result<()> {
         let kind = if deployment_type == DeploymentType::Nodes { "nodes" } else { "flows" };
         crate::runtime::red_log::info(format!("Stopping modified {kind}").as_str());
@@ -291,21 +289,8 @@ impl Engine {
         if deployment_type == DeploymentType::Flows {
             stop_list.extend(ids(&diff.linked).chain(ids(&diff.rewired)));
         }
-        let mut flow_state_changed: HashSet<ElementId> =
+        let flow_state_changed: HashSet<ElementId> =
             ids(&diff.flow_changed).chain(ids(&diff.added)).chain(ids(&diff.removed)).collect();
-        // shortcut: a kept node holds its group, so a changed group restarts its whole flow;
-        // update the group objects in place if a user needs the exact upstream restart set.
-        for id in diff.changed.iter().chain(&diff.added).chain(&diff.removed) {
-            for config in [old_config, new_config] {
-                let node = &config["allNodes"][id];
-                if node["type"] == "group"
-                    && let Some(z) = node["z"].as_str().and_then(|z| z.parse().ok())
-                {
-                    flow_state_changed.insert(z);
-                }
-            }
-        }
-
         *self.inner.removed_nodes.lock().expect("removed nodes lock") = ids(&diff.removed).collect();
         let tabs: Vec<Flow> =
             self.inner.flows.iter().filter(|f| !f.value().is_subflow()).map(|f| f.value().clone()).collect();
@@ -360,7 +345,7 @@ impl Engine {
             }
             match self.get_flow(&flow_config.id) {
                 Some(flow) => {
-                    let (new_nodes, removed) = flow.update(&flow_config, reg.as_ref(), self, elcfg).await?;
+                    let (new_nodes, removed) = flow.update(&flow_config, reg.as_ref(), self, elcfg, &stop_list).await?;
                     self.forget_nodes(&removed).await?;
                     for node in new_nodes.iter() {
                         self.inner.all_flow_nodes.insert(node.id(), node.clone());
