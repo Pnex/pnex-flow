@@ -207,7 +207,7 @@ sequenceDiagram
 ```
 
 1. `adminAuth.type` can be `credentials`. Each user has a `username`, a bcrypt `password` and `permissions` (`*`, `read`, `write`, `<area>.read`, `<area>.write` or a list). `default.permissions` gives the permissions of the anonymous user. `adminAuth.tokens` is a list of API tokens (`token`, `user`, `scope`).
-2. A session lives `sessionExpiryTime` seconds (default 604800). The server keeps the sessions in `<home_dir>/.sessions.json`, with the Upstream format, and removes a session 5 seconds after its expiry. A websocket connection with an expired session gets `{"auth":"fail"}` and closes.
+2. A session lives `sessionExpiryTime` seconds (default 604800). The server keeps the sessions in `<home_dir>/.sessions.json`, with the Upstream format, and removes a session 5 seconds after its expiry. With `readOnly = true`, it keeps them in memory only. A websocket connection with an expired or revoked session gets `{"auth":"fail"}` and closes.
 3. More than 5 logins for one user in 10 minutes give HTTP 500, `Too many login attempts`.
 4. A route without the permission gives HTTP 401 with an empty body. A request without a valid user gives HTTP 401 `Unauthorized` and a `WWW-Authenticate: Bearer` challenge.
 5. The server makes each access token from 128 bytes of a CSPRNG. It compares tokens and basic passwords in constant time. It never logs a password or a token.

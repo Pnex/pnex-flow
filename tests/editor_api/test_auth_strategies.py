@@ -66,6 +66,24 @@ class TestAuthStrategies:
             assert res.status == 200
             assert res.json() == {"access_token": "123456", "token_type": "Bearer"}
 
+        @pytest.mark.it('Handles authentication rejecting')
+        def test_handles_authentication_rejecting(self, tmp_path):
+            # A password that is not a bcrypt hash makes the check fail.
+            users = {"username": "rejecting-user", "password": "not a hash", "permissions": "*"}
+            with RedServer(tmp_path, settings={"adminAuth": credentials(users)}) as server:
+                res = login(server, 'rejecting-user')
+                assert res.status == 403
+                assert res.json()['error'] == 'invalid_grant'
+
+        @pytest.mark.it('Handles token creation rejecting')
+        def test_handles_token_creation_rejecting(self, tmp_path):
+            with RedServer(tmp_path, settings={"adminAuth": credentials(("user", "*"))}) as server:
+                # The storage cannot replace a directory with the sessions file.
+                (server.user_dir / '.sessions.json').mkdir()
+                res = login(server, 'user', scope='read')
+                assert res.status == 403
+                assert res.json()['error'] == 'invalid_grant'
+
     @pytest.mark.describe('Anonymous Strategy')
     class TestAnonymousStrategy:
 

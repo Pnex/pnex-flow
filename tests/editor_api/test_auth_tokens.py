@@ -9,6 +9,8 @@ import json
 import time
 
 import pytest
+from websockets.exceptions import ConnectionClosed
+from websockets.sync.client import connect
 
 from tests.editor_api import RedServer, bearer, credentials, login, sessions_file
 
@@ -123,3 +125,36 @@ class TestAuthTokens:
                 assert res.body == b''
                 assert '1234' not in _sessions(server)
                 assert server.get('/flows', bearer('1234')).status == 401
+
+        @pytest.mark.it('notifies session expiry listeners when a token is revoked')
+        def test_notifies_session_expiry_listeners(self, tmp_path):
+            # The listener of the runtime closes the `/comms` connections of the session.
+            files = sessions_file({"1234": {"user": "fred", "scope": "*"}})
+            with RedServer(tmp_path, settings={"adminAuth": ADMIN_AUTH}, files=files) as server:
+                with connect(server.ws_url(), open_timeout=3) as ws:
+                    ws.send('{"auth":"1234"}')
+                    assert ws.recv(timeout=3) == '{"auth":"ok"}'
+                    assert server.post('/auth/revoke', {"token": "1234"}, bearer('1234')).status == 200
+                    assert ws.recv(timeout=3) == '{"auth":"fail"}'
+                    with pytest.raises(ConnectionClosed):
+                        ws.recv(timeout=3)
+
+        @pytest.mark.it('does not notify session expiry listeners for an unknown token')
+        def test_does_not_notify_for_an_unknown_token(self, tmp_path):
+            files = sessions_file({"1234": {"user": "fred", "scope": "*"}})
+            with RedServer(tmp_path, settings={"adminAuth": ADMIN_AUTH}, files=files) as server:
+                with connect(server.ws_url(), open_timeout=3) as ws:
+                    ws.send('{"auth":"1234"}')
+                    assert ws.recv(timeout=3) == '{"auth":"ok"}'
+                    assert server.post('/auth/revoke', {"token": "5678"}, bearer('1234')).status == 200
+                    with pytest.raises(TimeoutError):
+                        ws.recv(timeout=0.5)
+
+
+def test_read_only_keeps_the_sessions_in_memory(tmp_path):
+    settings = {"adminAuth": ADMIN_AUTH, "readOnly": True}
+    with RedServer(tmp_path, settings=settings) as server:
+        res = login(server)
+        assert res.status == 200
+        assert server.get('/settings', bearer(res.json()['access_token'])).status == 200
+        assert not (server.user_dir / '.sessions.json').exists()

@@ -74,6 +74,8 @@ pub struct AdminAuth {
     api_tokens: Vec<(String, Value)>,
     session_expiry_secs: f64,
     sessions_file: Option<PathBuf>,
+    /// The `readOnly` setting: the sessions stay in memory.
+    read_only: bool,
     sessions: Mutex<Sessions>,
     expiry_changed: Notify,
     expired: broadcast::Sender<String>,
@@ -202,6 +204,7 @@ impl AdminAuth {
             api_tokens,
             session_expiry_secs,
             sessions_file: user_dir.map(|dir| dir.join(SESSIONS_FILE)),
+            read_only: settings.get("readOnly") == Some(&Value::Bool(true)),
             sessions: Mutex::new(Sessions::default()),
             expiry_changed: Notify::new(),
             expired: broadcast::channel(16).0,
@@ -242,9 +245,10 @@ impl AdminAuth {
         self.expired.subscribe()
     }
 
-    async fn save(&self, sessions: &Map<String, Value>) {
-        let Some(path) = self.sessions_file.clone() else {
-            return;
+    /// Saves the sessions: `false` when the storage fails.
+    async fn save(&self, sessions: &Map<String, Value>) -> bool {
+        let Some(path) = self.sessions_file.clone().filter(|_| !self.read_only) else {
+            return true;
         };
         let text = Value::Object(sessions.clone()).to_string();
         let result = tokio::task::spawn_blocking(move || {
@@ -257,7 +261,9 @@ impl AdminAuth {
         .await;
         if let Ok(Err(e)) | Err(e) = result.map_err(std::io::Error::other) {
             log::error!("Cannot save the sessions: {e}");
+            return false;
         }
+        true
     }
 
     /// Upstream `expireSessions`: removes the sessions without `expires` or after it.
@@ -335,8 +341,9 @@ impl AdminAuth {
         Some(session)
     }
 
-    /// Upstream `Tokens.create` (without exchange code): a new session and its access token.
-    async fn create_token(self: &Arc<Self>, user: &str, client: &str, scope: &Value) -> (String, f64) {
+    /// Upstream `Tokens.create` (without exchange code): a new session and its access token, `None`
+    /// when the storage cannot save it.
+    async fn create_token(self: &Arc<Self>, user: &str, client: &str, scope: &Value) -> Option<(String, f64)> {
         let mut bytes = [0u8; 128];
         rand::rng().fill_bytes(&mut bytes);
         let token = base64::engine::general_purpose::STANDARD.encode(bytes);
@@ -348,10 +355,13 @@ impl AdminAuth {
         session["expires"] = (now_ms() + (self.session_expiry_secs * 1000.0) as i64).into();
         let mut sessions = self.loaded().await;
         sessions.map.insert(token.clone(), session);
-        self.save(&sessions.map).await;
+        if !self.save(&sessions.map).await {
+            sessions.map.remove(&token);
+            return None;
+        }
         drop(sessions);
         self.expiry_changed.notify_one();
-        (token, self.session_expiry_secs)
+        Some((token, self.session_expiry_secs))
     }
 
     /// Upstream `Tokens.revoke`.
@@ -360,6 +370,8 @@ impl AdminAuth {
         let mut sessions = self.loaded().await;
         if let Some(key) = sessions.map.keys().find(|k| ct_eq(&Sha256::digest(k.as_bytes()), &digest)).cloned() {
             sessions.map.remove(&key);
+            // The websocket connections of the session close, as when it expires.
+            let _ = self.expired.send(key);
         }
         self.save(&sessions.map).await;
     }
@@ -599,7 +611,8 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
     }
     let as_text = |v: &Value| v.as_str().map(str::to_owned).unwrap_or_else(|| v.to_string());
     let username = as_text(&body["username"]);
-    let password = as_text(&body["password"]);
+    // A user name or a password that is not a string matches no user.
+    let secrets = body["username"].as_str().and(body["password"].as_str()).map(str::to_owned);
     let mut scope = body.get("scope").cloned().unwrap_or(Value::Null);
     if truthy(Some(&scope)) {
         let Some(text) = scope.as_str() else {
@@ -624,7 +637,7 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
     // bcrypt is slow on purpose: keep it off the async workers.
     let checker = auth.clone();
     let name = username.clone();
-    let user = tokio::task::spawn_blocking(move || checker.authenticate(&name, &password)).await.ok().flatten();
+    let user = tokio::task::spawn_blocking(move || checker.authenticate(&name, &secrets?)).await.ok().flatten();
     let Some(user) = user else {
         log::info!("[audit] auth.login.fail.credentials username={username} client={client}");
         return invalid();
@@ -643,7 +656,10 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
         // A user with its own `token` gets it, not a new session.
         response.insert("access_token".to_owned(), token.clone());
     } else {
-        let (token, expires_in) = auth.create_token(&username, client, &scope).await;
+        let Some((token, expires_in)) = auth.create_token(&username, client, &scope).await else {
+            log::info!("[audit] auth.login.fail.error username={username} client={client}");
+            return invalid();
+        };
         log::info!("[audit] auth.login username={username} client={client}");
         response.insert("access_token".to_owned(), token.into());
         response.insert("expires_in".to_owned(), json!(expires_in));

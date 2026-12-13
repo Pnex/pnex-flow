@@ -16,7 +16,9 @@ JS_FUNCTION = ("`adminAuth.{0}` as a function is JavaScript code that `settings.
                "settings of PNeX Flow are TOML, so the server refuses it at start (NotSupported)")
 
 FRED = {"username": "fred", "password": PASSWORD_HASH, "permissions": "*"}
-SESSIONS = {"fred-token": {"user": "fred", "scope": "*"}, "barney-token": {"user": "barney", "scope": "*"}}
+PROTOTYPE_NAMES = ["constructor", "__proto__", "toString", "hasOwnProperty"]
+SESSIONS = {"fred-token": {"user": "fred", "scope": "*"}, "barney-token": {"user": "barney", "scope": "*"},
+            **{f"{name}-token": {"user": name, "scope": "*"} for name in PROTOTYPE_NAMES}}
 
 
 @pytest.mark.describe('api/auth/users')
@@ -45,6 +47,11 @@ class TestAuthUsers:
                 res = server.get('/settings', bearer('barney-token'))
                 assert res.status == 401
                 assert res.headers['www-authenticate'] == 'Bearer realm="Users", error="invalid_token"'
+
+            @pytest.mark.it('returns null for Object.prototype property names')
+            def test_returns_null_for_prototype_names(self, server):
+                for name in PROTOTYPE_NAMES:
+                    assert server.get('/settings', bearer(f'{name}-token')).status == 401
 
         @pytest.mark.describe('#default')
         class TestDefault:
@@ -76,6 +83,22 @@ class TestAuthUsers:
                 res = login(server, 'barney', 'wrong')
                 assert res.status == 403
                 assert res.json()['error'] == 'invalid_grant'
+
+            @pytest.mark.it('rejects Object.prototype property names as usernames')
+            def test_rejects_prototype_names_as_usernames(self, server):
+                for name in PROTOTYPE_NAMES:
+                    assert login(server, name, 'password').status == 403
+
+            @pytest.mark.it('rejects a non-string password for a known user')
+            def test_rejects_a_non_string_password(self, tmp_path):
+                # The bcrypt hash of `123`: the text of the number must not match it.
+                hash_123 = '$2b$08$x63X0uoM8V8cjq7SneFINeuEM72pM23lzb11R4TnV54sQ8xLtNHlS'
+                user = {"username": "fred", "password": hash_123, "permissions": "*"}
+                body = {"client_id": "node-red-editor", "grant_type": "password", "scope": "*", "username": "fred"}
+                with RedServer(tmp_path, settings={"adminAuth": {"type": "credentials", "users": user}}) as server:
+                    assert server.post('/auth/token', {**body, "password": "123"}).status == 200
+                    for password in [['password'], {"a": 'password'}, 123]:
+                        assert server.post('/auth/token', {**body, "password": password}).status == 403
 
     @pytest.mark.describe('Initalised with a credentials object including anon')
     class TestCredentialsWithAnon:
