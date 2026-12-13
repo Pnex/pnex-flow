@@ -123,21 +123,27 @@ fn resolve_storage_base_dir(options: &LocalFileSystemOptions) -> crate::Result<P
 }
 
 /// The path a scope is stored at, without the `.json` suffix — Node-RED's `getStoragePath`.
-fn storage_path(storage_base_dir: &Path, scope: &str) -> PathBuf {
-    match scope.split_once(':') {
+/// A scope whose parts are not plain file names is refused: it could leave the storage directory.
+fn storage_path(storage_base_dir: &Path, scope: &str) -> crate::Result<PathBuf> {
+    let (dir, file) = match scope.split_once(':') {
         // A node scope is `"<node id>:<flow id>"`, so the flow directory comes first.
-        Some((node_id, flow_id)) => storage_base_dir.join(flow_id).join(node_id),
-        None if scope == GLOBAL_CONTEXT_NAME => storage_base_dir.join(GLOBAL_CONTEXT_NAME).join(scope),
+        Some((node_id, flow_id)) => (flow_id, node_id),
+        None if scope == GLOBAL_CONTEXT_NAME => (GLOBAL_CONTEXT_NAME, scope),
         // Anything else is a flow scope, which lives in `flow.json` inside its own directory.
-        None => storage_base_dir.join(scope).join(FLOW_CONTEXT_FILE),
+        None => (scope, FLOW_CONTEXT_FILE),
+    };
+    let is_safe = |s: &str| !matches!(s, "" | "." | "..") && !s.contains(['/', '\\', '\0']);
+    if !is_safe(dir) || !is_safe(file) {
+        return Err(PnexFlowError::InvalidOperation(format!("Invalid context scope: {scope}")).into());
     }
+    Ok(storage_base_dir.join(dir).join(file))
 }
 
 /// The file a scope is stored in.
-fn storage_file(storage_base_dir: &Path, scope: &str) -> PathBuf {
-    let mut path = storage_path(storage_base_dir, scope).into_os_string();
+fn storage_file(storage_base_dir: &Path, scope: &str) -> crate::Result<PathBuf> {
+    let mut path = storage_path(storage_base_dir, scope)?.into_os_string();
     path.push(".json");
-    PathBuf::from(path)
+    Ok(PathBuf::from(path))
 }
 
 /// Read a scope straight from disk.
@@ -146,7 +152,7 @@ fn storage_file(storage_base_dir: &Path, scope: &str) -> PathBuf {
 /// missing file and an empty one. A file that exists but does not hold valid JSON is an error,
 /// exactly as upstream reports `context.localfilesystem.invalid-json`.
 async fn load_scope(storage_base_dir: &Path, scope: &str) -> crate::Result<Option<Variant>> {
-    let path = storage_file(storage_base_dir, scope);
+    let path = storage_file(storage_base_dir, scope)?;
     match fs::read_to_string(&path).await {
         // Node-RED tests the content for emptiness before parsing, so `""` is "nothing stored".
         Ok(content) if content.is_empty() => Ok(None),
@@ -297,7 +303,7 @@ impl InnerStore {
         let mut scopes = scopes.into_iter();
         while let Some(scope) = scopes.next() {
             let value = snapshot.get(&scope).cloned().unwrap_or_else(Variant::empty_object);
-            if let Err(e) = write_scope(&storage_path(&self.storage_base_dir, &scope), &value).await {
+            if let Err(e) = write_scope(&storage_path(&self.storage_base_dir, &scope)?, &value).await {
                 // Requeue the failed scope and the unwritten rest, so the next flush or close retries them.
                 self.pending_writes.lock().await.extend(std::iter::once(scope).chain(scopes));
                 return Err(e);
@@ -321,7 +327,7 @@ impl InnerStore {
             .into());
         }
         update(&mut root)?;
-        write_scope(&storage_path(&self.storage_base_dir, scope), &root).await
+        write_scope(&storage_path(&self.storage_base_dir, scope)?, &root).await
     }
 }
 
@@ -479,6 +485,8 @@ impl ContextStore for LocalFileSystemContextStore {
     }
 
     async fn set_one(&self, scope: &str, path: &[PropexSegment], value: Variant) -> Result<()> {
+        // Before the cache takes the value: a refused scope must never become a pending write.
+        storage_path(&self.inner.storage_base_dir, scope)?;
         if let Some(cache) = &self.inner.cache {
             cache.set_one(scope, path, value).await?;
             self.inner.mark_pending(scope).await;
@@ -488,6 +496,7 @@ impl ContextStore for LocalFileSystemContextStore {
     }
 
     async fn set_many(&self, scope: &str, pairs: Vec<(String, Variant)>) -> Result<()> {
+        storage_path(&self.inner.storage_base_dir, scope)?;
         // Parse every key before writing anything: Node-RED reports a bad key in the list without
         // leaving the earlier ones behind. `propex::parse` borrows the key, so the owned keys have
         // to outlive the paths parsed from them.
@@ -518,6 +527,7 @@ impl ContextStore for LocalFileSystemContextStore {
     }
 
     async fn remove_one(&self, scope: &str, path: &[PropexSegment]) -> Result<Variant> {
+        storage_path(&self.inner.storage_base_dir, scope)?;
         if let Some(cache) = &self.inner.cache {
             let removed = cache.remove_one(scope, path).await?;
             self.inner.mark_pending(scope).await;
@@ -528,16 +538,17 @@ impl ContextStore for LocalFileSystemContextStore {
         let mut root = load_scope(&self.inner.storage_base_dir, scope).await?.unwrap_or_else(Variant::empty_object);
         let removed =
             root.as_object_mut().and_then(|map| map.remove_segs_property(path)).ok_or(PnexFlowError::OutOfRange)?;
-        write_scope(&storage_path(&self.inner.storage_base_dir, scope), &root).await?;
+        write_scope(&storage_path(&self.inner.storage_base_dir, scope)?, &root).await?;
         Ok(removed)
     }
 
     async fn delete(&self, scope: &str) -> Result<()> {
+        let file = storage_file(&self.inner.storage_base_dir, scope)?;
         self.inner.pending_writes.lock().await.remove(scope);
         if let Some(cache) = &self.inner.cache {
             cache.delete(scope).await?;
         }
-        match fs::remove_file(storage_file(&self.inner.storage_base_dir, scope)).await {
+        match fs::remove_file(file).await {
             Ok(()) => Ok(()),
             // Node-RED's `fs.remove` ignores a file that is not there.
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
@@ -817,7 +828,7 @@ mod tests {
     async fn test_it_should_load_contexts_into_the_cache() {
         let t = TestStore::new(true).await;
         for (scope, value) in [("global", "global"), ("flow", "flow"), ("node:flow", "node")] {
-            let path = storage_file(&t.base_dir(), scope);
+            let path = storage_file(&t.base_dir(), scope).unwrap();
             fs::create_dir_all(path.parent().unwrap()).await.unwrap();
             fs::write(&path, format!(r#"{{"key":"{value}"}}"#)).await.unwrap();
         }
@@ -825,7 +836,7 @@ mod tests {
 
         // The files are read into the cache, so removing them does not lose the values.
         for scope in ["global", "flow", "node:flow"] {
-            fs::remove_file(storage_file(&t.base_dir(), scope)).await.unwrap();
+            fs::remove_file(storage_file(&t.base_dir(), scope).unwrap()).await.unwrap();
         }
         assert_eq!(get(&*t.store, "global", "key").await.unwrap(), "global".into());
         assert_eq!(get(&*t.store, "flow", "key").await.unwrap(), "flow".into());
@@ -841,7 +852,7 @@ mod tests {
         assert_eq!(get(&*t.store, GLOBAL_CONTEXT_NAME, "foo").await.unwrap(), "bar".into());
         t.store.close().await.unwrap();
 
-        let content = fs::read_to_string(storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME)).await.unwrap();
+        let content = fs::read_to_string(storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME).unwrap()).await.unwrap();
         assert_eq!(serde_json::from_str::<serde_json::Value>(&content).unwrap(), json!({ "foo": "bar" }));
     }
 
@@ -851,14 +862,14 @@ mod tests {
         set(&*t.store, GLOBAL_CONTEXT_NAME, "foo", "bar".into()).await;
 
         // A plain file where the scope directory belongs makes the write fail.
-        let blocker = storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME).parent().unwrap().to_path_buf();
+        let blocker = storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME).unwrap().parent().unwrap().to_path_buf();
         fs::create_dir_all(blocker.parent().unwrap()).await.unwrap();
         fs::write(&blocker, "").await.unwrap();
         assert!(t.store.close().await.is_err());
 
         fs::remove_file(&blocker).await.unwrap();
         t.store.close().await.unwrap();
-        let content = fs::read_to_string(storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME)).await.unwrap();
+        let content = fs::read_to_string(storage_file(&t.base_dir(), GLOBAL_CONTEXT_NAME).unwrap()).await.unwrap();
         assert_eq!(serde_json::from_str::<serde_json::Value>(&content).unwrap(), json!({ "foo": "bar" }));
     }
 
@@ -877,7 +888,7 @@ mod tests {
         let t = TestStore::with_options(json!({ "cache": true, "flushInterval": 2 })).await;
         let (flow_a, flow_b) = (eid(0xa1), eid(0xb1));
         for (scope, value) in [(flow_a.to_string(), "flowA"), (flow_b.to_string(), "flowB")] {
-            let path = storage_file(&t.base_dir(), &scope);
+            let path = storage_file(&t.base_dir(), &scope).unwrap();
             fs::create_dir_all(path.parent().unwrap()).await.unwrap();
             fs::write(&path, format!(r#"{{"key":"{value}"}}"#)).await.unwrap();
         }

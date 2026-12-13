@@ -1,7 +1,7 @@
 """Ported specs for the local file-system context store.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/localfilesystem_spec.js`
-(v4.0.9). The upstream spec drives the store object directly rather than through a flow, so these
+(v5.0.10). The upstream spec drives the store object directly rather than through a flow, so these
 tests go through the `pnex_flow.ContextStore` bridge in `crates/pymod/src/context.rs`, which
 exposes the very same `ContextStore` the runtime uses.
 
@@ -353,6 +353,18 @@ class TestLocalFileSystem:
             with pytest.raises(RuntimeError):
                 await store.get('nodeX', 'foo')
 
+    @pytest.mark.describe('#path traversal')
+    class TestPathTraversal:
+        # Filled by `_path_traversal_cases` for each cache mode and each scope.
+
+        @pytest.mark.describe('with cache')
+        class TestWithCache:
+            pass
+
+        @pytest.mark.describe('without cache')
+        class TestWithoutCache:
+            pass
+
     @pytest.mark.describe('#keys')
     class TestKeys:
 
@@ -617,3 +629,65 @@ class TestLocalFileSystem:
 
             assert os.path.isfile(os.path.join(resources, '.pnex-flow', 'contexts2', 'node2', 'flow.json'))
             await home_context.close()
+
+
+INVALID_SCOPES = [
+    "..", "../outside", "../../outside", "nodeX/../../outside", "nodeX\\..\\..\\outside", "nodeX:..",
+    "../outside:flowX", "nodeX:../outside", "nodeX:../../outside", "nodeX:", ":flowX", "nodeX:.",
+]
+
+
+def _outside(resources):
+    """The files around the storage directory, which a traversal could escape into."""
+    parent = os.path.dirname(resources)
+    return sorted(os.listdir(parent)), sorted(f for f in os.listdir(resources) if f != DEFAULT_CONTEXT_BASE)
+
+
+def _path_traversal_cases(cls, cache):
+    def add(title, body):
+        async def test(self, resources):
+            store = await open_store(make_options(resources, cache=cache, flushInterval=0))
+            before = _outside(resources)
+            await body(store, resources)
+            await store.close()
+            assert _outside(resources) == before
+        setattr(cls, f"test_{len(vars(cls)):04d}", pytest.mark.asyncio(pytest.mark.it(title)(test)))
+
+    def rejects(call):
+        async def body(store, _resources):
+            with pytest.raises(RuntimeError, match='^Invalid context scope'):
+                await call(store)
+        return body
+
+    for scope in INVALID_SCOPES:
+        add(f'should reject set for scope "{scope}"', rejects(lambda s, scope=scope: s.set(scope, 'foo', 'bar')))
+        # The store has no callback form: the other write goes through the same check.
+        add(f'should throw on set without callback for scope "{scope}"',
+            rejects(lambda s, scope=scope: s.set_many(scope, ['foo'], ['bar'])))
+        add(f'should reject delete for scope "{scope}"', rejects(lambda s, scope=scope: s.delete(scope)))
+        if not cache:
+            add(f'should reject get for scope "{scope}"', rejects(lambda s, scope=scope: s.get(scope, 'foo')))
+            add(f'should reject keys for scope "{scope}"', rejects(lambda s, scope=scope: s.keys(scope)))
+
+    async def no_read_outside(store, resources):
+        secret = os.path.join(resources, 'flow.json')
+        with open(secret, 'w') as f:
+            json.dump({"secret": "value"}, f)
+        try:
+            with pytest.raises((KeyError, RuntimeError)):
+                await store.get('..', 'secret')
+        finally:
+            os.remove(secret)
+
+    async def valid_scopes(store, _resources):
+        await store.set('nodeX:flowY', 'foo', 'bar')
+        assert await store.get('nodeX:flowY', 'foo') == 'bar'
+
+    add('should not read files outside the storage directory', no_read_outside)
+    add('should still allow valid scopes', valid_scopes)
+
+
+_traversal = next(c for c in list(globals().values())
+                  if isinstance(c, type) and hasattr(c, 'TestPathTraversal')).TestPathTraversal
+_path_traversal_cases(_traversal.TestWithCache, True)
+_path_traversal_cases(_traversal.TestWithoutCache, False)
