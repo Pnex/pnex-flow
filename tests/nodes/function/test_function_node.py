@@ -1342,6 +1342,32 @@ class TestFunctionNode:
             assert data["outputCount"] == 2
 
 
+@pytest.mark.describe('function node')
+class TestContextCallbackError:
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should log (and not crash the runtime) if an On Start context callback throws')
+    async def test_context_callback_throws(self, tmp_path):
+        flows = [
+            {"id": "100", "type": "tab"},
+            {"id": "1", "z": "100", "type": "function", "name": "Buggy On Start", "wires": [["2"]],
+             "initialize": "flow.set('x', 1, function (err) { done(); });", "func": "return msg;"},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]
+        config = {"runtime": {"context": {"default": "file", "stores": {
+            "file": {"provider": "localfilesystem", "dir": str(tmp_path), "cache": False}}}}}
+        pnex_flow.log_capture(True)
+        try:
+            msgs = await run_flow_with_msgs_ntimes(flows, [{"nid": "1", "msg": {"payload": "foo"}}], 1, config=config)
+        finally:
+            errors = [line for line in pnex_flow.log_capture(False) if "[error]" in line]
+        # The node started: it handles its messages.
+        assert msgs[0]["payload"] == "foo"
+        assert len(errors) == 1
+        assert "Error in context callback" in errors[0]
+        assert "ReferenceError: done is not defined" in errors[0]
+
+
 # Additional Node-RED 4.1.15 specs
 
 @pytest.mark.describe('function node')

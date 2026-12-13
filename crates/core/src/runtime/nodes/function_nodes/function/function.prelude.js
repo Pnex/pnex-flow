@@ -1264,6 +1264,16 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
 
     function createContext(native) {
         const obj = {};
+        // Upstream `invokeCallback` (`localfilesystem.js`): a store with only asynchronous access
+        // logs the error of a callback. With the other stores the error goes to the caller.
+        function invoke(callback, args, key, storage) {
+            if (!native.__asyncOnly(key, storage)) { return callback.apply(null, args); }
+            try {
+                callback.apply(null, args);
+            } catch (err) {
+                native.__callbackError(String(err));
+            }
+        }
         Object.defineProperties(obj, {
             get: {
                 value: function (key, storage, callback) {
@@ -1283,15 +1293,11 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
                     try {
                         result = native.__get(key, storage, !callback);
                     } catch (err) {
-                        if (callback) { return callback(err); }
+                        if (callback) { return invoke(callback, [err], key, storage); }
                         throw err;
                     }
                     if (callback) {
-                        if (Array.isArray(key)) {
-                            callback.apply(null, [undefined].concat(result));
-                        } else {
-                            callback(undefined, result);
-                        }
+                        invoke(callback, Array.isArray(key) ? [undefined].concat(result) : [undefined, result], key, storage);
                         return;
                     }
                     return result;
@@ -1314,10 +1320,10 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
                     try {
                         native.__set(key, value, storage, !callback);
                     } catch (err) {
-                        if (callback) { return callback(err); }
+                        if (callback) { return invoke(callback, [err], key, storage); }
                         throw err;
                     }
-                    if (callback) { callback(undefined); }
+                    if (callback) { invoke(callback, [undefined], key, storage); }
                 }
             },
             keys: {
@@ -1333,11 +1339,11 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
                     try {
                         keys = native.__keys(storage, !callback);
                     } catch (err) {
-                        if (callback) { return callback(err); }
+                        if (callback) { return invoke(callback, [err], undefined, storage); }
                         throw err;
                     }
                     if (callback) {
-                        callback(undefined, keys);
+                        invoke(callback, [undefined, keys], undefined, storage);
                         return;
                     }
                     return keys;

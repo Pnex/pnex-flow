@@ -129,6 +129,20 @@ impl ContextClass {
         keys.into_js(&ctx)
     }
 
+    /// Whether the store of this call has only asynchronous access.
+    #[qjs(rename = "__asyncOnly")]
+    pub fn async_only<'js>(self, keys: Value<'js>, store: Opt<Value<'js>>) -> rquickjs::Result<bool> {
+        let store = store_name(store)?;
+        let key = keys.as_string().and_then(|k| k.to_string().ok());
+        Ok(self.red_ctx.async_only(key.as_deref(), store.as_deref()))
+    }
+
+    /// Logs the error that a callback threw (upstream `context.localfilesystem.error-callback`).
+    #[qjs(rename = "__callbackError")]
+    pub fn callback_error(self, message: String) {
+        crate::runtime::red_log::error(format!("Error in context callback: {message}"));
+    }
+
     /// `functionGlobalContext`, for the global context.
     #[qjs(rename = "__seed")]
     pub fn seed<'js>(self, ctx: Ctx<'js>) -> rquickjs::Result<Value<'js>> {
