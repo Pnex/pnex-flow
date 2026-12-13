@@ -44,7 +44,8 @@ class TestEditorLocales:
             assert res.status == 200
             assert res.json() == _catalog('fr', 'editor.json')
             # A language that is not valid gives an empty catalog.
-            assert server.get('/locales/editor?lng=fr%2F..').json() == {}
+            for lang in ['fr%2F..', 'fr%3D', 'fr-FR-x', '*', 'constructor']:
+                assert server.get(f'/locales/editor?lng={lang}').json() == {}
 
         @pytest.mark.it('returns for locale defined only with primary tag ')
         def test_returns_for_locale_defined_only_with_primary_tag(self, server):

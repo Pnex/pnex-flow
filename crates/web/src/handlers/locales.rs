@@ -13,7 +13,17 @@ use axum::{
 use pnex_flow_core::web::StaticNodeLocale;
 use serde_json::{Value, json};
 
-use crate::handlers::{WebState, is_lang};
+use crate::handlers::WebState;
+
+/// Upstream: a BCP 47 tag, `language[-Script][-REGION]` (`en`, `en-US`, `zh-Hant-TW`, `es-419`).
+fn is_language_tag(lang: &str) -> bool {
+    let alpha = |s: &str| s.bytes().all(|b| b.is_ascii_alphabetic());
+    let mut parts = lang.split('-').peekable();
+    let language = parts.next().unwrap_or_default();
+    parts.next_if(|s| s.len() == 4 && alpha(s));
+    parts.next_if(|r| r.len() == 2 && alpha(r) || r.len() == 3 && r.bytes().all(|b| b.is_ascii_digit()));
+    matches!(language.len(), 2 | 3) && alpha(language) && parts.next().is_none()
+}
 
 async fn read_json(path: &StdPath) -> Option<Value> {
     serde_json::from_str(&tokio::fs::read_to_string(path).await.ok()?).ok()
@@ -63,7 +73,7 @@ pub async fn get_locale(
     let namespace = namespace.trim_end_matches('/');
     let namespace = namespace.strip_suffix(".json").unwrap_or(namespace);
     let lang = params.get("lng").map_or("en-US", String::as_str);
-    if !is_lang(lang) {
+    if !is_language_tag(lang) {
         return Json(json!({}));
     }
     if let Some(found) = catalog(&state.static_dir, namespace, lang).await {
@@ -75,4 +85,21 @@ pub async fn get_locale(
         return Json(found);
     }
     Json(json!({}))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_language_tag;
+
+    #[test]
+    fn language_tags_as_upstream() {
+        for lang in ["en", "en-US", "zh-Hant-TW", "zh-Hant", "es-419", "EN-us", "fil"] {
+            assert!(is_language_tag(lang), "{lang}");
+        }
+        for lang in
+            ["", "e", "en-", "-US", "en-US-x", "engl", "en=US", "*", "..", "en/../x", "constructor", "__proto__"]
+        {
+            assert!(!is_language_tag(lang), "{lang}");
+        }
+    }
 }
