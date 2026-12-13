@@ -397,7 +397,10 @@ impl ChangeNode {
             RedPropertyType::Msg => {
                 if let Some(to_value) = to_value {
                     log::info!("{} = {:?}", target_prop, to_value);
-                    msg.set_nav_stripped(target_prop, to_value, true)?;
+                    // Upstream warns and goes on with the next rule.
+                    if msg.set_nav_stripped(target_prop, to_value, true).is_err() {
+                        self.publish_node_log("WARN", format!("Cannot set property of non-object type: {target_prop}"));
+                    }
                 } else {
                     // Equals the `undefined` in JS
                     if msg.contains(target_prop) {

@@ -79,6 +79,7 @@ impl VariantObject for VariantObjectMap {
 
         let mut segs = propex::parse(expr).map_err(|_| crate::PnexFlowError::BadArgument("expr"))?;
         self.expand_segs_property(&mut segs, eval_env)?;
+        super::check_property_keys(&segs)?;
 
         let first_prop_name = match segs.first() {
             Some(PropexSegment::Property(name)) => name,
@@ -201,8 +202,8 @@ impl VariantObject for VariantObjectMap {
     }
 
     fn remove_segs_property(&mut self, segs: &[PropexSegment]) -> Option<Variant> {
-        // Return None if the expression is empty.
-        if segs.is_empty() {
+        // Return None if the expression is empty or has a key that no write accepts.
+        if segs.is_empty() || super::check_property_keys(segs).is_err() {
             return None;
         }
         // Handle the parsed segments.
@@ -234,6 +235,19 @@ impl VariantObject for VariantObjectMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refuses_the_keys_of_a_javascript_prototype() {
+        let mut root = Variant::from(serde_json::json!({"a": {}, "k": "__proto__"}));
+        let before = root.clone();
+        for path in ["__proto__", "__proto__.x", "a.__proto__.x", "a['__proto__'].x", "a.constructor", "a.prototype.x"]
+        {
+            assert!(root.set_nav(path, 1.into(), true, &[]).is_err(), "{path}");
+            assert!(root.as_object_mut().unwrap().set_nav_property(path, 1.into(), &[], true).is_err(), "{path}");
+        }
+        assert!(root.set_nav("a[msg.k].x", 1.into(), true, &[PropexEnv::ThisRef("msg")]).is_err());
+        assert_eq!(root, before);
+    }
 
     #[test]
     fn test_remove_nav_property() {

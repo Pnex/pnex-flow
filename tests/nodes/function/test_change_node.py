@@ -1787,3 +1787,15 @@ class TestChangeNode:
             msgs = await run_flow_with_msgs_ntimes(flows, injections, 1)
             assert msgs[0]["val0"] == "foo"
             assert msgs[0]["val1"] == "bar"
+
+
+@pytest.mark.asyncio
+async def test_a_refused_property_gives_a_warning_and_the_next_rule_runs():
+    take_node_logs()
+    node = {"type": "change", "rules": [
+        {"t": "set", "p": "payload.__proto__.x", "pt": "msg", "to": "1", "tot": "num"},
+        {"t": "set", "p": "topic", "pt": "msg", "to": "next", "tot": "str"}]}
+    msgs = await run_single_node_with_msgs_ntimes(node, [{"payload": {}}], 1)
+    assert (msgs[0]["payload"], msgs[0]["topic"]) == ({}, "next")
+    events = [e for e in take_node_logs() if e["type"] == "change"]
+    assert [e["level"] for e in events] == ["WARN"]

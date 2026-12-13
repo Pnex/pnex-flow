@@ -414,6 +414,41 @@ class TestSetObjectProperty:
         }
 
     @pytest.mark.asyncio
+    @pytest.mark.it('does not modify an object prototype via __proto__')
+    async def test_prototype_via_proto(self):
+        assert await _js("""
+            var obj = {a:{}};
+            msg.result = JSON.stringify({
+                set: [
+                    RED.util.setObjectProperty(obj, "__proto__.polluted", "bar"),
+                    RED.util.setObjectProperty(obj, "__proto__", {polluted: "bar"}),
+                    RED.util.setObjectProperty(obj, "a.__proto__.polluted", "bar"),
+                    RED.util.setObjectProperty(obj, "a['__proto__'].polluted", "bar"),
+                ],
+                prototypes: [Object.getPrototypeOf(obj) === Object.prototype,
+                             Object.getPrototypeOf(obj.a) === Object.prototype],
+                polluted: obj.polluted !== undefined || ({}).polluted !== undefined,
+            });""") == {"set": [False] * 4, "prototypes": [True, True], "polluted": False}
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('does not modify an object prototype via constructor.prototype')
+    async def test_prototype_via_constructor(self):
+        assert await _js("""
+            function Foo() {}
+            var obj = {a:{}, fn:Foo, inst: new Foo()};
+            msg.result = JSON.stringify({
+                set: [
+                    RED.util.setObjectProperty(obj, "constructor.prototype.polluted", "bar"),
+                    RED.util.setObjectProperty(obj, "a.constructor.prototype.polluted", "bar"),
+                    RED.util.setObjectProperty(obj, "fn.prototype.polluted", "bar"),
+                    RED.util.setObjectProperty(obj, "a.constructor", "bar"),
+                ],
+                polluted: Foo.prototype.polluted !== undefined || obj.inst.polluted !== undefined ||
+                    ({}).polluted !== undefined,
+                a: Object.keys(obj.a),
+            });""") == {"set": [False] * 4, "polluted": False, "a": []}
+
+    @pytest.mark.asyncio
     @pytest.mark.it('does not set a property beneath a primitive array element')
     async def test_0003(self):
         assert await _set_object_property("{a:[123]}", "a[0].b.c", "'bar'") == {

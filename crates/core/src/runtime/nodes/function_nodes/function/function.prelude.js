@@ -685,6 +685,10 @@ const RED = (function () {
             createMissing = (typeof value !== 'undefined');
         }
         var msgPropParts = normalisePropertyExpression(prop, msg);
+        // Refuse a key that can modify the prototype of an object.
+        if (msgPropParts.some(function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; })) {
+            return false;
+        }
         var length = msgPropParts.length;
         var obj = msg;
         var key;

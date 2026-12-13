@@ -564,6 +564,7 @@ impl Variant {
         if segs.is_empty() {
             return Err(PnexFlowError::BadArgument("path").into());
         }
+        check_property_keys(segs)?;
 
         if segs.len() == 1 {
             self.set_seg_property(&segs[0], value)?;
@@ -666,6 +667,19 @@ impl Variant {
         Ok(())
     }
 } // struct Variant
+
+/// Upstream `isUnsafePropertyKey`: refuses a path with a key that can modify a JavaScript prototype.
+/// A `Variant` has no prototype, but its values reach the JavaScript of the function nodes.
+fn check_property_keys(segs: &[PropexSegment]) -> crate::Result<()> {
+    for seg in segs {
+        if let PropexSegment::Property(key) = seg
+            && matches!(key.as_ref(), "__proto__" | "constructor" | "prototype")
+        {
+            return Err(PnexFlowError::InvalidOperation(format!("Cannot set the property '{key}'")).into());
+        }
+    }
+    Ok(())
+}
 
 /// JavaScript's `String(n)` of a non-finite number: `NaN`, `Infinity` or `-Infinity`.
 pub fn js_non_finite_text(f: f64) -> &'static str {
