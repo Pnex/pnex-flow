@@ -1,6 +1,6 @@
 """Ported specs for the runtime start and stop (`runtime/lib/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/index_spec.js` (v5.0.10).
 The upstream spec stubs the parts of the runtime and checks the calls. Here the real `pnex-flow`
 binary starts and stops, and the tests check the effect: the routes answer, the log has the
 messages of the start, the node list loses its missing modules, the context is flushed at stop.

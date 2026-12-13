@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-This doc says how PNeX Flow stays compatible with Node-RED. The reference is Upstream: the Node-RED checkout `3rd-party/node-red`, at v5.0.9. Compatibility is conditional (D1). What we ship behaves like Upstream. What we do not ship fails with an error (D8). The Spec tests prove the first part (D7).
+This doc says how PNeX Flow stays compatible with Node-RED. The reference is Upstream: the Node-RED checkout `3rd-party/node-red`, at v5.0.10. Compatibility is conditional (D1). What we ship behaves like Upstream. What we do not ship fails with an error (D8). The Spec tests prove the first part (D7).
 
 ## 2. Concepts
 

@@ -1,6 +1,6 @@
 """Ported specs for `RED.util.exec` (`@node-red/util/lib/exec.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/exec_spec.js` (v5.0.9). The module is
+Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/exec_spec.js` (v5.0.10). The module is
 `pnex_flow_core::utils::exec`. Upstream stubs `child_process.spawn` with a fake process that emits
 six output chunks. Here a real `sh` writes the same chunks, with a short pause between them so
 each chunk is one read. A command that does not exist gives the spawn error, as Node.js.

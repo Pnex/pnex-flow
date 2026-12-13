@@ -1,6 +1,6 @@
 """Ported specs for the users of `adminAuth` (`auth/users.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/users_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/users_spec.js` (v5.0.10).
 The upstream spec calls `Users.get`, `Users.default` and `Users.authenticate`. Here the server
 has the `adminAuth` of the spec, and each test checks the effect: a login with
 `POST /auth/token`, the `user` of `GET /settings`, or a session (in `.sessions.json`) of a user.

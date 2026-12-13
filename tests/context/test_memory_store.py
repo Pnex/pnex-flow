@@ -1,7 +1,7 @@
 """Ported specs for the memory context store.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/memory_spec.js`
-(v5.0.9). Like the local file-system port, the tests drive the store through the
+(v5.0.10). Like the local file-system port, the tests drive the store through the
 `pnex_flow.ContextStore` bridge (`crates/pymod/src/context.rs`), which wraps the very
 `MemoryContextStore` the runtime uses.
 

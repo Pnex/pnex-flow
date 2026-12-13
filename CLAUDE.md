@@ -17,7 +17,7 @@ PNeX Flow is a flow runtime in Rust, compatible with Node-RED, with the Node-RED
 | `tests/` | pytest port of Node-RED's mocha spec suite |
 | `ui/` | the Dioxus 0.8 App in the pnex-rust style: separate workspace, `stable` toolchain (`docs/architecture/ui.md`) |
 | `scripts/` | build and packaging helpers, spec coverage audit |
-| `3rd-party/node-red/` | pinned Node-RED checkout (submodule, v5.0.9), the behaviour reference |
+| `3rd-party/node-red/` | pinned Node-RED checkout (submodule, v5.0.10), the behaviour reference |
 | `docs/architecture/` | one doc per domain |
 | `docs/journal/` | dated records: audits, decisions, tests |
 
@@ -31,7 +31,7 @@ PNeX Flow is a flow runtime in Rust, compatible with Node-RED, with the Node-RED
 
 PNeX Flow targets **embedded and resource-constrained hardware**. It is compatible with Node-RED, not a clone. A one-to-one copy of all Node-RED features is **not** a goal.
 
-- **What we ship behaves like Node-RED.** For each node, option and property type we offer, the behaviour matches upstream v5.0.9: message semantics, errors and status, editor contract. The ported spec tests in `tests/` check it.
+- **What we ship behaves like Node-RED.** For each node, option and property type we offer, the behaviour matches upstream v5.0.10: message semantics, errors and status, editor contract. The ported spec tests in `tests/` check it.
 - **What does not fit the budget, we do not offer.** A feature with a high memory or binary-size cost, or that needs the Node.js ecosystem, is out of scope. That is a decision, not a TODO.
 
 This has two results:

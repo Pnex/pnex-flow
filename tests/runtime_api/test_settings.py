@@ -1,6 +1,6 @@
 """Ported specs for the settings part of the runtime API (`api/settings.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/settings_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/settings_spec.js` (v5.0.10).
 The upstream spec gives `getRuntimeSettings` and the user settings functions stubbed runtime
 parts. Here the real server answers `GET /settings`, `GET` and `POST /settings/user`, with the
 `[web]` table as the settings file, `.config.users.json` as the stored user settings and the users

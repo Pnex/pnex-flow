@@ -2,7 +2,7 @@
 `authServer.js` and `authWriter.js`).
 
 Upstreams: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-git/authCache_spec.js`, `authServer_spec.js` and `authWriter_spec.js` (v5.0.9).
+git/authCache_spec.js`, `authServer_spec.js` and `authWriter_spec.js` (v5.0.10).
 
 The response server listens on a Unix socket in a private directory. The askpass program of git
 is the `pnex-flow` binary itself: with `PNEX_FLOW_GIT_SOCK_PATH` set, it sends the first word of

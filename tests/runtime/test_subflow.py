@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Subflow` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Subflow_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Subflow_spec.js` (v5.0.10).
 The upstream spec registers stub node types and reads their counters. Here the stubs are real nodes:
 
 - `test`: a `function` node that logs `handled` for each message and `stopped` when it closes;

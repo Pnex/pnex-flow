@@ -1,4 +1,4 @@
-//! The Node-RED hooks (`RED.hooks`, upstream `@node-red/util/lib/hooks.js` v5.0.9).
+//! The Node-RED hooks (`RED.hooks`, upstream `@node-red/util/lib/hooks.js` v5.0.10).
 //!
 //! A hook is a callback that the runtime calls at one point of the message path: `onSend`,
 //! `preRoute`, `preDeliver`, `postDeliver`, `onReceive`, `postReceive` and `onComplete`. The

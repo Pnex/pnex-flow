@@ -1,6 +1,6 @@
 """Ported spec of the registry utilities (`@node-red/registry/lib/util.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/util_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/util_spec.js` (v5.0.10).
 `checkModuleAllowed` is `crates/core/src/runtime/registry/util.rs`. The runtime applies the
 `externalModules.palette.allowList` and `denyList` settings with it to the node modules other
 than `node-red` (`RegistryBuilder::with_palette_lists`).

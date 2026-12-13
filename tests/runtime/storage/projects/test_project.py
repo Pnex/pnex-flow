@@ -1,7 +1,7 @@
 """Ported specs for a project (`projects/Project.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-Project_spec.js` (v5.0.9). The tests drive `pnex_flow.Project` on a real git repository in the
+Project_spec.js` (v5.0.10). The tests drive `pnex_flow.Project` on a real git repository in the
 middle of a merge, as upstream does.
 """
 

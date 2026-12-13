@@ -1,7 +1,7 @@
 """Ported specs for the metrics of the update check.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/telemetry/metrics/01-core_spec.js`
-(v5.0.9). Upstream calls the metrics module. Here
+(v5.0.10). Upstream calls the metrics module. Here
 `Telemetry.gather()` gives all the metrics, each `a.b` key as a nested object, as `gather` of
 `telemetry/index.js` sends them.
 """

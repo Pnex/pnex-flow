@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Node` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/Node_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/Node_spec.js` (v5.0.10).
 The upstream spec builds a JavaScript `Node` with a stubbed flow. In PNeX Flow the nodes are Rust,
 and the JavaScript `Node` API exists only as the `node` object of the `function` node. So these
 tests drive that object through flows, and observe the flow side (`catch`, `complete`, `status`

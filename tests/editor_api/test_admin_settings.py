@@ -1,6 +1,6 @@
 """Ported specs for the settings route of the admin API (`admin/settings.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/settings_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/settings_spec.js` (v5.0.10).
 The upstream spec stubs the runtime settings and the theme settings. Here the server builds them
 from the `[web]` table: the `editorTheme` of the answer is the settings of the theme
 (`editor/theme.js`) with the editor languages.
@@ -25,7 +25,7 @@ class TestAdminSettings:
             assert res.status == 200
             body = res.json()
             assert body['httpNodeRoot'] == '/api/'
-            assert body['version'] == '5.0.9'
+            assert body['version'] == '5.0.10'
             assert body['context'] == {"default": "memory", "stores": ["memory"]}
             theme = body['editorTheme']
             assert theme['projects'] == {"enabled": False}
@@ -40,6 +40,6 @@ class TestAdminSettings:
             assert res.status == 200
             body = res.json()
             assert body['httpNodeRoot'] == '/'
-            assert body['version'] == '5.0.9'
+            assert body['version'] == '5.0.10'
             # no editorTheme if disabledEditor true
             assert 'editorTheme' not in body

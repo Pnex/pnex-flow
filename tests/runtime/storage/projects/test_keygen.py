@@ -1,7 +1,7 @@
 """Ported specs for `ssh-keygen` (`projects/ssh/keygen.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-ssh/keygen_spec.js` (v5.0.9). The upstream spec stubs `child_process.spawn`. Here a test double of
+ssh/keygen_spec.js` (v5.0.10). The upstream spec stubs `child_process.spawn`. Here a test double of
 `ssh-keygen` records its arguments. The checks of the size and the passphrase run before the
 program, so it never runs for them.
 """

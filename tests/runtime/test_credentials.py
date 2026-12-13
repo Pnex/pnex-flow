@@ -1,6 +1,6 @@
 """Ported specs for the node credentials store.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/credentials_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/credentials_spec.js` (v5.0.10).
 The tests drive `pnex_flow.Credentials` (`crates/pymod/src/credentials.rs`), which wraps the
 `Credentials` store of the runtime. The settings stub is a Python object with `get`, `set` and
 `delete`: an exception means "settings not available", `None` means "not set". A rejected load

@@ -1,6 +1,6 @@
 """Ported specs for the routes of the admin API (`admin/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/index_spec.js` (v5.0.10).
 The upstream spec stubs each handler and counts the permission checks. Without `adminAuth` no
 permission is checked, so here each test checks that the route reaches its real handler: the
 answer is the one of that handler, never the 404 or 405 of an unknown route.

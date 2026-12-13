@@ -1,6 +1,6 @@
 """Ported specs for the plugins part of the runtime API (`api/plugins.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/plugins_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/plugins_spec.js` (v5.0.10).
 The upstream spec gives the plugin functions a stubbed plugin registry. A Node-RED plugin is a
 Node.js module, and PNeX Flow links no plugin into the binary: the real server has an empty
 plugin registry, so the list, the configs and the catalogs are empty.

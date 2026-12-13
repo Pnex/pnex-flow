@@ -1,6 +1,6 @@
 """Ported specs for the `node-red` package entry (`node-red/lib/red.js`).
 
-Upstream: `3rd-party/node-red/test/unit/node-red/lib/red_spec.js` (v5.0.9). The package entry of
+Upstream: `3rd-party/node-red/test/unit/node-red/lib/red_spec.js` (v5.0.10). The package entry of
 PNeX Flow is the `pnex-flow` binary: `RED.version()` is its `--version` output. The other upstream
 tests are `it.skip` without a body.
 """

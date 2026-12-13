@@ -1,6 +1,6 @@
 """Ported specs for the runtime flows module (`flows/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/index_spec.js` (v5.0.10).
 The upstream spec drives the module with stubbed storage, credentials and `Flow` objects.
 `pnex_flow.Flows` is the Rust flows module (`runtime::flows_module`) over a memory storage. The
 node type `test` of the spec is a `comment` node here, a node type that PNeX Flow has.

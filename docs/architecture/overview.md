@@ -67,7 +67,7 @@ flowchart LR
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
 | `node-plugins/` | Plug-ins: serial port, CBOR |
 | `tests/` | the Spec tests (pytest) |
-| `3rd-party/node-red` | Upstream, git submodule, v5.0.9 |
+| `3rd-party/node-red` | Upstream, git submodule, v5.0.10 |
 
 ### 3.2 Message path
 

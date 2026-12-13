@@ -1,6 +1,6 @@
 """Ported specs for the `watch` node.
 
-Upstream: `3rd-party/node-red/test/nodes/core/storage/23-watch_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/nodes/core/storage/23-watch_spec.js` (v5.0.10).
 
 Like upstream's `testWatch`, each test starts the flow, waits 500 ms, changes the files, and
 checks one message per expected file. Duplicate messages for a file, and a change event on

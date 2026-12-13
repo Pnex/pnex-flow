@@ -1,6 +1,6 @@
 """Ported specs for the flows part of the runtime API (`api/flows.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/flows_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/flows_spec.js` (v5.0.10).
 The upstream spec checks the arguments it gives to stubbed `runtime.flows` functions. Here the
 real server deploys the flows of its user directory, and the tests check the effect: the saved
 flows file, the revision, the credentials, and which nodes start again. A function node sets its

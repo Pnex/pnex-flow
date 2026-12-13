@@ -1,4 +1,4 @@
-//! The update check: port of Node-RED `runtime/lib/telemetry/index.js` and its metrics (v5.0.9).
+//! The update check: port of Node-RED `runtime/lib/telemetry/index.js` and its metrics (v5.0.10).
 //!
 //! Off until the user chooses. The `telemetry.enabled` local setting is the choice of the
 //! administrator. The `telemetryEnabled` global setting is the choice of the user in the editor,

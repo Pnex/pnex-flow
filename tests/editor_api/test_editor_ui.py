@@ -1,6 +1,6 @@
 """Ported specs for the editor UI handlers (`editor/ui.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/ui_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/ui_spec.js` (v5.0.10).
 The upstream spec mounts each handler alone with stubbed `runtime.nodes`. Here the real server
 serves them: the slash handler guards the editor page under `httpAdminRoot`, the icons are the
 icons of the node modules, and a module resource is a file of the `resources` directory of a

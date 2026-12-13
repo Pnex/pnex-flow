@@ -1,7 +1,7 @@
 """Ported specs for the library of the `localfilesystem` storage (`localfilesystem/library.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/library_spec.js`
-(v5.0.9). The tests drive `pnex_flow.LocalFileSystem`, which keeps the entries in
+(v5.0.10). The tests drive `pnex_flow.LocalFileSystem`, which keeps the entries in
 `<userDir>/lib/<type>`.
 """
 

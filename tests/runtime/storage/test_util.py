@@ -1,7 +1,7 @@
 """Ported specs for the file helpers of the `localfilesystem` storage (`localfilesystem/util.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/util_spec.js`
-(v5.0.9). `writeFile` writes a temporary file, syncs it and renames it, one write of a file at a
+(v5.0.10). `writeFile` writes a temporary file, syncs it and renames it, one write of a file at a
 time. Upstream queues the three writes in their call order. Here three threads write at once:
 the file holds one complete write at the end, and no temporary file stays.
 """

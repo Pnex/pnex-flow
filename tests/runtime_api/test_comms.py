@@ -1,6 +1,6 @@
 """Ported specs for the comms part of the runtime API (`api/comms.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/comms_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/comms_spec.js` (v5.0.10).
 The upstream spec calls the event handlers of `comms` with made-up events and counts what stub
 connections get. Here the events are real, and the connections are websocket clients of the
 server's `/comms`:

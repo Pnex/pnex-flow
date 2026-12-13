@@ -1,6 +1,6 @@
 """Ported spec of the registry entry points (`@node-red/registry/lib/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/index_spec.js` (v5.0.10).
 The tests drive `pnex_flow.TypeRegistry`: `enable_node` is upstream `registry.enableNode` (enable
 the node set, then load it when it was not loaded). `#init` checks that the registry gets the
 linked node modules (`load_builtins`). `addModule` adds an npm module at run time: it is skipped.

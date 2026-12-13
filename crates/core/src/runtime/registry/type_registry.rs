@@ -1,4 +1,4 @@
-//! The node module list: port of upstream `@node-red/registry/lib/registry.js` (v5.0.9).
+//! The node module list: port of upstream `@node-red/registry/lib/registry.js` (v5.0.10).
 //!
 //! The registry keeps the modules with their node sets, as the JSON objects of upstream:
 //!

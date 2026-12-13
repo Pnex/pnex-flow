@@ -1,6 +1,6 @@
 """Ported specs for the editor websocket (`editor/comms.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/comms_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/comms_spec.js` (v5.0.10).
 The upstream spec sends messages with a stubbed `runtime.comms`. Here a websocket client talks to
 the real `/comms` of the server, and the runtime publishes real messages: an inject node, started
 with `POST /inject/:id`, sends a message to a debug node, and the debug node publishes it on the

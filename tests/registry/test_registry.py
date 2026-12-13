@@ -1,6 +1,6 @@
 """Ported spec of the node module list (`@node-red/registry/lib/registry.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/registry_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/registry_spec.js` (v5.0.10).
 The tests drive `pnex_flow.TypeRegistry` (`crates/pymod/src/registry.rs`), which wraps the
 `TypeRegistry` of the runtime (`crates/core/src/runtime/registry/type_registry.rs`). The settings
 stub is a `RuntimeSettings` with a Python storage: it is available when it is loaded, and the

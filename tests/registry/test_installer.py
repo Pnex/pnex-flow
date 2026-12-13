@@ -1,6 +1,6 @@
 """Spec of the npm installer (`@node-red/registry/lib/installer.js`), skipped.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/installer_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/installer_spec.js` (v5.0.10).
 Each test runs npm to install, update or remove a module: PNeX Flow has no npm.
 """
 

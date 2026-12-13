@@ -1,6 +1,6 @@
 """Ported spec of the node files (`@node-red/registry/lib/localfilesystem.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/localfilesystem_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/localfilesystem_spec.js` (v5.0.10).
 Upstream scans directories and `node_modules` for the JavaScript files of the nodes. PNeX Flow
 node types are Rust, linked at build time (D5): `registry_get_node_files` gives the linked modules
 and the icons of `<userDir>/lib/icons` (`crates/core/src/runtime/registry/localfilesystem.rs`). The

@@ -1,6 +1,6 @@
 """Ported specs for the HTTP API setup (`editor-api/lib/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/index_spec.js` (v5.0.10).
 The upstream spec stubs the editor, admin and auth routers and looks into the express stack.
 Here each test starts the real server with the settings of the spec and checks the routes it
 answers. The `[web]` table cannot hold a JavaScript function, so `httpAdminMiddleware` is never

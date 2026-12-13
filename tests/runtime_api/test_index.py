@@ -1,6 +1,6 @@
 """Ported specs for the runtime API index (`api/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/index_spec.js` (v5.0.9). Both
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/index_spec.js` (v5.0.10). Both
 upstream tests are named `isStarted`: the first checks `isStarted`, the second `version`. Here the
 real server tells both in its diagnostics report (`runtime.isStarted`, `runtime.version`) and in
 `GET /settings` (`version`).

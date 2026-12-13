@@ -1,6 +1,6 @@
 """Ported specs for the editor router (`editor/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/index_spec.js` (v5.0.10).
 Here the real server serves the editor. The page title is the product name, `PNeX Flow` (D3).
 """
 

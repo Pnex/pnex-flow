@@ -1,6 +1,6 @@
 """Ported specs for the OAuth2 clients of the admin API (`auth/clients.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/clients_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/clients_spec.js` (v5.0.10).
 The upstream spec calls `Clients.get`. Here each test logs in with `POST /auth/token`: the client
 password strategy accepts a known client and refuses another one.
 """

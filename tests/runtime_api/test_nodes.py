@@ -1,6 +1,6 @@
 """Ported specs for the nodes part of the runtime API (`api/nodes.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/nodes_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/nodes_spec.js` (v5.0.10).
 The upstream spec gives `getNodeInfo`, `getNodeList`, `getNodeConfig(s)` and `getModuleInfo` a
 stubbed registry. Here the server answers from its real registry: the node sets that PNeX Flow
 links into the binary. The language of a node config is the `Accept-Language` of the request.

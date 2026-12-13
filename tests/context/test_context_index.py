@@ -1,7 +1,7 @@
 """Ported specs for the context module.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/index_spec.js`
-(v5.0.9). The upstream spec drives the context module directly. These tests use two paths:
+(v5.0.10). The upstream spec drives the context module directly. These tests use two paths:
 
 * The module operations (`get`, `getFlowContext`, `delete`, `clean`, `clear`, `close`,
   `listStores`) go through the `pnex_flow.ContextManager` bridge (`crates/pymod/src/context.rs`).

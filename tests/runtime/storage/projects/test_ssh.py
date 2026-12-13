@@ -1,7 +1,7 @@
 """Ported specs for the SSH keys of the users (`projects/ssh/index.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-ssh/index_spec.js` (v5.0.9). The tests drive `pnex_flow.SshKeys` with the real `ssh-keygen`.
+ssh/index_spec.js` (v5.0.10). The tests drive `pnex_flow.SshKeys` with the real `ssh-keygen`.
 `HOME` is a directory that does not exist, so no system key shows, as upstream sets it.
 """
 

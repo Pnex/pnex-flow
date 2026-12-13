@@ -1,6 +1,6 @@
 """Ported specs for the permissions of the admin API (`auth/permissions.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/permissions_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/permissions_spec.js` (v5.0.10).
 The upstream spec calls `hasPermission(scope, permission)`. Here each user has the scope of the
 spec, and the server checks it: on a route (`needsPermission`, one permission) or on the scope
 that a login asks for (`POST /auth/token`, an array of permissions).

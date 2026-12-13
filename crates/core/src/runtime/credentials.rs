@@ -1,4 +1,4 @@
-//! Node credentials: port of Node-RED `runtime/lib/nodes/credentials.js` (v5.0.9).
+//! Node credentials: port of Node-RED `runtime/lib/nodes/credentials.js` (v5.0.10).
 //!
 //! AES-256-CTR comes from `aws-lc-rs`, the crypto library of pnex-rust.
 //!

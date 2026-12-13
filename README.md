@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://github.com/Pnex/pnex-flow/actions/workflows/CICD.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Pnex/pnex-flow/CICD.yml?branch=main"></a>
   <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.88-orange?logo=rust"></a>
-  <a href="#compatibility"><img alt="Compatible with Node-RED 5.0.9" src="https://img.shields.io/badge/compatible%20with-Node--RED%205.0.9-blue"></a>
+  <a href="#compatibility"><img alt="Compatible with Node-RED 5.0.10" src="https://img.shields.io/badge/compatible%20with-Node--RED%205.0.10-blue"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
 
@@ -73,7 +73,7 @@ Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the editor). T
 
 ## Compatibility
 
-PNeX Flow is compatible with Node-RED **5.0.9** (`3rd-party/node-red`). What we ship behaves like Node-RED. What does not fit an embedded budget, we do not offer, and the runtime says so with an error (`docs/architecture/compatibility.md`).
+PNeX Flow is compatible with Node-RED **5.0.10** (`3rd-party/node-red`). What we ship behaves like Node-RED. What does not fit an embedded budget, we do not offer, and the runtime says so with an error (`docs/architecture/compatibility.md`).
 
 Status on 2026-12-12: **all 2998 upstream spec tests are ported** (`scripts/spec_inventory.py`), 230 of them as skips. A skip is out of scope or an upstream placeholder without a body. A ported test is an `it()` of the Node-RED mocha suite with the same title in pytest (`tests/`).
 

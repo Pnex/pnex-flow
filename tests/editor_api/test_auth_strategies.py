@@ -1,6 +1,6 @@
 """Ported specs for the authentication strategies of the admin API (`auth/strategies.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/strategies_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/strategies_spec.js` (v5.0.10).
 The upstream spec calls each strategy with stubbed users, tokens and clients. Here the server has
 the users of the spec in `adminAuth` and the sessions in `.sessions.json`, and each test sends the
 request that runs the strategy: a login with `POST /auth/token`, or an admin route with or

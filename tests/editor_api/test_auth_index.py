@@ -1,6 +1,6 @@
 """Ported specs for the authentication routes of the admin API (`auth/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/index_spec.js` (v5.0.10).
 The upstream spec calls `ensureClientSecret`, `revoke`, `login` and `needsPermission` with stubs.
 Here each test sends the request of the route to the real server and checks the response.
 """

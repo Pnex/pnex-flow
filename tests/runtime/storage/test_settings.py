@@ -2,7 +2,7 @@
 (`localfilesystem/settings.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/settings_spec.js`
-(v5.0.9). The tests drive `pnex_flow.LocalFileSystem`: one `.config.<section>.json` file for each
+(v5.0.10). The tests drive `pnex_flow.LocalFileSystem`: one `.config.<section>.json` file for each
 section (`nodes`, `users`, `projects`, the rest in `runtime`).
 """
 

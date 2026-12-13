@@ -1,6 +1,6 @@
 """Ported specs for the editor theme (`editor/theme.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/theme_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/theme_spec.js` (v5.0.10).
 The upstream spec reads `theme.context()` and `theme.settings()`. Here the server gives them as
 `GET /theme` and as the `editorTheme` of `GET /settings`, from the `editorTheme` of its `[web]`
 table. The default titles are the product name, `PNeX Flow` (D3). The built-in theme of PNeX Flow

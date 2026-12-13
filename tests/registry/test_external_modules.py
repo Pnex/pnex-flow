@@ -1,7 +1,7 @@
 """Spec of the external modules of the function node (`@node-red/registry/lib/externalModules.js`),
 skipped.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/externalModules_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/externalModules_spec.js` (v5.0.10).
 Each test installs an npm module for the `libs` of a function node, or loads one with `require` or
 `import`. The refusal of PNeX Flow is checked by the function node specs
 (`tests/nodes/function/test_function_node.py`).

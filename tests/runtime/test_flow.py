@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Flow` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Flow_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Flow_spec.js` (v5.0.10).
 The upstream spec registers stub node types and calls `Flow` methods. Here the stubs are real nodes:
 
 - a config node of the flow (no `x` and `y`): `test-config`, a config node type for the specs;

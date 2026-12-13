@@ -617,7 +617,7 @@ fn build_xml(value: &Variant, options: &BuilderOptions) -> crate::Result<String>
 mod tests {
     use super::*;
 
-    /// Outputs of xml2js 0.6.2 (the version of Node-RED 5.0.9) for the same inputs and options.
+    /// Outputs of xml2js 0.6.2 (the version of Node-RED 5.0.10) for the same inputs and options.
     #[test]
     fn parse_and_build_as_xml2js() {
         let reference: serde_json::Value =

@@ -1,6 +1,6 @@
 """Ported spec of the subflow modules (`@node-red/registry/lib/subflow.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/subflow_spec.js` (v5.0.9). Upstream
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/subflow_spec.js` (v5.0.10). Upstream
 has one placeholder, `it.skip("NEEDS TESTS")`. Here the placeholder checks what `subflow.js` does
 (`crates/core/src/runtime/registry/subflow.rs`): the type of a subflow module, the editor
 definition that the registry generates for it, and its registration in a node set.

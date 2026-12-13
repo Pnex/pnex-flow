@@ -1,7 +1,7 @@
 """Ported specs for the git commands of the projects (`projects/git/index.js`).
 
 Upstreams: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-git/index_spec.js` and `projects/index_spec.js` (v5.0.9), which share the `describe` title. The
+git/index_spec.js` and `projects/index_spec.js` (v5.0.10), which share the `describe` title. The
 upstream specs stub `exec.run`. Here `pnex_flow.Git` runs a test double of `git` that records its
 arguments. The storage puts `-c credential.helper=` before the arguments of each command.
 """

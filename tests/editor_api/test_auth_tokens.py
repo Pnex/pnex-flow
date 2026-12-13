@@ -1,6 +1,6 @@
 """Ported specs for the access tokens of the admin API (`auth/tokens.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/tokens_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/tokens_spec.js` (v5.0.10).
 The upstream spec gives `Tokens.init` a stubbed storage. Here the storage is the real one: the
 sessions are in `<userDir>/.sessions.json`, and each test uses a token on an admin route.
 """

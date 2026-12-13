@@ -29,7 +29,7 @@ complete.)
 ## Prerequisites
 
 ```bash
-git submodule update --init --recursive     # populates 3rd-party/node-red (v5.0.9)
+git submodule update --init --recursive     # populates 3rd-party/node-red (v5.0.10)
 (cd 3rd-party/node-red && npm install)      # mocha, needed by scripts/specs_diff.py
 uv sync                                     # .venv from uv.lock (pytest, pytest-asyncio, pytest-it, ...)
 cargo build --all                           # also builds the pnex_flow_pymod Python extension

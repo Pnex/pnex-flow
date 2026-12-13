@@ -1,6 +1,6 @@
 """Ported specs for the runtime settings.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/settings_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/settings_spec.js` (v5.0.10).
 The tests drive `pnex_flow.RuntimeSettings` (`crates/pymod/src/settings.rs`), which wraps the
 `Settings` of the runtime (`crates/core/src/runtime/settings.rs`). The local settings are a dict,
 read with `get`. The storage stub is a Python object with `get_settings()` and

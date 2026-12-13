@@ -1,4 +1,4 @@
-"""The upstream meta spec `test/unit/_spec.js` (v5.0.9).
+"""The upstream meta spec `test/unit/_spec.js` (v5.0.10).
 
 Upstream checks that each `.js` file of the runtime has a `_spec.js` file. The PNeX Flow form of
 the rule: each upstream `_spec.js` file with an `it()` has a port, registered in

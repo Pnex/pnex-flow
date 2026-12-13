@@ -1,7 +1,7 @@
 """Ported specs for the `localfilesystem` storage module (`storage/localfilesystem/index.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/index_spec.js`
-(v5.0.9). The tests drive `pnex_flow.LocalFileSystem` (`crates/pymod/src/storage.rs`). The fsync
+(v5.0.10). The tests drive `pnex_flow.LocalFileSystem` (`crates/pymod/src/storage.rs`). The fsync
 specs count the `fsync` calls of the storage and make them fail with `storage_fsync`, where
 upstream spies on `fs.fsync`.
 """

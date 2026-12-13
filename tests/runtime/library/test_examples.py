@@ -1,6 +1,6 @@
 """Ported specs for the `examples` library (`library/examples.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/examples_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/examples_spec.js` (v5.0.10).
 The upstream spec stubs the example flows of the registry and `fs.readFile`. Here the server
 reads the `examples` directory of each module in its static directory: `test-module` and the
 scoped `@scope/test-module`. The `throw` example of the scoped module is a link to a missing file,

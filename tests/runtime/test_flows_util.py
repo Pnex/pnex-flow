@@ -1,6 +1,6 @@
 """Ported specs for the flow configuration helpers.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/util_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/util_spec.js` (v5.0.10).
 The helpers are Rust (`pnex_flow_core::runtime::flows_util`, `eval::map_env_var_properties`), and
 the pymod bridge calls them. The upstream stub of the type registry knows every type except
 `missing`: `_parse` passes that list.

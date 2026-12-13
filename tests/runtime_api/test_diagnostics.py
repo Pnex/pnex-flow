@@ -1,6 +1,6 @@
 """Ported specs for the diagnostics part of the runtime API (`api/diagnostics.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/diagnostics_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/diagnostics_spec.js` (v5.0.10).
 The upstream spec gives `diagnostics.get` stubbed settings. Here the real server builds the
 report of `GET /diagnostics` from its `[web]` table and its configuration. PNeX Flow has no
 Node.js: the `nodejs` part of the report tells the version of PNeX Flow and the memory of the

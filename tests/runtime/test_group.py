@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Group` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Group_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Group_spec.js` (v5.0.10).
 The upstream spec calls `Group#getSetting` with a stub parent. Here a `function` node inside the
 group calls `env.get()`, which reaches the same lookup, and the tab environment is the parent.
 """

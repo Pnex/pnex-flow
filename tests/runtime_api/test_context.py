@@ -1,6 +1,6 @@
 """Ported specs for the context part of the runtime API (`api/context.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/context_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/context_spec.js` (v5.0.10).
 The upstream spec gives `context.getValue` and `context.delete` mock contexts. Here a function node
 sets real values in its `initialize` code, in the `default` store (memory) and in the `file` store
 (`localfilesystem`), and the tests read and delete them with `GET` and `DELETE /context/...`.

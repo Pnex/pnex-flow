@@ -1,6 +1,6 @@
 """Ported specs for the update check (telemetry).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/telemetry/index_spec.js` (v5.0.9).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/telemetry/index_spec.js` (v5.0.10).
 The tests drive `pnex_flow.Telemetry` (`crates/pymod/src/settings.rs`), which wraps the
 `Telemetry` of the runtime (`crates/core/src/runtime/telemetry.rs`). The upstream mock runtime
 has one settings object: here `telemetry` is a local setting (the configuration file) and

@@ -1,6 +1,6 @@
 """Ported specs for the runtime API of the projects (`runtime/lib/api/projects.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/projects_spec.js` (v5.0.9). The
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/projects_spec.js` (v5.0.10). The
 upstream spec stubs `runtime.storage.projects`. Here each test drives the `/projects` routes of a
 real server with Projects enabled: the storage runs `git` in `<userDir>/projects/<name>`, and a
 local bare repository is the remote. There is no network access.
