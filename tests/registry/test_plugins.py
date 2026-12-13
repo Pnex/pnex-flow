@@ -49,6 +49,11 @@ class TestPlugins:
         def test_0005(self):
             pass
 
+        @pytest.mark.skip(reason=PLUGINS)
+        @pytest.mark.it('does not return Object.prototype properties for lang')
+        def test_prototype_lang(self):
+            pass
+
     @pytest.mark.describe('getPluginList')
     class TestGetpluginlist:
 

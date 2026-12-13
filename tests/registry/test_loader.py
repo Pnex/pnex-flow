@@ -81,6 +81,11 @@ class TestLoader:
             pass
 
         @pytest.mark.skip(reason=REQUIRE)
+        @pytest.mark.it('load plugin that errors on require - reports the error line')
+        def test_plugin_error_line(self):
+            pass
+
+        @pytest.mark.skip(reason=REQUIRE)
         @pytest.mark.it('load core node files scanned by lfs - missing file')
         def test_missing_file(self):
             pass

@@ -8,6 +8,7 @@ with `POST /inject/:id`, sends a message to a debug node, and the debug node pub
 """
 
 import json
+import socket
 import threading
 import time
 
@@ -63,6 +64,16 @@ def server(tmp_path_factory):
         yield srv
 
 
+def _still_alive_after(server, *packets, headers=None):
+    with connect(server.ws_url(), open_timeout=3) as ws:
+        for packet in packets:
+            ws.send(packet)
+        ws.send('{"subscribe":"debug"}')
+        time.sleep(0.1)
+        _inject(server, headers)
+        _check_debug(*_recv_topic(ws, 'debug'))
+
+
 def _accepts_connections(tmp_path, root, url_path):
     with RedServer(tmp_path, settings={"httpAdminRoot": root}) as server:
         with connect(server.ws_url(url_path), open_timeout=3) as ws:
@@ -96,10 +107,35 @@ class TestEditorComms:
             with connect(server.ws_url(), open_timeout=3) as ws:
                 ws.send('not json')
                 ws.send('[]')
+                # Valid JSON that is not an object.
+                for text in ['null', '42', 'true', '"a string"']:
+                    ws.send(text)
                 ws.send('{"subscribe":"debug"}')
                 time.sleep(0.1)
                 _inject(server)
                 _check_debug(*_recv_topic(ws, 'debug'))
+
+        @pytest.mark.it('handles runtime rejecting a subscribe request')
+        def test_handles_runtime_rejecting_a_subscribe_request(self, server):
+            _still_alive_after(server, '{"subscribe":"a{2,1}"}', '{"subscribe":1}')
+
+        @pytest.mark.it('handles runtime rejecting a received message')
+        def test_handles_runtime_rejecting_a_received_message(self, server):
+            _still_alive_after(server, '{"topic":"foo","data":"bar"}')
+
+        @pytest.mark.it('closes the socket for an upgrade request with a malformed url')
+        def test_closes_the_socket_for_a_malformed_url(self, server):
+            host, port = server.ws_url('').removeprefix('ws://').split(':')
+            with socket.create_connection((host, int(port)), timeout=3) as client:
+                client.sendall(b'GET http://[::1/comms HTTP/1.1\r\nHost: a\r\nConnection: Upgrade\r\n'
+                               b'Upgrade: websocket\r\nSec-WebSocket-Version: 13\r\n'
+                               b'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n\r\n')
+                received = b''
+                while chunk := client.recv(1024):
+                    received += chunk
+            assert b' 101 ' not in received
+            # The server is still accepting connections
+            connect(server.ws_url(), open_timeout=3).close()
 
         @pytest.mark.it('acknowledges an auth packet when adminAuth is not set')
         def test_acknowledges_an_auth_packet(self, server):
@@ -232,6 +268,16 @@ class TestEditorCommsAuth:
             pass
 
         @pytest.mark.skip(reason=TOKENS_FUNCTION)
+        @pytest.mark.it('allows connections that do authenticate - header-provided-token with read permission')
+        def test_allows_header_provided_token_read(self):
+            pass
+
+        @pytest.mark.skip(reason=TOKENS_FUNCTION)
+        @pytest.mark.it('rejects connections without status.read permission - header-provided-token')
+        def test_rejects_header_provided_token_without_status_read(self):
+            pass
+
+        @pytest.mark.skip(reason=TOKENS_FUNCTION)
         @pytest.mark.it('allows connections that do authenticate - user-provided-token')
         def test_allows_connections_user_provided_token(self):
             pass
@@ -287,3 +333,10 @@ class TestEditorCommsAuth:
                     assert server.post('/inject/i1').status == 401
                     _inject(server, bearer('1234'))
                     _check_debug(*_recv_topic(ws, 'debug'))
+
+        @pytest.mark.it('handles runtime rejecting an anonymous subscribe request')
+        def test_handles_runtime_rejecting_an_anonymous_subscribe_request(self, tmp_path):
+            admin_auth = credentials(("fred", "*"), default={"permissions": "read"})
+            with RedServer(tmp_path, settings={"adminAuth": admin_auth}, flows=FLOWS,
+                           files=sessions_file({"1234": {"user": "fred", "scope": "*"}})) as server:
+                _still_alive_after(server, '{"subscribe":"a{2,1}"}', headers=bearer('1234'))

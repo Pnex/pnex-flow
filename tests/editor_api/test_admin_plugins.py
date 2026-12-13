@@ -12,6 +12,9 @@ from tests.editor_api import RedServer
 
 pytestmark = pytest.mark.timeout(60)
 
+PLUGINS = ("The upstream stub makes the list of JavaScript plugins fail: PNeX Flow has no Node.js module loader, so it "
+           "has no plugins and the route has no failure path")
+
 
 @pytest.fixture(scope='module')
 def server(tmp_path_factory):
@@ -40,3 +43,16 @@ class TestPlugins:
         res = server.get('/plugins/messages', {'Accept': 'application/json'})
         assert res.status == 200
         assert res.json() == {}
+
+    @pytest.mark.describe('error handling')
+    class TestErrorHandling:
+
+        @pytest.mark.skip(reason=PLUGINS)
+        @pytest.mark.it('returns error if plugin list fails')
+        def test_list_fails(self):
+            pass
+
+        @pytest.mark.skip(reason=PLUGINS)
+        @pytest.mark.it('returns error if plugin configs cannot be sent')
+        def test_configs_cannot_be_sent(self):
+            pass

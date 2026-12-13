@@ -26,6 +26,10 @@ FLOWS = [
 NPM = ("Installing and removing palette modules needs npm and the Node.js module loader: PNeX Flow "
        "links its nodes into the binary (docs/architecture/palette.md)")
 
+NO_FAILURE = ("The upstream stub makes the JavaScript runtime API fail (a promise that rejects, or a function that "
+              "Express cannot send). The nodes of PNeX Flow are linked into the binary and held in memory: the route "
+              "has no failure path")
+
 
 @pytest.fixture
 def server(tmp_path):
@@ -62,6 +66,21 @@ class TestAdminNodes:
             assert '<!-- --- [red-module:node-red/debug] --- -->' in res.text
             # The help of the node, from the `en-US` catalog.
             assert 'data-help-name="inject"' in res.text
+
+        @pytest.mark.skip(reason=NO_FAILURE)
+        @pytest.mark.it('returns error if node list fails')
+        def test_list_fails(self):
+            pass
+
+        @pytest.mark.skip(reason=NO_FAILURE)
+        @pytest.mark.it('returns error if node configs fails')
+        def test_configs_fail(self):
+            pass
+
+        @pytest.mark.skip(reason=NO_FAILURE)
+        @pytest.mark.it('returns error if node configs cannot be sent')
+        def test_configs_cannot_be_sent(self):
+            pass
 
         @pytest.mark.it('returns node module info')
         def test_returns_node_module_info(self, server):

@@ -422,6 +422,18 @@ class TestFlow:
                 {"id": _id("1"), "type": "function", "name": "a"}
 
         @pytest.mark.asyncio
+        @pytest.mark.it('handles a msg with an own hasOwnProperty property')
+        async def test_handles_a_msg_with_an_own_hasownproperty_property(self):
+            flows = [{"id": T1, "type": "tab"}, _func("1", "node.error('my-error', msg);", name="a"),
+                     *_tagged("sn", type="catch"), _collector()]
+            caught = _by_via(await _run(flows, [
+                ("1", {"hasOwnProperty": 1, "error": "existing"}),
+                ("1", {"error": {"hasOwnProperty": 1, "source": {"id": "x"}}})]))["sn"]
+            assert len(caught) == 2
+            first = next(m for m in caught if m["_error"] == "existing")
+            assert first["error"]["message"] == "my-error"
+
+        @pytest.mark.asyncio
         @pytest.mark.it('prevents an error looping more than 10 times')
         async def test_prevents_an_error_looping_more_than_10_times(self):
             # The catch node sends the error back to the node that raises it again.

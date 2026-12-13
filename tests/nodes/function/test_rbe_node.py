@@ -238,6 +238,14 @@ class TestRbeNode:
 
 
     @pytest.mark.asyncio
+    @pytest.mark.it('should accept a numeric gap (deadband)')
+    async def test_numeric_gap(self):
+        node = {"type": "rbe", "func": "deadband", "gap": 10}
+        msgs = await run_single_node_with_msgs_ntimes(node, [{"payload": p} for p in [0, 5, 10, 20]], 2)
+        assert [m['payload'] for m in msgs] == [0, 20]
+
+
+    @pytest.mark.asyncio
     @pytest.mark.it('''should only send output if more than x% away from original value (deadband)''')
     async def test_0008(self):
         node = {

@@ -223,3 +223,21 @@ class TestRuntimeApiComms:
             assert second.read() == []
             first.close()
             second.close()
+
+        @pytest.mark.it('treats regex quantifier characters in topic literally')
+        def test_treats_regex_quantifier_characters_literally(self, server):
+            # As a regular expression, the topic matches the retained status of HELLO.
+            client = Client(server, 'status/1{16}')
+            assert client.read() == []
+            client.subscribe(f'status/{HELLO}')
+            assert client.read() == [{"topic": f"status/{HELLO}", "data": {"text": "hello"}}]
+            client.close()
+
+        @pytest.mark.it('rejects non-string topics')
+        def test_rejects_non_string_topics(self, server):
+            client = Client(server, 1, True, {}, [], None)
+            assert client.read() == []
+            # The connection is still open.
+            client.subscribe(f'status/{HELLO}')
+            assert len(client.read()) == 1
+            client.close()

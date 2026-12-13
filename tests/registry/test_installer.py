@@ -133,6 +133,49 @@ class TestInstaller:
             def test_0023(self):
                 pass
 
+    @pytest.mark.describe('installs module from tarball')
+    class TestInstallsModuleFromTarball:
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('succeeds when tarball contains valid node-red module')
+        def test_tarball_0001(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball with path traversal in version')
+        def test_tarball_0002(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball that would be written outside the nodes directory')
+        def test_tarball_0003(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball with invalid version')
+        def test_tarball_0004(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball with missing version')
+        def test_tarball_0005(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball with path traversal in name')
+        def test_tarball_0006(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball with missing name')
+        def test_tarball_0007(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball when upload is disabled')
+        def test_tarball_0008(self):
+            pass
+
     @pytest.mark.describe('uninstalls module')
     class TestUninstallsModule:
 
