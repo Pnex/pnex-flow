@@ -51,8 +51,12 @@ fn truthy(v: Option<&Value>) -> bool {
     !matches!(v, None | Some(Value::Null) | Some(Value::Bool(false))) && v != Some(&json!("")) && v != Some(&json!(0))
 }
 
+fn has_users(module: &Value) -> bool {
+    module.get("usedBy").and_then(Value::as_array).is_some_and(|u| !u.is_empty())
+}
+
 fn used_by_other(module: &Value) -> bool {
-    !truthy(module.get("user")) && module.get("usedBy").and_then(Value::as_array).is_some_and(|u| !u.is_empty())
+    !truthy(module.get("user")) && has_users(module)
 }
 
 /// Upstream `filterNodeInfo`: the public info of a node set.
@@ -347,14 +351,22 @@ impl TypeRegistry {
                 return err(format!("Unrecognised module: {name}"));
             };
             let mut infos = Vec::new();
-            for set in nodes {
-                infos.push(Self::remove_node(&mut state, &format!("{name}/{set}"))?);
+            let module = state.module_configs.get_mut(name).filter(|m| has_users(m));
+            if let Some(module) = module {
+                // Another module uses it: it leaves the palette, and its types stay in the runtime.
+                module["user"] = json!(false);
+                infos.extend(nodes.iter().filter_map(|set| module["nodes"].get(set)).map(filter_node_info));
+                state.config_cache.clear();
+            } else {
+                for set in nodes {
+                    infos.push(Self::remove_node(&mut state, &format!("{name}/{set}"))?);
+                }
+                state.module_nodes.remove(name);
+                state.module_configs.shift_remove(name);
+                state.icon_paths.remove(name);
+                state.icon_cache.retain(|k, _| module_from_set_id(k) != name);
+                state.library.remove_examples_dir(name);
             }
-            state.module_nodes.remove(name);
-            state.module_configs.shift_remove(name);
-            state.icon_paths.remove(name);
-            state.icon_cache.retain(|k, _| module_from_set_id(k) != name);
-            state.library.remove_examples_dir(name);
             infos
         };
         // Upstream does not wait for the save.

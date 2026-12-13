@@ -266,6 +266,24 @@ class TestRegistry:
             assert "test-module" not in registry.get_module_list()
             assert len(registry.get_node_list()) == 0
 
+        @pytest.mark.it('keeps a module in the runtime if another module depends on it')
+        def test_keeps_a_module_in_the_runtime_if_another_module_depends_on_it(self):
+            registry = pnex_flow.TypeRegistry(_settings(True, {})[0])
+            registry.add_module(_module("test-module", [TEST_NODE_SET_1], user=True, usedBy=["other-module"]))
+            assert [i["id"] for i in registry.remove_module('test-module')] == ["test-module/test-name"]
+            assert registry.get_module_list()["test-module"]["user"] is False
+            # Hidden from the palette, but its types are still registered
+            assert len(registry.get_node_list()) == 0
+            assert registry.get_node_info("test-a")["id"] == "test-module/test-name"
+
+        @pytest.mark.it('removes a module whose usedBy list is empty')
+        def test_removes_a_module_whose_usedby_list_is_empty(self):
+            registry = pnex_flow.TypeRegistry(_settings(True, {})[0])
+            registry.add_module(_module("test-module", [TEST_NODE_SET_1], usedBy=[]))
+            registry.remove_module('test-module')
+            assert "test-module" not in registry.get_module_list()
+            assert len(registry.get_node_list()) == 0
+
     @pytest.mark.describe('#get[All]NodeConfigs')
     class TestGetAllNodeConfigs:
 
@@ -283,6 +301,14 @@ class TestRegistry:
             assert registry.get_all_node_configs() == (
                 '\n<!-- --- [red-module:test-module/test-name] --- -->\nconfigAHEtest-nameLP'
                 '\n<!-- --- [red-module:test-module/test-name-2] --- -->\nconfigBHEtest-name-2LP')
+
+        @pytest.mark.it('does not return Object.prototype properties for lang')
+        def test_does_not_return_object_prototype_properties_for_lang(self):
+            registry = pnex_flow.TypeRegistry(_settings()[0])
+            registry.add_module(_module("test-module", [{**TEST_NODE_SET_1, "help": {"en-US": "HEtest-nameLP"}}]))
+            for lang in ["constructor", "toString", "hasOwnProperty", "__proto__"]:
+                assert registry.get_all_node_configs(lang) == \
+                    '\n<!-- --- [red-module:test-module/test-name] --- -->\nconfigAHEtest-nameLP'
 
     @pytest.mark.describe('#getModuleInfo')
     class TestGetModuleInfo:
