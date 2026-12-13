@@ -2442,7 +2442,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "pnex-flow-app"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2463,7 +2463,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-core"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2528,7 +2528,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-macro"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2537,7 +2537,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-nodes-cbor"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "async-trait",
  "ciborium",
@@ -2552,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-nodes-serialport"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "async-trait",
  "axum",
@@ -2569,7 +2569,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-pymod"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2592,7 +2592,7 @@ dependencies = [
 
 [[package]]
 name = "pnex-flow-web"
-version = "5.0.10"
+version = "5.0.10-beta.1"
 dependencies = [
  "anyhow",
  "axum",
