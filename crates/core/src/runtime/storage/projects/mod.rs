@@ -663,7 +663,10 @@ impl Projects {
                     let url = origin.get("url").and_then(Value::as_str).unwrap_or_default().to_owned();
                     let mut auth = None;
                     if origin.get("username").is_some() && origin.get("password").is_some() {
-                        let a = auth::Auth::from_value(&origin);
+                        let a = auth::Auth::from_request(
+                            &json!({"username": origin["username"], "password": origin["password"]}),
+                            |_| None,
+                        );
                         self.tools.auth.set(name, &url, &username, a.clone());
                         auth = Some(a);
                     } else if let (Some(key_file), Some(_)) =

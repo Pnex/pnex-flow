@@ -5,6 +5,8 @@ ssh/index_spec.js` (v5.0.10). The tests drive `pnex_flow.SshKeys` with the real 
 `HOME` is a directory that does not exist, so no system key shows, as upstream sets it.
 """
 
+import json
+
 import pytest
 
 from tests import *
@@ -148,3 +150,113 @@ class TestSsh:
         ssh.delete_ssh_key('test', 'test-key01')
         assert not (key_dir / 'test_test-key01').exists()
         assert not (key_dir / 'test_test-key01.pub').exists()
+
+
+PUBLIC = "ssh-rsa AAAA outside\n"
+# The names of the spec, with the text of each in the titles (`JSON.stringify`).
+BAD_NAMES = ['../../outside/id_rsa', '../outside/id_rsa', '..', '.hidden', 'a/b', 'a\\b', '']
+NOT_STRINGS = ("The name is not a string (`undefined`, or an object with `toString`): the key functions take a string, "
+               "and the admin API takes the name from the URL")
+
+
+def _invalid(call, *args):
+    with pytest.raises(pnex_flow.StorageError) as e:
+        call(*args)
+    assert e.value.code == 'invalid_key_name'
+
+
+@pytest.mark.describe('storage/localfilesystem/projects/ssh')
+class TestKeyNameValidation:
+
+    @pytest.mark.describe('key name validation')
+    class TestNames:
+
+        @pytest.fixture
+        def keys(self, user_dir, monkeypatch):
+            (user_dir / 'home' / '.ssh').mkdir(parents=True)
+            (user_dir / 'outside').mkdir()
+            (user_dir / 'outside' / 'id_rsa').write_text('PRIVATE')
+            (user_dir / 'outside' / 'id_rsa.pub').write_text(PUBLIC)
+            monkeypatch.setenv('HOME', str(user_dir / 'home'))
+            return pnex_flow.SshKeys(str(user_dir))
+
+        @pytest.mark.it('should not read a key pair outside the sshkey directory')
+        def test_not_read_outside_key_dir(self, keys):
+            _invalid(keys.get_ssh_key, 'test', '../../../outside/id_rsa')
+
+        @pytest.mark.it('should not read a key pair outside the user .ssh directory')
+        def test_not_read_outside_user_dir(self, keys):
+            _invalid(keys.get_ssh_key, 'test', '../../outside/id_rsa')
+
+        @pytest.mark.it('should not delete a key pair outside the sshkey directory')
+        def test_not_delete_outside(self, keys, user_dir):
+            _invalid(keys.delete_ssh_key, 'test', '../../../outside/id_rsa')
+            assert (user_dir / 'outside' / 'id_rsa').exists()
+            assert (user_dir / 'outside' / 'id_rsa.pub').exists()
+
+        @pytest.mark.it('should not access keys when the username escapes the sshkey directory')
+        def test_username_escapes(self, keys, user_dir):
+            evil = '../../outside/x'
+            private, public = user_dir / 'outside' / 'x_key', user_dir / 'outside' / 'x_key.pub'
+            private.write_text('PRIVATE')
+            public.write_text(PUBLIC)
+            assert keys.get_ssh_key(evil, 'key') is None
+            assert keys.get_private_key_path(evil, 'key') is None
+            _invalid(keys.delete_ssh_key, evil, 'key')
+            assert private.exists() and public.exists()
+            _invalid(keys.generate_ssh_key, evil, {"name": "key"})
+
+        @pytest.mark.it('should not delete a directory with a matching .pub sibling')
+        def test_not_delete_a_directory(self, keys, key_dir):
+            nested = key_dir / 'test_dirkey' / 'nested'
+            nested.mkdir(parents=True)
+            (nested / 'file').write_text('data')
+            (key_dir / 'test_dirkey.pub').write_text(PUBLIC)
+            with pytest.raises(pnex_flow.StorageError):
+                keys.delete_ssh_key('test', 'dirkey')
+            assert (nested / 'file').exists()
+
+        @pytest.mark.it('should still get and resolve keys in the user .ssh directory')
+        def test_user_dir_keys(self, keys, user_dir):
+            private = user_dir / 'home' / '.ssh' / 'id_ed25519'
+            private.write_text('PRIVATE')
+            private.with_name('id_ed25519.pub').write_text(PUBLIC)
+            assert keys.get_ssh_key('test', 'id_ed25519') == PUBLIC
+            assert str(keys.get_private_key_path('test', 'id_ed25519')) == str(private)
+
+        @pytest.mark.it('should still get, resolve and delete keys with a dot in the name')
+        def test_dot_in_the_name(self, keys, key_dir):
+            private, public = key_dir / 'test_my.key', key_dir / 'test_my.key.pub'
+            private.write_text('PRIVATE')
+            public.write_text(PUBLIC)
+            assert keys.get_ssh_key('test', 'my.key') == PUBLIC
+            assert str(keys.get_private_key_path('test', 'my.key')) == str(private)
+            keys.delete_ssh_key('test', 'my.key')
+            assert not private.exists() and not public.exists()
+
+
+def _add_bad_name_cases(cls):
+    def add(title, test, skip=False):
+        test = pytest.mark.it(title)(test)
+        test = pytest.mark.skip(reason=NOT_STRINGS)(test) if skip else test
+        setattr(cls, f"test_bad_name_{len(vars(cls)):04d}", test)
+
+    for name in [*BAD_NAMES, None, {}]:
+        text = 'undefined' if name is None else json.dumps(name)
+        skip = not isinstance(name, str)
+
+        def get(self, keys, name=name):
+            _invalid(keys.get_ssh_key, 'test', name)
+
+        def delete(self, keys, name=name):
+            _invalid(keys.delete_ssh_key, 'test', name)
+
+        def private_path(self, keys, name=name):
+            assert keys.get_private_key_path('test', name) is None
+
+        add(f'should reject getSSHKey with name {text}', get, skip)
+        add(f'should reject deleteSSHKey with name {text}', delete, skip)
+        add(f'should return null from getPrivateKeyPath with name {text}', private_path, skip)
+
+
+_add_bad_name_cases(TestKeyNameValidation.TestNames)

@@ -8,12 +8,12 @@ use std::process::{Command, Stdio};
 use serde_json::{Value, json};
 
 use crate::runtime::red_log;
+use crate::runtime::storage::util::{is_inside, node_join};
 use crate::runtime::storage::{SResult, StorageError};
 
-/// A key name: letters, digits, `-` and `_` (upstream `generateSSHKey`). The same rule keeps the
-/// other functions inside the key directory.
+/// Upstream `isValidKeyName`: letters, digits, `-`, `_` and, after the first character, `.`.
 fn is_valid_key_name(name: &str) -> bool {
-    !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    !name.is_empty() && !name.starts_with('.') && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
 }
 
 fn invalid_key_name() -> StorageError {
@@ -113,9 +113,11 @@ impl Ssh {
         Ok(Ssh { key_dir, user_key_dir, keygen })
     }
 
-    fn key_files(&self, username: &str, name: &str) -> (PathBuf, PathBuf) {
-        let base = format!("{username}_{name}");
-        (self.key_dir.join(&base), self.key_dir.join(format!("{base}.pub")))
+    /// The private and public files of a key, `None` when the user name leaves the key directory.
+    fn key_files(&self, username: &str, name: &str) -> Option<(PathBuf, PathBuf)> {
+        let base = node_join(&self.key_dir, &format!("{username}_{name}"));
+        let public = PathBuf::from(format!("{}.pub", base.to_str()?));
+        is_inside(&self.key_dir, &base).then_some((base, public))
     }
 
     /// Upstream `listSSHKeys(username)`: the keys of the user, then the system keys. A key is listed
@@ -135,8 +137,10 @@ impl Ssh {
         if !is_valid_key_name(name) {
             return Err(invalid_key_name());
         }
-        let (private, public) = self.key_files(username, name);
-        if private.is_file() && public.is_file() {
+        if let Some((private, public)) = self.key_files(username, name)
+            && private.is_file()
+            && public.is_file()
+        {
             return Ok(Some(std::fs::read_to_string(public)?));
         }
         let private = self.user_key_dir.join(name);
@@ -148,10 +152,11 @@ impl Ssh {
     /// the new key. The private key is readable by its owner only.
     pub fn generate_ssh_key(&self, username: &str, options: &Value) -> SResult<String> {
         let name = options.get("name").and_then(Value::as_str).unwrap_or_default();
-        if !is_valid_key_name(name) {
+        // A new key has no `.` in its name.
+        let files = self.key_files(username, name).filter(|_| is_valid_key_name(name) && !name.contains('.'));
+        let Some((private, public)) = files else {
             return Err(invalid_key_name());
-        }
-        let (private, public) = self.key_files(username, name);
+        };
         if private.exists() && public.exists() {
             return Err(StorageError::coded("key_exists", "SSH Key name exists"));
         }
@@ -185,10 +190,9 @@ impl Ssh {
     /// Upstream `deleteSSHKey(username, name)`: both files of the key. A missing key is an `ENOENT`
     /// error.
     pub fn delete_ssh_key(&self, username: &str, name: &str) -> SResult<()> {
-        if !is_valid_key_name(name) {
+        let Some((private, public)) = self.key_files(username, name).filter(|_| is_valid_key_name(name)) else {
             return Err(invalid_key_name());
-        }
-        let (private, public) = self.key_files(username, name);
+        };
         for file in [&private, &public] {
             std::fs::metadata(file).map_err(|e| {
                 let mut err = StorageError::from(e);
@@ -211,8 +215,9 @@ impl Ssh {
         if !is_valid_key_name(name) {
             return None;
         }
-        let (private, _) = self.key_files(username, name);
-        if std::fs::File::open(&private).is_ok() {
+        if let Some((private, _)) = self.key_files(username, name)
+            && std::fs::File::open(&private).is_ok()
+        {
             return Some(private);
         }
         let system = self.user_key_dir.join(name);

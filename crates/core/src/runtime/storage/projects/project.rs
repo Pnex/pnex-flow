@@ -9,6 +9,7 @@ use serde_json::{Map, Value, json};
 use super::Tools;
 use super::auth::Auth;
 use super::git::GitUser;
+use crate::runtime::red_log;
 use crate::runtime::storage::util::{
     backup_filename, credentials_filename, is_inside, node_join, parse_json, to_json_pretty, write_file,
 };
@@ -132,6 +133,22 @@ impl Project {
         global["projects"].get(&self.name).cloned().filter(|v| !v.is_null()).unwrap_or_else(|| json!({}))
     }
 
+    /// Upstream `getProjectFilePath`: a file of the settings of `package.json`, relative to the
+    /// project. A file that is not a string or is outside the project is ignored, with a warning.
+    fn package_file(&self, settings: &Value, key: &str, kind: &str) -> Option<String> {
+        let value = settings.get(key);
+        let file = value
+            .and_then(Value::as_str)
+            .filter(|f| !f.is_empty())
+            .map(|f| rel_join(&self.paths.root, f))
+            .filter(|f| is_strictly_inside(&self.path, &node_join(&self.path, f)));
+        if file.is_none() {
+            let value = value.map_or("undefined".to_owned(), Value::to_string);
+            red_log::warn(format!("Ignoring invalid {kind} file in project {} package.json: {value}", self.name));
+        }
+        file
+    }
+
     /// Upstream `Project.load()`: read the settings, `package.json`, `README.md` and the remotes.
     pub fn load(&mut self) -> SResult<()> {
         let settings = self.project_settings();
@@ -151,13 +168,10 @@ impl Project {
                         let settings = package.get("node-red").and_then(|n| n.get("settings")).cloned();
                         self.package = package;
                         if let Some(settings) = settings {
-                            // Upstream `path.join(root, undefined)` throws: a missing name stops there.
-                            if let Some(flow) = settings.get("flowFile").and_then(Value::as_str) {
-                                self.paths.flow_file = Some(rel_join(&self.paths.root, flow));
-                                if let Some(creds) = settings.get("credentialsFile").and_then(Value::as_str) {
-                                    self.paths.credentials_file = Some(rel_join(&self.paths.root, creds));
-                                }
-                            }
+                            // `package.json` comes from the repository: its paths can leave the project.
+                            self.paths.flow_file = self.package_file(&settings, "flowFile", "flow");
+                            self.paths.credentials_file =
+                                self.package_file(&settings, "credentialsFile", "credentials");
                         }
                     }
                     // Not valid JSON: a merge may be under way.
@@ -317,7 +331,7 @@ impl Project {
                 if !package.ends_with("package.json") {
                     return Err(StorageError::new(format!("Invalid package file: {package}")));
                 }
-                if !is_inside(&self.path, &node_join(&self.path, package)) {
+                if !is_strictly_inside(&self.path, &node_join(&self.path, package)) {
                     return Err(StorageError::new(format!("Invalid package file: {package}")));
                 }
                 let root = package[..package.len() - "package.json".len()].to_owned();
@@ -344,7 +358,7 @@ impl Project {
             if let Some(flow) = files.get("flow").and_then(Value::as_str)
                 && settings_of(&self.package, "flowFile") != Some(json!(flow.get(root_len..).unwrap_or_default()))
             {
-                if !is_inside(&self.path, &node_join(&self.path, flow)) {
+                if !is_strictly_inside(&self.path, &node_join(&self.path, flow)) {
                     return Err(StorageError::new(format!("Invalid flow file: {flow}")));
                 }
                 self.paths.flow_file = Some(flow.to_owned());
@@ -356,7 +370,7 @@ impl Project {
                 && settings_of(&self.package, "credentialsFile")
                     != Some(json!(creds.get(root_len..).unwrap_or_default()))
             {
-                if !is_inside(&self.path, &node_join(&self.path, creds)) {
+                if !is_strictly_inside(&self.path, &node_join(&self.path, creds)) {
                     return Err(StorageError::new(format!("Invalid credentials file: {creds}")));
                 }
                 self.paths.credentials_file = Some(creds.to_owned());
@@ -782,16 +796,10 @@ impl Project {
     pub fn update_remote(&self, user: Option<&str>, remote: &str, options: &Value) -> SResult<()> {
         if let Some(auth) = options.get("auth").filter(|a| a.is_object()) {
             let url = self.remote_url(remote).ok_or_else(|| StorageError::new(format!("Unknown remote: {remote}")))?;
-            let mut auth_value = auth.clone();
-            if let Some(key_file) = auth.get("keyFile").and_then(Value::as_str) {
-                let key = self
-                    .tools
-                    .ssh
-                    .as_ref()
-                    .and_then(|ssh| ssh.get_private_key_path(user.unwrap_or("__default"), key_file));
-                auth_value["key_path"] = key.map(|k| json!(k.to_string_lossy())).unwrap_or(Value::Null);
-            }
-            self.tools.auth.set(&self.name, &url, settings_username(user), Auth::from_value(&auth_value));
+            let auth = Auth::from_request(auth, |key| {
+                self.tools.ssh.as_ref()?.get_private_key_path(user.unwrap_or("__default"), key)
+            });
+            self.tools.auth.set(&self.name, &url, settings_username(user), auth);
         }
         Ok(())
     }
@@ -889,7 +897,9 @@ pub(super) fn create_default_project(
     tools.git.init_repo(project_path)?;
     let mut files: Vec<String> = DEFAULT_FILES.iter().map(|f| f.to_string()).collect();
     let name = metadata["name"].as_str().unwrap_or_default().to_owned();
-    let flow = metadata["files"]["flow"].as_str().filter(|f| !f.is_empty() && !f.contains("..")).map(str::to_owned);
+    let creds_leave = metadata["files"]["credentials"].as_str().is_some_and(|c| c.contains(".."));
+    let flow = metadata["files"]["flow"].as_str().filter(|f| !f.is_empty() && !f.contains("..") && !creds_leave);
+    let flow = flow.map(str::to_owned);
     if let Some(flow) = flow {
         if metadata.get("migrateFiles").is_some_and(truthy) {
             let old_flow = metadata["files"]["oldFlow"].as_str().map(PathBuf::from);

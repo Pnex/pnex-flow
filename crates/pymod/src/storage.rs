@@ -383,6 +383,10 @@ impl PySsh {
     fn delete_ssh_key(&self, username: &str, name: &str) -> PyResult<()> {
         res(self.inner.delete_ssh_key(username, name))
     }
+
+    fn get_private_key_path(&self, username: &str, name: &str) -> Option<PathBuf> {
+        self.inner.get_private_key_path(username, name)
+    }
 }
 
 fn auth_value(auth: Option<Auth>) -> Value {
@@ -508,6 +512,14 @@ impl PyProject {
         let settings = Arc::new(Settings::new(Map::from_iter([("userDir".to_owned(), json!(user_dir))])));
         let tools = Tools::new(settings, Git::default(), None);
         Ok(PyProject { inner: py.detach(|| load(&tools, &path)).map_err(to_py_err)? })
+    }
+
+    fn flow_file(&self) -> Option<PathBuf> {
+        self.inner.flow_file()
+    }
+
+    fn credentials_file(&self) -> Option<PathBuf> {
+        self.inner.credentials_file()
     }
 
     fn resolve_merge(&mut self, py: Python, file: String, resolution: &Bound<'_, PyAny>) -> PyResult<()> {

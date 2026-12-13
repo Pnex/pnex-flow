@@ -42,6 +42,20 @@ impl Auth {
         let s = |k: &str| value.get(k).and_then(Value::as_str).map(str::to_owned);
         Auth { username: s("username"), password: s("password"), key_path: s("key_path"), passphrase: s("passphrase") }
     }
+
+    /// The credentials of an admin API request: the key `keyFile` of the user, that `key_path`
+    /// resolves, or a user name and a password. The path of a key file is never taken from it.
+    pub fn from_request(value: &Value, key_path: impl FnOnce(&str) -> Option<PathBuf>) -> Auth {
+        let auth = Auth::from_value(value);
+        match value.get("keyFile").and_then(Value::as_str).filter(|k| !k.is_empty()) {
+            Some(key) => Auth {
+                key_path: key_path(key).map(|k| k.to_string_lossy().into_owned()),
+                passphrase: auth.passphrase,
+                ..Default::default()
+            },
+            None => Auth { key_path: None, passphrase: None, ..auth },
+        }
+    }
 }
 
 type Users = HashMap<String, Auth>;
@@ -270,6 +284,18 @@ pub fn write_prompt(sock: &std::path::Path, prompt: &str) -> SResult<String> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_request_cannot_give_the_path_of_a_key() {
+        let resolve = |name: &str| (name == "mine").then(|| PathBuf::from("/keys/mine"));
+        let request = |v: Value| Auth::from_request(&v, resolve);
+        let auth = request(serde_json::json!({"username": "u", "password": "p", "key_path": "/etc/key"}));
+        assert_eq!((auth.username.as_deref(), auth.password.as_deref(), auth.key_path), (Some("u"), Some("p"), None));
+        let auth = request(serde_json::json!({"keyFile": "mine", "passphrase": "s", "key_path": "/etc/key"}));
+        assert_eq!((auth.key_path.as_deref(), auth.passphrase.as_deref()), (Some("/keys/mine"), Some("s")));
+        let auth = request(serde_json::json!({"keyFile": "other", "key_path": "/etc/key"}));
+        assert_eq!(auth.key_path, None);
+    }
 
     #[test]
     fn answers_the_prompts() {

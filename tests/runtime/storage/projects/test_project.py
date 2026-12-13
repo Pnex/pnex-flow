@@ -5,8 +5,10 @@ Project_spec.js` (v5.0.10). The tests drive `pnex_flow.Project` on a real git re
 middle of a merge, as upstream does.
 """
 
+import json
 import os
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -140,3 +142,61 @@ class TestProject:
             assert fx.unmerged() == []
             _rejects(fx, 'flows.json', code='git_not_merging')
             assert fx.read('flows.json') == 'resolved\n'
+
+
+@pytest.fixture
+def load_project(user_dir):
+    """Write a project whose `package.json` has these settings, and load it."""
+    def make(**settings):
+        project = user_dir / 'projects' / 'test-project'
+        project.mkdir(parents=True)
+        (project / 'README.md').write_text('# test\n')
+        (project / 'package.json').write_text(json.dumps({"name": "test-project", "node-red": {"settings": settings}}))
+        loaded = pnex_flow.Project.load(str(user_dir), str(project))
+        return project, loaded.flow_file(), loaded.credentials_file()
+    return make
+
+
+def _path(value):
+    return None if value is None else Path(value)
+
+
+@pytest.mark.describe('storage/localfilesystem/projects/Project')
+class TestProjectLoad:
+
+    @pytest.mark.describe('load')
+    class TestLoad:
+
+        @pytest.mark.it('uses flow and credentials files inside the project')
+        def test_files_inside(self, load_project):
+            project, flow, creds = load_project(flowFile='flows.json', credentialsFile='flows_cred.json')
+            assert _path(flow) == project / 'flows.json'
+            assert _path(creds) == project / 'flows_cred.json'
+
+        @pytest.mark.it('uses flow and credentials files in a subdirectory of the project')
+        def test_files_in_a_subdirectory(self, load_project):
+            project, flow, creds = load_project(flowFile='sub/flows.json', credentialsFile='sub/flows_cred.json')
+            assert _path(flow) == project / 'sub' / 'flows.json'
+            assert _path(creds) == project / 'sub' / 'flows_cred.json'
+
+        @pytest.mark.it('ignores a flow file outside the project directory')
+        def test_flow_outside(self, load_project):
+            project, flow, creds = load_project(flowFile='../../settings.js', credentialsFile='flows_cred.json')
+            assert flow is None
+            assert _path(creds) == project / 'flows_cred.json'
+
+        @pytest.mark.it('ignores a credentials file outside the project directory')
+        def test_credentials_outside(self, load_project):
+            project, flow, creds = load_project(flowFile='flows.json', credentialsFile='../../settings_cred.json')
+            assert _path(flow) == project / 'flows.json'
+            assert creds is None
+
+        @pytest.mark.it('ignores files that resolve outside the project via a subdirectory')
+        def test_outside_via_a_subdirectory(self, load_project):
+            _, flow, creds = load_project(flowFile='sub/../../flows.json', credentialsFile='sub/../../../flows_cred.json')
+            assert flow is None and creds is None
+
+        @pytest.mark.it('ignores flow and credentials files that are not strings')
+        def test_not_strings(self, load_project):
+            _, flow, creds = load_project(flowFile=123, credentialsFile={"a": 1})
+            assert flow is None and creds is None
