@@ -72,9 +72,9 @@ struct FunctionNodeConfig {
     #[serde(default, rename = "outputs")]
     output_count: usize,
 
-    /// Node-RED's per-node script execution limit, in seconds. `None` means "no limit", which is
-    /// what a flow that never set the option gets. The editor writes the value through a typed
-    /// input, so it arrives as a string (`"0.010"`) as often as a number.
+    /// Node-RED's per-node script execution limit, in seconds. `None` or 0 means "no limit".
+    /// The editor writes the value through a typed input, so it arrives as a string (`"0.010"`) as
+    /// often as a number.
     #[serde(default, deserialize_with = "deser_optional_f64")]
     timeout: Option<f64>,
 
@@ -476,7 +476,11 @@ impl FunctionNode {
             link_event_id: AtomicU64::new(1),
             output_count: function_config.output_count.max(1),
             user_script: user_script.as_bytes().to_vec(),
-            script_timeout_ms: function_config.timeout.map(|seconds| (seconds * 1000.0).round() as u64),
+            // Upstream: `if (node.timeout > 0)`. The editor saves 0 by default: no limit.
+            script_timeout_ms: function_config
+                .timeout
+                .filter(|seconds| *seconds > 0.0)
+                .map(|seconds| (seconds * 1000.0).round() as u64),
             script_deadline_ms: Arc::new(AtomicU64::new(u64::MAX)),
             explicit_done,
             status_set: AtomicBool::new(false),
@@ -772,6 +776,23 @@ mod tests {
             assert_eq!(msg["payload"], "foo".into());
             assert_eq!(msg["topic"], "bar".into());
             assert_eq!(msg["count"], "0".into());
+        }
+    }
+
+    /// The editor saves `timeout: 0`. The loop is long enough for QuickJS to check the deadline.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn test_a_zero_timeout_is_no_limit() {
+        for timeout in [json!(0), json!("0")] {
+            let flows_json = json!([
+                {"id": "100", "type": "tab"},
+                {"id": "1", "type": "function", "z": "100", "timeout": timeout, "wires": [["2"]],
+                 "func": "for (let i = 0; i < 200000; i++) {} return msg;"},
+                {"id": "2", "z": "100", "type": "test-once"},
+            ]);
+            let engine = crate::runtime::engine::build_test_engine(flows_json).unwrap();
+            let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "foo"}]])).unwrap();
+            let msgs = engine.run_once_with_inject(1, std::time::Duration::from_secs(5), msgs_to_inject).await.unwrap();
+            assert_eq!(msgs.len(), 1);
         }
     }
 
