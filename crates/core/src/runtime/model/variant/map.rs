@@ -1,9 +1,105 @@
 use std::borrow::Cow;
+use std::ops::{Deref, DerefMut};
+use std::sync::Arc;
 
 use super::*;
 
+type Map = indexmap::IndexMap<String, Variant>;
+
 /// An object keeps the insertion order of its keys, like a JavaScript object.
-pub type VariantObjectMap = indexmap::IndexMap<String, Variant>;
+///
+/// Copy on write: a clone shares the entries, and the first change to one of the clones copies that
+/// level only. A message is cloned at each fan-out, and `msg.req` of an `http in` node holds the
+/// whole request body, which Node-RED keeps by reference in `cloneMessage`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct VariantObjectMap(Arc<Map>);
+
+impl VariantObjectMap {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn with_capacity(capacity: usize) -> Self {
+        Map::with_capacity(capacity).into()
+    }
+}
+
+impl Deref for VariantObjectMap {
+    type Target = Map;
+
+    fn deref(&self) -> &Map {
+        &self.0
+    }
+}
+
+impl DerefMut for VariantObjectMap {
+    fn deref_mut(&mut self) -> &mut Map {
+        Arc::make_mut(&mut self.0)
+    }
+}
+
+impl From<Map> for VariantObjectMap {
+    fn from(map: Map) -> Self {
+        Self(Arc::new(map))
+    }
+}
+
+impl<const N: usize> From<[(String, Variant); N]> for VariantObjectMap {
+    fn from(entries: [(String, Variant); N]) -> Self {
+        Map::from(entries).into()
+    }
+}
+
+impl FromIterator<(String, Variant)> for VariantObjectMap {
+    fn from_iter<T: IntoIterator<Item = (String, Variant)>>(iter: T) -> Self {
+        Map::from_iter(iter).into()
+    }
+}
+
+impl Extend<(String, Variant)> for VariantObjectMap {
+    fn extend<T: IntoIterator<Item = (String, Variant)>>(&mut self, iter: T) {
+        Map::extend(self, iter)
+    }
+}
+
+impl IntoIterator for VariantObjectMap {
+    type Item = (String, Variant);
+    type IntoIter = indexmap::map::IntoIter<String, Variant>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        Arc::unwrap_or_clone(self.0).into_iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a VariantObjectMap {
+    type Item = (&'a String, &'a Variant);
+    type IntoIter = indexmap::map::Iter<'a, String, Variant>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a mut VariantObjectMap {
+    type Item = (&'a String, &'a mut Variant);
+    type IntoIter = indexmap::map::IterMut<'a, String, Variant>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        Arc::make_mut(&mut self.0).iter_mut()
+    }
+}
+
+impl serde::Serialize for VariantObjectMap {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.serialize(serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for VariantObjectMap {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Map::deserialize(deserializer).map(Self::from)
+    }
+}
 
 pub trait VariantObject {
     fn contains_property(&self, prop: &str) -> bool;
@@ -278,5 +374,26 @@ mod tests {
         let _ = obj1.remove_nav_property("value4[1]", &[]).unwrap();
         assert!(!obj1.get("value4").unwrap().as_array().unwrap().contains(&Variant::String("foobar".into())));
         assert_eq!(obj1.get("value4").unwrap().as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_clone_shares_the_entries_until_one_side_changes() {
+        let body = Variant::Array(vec![Variant::from(1); 1000]);
+        let mut original =
+            VariantObjectMap::from([("req".to_owned(), Variant::Object([("body".to_owned(), body)].into()))]);
+        let mut copy = original.clone();
+        assert!(Arc::ptr_eq(&original.0, &copy.0));
+
+        // A new property on the copy: the original does not see it, and both still share `req`.
+        copy.insert("payload".into(), Variant::from(2));
+        assert!(!original.contains_key("payload"));
+        let (Variant::Object(a), Variant::Object(b)) = (&original["req"], &copy["req"]) else { panic!("objects") };
+        assert!(Arc::ptr_eq(&a.0, &b.0));
+
+        // A nested change stays on its side too.
+        original.set_nav_property("req.body", Variant::Null, &[], false).unwrap();
+        assert!(
+            matches!(&copy["req"], Variant::Object(req) if matches!(&req["body"], Variant::Array(v) if v.len() == 1000))
+        );
     }
 }
