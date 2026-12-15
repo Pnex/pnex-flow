@@ -241,8 +241,8 @@ impl BatchNode {
             match self.send_batch(pending, false).await {
                 Ok(msgs) => {
                     for msg in msgs {
-                        let _ = self.fan_out_one(Envelope { port: 0, msg: msg.clone() }, cancel.child_token()).await;
-                        self.notify_uow_completed(msg, cancel.child_token()).await;
+                        let _ = self.fan_out_one(Envelope { port: 0, msg: msg.clone() }, cancel.clone()).await;
+                        self.notify_uow_completed(msg, cancel.clone()).await;
                     }
                 }
                 Err(e) => log::error!("Failed to send an interval batch: {e}"),
@@ -254,7 +254,7 @@ impl BatchNode {
             parts.insert("count".to_string(), Variant::Number(serde_json::Number::from(1)));
             let msg = MsgHandle::with_payload(Variant::Null);
             msg.write().await.set("parts".to_string(), Variant::Object(parts));
-            let _ = self.fan_out_one(Envelope { port: 0, msg }, cancel.child_token()).await;
+            let _ = self.fan_out_one(Envelope { port: 0, msg }, cancel.clone()).await;
         }
     }
 
@@ -262,7 +262,7 @@ impl BatchNode {
     async fn start_interval_timer(self: &Arc<Self>, cancel: CancellationToken) -> JoinHandle<()> {
         let duration = Duration::from_secs_f64(self.config.interval);
         let this = Arc::clone(self);
-        let token = cancel.child_token();
+        let token = cancel.clone();
 
         tokio::spawn(async move {
             let mut interval = interval(duration);
@@ -467,7 +467,7 @@ impl FlowNodeBehavior for BatchNode {
                 }
                 *self.pending_count.lock().await = 0;
                 for buffered in pending {
-                    self.notify_uow_completed(buffered, cancel.child_token()).await;
+                    self.notify_uow_completed(buffered, cancel.clone()).await;
                 }
                 let mut task = self.interval_task.lock().await;
                 if let Some(handle) = task.take() {
@@ -476,7 +476,7 @@ impl FlowNodeBehavior for BatchNode {
                 if is_interval_mode {
                     *task = Some(self.start_interval_timer(cancel.clone()).await);
                 }
-                self.notify_uow_completed(msg.clone(), cancel.child_token()).await;
+                self.notify_uow_completed(msg.clone(), cancel.clone()).await;
                 self.post_receive(&msg, cancel.clone()).await;
                 continue;
             }
@@ -489,18 +489,16 @@ impl FlowNodeBehavior for BatchNode {
             let out = match out {
                 Ok(out) => out,
                 Err(err) => {
-                    self.report_error(err.to_string(), msg.clone(), cancel.child_token()).await;
+                    self.report_error(err.to_string(), msg.clone(), cancel.clone()).await;
                     self.post_receive(&msg, cancel.clone()).await;
                     continue;
                 }
             };
             for output in out {
-                if let Err(err) =
-                    self.fan_out_one(Envelope { port: 0, msg: output.clone() }, cancel.child_token()).await
-                {
-                    self.report_error(err.to_string(), output.clone(), cancel.child_token()).await;
+                if let Err(err) = self.fan_out_one(Envelope { port: 0, msg: output.clone() }, cancel.clone()).await {
+                    self.report_error(err.to_string(), output.clone(), cancel.clone()).await;
                 }
-                self.notify_uow_completed(output, cancel.child_token()).await;
+                self.notify_uow_completed(output, cancel.clone()).await;
             }
             self.post_receive(&msg, cancel.clone()).await;
         }

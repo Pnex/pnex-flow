@@ -31,8 +31,8 @@ impl FlowNodeBehavior for ConsoleJsonNode {
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         while !stop_token.is_cancelled() {
-            let cancel = stop_token.child_token();
-            with_uow(self.as_ref(), cancel.child_token(), |_, msg| async move {
+            let cancel = stop_token.clone();
+            with_uow(self.as_ref(), cancel.clone(), |_, msg| async move {
                 let guard = msg.read().await;
                 let msg_to_ser = guard.clone();
                 let json_value = serde_json::to_value(&msg_to_ser)?;

@@ -176,15 +176,15 @@ impl FlowNodeBehavior for RangeNode {
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         while !stop_token.is_cancelled() {
-            let cancel = stop_token.child_token();
-            with_uow(self.as_ref(), cancel.child_token(), |node, msg| async move {
+            let cancel = stop_token.clone();
+            with_uow(self.as_ref(), cancel.clone(), |node, msg| async move {
                 {
                     let mut msg_guard = msg.write().await;
                     if !node.do_range(&mut msg_guard)? {
                         return Ok(());
                     }
                 }
-                node.fan_out_one(Envelope { port: 0, msg }, cancel.child_token()).await?;
+                node.fan_out_one(Envelope { port: 0, msg }, cancel.clone()).await?;
                 Ok(())
             })
             .await;

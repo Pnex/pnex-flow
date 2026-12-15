@@ -252,6 +252,11 @@ pub fn parse(expr: &str) -> Result<PropexPath<'_>, PropexError> {
     if expr.is_empty() {
         return Err(PropexError::BadArguments);
     }
+    // The most common expression, `payload`: parsed for each message, so without the parser.
+    let bytes = expr.as_bytes();
+    if !bytes[0].is_ascii_digit() && bytes.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_') {
+        return Ok(PropexPath::Single(PropexSegment::Property(std::borrow::Cow::Borrowed(expr))));
+    }
     match expression(expr) {
         Ok((_, segs)) => Ok(segs),
         Err(ve) => {
@@ -265,6 +270,17 @@ pub fn parse(expr: &str) -> Result<PropexPath<'_>, PropexError> {
 mod tests {
     use super::*;
     use std::borrow::Cow;
+
+    /// `parse` has a fast path: it must give the same segments as the parser.
+    #[test]
+    fn plain_names_should_parse_as_with_the_full_parser() {
+        for expr in ["payload", "_msgid", "a1", "_", "X_9"] {
+            assert_eq!(&*parse(expr).unwrap(), &*expression(expr).unwrap().1, "{expr}");
+        }
+        for expr in ["1a", "9", "a-b", "a b", "a."] {
+            assert_eq!(parse(expr).is_ok(), expression(expr).is_ok(), "{expr}");
+        }
+    }
 
     #[test]
     fn parse_primitives_should_be_ok() {

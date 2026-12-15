@@ -86,15 +86,15 @@ impl FlowNodeBehavior for ChangeNode {
             self.publish_node_log("ERROR", error.clone());
         }
         while !stop_token.is_cancelled() {
-            let cancel = stop_token.clone();
-            with_uow(self.as_ref(), cancel.child_token(), |node, msg| async move {
+            let cancel = &stop_token;
+            with_uow(self.as_ref(), stop_token.clone(), |node, msg| async move {
                 if node.invalid.is_some() {
                     // Upstream registers no `input` handler for an invalid node.
                     return Ok(());
                 }
                 // Upstream `applyRule`: a failed rule is `node.error(err, msg)` and drops the message.
                 node.apply_rules(&mut *msg.write().await).await?;
-                node.fan_out_one(Envelope { port: 0, msg }, cancel.clone()).await
+                send_one(node, Envelope { port: 0, msg }, cancel).await
             })
             .await;
         }

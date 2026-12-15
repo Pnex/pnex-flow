@@ -1383,6 +1383,13 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
         }
     }
     Object.defineProperty(globalThis, '__pnex_flow_messageNode', { value: function (done) {
+        if (done === undefined) {
+            return shared || (shared = wrap(undefined));
+        }
+        return wrap(done);
+    }});
+    let shared;
+    function wrap(done) {
         return new Proxy(raw, {
             get(target, prop) {
                 if (prop === "done") { return done; }
@@ -1391,7 +1398,7 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
                 return typeof value === "function" ? value.bind(target) : value;
             }
         });
-    }});
+    }
     // Node-RED `Node.prototype.close`: a listener with parameters gets `done` (and `removed` first
     // when it takes two), and the node waits for all the `done` calls.
     Object.defineProperty(globalThis, '__pnex_flow_close', { value: function (removed) {

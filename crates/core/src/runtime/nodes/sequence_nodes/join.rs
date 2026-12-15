@@ -579,12 +579,13 @@ impl JoinNode {
         }
         group.messages.push(handle);
         state.pending_count += 1;
-        group.header.as_variant_object_mut().extend(msg.as_variant_object().clone());
-        group.header.link_call_stack = msg.link_call_stack.clone();
         if group.count == 0 {
             group.count = parts.and_then(|p| p.get("count")).and_then(Variant::as_u64).unwrap_or(0) as usize;
         }
-        if (group.count > 0 && group.current_count >= group.count) || msg.get("complete").is_some() {
+        let complete = msg.get("complete").is_some();
+        group.header.link_call_stack = msg.link_call_stack.take();
+        group.header.as_variant_object_mut().extend(std::mem::take(msg.as_variant_object_mut()));
+        if (group.count > 0 && group.current_count >= group.count) || complete {
             return Ok(self.complete_group(state, &id, false));
         }
         Ok(JoinWork::default())
@@ -598,7 +599,7 @@ impl JoinNode {
             self.report_error(err.to_string(), MsgHandle::new(output), cancel.clone()).await;
         }
         for completed in work.completed {
-            self.notify_uow_completed(completed, cancel.clone()).await;
+            complete_one(self, completed, &cancel).await;
         }
         if let Some((msg, error)) = work.failed {
             self.publish_node_log("ERROR", error.clone());
@@ -632,7 +633,7 @@ impl FlowNodeBehavior for JoinNode {
                         self.deliver(work, stop_token.clone()).await;
                     }
                 }
-                input = self.recv_msg(stop_token.clone()) => {
+                input = recv_one(self.as_ref(), &stop_token) => {
                     let Ok(msg) = input else { break; };
                     match self.process(msg.clone(), &mut state).await {
                         Ok(work) => self.deliver(work, stop_token.clone()).await,

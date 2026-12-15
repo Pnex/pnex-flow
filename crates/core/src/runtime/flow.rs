@@ -911,6 +911,11 @@ impl Flow {
         Ok(())
     }
 
+    /// Whether a `complete` node listens to the node `emitter_id`.
+    pub fn has_complete_nodes(&self, emitter_id: &ElementId) -> bool {
+        self.inner.complete_nodes_map.contains_key(emitter_id)
+    }
+
     pub async fn notify_node_uow_completed(&self, emitter_id: &ElementId, msg: MsgHandle, cancel: CancellationToken) {
         if let Some(complete_nodes) = self.inner.complete_nodes_map.get(emitter_id) {
             for complete_node in complete_nodes.iter() {

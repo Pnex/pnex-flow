@@ -291,10 +291,8 @@ impl FlowNodeBehavior for TemplateNode {
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         while !stop_token.is_cancelled() {
             let cancel = stop_token.clone();
-            with_uow(self.as_ref(), cancel.child_token(), |node, msg| async move {
-                node.handle(msg, cancel.child_token()).await
-            })
-            .await;
+            with_uow(self.as_ref(), cancel.clone(), |node, msg| async move { node.handle(msg, cancel.clone()).await })
+                .await;
         }
     }
 }

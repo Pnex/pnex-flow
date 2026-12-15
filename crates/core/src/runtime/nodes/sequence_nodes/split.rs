@@ -138,7 +138,14 @@ impl SplitNode {
         msg.remove("_msgid");
     }
     fn metadata(msg: &mut Msg, key: &str, value: Variant) -> crate::Result<()> {
-        msg.set_nav(&format!("parts.{key}"), value, true)
+        match msg.parts_mut() {
+            Some(parts) => {
+                parts.insert(key.to_owned(), value);
+                Ok(())
+            }
+            // The split property can be `parts` itself.
+            None => msg.set_nav(&format!("parts.{key}"), value, true),
+        }
     }
     fn emit(&self, msg: &mut Msg, value: Variant, index: u64) -> crate::Result<Msg> {
         msg.set_nav(&self.config.property, value, true)?;
@@ -338,9 +345,9 @@ impl FlowNodeBehavior for SplitNode {
                 Ok((out, released, defer)) => {
                     let mut failed = None;
                     for output in out {
-                        if let Err(err) = self
-                            .fan_out_one(Envelope { port: 0, msg: MsgHandle::new(output) }, stop_token.clone())
-                            .await
+                        if let Err(err) =
+                            send_one(self.as_ref(), Envelope { port: 0, msg: MsgHandle::new(output) }, &stop_token)
+                                .await
                         {
                             failed = Some(err);
                             break;
@@ -352,7 +359,7 @@ impl FlowNodeBehavior for SplitNode {
                     if let Some(err) = failed {
                         self.report_error(err.to_string(), msg.clone(), stop_token.clone()).await;
                     } else if !defer {
-                        self.notify_uow_completed(msg.clone(), stop_token.clone()).await;
+                        complete_one(self.as_ref(), msg.clone(), &stop_token).await;
                     }
                 }
                 Err(err) => self.report_error(err.to_string(), msg.clone(), stop_token.clone()).await,

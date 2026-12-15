@@ -191,14 +191,14 @@ impl InjectNode {
         let mut is_executed = false;
         if self.config.once {
             is_executed = true;
-            if let Err(e) = self.once_task(stop_token.child_token()).await {
+            if let Err(e) = self.once_task(stop_token.clone()).await {
                 log::warn!("The 'once_task' failed: {e}");
             }
         }
 
         if let Some(repeat_interval) = self.config.repeat {
             is_executed = true;
-            if let Err(e) = self.repeat_task(repeat_interval, stop_token.child_token()).await {
+            if let Err(e) = self.repeat_task(repeat_interval, stop_token.clone()).await {
                 if let Some(pnex_flow_err) = e.downcast_ref::<PnexFlowError>() {
                     if matches!(pnex_flow_err, PnexFlowError::TaskCancelled) {
                         log::debug!("The 'repeat_task' was cancelled");
@@ -211,7 +211,7 @@ impl InjectNode {
             }
         } else if !self.config.crontab.is_empty() {
             is_executed = true;
-            if let Err(e) = self.clone().cron_task(stop_token.child_token()).await {
+            if let Err(e) = self.clone().cron_task(stop_token.clone()).await {
                 log::warn!("The CRON task failed: {e}");
             }
         }

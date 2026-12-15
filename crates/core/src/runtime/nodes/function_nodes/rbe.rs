@@ -281,14 +281,14 @@ impl FlowNodeBehavior for RbeNode {
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         while !stop_token.is_cancelled() {
             let cancel = stop_token.clone();
-            with_uow(self.as_ref(), cancel.child_token(), |node, msg| async move {
+            with_uow(self.as_ref(), cancel.clone(), |node, msg| async move {
                 let can_send = {
                     let mut msg_guard = msg.write().await;
                     let mut state_guard = node.state.lock().await;
                     node.do_filter(&mut msg_guard, &mut state_guard)
                 };
                 if can_send {
-                    node.fan_out_one(Envelope { port: 0, msg }, cancel.child_token()).await?;
+                    node.fan_out_one(Envelope { port: 0, msg }, cancel.clone()).await?;
                 }
                 Ok(())
             })

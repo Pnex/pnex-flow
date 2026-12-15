@@ -34,6 +34,32 @@ fn from_js_in<'js>(ctx: &js::Ctx<'js>, jv: js::Value<'js>, ancestors: &mut Vec<j
     result
 }
 
+/// `{}` and the like: its prototype is the end of the chain (`Object.prototype`), so it is no
+/// `Date`, `RegExp`, `Error` or typed array. This saves their lookup for most of the objects.
+#[cfg(feature = "js")]
+fn is_plain_object(obj: &js::Object<'_>) -> bool {
+    obj.get_prototype().is_none_or(|prototype| prototype.get_prototype().is_none())
+}
+
+#[cfg(feature = "js")]
+fn from_js_props<'js>(
+    ctx: &js::Ctx<'js>,
+    obj: &js::Object<'js>,
+    ancestors: &mut Vec<js::Value<'js>>,
+) -> js::Result<Variant> {
+    let mut map = VariantObjectMap::new();
+    for result in obj.props::<String, js::Value>() {
+        let (k, v) = result?;
+        // `JSON.stringify` leaves out a property whose value is `undefined`: the
+        // message then has no such property, as in Node-RED.
+        if v.is_undefined() {
+            continue;
+        }
+        map.insert(k, from_js_in(ctx, v, ancestors)?);
+    }
+    Ok(Variant::Object(map))
+}
+
 #[cfg(feature = "js")]
 fn from_js_value<'js>(
     _ctx: &js::Ctx<'js>,
@@ -78,6 +104,9 @@ fn from_js_value<'js>(
         // QuickJS types an `Error` instance as an exception.
         js::Type::Object | js::Type::Exception => {
             if let Some(jo) = jv.as_object() {
+                if is_plain_object(jo) {
+                    return from_js_props(_ctx, jo, ancestors);
+                }
                 let global = _ctx.globals();
                 let date_ctor: Constructor = global.get("Date")?;
                 let regexp_ctor: Constructor = global.get("RegExp")?;
@@ -122,17 +151,7 @@ fn from_js_value<'js>(
                         None => Err(js::Error::FromJs { from: "ArrayBuffer", to: "Variant::Bytes", message: None }),
                     }
                 } else {
-                    let mut map = VariantObjectMap::new();
-                    for result in jo.props::<String, js::Value>() {
-                        let (k, v) = result?;
-                        // `JSON.stringify` leaves out a property whose value is `undefined`: the
-                        // message then has no such property, as in Node-RED.
-                        if v.is_undefined() {
-                            continue;
-                        }
-                        map.insert(k, from_js_in(_ctx, v, ancestors)?);
-                    }
-                    Ok(Variant::Object(map))
+                    from_js_props(_ctx, jo, ancestors)
                 }
             } else {
                 Err(js::Error::FromJs { from: "JS object", to: "Variant::Object", message: None })

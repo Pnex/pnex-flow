@@ -23,6 +23,7 @@ use crate::runtime::model::json::{RedFlowNodeConfig, RedGlobalNodeConfig};
 use crate::runtime::model::*;
 use crate::runtime::node_log_channel::NodeLogMessage;
 use crate::runtime::red_env::*;
+use crate::runtime::red_log;
 use crate::*;
 
 pub(crate) mod common_nodes;
@@ -430,7 +431,9 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
         let msg = loop {
             let msg = self.get_base().msg_rx.recv_msg(stop_token.clone()).await?;
             self.get_base().metrics.received();
-            self.red_metric("receive", &msg).await;
+            if red_log::metric() {
+                self.red_metric("receive", &msg).await;
+            }
             if !hooks::active(hooks::ON_RECEIVE) {
                 break msg;
             }
@@ -485,8 +488,12 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
 
     async fn notify_uow_completed(&self, msg: MsgHandle, cancel: CancellationToken) {
         self.get_base().metrics.completed();
-        self.red_metric("done", &msg).await;
-        self.hook_complete(&msg, None, cancel.clone()).await;
+        if red_log::metric() {
+            self.red_metric("done", &msg).await;
+        }
+        if hooks::active(hooks::ON_COMPLETE) {
+            self.hook_complete(&msg, None, cancel.clone()).await;
+        }
         let (node_id, flow) = { (self.id(), self.get_base().flow.upgrade()) };
         if let Some(flow) = flow {
             flow.notify_node_uow_completed(&node_id, msg, cancel).await;
@@ -501,7 +508,23 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
         }
     }
 
+    /// The most common send: one wire with a free slot, and nothing that listens (hook, metric).
+    /// It needs no copy of the message, no wait and no cancel token. Else the envelope comes back.
+    fn try_fan_out_one(&self, envelope: Envelope) -> Result<(), Envelope> {
+        if hooks::send_active() || red_log::metric() {
+            return Err(envelope);
+        }
+        let base = self.get_base();
+        let Some(port) = base.ports.get(envelope.port) else { return Err(envelope) };
+        let Envelope { port: index, msg } = envelope;
+        port.try_send_single(msg).map_err(|msg| Envelope { port: index, msg })?;
+        base.metrics.delivered();
+        base.metrics.emitted();
+        Ok(())
+    }
+
     async fn fan_out_one(&self, envelope: Envelope, cancel: CancellationToken) -> crate::Result<()> {
+        let Err(envelope) = self.try_fan_out_one(envelope) else { return Ok(()) };
         if hooks::send_active() {
             return self.fan_out_with_hooks(SmallVec::from_elem(envelope, 1), cancel).await;
         }
@@ -515,7 +538,9 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
         }
 
         let port = &self.get_base().ports[envelope.port];
-        self.red_metric("send", &envelope.msg).await;
+        if red_log::metric() {
+            self.red_metric("send", &envelope.msg).await;
+        }
 
         let wires = port.wires();
         let msgs = envelope.msg.fan_copies(wires.len()).await;
@@ -552,7 +577,9 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
         // The single-envelope case (by far the most common one) has nothing to parallelize.
         if envelopes.len() < 2 {
             for e in envelopes.into_iter() {
-                self.fan_out_one(e, cancel.child_token()).await?;
+                if let Err(e) = self.try_fan_out_one(e) {
+                    self.fan_out_one(e, cancel.clone()).await?;
+                }
             }
             return Ok(());
         }
@@ -561,7 +588,7 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
         // lose those messages, so we always drive every send to completion and report
         // the first error afterwards.
         let results = futures_util::future::join_all(
-            envelopes.into_iter().map(|envelope| self.fan_out_one(envelope, cancel.child_token())),
+            envelopes.into_iter().map(|envelope| self.fan_out_one(envelope, cancel.clone())),
         )
         .await;
 
@@ -588,7 +615,7 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
                     .with_context(|| format!("Invalid port index {}", envelope.port));
             };
             self.red_metric("send", &envelope.msg).await;
-            for wire in port.wires() {
+            for wire in port.wires().iter() {
                 events.push(SendEvent {
                     msg: envelope.msg.clone(),
                     source: source.clone(),
@@ -634,7 +661,7 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
             }
             let wire = ports
                 .get(event.source_port)
-                .and_then(|port| port.wires().into_iter().find(|wire| wire.target == event.destination.id));
+                .and_then(|port| port.wires().iter().find(|wire| wire.target == event.destination.id).cloned());
             event.destination.node = self.hook_node_ref(event.destination.id).node;
             if wire.is_none() && event.destination.node.is_none() {
                 // Upstream: no node has this id, so the message goes nowhere.
@@ -742,15 +769,9 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
     /// Upstream `Node.metric(event, msg)`, called on receive, send and done when a logger reports
     /// metrics.
     async fn red_metric(&self, event: &str, msg: &MsgHandle) {
-        if crate::runtime::red_log::metric() {
+        if red_log::metric() {
             let msgid = msg.read().await.get("_msgid").and_then(|id| id.as_str().map(str::to_owned));
-            crate::runtime::red_log::node_metric(
-                &self.id().to_string(),
-                self.type_str(),
-                event,
-                msgid.as_deref(),
-                None,
-            );
+            red_log::node_metric(&self.id().to_string(), self.type_str(), event, msgid.as_deref(), None);
         }
     }
 
@@ -835,13 +856,58 @@ impl fmt::Display for dyn FlowNodeBehavior {
     }
 }
 
+/// [`FlowNodeBehavior::fan_out_one`] for the hot loops: the usual case allocates nothing.
+pub async fn send_one<B>(node: &B, envelope: Envelope, cancel: &CancellationToken) -> crate::Result<()>
+where
+    B: FlowNodeBehavior + ?Sized,
+{
+    match node.try_fan_out_one(envelope) {
+        Ok(()) => Ok(()),
+        Err(envelope) => node.fan_out_one(envelope, cancel.clone()).await,
+    }
+}
+
+/// [`FlowNodeBehavior::recv_msg`] for the hot loops: a message that is here already allocates
+/// nothing. The caller checks `stop` between two messages.
+pub async fn recv_one<B>(node: &B, stop: &CancellationToken) -> crate::Result<MsgHandle>
+where
+    B: FlowNodeBehavior + ?Sized,
+{
+    tokio::task::coop::consume_budget().await;
+    let base = node.get_base();
+    if !hooks::active(hooks::ON_RECEIVE)
+        && !red_log::metric()
+        && base.on_received.receiver_count() == 0
+        && let Some(msg) = base.msg_rx.try_recv_msg()
+    {
+        base.metrics.received();
+        return Ok(msg);
+    }
+    node.recv_msg(stop.clone()).await
+}
+
+/// [`FlowNodeBehavior::notify_uow_completed`], without its cost when nothing listens.
+pub async fn complete_one<B>(node: &B, msg: MsgHandle, cancel: &CancellationToken)
+where
+    B: FlowNodeBehavior + ?Sized,
+{
+    let listened = red_log::metric()
+        || hooks::active(hooks::ON_COMPLETE)
+        || node.flow().is_none_or(|flow| flow.has_complete_nodes(&node.id()));
+    if listened {
+        node.notify_uow_completed(msg, cancel.clone()).await;
+    } else {
+        node.get_base().metrics.completed();
+    }
+}
+
 pub async fn with_uow<'a, B, F, T>(node: &'a B, cancel: CancellationToken, proc: F)
 where
     B: FlowNodeBehavior,
     F: FnOnce(&'a B, MsgHandle) -> T,
     T: std::future::Future<Output = crate::Result<()>>,
 {
-    match node.recv_msg(cancel.clone()).await {
+    match recv_one(node, &cancel).await {
         Ok(msg) => {
             #[cfg(feature = "metrics")]
             let started = Instant::now();
@@ -851,7 +917,7 @@ where
             match result {
                 Ok(()) => {
                     // Report the completion
-                    node.notify_uow_completed(msg.clone(), cancel.clone()).await;
+                    complete_one(node, msg.clone(), &cancel).await;
                 }
                 Err(ref err) => {
                     node.get_base().metrics.error();
@@ -873,7 +939,9 @@ where
                     // emit the complete event a `complete` node listens for.
                 }
             }
-            node.post_receive(&msg, cancel).await;
+            if hooks::active(hooks::POST_RECEIVE) {
+                node.post_receive(&msg, cancel).await;
+            }
         }
         Err(ref err) => {
             if let Some(PnexFlowError::TaskCancelled) = err.downcast_ref::<PnexFlowError>() {

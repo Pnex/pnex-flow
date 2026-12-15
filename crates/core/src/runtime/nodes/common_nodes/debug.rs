@@ -415,7 +415,7 @@ impl FlowNodeBehavior for DebugNode {
 
         while !stop_token.is_cancelled() {
             if self.is_active.load(Ordering::Relaxed) {
-                match self.recv_msg(stop_token.child_token()).await {
+                match self.recv_msg(stop_token.clone()).await {
                     Ok(handle) => {
                         // `postReceive` needs the handle; the clone costs only when a hook is set.
                         let hooked =

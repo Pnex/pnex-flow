@@ -130,6 +130,8 @@ pub(crate) struct FunctionNode {
     /// The script calls `node.done()`: Node-RED then completes a message only on that call.
     explicit_done: bool,
 
+    /// The script contains the word `done`.
+    names_done: bool,
     /// Upstream `node.clearStatus`: the script set a status, so the node clears it on close.
     status_set: AtomicBool,
 }
@@ -313,11 +315,11 @@ impl FunctionNode {
             let mut last_mem_ms = 0u64;
             while !stop_token.is_cancelled() {
                 let sub_ctx = ctx.clone();
-                let cancel = stop_token.child_token();
+                let cancel = stop_token.clone();
                 let this_node = cloned_this.clone();
                 let msg_deadline = deadline.clone();
                 // `with_uow`, except that a script calling `node.done()` completes its message itself.
-                let msg = match this_node.recv_msg(cancel.child_token()).await {
+                let msg = match recv_one(this_node.as_ref(), &cancel).await {
                     Ok(msg) => msg,
                     Err(err) => {
                         if !matches!(err.downcast_ref::<PnexFlowError>(), Some(PnexFlowError::TaskCancelled)) {
@@ -355,7 +357,7 @@ impl FunctionNode {
                 #[cfg(feature = "metrics")]
                 this_node.get_base().metrics.processing_time(started.elapsed());
                 match res {
-                    Ok(()) if !this_node.explicit_done => this_node.notify_uow_completed(msg.clone(), cancel.clone()).await,
+                    Ok(()) if !this_node.explicit_done => complete_one(this_node.as_ref(), msg.clone(), &cancel).await,
                     Ok(()) => {}
                     Err(err) => {
                         this_node.get_base().metrics.error();
@@ -438,6 +440,7 @@ impl FunctionNode {
             )
             .into());
         }
+        let names_done = function_config.func.as_deref().is_some_and(|func| func.contains("done"));
         let explicit_done = calls_node_done(function_config.func.as_deref().unwrap_or_default());
         let user_script = format!(
             "
@@ -483,6 +486,7 @@ impl FunctionNode {
                 .map(|seconds| (seconds * 1000.0).round() as u64),
             script_deadline_ms: Arc::new(AtomicU64::new(u64::MAX)),
             explicit_done,
+            names_done,
             status_set: AtomicBool::new(false),
         };
         Ok(Box::new(node))
@@ -503,7 +507,9 @@ impl FunctionNode {
 
         let user_func: js::Function = ctx.globals().get("__el_user_func")?;
         let js_msg = msg.into_js(&ctx)?;
-        let args = (js_msg, self.done_function(&ctx, handle)?);
+        // A script that never names `done` cannot call it: no function to build for each message.
+        let done = if self.names_done { Some(self.done_function(&ctx, handle)?) } else { None };
+        let args = (js_msg, done.map_or_else(|| js::Value::new_undefined(ctx.clone()), js::Function::into_value));
         self.arm_script_timeout();
         // `call` runs the function body up to its first `await`, so a synchronous `while(1){}` is
         // interrupted here rather than in `into_future`.

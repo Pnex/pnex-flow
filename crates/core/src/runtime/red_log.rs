@@ -14,6 +14,7 @@
 //! binary, the JSON logger of pnex-rust) prints it once. The filter of `logging.console` applies
 //! first; the host must let the target through.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 
 use serde_json::{Map, Value};
@@ -42,12 +43,13 @@ pub trait LogHandler: Send + Sync {
 
 struct State {
     handlers: Vec<Arc<dyn LogHandler>>,
-    metrics: bool,
     /// When set, the console logger writes here instead of the `log` crate (the test bridge).
     capture: Option<Vec<String>>,
 }
 
-static STATE: RwLock<State> = RwLock::new(State { handlers: Vec::new(), metrics: false, capture: None });
+static STATE: RwLock<State> = RwLock::new(State { handlers: Vec::new(), capture: None });
+/// Read for each message: an atomic, not the lock of `STATE`.
+static METRICS: AtomicBool = AtomicBool::new(false);
 
 fn level_number(name: Option<&str>) -> u8 {
     match name {
@@ -193,7 +195,7 @@ pub fn init(logging: Option<&Value>) -> crate::Result<()> {
     }
     let mut state = STATE.write().expect("log state");
     state.handlers = handlers;
-    state.metrics = metrics;
+    METRICS.store(metrics, Ordering::Relaxed);
     Ok(())
 }
 
@@ -256,7 +258,7 @@ pub fn trace(text: impl Into<Value>) {
 
 /// Upstream `metric()`: whether a logger reports metrics.
 pub fn metric() -> bool {
-    STATE.read().expect("log state").metrics
+    METRICS.load(Ordering::Relaxed)
 }
 
 /// Upstream `audit(msg)`, without the HTTP request fields.

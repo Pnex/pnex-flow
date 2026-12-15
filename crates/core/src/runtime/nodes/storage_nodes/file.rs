@@ -381,7 +381,7 @@ impl FlowNodeBehavior for FileNode {
             // Upstream `close` waits for the queued writes: after the stop, the node empties its queue.
             let cancel = if !stop_token.is_cancelled() {
                 stop_token.clone()
-            } else if self.base.msg_rx.rx.lock().await.is_empty() {
+            } else if self.base.msg_rx.is_empty() {
                 break;
             } else {
                 CancellationToken::new()
