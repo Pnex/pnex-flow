@@ -109,6 +109,7 @@ task pytest    # cargo build --all, then uv run pytest ./tests -v
 |---|---|
 | [`overview.md`](docs/architecture/overview.md) | lexicon, components, decisions |
 | [`compatibility.md`](docs/architecture/compatibility.md) | scope, spec tests, `NotSupported` |
+| [`performance.md`](docs/architecture/performance.md) | benchmarks against Node-RED: method, results, next work |
 | [`ui.md`](docs/architecture/ui.md) | editor today, Dioxus shell next |
 | [`licensing.md`](docs/architecture/licensing.md) | license, attribution, trademark |
 | [`roadmap.md`](docs/architecture/roadmap.md) | what comes next |

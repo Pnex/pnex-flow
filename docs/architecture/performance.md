@@ -1,0 +1,184 @@
+# Performance
+
+| Topic | Doc |
+|---|---|
+| Lexicon, message path | `overview.md` §2, §3.2 |
+| Build features | `compatibility.md` §3.3 |
+| Results | `docs/journal/2026-12-15-benchmark-lot1.md` |
+| Raw results | `bench/results/` |
+
+## 1. Summary
+
+This doc says what we measure to compare PNeX Flow with Node-RED. It also says how, and in which order. `bench/bench.py` does lot 1 (§3.2). The journal has the results. A public page must give the machine and the journal record with each number that it shows.
+
+The benchmarks answer three questions:
+
+1. Does PNeX Flow stay in the small memory budget of D1?
+2. Where is PNeX Flow slower than Node-RED?
+3. Which part of the runtime do we optimise first?
+
+## 2. Concepts
+
+- **Scenario**: one `flows.json` and one load. The two runtimes get the same file and the same load.
+- **Run**: all the repetitions of a set of Scenarios, on one machine, for one commit.
+- **Hop**: one Msg that goes through one Wire and one Node.
+- **Closed load**: a client sends the next request after the response. It gives the maximum throughput.
+- **Open load**: a client sends at a fixed rate and does not wait. It gives a correct latency.
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    flows[Scenario flows.json] --> pnex[PNeX Flow]
+    flows --> red[Node-RED, Upstream]
+    load[Load generator] --> pnex
+    load --> red
+    pnex --> probe[Probe: /proc, latency]
+    red --> probe
+    probe --> record[Journal record]
+    record --> priority[Optimisation order]
+```
+
+## 3. Operation
+
+### 3.1 Metrics
+
+| Metric | Unit | Source |
+|---|---|---|
+| Throughput | req/s or Msg/s | load generator |
+| Latency | ms: p50, p95, p99, max | load generator, Open load |
+| Memory at rest | MiB of PSS, after 30 s of rest (two times `--rest`) | `/proc/<pid>/smaps_rollup` |
+| Peak memory | MiB, `VmHWM` | `/proc/<pid>/status` |
+| CPU cost | CPU µs for each request or Hop | `utime` + `stime` of `/proc/<pid>/stat` |
+| CPU at rest | % of one core, during the last 15 s of the rest | `/proc/<pid>/stat` |
+| Start time | ms, from `exec` to the first HTTP 200 | probe |
+| Disk size | MiB: the binary, or Node.js + `node_modules` | `du` |
+| Threads | count | `/proc/<pid>/status` |
+| Errors | count: lost Msgs, HTTP errors | load generator |
+
+CPU cost is the most important speed metric. Node-RED runs the Flows on one thread, and PNeX Flow uses all the cores. Throughput alone hides this difference.
+
+### 3.2 Scenarios
+
+The load enters by HTTP in all the Scenarios of lots 1 and 2. Thus the Flow needs no probe Node, and the same file runs on the two runtimes.
+
+To count Hops without the cost of HTTP, one request carries an array of N elements. The Flow is `http in` → `split` → K Nodes under test → `join` → `http response`. A `change` Node before `split` deletes `msg.req`. If it does not, each Msg carries the request body. The `keep-req` variant of S2 measures that case.
+
+The difference between the times for K = 0 and K = 10, divided by 10 × N, is the cost of one Hop.
+
+| Lot | Id | Scenario | Question |
+|---|---|---|---|
+| 1 | S1 | Start and rest: empty Flow, then 100 and 1000 `change` Nodes | Base memory, memory for each Node, start time |
+| 1 | S2 | `split` → K `junction` or `change` Nodes → `join` | Cost of one Hop |
+| 1 | S3 | As S2 with `function` Nodes: `return msg`, a small change, a CPU loop | Cost of the JavaScript bridge, QuickJS against V8 |
+| 1 | S4 | 1, 10 and 100 `function` Nodes at rest | Memory and threads for each `function` Node |
+| 1 | S5 | `http in` → `http response`, with 1, 10 and 100 connections | req/s, latency |
+| 2 | S6 | As S2 with `switch`, `change` (JSONata), `template` and `json` | Cost of each common Node |
+| 2 | S7 | One output to 1, 4 and 16 Wires, payload of 100 B, 10 KB and 1 MB | Cost of the Msg clones |
+| 2 | S8 | Context read and write: `memory`, then `localfilesystem` | Cost of the stores |
+| 2 | S9 | S5 above the maximum rate, then back to 50 % | Back-pressure: memory, errors, recovery |
+| 3 | S10 | `mqtt in` → `change` → `mqtt out`, QoS 0 and 1 | Msg/s on the main protocol of edge devices |
+| 3 | S11 | TCP, UDP and WebSocket echo | Msg/s, latency |
+| 3 | S12 | Deploy of 1000 Nodes: full, then one changed Node | Deploy time |
+| 3 | S13 | Realistic Flow at a fixed rate for 24 h | Memory leak, latency drift |
+
+### 3.3 Rules for a fair comparison
+
+1. Build PNeX Flow with `cargo build --release`. Do not measure a `debug` build.
+2. Use the Upstream of `3rd-party/node-red` for Node-RED, with `NODE_ENV=production`.
+3. Record the version of Node.js. Its V8 engine changes the result of S3.
+4. Remove the Editor on the two sides: `run --headless`, and `httpAdminRoot: false`. Measure S1 again with the Editor.
+5. Set the same log level and the same Context store on the two sides.
+6. Measure on one core first (`taskset`), then on all the cores. Put the load generator on other cores.
+7. Before the measurement, send the load for some seconds (`--warmup`). This lets V8 compile the hot code.
+8. Do each measurement 5 times. Alternate the two runtimes. Record the median, the minimum and the maximum.
+9. Check that the responses of the two runtimes are equal. If they are not, the Scenario is not valid.
+10. Do not build during a Run. The build uses the CPU, and `build.rs` runs `npm ci` in `3rd-party/node-red`.
+11. Keep the memory limit of the script (`--memory-max`, 4 GB). A runtime that uses too much memory must not stop the other programs of the machine.
+
+**Caution:** Do not use the results of a laptop to make a promise about edge hardware. The frequency changes with the temperature, and the memory is faster. Use a laptop to compare two commits or to find a hot path.
+
+### 3.4 Suspected costs
+
+The first three points are in the results of lot 1. The others come from a read of the code. A Run must confirm each of them before we change the code.
+
+| Suspect | Code | Scenario |
+|---|---|---|
+| `opt-level = "z"`: the release build optimises the size, not the speed | `Cargo.toml` | S2, S3, S5 |
+| A Msg that goes to another thread wakes it. On more than one core, this can cost more CPU than the work of the Node | D4, `function/mod.rs` `run` | S2, S3, S5, one core against four |
+| Each `function` Node has its own OS thread and its own QuickJS runtime | `function/mod.rs` `run`, `run_js` | S4 |
+| Each call of a `function` Node clones the Msg, converts it to JavaScript, then back | `function/mod.rs` `run_js`, `filter_msg` | S3 |
+| QuickJS is an interpreter, V8 compiles the hot code | D6 | S3, CPU loop |
+| For each Msg, `template` converts the whole Msg to JSON, compiles one or more regular expressions and parses the template again | `template.rs` `render`, `text/mustache.rs` `render` | S6, large payload |
+| All the JSONata evaluations take one global lock to get the parsed expression | `jsonata/mod.rs` `parse_expression` | S6, all the cores |
+| Each Wire after the first one gets a copy of the Msg. The objects are shared until one side changes them | `model/msg.rs` `fan_copies` | S7 |
+
+Upstream also clones the Msg for each Wire after the first one. S7 thus compares the cost of the two clones, not their number.
+
+### 3.5 From a result to a priority
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart TD
+    result[Result of a Scenario] --> mem{Memory above the target?}
+    mem -->|yes| p1[Priority 1]
+    mem -->|no| slow{CPU cost above Node-RED?}
+    slow -->|yes, common Node| p2[Priority 2]
+    slow -->|yes, rare Node| p3[Priority 3]
+    slow -->|no| stop[No work]
+    p1 --> profile[Profile, change, measure again]
+    p2 --> profile
+    p3 --> profile
+```
+
+1. Memory is first, because it is the promise of D1.
+2. A Scenario where PNeX Flow uses more CPU than Node-RED is second. The common Nodes are `function`, `change`, `switch`, `http` and `mqtt`.
+3. Before you change the code, find the hot path with `perf`. Use a build with the symbols (`CARGO_PROFILE_RELEASE_STRIP=false`).
+4. If a change does not improve its Scenario by more than the spread of the 5 measurements, do not merge it.
+
+## 4. Requirements
+
+1. The two runtimes must get the same `flows.json` and the same load.
+2. A journal record must give the commit, the machine, the kernel, the Node.js version, the commands and the raw results.
+3. A record must also give the Scenarios where PNeX Flow loses.
+4. An optimisation must keep the Spec tests green.
+5. An optimisation must give its effect on the binary size and on the memory (D1).
+
+## 5. Interfaces
+
+Run lot 1, then print the summary:
+
+```bash
+cargo build --release -p pnex-flow-app
+python3 bench/bench.py --pnex size=target/release/pnex-flow --out raw.jsonl
+python3 bench/bench.py --report raw.jsonl
+```
+
+| Tool | Use |
+|---|---|
+| `bench/bench.py` | starts the runtimes, sends the load, reads `/proc`, writes one JSON line for each measurement |
+| `bench/open-load.k6.js` | the Open load of S5 |
+| `ab` | Closed load of S5 |
+| `k6` | Open load, percentiles |
+| `/proc` | memory, CPU, threads |
+| `perf` | profile of the hot path |
+
+## 6. Remaining work
+
+In this order:
+
+1. Reduce the CPU cost on more than one core: the wake-ups between threads (§3.4).
+2. Add lot 2 to the script, then lot 3.
+3. Do lot 1 again on the reference device.
+
+Open choices for the user:
+
+- The reference device (for example a Raspberry Pi or the PNeX board), and its memory.
+- The targets: memory at rest, start time, req/s on the reference device.
+- The Node.js version of the comparison. Proposal: the active LTS.
+- The limit of binary size that we accept for more speed, for `opt-level = 3`: 26 MB, against 17 MB with `"z"`.

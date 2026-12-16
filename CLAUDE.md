@@ -112,7 +112,7 @@ Change to an existing doc:
 
 ## Organisation of `docs/`
 
-- `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `ui`, `palette`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
+- `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `performance`, `ui`, `palette`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
 - Decisions Dn are global and never reused. Next free number: **D30**.
 - `docs/journal/`: dated records (`YYYY-MM-DD-topic.md`): audits, decisions, benchmarks, field tests. Do not rewrite them. Add new ones.
 - `roadmap.md` says only what comes next.

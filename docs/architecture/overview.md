@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `ui.md`, `palette.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -83,7 +83,7 @@ sequenceDiagram
     B->>W: send to its output Wires
 ```
 
-Each Node is one tokio task with a bounded input channel. A Node processes one Msg at a time, in order, as Node-RED does (D4). A Msg is an `Arc<RwLock<Msg>>`. The output port of a Node clones the handle for each Wire.
+Each Node is one tokio task with a bounded input channel. A Node processes one Msg at a time, in order, as Node-RED does (D4). A Msg is an `Arc<RwLock<Msg>>`. The output port of a Node clones the handle for each Wire. The clones of a Msg share their objects until one side changes them.
 
 A Msg is a tree of `Variant` values (D24). Next to the JSON values, a `Variant` can be a `Date`, a `RegExp`, a Buffer (`Bytes`), a number that is not finite (`NonFinite`: `NaN`, `Infinity`, `-Infinity`) or a JavaScript `Error` (`Error`: `name`, `message`, `stack`). JSON gives `null` for `NonFinite` and `{}` for `Error`, as `JSON.stringify` does. The debug sidebar shows them as Node-RED does.
 
