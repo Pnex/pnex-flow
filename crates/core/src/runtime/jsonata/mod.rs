@@ -6,10 +6,11 @@
 //! Node-RED; helper functions this engine does not provide (for example `$moment`) fail with
 //! an error instead of being silently replaced by a plausible value.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use jsonata_core::ast::AstNode;
+use jsonata_core::ast::{AstNode, Stage};
 use jsonata_core::evaluator::{Context as JsonataContext, Evaluator, EvaluatorError, EvaluatorOptions};
 use jsonata_core::parser;
 use jsonata_core::value::JValue;
@@ -25,8 +26,15 @@ use crate::runtime::red_env::RedEnvs;
 use crate::utils::async_util::SyncWaitableFuture;
 use crate::*;
 
+#[derive(Debug)]
+struct Parsed {
+    ast: AstNode,
+    /// The only properties of the root that the expression can read. `None`: it can read all of them.
+    root_names: Option<HashSet<String>>,
+}
+
 /// A parsed expression, or the syntax error it failed with.
-type ParsedExpression = Result<Arc<AstNode>, String>;
+type ParsedExpression = Result<Arc<Parsed>, String>;
 
 /// The parsed form of every expression evaluated so far. Parsing is the expensive phase and
 /// `AstNode` is `Send + Sync`, unlike `Evaluator`/`JValue` (both `Rc`-based and `!Send`),
@@ -38,19 +46,21 @@ static PARSED_EXPRESSIONS: OnceLock<Mutex<HashMap<String, ParsedExpression>>> = 
 static LEGACY_MSG_RE: OnceLock<Regex> = OnceLock::new();
 
 /// Parse `source`, memoizing both successes and syntax errors.
-fn parse_expression(source: &str) -> crate::Result<Arc<AstNode>> {
+fn parse_expression(source: &str) -> crate::Result<Arc<Parsed>> {
     let cache = PARSED_EXPRESSIONS.get_or_init(|| Mutex::new(HashMap::new()));
     let mut cache = cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(cached) = cache.get(source) {
         return match cached {
-            Ok(ast) => Ok(ast.clone()),
+            Ok(parsed) => Ok(parsed.clone()),
             Err(msg) => Err(PnexFlowError::InvalidOperation(msg.clone()).into()),
         };
     }
 
-    let parsed = parser::parse(source).map(Arc::new).map_err(|e| format!("Invalid JSONata expression: {e}"));
+    let parsed = parser::parse(source)
+        .map(|ast| Arc::new(Parsed::new(ast, source)))
+        .map_err(|e| format!("Invalid JSONata expression: {e}"));
     let result = match &parsed {
-        Ok(ast) => Ok(ast.clone()),
+        Ok(parsed) => Ok(parsed.clone()),
         Err(msg) => Err(PnexFlowError::InvalidOperation(msg.clone()).into()),
     };
     cache.insert(source.to_owned(), parsed);
@@ -61,6 +71,60 @@ fn uses_legacy_msg(source: &str) -> bool {
     LEGACY_MSG_RE
         .get_or_init(|| Regex::new(r#"(^|[^a-zA-Z0-9_'".])msg([^a-zA-Z0-9_'"]|$)"#).expect("valid regex"))
         .is_match(source)
+}
+
+impl Parsed {
+    fn new(ast: AstNode, source: &str) -> Self {
+        let mut names = HashSet::new();
+        let known = !uses_legacy_msg(source) && collect_names(&ast, &mut names);
+        Self { ast, root_names: known.then_some(names) }
+    }
+}
+
+/// Collects each name that `node` can read from the root. `false`: the node can read the root as a
+/// whole (`$`, `$$`, `*`, a function that takes the context by default), or we do not know.
+fn collect_names(node: &AstNode, names: &mut HashSet<String>) -> bool {
+    let mut all =
+        |mut nodes: &mut dyn Iterator<Item = &AstNode>| Iterator::all(&mut nodes, |node| collect_names(node, names));
+    match node {
+        AstNode::Number(_) | AstNode::Boolean(_) | AstNode::Null | AstNode::Undefined | AstNode::KeepArray => true,
+        AstNode::Regex { .. } => true,
+        // A text is a name when it is a step of a path.
+        AstNode::Name(name) | AstNode::String(name) => {
+            names.insert(name.clone());
+            true
+        }
+        AstNode::Variable(name) => !name.is_empty() && name != "$",
+        AstNode::Path { steps } => steps.iter().all(|step| {
+            collect_names(&step.node, names)
+                && step.stages.iter().all(|stage| match stage {
+                    Stage::Filter(filter) => collect_names(filter, names),
+                    Stage::KeepArray | Stage::Index(_) => true,
+                })
+        }),
+        AstNode::Binary { lhs, rhs, .. } => all(&mut [&**lhs, &**rhs].into_iter()),
+        AstNode::Unary { operand, .. } => collect_names(operand, names),
+        AstNode::Array(items) | AstNode::ArrayGroup(items) | AstNode::Block(items) => all(&mut items.iter()),
+        AstNode::Object(pairs) => all(&mut pairs.iter().flat_map(|(key, value)| [key, value])),
+        AstNode::Conditional { condition, then_branch, else_branch } => {
+            all(&mut [&**condition, &**then_branch].into_iter().chain(else_branch.as_deref()))
+        }
+        AstNode::Predicate(inner) | AstNode::FunctionApplication(inner) => collect_names(inner, names),
+        AstNode::Lambda { body, .. } => collect_names(body, names),
+        AstNode::Function { name, args, .. } => {
+            let safe = match name.as_str() {
+                "sum" | "count" | "max" | "min" | "average" | "join" | "map" | "filter" | "reduce" | "append"
+                | "exists" | "merge" | "reverse" | "type" | "distinct" | "now" | "millis" | "flowContext"
+                | "globalContext" | "env" | "clone" => true,
+                // Without argument, these take the context.
+                "string" | "number" | "boolean" | "not" | "length" | "lowercase" | "uppercase" | "trim" | "abs"
+                | "floor" | "ceil" | "round" | "sqrt" | "keys" => !args.is_empty(),
+                _ => false,
+            };
+            safe && all(&mut args.iter())
+        }
+        _ => false,
+    }
 }
 
 /// An expression compiled at deploy time, the way `RED.util.prepareJSONataExpression` compiles
@@ -99,23 +163,22 @@ impl JsonataExpression {
         {
             return Ok(Some(value.clone()));
         }
-        let msg_json = match value {
-            Some(value) => serde_json::to_value(JsonataInput(value))?,
-            None => serde_json::Value::Object(serde_json::Map::new()),
+        let parsed = parse_expression(&self.source)?;
+        let root = match (value, &parsed.root_names) {
+            // The other properties of a large message cost their conversion for nothing.
+            (Some(Variant::Object(map)), Some(names)) => {
+                object_to_jvalue(map.iter().filter(|(k, _)| names.contains(*k)))?
+            }
+            (Some(value), _) => variant_to_jvalue(value)?,
+            (None, _) => JValue::object(Default::default()),
         };
-
-        let input = if uses_legacy_msg(&self.source) {
-            let mut wrapper = serde_json::Map::with_capacity(1);
-            wrapper.insert("msg".to_owned(), msg_json);
-            serde_json::Value::Object(wrapper)
+        let data = if uses_legacy_msg(&self.source) {
+            JValue::object([("msg".to_owned(), root)].into_iter().collect())
         } else {
-            msg_json
+            root
         };
-
-        let ast = parse_expression(&self.source)?;
-        let data = JValue::from(input);
         let mut evaluator = host.build_evaluator()?;
-        let result = evaluator.evaluate(&ast, &data).map_err(jsonata_error)?;
+        let result = evaluator.evaluate(&parsed.ast, &data).map_err(jsonata_error)?;
         jvalue_to_variant(&result)
     }
 }
@@ -245,43 +308,28 @@ where
     future.wait()
 }
 
+/// A value as JSONata sees it. A Buffer is the object `{type: "Buffer", data}` that
+/// `JSON.stringify` gives, so it comes back from the result as a Buffer (upstream leaves it untouched).
 fn variant_to_jvalue(value: &Variant) -> Result<JValue, EvaluatorError> {
-    serde_json::to_value(JsonataInput(value))
-        .map(JValue::from)
-        .map_err(|e| EvaluatorError::EvaluationError(format!("Cannot convert value for JSONata: {e}")))
+    Ok(match value {
+        Variant::String(text) => JValue::from(text.as_str()),
+        Variant::Number(number) => JValue::Number(number.as_f64().unwrap_or_default()),
+        Variant::Array(items) => JValue::Array(Rc::new(items.iter().map(variant_to_jvalue).collect::<Result<_, _>>()?)),
+        Variant::Object(map) => object_to_jvalue(map.iter())?,
+        Variant::Bytes(bytes) => {
+            let data = bytes.iter().map(|byte| JValue::Number((*byte).into())).collect();
+            let fields = [("type".to_owned(), JValue::from("Buffer")), ("data".to_owned(), JValue::array(data))];
+            JValue::object(fields.into_iter().collect())
+        }
+        other => serde_json::to_value(other)
+            .map(JValue::from)
+            .map_err(|e| EvaluatorError::EvaluationError(format!("Cannot convert value for JSONata: {e}")))?,
+    })
 }
 
-/// A value as JSONata sees it: a Buffer is the object `{type: "Buffer", data}` that
-/// `JSON.stringify` gives, so it comes back from the result as a Buffer (upstream leaves it untouched).
-struct JsonataInput<'a>(&'a Variant);
-
-impl serde::Serialize for JsonataInput<'_> {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        use serde::ser::{SerializeMap, SerializeSeq};
-        match self.0 {
-            Variant::Bytes(bytes) => {
-                let mut map = serializer.serialize_map(Some(2))?;
-                map.serialize_entry("type", "Buffer")?;
-                map.serialize_entry("data", bytes)?;
-                map.end()
-            }
-            Variant::Array(items) => {
-                let mut seq = serializer.serialize_seq(Some(items.len()))?;
-                for item in items {
-                    seq.serialize_element(&JsonataInput(item))?;
-                }
-                seq.end()
-            }
-            Variant::Object(object) => {
-                let mut map = serializer.serialize_map(Some(object.len()))?;
-                for (key, value) in object {
-                    map.serialize_entry(key, &JsonataInput(value))?;
-                }
-                map.end()
-            }
-            other => other.serialize(serializer),
-        }
-    }
+fn object_to_jvalue<'a>(fields: impl Iterator<Item = (&'a String, &'a Variant)>) -> Result<JValue, EvaluatorError> {
+    let fields = fields.map(|(key, value)| Ok((key.clone(), variant_to_jvalue(value)?)));
+    Ok(JValue::object(fields.collect::<Result<_, EvaluatorError>>()?))
 }
 
 /// Convert a JSONata result back into a `Variant`; `Ok(None)` is JSONata `undefined`.
@@ -360,6 +408,52 @@ mod tests {
         let msg = msg_with_payload(json!("hi"));
         let host = JsonataHost::default();
         assert_eq!(expr.evaluate(Some(&msg), &host).unwrap(), Some(Variant::from("hi")));
+    }
+
+    /// An expression that reads some names only gets the same result from the reduced root.
+    #[test]
+    fn reduced_root_gives_the_same_result() {
+        let msg = Variant::from(json!({
+            "payload": {"a": [1, 2, {"b": "x"}], "n": 2.5, "s": "text"}, "topic": "payload", "a": 7, "other": {"z": 1}
+        }));
+        let cases = [
+            ("payload.n + a", true),
+            ("payload.a[1]", true),
+            ("payload.a[$ > 1]", false),
+            ("other.\"z\"", true),
+            ("\"other\"", true),
+            ("$string(missing)", true),
+            ("$length(missing)", true),
+            ("$keys(missing)", true),
+            ("$string()", false),
+            ("$keys($)", false),
+            ("$$.other", false),
+            ("*", false),
+            ("**.z", false),
+            ("$lookup(\"other\")", false),
+            ("$contains(\"x\")", false),
+            ("$map([1, 2], function($v) { $v + a })", true),
+            ("($x := other; $x.z)", true),
+            ("payload.a.{\"k\": b, \"t\": %.s}", false),
+            ("{\"k\": topic & payload.s, \"u\": a ? other : 1}", true),
+            ("$exists(other) and a in [7]", true),
+        ];
+        let host = JsonataHost::default();
+        for (source, reduced) in cases {
+            let parsed = match parse_expression(source) {
+                Ok(parsed) => parsed,
+                Err(e) => panic!("{source}: {e}"),
+            };
+            assert_eq!(parsed.root_names.is_some(), reduced, "{source}");
+            let full = host.build_evaluator().unwrap().evaluate(&parsed.ast, &variant_to_jvalue(&msg).unwrap());
+            let full = full.map_err(|e| e.to_string()).map(|value| jvalue_to_variant(&value).unwrap());
+            let short = JsonataExpression::compile(source).unwrap().evaluate_variant(Some(&msg), &host);
+            match (full, short) {
+                (Ok(full), Ok(short)) => assert_eq!(full, short, "{source}"),
+                (Err(_), Err(_)) => {}
+                (full, short) => panic!("{source}: {full:?} {short:?}"),
+            }
+        }
     }
 
     #[test]
