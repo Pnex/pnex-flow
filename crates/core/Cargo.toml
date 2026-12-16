@@ -51,7 +51,6 @@ aws-lc-rs.workspace = true
 hex.workspace = true
 encoding_rs = { workspace = true, optional = true }
 # Template engine and YAML support
-mustache = "0.9.0"
 serde_yaml_ng = { version = "0.10.0", optional = true }
 # URL parsing
 url = "2.5"

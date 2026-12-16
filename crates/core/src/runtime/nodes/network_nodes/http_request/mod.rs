@@ -988,10 +988,7 @@ fn escape_stray_percent(url: &str) -> String {
 
 /// `mustache.render(nodeUrl, msg)`. A template that does not compile stays as it is.
 fn render_mustache(template: &str, msg: &Msg) -> String {
-    match serde_json::to_value(msg) {
-        Ok(data) => crate::text::mustache::render(template, data).unwrap_or_else(|_| template.to_owned()),
-        Err(_) => template.to_owned(),
-    }
+    crate::text::mustache::render(template, msg.as_variant()).unwrap_or_else(|_| template.to_owned())
 }
 
 #[async_trait::async_trait]

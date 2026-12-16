@@ -13,6 +13,7 @@ use serde_yaml_ng;
 
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+use crate::text::mustache::Template;
 
 /// Output format for the Template node
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -94,6 +95,8 @@ impl Default for TemplateNodeConfig {
 pub struct TemplateNode {
     base: BaseFlowNodeState,
     config: TemplateNodeConfig,
+    /// The compiled template of the node, or its syntax error, which each message reports.
+    compiled: Result<Template, String>,
 }
 
 impl TemplateNode {
@@ -104,19 +107,8 @@ impl TemplateNode {
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn FlowNodeBehavior>> {
         let config = TemplateNodeConfig::deserialize(&config.rest)?;
-        Ok(Box::new(TemplateNode { base: base_node, config }))
-    }
-
-    /// The names of the tags of a template that read the env or a context (upstream
-    /// `extractTokens` with `parseEnv` and `parseContext`).
-    fn context_tokens(template: &str) -> Vec<String> {
-        static TAG: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-            regex::Regex::new(r"\{\{\{?\s*[#^/&]?\s*((?:env|flow|global)[^\s}]*)\s*\}?\}\}").expect("regex")
-        });
-        let mut names: Vec<String> = TAG.captures_iter(template).map(|c| c[1].to_owned()).collect();
-        names.sort();
-        names.dedup();
-        names
+        let compiled = Template::parse(&config.template);
+        Ok(Box::new(TemplateNode { base: base_node, config, compiled }))
     }
 
     /// The value of a token: an env variable of the node, or a flow or global context value.
@@ -125,6 +117,9 @@ impl TemplateNode {
             std::sync::LazyLock::new(|| regex::Regex::new(r"^(flow|global)(\[(\w+)\])?\.(.+)").expect("regex"));
         if let Some(env_name) = name.strip_prefix("env.") {
             return Ok(Some(self.base.envs.evalute_env(env_name).unwrap_or_else(|| Variant::String(String::new()))));
+        }
+        if !name.starts_with("flow") && !name.starts_with("global") {
+            return Ok(None);
         }
         let Some(caps) = CONTEXT.captures(name) else {
             return Ok(None);
@@ -141,22 +136,20 @@ impl TemplateNode {
 
     /// `mustache.render(template, new NodeContext(msg, ...))`: the message first, then the
     /// resolved env and context tokens.
-    async fn render(&self, template: &str, msg: &Msg) -> crate::Result<String> {
-        let mut data = serde_json::to_value(msg)?;
-        // `escapeStrings` of the JSON output: the strings of the message stay valid in a JSON string.
-        if self.config.output == TemplateOutputType::Json {
-            escape_strings(&mut data);
+    async fn render(&self, template: &Template, msg: &Msg) -> crate::Result<String> {
+        if template.has_partial() {
+            // Upstream fails too, with `tokens.forEach is not a function`.
+            return Err(crate::PnexFlowError::NotSupported("partials ({{>name}}) in a template".to_owned()).into());
         }
-        for name in Self::context_tokens(template) {
-            let path: Vec<&str> = name.split('.').collect();
-            if lookup(&data, &path).is_some() {
-                continue;
-            }
-            if let Some(value) = self.resolve_token(&name).await? {
-                insert(&mut data, &path, serde_json::to_value(&value)?);
+        let mut tokens = Vec::new();
+        for name in template.names() {
+            if let Some(value) = self.resolve_token(name).await? {
+                tokens.push((name.as_str(), value));
             }
         }
-        crate::text::mustache::render(template, data).map_err(|e| crate::PnexFlowError::InvalidOperation(e).into())
+        template
+            .render(msg.as_variant(), &tokens, self.config.output == TemplateOutputType::Json)
+            .map_err(|e| crate::PnexFlowError::InvalidOperation(e).into())
     }
 
     /// Upstream `output`: parse the text of the JSON and YAML outputs.
@@ -190,22 +183,29 @@ impl TemplateNode {
     async fn handle(&self, msg: MsgHandle, cancel: CancellationToken) -> crate::Result<()> {
         let guard = msg.read().await;
         // `msg.template` is the template when the node has none.
-        let template = match guard.get("template") {
-            Some(from_msg) if self.config.template.is_empty() => from_msg.clone(),
-            _ => Variant::String(self.config.template.clone()),
-        };
-        let value = match self.config.syntax {
-            TemplateSyntaxType::Mustache => {
-                let Some(text) = template.as_str() else {
-                    return Err(crate::PnexFlowError::InvalidOperation(format!(
-                        "Invalid template! Template should be a \"string\" but \"{}\" was given as the first argument for mustache#render(template, view, partials)",
-                        js_type_name(&template)
-                    ))
-                    .into());
+        let from_msg = guard.get("template").filter(|_| self.config.template.is_empty());
+        let value = match (self.config.syntax.clone(), from_msg) {
+            (TemplateSyntaxType::Plain, Some(template)) => template.clone(),
+            (TemplateSyntaxType::Plain, None) => Variant::String(self.config.template.clone()),
+            (TemplateSyntaxType::Mustache, from_msg) => {
+                let from_msg = match from_msg {
+                    None => None,
+                    Some(Variant::String(text)) => Some(Template::parse(text)),
+                    Some(other) => {
+                        return Err(crate::PnexFlowError::InvalidOperation(format!(
+                            "Invalid template! Template should be a \"string\" but \"{}\" was given as the first argument for mustache#render(template, view, partials)",
+                            js_type_name(other)
+                        ))
+                        .into());
+                    }
                 };
-                Variant::String(self.render(text, &guard).await?)
+                let template = from_msg
+                    .as_ref()
+                    .unwrap_or(&self.compiled)
+                    .as_ref()
+                    .map_err(|e| crate::PnexFlowError::InvalidOperation(e.clone()))?;
+                Variant::String(self.render(template, &guard).await?)
             }
-            TemplateSyntaxType::Plain => template,
         };
         drop(guard);
         let value = self.convert_output(value)?;
@@ -236,49 +236,6 @@ fn js_type_name(value: &Variant) -> &'static str {
         Variant::Number(_) => "number",
         Variant::String(_) => "string",
         _ => "object",
-    }
-}
-
-/// The escapes of `NodeContext.lookup` for the JSON output.
-fn escape_strings(value: &mut serde_json::Value) {
-    match value {
-        serde_json::Value::String(text) => {
-            *text = text
-                .replace('\\', "\\\\")
-                .replace('\n', "\\n")
-                .replace('\t', "\\t")
-                .replace('\r', "\\r")
-                .replace('\u{c}', "\\f")
-                .replace('\u{8}', "\\b");
-        }
-        serde_json::Value::Array(items) => items.iter_mut().for_each(escape_strings),
-        serde_json::Value::Object(map) => map.values_mut().for_each(escape_strings),
-        _ => {}
-    }
-}
-
-fn lookup<'a>(data: &'a serde_json::Value, path: &[&str]) -> Option<&'a serde_json::Value> {
-    path.iter().try_fold(data, |value, key| value.get(key))
-}
-
-/// Put a token value at the path of its name, where the message has no value.
-fn insert(data: &mut serde_json::Value, path: &[&str], value: serde_json::Value) {
-    let Some((last, parents)) = path.split_last() else {
-        return;
-    };
-    let mut target = data;
-    for key in parents {
-        let Some(map) = target.as_object_mut() else {
-            return;
-        };
-        let entry = map.entry(key.to_string()).or_insert_with(|| serde_json::json!({}));
-        if entry.is_null() {
-            *entry = serde_json::json!({});
-        }
-        target = entry;
-    }
-    if let Some(map) = target.as_object_mut() {
-        map.insert(last.to_string(), value);
     }
 }
 

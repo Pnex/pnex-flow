@@ -402,7 +402,7 @@ impl TriggerNode {
             PayloadType::NoOutput => Ok(None),
             PayloadType::String if value.contains("{{") => {
                 // Upstream `mustache.render(node.op1, msg)`.
-                let rendered = crate::text::mustache::render(value, serde_json::to_value(msg)?)
+                let rendered = crate::text::mustache::render(value, msg.as_variant())
                     .map_err(crate::PnexFlowError::InvalidOperation)?;
                 Ok(Some(Variant::String(rendered)))
             }
