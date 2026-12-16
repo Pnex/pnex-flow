@@ -15,22 +15,37 @@ use crate::env::PnexFlowEnv;
 use crate::logging;
 use crate::registry::list_available_nodes;
 
-pub async fn run_app(cli_args: Arc<CliArgs>) -> pnex_flow_core::Result<()> {
-    match &cli_args.command {
-        Some(Commands::Run { flows_path: _, headless: _, bind: _ }) => run_app_internal(cli_args.clone()).await,
-        Some(Commands::List) => list_available_nodes().await,
-        None => run_app_internal(cli_args.clone()).await,
+pub fn run_app(cli_args: Arc<CliArgs>) -> pnex_flow_core::Result<()> {
+    if let Some(Commands::List) = &cli_args.command {
+        return tokio_runtime(1)?.block_on(list_available_nodes());
     }
-}
 
-pub async fn run_app_internal(cli_args: Arc<CliArgs>) -> pnex_flow_core::Result<()> {
     if cli_args.verbose > 0 {
         eprintln!("PNeX Flow v{} - #{}\n", consts::APP_VERSION, consts::GIT_HASH);
         eprintln!("Loading configuration...");
     }
 
     let cfg = load_config(&cli_args)?;
+    let threads = runtime_threads(&cfg)?;
+    tokio_runtime(threads)?.block_on(run_app_internal(cli_args, cfg))
+}
 
+/// `runtime.threads`: one thread by default, because the wake-ups between threads cost more CPU than
+/// the work of most nodes (`docs/architecture/performance.md`).
+fn runtime_threads(cfg: &config::Config) -> pnex_flow_core::Result<usize> {
+    match cfg.get::<std::num::NonZeroUsize>("runtime.threads") {
+        Ok(threads) => Ok(threads.get()),
+        Err(config::ConfigError::NotFound(_)) => Ok(1),
+        Err(e) => Err(anyhow::anyhow!("`runtime.threads` must be a number greater than zero: {e}")),
+    }
+}
+
+/// Always the multi-thread flavour, also with one worker: the context stores need `block_in_place`.
+fn tokio_runtime(threads: usize) -> std::io::Result<tokio::runtime::Runtime> {
+    tokio::runtime::Builder::new_multi_thread().worker_threads(threads).enable_all().build()
+}
+
+async fn run_app_internal(cli_args: Arc<CliArgs>, cfg: config::Config) -> pnex_flow_core::Result<()> {
     logging::log_init(&cfg);
     if cfg.get_int("verbose").unwrap_or(2) > 0 {
         eprintln!("Logging sub-system initialized.\n");

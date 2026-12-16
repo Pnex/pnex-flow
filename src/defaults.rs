@@ -77,6 +77,9 @@ pub fn create_default_config_file(config_dir: &str) -> Result<()> {
 
     // Create default config file content
     let default_config = r#"[runtime]
+# Threads that run the flows. With 1, the `function` nodes share this thread, and PNeX Flow uses the
+# least CPU. With more, each `function` node has its own thread: more speed, more CPU and memory.
+threads = 1
 
 [runtime.engine]
 

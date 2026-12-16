@@ -70,6 +70,10 @@ pub fn load_config(cli_args: &CliArgs) -> anyhow::Result<config::Config> {
     builder = builder.set_override("run_env", run_env)?;
     builder = builder.set_override("node.msg_queue_capacity", 1)?;
 
+    // With one thread for the flows, the scripts share it.
+    let one_thread = builder.clone().build()?.get_int("runtime.threads").unwrap_or(1) == 1;
+    builder = builder.set_override("runtime.flow.function_thread", !one_thread)?;
+
     let config = builder.build()?;
     Ok(config)
 }

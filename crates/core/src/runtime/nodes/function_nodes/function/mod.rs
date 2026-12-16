@@ -132,6 +132,9 @@ pub(crate) struct FunctionNode {
 
     /// The script contains the word `done`.
     names_done: bool,
+
+    /// `runtime.flow.function_thread`.
+    own_thread: bool,
     /// Upstream `node.clearStatus`: the script set a status, so the node clears it on close.
     status_set: AtomicBool,
 }
@@ -237,6 +240,9 @@ impl FlowNodeBehavior for FunctionNode {
     }
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
+        if !self.own_thread {
+            return self.run_js(stop_token).await;
+        }
         // The script runs on its own OS thread: a busy loop must never hold a
         // worker of the shared tokio runtime. `Handle::block_on` keeps timers,
         // I/O and `tokio::spawn` (context flush) on the main runtime.
@@ -333,13 +339,14 @@ impl FunctionNode {
                 let res = {
                     let msg_guard = msg.write().await;
                     msg_deadline.arm();
-                    // Exact per node: the script runs on its own OS thread.
                     let cpu_start = usage::thread_cpu_ns();
                     // This gonna eat the msg and produce a new one
                     let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
                     msg_deadline.disarm();
                     if let Some(flow) = this_node.flow() {
-                        usage::report_call(flow.id(), usage::thread_cpu_ns().saturating_sub(cpu_start));
+                        // Without its own thread, the script is in a poll that `usage::measured` counts.
+                        let cpu = if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
+                        usage::report_call(flow.id(), cpu);
                     }
                     res
                 };
@@ -427,7 +434,7 @@ impl FunctionNode {
 
 impl FunctionNode {
     fn build(
-        _flow: &Flow,
+        flow: &Flow,
         base_node: BaseFlowNodeState,
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
@@ -487,6 +494,7 @@ impl FunctionNode {
             script_deadline_ms: Arc::new(AtomicU64::new(u64::MAX)),
             explicit_done,
             names_done,
+            own_thread: flow.settings().function_thread,
             status_set: AtomicBool::new(false),
         };
         Ok(Box::new(node))
@@ -800,6 +808,39 @@ mod tests {
             let msgs = engine.run_once_with_inject(1, std::time::Duration::from_secs(5), msgs_to_inject).await.unwrap();
             assert_eq!(msgs.len(), 1);
         }
+    }
+
+    /// One worker and no thread for the scripts: a context store that waits, an `await` in a script
+    /// and a chain of `function` nodes must not lock the only thread.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 1)]
+    async fn test_function_nodes_share_one_worker() {
+        let folder = std::env::temp_dir().join(format!("pnex-function-{}", std::process::id()));
+        let config = config::Config::builder()
+            .set_override("runtime.flow.function_thread", false)
+            .unwrap()
+            .set_override("runtime.context.default", "file")
+            .unwrap()
+            .set_override("runtime.context.stores.file.provider", "localfilesystem")
+            .unwrap()
+            .set_override("runtime.context.stores.file.dir", folder.to_str().unwrap())
+            .unwrap()
+            .build()
+            .unwrap();
+        let flows_json = json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "type": "function", "z": "100", "wires": [["2"]],
+             "func": "flow.set('n', (flow.get('n') || 0) + 1); msg.n = flow.get('n'); return msg;"},
+            {"id": "2", "type": "function", "z": "100", "wires": [["3"]],
+             "func": "await new Promise(r => setTimeout(r, 5)); msg.n *= 10; return msg;"},
+            {"id": "3", "z": "100", "type": "test-once"},
+        ]);
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = crate::runtime::engine::Engine::with_json(&registry, flows_json, Some(config)).unwrap();
+        let msgs = (0..20).map(|_| (ElementId::with_u64(1), Msg::default())).collect();
+        let msgs = engine.run_once_with_inject(20, std::time::Duration::from_secs(5), msgs).await.unwrap();
+        let _ = std::fs::remove_dir_all(&folder);
+        let got: Vec<f64> = msgs.iter().map(|m| m["n"].as_f64().unwrap()).collect();
+        assert_eq!(got, (1..=20).map(|n| n as f64 * 10.0).collect::<Vec<_>>());
     }
 
     /// The sandbox exposes Node-RED's utility surface, including the Rust-backed JSONata bridge.

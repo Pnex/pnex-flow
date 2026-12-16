@@ -33,8 +33,13 @@ pub trait SyncWaitableFuture: std::future::Future {
         Self: Sized + Send + 'static,
         Self::Output: Send + 'static,
     {
-        let handle = tokio::runtime::Handle::current();
-        let task = handle.spawn(self);
+        // A future that is ready at once (the memory context store) needs no task and no other thread.
+        let mut future = Box::pin(self);
+        let mut cx = std::task::Context::from_waker(std::task::Waker::noop());
+        if let std::task::Poll::Ready(output) = future.as_mut().poll(&mut cx) {
+            return output;
+        }
+        let task = tokio::runtime::Handle::current().spawn(future);
         tokio::task::block_in_place(|| tokio::runtime::Handle::current().block_on(task).unwrap())
     }
 }

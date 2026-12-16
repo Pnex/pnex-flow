@@ -48,6 +48,17 @@ pub struct FlowSettings {
     /// does not wait longer, and the node reports `Error stopping node: Close timed out`.
     #[serde(default = "default_node_close_timeout")]
     pub node_close_timeout: u64,
+
+    /// Each `function` node runs its script on its own OS thread, so a busy script cannot hold a
+    /// worker of a runtime that several owners share. `false` runs it in the task of the node:
+    /// less CPU and memory, but a busy script stops the other nodes of its worker until its
+    /// time limit, as in Node-RED.
+    #[serde(default = "default_function_thread")]
+    pub function_thread: bool,
+}
+
+fn default_function_thread() -> bool {
+    true
 }
 
 fn default_node_close_timeout() -> u64 {
@@ -92,6 +103,7 @@ impl Default for FlowSettings {
             node_message_buffer_max_length: 0,
             tcp_msg_queue_size: default_tcp_msg_queue_size(),
             node_close_timeout: default_node_close_timeout(),
+            function_thread: default_function_thread(),
         }
     }
 }

@@ -59,6 +59,11 @@ pub enum Commands {
         /// Server bind address for web interface: the `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`
         #[arg(long)]
         bind: Option<String>,
+
+        /// Threads that run the flows: `runtime.threads` of `pnex-flow.toml`, else 1. With 1, the
+        /// `function` nodes share this thread. With more, each `function` node has its own thread.
+        #[arg(long)]
+        threads: Option<std::num::NonZeroUsize>,
     },
     /// List all available node types
     List,
@@ -72,12 +77,15 @@ impl CliArgs {
     ) -> Result<config::ConfigBuilder<config::builder::DefaultState>, config::ConfigError> {
         let mut builder = builder;
         // Handle all Run subcommand parameters together
-        if let Some(Commands::Run { flows_path, bind, headless }) = &self.command {
+        if let Some(Commands::Run { flows_path, bind, headless, threads }) = &self.command {
             if let Some(fp) = flows_path {
                 builder = builder.set_override("flows_path", fp.clone())?;
             }
             if let Some(bind) = bind {
                 builder = builder.set_override("bind", bind.clone())?;
+            }
+            if let Some(threads) = threads {
+                builder = builder.set_override("runtime.threads", threads.get() as u64)?;
             }
             builder = builder.set_override("headless", *headless)?;
         }

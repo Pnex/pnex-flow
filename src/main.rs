@@ -21,15 +21,19 @@ mod runner;
 
 pub use cliargs::*;
 
-#[tokio::main]
-async fn main() -> Result<()> {
+fn main() -> Result<()> {
     // git runs this program as its `GIT_ASKPASS`: answer the prompt and exit.
     if let Some(code) = pnex_flow_core::runtime::storage::projects::auth::askpass_main() {
         process::exit(code);
     }
     let args = Arc::new(CliArgs::parse());
-    if let Err(ref err) = runner::run_app(args).await {
-        log::error!("Application error: {err}");
+    if let Err(ref err) = runner::run_app(args) {
+        // A wrong configuration fails before the log starts.
+        if log::log_enabled!(log::Level::Error) {
+            log::error!("Application error: {err}");
+        } else {
+            eprintln!("Application error: {err}");
+        }
         process::exit(-1);
     }
     Ok(())
