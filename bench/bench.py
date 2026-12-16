@@ -34,9 +34,17 @@ URL = f"http://127.0.0.1:{PORT}"
 
 SETTINGS_JS = """module.exports = {
   uiHost: "127.0.0.1", uiPort: %d, httpAdminRoot: false, flowFile: "flows.json",
-  credentialSecret: false, telemetry: { enabled: false },
+  credentialSecret: false,
+  contextStorage: { default: "memory", memory: { module: "memory" }, file: { module: "localfilesystem" } }, telemetry: { enabled: false },
   logging: { console: { level: "warn", metrics: false, audit: false } }
 };
+"""
+
+PNEX_TOML = """[runtime.context]
+default = "memory"
+[runtime.context.stores]
+memory = { provider = "memory" }
+file = { provider = "localfilesystem" }
 """
 
 # ---------------------------------------------------------------- flows
@@ -58,6 +66,10 @@ def junction(id, wires):
     return node(id, "junction", wires)
 
 
+def as_list(value):
+    return value if isinstance(value, list) else [value]
+
+
 def base_flow():
     return [
         {"id": "tab", "type": "tab", "label": "bench", "disabled": False},
@@ -71,18 +83,57 @@ def idle_flow(count, make):
     return base_flow() + [make(f"n{i}", []) for i in range(count)]
 
 
-def hop_flow(count, make, keep_req=False):
+def set_rule(prop, to, tot, pt="msg"):
+    return {"t": "set", "p": prop, "pt": pt, "to": to, "tot": tot}
+
+
+def set_node(*rules):
+    return lambda id, wires: node(id, "change", wires, rules=[set_rule(*rule) for rule in rules])
+
+
+def switch(id, wires):
+    return node(id, "switch", wires, property="payload", propertyType="msg", rules=[{"t": "gte", "v": "0", "vt": "num"}],
+                checkall="true", repair=False, outputs=1)
+
+
+def template(id, wires):
+    return node(id, "template", wires, field="topic", fieldType="msg", format="handlebars", syntax="mustache",
+                template="value={{payload}} of {{topic}}", output="str")
+
+
+def json_node(id, wires):
+    """n0 writes the text, n1 parses it, and so on: an even number of nodes gives the input back."""
+    return node(id, "json", wires, property="payload", action="str" if int(id[1:]) % 2 == 0 else "obj", pretty=False)
+
+
+def fan(width):
+    """One output to `width` `change` nodes that each write in msg.data. Only the first goes on."""
+    write = set_node(("data.k0", "x", "str"))
+
+    def make(id, wires):
+        return [junction(id, [f"{id}c{i}" for i in range(width)])] + [
+            write(f"{id}c{i}", wires if i == 0 else []) for i in range(width)]
+
+    return make
+
+
+def hop_flow(count, make, keep_req=False, data_bytes=0):
     """http in -> drop msg.req -> split -> `count` nodes -> join -> http response.
 
     `msg.req` holds the request body: with `keep_req`, each Msg of the split carries it.
+    `data_bytes`: each Msg also carries an object of about this size in `msg.data`.
     """
+    drop = [{"t": "delete", "p": "req", "pt": "msg"}]
+    if data_bytes:
+        data = {f"k{i}": "v" * 90 for i in range(data_bytes // 100)}
+        drop.append(set_rule("data", json.dumps(data), "json"))
     chain = [f"n{i}" for i in range(count)] + ["join"]
     return base_flow() + [
         node("in", "http in", ["split" if keep_req else "drop"], url="/hops", method="post", upload=False),
-        node("drop", "change", ["split"], rules=[{"t": "delete", "p": "req", "pt": "msg"}]),
+        node("drop", "change", ["split"], rules=drop),
         node("split", "split", [chain[0]], splt="\\n", spltType="str", arraySplt=1, arraySpltType="len",
              stream=False, addname="", property="payload"),
-        *(make(chain[i], [chain[i + 1]]) for i in range(count)),
+        *(item for i in range(count) for item in as_list(make(chain[i], [chain[i + 1]]))),
         node("join", "join", ["out"], mode="auto", build="string", property="payload", propertyType="msg",
              key="topic", joiner="\\n", joinerType="str", accumulate=False, timeout="", count="",
              reduceRight=False),
@@ -102,6 +153,23 @@ HOPS = [
     ("S3", "function-add", lambda i, w: function(i, w, "msg.payload = msg.payload + 1; return msg;"), 10, 5000, 1),
     ("S2", "base", junction, 0, 200, 0),
     ("S3", "function-loop", lambda i, w: function(i, w, LOOP), 1, 200, 0),
+]
+# Lot 2: name, node maker, K, N, value added by one node, bytes of msg.data.
+NEXT_HOPS = [
+    ("S6", "switch", switch, 10, 2000, 0, 0),
+    ("S6", "change-jsonata", set_node(("payload", "payload + 1", "jsonata")), 10, 2000, 1, 0),
+    ("S6", "template", template, 10, 2000, 0, 0),
+    ("S6", "json", json_node, 10, 2000, 0, 0),
+    ("S6", "change-jsonata-10k", set_node(("payload", "payload + 1", "jsonata")), 10, 200, 1, 10_000),
+    ("S6", "template-10k", template, 10, 200, 0, 10_000),
+    ("S6", "function-10k", lambda i, w: function(i, w, "return msg;"), 10, 200, 0, 10_000),
+    *(("S7", f"fan-{width}-{label}", fan(width), 1, n, 0, size)
+      for width in (1, 4, 16) for label, size, n in (("100", 100, 2000), ("10k", 10_000, 200))),
+    *(("S8", f"context-{store}", set_node((f"#:({store})::v", "payload", "msg", "flow"),
+                                          ("topic", f"#:({store})::v", "flow")), 10, 2000, 0, 0)
+      for store in ("memory", "file")),
+    ("S8", "function-context", lambda i, w: function(i, w, "flow.set('v', msg.payload); msg.topic = flow.get('v'); return msg;"),
+     10, 2000, 0, 0),
 ]
 # The request body stays in msg.req: N messages that each carry N elements.
 KEEP_REQ = (500, 1000, 2000)
@@ -167,6 +235,7 @@ class Server:
             settings.write_text(SETTINGS_JS % PORT)
             cmd = ["node", str(NODE_RED), "-s", str(settings), "-u", str(home), str(flows)]
         else:
+            (home / "pnex-flow.toml").write_text(PNEX_TOML)
             binary, *options = shlex.split(binary)
             cmd = [str(Path(binary).resolve()), "--home", str(home), "-v", "0", "run", str(flows),
                    "--headless", "--bind", f"127.0.0.1:{PORT}", *options]
@@ -297,6 +366,12 @@ def scenarios(args):
         for sid, name, make, k, n, added in HOPS:
             yield (sid, f"{name} K={k} N={n}, {label}", hop_flow(k, make), cpus,
                    lambda s, n=n, a=added * k: run_hops(s, args, n, a))
+        for n, size in sorted({(hop[4], hop[6]) for hop in NEXT_HOPS}):
+            yield ("S6", f"base-{size} K=0 N={n}, {label}", hop_flow(0, junction, data_bytes=size), cpus,
+                   lambda s, n=n: run_hops(s, args, n, 0))
+        for sid, name, make, k, n, added, size in NEXT_HOPS:
+            yield (sid, f"{name} K={k} N={n}, {label}", hop_flow(k, make, data_bytes=size), cpus,
+                   lambda s, n=n, a=added * k: run_hops(s, args, n, a))
         for n in KEEP_REQ:
             yield ("S2", f"keep-req K=0 N={n}, {label}", hop_flow(0, junction, keep_req=True), cpus,
                    lambda s, n=n: run_hops(s, args, n, 0))
@@ -315,6 +390,8 @@ def run(args):
         for repeat in range(args.repeat):
             for sid, variant, flow, server_cpus, probe in scenarios(args):
                 if args.only and sid not in args.only.split(","):
+                    continue
+                if args.match and not re.search(args.match, variant):
                     continue
                 if sid in ("S1", "S4") and repeat >= args.idle_repeat:
                     continue
@@ -353,7 +430,9 @@ def report(path):
         m = re.match(r"(\S+) K=(\d+) N=(\d+), (.*)", variant)
         if not m or m[2] == "0":
             continue
-        base = groups.get(("S2", f"base K=0 N={m[3]}, {m[4]}", runtime))
+        size = {"10k": 10_000, "100": 100}.get(m[1].rsplit("-", 1)[-1], 0)
+        base = (groups.get(("S6", f"base-{size} K=0 N={m[3]}, {m[4]}", runtime)) if sid in ("S6", "S7", "S8")
+                else groups.get(("S2", f"base K=0 N={m[3]}, {m[4]}", runtime)))
         if base:
             cost = {k: (statistics.median(metrics[k]) - statistics.median(base[k])) / (int(m[2]) * int(m[3]))
                     for k in ("wall_us", "cpu_us")}
@@ -377,6 +456,7 @@ def main():
     parser.add_argument("--out", default="bench.jsonl")
     parser.add_argument("--report", metavar="JSONL", help="print the summary of a raw file and exit")
     parser.add_argument("--only", help="scenario ids, for example S1,S5")
+    parser.add_argument("--match", help="keep only the variants that match this regular expression")
     parser.add_argument("--repeat", type=int, default=5)
     parser.add_argument("--idle-repeat", type=int, default=3, help="repetitions of S1 and S4")
     parser.add_argument("--rest", type=int, default=15, help="S1 and S4: seconds of rest, then of CPU measurement")
