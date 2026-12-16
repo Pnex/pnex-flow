@@ -45,6 +45,19 @@ PNeX Flow executes Node-RED `flows.json` files with a runtime in Rust. The Node-
 - Behaviour checked against the Node-RED spec suite, ported to pytest (`tests/`).
 - PNeX Flow is the flow engine of [pnex-rust](https://github.com/Pnex/pnex-rs).
 
+### Speed and memory
+
+First measurements against Node-RED 5.0.10 (Node.js 26), on a laptop (Intel Core Ultra 7 255H), with the default options:
+
+| | Node-RED | PNeX Flow |
+|---|---|---|
+| HTTP requests per second, 100 connections | 46,900 | **79,100** |
+| CPU time for each request | 21.6 µs | **12.6 µs** |
+| Peak memory during this load | 334 MiB | **19 MiB** |
+| Loop of 100,000 steps in a `function` node | **0.5 ms** | 2.2 ms |
+
+These numbers are preliminary: one repetition, on a machine with other work, and not on an edge device. A script that computes for a long time is slower than in Node-RED, because QuickJS does not compile the code. The [journal record](docs/journal/2026-12-16-benchmark-one-thread.md) gives the conditions, the limits and the raw data.
+
 PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by Li Wei. It follows Node-RED upstream, not EdgeLinkd (`docs/architecture/overview.md` D2).
 
 ## Quick start
@@ -65,6 +78,7 @@ Without a command, `pnex-flow` runs with the default options. To set the options
 | `[FLOWS_PATH]` | flow file (default `~/.pnex-flow/flows.json`) |
 | `--headless` | no editor and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
 | `--bind <ADDR>` | address of the editor, the admin API and the node routes (default: `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`) |
+| `--threads <N>` | threads that run the flows (default: `runtime.threads` of `pnex-flow.toml`, else 1). More threads give more requests per second and use more CPU and memory |
 | `-u, --user-dir <DIR>` | user directory (default `~/.pnex-flow`) |
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.

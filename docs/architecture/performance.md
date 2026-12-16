@@ -4,12 +4,12 @@
 |---|---|
 | Lexicon, message path | `overview.md` §2, §3.2 |
 | Build features | `compatibility.md` §3.3 |
-| Results | `docs/journal/2026-12-15-benchmark-lot1.md` |
+| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md` |
 | Raw results | `bench/results/` |
 
 ## 1. Summary
 
-This doc says what we measure to compare PNeX Flow with Node-RED. It also says how, and in which order. `bench/bench.py` does lot 1 (§3.2). The journal has the results. A public page must give the machine and the journal record with each number that it shows.
+This doc says what we measure to compare PNeX Flow with Node-RED. It also says how, and in which order. `bench/bench.py` does lot 1 (§3.2). §3.6 gives the main results and their limits. A public page must give the machine and the journal record with each number that it shows.
 
 The benchmarks answer three questions:
 
@@ -102,13 +102,12 @@ The difference between the times for K = 0 and K = 10, divided by 10 × N, is th
 
 ### 3.4 Suspected costs
 
-The first three points are in the results of lot 1. The others come from a read of the code. A Run must confirm each of them before we change the code.
+The first two points apply with more than one thread (D30). They and the CPU loop are in the results of lot 1. The others come from a read of the code. A Run must confirm each of them before we change the code.
 
 | Suspect | Code | Scenario |
 |---|---|---|
-| `opt-level = "z"`: the release build optimises the size, not the speed | `Cargo.toml` | S2, S3, S5 |
 | A Msg that goes to another thread wakes it. On more than one core, this can cost more CPU than the work of the Node | D4, `function/mod.rs` `run` | S2, S3, S5, one core against four |
-| Each `function` Node has its own OS thread and its own QuickJS runtime | `function/mod.rs` `run`, `run_js` | S4 |
+| With more than one thread, each `function` Node has its own OS thread. It always has its own QuickJS runtime | `function/mod.rs` `run`, `run_js` | S4 |
 | Each call of a `function` Node clones the Msg, converts it to JavaScript, then back | `function/mod.rs` `run_js`, `filter_msg` | S3 |
 | QuickJS is an interpreter, V8 compiles the hot code | D6 | S3, CPU loop |
 | For each Msg, `template` converts the whole Msg to JSON, compiles one or more regular expressions and parses the template again | `template.rs` `render`, `text/mustache.rs` `render` | S6, large payload |
@@ -141,6 +140,26 @@ flowchart TD
 3. Before you change the code, find the hot path with `perf`. Use a build with the symbols (`CARGO_PROFILE_RELEASE_STRIP=false`).
 4. If a change does not improve its Scenario by more than the spread of the 5 measurements, do not merge it.
 
+### 3.6 Main results
+
+Laptop, Intel Core Ultra 7 255H, four cores for the runtime. PNeX Flow has its default configuration: one thread.
+
+| Metric | Node-RED 5.0.10 | PNeX Flow |
+|---|---|---|
+| HTTP, 100 connections, req/s | 46,900 | 79,100 |
+| CPU µs for each request | 21.6 | 12.6 |
+| CPU µs for each Hop, `change` | 0.97 | 0.36 |
+| CPU µs for each Hop, `function` with `return msg` | 7.5 | 4.5 |
+| CPU µs for each Hop, `function` with a loop of 100,000 | 1035 | **2184** |
+| Peak memory with 100 connections, MiB | 334 | 19 |
+| Memory at rest, 100 `function` Nodes, MiB | 159 | 44 |
+
+**Caution:** These numbers are preliminary. They come from one repetition, with an antivirus scan in the background. Use them for the order of size only. `docs/journal/2026-12-16-benchmark-one-thread.md` §4 gives all the limits.
+
+- PNeX Flow loses when a script computes for a long time: V8 compiles the code, QuickJS does not.
+- `--threads 4` gives 114,400 req/s, but 30.6 µs of CPU for each request. That is more than Node-RED.
+- There is no measurement on an edge device yet.
+
 ## 4. Requirements
 
 1. The two runtimes must get the same `flows.json` and the same load.
@@ -155,7 +174,8 @@ Run lot 1, then print the summary:
 
 ```bash
 cargo build --release -p pnex-flow-app
-python3 bench/bench.py --pnex size=target/release/pnex-flow --out raw.jsonl
+python3 bench/bench.py --pnex t1=target/release/pnex-flow \
+  --pnex t4='target/release/pnex-flow --threads 4' --out raw.jsonl
 python3 bench/bench.py --report raw.jsonl
 ```
 
@@ -172,7 +192,7 @@ python3 bench/bench.py --report raw.jsonl
 
 In this order:
 
-1. Reduce the CPU cost on more than one core: the wake-ups between threads (§3.4).
+1. Do the Run with one thread again: 5 repetitions, no other load.
 2. Add lot 2 to the script, then lot 3.
 3. Do lot 1 again on the reference device.
 
@@ -181,4 +201,3 @@ Open choices for the user:
 - The reference device (for example a Raspberry Pi or the PNeX board), and its memory.
 - The targets: memory at rest, start time, req/s on the reference device.
 - The Node.js version of the comparison. Proposal: the active LTS.
-- The limit of binary size that we accept for more speed, for `opt-level = 3`: 26 MB, against 17 MB with `"z"`.

@@ -13,6 +13,7 @@ import http.client
 import json
 import os
 import re
+import shlex
 import signal
 import statistics
 import subprocess
@@ -166,8 +167,9 @@ class Server:
             settings.write_text(SETTINGS_JS % PORT)
             cmd = ["node", str(NODE_RED), "-s", str(settings), "-u", str(home), str(flows)]
         else:
+            binary, *options = shlex.split(binary)
             cmd = [str(Path(binary).resolve()), "--home", str(home), "-v", "0", "run", str(flows),
-                   "--headless", "--bind", f"127.0.0.1:{PORT}"]
+                   "--headless", "--bind", f"127.0.0.1:{PORT}", *options]
         self.log = open(home / "log.txt", "w+")
         started = time.monotonic()
         self.process = subprocess.Popen(["taskset", "-c", cpus, *cmd], cwd=home, stdout=self.log, stderr=self.log,
@@ -370,7 +372,8 @@ def limit_memory(limit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--pnex", action="append", default=[], metavar="NAME=BINARY")
+    parser.add_argument("--pnex", action="append", default=[], metavar="NAME=BINARY",
+                        help="repeatable; options of `run` can follow the binary: t4='pnex-flow --threads 4'")
     parser.add_argument("--out", default="bench.jsonl")
     parser.add_argument("--report", metavar="JSONL", help="print the summary of a raw file and exit")
     parser.add_argument("--only", help="scenario ids, for example S1,S5")

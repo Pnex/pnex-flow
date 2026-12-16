@@ -350,6 +350,8 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D28 The process environment stays out of the flows (SEC-3)**: Upstream gives the environment variables of the process to the flows. PNeX Flow does not, because the host environment carries secrets of the platform. An embedder can give them with `RedEnvStoreBuilder::with_process_env`.
 
 - **D29 A slow Editor connection loses its oldest messages**: Upstream keeps the messages for a slow `/comms` connection without a limit. PNeX Flow keeps 100 messages for each connection. When a connection lags, it skips the oldest messages, logs a warning and stays open. This keeps the memory bounded on an embedded device.
+- **D30 One thread runs the Flows by default**: the `pnex-flow` binary uses one thread, and the scripts of the `function` nodes run on it. This uses the least CPU and memory. A busy script stops the other Nodes until its limit of 10 s. `--threads` or `runtime.threads` sets more threads, and each `function` node then has its own thread. An embedder of `pnex-flow-core` keeps one thread for each `function` node, unless it sets `runtime.flow.function_thread` to `false`.
+- **D31 The release build optimises the speed**: `opt-level = 3`, not `"z"`. The binary grows from 17 MB to 26 MB, and the CPU cost of an HTTP request goes down by about 25 % (`performance.md`).
 
 Next free number: **D30**.
 
