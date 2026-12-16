@@ -433,7 +433,11 @@ def report(path):
         size = {"10k": 10_000, "100": 100}.get(m[1].rsplit("-", 1)[-1], 0)
         base = (groups.get(("S6", f"base-{size} K=0 N={m[3]}, {m[4]}", runtime)) if sid in ("S6", "S7", "S8")
                 else groups.get(("S2", f"base K=0 N={m[3]}, {m[4]}", runtime)))
-        if base:
+        if sid == "S7":
+            # Node-RED copies msg.data in `split`, PNeX Flow at the first write: only the whole Flow compares them.
+            cost = {k: statistics.median(metrics[k]) / int(m[3]) for k in ("wall_us", "cpu_us")}
+            print(f"{sid} | {m[1]}, {m[4]} | {runtime} | whole Flow, one Msg: wall={cost['wall_us']:.2f} cpu={cost['cpu_us']:.2f}")
+        elif base:
             cost = {k: (statistics.median(metrics[k]) - statistics.median(base[k])) / (int(m[2]) * int(m[3]))
                     for k in ("wall_us", "cpu_us")}
             print(f"{sid} | {m[1]}, {m[4]} | {runtime} | wall={cost['wall_us']:.2f} cpu={cost['cpu_us']:.2f}")
