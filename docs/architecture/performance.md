@@ -4,12 +4,12 @@
 |---|---|
 | Lexicon, message path | `overview.md` §2, §3.2 |
 | Build features | `compatibility.md` §3.3 |
-| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md` |
+| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md`, `docs/journal/2026-12-16-benchmark-lot2.md` |
 | Raw results | `bench/results/` |
 
 ## 1. Summary
 
-This doc says what we measure to compare PNeX Flow with Node-RED. It also says how, and in which order. `bench/bench.py` does lot 1 (§3.2). §3.6 gives the main results and their limits. A public page must give the machine and the journal record with each number that it shows.
+This doc says what we measure to compare PNeX Flow with Node-RED, how, and in which order. `bench/bench.py` does lots 1 and 2, without S9 (§3.2). §3.6 gives the main results and their limits. A public page must give the machine and the journal record with each number that it shows.
 
 The benchmarks answer three questions:
 
@@ -76,7 +76,7 @@ The difference between the times for K = 0 and K = 10, divided by 10 × N, is th
 | 1 | S4 | 1, 10 and 100 `function` Nodes at rest | Memory and threads for each `function` Node |
 | 1 | S5 | `http in` → `http response`, with 1, 10 and 100 connections | req/s, latency |
 | 2 | S6 | As S2 with `switch`, `change` (JSONata), `template` and `json` | Cost of each common Node |
-| 2 | S7 | One output to 1, 4 and 16 Wires, payload of 100 B, 10 KB and 1 MB | Cost of the Msg clones |
+| 2 | S7 | One output to 1, 4 and 16 Wires, payload of 100 B and 10 KB | Cost of the Msg clones |
 | 2 | S8 | Context read and write: `memory`, then `localfilesystem` | Cost of the stores |
 | 2 | S9 | S5 above the maximum rate, then back to 50 % | Back-pressure: memory, errors, recovery |
 | 3 | S10 | `mqtt in` → `change` → `mqtt out`, QoS 0 and 1 | Msg/s on the main protocol of edge devices |
@@ -102,15 +102,15 @@ The difference between the times for K = 0 and K = 10, divided by 10 × N, is th
 
 ### 3.4 Suspected costs
 
-The first two points apply with more than one thread (D30). They and the CPU loop are in the results of lot 1. The others come from a read of the code. A Run must confirm each of them before we change the code.
+The first two points apply with more than one thread (D30). A Run must confirm each suspect before we change the code.
 
 | Suspect | Code | Scenario |
 |---|---|---|
 | A Msg that goes to another thread wakes it. On more than one core, this can cost more CPU than the work of the Node | D4, `function/mod.rs` `run` | S2, S3, S5, one core against four |
 | With more than one thread, each `function` Node has its own OS thread. It always has its own QuickJS runtime | `function/mod.rs` `run`, `run_js` | S4 |
-| Each call of a `function` Node clones the Msg, converts it to JavaScript, then back | `function/mod.rs` `run_js`, `filter_msg` | S3 |
+| Each call of a `function` Node converts the Msg to JavaScript, then back. A large value is converted only when the script reads it | `function/mod.rs` `run_js`, `model/variant/js_lazy.rs` | S3, S6 |
+| A `function` Node that reads the Context starts more threads (16 to 20 in the Run). The probable cause is `block_in_place` | `utils/async_util.rs` | S8 |
 | QuickJS is an interpreter, V8 compiles the hot code | D6 | S3, CPU loop |
-| For each Msg, `template` converts the whole Msg to JSON, compiles one or more regular expressions and parses the template again | `template.rs` `render`, `text/mustache.rs` `render` | S6, large payload |
 | All the JSONata evaluations take one global lock to get the parsed expression | `jsonata/mod.rs` `parse_expression` | S6, all the cores |
 | Each Wire after the first one gets a copy of the Msg. The objects are shared until one side changes them | `model/msg.rs` `fan_copies` | S7 |
 
@@ -142,22 +142,24 @@ flowchart TD
 
 ### 3.6 Main results
 
-Laptop, Intel Core Ultra 7 255H, four cores for the runtime. PNeX Flow has its default configuration: one thread.
+Laptop, Intel Core Ultra 7 255H, one core for the runtime. PNeX Flow has its default configuration: one thread.
 
 | Metric | Node-RED 5.0.10 | PNeX Flow |
 |---|---|---|
-| HTTP, 100 connections, req/s | 46,900 | 79,100 |
-| CPU µs for each request | 21.6 | 12.6 |
-| CPU µs for each Hop, `change` | 0.97 | 0.36 |
-| CPU µs for each Hop, `function` with `return msg` | 7.5 | 4.5 |
-| CPU µs for each Hop, `function` with a loop of 100,000 | 1035 | **2184** |
-| Peak memory with 100 connections, MiB | 334 | 19 |
-| Memory at rest, 100 `function` Nodes, MiB | 159 | 44 |
+| HTTP, 100 connections, req/s | 51,100 | 85,600 |
+| CPU µs for each request | 19.6 | 11.7 |
+| CPU µs for each Hop, `change` | 0.80 | 0.33 |
+| CPU µs for each Hop, `switch` | 0.78 | 0.59 |
+| CPU µs for each Hop, `template` | 2.08 | 0.72 |
+| CPU µs for each Hop, `function` with `return msg` | 6.96 | 3.11 |
+| CPU µs for each Hop, `function` with a loop of 100,000 | 762 | **1194** |
+| Peak memory with 100 connections, MiB | 322 | 20 |
+| Memory at rest, 100 `function` Nodes, MiB | 158 | 45 |
 
-**Caution:** These numbers are preliminary. They come from one repetition, with an antivirus scan in the background. Use them for the order of size only. `docs/journal/2026-12-16-benchmark-one-thread.md` §4 gives all the limits.
+These values are the medians of 5 repetitions, or of 3 for the memory at rest. `docs/journal/2026-12-16-benchmark-lot2.md` gives all the results and their limits.
 
-- PNeX Flow loses when a script computes for a long time: V8 compiles the code, QuickJS does not.
-- `--threads 4` gives 114,400 req/s, but 30.6 µs of CPU for each request. That is more than Node-RED.
+- PNeX Flow loses when a script computes for a long time: V8 compiles the code, QuickJS does not (D32).
+- With four cores, `--threads 4` gives more req/s, but it uses more CPU for each request than Node-RED. `docs/journal/2026-12-16-benchmark-one-thread.md` gives these preliminary values.
 - There is no measurement on an edge device yet.
 
 ## 4. Requirements
@@ -170,7 +172,7 @@ Laptop, Intel Core Ultra 7 255H, four cores for the runtime. PNeX Flow has its d
 
 ## 5. Interfaces
 
-Run lot 1, then print the summary:
+Run all the Scenarios of the script, then print the summary:
 
 ```bash
 cargo build --release -p pnex-flow-app
@@ -192,9 +194,9 @@ python3 bench/bench.py --report raw.jsonl
 
 In this order:
 
-1. Do the Run with one thread again: 5 repetitions, no other load.
-2. Add lot 2 to the script, then lot 3.
-3. Do lot 1 again on the reference device.
+1. Find why a `function` Node that reads the Context starts more threads.
+2. Add S9 to the script, then lot 3.
+3. Do the Run again with four cores, then on the reference device.
 
 Open choices for the user:
 
