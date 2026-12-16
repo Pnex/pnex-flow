@@ -2,6 +2,12 @@
 PNEX_FLOW_HOME = "./"
 PNEX_FLOW_RUN_ENV = "dev"
 CLICOLOR_FORCE="1"
+# `cc` compiles QuickJS with -fPIC. Without this flag, GCC then does not inline its exported
+# functions, and a loop in a `function` node takes about 45 % more time (D32). The library is static.
+CFLAGS_x86_64_unknown_linux_gnu = "-fno-semantic-interposition"
+CFLAGS_aarch64_unknown_linux_gnu = "-fno-semantic-interposition"
+CFLAGS_armv7_unknown_linux_gnueabihf = "-fno-semantic-interposition"
+CFLAGS_armv7_unknown_linux_gnueabi = "-fno-semantic-interposition"
 
 [build]
 #rustflags='-C prefer-dynamic'

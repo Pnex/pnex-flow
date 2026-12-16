@@ -1,7 +1,6 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use rquickjs::async_with;
 use rquickjs::context::EvalOptions;
 use serde::Deserialize;
 
@@ -21,6 +20,7 @@ use pnex_flow_macro::*;
 
 mod context_class;
 mod env_class;
+mod host_globals;
 mod node_class;
 mod pnex_flow_class;
 
@@ -295,137 +295,158 @@ impl FunctionNode {
 
         let js_ctx = js::AsyncContext::full(&js_rt).await.unwrap();
         let cloned_this = self.clone();
-        async_with!(js_ctx => |ctx| {
-            if let Err(e) = cloned_this.prepare_js_ctx(&ctx) {
-                // It's a fatal error
-                log::error!("[function:{}] Fatal error! Failed to prepare JavaScript context: {:?}", cloned_this.name(), e);
+        js_ctx
+            .async_with(async |ctx| {
+                if let Err(e) = cloned_this.prepare_js_ctx(&ctx) {
+                    // It's a fatal error
+                    log::error!(
+                        "[function:{}] Fatal error! Failed to prepare JavaScript context: {:?}",
+                        cloned_this.name(),
+                        e
+                    );
 
-                stop_token.cancel();
-                stop_token.cancelled().await;
-                return;
-            }
-            while ctx.execute_pending_job() {}
+                    stop_token.cancel();
+                    stop_token.cancelled().await;
+                    return;
+                }
+                while ctx.execute_pending_job() {}
 
-            deadline.arm();
-            let init = cloned_this.init_async(ctx.clone()).await;
-            deadline.disarm();
-            if let Err(e) = init {
-                // It's a fatal error
-                log::error!("[function:{}] Fatal error! Failed to initialize JavaScript environment: {:?}", cloned_this.name(), e);
+                deadline.arm();
+                let init = cloned_this.init_async(ctx.clone()).await;
+                deadline.disarm();
+                if let Err(e) = init {
+                    // It's a fatal error
+                    log::error!(
+                        "[function:{}] Fatal error! Failed to initialize JavaScript environment: {:?}",
+                        cloned_this.name(),
+                        e
+                    );
 
-                stop_token.cancel();
-                stop_token.cancelled().await;
-                return;
-            }
-            while ctx.execute_pending_job() {}
+                    stop_token.cancel();
+                    stop_token.cancelled().await;
+                    return;
+                }
+                while ctx.execute_pending_job() {}
 
-            let mut last_mem_ms = 0u64;
-            while !stop_token.is_cancelled() {
-                let sub_ctx = ctx.clone();
-                let cancel = stop_token.clone();
-                let this_node = cloned_this.clone();
-                let msg_deadline = deadline.clone();
-                // `with_uow`, except that a script calling `node.done()` completes its message itself.
-                let msg = match recv_one(this_node.as_ref(), &cancel).await {
-                    Ok(msg) => msg,
-                    Err(err) => {
-                        if !matches!(err.downcast_ref::<PnexFlowError>(), Some(PnexFlowError::TaskCancelled)) {
-                            log::warn!("[function:{}] {err}", this_node.name());
+                let mut last_mem_ms = 0u64;
+                while !stop_token.is_cancelled() {
+                    let sub_ctx = ctx.clone();
+                    let cancel = stop_token.clone();
+                    let this_node = cloned_this.clone();
+                    let msg_deadline = deadline.clone();
+                    // `with_uow`, except that a script calling `node.done()` completes its message itself.
+                    let msg = match recv_one(this_node.as_ref(), &cancel).await {
+                        Ok(msg) => msg,
+                        Err(err) => {
+                            if !matches!(err.downcast_ref::<PnexFlowError>(), Some(PnexFlowError::TaskCancelled)) {
+                                log::warn!("[function:{}] {err}", this_node.name());
+                            }
+                            continue;
                         }
-                        continue;
-                    }
-                };
-                #[cfg(feature = "metrics")]
-                let started = std::time::Instant::now();
-                let res = {
-                    let msg_guard = msg.write().await;
-                    msg_deadline.arm();
-                    let cpu_start = if this_node.own_thread { usage::thread_cpu_ns() } else { 0 };
-                    // This gonna eat the msg and produce a new one
-                    let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
-                    msg_deadline.disarm();
-                    if let Some(flow) = this_node.flow() {
-                        // Without its own thread, the script is in a poll that `usage::measured` counts.
-                        let cpu = if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
-                        usage::report_call(flow.id(), cpu);
-                    }
-                    res
-                };
-                let res = match res {
-                    Ok(changed_msgs) if !changed_msgs.is_empty() => {
-                        let envelopes = changed_msgs
-                            .into_iter()
-                            .map(|x| Envelope { port: x.0, msg: MsgHandle::new(x.1) })
-                            .collect::<SmallVec<[Envelope; 4]>>();
-                        (this_node.clone() as Arc<dyn FlowNodeBehavior>).fan_out_many(envelopes, cancel.clone()).await
-                    }
-                    Ok(_) => Ok(()),
-                    Err(e) => Err(e),
-                };
-                #[cfg(feature = "metrics")]
-                this_node.get_base().metrics.processing_time(started.elapsed());
-                match res {
-                    Ok(()) if !this_node.explicit_done => complete_one(this_node.as_ref(), msg.clone(), &cancel).await,
-                    Ok(()) => {}
-                    Err(err) => {
-                        this_node.get_base().metrics.error();
-                        let text = err.to_string();
-                        this_node.hook_complete(&msg, Some(&text), cancel.clone()).await;
-                        // Upstream `done(err)`: the error log when no catch node handles it.
+                    };
+                    #[cfg(feature = "metrics")]
+                    let started = std::time::Instant::now();
+                    let res = {
+                        let msg_guard = msg.write().await;
+                        msg_deadline.arm();
+                        let cpu_start = if this_node.own_thread { usage::thread_cpu_ns() } else { 0 };
+                        // This gonna eat the msg and produce a new one
+                        let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
+                        msg_deadline.disarm();
                         if let Some(flow) = this_node.flow() {
-                            match flow.handle_error(this_node.as_ref(), &text, Some(msg.clone()), None, cancel.clone()).await {
-                                Ok(true) => (),
-                                Ok(false) => this_node.publish_node_log("ERROR", text),
-                                Err(e) => log::error!("Failed to handle error: {e:?}"),
+                            // Without its own thread, the script is in a poll that `usage::measured` counts.
+                            let cpu =
+                                if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
+                            usage::report_call(flow.id(), cpu);
+                        }
+                        res
+                    };
+                    let res = match res {
+                        Ok(changed_msgs) if !changed_msgs.is_empty() => {
+                            let envelopes = changed_msgs
+                                .into_iter()
+                                .map(|x| Envelope { port: x.0, msg: MsgHandle::new(x.1) })
+                                .collect::<SmallVec<[Envelope; 4]>>();
+                            (this_node.clone() as Arc<dyn FlowNodeBehavior>)
+                                .fan_out_many(envelopes, cancel.clone())
+                                .await
+                        }
+                        Ok(_) => Ok(()),
+                        Err(e) => Err(e),
+                    };
+                    #[cfg(feature = "metrics")]
+                    this_node.get_base().metrics.processing_time(started.elapsed());
+                    match res {
+                        Ok(()) if !this_node.explicit_done => {
+                            complete_one(this_node.as_ref(), msg.clone(), &cancel).await
+                        }
+                        Ok(()) => {}
+                        Err(err) => {
+                            this_node.get_base().metrics.error();
+                            let text = err.to_string();
+                            this_node.hook_complete(&msg, Some(&text), cancel.clone()).await;
+                            // Upstream `done(err)`: the error log when no catch node handles it.
+                            if let Some(flow) = this_node.flow() {
+                                match flow
+                                    .handle_error(this_node.as_ref(), &text, Some(msg.clone()), None, cancel.clone())
+                                    .await
+                                {
+                                    Ok(true) => (),
+                                    Ok(false) => this_node.publish_node_log("ERROR", text),
+                                    Err(e) => log::error!("Failed to handle error: {e:?}"),
+                                }
                             }
                         }
                     }
-                }
-                this_node.post_receive(&msg, cancel.clone()).await;
-                // Promise jobs left by the message run under the same budget.
-                deadline.arm();
-                while ctx.execute_pending_job() {}
-                deadline.disarm();
-                // The reading walks the whole heap: once per minute at most.
-                if now_ms().saturating_sub(last_mem_ms) >= 60_000 {
-                    last_mem_ms = now_ms();
-                    if let Some(flow) = cloned_this.flow() {
-                        usage::report_mem(flow.id(), js_heap_bytes(&ctx));
+                    this_node.post_receive(&msg, cancel.clone()).await;
+                    // Promise jobs left by the message run under the same budget.
+                    deadline.arm();
+                    while ctx.execute_pending_job() {}
+                    deadline.disarm();
+                    // The reading walks the whole heap: once per minute at most.
+                    if now_ms().saturating_sub(last_mem_ms) >= 60_000 {
+                        last_mem_ms = now_ms();
+                        if let Some(flow) = cloned_this.flow() {
+                            usage::report_mem(flow.id(), js_heap_bytes(&ctx));
+                        }
                     }
                 }
-            }
 
-            // Node-RED `Node.close(removed)`: the `close` listeners of the script, then finalize.
-            let removed = cloned_this.engine().is_some_and(|engine| engine.is_node_removed(&cloned_this.id()));
-            // The flow reports a close past `nodeCloseTimeout` and stops waiting, as upstream; the
-            // close goes on. shortcut: it ends at twice the timeout so that a hung close cannot keep
-            // the task forever, Node-RED waits without end. Drop the bound if a user needs that.
-            let close_timeout = std::time::Duration::from_millis(
-                2 * cloned_this.flow().map(|f| f.settings().node_close_timeout).unwrap_or(15000),
-            );
-            deadline.arm();
-            if let Ok(close) = ctx.globals().get::<_, js::Function>("__pnex_flow_close")
-                && let Ok(closing) = close.call::<_, js::Promise>((removed,))
-            {
-                let _ = tokio::time::timeout(close_timeout, closing.into_future::<()>()).await;
-            }
-            deadline.disarm();
-            if cloned_this.status_set.load(Ordering::Relaxed) {
-                cloned_this.report_status(StatusObject::default(), CancellationToken::new()).await;
-            }
+                // Node-RED `Node.close(removed)`: the `close` listeners of the script, then finalize.
+                let removed = cloned_this.engine().is_some_and(|engine| engine.is_node_removed(&cloned_this.id()));
+                // The flow reports a close past `nodeCloseTimeout` and stops waiting, as upstream; the
+                // close goes on. shortcut: it ends at twice the timeout so that a hung close cannot keep
+                // the task forever, Node-RED waits without end. Drop the bound if a user needs that.
+                let close_timeout = std::time::Duration::from_millis(
+                    2 * cloned_this.flow().map(|f| f.settings().node_close_timeout).unwrap_or(15000),
+                );
+                deadline.arm();
+                if let Ok(close) = ctx.globals().get::<_, js::Function>("__pnex_flow_close")
+                    && let Ok(closing) = close.call::<_, js::Promise>((removed,))
+                {
+                    let _ = tokio::time::timeout(close_timeout, closing.into_future::<()>()).await;
+                }
+                deadline.disarm();
+                if cloned_this.status_set.load(Ordering::Relaxed) {
+                    cloned_this.report_status(StatusObject::default(), CancellationToken::new()).await;
+                }
 
-            deadline.arm();
-            let finalized = cloned_this.finalize_async(ctx.clone()).await;
-            deadline.disarm();
-            if let Err(e) = finalized {
-                log::error!("[function:{}] Fatal error! Failed to finalize JavaScript environment: {:?}", cloned_this.name(), e);
-            }
-            if let Ok(cleanup) = ctx.globals().get::<_, js::Function>("__pnex_flow_clearTimers") {
-                let _ = cleanup.call::<_, ()>(());
-            }
-            while ctx.execute_pending_job() {}
-        })
-        .await;
+                deadline.arm();
+                let finalized = cloned_this.finalize_async(ctx.clone()).await;
+                deadline.disarm();
+                if let Err(e) = finalized {
+                    log::error!(
+                        "[function:{}] Fatal error! Failed to finalize JavaScript environment: {:?}",
+                        cloned_this.name(),
+                        e
+                    );
+                }
+                if let Ok(cleanup) = ctx.globals().get::<_, js::Function>("__pnex_flow_clearTimers") {
+                    let _ = cleanup.call::<_, ()>(());
+                }
+                while ctx.execute_pending_job() {}
+            })
+            .await;
 
         js_rt.run_gc().await;
         js_rt.idle().await;
@@ -702,17 +723,8 @@ impl FunctionNode {
         // js::Class::<env_class::EnvClass>::register(&ctx)?;
         // js::Class::<pnex_flow_class::PnexFlowClass>::register(&ctx)?;
 
-        ::rquickjs_extra::console::init(ctx)?;
+        host_globals::init(ctx)?;
         ctx.globals().set("__pnex_flow", pnex_flow_class::PnexFlowClass::default())?;
-
-        /*
-        {
-            ::llrt_modules::timers::init_timers(&ctx)?;
-            let (_module, module_eval) = js::Module::evaluate_def::<llrt_modules::timers::TimersModule, _>(ctx.clone(), "timers")?;
-            module_eval.into_future().await?;
-        }
-        */
-        ::rquickjs_extra::timers::init(ctx)?;
 
         ctx.globals().set("env", env_class::EnvClass::new(self.envs()))?;
         ctx.globals().set("node", node_class::NodeClass::new(self))?;
@@ -809,6 +821,23 @@ mod tests {
             let msgs = engine.run_once_with_inject(1, std::time::Duration::from_secs(5), msgs_to_inject).await.unwrap();
             assert_eq!(msgs.len(), 1);
         }
+    }
+
+    /// A queued job that fails after its message must not stop the node.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn test_a_failed_job_keeps_the_node_alive() {
+        let flows_json = json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "type": "function", "z": "100", "wires": [["2"]],
+             "func": "setImmediate(() => { throw new Error('late'); });
+                      setTimeout(() => { throw new Error('later'); }, 4);
+                      Promise.resolve().then(() => { throw new Error('rejected'); }); return msg;"},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]);
+        let engine = crate::runtime::engine::build_test_engine(flows_json).unwrap();
+        let msgs = (0..5).map(|_| (ElementId::with_u64(1), Msg::default())).collect();
+        let msgs = engine.run_once_with_inject(5, std::time::Duration::from_secs(5), msgs).await.unwrap();
+        assert_eq!(msgs.len(), 5);
     }
 
     /// One worker and no thread for the scripts: a context store that waits, an `await` in a script

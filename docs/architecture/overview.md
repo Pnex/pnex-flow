@@ -352,8 +352,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D29 A slow Editor connection loses its oldest messages**: Upstream keeps the messages for a slow `/comms` connection without a limit. PNeX Flow keeps 100 messages for each connection. When a connection lags, it skips the oldest messages, logs a warning and stays open. This keeps the memory bounded on an embedded device.
 - **D30 One thread runs the Flows by default**: the `pnex-flow` binary uses one thread, and the scripts of the `function` nodes run on it. This uses the least CPU and memory. A busy script stops the other Nodes until its limit of 10 s. `--threads` or `runtime.threads` sets more threads, and each `function` node then has its own thread. An embedder of `pnex-flow-core` keeps one thread for each `function` node, unless it sets `runtime.flow.function_thread` to `false`.
 - **D31 The release build optimises the speed**: `opt-level = 3`, not `"z"`. The binary grows from 17 MB to 26 MB, and the CPU cost of an HTTP request goes down by about 25 % (`performance.md`).
+- **D32 QuickJS through the official `rquickjs` 0.12.2, without a JIT**: the JIT of the `quickjs-jit` fork was two times slower than its own interpreter in our loop. Versions 0.13 and 0.14 crash when a time limit stops `array.find`. In version 0.15, a failed job stops the Node. `.cargo/config.toml` builds QuickJS with `-fno-semantic-interposition`. Without this flag, a long loop takes about 45 % more time. Cargo does not read this file in a submodule. Thus an embedder must set the flag in its own repository.
 
-Next free number: **D32**.
+Next free number: **D33**.
 
 ## 6. Remaining work
 

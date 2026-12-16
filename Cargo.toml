@@ -75,22 +75,15 @@ inventory = "0.3"
 uuid = { version = "1.0", features = ["v4", "serde"] }
 futures = "0.3"
 futures-util = "0.3"
-rquickjs = { version = "0.11", features = [
+# Not 0.13 or 0.14: a time limit during `array.find` crashes the process (quickjs-ng #1826).
+# Not 0.15 as it is: a queued job that fails cancels the closure of `async_with`, thus the node.
+rquickjs = { version = "0.12.2", features = [
     "chrono",
     "loader",
-    "allocator",
     "either",
-    "classes",
-    "properties",
-    "array-buffer",
     "macro",
     "futures",
     "parallel",
-] }
-#llrt_modules = { git = "https://github.com/awslabs/llrt.git", default-features = false, package = "llrt_modules", features = ["buffer", "timers"]}
-rquickjs-extra = { version = "0.2", default-features = false, features = [
-    "timers",
-    "console",
 ] }
 log4rs = { version = "1", features = [
     "console_appender",

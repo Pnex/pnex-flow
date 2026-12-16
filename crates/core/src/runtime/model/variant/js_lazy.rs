@@ -6,7 +6,7 @@
 
 use std::mem::MaybeUninit;
 
-use rquickjs::class::{JsCell, JsClass, Trace, Tracer, Writable};
+use rquickjs::class::{ClassKind, JsCell, JsClass, Trace, Tracer, Writable};
 use rquickjs::function::{Constructor, Params};
 use rquickjs::object::Property;
 use rquickjs::{Class, Ctx, IntoJs, JsLifetime, Object, Result, Value, qjs};
@@ -34,7 +34,7 @@ impl<'js> Trace<'js> for LazyValue<'js> {
 
 impl<'js> JsClass<'js> for LazyValue<'js> {
     const NAME: &'static str = "LazyValue";
-    const CALLABLE: bool = true;
+    const KIND: ClassKind = ClassKind::Callable;
     type Mutable = Writable;
 
     fn constructor(_ctx: &Ctx<'js>) -> Result<Option<Constructor<'js>>> {
