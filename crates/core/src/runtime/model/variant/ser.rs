@@ -91,7 +91,7 @@ impl<'de> Deserialize<'de> for Variant {
             where
                 E: de::Error,
             {
-                Ok(Variant::Number(serde_json::Number::from_f64(value).unwrap()))
+                Ok(Variant::from(value))
             }
 
             fn visit_str<E>(self, value: &str) -> Result<Variant, E>

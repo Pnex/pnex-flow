@@ -58,6 +58,10 @@ impl From<f32> for Variant {
 
 impl From<f64> for Variant {
     fn from(f: f64) -> Self {
+        // JavaScript has one number type: `1.0` is `1`, also in a text. Above 2^53, a float stays a float.
+        if f.fract() == 0.0 && f.abs() <= 9_007_199_254_740_992.0 {
+            return Variant::from(f as i64);
+        }
         serde_json::Number::from_f64(f).map_or(Variant::NonFinite(f), Variant::Number)
     }
 }
@@ -123,7 +127,10 @@ impl<'a> From<Cow<'a, str>> for Variant {
 
 impl From<serde_json::Number> for Variant {
     fn from(f: serde_json::Number) -> Self {
-        Variant::Number(f)
+        match f.as_f64() {
+            Some(float) if f.is_f64() => Variant::from(float),
+            _ => Variant::Number(f),
+        }
     }
 }
 
@@ -150,11 +157,11 @@ impl From<serde_json::Value> for Variant {
         match jv {
             serde_json::Value::Null => Variant::Null,
             serde_json::Value::Bool(boolean) => Variant::from(boolean),
-            serde_json::Value::Number(number) => Variant::Number(number),
-            serde_json::Value::String(string) => Variant::String(string.to_owned()),
-            serde_json::Value::Array(array) => Variant::Array(array.iter().map(Variant::from).collect()),
+            serde_json::Value::Number(number) => Variant::from(number),
+            serde_json::Value::String(string) => Variant::String(string),
+            serde_json::Value::Array(array) => Variant::Array(array.into_iter().map(Variant::from).collect()),
             serde_json::Value::Object(object) => {
-                let new_map: VariantObjectMap = object.iter().map(|(k, v)| (k.to_owned(), Variant::from(v))).collect();
+                let new_map: VariantObjectMap = object.into_iter().map(|(k, v)| (k, Variant::from(v))).collect();
                 Variant::Object(new_map)
             }
         }
@@ -166,7 +173,7 @@ impl From<&serde_json::Value> for Variant {
         match jv {
             serde_json::Value::Null => Variant::Null,
             serde_json::Value::Bool(boolean) => Variant::from(*boolean),
-            serde_json::Value::Number(number) => Variant::Number(number.clone()),
+            serde_json::Value::Number(number) => Variant::from(number.clone()),
             serde_json::Value::String(string) => Variant::String(string.clone()),
             serde_json::Value::Array(array) => Variant::Array(array.iter().map(Variant::from).collect()),
             serde_json::Value::Object(object) => {

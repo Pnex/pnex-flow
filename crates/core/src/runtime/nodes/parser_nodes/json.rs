@@ -131,7 +131,7 @@ impl JsonNode {
                     .collect();
                 if !errors.is_empty() {
                     if matches!(value, Variant::String(_)) && self.config.action != JsonAction::Stringify {
-                        msg_guard.set_nav(&self.config.property, json_value_to_variant(instance), true)?;
+                        msg_guard.set_nav(&self.config.property, Variant::from(instance), true)?;
                     }
                     let details = errors
                         .iter()
@@ -144,7 +144,7 @@ impl JsonNode {
                         })
                         .collect::<Vec<_>>()
                         .join(", ");
-                    msg_guard.set("schemaError".into(), json_value_to_variant(JsonValue::Array(errors)));
+                    msg_guard.set("schemaError".into(), Variant::from(JsonValue::Array(errors)));
                     return Err(
                         crate::PnexFlowError::InvalidOperation(format!("json.errors.schema-error: {details}")).into()
                     );
@@ -265,7 +265,7 @@ impl JsonNode {
 
     fn parse_json_string(&self, s: &str) -> crate::Result<Variant> {
         match serde_json::from_str::<JsonValue>(s) {
-            Ok(parsed_json) => Ok(json_value_to_variant(parsed_json)),
+            Ok(parsed_json) => Ok(Variant::from(parsed_json)),
             Err(e) => Err(crate::PnexFlowError::InvalidOperation(js_json_error(s, &e)).into()),
         }
     }
@@ -567,24 +567,6 @@ fn schema_error_to_ajv(error: &jsonschema::ValidationError<'_>, schema: &JsonVal
         }
     }
     json!({"keyword": keyword, "dataPath": data_path, "schemaPath": format!("#{}", error.schema_path), "params": params, "message": message})
-}
-
-/// Convert a JSON value to a Variant
-fn json_value_to_variant(json_value: JsonValue) -> Variant {
-    match json_value {
-        JsonValue::Null => Variant::Null,
-        JsonValue::Bool(b) => Variant::Bool(b),
-        JsonValue::Number(n) => Variant::Number(n),
-        JsonValue::String(s) => Variant::String(s),
-        JsonValue::Array(arr) => {
-            let variants: Vec<Variant> = arr.into_iter().map(json_value_to_variant).collect();
-            Variant::Array(variants)
-        }
-        JsonValue::Object(obj) => {
-            let map: VariantObjectMap = obj.into_iter().map(|(k, v)| (k, json_value_to_variant(v))).collect();
-            Variant::Object(map)
-        }
-    }
 }
 
 /// Convert a Variant to a JSON value
