@@ -176,7 +176,7 @@ members = ["crates/*", "node-plugins/*"]
 resolver = "2"
 
 [workspace.package]
-version = "5.0.10-beta.1"
+version = "5.0.10-beta.2"
 
 [package.metadata.bundle]
 identifier = "io.pnex.flow"
