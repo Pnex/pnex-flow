@@ -4,6 +4,8 @@ use std::ops::{Index, IndexMut};
 use std::str::FromStr;
 use std::sync::Arc;
 
+#[cfg(feature = "js")]
+use crate::runtime::model::variant::js_lazy;
 use serde::de;
 use serde::ser::SerializeMap;
 use tokio::sync::RwLock;
@@ -295,8 +297,13 @@ impl<'js> js::FromJs<'js> for Msg {
             js::Type::Object => {
                 if let Some(jo) = jv.as_object() {
                     let mut body = VariantObjectMap::new();
-                    for result in jo.props::<String, js::Value>() {
-                        match result {
+                    for key in jo.keys::<String>() {
+                        let key = key?;
+                        if let Some(value) = js_lazy::unread(jo, &key) {
+                            body.insert(key, value);
+                            continue;
+                        }
+                        match jo.get::<_, js::Value>(key.as_str()).map(|value| (key, value)) {
                             Ok((ref k, v)) => match k.as_str() {
                                 wellknown::MSG_ID_PROPERTY if v.is_string() => {
                                     // The id is re-normalised to the canonical 16-hex string form so
@@ -348,8 +355,12 @@ impl<'js> js::FromJs<'js> for Msg {
 impl<'js> js::IntoJs<'js> for Msg {
     fn into_js(self, ctx: &js::Ctx<'js>) -> js::Result<js::Value<'js>> {
         let msg_id = self.id();
-        let jsv = self.body.into_js(ctx)?;
-        let obj = jsv.as_object().unwrap();
+        let obj = js::Object::new(ctx.clone())?;
+        if let Variant::Object(body) = self.body {
+            for (key, value) in body {
+                js_lazy::set_lazy(&obj, key, value)?;
+            }
+        }
         if let Some(msg_id) = msg_id {
             let msgid_atom = wellknown::MSG_ID_PROPERTY.into_js(ctx)?;
             obj.set(msgid_atom, msg_id.to_string().into_js(ctx))?;
@@ -363,7 +374,7 @@ impl<'js> js::IntoJs<'js> for Msg {
             let link_source_buffer = js::ArrayBuffer::new(ctx.clone(), link_source_bytes)?;
             obj.set(link_source_atom, link_source_buffer)?;
         }
-        Ok(jsv)
+        Ok(obj.into_value())
     }
 }
 

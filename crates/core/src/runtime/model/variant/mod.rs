@@ -15,6 +15,8 @@ use crate::*;
 use super::propex::PropexSegment;
 
 #[cfg(feature = "js")]
+pub(crate) mod js_lazy;
+#[cfg(feature = "js")]
 mod js_support;
 
 mod array;
