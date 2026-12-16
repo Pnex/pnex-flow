@@ -77,12 +77,13 @@ fn is_large(value: &Variant) -> bool {
 }
 
 /// `object[key] = value`, with an accessor when `value` is large.
-pub(crate) fn set_lazy<'js>(object: &Object<'js>, key: String, value: Variant) -> Result<()> {
-    if !is_large(&value) {
+pub(crate) fn set_lazy<'js>(object: &Object<'js>, key: &str, value: &Variant) -> Result<()> {
+    if !is_large(value) {
         return object.set(key, value);
     }
     let ctx = object.ctx();
-    let lazy = Class::instance(ctx.clone(), LazyValue { key: key.clone(), variant: value, read: None })?.into_value();
+    let lazy = Class::instance(ctx.clone(), LazyValue { key: key.to_owned(), variant: value.clone(), read: None })?
+        .into_value();
     let flags = (qjs::JS_PROP_CONFIGURABLE | qjs::JS_PROP_ENUMERABLE) as qjs::c_int;
     // SAFETY: `object` and `lazy` are live values of `ctx`. The definition takes one reference for
     // the getter and one for the setter, and the atom is freed once.

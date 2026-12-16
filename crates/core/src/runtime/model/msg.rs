@@ -356,7 +356,7 @@ impl<'js> js::IntoJs<'js> for Msg {
     fn into_js(self, ctx: &js::Ctx<'js>) -> js::Result<js::Value<'js>> {
         let msg_id = self.id();
         let obj = js::Object::new(ctx.clone())?;
-        if let Variant::Object(body) = self.body {
+        if let Variant::Object(body) = &self.body {
             for (key, value) in body {
                 js_lazy::set_lazy(&obj, key, value)?;
             }

@@ -14,6 +14,7 @@ use js::FromJs;
 use js::IntoJs;
 
 use crate::runtime::flow::Flow;
+use crate::runtime::model::variant::js_support::is_binary;
 use crate::runtime::nodes::*;
 use crate::runtime::usage;
 use pnex_flow_macro::*;
@@ -339,7 +340,7 @@ impl FunctionNode {
                 let res = {
                     let msg_guard = msg.write().await;
                     msg_deadline.arm();
-                    let cpu_start = usage::thread_cpu_ns();
+                    let cpu_start = if this_node.own_thread { usage::thread_cpu_ns() } else { 0 };
                     // This gonna eat the msg and produce a new one
                     let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
                     msg_deadline.disarm();
@@ -459,7 +460,7 @@ impl FunctionNode {
                 \n{}\n
             }}
 
-            async function __el_user_func(msg, __done__) {{ 
+            {}function __el_user_func(msg, __done__) {{ 
                 let global = __pnex_flowGlobalContext; 
                 let flow = __pnex_flowFlowContext; 
                 let context = __pnex_flowNodeContext; 
@@ -476,6 +477,8 @@ impl FunctionNode {
             }}
             ",
             function_config.initialize.unwrap_or("".to_owned()),
+            // Upstream always has an async function. Without `await`, the promise is a pure cost.
+            if function_config.func.as_deref().is_some_and(|func| func.contains("await")) { "async " } else { "" },
             function_config.func.unwrap_or("return msg;".to_owned()),
             function_config.finalize.unwrap_or("".to_owned()),
         );
@@ -521,9 +524,12 @@ impl FunctionNode {
         self.arm_script_timeout();
         // `call` runs the function body up to its first `await`, so a synchronous `while(1){}` is
         // interrupted here rather than in `into_future`.
-        let call_result = user_func.call::<_, rquickjs::Promise>(args);
-        let outcome: js::Result<js::Value> = match call_result {
-            Ok(promised) => promised.into_future().await,
+        let outcome: js::Result<js::Value> = match user_func.call::<_, js::Value>(args) {
+            // An async script, or a script that returns a promise.
+            Ok(value) => match value.try_into_promise() {
+                Ok(promise) => promise.into_future().await,
+                Err(value) => Ok(value),
+            },
             Err(e) => Err(e),
         };
         let timed_out = self.script_timed_out();
@@ -605,12 +611,7 @@ impl FunctionNode {
                                     if obj.is_null() || obj.is_undefined() {
                                         continue;
                                     }
-                                    if !obj.is_object()
-                                        || obj.is_array()
-                                        || obj
-                                            .as_object()
-                                            .is_some_and(|o| o.is_array_buffer() || o.is_typed_array::<u8>())
-                                    {
+                                    if !obj.is_object() || obj.is_array() || obj.as_object().is_some_and(is_binary) {
                                         self.publish_node_log(
                                             "ERROR",
                                             "function.error.non-message-returned".to_owned(),
@@ -644,7 +645,7 @@ impl FunctionNode {
 
             // Returns single Msg
             js::Type::Object => {
-                if js_result.as_object().is_some_and(|o| o.is_array_buffer() || o.is_typed_array::<u8>()) {
+                if js_result.as_object().is_some_and(is_binary) {
                     self.publish_node_log("ERROR", "function.error.non-message-returned".to_owned());
                     return Ok(items);
                 }

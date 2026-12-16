@@ -41,6 +41,13 @@ fn is_plain_object(obj: &js::Object<'_>) -> bool {
     obj.get_prototype().is_none_or(|prototype| prototype.get_prototype().is_none())
 }
 
+/// An `ArrayBuffer` or a `Uint8Array`. The test of an `ArrayBuffer` builds and drops a `TypeError`
+/// for any other object, so a plain object does not reach it.
+#[cfg(feature = "js")]
+pub(crate) fn is_binary(obj: &js::Object<'_>) -> bool {
+    !is_plain_object(obj) && (obj.is_typed_array::<u8>() || obj.is_array_buffer())
+}
+
 #[cfg(feature = "js")]
 fn from_js_props<'js>(
     ctx: &js::Ctx<'js>,
@@ -165,15 +172,29 @@ fn from_js_value<'js>(
 #[cfg(feature = "js")]
 impl<'js> js::IntoJs<'js> for Variant {
     fn into_js(self, ctx: &js::Ctx<'js>) -> js::Result<js::Value<'js>> {
+        (&self).into_js(ctx)
+    }
+}
+
+/// By reference: the maps of a message are shared, and taking their entries would copy them first.
+#[cfg(feature = "js")]
+impl<'js> js::IntoJs<'js> for &Variant {
+    fn into_js(self, ctx: &js::Ctx<'js>) -> js::Result<js::Value<'js>> {
         use js::function::Constructor;
 
         match self {
-            Variant::Array(arr) => arr.into_js(ctx),
+            Variant::Array(arr) => {
+                let array = js::Array::new(ctx.clone())?;
+                for (index, value) in arr.iter().enumerate() {
+                    array.set(index, value)?;
+                }
+                Ok(array.into_value())
+            }
 
             Variant::Bool(b) => b.into_js(ctx),
 
             // Node-RED gives a `Buffer`, which is a Uint8Array.
-            Variant::Bytes(bytes) => Ok(js::TypedArray::<u8>::new(ctx.clone(), bytes)?.into_value()),
+            Variant::Bytes(bytes) => Ok(js::TypedArray::<u8>::new_copy(ctx.clone(), bytes)?.into_value()),
 
             Variant::Number(num) => {
                 // Integers must be tested before floats: `serde_json::Number::as_f64` also answers
@@ -199,12 +220,12 @@ impl<'js> js::IntoJs<'js> for Variant {
                 // Set the keys one by one, in order, so the JS object sees the same key order.
                 let obj = js::Object::new(ctx.clone())?;
                 for (key, value) in map {
-                    obj.set(key, value)?;
+                    obj.set(key.as_str(), value)?;
                 }
                 Ok(obj.into_value())
             }
 
-            Variant::String(s) => s.into_js(ctx),
+            Variant::String(s) => s.as_str().into_js(ctx),
 
             Variant::Date(t) => t.into_js(ctx),
 
@@ -223,13 +244,13 @@ impl<'js> js::IntoJs<'js> for Variant {
                     Ok(ctor) if e.name.ends_with("Error") => (ctor, false),
                     _ => (globals.get::<_, Constructor>("Error")?, true),
                 };
-                let error: js::Object = error_ctor.construct((e.message,))?;
+                let error: js::Object = error_ctor.construct((e.message.as_str(),))?;
                 // Not enumerable, as on a JavaScript `Error`.
                 if own_name {
-                    error.prop("name", js::object::Property::from(e.name).writable().configurable())?;
+                    error.prop("name", js::object::Property::from(e.name.as_str()).writable().configurable())?;
                 }
-                if let Some(stack) = e.stack {
-                    error.prop("stack", js::object::Property::from(stack).writable().configurable())?;
+                if let Some(stack) = &e.stack {
+                    error.prop("stack", js::object::Property::from(stack.as_str()).writable().configurable())?;
                 }
                 Ok(error.into_value())
             }

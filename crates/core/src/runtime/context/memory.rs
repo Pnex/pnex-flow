@@ -37,6 +37,14 @@ impl Usage {
     /// Record the bytes now held under `key`, read from the scope itself.
     fn measure(&mut self, scope: &str, key: &str, scope_map: Option<&Variant>) {
         let bytes = scope_map.and_then(|m| m.as_object()).and_then(|m| m.get(key)).map_or(0, approx_bytes);
+        // Most of the writes are to a known key: no new text for them.
+        if bytes != 0
+            && let Some(slot) = self.per_key.get_mut(scope).and_then(|keys| keys.get_mut(key))
+        {
+            self.total = self.total - *slot + bytes;
+            *slot = bytes;
+            return;
+        }
         let keys = self.per_key.entry(scope.to_owned()).or_default();
         let old = if bytes == 0 { keys.remove(key) } else { keys.insert(key.to_owned(), bytes) };
         self.total = self.total - old.unwrap_or(0) + bytes;
@@ -180,7 +188,10 @@ impl ContextStore for MemoryContextStore {
         let freed = if path.len() == 1 { usage.get(scope, &key) } else { 0 };
         usage.check(usage.total - freed + approx_bytes(&value))?;
 
-        let scope_map = scopes.entry(scope.to_string()).or_insert_with(Variant::empty_object);
+        if !scopes.contains_key(scope) {
+            scopes.insert(scope.to_owned(), Variant::empty_object());
+        }
+        let scope_map = scopes.get_mut(scope).expect("the scope is there");
         let result = scope_map.set_segs_property(path, value, true);
         usage.measure(scope, &key, Some(scope_map));
         result

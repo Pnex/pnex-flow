@@ -14,7 +14,7 @@ mod error;
 mod msg;
 mod red_types;
 mod settings;
-mod variant;
+pub(crate) mod variant;
 
 pub mod json;
 pub mod propex;

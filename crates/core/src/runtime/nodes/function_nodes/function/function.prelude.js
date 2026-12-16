@@ -1254,9 +1254,9 @@ Object.defineProperty(globalThis, '__pnex_flow_reconcileLinkReturn', {
 // callbacks and the key checks, and makes `flow` and `global` fixed, hidden properties.
 (function () {
     function validateContextKey(key) {
-        const keys = Array.isArray(key) ? key : [key];
-        if (!keys.length) { return false; }
-        for (const k of keys) {
+        if (typeof key === "string") { return key.length > 0; }
+        if (!Array.isArray(key) || !key.length) { return false; }
+        for (const k of key) {
             if (typeof k !== "string" || !k.length) { return false; }
         }
         return true;
