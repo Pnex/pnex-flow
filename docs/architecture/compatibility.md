@@ -104,6 +104,7 @@ Known Out-of-scope features:
 | External modules of the `function` node (`libs`) | deploy error, as upstream with `functionExternalModules: false` |
 | Node modules written in JavaScript (`RED.nodes.registerType`) | no loader. Node types are Rust and register at build time (D5). A package of `<userDir>/node_modules` with a JavaScript Node is not loaded, the log says it. Subflow modules load (D23, `palette.md`) |
 | `$moment` in JSONata | expression error |
+| A partial (`{{>name}}`) in a `template` node | node error `NotSupported`. Upstream also fails, with `tokens.forEach is not a function` |
 | `httpNodeMiddleware` (an express middleware function) | `NotSupported` at start |
 | A regular expression in the URL of an `http in` Node (`/a/:id(\d+)`) | `NotSupported` at deploy |
 | A `logging` logger with a JavaScript `handler` | `NotSupported` when the Engine loads |

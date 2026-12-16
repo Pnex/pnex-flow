@@ -353,7 +353,7 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D30 One thread runs the Flows by default**: the `pnex-flow` binary uses one thread, and the scripts of the `function` nodes run on it. This uses the least CPU and memory. A busy script stops the other Nodes until its limit of 10 s. `--threads` or `runtime.threads` sets more threads, and each `function` node then has its own thread. An embedder of `pnex-flow-core` keeps one thread for each `function` node, unless it sets `runtime.flow.function_thread` to `false`.
 - **D31 The release build optimises the speed**: `opt-level = 3`, not `"z"`. The binary grows from 17 MB to 26 MB, and the CPU cost of an HTTP request goes down by about 25 % (`performance.md`).
 
-Next free number: **D30**.
+Next free number: **D32**.
 
 ## 6. Remaining work
 

@@ -22,6 +22,7 @@ PNeX Flow is under the Apache License 2.0, as EdgeLinkd and Node-RED are. We kee
 | Editor and Node HTML (`3rd-party/node-red`) | OpenJS Foundation and contributors | Apache-2.0 | the submodule as it is, `NOTICE`, About text |
 | Extra Node HTML (`3rd-party/node-red-nodes`) | OpenJS Foundation and contributors | Apache-2.0 | the submodule as it is |
 | Encoding tables | iconv-lite | MIT | the MIT notice in the generated tables |
+| Template renderer (`crates/core/src/text/mustache.rs`) | mustache.js | MIT | the MIT notice in the file |
 
 ## 4. Requirements
 
