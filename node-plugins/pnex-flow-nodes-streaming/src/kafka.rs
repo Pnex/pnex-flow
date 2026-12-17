@@ -329,6 +329,8 @@ impl KafkaOutNode {
             .client()
             .await?
             .producer()
+            // The default (16 KB) sends messages of 10 KB one at a time. A broker takes 1 MB at most.
+            .batch_size(128 << 10)
             .acks(self.acks)
             .idempotent(matches!(self.acks, Acks::All))
             .compression(self.compression)
