@@ -1,5 +1,5 @@
-use serde::Deserialize;
-use serde_json::{Number, Value as JsonValue};
+use serde::{Deserialize, Serialize, Serializer};
+use serde_json::Value as JsonValue;
 use std::sync::Arc;
 
 use crate::runtime::flow::Flow;
@@ -110,50 +110,50 @@ impl JsonNode {
             return self.fan_out_one(Envelope { port: 0, msg }, CancellationToken::new()).await;
         }
 
-        let property_value = msg_guard.get_nav(&self.config.property).cloned();
-
-        if let Some(value) = property_value {
-            if let Some(validator) = &validator {
-                let instance = match &value {
-                    Variant::String(text) => variant_to_json_value(&self.parse_json_string(text)?),
-                    Variant::Bytes(bytes) => {
-                        let text = String::from_utf8_lossy(bytes);
-                        serde_json::from_str(&text)
-                            .map_err(|error| crate::PnexFlowError::InvalidOperation(js_json_error(&text, &error)))?
-                    }
-                    _ => variant_to_json_value(&value),
-                };
-                let errors: Vec<_> = validator
-                    .iter_errors(&instance)
-                    .flat_map(|error| {
-                        schema_errors_to_ajv(&error, &variant_to_json_value(schema_value.as_ref().unwrap()), &instance)
-                    })
-                    .collect();
-                if !errors.is_empty() {
-                    if matches!(value, Variant::String(_)) && self.config.action != JsonAction::Stringify {
-                        msg_guard.set_nav(&self.config.property, Variant::from(instance), true)?;
-                    }
-                    let details = errors
-                        .iter()
-                        .map(|error| {
-                            format!(
-                                "data{} {}",
-                                error["dataPath"].as_str().unwrap_or(""),
-                                error["message"].as_str().unwrap_or("")
-                            )
-                        })
-                        .collect::<Vec<_>>()
-                        .join(", ");
-                    msg_guard.set("schemaError".into(), Variant::from(JsonValue::Array(errors)));
-                    return Err(
-                        crate::PnexFlowError::InvalidOperation(format!("json.errors.schema-error: {details}")).into()
-                    );
+        if let Some(validator) = &validator
+            && let Some(value) = msg_guard.get_nav(&self.config.property).cloned()
+        {
+            let instance = match &value {
+                Variant::String(text) => variant_to_json_value(&self.parse_json_string(text)?),
+                Variant::Bytes(bytes) => {
+                    let text = String::from_utf8_lossy(bytes);
+                    serde_json::from_str(&text)
+                        .map_err(|error| crate::PnexFlowError::InvalidOperation(js_json_error(&text, &error)))?
                 }
-                msg_guard.remove("schema");
+                _ => variant_to_json_value(&value),
+            };
+            let errors: Vec<_> = validator
+                .iter_errors(&instance)
+                .flat_map(|error| {
+                    schema_errors_to_ajv(&error, &variant_to_json_value(schema_value.as_ref().unwrap()), &instance)
+                })
+                .collect();
+            if !errors.is_empty() {
+                if matches!(value, Variant::String(_)) && self.config.action != JsonAction::Stringify {
+                    msg_guard.set_nav(&self.config.property, Variant::from(instance), true)?;
+                }
+                let details = errors
+                    .iter()
+                    .map(|error| {
+                        format!(
+                            "data{} {}",
+                            error["dataPath"].as_str().unwrap_or(""),
+                            error["message"].as_str().unwrap_or("")
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                msg_guard.set("schemaError".into(), Variant::from(JsonValue::Array(errors)));
+                return Err(
+                    crate::PnexFlowError::InvalidOperation(format!("json.errors.schema-error: {details}")).into()
+                );
             }
+            msg_guard.remove("schema");
+        }
 
+        if let Some(value) = msg_guard.get_nav(&self.config.property) {
             // Check if this value should be processed
-            if !self.should_process(&value) {
+            if !self.should_process(value) {
                 // Just pass through without processing
                 drop(msg_guard);
                 return self.fan_out_one(Envelope { port: 0, msg }, CancellationToken::new()).await;
@@ -162,12 +162,12 @@ impl JsonNode {
             let result = match self.config.action {
                 JsonAction::Auto => {
                     // Auto-detect: if string or buffer, try to parse; if object/array/bool/number, stringify
-                    match &value {
+                    match value {
                         Variant::String(s) => self.parse_json_string(s),
                         Variant::Bytes(bytes) => {
                             // Handle byte arrays (like Node.js Buffer)
-                            match String::from_utf8(bytes.clone()) {
-                                Ok(utf8_string) => self.parse_json_string(&utf8_string),
+                            match std::str::from_utf8(bytes) {
+                                Ok(utf8_string) => self.parse_json_string(utf8_string),
                                 Err(_) => Err(crate::PnexFlowError::InvalidOperation(
                                     "Buffer contains invalid UTF-8".to_string(),
                                 )
@@ -180,21 +180,21 @@ impl JsonNode {
                         | Variant::Bool(_)
                         | Variant::Number(_)
                         | Variant::NonFinite(_)
-                        | Variant::Error(_) => self.stringify_value(&value),
+                        | Variant::Error(_) => self.stringify_value(value),
                         Variant::Null | Variant::Date(_) | Variant::Regexp(_) => {
                             // Pass through without processing
-                            Ok(value)
+                            Ok(value.clone())
                         }
                     }
                 }
                 JsonAction::Parse => {
                     // Force parsing string to object
-                    match &value {
+                    match value {
                         Variant::String(s) => self.parse_json_string(s),
                         Variant::Bytes(bytes) => {
                             // Handle byte arrays
-                            match String::from_utf8(bytes.clone()) {
-                                Ok(utf8_string) => self.parse_json_string(&utf8_string),
+                            match std::str::from_utf8(bytes) {
+                                Ok(utf8_string) => self.parse_json_string(utf8_string),
                                 Err(_) => Err(crate::PnexFlowError::InvalidOperation(
                                     "Buffer contains invalid UTF-8".to_string(),
                                 )
@@ -238,13 +238,13 @@ impl JsonNode {
                         | Variant::Date(_)
                         | Variant::Regexp(_) => {
                             // Already an object or other type, pass through
-                            Ok(value)
+                            Ok(value.clone())
                         }
                     }
                 }
                 JsonAction::Stringify => {
                     // Force stringifying object to JSON string
-                    self.stringify_value(&value)
+                    self.stringify_value(value)
                 }
             };
 
@@ -264,17 +264,14 @@ impl JsonNode {
     }
 
     fn parse_json_string(&self, s: &str) -> crate::Result<Variant> {
-        match serde_json::from_str::<JsonValue>(s) {
-            Ok(parsed_json) => Ok(Variant::from(parsed_json)),
-            Err(e) => Err(crate::PnexFlowError::InvalidOperation(js_json_error(s, &e)).into()),
-        }
+        Variant::from_json_str(s).map_err(|e| crate::PnexFlowError::InvalidOperation(js_json_error(s, &e)).into())
     }
 
     fn stringify_value(&self, value: &Variant) -> crate::Result<Variant> {
         if let Variant::String(s) = value {
             return Ok(Variant::String(s.clone()));
         }
-        let json_value = variant_to_json_value(value);
+        let json_value = AsJson(value);
         let json_string = if self.config.pretty {
             serde_json::to_string_pretty(&json_value)
                 .map_err(|e| crate::PnexFlowError::InvalidOperation(format!("JSON stringify error: {e}")))?
@@ -571,42 +568,23 @@ fn schema_error_to_ajv(error: &jsonschema::ValidationError<'_>, schema: &JsonVal
 
 /// Convert a Variant to a JSON value
 fn variant_to_json_value(variant: &Variant) -> JsonValue {
-    match variant {
-        Variant::Null => JsonValue::Null,
-        Variant::Bool(b) => JsonValue::Bool(*b),
-        Variant::Number(n) => JsonValue::Number(n.clone()),
-        // `JSON.stringify`: `null` for a non-finite number, `{}` for an `Error`.
-        Variant::NonFinite(_) => JsonValue::Null,
-        Variant::Error(_) => JsonValue::Object(Default::default()),
-        Variant::String(s) => JsonValue::String(s.clone()),
-        Variant::Array(arr) => {
-            let json_array: Vec<JsonValue> = arr.iter().map(variant_to_json_value).collect();
-            JsonValue::Array(json_array)
-        }
-        Variant::Object(obj) => {
-            let json_obj: serde_json::Map<String, JsonValue> =
-                obj.iter().map(|(k, v)| (k.clone(), variant_to_json_value(v))).collect();
-            JsonValue::Object(json_obj)
-        }
-        Variant::Date(d) => {
-            // Convert SystemTime to ISO 8601 string
-            match d.duration_since(std::time::UNIX_EPOCH) {
-                Ok(duration) => {
-                    let timestamp = duration.as_secs();
-                    // Simple ISO 8601 format - could use chrono for better formatting
-                    JsonValue::String(format!("{timestamp}Z"))
-                }
-                Err(_) => JsonValue::Null,
-            }
-        }
-        Variant::Regexp(r) => {
-            // Convert regex to string representation
-            JsonValue::String(format!("/{r}/"))
-        }
-        Variant::Bytes(bytes) => {
-            // Convert bytes to array of numbers (like Node.js Buffer)
-            let byte_array: Vec<JsonValue> = bytes.iter().map(|&b| JsonValue::Number(Number::from(b))).collect();
-            JsonValue::Array(byte_array)
+    serde_json::to_value(AsJson(variant)).unwrap_or_default()
+}
+
+/// The JSON form that this node gives to a value.
+struct AsJson<'a>(&'a Variant);
+
+impl Serialize for AsJson<'_> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self.0 {
+            Variant::Array(items) => serializer.collect_seq(items.iter().map(AsJson)),
+            Variant::Object(map) => serializer.collect_map(map.iter().map(|(key, value)| (key, AsJson(value)))),
+            Variant::Date(date) => match date.duration_since(std::time::UNIX_EPOCH) {
+                Ok(duration) => serializer.collect_str(&format_args!("{}Z", duration.as_secs())),
+                Err(_) => serializer.serialize_unit(),
+            },
+            Variant::Regexp(regexp) => serializer.collect_str(&format_args!("/{regexp}/")),
+            other => other.serialize(serializer),
         }
     }
 }

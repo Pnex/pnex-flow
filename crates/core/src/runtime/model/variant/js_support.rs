@@ -180,13 +180,54 @@ impl<'js> js::IntoJs<'js> for Variant {
 #[cfg(feature = "js")]
 impl<'js> js::IntoJs<'js> for &Variant {
     fn into_js(self, ctx: &js::Ctx<'js>) -> js::Result<js::Value<'js>> {
+        self.to_js(ctx, &mut Keys::default())
+    }
+}
+
+/// The property names of one conversion. QuickJS hashes a name to find its atom, and the objects of
+/// an array have the same names.
+#[cfg(feature = "js")]
+#[derive(Default)]
+struct Keys<'a, 'js> {
+    atoms: Vec<(&'a str, js::Atom<'js>)>,
+    /// The name after the last one that was found: objects with the same shape read in order.
+    next: usize,
+}
+
+#[cfg(feature = "js")]
+impl<'a, 'js> Keys<'a, 'js> {
+    /// Above this number, a scan costs more than the hash.
+    const MAX: usize = 32;
+
+    fn atom(&mut self, ctx: &js::Ctx<'js>, key: &'a str) -> js::Result<js::Atom<'js>> {
+        let found = match self.atoms.get(self.next) {
+            Some((name, _)) if *name == key => Some(self.next),
+            _ => self.atoms.iter().position(|(name, _)| *name == key),
+        };
+        if let Some(index) = found {
+            self.next = index + 1;
+            return Ok(self.atoms[index].1.clone());
+        }
+        let atom = js::Atom::from_str(ctx.clone(), key)?;
+        if self.atoms.len() < Self::MAX {
+            self.atoms.push((key, atom.clone()));
+            self.next = self.atoms.len();
+        }
+        Ok(atom)
+    }
+}
+
+#[cfg(feature = "js")]
+impl Variant {
+    fn to_js<'a, 'js>(&'a self, ctx: &js::Ctx<'js>, keys: &mut Keys<'a, 'js>) -> js::Result<js::Value<'js>> {
+        use js::IntoJs;
         use js::function::Constructor;
 
         match self {
             Variant::Array(arr) => {
                 let array = js::Array::new(ctx.clone())?;
                 for (index, value) in arr.iter().enumerate() {
-                    array.set(index, value)?;
+                    array.set(index, value.to_js(ctx, keys)?)?;
                 }
                 Ok(array.into_value())
             }
@@ -220,7 +261,16 @@ impl<'js> js::IntoJs<'js> for &Variant {
                 // Set the keys one by one, in order, so the JS object sees the same key order.
                 let obj = js::Object::new(ctx.clone())?;
                 for (key, value) in map {
-                    obj.set(key.as_str(), value)?;
+                    let value = value.to_js(ctx, keys)?;
+                    if key == "__proto__" {
+                        // As `JSON.parse`: an ordinary name. An assignment would change the prototype.
+                        obj.prop(
+                            key.as_str(),
+                            js::object::Property::from(value).writable().enumerable().configurable(),
+                        )?;
+                    } else {
+                        obj.set(keys.atom(ctx, key)?, value)?;
+                    }
                 }
                 Ok(obj.into_value())
             }
@@ -301,6 +351,21 @@ mod tests {
 
             let v: Vec<Variant> = ctx.eval("foo.arrayValue").unwrap();
             assert_eq!(v, vec![Variant::from(1), Variant::from(2), Variant::from(3)]);
+        });
+    }
+
+    /// The cache of names: objects with other names, in another order, and with more names than the cache.
+    #[test]
+    fn objects_keep_their_names_and_order() {
+        let many: serde_json::Map<_, _> = (0..40).map(|i| (format!("k{i}"), json!(i))).collect();
+        let value = Variant::from(
+            json!([{"a": 1, "b": {"a": 2}}, {"b": 3, "a": 4}, many, {"c": 5}, many, {"a": {"c": 6}, "__proto__": 7}]),
+        );
+        let js_rt = js::Runtime::new().unwrap();
+        let ctx = js::Context::full(&js_rt).unwrap();
+        ctx.with(|ctx| {
+            let text = ctx.json_stringify((&value).into_js(&ctx).unwrap()).unwrap().unwrap().to_string().unwrap();
+            assert_eq!(text, serde_json::to_string(&value).unwrap());
         });
     }
 
