@@ -156,7 +156,7 @@ impl MqttOutNode {
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn FlowNodeBehavior>> {
-        let mqtt_config = MqttOutNodeConfig::deserialize(&config.rest)?;
+        let mqtt_config = MqttOutNodeConfig::deserialize(super::mqtt_editor_values(&config.rest))?;
         Self::parse_user_properties(&mqtt_config.user_properties)?;
 
         let node =

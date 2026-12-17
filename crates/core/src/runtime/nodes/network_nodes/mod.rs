@@ -39,6 +39,47 @@ mod mqtt_in;
 #[cfg(feature = "nodes_mqtt")]
 mod mqtt_broker;
 
+/// The properties of an MQTT node as JavaScript reads them: the editor saves the fields and the lists
+/// as text (`port: "1883"`, `birthQos: "0"`, `retain: ""`). An empty text is a value that is not set.
+#[cfg(feature = "nodes_mqtt")]
+fn mqtt_editor_values(config: &serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    const NUMBERS: &[&str] = &[
+        "port",
+        "keepalive",
+        "protocolVersion",
+        "birthQos",
+        "closeQos",
+        "willQos",
+        "expiry",
+        "rh",
+        "subscriptionIdentifier",
+    ];
+    const BOOLEANS: &[&str] = &["birthRetain", "closeRetain", "willRetain", "retain", "nl", "rap"];
+    const OPTIONAL: &[&str] = &["birthTopic", "closeTopic", "willTopic", "qos"];
+    let mut config = config.clone();
+    if let Some(config) = config.as_object_mut() {
+        config.retain(|key, value| {
+            let key = key.as_str();
+            let known = NUMBERS.contains(&key) || BOOLEANS.contains(&key) || OPTIONAL.contains(&key);
+            !known || !(value.is_null() || value.as_str().is_some_and(|text| text.trim().is_empty()))
+        });
+        for (key, value) in config.iter_mut() {
+            let next = match value.as_str().map(str::trim) {
+                // A text that is not a number stays: the error then names it.
+                Some(text) if NUMBERS.contains(&key.as_str()) => text.parse::<u64>().ok().map(Value::from),
+                Some(text) if BOOLEANS.contains(&key.as_str()) => Some(Value::Bool(text == "true")),
+                None if key == "qos" && value.is_number() => Some(Value::String(value.to_string())),
+                _ => None,
+            };
+            if let Some(next) = next {
+                *value = next;
+            }
+        }
+    }
+    config
+}
+
 #[cfg(feature = "nodes_websocket")]
 mod websocket_listener;
 
@@ -66,5 +107,27 @@ mod pkcs12;
 #[cfg(any(feature = "nodes_http", feature = "nodes_mqtt"))]
 mod tls_client;
 
+
 #[cfg(feature = "nodes_tcp")]
 mod tcp_session;
+
+#[cfg(all(test, feature = "nodes_mqtt"))]
+mod mqtt_editor_tests {
+    use super::mqtt_editor_values;
+    use serde_json::json;
+
+    #[test]
+    fn the_values_that_the_editor_saves_as_text_are_read() {
+        let saved = json!({
+            "port": "1883", "keepalive": 60, "protocolVersion": "5", "birthQos": "1", "birthTopic": "",
+            "birthRetain": "false", "retain": "", "expiry": "", "rh": "0", "qos": 2, "topic": "", "nl": true,
+        });
+        let expected = json!({
+            "port": 1883, "keepalive": 60, "protocolVersion": 5, "birthQos": 1, "birthRetain": false, "rh": 0,
+            "qos": "2", "topic": "", "nl": true,
+        });
+        assert_eq!(mqtt_editor_values(&saved), expected);
+        // A bad value stays, thus the deploy fails and names it.
+        assert_eq!(mqtt_editor_values(&json!({"port": "abc"})), json!({"port": "abc"}));
+    }
+}

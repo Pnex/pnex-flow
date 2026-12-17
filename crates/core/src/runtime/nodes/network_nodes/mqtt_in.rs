@@ -189,7 +189,7 @@ impl MqttInNode {
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn FlowNodeBehavior>> {
-        let mqtt_config = MqttInNodeConfig::deserialize(&config.rest)?;
+        let mqtt_config = MqttInNodeConfig::deserialize(super::mqtt_editor_values(&config.rest))?;
         let is_dynamic = mqtt_config.inputs == 1;
         let (publish_tx, publish_rx) = mpsc::unbounded_channel();
 

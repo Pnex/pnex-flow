@@ -402,7 +402,7 @@ impl MqttBrokerNode {
         config: &RedGlobalNodeConfig,
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn GlobalNodeBehavior>> {
-        let mut broker_config = MqttBrokerConfig::deserialize(&config.rest)?;
+        let mut broker_config = MqttBrokerConfig::deserialize(super::mqtt_editor_values(&config.rest))?;
         broker_config.username = broker_config.credentials.user.clone();
         broker_config.password = broker_config.credentials.password.clone();
         broker_config.client_id = broker_config
