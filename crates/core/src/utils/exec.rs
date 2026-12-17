@@ -115,12 +115,11 @@ async fn forward(mut pipe: impl AsyncRead + Unpin, is_err: bool, tx: mpsc::Unbou
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::sync::Mutex;
 
-    #[cfg(unix)]
     #[tokio::test]
     async fn run_collects_the_output_and_the_events() {
         let events = Mutex::new(Vec::new());

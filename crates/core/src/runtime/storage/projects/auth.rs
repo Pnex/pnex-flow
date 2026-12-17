@@ -109,6 +109,7 @@ pub fn set_askpass_program(path: PathBuf) {
     *ASKPASS_PROGRAM.write().expect("askpass program") = Some(path);
 }
 
+#[cfg(unix)]
 fn askpass_program() -> SResult<PathBuf> {
     if let Some(path) = ASKPASS_PROGRAM.read().expect("askpass program").clone() {
         return Ok(path);
