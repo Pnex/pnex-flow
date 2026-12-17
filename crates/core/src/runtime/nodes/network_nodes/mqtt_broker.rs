@@ -291,6 +291,10 @@ fn default_connect_timeout() -> u64 {
     30000
 }
 
+/// The largest packet of MQTT, as upstream. The default of rumqttc (10 KB) closes the connection at each
+/// larger message.
+const MAX_PACKET: usize = 268_435_455;
+
 fn build_v5_options(
     config: &MqttBrokerConfig,
     client_id: String,
@@ -304,6 +308,7 @@ fn build_v5_options(
     }
     options.set_keep_alive(Duration::from_secs(config.keepalive as u64));
     options.set_clean_start(config.clean);
+    options.set_max_packet_size(Some(MAX_PACKET as u32));
     if let Some(username) = &config.username {
         options.set_credentials(username, config.password.as_deref().unwrap_or_default());
     }
@@ -444,6 +449,7 @@ impl MqttBrokerNode {
         let mut opts = MqttOptions::new(client_id.clone(), self.parse_host(), self.parse_port());
         opts.set_keep_alive(Duration::from_secs(self.config().keepalive as u64));
         opts.set_clean_session(self.config().clean);
+        opts.set_max_packet_size(MAX_PACKET, MAX_PACKET);
 
         // Username/password
         if let Some(ref username) = self.config().username {

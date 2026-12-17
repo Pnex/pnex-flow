@@ -743,3 +743,14 @@ class TestMqttNodes:
             assert messages[0]["correlationData"] == {"$__el_type": "Buffer", "data": list(b"abc")}
             assert messages[0]["messageExpiryInterval"] == 2000
             assert messages[0]["payloadFormatIndicator"] is True
+
+
+# Not an upstream spec: rumqttc limits a packet to 10 KB by default, mqtt.js does not.
+@pytest.mark.asyncio
+async def test_a_message_larger_than_10_kb_arrives():
+    await _roundtrip("x" * 200_000, "utf8", "x" * 200_000)
+
+
+@pytest.mark.asyncio
+async def test_a_v5_message_larger_than_10_kb_arrives():
+    await _v5_roundtrip("x" * 200_000, "utf8", "text/plain", "x" * 200_000)
