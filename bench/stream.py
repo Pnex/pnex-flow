@@ -32,6 +32,8 @@ CONTAINER = "pnex-flow-bench-broker"
 # name: image, port, options of `docker run`, command
 BROKERS = {
     "mosquitto": ("eclipse-mosquitto:2.0.22", 21883, [], ["mosquitto", "-c", "/bench/mosquitto.conf"]),
+    "rumqttd": ("bytebeamio/rumqttd@sha256:1680d711368202be466128ee771c5f5cf84224166fe2b62f7a16728b747ac1ba", 21883,
+                [], ["-q", "-c", "/bench/rumqttd.toml"]),
     "nisshi": ("ghcr.io/nisshi-io/nisshi:0.9.0", 29092, [],
                ["broker", "--listener-url", "tcp://127.0.0.1:29092", "--advertised-listener-url",
                 "tcp://127.0.0.1:29092", "--storage-engine", "memory://nisshi/"]),
@@ -54,16 +56,39 @@ persistence false
 max_queued_messages 0
 max_inflight_messages 1000
 """
-PROTOCOL_OF = {"mosquitto": "mqtt", "nisshi": "kafka", "kafka": "kafka"}
+RUMQTTD = """id = 0
+[router]
+id = 0
+max_connections = 1000
+max_outgoing_packet_count = 200
+max_segment_size = 104857600
+max_segment_count = 10
+[v4.1]
+name = "v4-1"
+listen = "127.0.0.2:21883"
+next_connection_delay_ms = 1
+    [v4.1.connections]
+    connection_timeout_ms = 60000
+    max_payload_size = 1048576
+    max_inflight_count = 1000
+    dynamic_filters = true
+"""
 
 
 class Broker:
     def __init__(self, name, args):
         image, self.port, options, command = BROKERS[name]
-        self.address = f"127.0.0.1:{self.port}"
+        self.host = "127.0.0.2" if name == "rumqttd" else "127.0.0.1"
+        self.address = f"{self.host}:{self.port}"
+        if name == "rumqttd":
+            # rumqttd does not set TCP_NODELAY: with the delayed ACK of its clients, it stops for 40 ms after
+            # each 100 messages. This address, for rumqttd only, has no delayed ACK. It needs root.
+            subprocess.run(["ip", "route", "replace", "local", self.host, "dev", "lo", "src", self.host,
+                            "quickack", "1", "table", "local"], check=True, capture_output=True, text=True)
         self.config = Path(args.out).resolve().with_suffix(".conf.d")
         self.config.mkdir(exist_ok=True)
         (self.config / "mosquitto.conf").write_text(MOSQUITTO)
+        (self.config / "rumqttd.toml").write_text(RUMQTTD)
         subprocess.run(["docker", "rm", "-f", CONTAINER], capture_output=True)
         subprocess.run(["docker", "run", "-d", "--name", CONTAINER, "--network", "host", "--cpuset-cpus",
                         args.broker_cpus, "--ulimit", "nofile=65536:65536", "-v", f"{self.config}:/bench:ro",
@@ -74,7 +99,7 @@ class Broker:
         end = time.monotonic() + 60
         while time.monotonic() < end:
             try:
-                socket.create_connection(("127.0.0.1", self.port), timeout=1).close()
+                socket.create_connection((self.host, self.port), timeout=1).close()
                 time.sleep(1)  # Kafka opens its port before its group coordinator is ready.
                 return
             except OSError:
@@ -97,37 +122,109 @@ def echo_flow():
     ]
 
 
-def bridge_flow(protocol, port, qos=0):
-    """<protocol> in -> change -> <protocol> out."""
+def broker_node(protocol, port, host="127.0.0.1"):
     if protocol == "mqtt":
-        config = {"id": "c0", "type": "mqtt-broker", "name": "", "broker": "127.0.0.1", "port": str(port),
-                  "clientid": "", "autoConnect": True, "usetls": False, "protocolVersion": "4", "keepalive": "60",
-                  "cleansession": True}
-        source = node("in", "mqtt in", ["mid"], topic="bench/in", qos=str(qos), datatype="utf8", broker="c0",
-                      inputs=0, nl=False, rap=True, rh=0)
-        sink = node("out", "mqtt out", topic="bench/out", qos=str(qos), retain="false", broker="c0")
-        # `mqtt in` sets msg.topic and msg.qos: the flow must set its own topic.
-        middle = node("mid", "change", ["out"], rules=[bench.set_rule("topic", "bench/out", "str")])
+        return {"id": "c0", "type": "mqtt-broker", "name": "", "broker": host, "port": str(port), "clientid": "",
+                "autoConnect": True, "usetls": False, "protocolVersion": "4", "keepalive": "60", "cleansession": True}
+    if protocol == "kafka":
+        return {"id": "c0", "type": "kafka-broker", "brokers": f"{host}:{port}"}
+    return {"id": "c0", "type": "nats-server", "servers": f"{host}:{port}"}
+
+
+def source_node(protocol, id, wires, topic, qos=0, group="bench"):
+    if protocol == "mqtt":
+        return node(id, "mqtt in", wires, topic=topic, qos=str(qos), datatype="utf8", broker="c0", inputs=0, nl=False,
+                    rap=True, rh=0)
+    if protocol == "kafka":
+        return node(id, "kafka in", wires, topic=topic, broker="c0", datatype="utf8", group=group, offset="latest")
+    stream = {"mode": "jetstream", "stream": "bench_in", "durable": "bench", "deliver": "new"}
+    return node(id, "nats in", wires, topic=topic, server="c0", datatype="utf8",
+                **(stream if protocol == "jetstream" else {}))
+
+
+def sink_node(protocol, id, topic, qos=0):
+    if protocol == "mqtt":
+        sink = node(id, "mqtt out", topic=topic, qos=str(qos), retain="false", broker="c0")
     elif protocol == "kafka":
-        config = {"id": "c0", "type": "kafka-broker", "brokers": f"127.0.0.1:{port}"}
-        source = node("in", "kafka in", ["mid"], topic="bench.in", broker="c0", datatype="utf8", group="bench",
-                      offset="latest")
-        sink, middle = node("out", "kafka out", topic="bench.out", broker="c0"), change("mid", ["out"])
+        sink = node(id, "kafka out", topic=topic, broker="c0")
     else:
-        config = {"id": "c0", "type": "nats-server", "servers": f"127.0.0.1:{port}"}
-        stream = {"mode": "jetstream", "stream": "bench_in", "durable": "bench", "deliver": "new"}
-        source = node("in", "nats in", ["mid"], topic="bench.in", server="c0", datatype="utf8",
-                      **(stream if protocol == "jetstream" else {}))
-        sink = node("out", "nats out", topic="bench.out", server="c0",
-                    mode="jetstream" if protocol == "jetstream" else "core")
-        middle = change("mid", ["out"])
-    return base_flow() + [config, source, middle, {**sink, "wires": []}]
+        sink = node(id, "nats out", topic=topic, server="c0", mode="jetstream" if protocol == "jetstream" else "core")
+    return {**sink, "wires": []}
 
 
-def topics(protocol, direct=False):
+def bridge_flow(protocol, port, qos=0, host="127.0.0.1"):
+    """<protocol> in -> change -> <protocol> out."""
+    source, sink = topics(protocol)[1::2]
+    # `mqtt in` sets msg.topic and msg.qos: the flow must set its own topic.
+    middle = node("mid", "change", ["out"], rules=[bench.set_rule("topic", sink, "str")])
+    return base_flow() + [broker_node(protocol, port, host), source_node(protocol, "in", ["mid"], source, qos), middle,
+                          sink_node(protocol, "out", sink, qos)]
+
+
+# S17: what a user writes to reduce the values of one message. The vehicles also keep their last position.
+REDUCE = """
+const p = msg.payload;
+let sum = 0, min = Infinity, max = -Infinity, alerts = 0;
+for (const v of p.values) {
+    sum += v.value;
+    if (v.value < min) min = v.value;
+    if (v.value > max) max = v.value;
+    if (!v.ok) alerts++;
+}
+const out = {id: p.id, kind: p.kind, site: p.site, source: p.source, count: p.values.length,
+             avg: sum / p.values.length, min, max, alerts};
+"""
+VEHICLE = REDUCE + """
+const key = "last_" + p.source, last = context.get(key), rad = Math.PI / 180;
+if (last) {
+    const a = Math.sin((p.position.lat - last.lat) * rad / 2) ** 2 + Math.cos(last.lat * rad)
+        * Math.cos(p.position.lat * rad) * Math.sin((p.position.lon - last.lon) * rad / 2) ** 2;
+    out.km = 12742 * Math.asin(Math.sqrt(a));
+}
+context.set(key, {lat: p.position.lat, lon: p.position.lon});
+msg.payload = out;
+return msg;
+"""
+SITE = REDUCE + """
+out.metrics = {};
+for (const v of p.values) {
+    const m = out.metrics[v.name] || (out.metrics[v.name] = {n: 0, sum: 0, max: -Infinity});
+    m.n++; m.sum += v.value; if (v.value > m.max) m.max = v.value;
+}
+msg.payload = out;
+return msg;
+"""
+
+
+def fleet_flow(protocol, port, qos, host, sites):
+    """One tab of nodes for each site: in -> json -> switch on the kind -> function -> change -> json -> out."""
+    flow = base_flow() + [broker_node(protocol, port, host)]
+    for site in range(sites):
+        name = lambda part, site=site: f"{part}{site}"
+        topic = {"mqtt": f"fleet/in/{site}/#", "kafka": f"fleet.in.{site}"}.get(protocol, f"fleet.in.{site}.>")
+        kinds = {"device": REDUCE + "msg.payload = out;\nreturn msg;", "vehicle": VEHICLE, "site": SITE}
+        flow += [
+            {"id": name("tab"), "type": "tab", "label": f"site {site}", "disabled": False},
+            *({**item, "z": name("tab")} for item in [
+                source_node(protocol, name("in"), [name("parse")], topic, qos, group=f"site{site}"),
+                node(name("parse"), "json", [name("route")], property="payload", action="obj", pretty=False),
+                {**node(name("route"), "switch", property="payload.kind", propertyType="msg", checkall="false",
+                        repair=False, outputs=3, rules=[{"t": "eq", "v": kind, "vt": "str"} for kind in kinds]),
+                 "wires": [[name(kind)] for kind in kinds]},
+                *(bench.function(name(kind), [name("topic")], body) for kind, body in kinds.items()),
+                node(name("topic"), "change", [name("text")],
+                     rules=[bench.set_rule("topic", topics(protocol, prefix="fleet")[3], "str")]),
+                node(name("text"), "json", [name("out")], property="payload", action="str", pretty=False),
+                sink_node(protocol, name("out"), topics(protocol, prefix="fleet")[3], qos),
+            ]),
+        ]
+    return flow
+
+
+def topics(protocol, direct=False, prefix="bench"):
     separator = "/" if protocol == "mqtt" else "."
-    source = f"bench{separator}in"
-    return ["--publish", source, "--subscribe", source if direct else f"bench{separator}out"]
+    source = f"{prefix}{separator}in"
+    return ["--publish", source, "--subscribe", source if direct else f"{prefix}{separator}out"]
 
 
 def load(args, protocol, address, *options, duration=None):
@@ -205,7 +302,9 @@ def bridge_rows(runtime, args, broker_name, protocol, qos_levels=(0,)):
     scenario = {"mqtt": "S10", "kafka": "S14"}.get(protocol, "S15")
     for qos in qos_levels:
         label = f"{protocol}{f' qos{qos}' if protocol == 'mqtt' else ''} on {broker_name}"
-        cases = [("closed", size, 0) for size in (100, 10_000)] + [("open", 100, rate) for rate in args.rates]
+        # Nisshi answers a fetch in steps of 250 ms: its maximum rate is only the window of the load generator.
+        closed = () if broker_name == "nisshi" else (100, 10_000)
+        cases = [("closed", size, 0) for size in closed] + [("open", 100, rate) for rate in args.rates]
         for kind, size, rate in cases:
             def probe(qos=qos, size=size, rate=rate):
                 options = ["--size", size, "--rate", rate, "--qos", qos]
@@ -213,14 +312,15 @@ def bridge_rows(runtime, args, broker_name, protocol, qos_levels=(0,)):
                     setup(args, protocol, broker)
                     if runtime is None:
                         return result(load(args, protocol, broker.address, *topics(protocol, True), *options))
-                    with start(runtime, bridge_flow(protocol, broker.port, qos), args) as server:
+                    with start(runtime, bridge_flow(protocol, broker.port, qos, broker.host), args) as server:
                         return measure(server, args, protocol, broker.address, *topics(protocol), *options)
             yield scenario, f"{label}, {kind}{f' {rate}/s' if rate else ''}, {size} B", probe
 
 
-def setup(args, protocol, broker):
+def setup(args, protocol, broker, prefix="bench", *options):
     if protocol in ("kafka", "jetstream"):
-        command = [str(LOAD), protocol, "--server", broker.address, *topics(protocol), "--setup"]
+        command = [str(LOAD), protocol, "--server", broker.address, *topics(protocol, prefix=prefix), "--setup",
+                   *map(str, options)]
         subprocess.run(command, check=True, capture_output=True, text=True)
 
 
@@ -241,7 +341,8 @@ def overload_rows(runtime, args):
             return phases(server, "http", f"127.0.0.1:{bench.PORT}", "--publish", "/echo", "--connections", 100)
 
     def mqtt():
-        with Broker("mosquitto", args) as broker, start(runtime, bridge_flow("mqtt", broker.port, 1), args) as server:
+        with Broker(args.mqtt_broker, args) as broker, start(
+                runtime, bridge_flow("mqtt", broker.port, 1, broker.host), args) as server:
             return phases(server, "mqtt", broker.address, *topics("mqtt"), "--qos", 1)
 
     yield "S9", "overload http", http
@@ -277,11 +378,39 @@ def soak_rows(runtime, args):
     yield "S13", f"soak mqtt qos1, {args.soak_rate}/s, {args.soak} min", probe
 
 
+def fleet_rows(runtime, args, protocols):
+    """S17: an industrial fleet. The load grows on the same process until the runtime does not follow it."""
+    sites, normal = 20, 13_200
+    for protocol, broker_name, qos in protocols:
+        def probe(protocol=protocol, broker_name=broker_name, qos=qos):
+            options = [*topics(protocol, prefix="fleet"), "--fleet", "--connections", sites]
+            with Broker(broker_name, args) as broker:
+                setup(args, protocol, broker, "fleet", "--fleet", "--connections", sites)
+                flow = fleet_flow(protocol, broker.port, qos, broker.host, sites)
+                with start(runtime, flow, args) as server:
+                    def step(factor):
+                        return measure(server, args, protocol, broker.address, *options, "--qos", qos, "--rate",
+                                       int(normal * factor), "--drain", 30, duration=args.overload)
+                    row = {"held": 0}
+                    keys = ("rate", "mb_s", "lost", "reordered", "duplicates", "errors", "p50_ms", "p99_ms", "max_ms",
+                            "server_cores", "max_pss_mib")
+                    for factor in args.factors:
+                        now = step(factor)
+                        row |= {f"x{factor:g}_{key}": now[key] for key in keys}
+                        # The runtime follows: nothing is lost, and the last second is not a queue that grows.
+                        if now["lost"] or now["errors"] or now["p99_ms"] > 1000:
+                            break
+                        row["held"] = factor
+                    back = step(args.factors[0])  # does it recover?
+                    return row | {f"back_{key}": back[key] for key in keys} | server.memory()
+        yield "S17", f"fleet {protocol}{f' qos{qos}' if protocol == 'mqtt' else ''} on {broker_name}", probe
+
+
 def scenarios(args, runtimes):
     """One list for each runtime: the same scenarios in the same order. `None` is the broker alone."""
     for name, binary in runtimes + [("broker", None)]:
         runtime = None if name == "broker" else (name, binary)
-        rows = [*bridge_rows(runtime, args, "mosquitto", "mqtt", (0, 1, 2))]
+        rows = [*bridge_rows(runtime, args, args.mqtt_broker, "mqtt", (0, 1, 2))]
         if name != "node-red":
             for broker_name in ("nisshi", "kafka"):
                 rows += bridge_rows(runtime, args, broker_name, "kafka")
@@ -294,6 +423,8 @@ def scenarios(args, runtimes):
             if name != "node-red":
                 cuts += [("kafka", "kafka", 0), ("nats", "jetstream", 0)]
             rows += cut_rows(runtime, args, cuts)
+            rows += fleet_rows(runtime, args, [("mqtt", args.mqtt_broker, 1)] + (
+                [] if name == "node-red" else [("kafka", "kafka", 0), ("nats", "nats", 0)]))
             if args.soak:
                 rows += soak_rows(runtime, args)
         yield name, rows
@@ -326,7 +457,7 @@ def run(args):
                     out.write(json.dumps(row) + "\n")
                     out.flush()
                     brief = row.get("failed") or " ".join(
-                        f"{key}={row[key]:.4g}" for key in ("rate", "lost", "p50_ms", "p99_ms", "cpu_us", "peak_mib")
+                        f"{key}={row[key]:.4g}" for key in ("held", "rate", "lost", "p50_ms", "p99_ms", "cpu_us", "peak_mib")
                         if key in row)
                     print(repeat, scenario, variant, "|", name, "|", brief, flush=True)
 
@@ -345,7 +476,11 @@ def main():
     parser.add_argument("--settle", type=int, default=3, help="seconds between the start and the load")
     parser.add_argument("--rates", type=lambda text: [int(rate) for rate in text.split(",")], default=[1000, 10000],
                         help="msg/s of the Open loads")
-    parser.add_argument("--overload", type=int, default=30, help="S9: seconds of each phase")
+    parser.add_argument("--overload", type=int, default=30, help="S9 and S17: seconds of each phase")
+    parser.add_argument("--factors", type=lambda text: [float(factor) for factor in text.split(",")],
+                        default=[0.25, 0.5, 1, 2, 3, 5, 8], help="S17: steps, as multiples of the normal load")
+    parser.add_argument("--mqtt-broker", default="rumqttd", choices=["rumqttd", "mosquitto"],
+                        help="rumqttd is faster, but it needs root")
     parser.add_argument("--cut-rate", type=int, default=2000, help="S16: msg/s")
     parser.add_argument("--soak", type=int, default=0, help="S13: minutes, 0 for none")
     parser.add_argument("--soak-rate", type=int, default=2000, help="S13: msg/s")

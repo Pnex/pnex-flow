@@ -19,6 +19,8 @@ use hdrhistogram::Histogram;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::sync::{Notify, Semaphore};
 
+mod fleet;
+
 #[derive(Clone, Copy, ValueEnum, PartialEq, Debug)]
 enum Protocol {
     Http,
@@ -51,6 +53,9 @@ struct Args {
     window: usize,
     #[arg(long, default_value_t = 1)]
     connections: usize,
+    /// Simulate sites with their devices and vehicles (`fleet.rs`), one connection for each site.
+    #[arg(long)]
+    fleet: bool,
     /// MQTT QoS, of the two sides.
     #[arg(long, default_value_t = 0)]
     qos: u8,
@@ -80,6 +85,8 @@ struct Run {
     /// When all the clients are connected, in µs after `created`. 0: not yet.
     started: AtomicU64,
     senders: Vec<Sender>,
+    fleet: Option<fleet::Fleet>,
+    bytes: AtomicU64,
     window: Semaphore,
     latency: Mutex<Histogram<u64>>,
     measured: AtomicU64,
@@ -110,10 +117,32 @@ impl Run {
 
     /// `p<connection>:<number>:<time due, µs>:xxxx`. The first letter keeps it out of the JSON detection.
     fn message(&self, connection: usize, number: u64, due: u64) -> Bytes {
+        if let Some(fleet) = &self.fleet {
+            let id = format!("p{}:{number}:{due}:", self.lane(connection, number));
+            return fleet.message(connection, number, &id);
+        }
         let mut text = format!("p{connection}:{number}:{due}:");
         let padding = self.args.size.saturating_sub(text.len());
         text.extend(std::iter::repeat_n('x', padding));
         text.into()
+    }
+
+    /// The counter of a message. The flow keeps the order of the messages of one kind only.
+    fn lane(&self, connection: usize, number: u64) -> usize {
+        if self.fleet.is_some() { connection * 3 + fleet::Kind::of(number) as usize } else { connection }
+    }
+
+    /// The topic of a message: `<publish>/<site>/<kind>/<source>` in a fleet.
+    fn topic(&self, connection: usize, number: u64) -> String {
+        match (&self.fleet, self.args.protocol) {
+            (None, _) => self.args.publish.clone(),
+            (Some(_), Protocol::Kafka) => format!("{}.{connection}", self.args.publish),
+            (Some(_), protocol) => {
+                let separator = if protocol == Protocol::Mqtt { "/" } else { "." };
+                let (kind, source) = fleet::source(connection, number);
+                [&self.args.publish, &connection.to_string(), kind, &source].join(separator)
+            }
+        }
     }
 
     fn receive(&self, payload: &[u8]) {
@@ -157,7 +186,7 @@ impl Run {
     /// Send until the end of the measurement: `send` gives one message to the client.
     async fn produce<F>(self: Arc<Self>, connection: usize, mut send: F)
     where
-        F: FnMut(Bytes) -> BoxFuture<'static, Result<()>> + Send,
+        F: FnMut(String, Bytes) -> BoxFuture<'static, Result<()>> + Send,
     {
         let end = (self.args.warmup + self.args.duration) * 1_000_000;
         let gap = (self.args.rate > 0).then(|| self.args.connections as f64 * 1e6 / self.args.rate as f64);
@@ -190,8 +219,13 @@ impl Run {
             if due >= end {
                 return;
             }
-            match send(self.message(connection, number, due)).await {
-                Ok(()) => drop(self.senders[connection].sent.fetch_add(1, Relaxed)),
+            let message = self.message(connection, number, due);
+            let size = message.len() as u64;
+            match send(self.topic(connection, number), message).await {
+                Ok(()) => {
+                    self.senders[self.lane(connection, number)].sent.fetch_add(1, Relaxed);
+                    self.bytes.fetch_add(size, Relaxed);
+                }
                 Err(error) => {
                     self.error(error);
                     self.window.add_permits(1);
@@ -208,6 +242,12 @@ impl Run {
 }
 
 fn parse(payload: &[u8]) -> Option<(usize, u64, u64)> {
+    // The flow of a fleet sends an object with the id of the message.
+    let key = b"\"id\":\"";
+    let payload = match payload.first() {
+        Some(b'{') => &payload[payload.windows(key.len()).position(|w| w == key)? + key.len()..],
+        _ => payload,
+    };
     // A flow that sends JSON text puts the payload between quotes.
     let payload = payload.strip_prefix(b"\"").unwrap_or(payload).strip_prefix(b"p")?;
     let mut fields = payload.splitn(4, |byte| *byte == b':').map(|field| std::str::from_utf8(field).ok()?.parse().ok());
@@ -234,13 +274,12 @@ async fn connect(run: &Arc<Run>) -> Result<Vec<tokio::task::JoinHandle<()>>> {
             tokio::time::timeout(Duration::from_secs(10), ready.notified()).await.context("no MQTT SUBACK")?;
             for connection in 0..args.connections {
                 let (client, _) = mqtt(run, &format!("pub{connection}"), false)?;
-                let topic = args.publish.clone();
                 let run = run.clone();
                 let _keep = subscriber.clone();
                 senders.push(tokio::spawn(async move {
                     let _keep = _keep;
-                    run.produce(connection, |message| {
-                        let (client, topic) = (client.clone(), topic.clone());
+                    run.produce(connection, |topic, message| {
+                        let client = client.clone();
                         Box::pin(async move { Ok(client.publish_bytes(topic, qos, false, message).await?) })
                     })
                     .await;
@@ -274,13 +313,16 @@ async fn connect(run: &Arc<Run>) -> Result<Vec<tokio::task::JoinHandle<()>>> {
             // Not the connection of the consumer: its fetch, which waits for records, blocks the sends.
             let kafka = krafka::Kafka::builder(&args.server).client_id("pnex-flow-load").connect().await?;
             for connection in 0..args.connections {
-                let producer = Arc::new(kafka.producer().build().await?);
-                let (run, topic) = (run.clone(), args.publish.clone());
+                let producer = Arc::new(
+                    // The default batch (16 KB) holds one message of 10 KB: the round trips are then the limit.
+                    kafka.producer().batch_size(128 << 10).build().await?,
+                );
+                let run = run.clone();
                 senders.push(tokio::spawn(async move {
                     let client = producer.clone();
-                    run.produce(connection, move |message| {
+                    run.produce(connection, move |topic, message| {
                         // The key keeps the records of one connection in one partition, in order.
-                        let record = krafka::Record::new(topic.clone(), message).key(connection.to_string());
+                        let record = krafka::Record::new(topic, message).key(connection.to_string());
                         let producer = client.clone();
                         Box::pin(async move {
                             drop(producer.enqueue(record).await?);
@@ -313,12 +355,12 @@ async fn connect(run: &Arc<Run>) -> Result<Vec<tokio::task::JoinHandle<()>>> {
             });
             for connection in 0..args.connections {
                 let context = jetstream::new(async_nats::connect(&args.server).await?);
-                let (run, subject) = (run.clone(), args.publish.clone());
+                let run = run.clone();
                 let (target, all) = (run.clone(), run.clone());
                 senders.push(tokio::spawn(async move {
                     let publisher = context.clone();
-                    run.produce(connection, move |message| {
-                        let (context, subject, run) = (publisher.clone(), subject.clone(), target.clone());
+                    run.produce(connection, move |subject, message| {
+                        let (context, run) = (publisher.clone(), target.clone());
                         Box::pin(async move {
                             let ack = context.publish(subject, message).await?;
                             run.waiting.fetch_add(1, Relaxed);
@@ -353,11 +395,11 @@ async fn connect(run: &Arc<Run>) -> Result<Vec<tokio::task::JoinHandle<()>>> {
             });
             for connection in 0..args.connections {
                 let client = options().connect(&args.server).await?;
-                let (run, subject) = (run.clone(), args.publish.clone());
+                let run = run.clone();
                 senders.push(tokio::spawn(async move {
                     let publisher = client.clone();
-                    run.produce(connection, move |message| {
-                        let (client, subject) = (publisher.clone(), subject.clone());
+                    run.produce(connection, move |subject, message| {
+                        let client = publisher.clone();
                         Box::pin(async move { Ok(client.publish(subject, message).await?) })
                     })
                     .await;
@@ -410,7 +452,7 @@ fn mqtt(run: &Arc<Run>, name: &str, receive: bool) -> Result<(rumqttc::AsyncClie
 async fn http(run: Arc<Run>, connection: usize, stream: tokio::net::TcpStream) {
     let stream = Arc::new(tokio::sync::Mutex::new(Some(stream)));
     let target = run.clone();
-    run.produce(connection, move |message| {
+    run.produce(connection, move |_, message| {
         let (run, stream) = (target.clone(), stream.clone());
         Box::pin(async move {
             let mut stream = stream.lock().await;
@@ -484,7 +526,14 @@ async fn setup(args: &Args) -> Result<()> {
         Protocol::Kafka => {
             use krafka::admin::{CreateTopicsOptions, NewTopic};
             let admin = krafka::Kafka::builder(&args.server).connect().await?.admin();
-            let topics = [NewTopic::new(&args.publish, 1, 1)?, NewTopic::new(&args.subscribe, 1, 1)?];
+            let mut topics = vec![NewTopic::new(&args.subscribe, 1, 1)?];
+            if args.fleet {
+                for site in 0..args.connections {
+                    topics.push(NewTopic::new(format!("{}.{site}", args.publish), 1, 1)?);
+                }
+            } else {
+                topics.push(NewTopic::new(&args.publish, 1, 1)?);
+            }
             for (name, result) in admin.create_topics(topics, CreateTopicsOptions::default()).await? {
                 result.with_context(|| name)?;
             }
@@ -519,7 +568,9 @@ async fn main() -> Result<()> {
     let run = Run {
         created: Instant::now(),
         started: AtomicU64::new(0),
-        senders: (0..args.connections).map(|_| Sender::default()).collect(),
+        senders: (0..args.connections * if args.fleet { 3 } else { 1 }).map(|_| Sender::default()).collect(),
+        fleet: args.fleet.then(fleet::Fleet::new),
+        bytes: AtomicU64::new(0),
         window: Semaphore::new(window),
         latency: Mutex::new(Histogram::new_with_max(120_000_000, 3)?),
         measured: AtomicU64::new(0),
@@ -555,6 +606,7 @@ async fn main() -> Result<()> {
         "{}",
         serde_json::json!({
             "rate": run.measured.load(Relaxed) as f64 / run.args.duration as f64,
+            "mb_s": run.bytes.load(Relaxed) as f64 / 1e6 / (run.args.warmup + run.args.duration) as f64,
             "sent": sent, "received": received, "lost": sent.saturating_sub(received),
             "duplicates": run.duplicates.load(Relaxed), "reordered": run.reordered.load(Relaxed),
             "foreign": run.foreign.load(Relaxed),
@@ -576,6 +628,8 @@ mod tests {
     fn a_message_is_read_with_or_without_json_quotes() {
         assert_eq!(parse(b"p2:7:1234:xxx"), Some((2, 7, 1234)));
         assert_eq!(parse(b"\"p2:7:1234:xxx\""), Some((2, 7, 1234)));
+        assert_eq!(parse(br#"{"site":1,"id":"p2:7:1234:","avg":1.5}"#), Some((2, 7, 1234)));
+        assert_eq!(parse(br#"{"site":1}"#), None);
         assert_eq!(parse(b"hello"), None);
         assert_eq!(parse(b"p1:x:2:"), None);
     }

@@ -13,8 +13,10 @@ DIR=pnex-flow
 
 setup() {
     export DEBIAN_FRONTEND=noninteractive
-    apt-get update -q
-    apt-get install -yq build-essential cmake clang libclang-dev pkg-config libssl-dev curl git python3 xz-utils \
+    # The automatic updates use the CPU during the Run, and they hold the lock of apt after the first boot.
+    systemctl disable --now apt-daily.timer apt-daily-upgrade.timer unattended-upgrades.service || true
+    apt-get -o DPkg::Lock::Timeout=600 update -q
+    apt-get -o DPkg::Lock::Timeout=600 install -yq build-essential cmake clang libclang-dev pkg-config libssl-dev curl git python3 xz-utils \
         docker.io dbus-user-session
     if [ "$(node -v 2>/dev/null)" != "$NODE_VERSION" ]; then
         local file="node-$NODE_VERSION-linux-x64.tar.xz" tmp

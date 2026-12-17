@@ -87,12 +87,25 @@ The difference between the times for K = 0 and K = 10, divided by 10 × N, is th
 | 3 | S14 | `kafka in` → `change` → `kafka out`, on Apache Kafka and on Nisshi | Msg/s, latency |
 | 3 | S15 | `nats in` → `change` → `nats out`, core and JetStream | Msg/s, latency |
 | 3 | S16 | The broker restarts in the middle of an Open load | Lost, duplicate and reordered Msgs |
+| 3 | S17 | An industrial fleet: 20 sites with one Flow each, 3,000 vehicles, 100,000 devices. `in` → `json` → `switch` → `function` → `change` → `json` → `out` | The largest load that one process follows, in steps |
 
 Node-RED has no core Node for Kafka and NATS. Thus S14, S15 and these parts of S16 have PNeX Flow only.
 
 In lot 3, `bench/load` numbers each message and finds the lost, duplicate and reordered ones. The runtime, the broker and the load generator each have four cores. The `broker` rows have no Flow: they give the limit of the broker and of the load generator. A result near that limit does not measure the runtime.
 
+The normal load (x1) of S17 is an assumption, not field data: 13,200 messages each second, 47 MB/s.
+
+| Source | Messages each second | Size |
+|---|---|---|
+| 100,000 devices, one message each 10 s | 10,000 | 0.2 to 4 KB |
+| 3,000 vehicles, one message each second | 3,000 | 2 to 8 KB |
+| 20 sites, 10 batches each second | 200 | 20 to 200 KB |
+
+A step is `held` when no message is lost and the p99 latency is 1 s maximum. After the first step that is not held, the load goes back to the first step. The load has one connection for each site, with a different topic for each source.
+
 Know these limits when you read the results:
+
+- In S10 the broker is `rumqttd`, because Mosquitto uses one core and is slower than the runtimes. `rumqttd` gets an address without delayed ACK (`bench/stream.py`). S16 uses Mosquitto.
 
 - Nisshi 0.9.0 answers a fetch in steps of approximately 250 ms. Its rows show that the Nodes are compatible, not their speed.
 - In S16 with MQTT, the broker drops the messages that arrive before the Flow subscribes again. The loss is then a property of the reconnection period.
