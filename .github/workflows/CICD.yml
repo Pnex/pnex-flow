@@ -352,7 +352,7 @@ jobs:
         if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
           echo "PNEX_FLOW_TOOLCHAIN_TRIPLE=aarch64-linux-gnu" >> $GITHUB_ENV
-          echo "PNEX_FLOW_QEMU_CMD=qemu-aarch64-static" >> $GITHUB_ENV
+          echo "PNEX_FLOW_QEMU_CMD=qemu-aarch64" >> $GITHUB_ENV
           echo "PKG_CONFIG_ALLOW_CROSS=1" >> $GITHUB_ENV
           sudo apt-get install -y libc6-arm64-cross
 
@@ -360,7 +360,7 @@ jobs:
         if: matrix.target == 'armv7-unknown-linux-gnueabihf'
         run: |
           echo "PNEX_FLOW_TOOLCHAIN_TRIPLE=arm-linux-gnueabihf" >> $GITHUB_ENV
-          echo "PNEX_FLOW_QEMU_CMD=qemu-arm-static" >> $GITHUB_ENV
+          echo "PNEX_FLOW_QEMU_CMD=qemu-arm" >> $GITHUB_ENV
           echo "PKG_CONFIG_ALLOW_CROSS=1" >> $GITHUB_ENV
           sudo apt-get install -y libc6-armhf-cross
 
@@ -368,7 +368,7 @@ jobs:
         if: matrix.target == 'armv7-unknown-linux-gnueabi'
         run: |
           echo "PNEX_FLOW_TOOLCHAIN_TRIPLE=arm-linux-gnueabi" >> $GITHUB_ENV
-          echo "PNEX_FLOW_QEMU_CMD=qemu-arm-static" >> $GITHUB_ENV
+          echo "PNEX_FLOW_QEMU_CMD=qemu-arm" >> $GITHUB_ENV
           echo "PKG_CONFIG_ALLOW_CROSS=1" >> $GITHUB_ENV
           sudo apt-get install -y libc6-armel-cross
 
