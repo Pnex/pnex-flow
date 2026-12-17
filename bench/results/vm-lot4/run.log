@@ -1,0 +1,21 @@
+0 S17 fleet mqtt qos1 on rumqttd | node-red | held=0.25 peak_mib=1276
+0 S17 fleet mqtt qos1 on rumqttd | t1 | held=0.25 peak_mib=1178
+0 S17 fleet mqtt qos1 on rumqttd | t4 | held=0.25 peak_mib=294.1
+0 S17 fleet kafka on kafka | t1 | held=0.25 peak_mib=129.4
+0 S17 fleet kafka on kafka | t4 | held=0.5 peak_mib=269.2
+0 S17 fleet nats on nats | t1 | held=0.25 peak_mib=896.2
+0 S17 fleet nats on nats | t4 | held=0.5 peak_mib=1191
+1 S17 fleet mqtt qos1 on rumqttd | t4 | held=0.25 peak_mib=214.3
+1 S17 fleet mqtt qos1 on rumqttd | t1 | held=0.25 peak_mib=1179
+1 S17 fleet mqtt qos1 on rumqttd | node-red | held=0.25 peak_mib=1289
+1 S17 fleet kafka on kafka | t4 | held=0.5 peak_mib=265.4
+1 S17 fleet kafka on kafka | t1 | held=0.25 peak_mib=123.2
+1 S17 fleet nats on nats | t4 | held=0.5 peak_mib=1219
+1 S17 fleet nats on nats | t1 | held=0.25 peak_mib=936.9
+2 S17 fleet mqtt qos1 on rumqttd | node-red | held=0.25 peak_mib=1344
+2 S17 fleet mqtt qos1 on rumqttd | t1 | held=0.25 peak_mib=1384
+2 S17 fleet mqtt qos1 on rumqttd | t4 | held=0.25 peak_mib=302.8
+2 S17 fleet kafka on kafka | t1 | held=0.25 peak_mib=119.8
+2 S17 fleet kafka on kafka | t4 | held=0.5 peak_mib=264.2
+2 S17 fleet nats on nats | t1 | held=0.25 peak_mib=779.2
+2 S17 fleet nats on nats | t4 | held=0.5 peak_mib=1211

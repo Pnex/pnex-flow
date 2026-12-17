@@ -189,6 +189,18 @@ These values are the medians of 5 repetitions, or of 3 for the memory at rest. `
 - With four cores, `--threads 4` gives more req/s, but it uses more CPU for each request than Node-RED. `docs/journal/2026-12-16-benchmark-one-thread.md` gives these preliminary values.
 - There is no measurement on an edge device yet.
 
+Lot 3 ran on a VM (AMD EPYC 7543, four cores for the runtime). PNeX Flow has one thread.
+
+| Metric | Node-RED 5.0.10 | PNeX Flow |
+|---|---|---|
+| HTTP, 100 connections, req/s | 12,800 | 32,700 |
+| MQTT QoS 1, 100 B, msg/s | 28,400 | 61,000 |
+| MQTT QoS 1, peak memory, MiB | 224 | 19 |
+| HTTP, 10,000 connections, p99 in ms | 975 | **3,688** |
+| S17 with MQTT, maximum msg/s | 4,790 | **3,420** |
+
+PNeX Flow loses on JSON work and with many HTTP connections. `docs/journal/2026-12-17-benchmark-lot3.md` gives all the results.
+
 ## 4. Requirements
 
 1. The two runtimes must get the same `flows.json` and the same load.
@@ -234,9 +246,9 @@ bench/vm.sh fetch root@<ip>
 In this order:
 
 1. Find why a `function` Node that reads the Context starts more threads.
-2. Run lot 3 on a VM, then write its journal record.
+2. Decrease the cost of JSON work (S17): allocations, and the changes of form between JSON, `Variant` and JavaScript.
 3. Find why some HTTP connections wait much longer than others with 1000 connections or more. The requests wait in the socket of the runtime.
-4. Find why `mqtt in` → `mqtt out` with QoS 1 and 2 is near Node-RED in Msg/s, while its CPU cost is lower. During S9, its throughput also decreases.
+4. Put a limit on the input queue of `mqtt in`. During S9, the memory increases and the throughput decreases.
 5. Add S11 and S12 to a script.
 6. Do the Run again with four cores, then on the reference device.
 
