@@ -201,6 +201,8 @@ Lot 3 ran on a VM (AMD EPYC 7543, four cores for the runtime). PNeX Flow has one
 
 PNeX Flow loses on JSON work and with many HTTP connections. `docs/journal/2026-12-17-benchmark-lot3.md` gives all the results.
 
+These S17 values are from before the corrections of `docs/journal/2026-12-17-json-cost.md`. On a laptop, one thread now has the same CPU cost as Node-RED, and four threads follow a larger load.
+
 ## 4. Requirements
 
 1. The two runtimes must get the same `flows.json` and the same load.
@@ -246,9 +248,9 @@ bench/vm.sh fetch root@<ip>
 In this order:
 
 1. Find why a `function` Node that reads the Context starts more threads.
-2. Decrease the cost of JSON work (S17): allocations, and the changes of form between JSON, `Variant` and JavaScript.
+2. Decrease the cost of JSON work (S17) again: a Msg is built two times, as a `Variant` and as a JavaScript object.
 3. Find why some HTTP connections wait much longer than others with 1000 connections or more. The requests wait in the socket of the runtime.
-4. Put a limit on the input queue of `mqtt in`. During S9, the memory increases and the throughput decreases.
+4. Study the input queue of `mqtt in`, which has no limit (D27). During S9, the memory increases and the throughput decreases.
 5. Add S11 and S12 to a script.
 6. Do the Run again with four cores, then on the reference device.
 
