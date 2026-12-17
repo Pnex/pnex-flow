@@ -1,0 +1,187 @@
+<!-- PNeX Flow nodes: docs/architecture/streaming.md -->
+<script type="text/html" data-template-name="kafka-broker">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-brokers">Brokers</label>
+        <input type="text" id="node-config-input-brokers" placeholder="host1:9092, host2:9092">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-clientid">Client ID</label>
+        <input type="text" id="node-config-input-clientid" placeholder="pnex-flow">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-sasl">SASL</label>
+        <select id="node-config-input-sasl" style="width:70%"><option value="none">none</option><option value="plain">PLAIN</option><option value="scram-sha-256">SCRAM-SHA-256</option><option value="scram-sha-512">SCRAM-SHA-512</option></select>
+    </div>
+    <div id="node-config-row-sasl">
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    </div>
+    <div class="form-row">
+        <input type="checkbox" id="node-config-input-usetls" style="width:auto; margin-left:105px; vertical-align:top">
+        <label for="node-config-input-usetls" style="width:auto">Use TLS</label>
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="kafka-broker">
+    <p>The connection to a Kafka cluster. It needs Kafka 3.9 or later, or a compatible broker.</p>
+    <p>A PKCS#12 file and an encrypted private key are not supported in the TLS configuration.</p>
+</script>
+
+<script type="text/html" data-template-name="kafka in">
+    <div class="form-row">
+        <label for="node-input-broker">Broker</label>
+        <input type="text" id="node-input-broker" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-topic">Topic</label>
+        <input type="text" id="node-input-topic" placeholder="topic1, topic2">
+    </div>
+    <div class="form-row">
+        <label for="node-input-group">Group</label>
+        <input type="text" id="node-input-group" placeholder="empty: no group">
+    </div>
+    <div class="form-row">
+        <label for="node-input-offset">Start at</label>
+        <select id="node-input-offset" style="width:70%"><option value="latest">the new records</option><option value="earliest">the oldest record</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-datatype">Output</label>
+        <select id="node-input-datatype" style="width:70%"><option value="auto-detect">auto-detect (object, string or buffer)</option><option value="utf8">a string</option><option value="json">a parsed JSON object</option><option value="buffer">a buffer</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="kafka in">
+    <p>Receives the records of one or more Kafka topics.</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | object | buffer | null</span></dt><dd>the value of the record. <code>null</code> is a tombstone.</dd>
+        <dt>topic <span class="property-type">string</span></dt><dd>the topic of the record.</dd>
+        <dt>key <span class="property-type">string | buffer | null</span></dt><dd>the key of the record.</dd>
+        <dt>partition, offset, timestamp <span class="property-type">number</span></dt><dd>the position and the time (ms) of the record.</dd>
+        <dt class="optional">headers <span class="property-type">object</span></dt><dd>the headers of the record.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>With a group, the node saves its position after the flow took the records. After a crash, some records can come two times.
+    Without a group, the node reads all the partitions and saves nothing: <b>Start at</b> applies at each start.</p>
+</script>
+
+<script type="text/html" data-template-name="kafka out">
+    <div class="form-row">
+        <label for="node-input-broker">Broker</label>
+        <input type="text" id="node-input-broker" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-topic">Topic</label>
+        <input type="text" id="node-input-topic" placeholder="empty: msg.topic">
+    </div>
+    <div class="form-row">
+        <label for="node-input-key">Key</label>
+        <input type="text" id="node-input-key" placeholder="if no msg.key">
+    </div>
+    <div class="form-row">
+        <label for="node-input-acks">Acknowledge</label>
+        <select id="node-input-acks" style="width:70%"><option value="all">all the in-sync replicas</option><option value="1">the leader only</option><option value="0">none</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-compression">Compression</label>
+        <select id="node-input-compression" style="width:70%"><option value="none">none</option><option value="lz4">LZ4</option><option value="snappy">Snappy</option><option value="gzip">gzip</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="kafka out">
+    <p>Sends <code>msg.payload</code> to a Kafka topic.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | buffer | object | null</span></dt><dd>the value. An object is sent as JSON. <code>null</code> sends a tombstone.</dd>
+        <dt class="optional">topic <span class="property-type">string</span></dt><dd>the topic, when the node has none.</dd>
+        <dt class="optional">key <span class="property-type">string | buffer</span></dt><dd>the key. It selects the partition.</dd>
+        <dt class="optional">headers <span class="property-type">object</span></dt><dd>the headers of the record.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>A message completes when Kafka acknowledges it. A <code>catch</code> node gets the messages that Kafka did not acknowledge.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('kafka-broker',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            brokers: {value:"", required:true},
+            clientid: {value:""},
+            sasl: {value:"none"},
+            usetls: {value:false},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.brokers || "kafka-broker"; },
+        oneditprepare: function() {
+            $("#node-config-input-usetls").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).is(":checked"));
+            });
+            $("#node-config-input-usetls").trigger("change");
+            $("#node-config-input-sasl").on("change", function() {
+                $("#node-config-row-sasl").toggle($(this).val() !== "none");
+            });
+            $("#node-config-input-sasl").trigger("change");
+        }
+    });
+    RED.nodes.registerType('kafka in',{
+        category: 'network',
+        color: "#d8bfd8",
+        defaults: {
+            name: {value:""},
+            broker: {type:"kafka-broker", required:true},
+            topic: {value:"", required:true},
+            group: {value:""},
+            offset: {value:"latest"},
+            datatype: {value:"auto-detect"}
+        },
+        inputs: 0,
+        outputs: 1,
+        icon: "bridge.svg",
+        label: function() { return this.name || this.topic || "kafka in"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+    RED.nodes.registerType('kafka out',{
+        category: 'network',
+        color: "#d8bfd8",
+        defaults: {
+            name: {value:""},
+            broker: {type:"kafka-broker", required:true},
+            topic: {value:""},
+            key: {value:""},
+            acks: {value:"all"},
+            compression: {value:"none"}
+        },
+        inputs: 1,
+        outputs: 0,
+        icon: "bridge.svg",
+        align: "right",
+        label: function() { return this.name || this.topic || "kafka out"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+})();
+</script>

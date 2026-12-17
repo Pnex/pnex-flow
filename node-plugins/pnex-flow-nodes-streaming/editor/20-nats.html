@@ -1,0 +1,211 @@
+<!-- PNeX Flow nodes: docs/architecture/streaming.md -->
+<script type="text/html" data-template-name="nats-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-servers">Servers</label>
+        <input type="text" id="node-config-input-servers" placeholder="nats://host1:4222, nats://host2:4222">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-auth">Login</label>
+        <select id="node-config-input-auth" style="width:70%"><option value="none">none</option><option value="user">user name and password</option><option value="token">token</option><option value="creds">credentials file (JWT and NKey)</option></select>
+    </div>
+    <div class="nats-auth nats-auth-user">
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    </div>
+    <div class="nats-auth nats-auth-token">
+    <div class="form-row">
+        <label for="node-config-input-token">Token</label>
+        <input type="password" id="node-config-input-token" placeholder="">
+    </div>
+    </div>
+    <div class="nats-auth nats-auth-creds">
+    <div class="form-row">
+        <label for="node-config-input-creds">Credentials</label>
+        <textarea id="node-config-input-creds" rows="6" style="width:70%" placeholder="the text of the .creds file"></textarea>
+    </div>
+    </div>
+    <div class="form-row">
+        <input type="checkbox" id="node-config-input-usetls" style="width:auto; margin-left:105px; vertical-align:top">
+        <label for="node-config-input-usetls" style="width:auto">Use TLS</label>
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="nats-server">
+    <p>The connection to a NATS server or cluster. JetStream needs NATS 2.10 or later.</p>
+</script>
+
+<script type="text/html" data-template-name="nats in">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-mode">Source</label>
+        <select id="node-input-mode" style="width:70%"><option value="core">a subject (core NATS)</option><option value="jetstream">a stream (JetStream)</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-topic">Subject</label>
+        <input type="text" id="node-input-topic" placeholder="sensors.*.temperature">
+    </div>
+    <div class="nats-core">
+    <div class="form-row">
+        <label for="node-input-queue">Queue group</label>
+        <input type="text" id="node-input-queue" placeholder="empty: each node gets all the messages">
+    </div>
+    </div>
+    <div class="nats-jetstream">
+    <div class="form-row">
+        <label for="node-input-stream">Stream</label>
+        <input type="text" id="node-input-stream" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-durable">Durable name</label>
+        <input type="text" id="node-input-durable" placeholder="empty: the position is not saved">
+    </div>
+    <div class="form-row">
+        <label for="node-input-deliver">Start at</label>
+        <select id="node-input-deliver" style="width:70%"><option value="new">the new messages</option><option value="all">the oldest message</option><option value="last">the last message</option></select>
+    </div>
+    </div>
+    <div class="form-row">
+        <label for="node-input-datatype">Output</label>
+        <select id="node-input-datatype" style="width:70%"><option value="auto-detect">auto-detect (object, string or buffer)</option><option value="utf8">a string</option><option value="json">a parsed JSON object</option><option value="buffer">a buffer</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="nats in">
+    <p>Receives the messages of a NATS subject or of a JetStream stream.</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | object | buffer</span></dt><dd>the data of the message.</dd>
+        <dt>topic <span class="property-type">string</span></dt><dd>the subject of the message.</dd>
+        <dt class="optional">reply <span class="property-type">string</span></dt><dd>the subject of the answer, for a request (core NATS).</dd>
+        <dt class="optional">headers <span class="property-type">object</span></dt><dd>the headers of the message.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>Core NATS delivers a message one time or not at all: it drops messages when the flow is too slow.
+    With JetStream, the node acknowledges a message after the flow took it. After a crash, some messages can come two times.
+    The stream must exist.</p>
+</script>
+
+<script type="text/html" data-template-name="nats out">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-mode">Target</label>
+        <select id="node-input-mode" style="width:70%"><option value="core">a subject (core NATS)</option><option value="jetstream">a stream (JetStream)</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-topic">Subject</label>
+        <input type="text" id="node-input-topic" placeholder="empty: msg.topic">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="nats out">
+    <p>Sends <code>msg.payload</code> to a NATS subject.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | buffer | object</span></dt><dd>the data. An object is sent as JSON.</dd>
+        <dt class="optional">topic <span class="property-type">string</span></dt><dd>the subject, when the node has none. To answer a request, set it to <code>msg.reply</code>.</dd>
+        <dt class="optional">headers <span class="property-type">object</span></dt><dd>the headers of the message.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>With JetStream, a message completes when the stream acknowledges it. A <code>catch</code> node gets the messages that failed.
+    Core NATS has no acknowledgement.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('nats-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            servers: {value:"", required:true},
+            auth: {value:"none"},
+            usetls: {value:false},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}, token: {type:"password"}, creds: {type:"password"}},
+        label: function() { return this.name || this.servers || "nats-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-usetls").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).is(":checked"));
+            });
+            $("#node-config-input-usetls").trigger("change");
+            $("#node-config-input-auth").on("change", function() {
+                $(".nats-auth").hide();
+                $(".nats-auth-" + $(this).val()).show();
+            });
+            $("#node-config-input-auth").trigger("change");
+        }
+    });
+    RED.nodes.registerType('nats in',{
+        category: 'network',
+        color: "#d8bfd8",
+        defaults: {
+            name: {value:""},
+            server: {type:"nats-server", required:true},
+            mode: {value:"core"},
+            topic: {value:""},
+            queue: {value:""},
+            stream: {value:""},
+            durable: {value:""},
+            deliver: {value:"new"},
+            datatype: {value:"auto-detect"}
+        },
+        inputs: 0,
+        outputs: 1,
+        icon: "bridge.svg",
+        label: function() { return this.name || this.topic || "nats in"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; },
+        oneditprepare: function() {
+            $("#node-input-mode").on("change", function() {
+                var jetstream = $(this).val() === "jetstream";
+                $(".nats-jetstream").toggle(jetstream);
+                $(".nats-core").toggle(!jetstream);
+            });
+            $("#node-input-mode").trigger("change");
+        }
+    });
+    RED.nodes.registerType('nats out',{
+        category: 'network',
+        color: "#d8bfd8",
+        defaults: {
+            name: {value:""},
+            server: {type:"nats-server", required:true},
+            mode: {value:"core"},
+            topic: {value:""}
+        },
+        inputs: 1,
+        outputs: 0,
+        icon: "bridge.svg",
+        align: "right",
+        label: function() { return this.name || this.topic || "nats out"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+})();
+</script>

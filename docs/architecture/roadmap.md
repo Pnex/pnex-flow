@@ -33,6 +33,7 @@ flowchart LR
 | Domain | Next | Doc |
 |---|---|---|
 | Compatibility | serial test on a device | `compatibility.md` §7 |
+| Streaming | NATS tests in CI, SASL and TLS tests | `streaming.md` §7 |
 | Performance | S9, then lot 3 of the benchmarks | `performance.md` §6 |
 | UI | serve `ui/dist` from the binary at `/app`, with a feature to remove it from minimal builds. Port the pnex-rust flow editor (`crates/pnex-frontend/src/components/flow_editor`) to the Admin API: `GET /flows`, `POST /flows` with `rev`, the `debug` messages of `/comms`, `POST /inject/{id}`, `POST /flows/state` | `ui.md` |
 | Licensing | legal check | `licensing.md` §6 |

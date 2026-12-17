@@ -51,6 +51,9 @@ fn gen_use_plugins_file() {
         if plugin_name == "pnex_flow_nodes_cbor" {
             file_content.push_str("#[cfg(feature = \"nodes_cbor\")]\n");
         }
+        if plugin_name == "pnex_flow_nodes_streaming" {
+            file_content.push_str("#[cfg(any(feature = \"nodes_kafka\", feature = \"nodes_nats\"))]\n");
+        }
         file_content.push_str(&format!("extern crate {plugin_name};\n"));
     }
 
@@ -219,6 +222,19 @@ fn build_static_files() {
         std::fs::create_dir_all(&cbor_icon_dst).expect("create cbor icon directory");
         std::fs::copy(cbor_src.join("icons/parser-cbor.png"), cbor_icon_dst.join("parser-cbor.png"))
             .expect("copy cbor icon");
+
+        // Only the node sets of this build: the editor must not offer a node that the binary does not have.
+        let streaming_dst = static_dir.join("nodes/pnex-flow-nodes-streaming");
+        if streaming_dst.exists() {
+            fs::remove_dir_all(&streaming_dst).expect("remove stale streaming editor files");
+        }
+        for (feature, file) in [("NODES_KAFKA", "10-kafka.html"), ("NODES_NATS", "20-nats.html")] {
+            if env::var_os(format!("CARGO_FEATURE_{feature}")).is_some() {
+                fs::create_dir_all(&streaming_dst).expect("create streaming editor directory");
+                let source = Path::new("node-plugins/pnex-flow-nodes-streaming/editor").join(file);
+                fs::copy(source, streaming_dst.join(file)).expect("copy streaming editor file");
+            }
+        }
         println!("cargo:warning=Static files build complete!");
     }
 

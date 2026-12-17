@@ -221,6 +221,11 @@ fn load_material(n: &TlsConfigNodeConfig, cert_type: &str, creds: &TlsCredential
     Ok(material)
 }
 
+/// The TLS options of a `tls-config` node, for the node plug-ins. `None`: the node has another type.
+pub fn tls_options(node: &dyn GlobalNodeBehavior) -> Option<TlsOptions> {
+    node.as_any().downcast_ref::<TlsConfigNode>().map(TlsConfigNode::tls_options)
+}
+
 #[async_trait]
 impl GlobalNodeBehavior for TlsConfigNode {
     fn get_base(&self) -> &BaseGlobalNodeState {

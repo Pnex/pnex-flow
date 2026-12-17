@@ -1,0 +1,36 @@
+[package]
+name = "pnex-flow-nodes-streaming"
+version.workspace = true
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+default = ["kafka", "nats"]
+kafka = ["dep:krafka"]
+nats = ["dep:async-nats", "dep:futures-util"]
+
+[dependencies]
+# An exact version: the crate is young and its API changes often (D33).
+krafka = { version = "=0.33.1", default-features = false, features = ["rustls-aws-lc-rs"], optional = true }
+async-nats = { version = "0.53", default-features = false, features = [
+    "aws-lc-rs",
+    "jetstream",
+    "nkeys",
+    "nuid",
+    "server_2_10",
+], optional = true }
+futures-util = { workspace = true, optional = true }
+bytes.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "rt", "macros"] }
+tokio-util.workspace = true
+async-trait.workspace = true
+config.workspace = true
+inventory.workspace = true
+log.workspace = true
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "nodes_network"] }
+pnex-flow-macro = { path = "../../crates/macro" }
+
+[dev-dependencies]
+krafka = { version = "=0.33.1", default-features = false, features = ["rustls-aws-lc-rs", "test-broker"] }
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "nodes_network", "pymod"] }

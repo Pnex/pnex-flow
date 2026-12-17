@@ -156,6 +156,7 @@ pnex-flow-core = { path = "crates/core", default-features = false }
 # Node plug-ins:
 pnex-flow-nodes-serialport = { path = "node-plugins/pnex-flow-nodes-serialport", optional = true }
 pnex-flow-nodes-cbor = { path = "node-plugins/pnex-flow-nodes-cbor", optional = true }
+pnex-flow-nodes-streaming = { path = "node-plugins/pnex-flow-nodes-streaming", default-features = false, optional = true }
 
 pnex-flow-web = { path = "crates/web", default-features = true }
 
@@ -175,10 +176,12 @@ version = "5.0.10-beta.3"
 identifier = "io.pnex.flow"
 
 [features]
-full = ["default", "rqjs_bindgen", "file_encodings_legacy"]
+full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats"]
 default = ["core", "metrics", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
+nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]
+nodes_nats = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/nats", "nodes_network"]
 core = ["pnex-flow-core/core"]
 metrics = ["pnex-flow-core/metrics"]
 js = ["pnex-flow-core/js"]

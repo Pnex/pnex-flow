@@ -914,34 +914,7 @@ where
             let result = proc(node, msg.clone()).await;
             #[cfg(feature = "metrics")]
             node.get_base().metrics.processing_time(started.elapsed());
-            match result {
-                Ok(()) => {
-                    // Report the completion
-                    complete_one(node, msg.clone(), &cancel).await;
-                }
-                Err(ref err) => {
-                    node.get_base().metrics.error();
-                    let flow = node.flow().expect("flow");
-                    let error_message = err.to_string();
-                    node.hook_complete(&msg, Some(&error_message), cancel.clone()).await;
-
-                    // Upstream `done(err)` is `node.error(err, msg)`: the error log when no catch node handles it.
-                    match flow.handle_error(node, &error_message, Some(msg.clone()), None, cancel.clone()).await {
-                        Ok(true) => (),
-                        Ok(false) => node.publish_node_log("ERROR", error_message),
-                        Err(e) => {
-                            log::error!("Failed to handle error: {e:?}");
-                        }
-                    }
-
-                    // A failed unit of work is an error, not a completion: Node-RED's `done(err)`
-                    // emits the error event (which is what `catch` nodes receive) and does *not*
-                    // emit the complete event a `complete` node listens for.
-                }
-            }
-            if hooks::active(hooks::POST_RECEIVE) {
-                node.post_receive(&msg, cancel).await;
-            }
+            finish_uow(node, msg, result, cancel).await;
         }
         Err(ref err) => {
             if let Some(PnexFlowError::TaskCancelled) = err.downcast_ref::<PnexFlowError>() {
@@ -950,6 +923,42 @@ where
 
             log::warn!("[{}:{}] {}", node.type_str(), node.name(), err);
         }
+    }
+}
+
+/// The end of a unit of work: the completion, or the error of the node. [`with_uow`] calls it. A node
+/// that sends in a pipeline calls it when the acknowledgement of `msg` comes.
+pub async fn finish_uow<B>(node: &B, msg: MsgHandle, result: crate::Result<()>, cancel: CancellationToken)
+where
+    B: FlowNodeBehavior,
+{
+    match result {
+        Ok(()) => {
+            // Report the completion
+            complete_one(node, msg.clone(), &cancel).await;
+        }
+        Err(ref err) => {
+            node.get_base().metrics.error();
+            let flow = node.flow().expect("flow");
+            let error_message = err.to_string();
+            node.hook_complete(&msg, Some(&error_message), cancel.clone()).await;
+
+            // Upstream `done(err)` is `node.error(err, msg)`: the error log when no catch node handles it.
+            match flow.handle_error(node, &error_message, Some(msg.clone()), None, cancel.clone()).await {
+                Ok(true) => (),
+                Ok(false) => node.publish_node_log("ERROR", error_message),
+                Err(e) => {
+                    log::error!("Failed to handle error: {e:?}");
+                }
+            }
+
+            // A failed unit of work is an error, not a completion: Node-RED's `done(err)`
+            // emits the error event (which is what `catch` nodes receive) and does *not*
+            // emit the complete event a `complete` node listens for.
+        }
+    }
+    if hooks::active(hooks::POST_RECEIVE) {
+        node.post_receive(&msg, cancel).await;
     }
 }
 

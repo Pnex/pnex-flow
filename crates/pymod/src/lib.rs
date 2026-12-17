@@ -6,6 +6,7 @@ use serde::Deserialize;
 // Keep statically linked node plugins in the binary so their inventory registrations are visible.
 use pnex_flow_nodes_cbor as _;
 use pnex_flow_nodes_serialport as _;
+use pnex_flow_nodes_streaming as _;
 
 use pnex_flow_core::runtime::debug_channel::DebugMessage;
 use pnex_flow_core::runtime::engine::Engine;

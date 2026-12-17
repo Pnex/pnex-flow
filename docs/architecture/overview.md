@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -65,7 +65,7 @@ flowchart LR
 | `crates/macro/` | `#[flow_node]` and `#[global_node]`: Node self-registration |
 | `crates/pymod/` | `pnex_flow_pymod`: the Python extension that the Spec tests use |
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
-| `node-plugins/` | Plug-ins: serial port, CBOR |
+| `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`) |
 | `tests/` | the Spec tests (pytest) |
 | `3rd-party/node-red` | Upstream, git submodule, v5.0.10 |
 
@@ -354,7 +354,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D31 The release build optimises the speed**: `opt-level = 3`, not `"z"`. The binary grows from 17 MB to 26 MB, and the CPU cost of an HTTP request goes down by about 25 % (`performance.md`).
 - **D32 QuickJS through the official `rquickjs` 0.12.2, without a JIT**: the `quickjs-jit` fork has a JIT. It was two times slower than its interpreter in our loop. Versions 0.13 and 0.14 crash when a time limit stops `array.find`. In version 0.15, a failed job stops the Node. `.cargo/config.toml` builds QuickJS with `-fno-semantic-interposition`. Without this flag, a long loop takes about 45 % more time. Cargo does not read this file in a submodule. Thus an embedder must set the flag in its own repository.
 
-Next free number: **D33**.
+- **D33 Kafka and NATS Nodes of our own, in one Plug-in**: Node-RED has no core Node for them, so `streaming.md` is their contract. The clients are in pure Rust, without `librdkafka`: `krafka` for Kafka, because `rskafka` has no consumer groups, and `async-nats` for NATS. `krafka` is young and changes often, so we pin its exact version.
+
+Next free number: **D34**.
 
 ## 6. Remaining work
 

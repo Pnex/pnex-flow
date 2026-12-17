@@ -67,8 +67,10 @@ The `-`/`+` pairs of the Coverage report show the changed titles.
 | `file_encodings_legacy` | more single-byte code pages, tables generated from iconv-lite (MIT) by `scripts/generate_file_encodings.cjs` | in `full` |
 | `nodes_serialport` | `serial in`, `serial out`, `serial request`, `serial control` | yes |
 | `nodes_cbor` | `cbor` | yes |
+| `nodes_kafka` | `kafka-broker`, `kafka in`, `kafka out` (`streaming.md`). The binary grows by 3.0 MB | in `full` |
+| `nodes_nats` | `nats-server`, `nats in`, `nats out` (`streaming.md`). The binary grows by 1.2 MB | in `full` |
 
-The Editor files of the Plug-ins come from `3rd-party/node-red-nodes`. Node.js is not necessary at runtime.
+The Editor files of the serial and CBOR Plug-ins come from `3rd-party/node-red-nodes`. Those of the streaming Plug-in are in its `editor/` directory. Node.js is not necessary at runtime.
 
 ## 4. Requirements
 
