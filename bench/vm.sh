@@ -66,7 +66,7 @@ start)
 log) ssh -t "$2" "tail -n 50 -F $DIR/out/run.log" ;;
 fetch)
     mkdir -p bench/results/vm
-    scp "$2:$DIR/out/*" bench/results/vm/
+    scp -r "$2:$DIR/out/*" bench/results/vm/
     ;;
 *)
     sed -n '2,9p' "$0"

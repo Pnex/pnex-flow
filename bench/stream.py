@@ -62,7 +62,7 @@ id = 0
 max_connections = 1000
 max_outgoing_packet_count = 200
 max_segment_size = 104857600
-max_segment_count = 10
+max_segment_count = 40
 [v4.1]
 name = "v4-1"
 listen = "127.0.0.2:21883"
@@ -331,7 +331,7 @@ def overload_rows(runtime, args):
         row = {"max_rate": top["rate"]}
         for name, factor in (("over", 1.5), ("after", 0.5)):
             rate = max(1, int(top["rate"] * factor))
-            phase = measure(server, args, protocol, address, *options, "--rate", rate, duration=args.overload)
+            phase = measure(server, args, protocol, address, *options, "--rate", rate, "--drain", 120, duration=args.overload)
             row |= {f"{name}_{key}": phase[key] for key in ("rate", "lost", "errors", "duplicates", "p50_ms", "p99_ms",
                                                             "max_ms", "max_pss_mib")}
         return row | server.memory()
@@ -390,7 +390,7 @@ def fleet_rows(runtime, args, protocols):
                 with start(runtime, flow, args) as server:
                     def step(factor):
                         return measure(server, args, protocol, broker.address, *options, "--qos", qos, "--rate",
-                                       int(normal * factor), "--drain", 30, duration=args.overload)
+                                       int(normal * factor), "--drain", 120, duration=args.overload)
                     row = {"held": 0}
                     keys = ("rate", "mb_s", "lost", "reordered", "duplicates", "errors", "p50_ms", "p99_ms", "max_ms",
                             "server_cores", "max_pss_mib")
