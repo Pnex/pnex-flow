@@ -9,7 +9,7 @@
 
 ## 1. Summary
 
-This doc says what we measure to compare PNeX Flow with Node-RED, how, and in which order. `bench/bench.py` does lots 1 and 2, without S9 (§3.2). §3.6 gives the main results and their limits. A public page must give the machine and the journal record with each number that it shows.
+This doc says what we measure to compare PNeX Flow with Node-RED, how, and in which order. Two scripts run the Scenarios of §3.2. `bench/bench.py` does lots 1 and 2. `bench/stream.py` does lot 3, but not S11 and S12. §3.6 gives the main results and their limits. A public page must give the machine and the journal record with each number that it shows.
 
 The benchmarks answer three questions:
 
@@ -62,7 +62,7 @@ CPU cost is the most important speed metric. Node-RED runs the Flows on one thre
 
 ### 3.2 Scenarios
 
-The load enters by HTTP in all the Scenarios of lots 1 and 2. Thus the Flow needs no probe Node, and the same file runs on the two runtimes.
+The load enters by HTTP in all the Scenarios of lots 1 and 2, without S9. Thus the Flow needs no probe Node, and the same file runs on the two runtimes.
 
 To count Hops without the cost of HTTP, one request carries an array of N elements. The Flow is `http in` → `split` → K Nodes under test → `join` → `http response`. A `change` Node before `split` deletes `msg.req`. If it does not, each Msg carries the request body. The `keep-req` variant of S2 measures that case.
 
@@ -78,11 +78,25 @@ The difference between the times for K = 0 and K = 10, divided by 10 × N, is th
 | 2 | S6 | As S2 with `switch`, `change` (JSONata), `template` and `json` | Cost of each common Node |
 | 2 | S7 | One output to 1, 4 and 16 Wires, payload of 100 B and 10 KB | Cost of the Msg clones |
 | 2 | S8 | Context read and write: `memory`, then `localfilesystem` | Cost of the stores |
-| 2 | S9 | S5 above the maximum rate, then back to 50 % | Back-pressure: memory, errors, recovery |
-| 3 | S10 | `mqtt in` → `change` → `mqtt out`, QoS 0 and 1 | Msg/s on the main protocol of edge devices |
+| 3 | S9 | HTTP and MQTT QoS 1 at 150 % of the maximum rate, then at 50 % | Back-pressure: memory, errors, recovery |
+| 3 | S5 | As lot 1 with up to 10,000 connections, and with bodies up to 1 MB | Scale |
+| 3 | S10 | `mqtt in` → `change` → `mqtt out`, QoS 0, 1 and 2 | Msg/s on the main protocol of edge devices |
 | 3 | S11 | TCP, UDP and WebSocket echo | Msg/s, latency |
 | 3 | S12 | Deploy of 1000 Nodes: full, then one changed Node | Deploy time |
-| 3 | S13 | Realistic Flow at a fixed rate for 24 h | Memory leak, latency drift |
+| 3 | S13 | The Flow of S10 at a fixed rate for `--soak` minutes | Memory leak, latency drift |
+| 3 | S14 | `kafka in` → `change` → `kafka out`, on Apache Kafka and on Nisshi | Msg/s, latency |
+| 3 | S15 | `nats in` → `change` → `nats out`, core and JetStream | Msg/s, latency |
+| 3 | S16 | The broker restarts in the middle of an Open load | Lost, duplicate and reordered Msgs |
+
+Node-RED has no core Node for Kafka and NATS. Thus S14, S15 and these parts of S16 have PNeX Flow only.
+
+In lot 3, `bench/load` numbers each message and finds the lost, duplicate and reordered ones. The runtime, the broker and the load generator each have four cores. The `broker` rows have no Flow: they give the limit of the broker and of the load generator. A result near that limit does not measure the runtime.
+
+Know these limits when you read the results:
+
+- Nisshi 0.9.0 answers a fetch in steps of approximately 250 ms. Its rows show that the Nodes are compatible, not their speed.
+- In S16 with MQTT, the broker drops the messages that arrive before the Flow subscribes again. The loss is then a property of the reconnection period.
+- In S16 with JetStream, `unconfirmed` counts the messages that the broker did not confirm to the load generator. Only `lost` above `unconfirmed` is a loss of the Flow. The maximum latency includes the recovery of the load generator.
 
 ### 3.3 Rules for a fair comparison
 
@@ -181,8 +195,20 @@ python3 bench/bench.py --pnex t1=target/release/pnex-flow \
 python3 bench/bench.py --report raw.jsonl
 ```
 
+Run lot 3 on a VM with Ubuntu 24.04, x86-64 and 12 vCPU. The Run continues when the SSH connection closes:
+
+```bash
+bench/vm.sh start root@<ip>                                  # all the Scenarios, without S13
+bench/vm.sh start root@<ip> --only S13 --soak 1440           # 24 h for each runtime
+bench/vm.sh log root@<ip>
+bench/vm.sh fetch root@<ip>
+```
+
 | Tool | Use |
 |---|---|
+| `bench/stream.py` | lot 3: starts the brokers in Docker, the runtimes and the load |
+| `bench/load/` | load generator for HTTP, MQTT, Kafka and NATS |
+| `bench/vm.sh` | sends the sources to a VM, builds, runs, gets the results |
 | `bench/bench.py` | starts the runtimes, sends the load, reads `/proc`, writes one JSON line for each measurement |
 | `bench/open-load.k6.js` | the Open load of S5 |
 | `ab` | Closed load of S5 |
@@ -195,8 +221,11 @@ python3 bench/bench.py --report raw.jsonl
 In this order:
 
 1. Find why a `function` Node that reads the Context starts more threads.
-2. Add S9 to the script, then lot 3.
-3. Do the Run again with four cores, then on the reference device.
+2. Run lot 3 on a VM, then write its journal record.
+3. Find why some HTTP connections wait much longer than others with 1000 connections or more. The requests wait in the socket of the runtime.
+4. Find why `mqtt in` → `mqtt out` with QoS 1 and 2 is near Node-RED in Msg/s, while its CPU cost is lower. During S9, its throughput also decreases.
+5. Add S11 and S12 to a script.
+6. Do the Run again with four cores, then on the reference device.
 
 Open choices for the user:
 

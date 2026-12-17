@@ -21,3 +21,6 @@ __pycache__
 
 # graphify knowledge graph (local)
 graphify-out/
+
+# Load generator of the benchmarks
+/bench/load/target
