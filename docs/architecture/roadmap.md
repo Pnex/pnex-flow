@@ -25,14 +25,14 @@ flowchart LR
 |---|---|---|
 | P0 Fork and docs | rename, `main` branch, docs base, graphify | done when CI is green on `main` |
 | P1 Audit debt | remove the faked behaviours of the audit | done: `2026-12-12-audit-closure.md` |
-| P2 Node-RED upgrade | move `3rd-party/node-red` to the latest release (D12) | Coverage report without new `-`/`+` pairs, CI green |
+| P2 Node-RED upgrade | move `3rd-party/node-red` to the latest release (D12) | done: `2026-12-13-upgrade-5.0.10.md` |
 | P3 Dioxus App | App in `ui/` (D10): Flows and Nodes pages done, then served by the binary, then the flow editor port | App deploys a Flow without the Editor |
 
 ## 3. Domains
 
 | Domain | Next | Doc |
 |---|---|---|
-| Compatibility | Node-RED upgrade, serial test on a device | `compatibility.md` §7 |
+| Compatibility | serial test on a device | `compatibility.md` §7 |
 | Performance | S9, then lot 3 of the benchmarks | `performance.md` §6 |
 | UI | serve `ui/dist` from the binary at `/app`, with a feature to remove it from minimal builds. Port the pnex-rust flow editor (`crates/pnex-frontend/src/components/flow_editor`) to the Admin API: `GET /flows`, `POST /flows` with `rev`, the `debug` messages of `/comms`, `POST /inject/{id}`, `POST /flows/state` | `ui.md` |
 | Licensing | legal check | `licensing.md` §6 |
@@ -40,5 +40,4 @@ flowchart LR
 ## 4. Open choices for the user
 
 - App: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback (`ui.md`).
-- Which Node-RED release is the target of P2.
 - Detach the GitHub repository from the `oldrev/edgelinkd` fork network.
