@@ -138,6 +138,8 @@ pub(crate) struct FunctionNode {
     own_thread: bool,
     /// Upstream `node.clearStatus`: the script set a status, so the node clears it on close.
     status_set: AtomicBool,
+    /// Ends when the last `node.send()` is done: the next send waits for it, to keep the order.
+    last_send: std::sync::Mutex<Option<tokio::sync::oneshot::Receiver<()>>>,
 }
 
 /// Node-RED `10-function.js`: a script that calls `node.done()` completes its messages itself.
@@ -367,6 +369,14 @@ impl FunctionNode {
                                 .into_iter()
                                 .map(|x| Envelope { port: x.0, msg: MsgHandle::new(x.1) })
                                 .collect::<SmallVec<[Envelope; 4]>>();
+                            // The messages of `node.send()` go before the returned ones.
+                            let last_send = this_node.last_send.lock().unwrap().take();
+                            if let Some(last_send) = last_send {
+                                tokio::select! {
+                                    _ = last_send => {}
+                                    _ = cancel.cancelled() => {}
+                                }
+                            }
                             (this_node.clone() as Arc<dyn FlowNodeBehavior>)
                                 .fan_out_many(envelopes, cancel.clone())
                                 .await
@@ -520,6 +530,7 @@ impl FunctionNode {
             names_done,
             own_thread: flow.settings().function_thread,
             status_set: AtomicBool::new(false),
+            last_send: Default::default(),
         };
         Ok(Box::new(node))
     }
@@ -804,6 +815,24 @@ mod tests {
             assert_eq!(msg["topic"], "bar".into());
             assert_eq!(msg["count"], "0".into());
         }
+    }
+
+    #[tokio::test]
+    async fn node_send_keeps_the_order_when_the_queue_is_full() {
+        // More messages than a queue holds, in each form of `node.send`, then a returned one.
+        let func = "for (let i = 0; i < 100; i++) { const m = {payload: i}; \
+                    if (i % 3 == 0) node.send(m); else if (i % 3 == 1) node.send([m]); else node.send(m, false); } \
+                    return {payload: 100};";
+        let engine = crate::runtime::engine::build_test_engine(json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "type": "function", "z": "100", "wires": [["2"]], "func": func},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]))
+        .unwrap();
+        let inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": ""}]])).unwrap();
+        let msgs = engine.run_once_with_inject(101, std::time::Duration::from_secs(5), inject).await.unwrap();
+        let payloads: Vec<_> = msgs.iter().map(|msg| msg["payload"].as_u64().unwrap()).collect();
+        assert_eq!(payloads, (0..=100).collect::<Vec<_>>());
     }
 
     /// The editor saves `timeout: 0`. The loop is long enough for QuickJS to check the deadline.

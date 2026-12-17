@@ -200,6 +200,11 @@ impl<'js> NodeClass {
         let not_a_message =
             || function_node.publish_node_log("ERROR", "function.error.non-message-returned".to_owned());
         let node = function_node.clone() as Arc<dyn FlowNodeBehavior>;
+        // The place of this send in the order is taken now, not when its task runs.
+        let in_turn = || {
+            let (done, wait) = tokio::sync::oneshot::channel::<()>();
+            (done, function_node.last_send.lock().unwrap().replace(wait))
+        };
 
         // Node-RED `Node.send`: the messages of one call without an id get the same new one.
         let sent_id = Msg::generate_id();
@@ -251,7 +256,12 @@ impl<'js> NodeClass {
 
                 let cancel = CancellationToken::new();
                 let async_node = node.clone();
+                let (_done, previous) = in_turn();
                 ctx.spawn(async move {
+                    let _done = _done;
+                    if let Some(previous) = previous {
+                        let _ = previous.await;
+                    }
                     match async_node.fan_out_many(msgs_to_send, cancel).await {
                         Ok(_) => {}
                         Err(err) => log::error!("Failed to send msg in function node: {err}"),
@@ -270,7 +280,12 @@ impl<'js> NodeClass {
                 let cancel = CancellationToken::new();
                 let async_node = node.clone();
                 let async_ctx = ctx.clone();
+                let (_done, previous) = in_turn();
                 ctx.spawn(async move {
+                    let _done = _done;
+                    if let Some(previous) = previous {
+                        let _ = previous.await;
+                    }
                     let msg = match immediate {
                         Some(msg) => msg,
                         None => match Msg::from_js(&async_ctx, msgs) {
