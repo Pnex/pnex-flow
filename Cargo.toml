@@ -160,6 +160,11 @@ pnex-flow-nodes-streaming = { path = "node-plugins/pnex-flow-nodes-streaming", d
 
 pnex-flow-web = { path = "crates/web", default-features = true }
 
+# `override` also replaces `malloc` in the C code: QuickJS allocates a lot. `no_thp`: huge pages take
+# 12 MB more for each process, without a gain of speed.
+[target.'cfg(target_os = "linux")'.dependencies]
+mimalloc = { version = "0.1", default-features = false, features = ["override", "no_thp"], optional = true }
+
 [dev-dependencies]
 
 [build-dependencies]
@@ -177,12 +182,14 @@ identifier = "io.pnex.flow"
 
 [features]
 full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats"]
-default = ["core", "metrics", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
+default = ["core", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
 nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]
 nodes_nats = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/nats", "nodes_network"]
 core = ["pnex-flow-core/core"]
+# The allocator of the binary (D34). It has an effect on Linux only.
+mimalloc = ["dep:mimalloc"]
 metrics = ["pnex-flow-core/metrics"]
 js = ["pnex-flow-core/js"]
 jsonata = ["pnex-flow-core/jsonata"]

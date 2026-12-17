@@ -21,6 +21,10 @@ mod runner;
 
 pub use cliargs::*;
 
+#[cfg(all(feature = "mimalloc", target_os = "linux"))]
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 fn main() -> Result<()> {
     // git runs this program as its `GIT_ASKPASS`: answer the prompt and exit.
     if let Some(code) = pnex_flow_core::runtime::storage::projects::auth::askpass_main() {

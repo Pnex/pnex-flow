@@ -356,7 +356,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D33 Kafka and NATS Nodes of our own, in one Plug-in**: Node-RED has no core Node for them, so `streaming.md` is their contract. The clients are in pure Rust, without `librdkafka`: `krafka` for Kafka, because `rskafka` has no consumer groups, and `async-nats` for NATS. `krafka` is young and changes often, so we pin its exact version.
 
-Next free number: **D34**.
+- **D34 `mimalloc` is the allocator of the binary on Linux**: with the allocator of glibc, JSON work costs about 50 % more CPU. Four threads then give little more than one. `mimalloc` also serves QuickJS. It adds 0.3 MB to the binary and 0.4 MB of memory at rest. The feature `no_thp` is necessary: huge pages add 12 MB to each process. To build without it, remove the Cargo feature `mimalloc`. An embedder of `pnex-flow-core` selects its own allocator.
+
+Next free number: **D35**.
 
 ## 6. Remaining work
 
