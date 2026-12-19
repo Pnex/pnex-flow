@@ -9,6 +9,7 @@ use tokio::sync::mpsc;
 use crate::PnexFlowError;
 use crate::runtime::nodes::FlowNodeBehavior;
 
+mod delivery;
 mod eid;
 mod error;
 mod msg;
@@ -19,6 +20,7 @@ pub(crate) mod variant;
 pub mod json;
 pub mod propex;
 
+pub use delivery::*;
 pub use eid::*;
 pub use error::*;
 pub use msg::*;

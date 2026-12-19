@@ -50,15 +50,25 @@ pub struct LinkCallStackEntry {
 pub struct Msg {
     body: Variant,
     pub link_call_stack: Option<Vec<LinkCallStackEntry>>,
+    delivery: Option<Delivery>,
 }
 
 impl Default for Msg {
     fn default() -> Self {
-        Msg { body: Variant::empty_object(), link_call_stack: None }
+        Msg { body: Variant::empty_object(), link_call_stack: None, delivery: Delivery::current() }
     }
 }
 
 impl Msg {
+    /// The delivery token of the source event this message comes from.
+    pub fn delivery(&self) -> Option<&Delivery> {
+        self.delivery.as_ref()
+    }
+
+    pub fn set_delivery(&mut self, delivery: Delivery) {
+        self.delivery = Some(delivery);
+    }
+
     pub fn id(&self) -> Option<ElementId> {
         self.body
             .as_object()
@@ -281,7 +291,7 @@ impl<'de> serde::Deserialize<'de> for Msg {
                     }
                 }
 
-                Ok(Msg { body: Variant::Object(body), link_call_stack })
+                Ok(Msg { body: Variant::Object(body), link_call_stack, delivery: Delivery::current() })
             }
         }
 
@@ -341,7 +351,7 @@ impl<'js> js::FromJs<'js> for Msg {
                             Err(e) => return Err(e),
                         }
                     }
-                    Ok(Msg { link_call_stack, body: Variant::Object(body) })
+                    Ok(Msg { link_call_stack, body: Variant::Object(body), delivery: Delivery::current() })
                 } else {
                     Err(js::Error::FromJs { from: "JS object", to: "Variant::Object", message: None })
                 }
@@ -386,6 +396,7 @@ impl Default for MsgHandle {
                 ("payload".to_owned(), Variant::Null),
             ])),
             link_call_stack: None,
+            delivery: Delivery::current(),
         };
         MsgHandle::new(msg)
     }
@@ -397,18 +408,19 @@ impl MsgHandle {
     }
 
     pub fn with_properties(props: VariantObjectMap) -> Self {
-        let msg = Msg { link_call_stack: None, body: Variant::Object(props) };
+        let msg = Msg { link_call_stack: None, body: Variant::Object(props), delivery: Delivery::current() };
         MsgHandle::new(msg)
     }
 
     pub fn with_body(body: Variant) -> Self {
-        let msg = Msg { link_call_stack: None, body };
+        let msg = Msg { link_call_stack: None, body, delivery: Delivery::current() };
         MsgHandle::new(msg)
     }
 
     pub fn with_payload(payload: Variant) -> Self {
         let msg = Msg {
             link_call_stack: None,
+            delivery: Delivery::current(),
             body: Variant::Object(VariantObjectMap::from([
                 (wellknown::MSG_ID_PROPERTY.to_string(), Msg::generate_id_variant()),
                 ("payload".to_owned(), payload),

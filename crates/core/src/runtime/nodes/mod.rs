@@ -911,10 +911,14 @@ where
         Ok(msg) => {
             #[cfg(feature = "metrics")]
             let started = Instant::now();
-            let result = proc(node, msg.clone()).await;
-            #[cfg(feature = "metrics")]
-            node.get_base().metrics.processing_time(started.elapsed());
-            finish_uow(node, msg, result, cancel).await;
+            let delivery = msg.read().await.delivery().cloned();
+            Delivery::scope(delivery, async {
+                let result = proc(node, msg.clone()).await;
+                #[cfg(feature = "metrics")]
+                node.get_base().metrics.processing_time(started.elapsed());
+                finish_uow(node, msg, result, cancel).await;
+            })
+            .await;
         }
         Err(ref err) => {
             if let Some(PnexFlowError::TaskCancelled) = err.downcast_ref::<PnexFlowError>() {

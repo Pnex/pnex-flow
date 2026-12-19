@@ -346,69 +346,73 @@ impl FunctionNode {
                             continue;
                         }
                     };
-                    #[cfg(feature = "metrics")]
-                    let started = std::time::Instant::now();
-                    let res = {
-                        let msg_guard = msg.write().await;
-                        msg_deadline.arm();
-                        let cpu_start = if this_node.own_thread { usage::thread_cpu_ns() } else { 0 };
-                        // This gonna eat the msg and produce a new one
-                        let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
-                        msg_deadline.disarm();
-                        if let Some(flow) = this_node.flow() {
-                            // Without its own thread, the script is in a poll that `usage::measured` counts.
-                            let cpu =
-                                if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
-                            usage::report_call(flow.id(), cpu);
-                        }
-                        res
-                    };
-                    let res = match res {
-                        Ok(changed_msgs) if !changed_msgs.is_empty() => {
-                            let envelopes = changed_msgs
-                                .into_iter()
-                                .map(|x| Envelope { port: x.0, msg: MsgHandle::new(x.1) })
-                                .collect::<SmallVec<[Envelope; 4]>>();
-                            // The messages of `node.send()` go before the returned ones.
-                            let last_send = this_node.last_send.lock().unwrap().take();
-                            if let Some(last_send) = last_send {
-                                tokio::select! {
-                                    _ = last_send => {}
-                                    _ = cancel.cancelled() => {}
-                                }
-                            }
-                            (this_node.clone() as Arc<dyn FlowNodeBehavior>)
-                                .fan_out_many(envelopes, cancel.clone())
-                                .await
-                        }
-                        Ok(_) => Ok(()),
-                        Err(e) => Err(e),
-                    };
-                    #[cfg(feature = "metrics")]
-                    this_node.get_base().metrics.processing_time(started.elapsed());
-                    match res {
-                        Ok(()) if !this_node.explicit_done => {
-                            complete_one(this_node.as_ref(), msg.clone(), &cancel).await
-                        }
-                        Ok(()) => {}
-                        Err(err) => {
-                            this_node.get_base().metrics.error();
-                            let text = err.to_string();
-                            this_node.hook_complete(&msg, Some(&text), cancel.clone()).await;
-                            // Upstream `done(err)`: the error log when no catch node handles it.
+                    let delivery = msg.read().await.delivery().cloned();
+                    Delivery::scope(delivery, async {
+                        #[cfg(feature = "metrics")]
+                        let started = std::time::Instant::now();
+                        let res = {
+                            let msg_guard = msg.write().await;
+                            msg_deadline.arm();
+                            let cpu_start = if this_node.own_thread { usage::thread_cpu_ns() } else { 0 };
+                            // This gonna eat the msg and produce a new one
+                            let res = this_node.filter_msg(sub_ctx.clone(), msg_guard.clone(), msg.clone()).await;
+                            msg_deadline.disarm();
                             if let Some(flow) = this_node.flow() {
-                                match flow
-                                    .handle_error(this_node.as_ref(), &text, Some(msg.clone()), None, cancel.clone())
+                                // Without its own thread, the script is in a poll that `usage::measured` counts.
+                                let cpu =
+                                    if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
+                                usage::report_call(flow.id(), cpu);
+                            }
+                            res
+                        };
+                        let res = match res {
+                            Ok(changed_msgs) if !changed_msgs.is_empty() => {
+                                let envelopes = changed_msgs
+                                    .into_iter()
+                                    .map(|x| Envelope { port: x.0, msg: MsgHandle::new(x.1) })
+                                    .collect::<SmallVec<[Envelope; 4]>>();
+                                // The messages of `node.send()` go before the returned ones.
+                                let last_send = this_node.last_send.lock().unwrap().take();
+                                if let Some(last_send) = last_send {
+                                    tokio::select! {
+                                        _ = last_send => {}
+                                        _ = cancel.cancelled() => {}
+                                    }
+                                }
+                                (this_node.clone() as Arc<dyn FlowNodeBehavior>)
+                                    .fan_out_many(envelopes, cancel.clone())
                                     .await
-                                {
-                                    Ok(true) => (),
-                                    Ok(false) => this_node.publish_node_log("ERROR", text),
-                                    Err(e) => log::error!("Failed to handle error: {e:?}"),
+                            }
+                            Ok(_) => Ok(()),
+                            Err(e) => Err(e),
+                        };
+                        #[cfg(feature = "metrics")]
+                        this_node.get_base().metrics.processing_time(started.elapsed());
+                        match res {
+                            Ok(()) if !this_node.explicit_done => {
+                                complete_one(this_node.as_ref(), msg.clone(), &cancel).await
+                            }
+                            Ok(()) => {}
+                            Err(err) => {
+                                this_node.get_base().metrics.error();
+                                let text = err.to_string();
+                                this_node.hook_complete(&msg, Some(&text), cancel.clone()).await;
+                                // Upstream `done(err)`: the error log when no catch node handles it.
+                                if let Some(flow) = this_node.flow() {
+                                    match flow
+                                        .handle_error(this_node.as_ref(), &text, Some(msg.clone()), None, cancel.clone())
+                                        .await
+                                    {
+                                        Ok(true) => (),
+                                        Ok(false) => this_node.publish_node_log("ERROR", text),
+                                        Err(e) => log::error!("Failed to handle error: {e:?}"),
+                                    }
                                 }
                             }
                         }
-                    }
-                    this_node.post_receive(&msg, cancel.clone()).await;
+                        this_node.post_receive(&msg, cancel.clone()).await;
+                    })
+                    .await;
                     // Promise jobs left by the message run under the same budget.
                     deadline.arm();
                     while ctx.execute_pending_job() {}
