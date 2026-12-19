@@ -359,8 +359,11 @@ impl FunctionNode {
                             msg_deadline.disarm();
                             if let Some(flow) = this_node.flow() {
                                 // Without its own thread, the script is in a poll that `usage::measured` counts.
-                                let cpu =
-                                    if this_node.own_thread { usage::thread_cpu_ns().saturating_sub(cpu_start) } else { 0 };
+                                let cpu = if this_node.own_thread {
+                                    usage::thread_cpu_ns().saturating_sub(cpu_start)
+                                } else {
+                                    0
+                                };
                                 usage::report_call(flow.id(), cpu);
                             }
                             res
@@ -400,7 +403,13 @@ impl FunctionNode {
                                 // Upstream `done(err)`: the error log when no catch node handles it.
                                 if let Some(flow) = this_node.flow() {
                                     match flow
-                                        .handle_error(this_node.as_ref(), &text, Some(msg.clone()), None, cancel.clone())
+                                        .handle_error(
+                                            this_node.as_ref(),
+                                            &text,
+                                            Some(msg.clone()),
+                                            None,
+                                            cancel.clone(),
+                                        )
                                         .await
                                     {
                                         Ok(true) => (),

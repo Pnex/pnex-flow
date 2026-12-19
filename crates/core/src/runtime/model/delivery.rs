@@ -88,10 +88,8 @@ mod tests {
         let engine = build_test_engine(json!(flow)).unwrap();
         let (done, msg) = counted();
         engine.start().await.unwrap();
-        let out = engine
-            .inject_and_collect(count, Duration::from_secs(5), vec![("1".parse().unwrap(), msg)])
-            .await
-            .unwrap();
+        let out =
+            engine.inject_and_collect(count, Duration::from_secs(5), vec![("1".parse().unwrap(), msg)]).await.unwrap();
         tokio::time::sleep(Duration::from_millis(50)).await;
         assert_eq!(done.load(Ordering::SeqCst), 0, "finished while a copy is alive");
         (done, out)
