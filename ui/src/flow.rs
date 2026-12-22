@@ -14,8 +14,17 @@ pub const GRID: f64 = 20.0;
 pub const ZOOM_MIN: f64 = 0.4;
 pub const ZOOM_MAX: f64 = 2.0;
 
+/// The flow id of the page address that asks for a new flow.
+pub const NEW_FLOW: &str = "new";
+
 /// The properties that the canvas owns: the JSON form does not show them.
 const CANVAS_KEYS: [&str; 6] = ["id", "type", "z", "x", "y", "wires"];
+
+/// The same for a node or a flow of the type `kind`: the ports of a subflow are on its canvas.
+fn canvas_keys(kind: &str) -> impl Iterator<Item = &'static str> + Clone + use<> {
+    let ports: &[&str] = if kind == "subflow" { &["in", "out", "status"] } else { &[] };
+    CANVAS_KEYS.iter().chain(ports).copied()
+}
 
 /// A node type, from the `registerType` call of its editor file.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -76,6 +85,7 @@ const LONG_TEXT: [&str; 5] = ["func", "initialize", "finalize", "template", "inf
 /// The form of a node: its own properties, then those of its type that it does not have.
 pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
     let node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
+    let hidden = canvas_keys(find(flows, id).map_or("", |v| text(v, "type")));
     let mut all = node;
     if let Some(def) = def {
         for (key, value) in def.defaults.iter().chain(def.config.iter().map(|(k, _)| (k, &Value::Null))) {
@@ -83,7 +93,7 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
         }
     }
     all.into_iter()
-        .filter(|(key, _)| !CANVAS_KEYS.contains(&key.as_str()))
+        .filter(|(key, _)| !hidden.clone().any(|k| k == key))
         .map(|(key, value)| {
             let config = def.and_then(|d| d.config.get(&key)).and_then(Value::as_str);
             let kind = match (&value, config) {
@@ -116,6 +126,13 @@ pub fn config_nodes(flows: &[Value]) -> Vec<ConfigNode> {
         .collect();
     nodes.sort_by(|a, b| (&a.kind, &a.name).cmp(&(&b.kind, &b.name)));
     nodes
+}
+
+/// The number of nodes that need the configuration node or the subflow `id`.
+pub fn users(flows: &[Value], id: &str) -> usize {
+    let kind = format!("subflow:{id}");
+    let instances = flows.iter().filter(|v| text(v, "type") == kind).count();
+    instances + config_nodes(flows).iter().find(|n| n.id == id).map_or(0, |n| n.users)
 }
 
 /// Whether a value of `node` is `id`, at any depth: an environment variable can hold the id too.
@@ -529,6 +546,29 @@ pub fn remove_node(flows: &mut Vec<Value>, id: &str) {
     }
 }
 
+/// A new tab or subflow, with the first free name `prefix` + number.
+pub fn add_flow(flows: &mut Vec<Value>, id: &str, subflow: bool, prefix: &str) {
+    let used = |name: &str| flows.iter().any(|v| tab(flows, text(v, "id")).is_some_and(|t| t.0 == name));
+    let name = (1..).map(|n| format!("{prefix} {n}")).find(|name| !used(name)).unwrap_or_default();
+    flows.push(if subflow {
+        json!({
+            "id": id, "type": "subflow", "name": name, "info": "", "category": "",
+            "in": [], "out": [], "env": [], "meta": {}, "color": "#DDAA99"
+        })
+    } else {
+        json!({"id": id, "type": "tab", "label": name, "disabled": false, "info": "", "env": []})
+    });
+}
+
+/// Removes a tab or a subflow with all its nodes.
+pub fn remove_flow(flows: &mut Vec<Value>, id: &str) {
+    let nodes: Vec<String> = flows.iter().filter(|v| text(v, "z") == id).map(|v| text(v, "id").to_owned()).collect();
+    for node in nodes {
+        remove_node(flows, &node);
+    }
+    flows.retain(|v| text(v, "id") != id);
+}
+
 /// The properties of a new node of the type `def`: the default values of its editor file.
 fn new_node(def: &NodeDef, id: &str, z: Option<&str>) -> Map<String, Value> {
     let mut node = Map::new();
@@ -564,19 +604,21 @@ pub fn add_node(flows: &mut Vec<Value>, def: &NodeDef, id: String, z: &str, at: 
 /// The properties of a node as JSON text, without those of the canvas.
 pub fn properties(flows: &[Value], id: &str) -> String {
     let mut node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
-    node.retain(|k, _| !CANVAS_KEYS.contains(&k.as_str()));
+    let hidden = canvas_keys(find(flows, id).map_or("", |v| text(v, "type")));
+    node.retain(|k, _| !hidden.clone().any(|h| h == k));
     serde_json::to_string_pretty(&node).unwrap_or_default()
 }
 
 /// Replaces the properties of a node. The number of ports follows `outputs`.
 pub fn set_properties(flows: &mut [Value], id: &str, json_text: &str) -> Result<(), String> {
     let new: Map<String, Value> = serde_json::from_str(json_text).map_err(|e| e.to_string())?;
-    if let Some(key) = CANVAS_KEYS.iter().find(|k| new.contains_key(**k)) {
+    let hidden = canvas_keys(find(flows, id).map_or("", |v| text(v, "type")));
+    if let Some(key) = hidden.clone().find(|k| new.contains_key(*k)) {
         return Err(format!("`{key}`"));
     }
     let Some(Value::Object(node)) = find_mut(flows, id) else { return Ok(()) };
     let outputs = new.get("outputs").and_then(Value::as_u64);
-    node.retain(|k, _| CANVAS_KEYS.contains(&k.as_str()));
+    node.retain(|k, _| hidden.clone().any(|h| h == k));
     node.extend(new);
     if let (Some(n), Some(Value::Array(ports))) = (outputs, node.get_mut("wires")) {
         ports.resize(n as usize, json!([]));
@@ -816,6 +858,34 @@ mod tests {
         assert_eq!(kinds("t"), ["subflow:s", "subflow:o"]);
         assert_eq!(kinds("o"), ["subflow:s"]);
         assert!(kinds("s").is_empty());
+    }
+
+    #[test]
+    fn a_new_flow_has_a_free_name() {
+        let mut f = flows();
+        for (id, subflow) in [("t1", false), ("t2", false), ("s1", true)] {
+            add_flow(&mut f, id, subflow, if subflow { "Subflow" } else { "Flow" });
+        }
+        let names: Vec<_> = ["t1", "t2", "s1"].iter().map(|id| tab(&f, id).unwrap().0).collect();
+        assert_eq!(names, ["Flow 1", "Flow 2", "Subflow 1"]);
+    }
+
+    #[test]
+    fn a_removed_flow_takes_its_nodes() {
+        let mut f = flows();
+        remove_flow(&mut f, "t");
+        assert_eq!(f, [json!({"id": "m", "type": "mqtt-broker"})]);
+    }
+
+    #[test]
+    fn the_properties_of_a_subflow_do_not_have_its_ports() {
+        let mut f = subflows();
+        assert_eq!((users(&f, "s"), users(&f, "o")), (1, 0));
+        assert_eq!(properties(&f, "s"), "{\n  \"name\": \"Filter\"\n}");
+        assert_eq!(fields(&f, "s", None).len(), 1);
+        set_properties(&mut f, "s", r#"{"name": "New"}"#).unwrap();
+        assert_eq!((&f[0]["name"], &f[0]["out"]), (&json!("New"), &subflows()[0]["out"]));
+        assert!(set_properties(&mut f, "s", r#"{"out": []}"#).is_err());
     }
 
     #[test]

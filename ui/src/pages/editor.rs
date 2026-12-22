@@ -72,6 +72,14 @@ fn new_id() -> Option<String> {
     None
 }
 
+/// Adds a tab or a subflow to the edit, and returns its id.
+fn add_flow(mut cx: Cx, subflow: bool) -> Option<String> {
+    let id = new_id()?;
+    let prefix = if subflow { t!("flows-kind-subflow") } else { t!("flows-kind-tab") };
+    cx.flows.with_mut(|f| flow::add_flow(f, &id, subflow, &prefix));
+    Some(id)
+}
+
 /// The tone of a node, from its place in the flow.
 fn family(has_input: bool, outputs: usize, category: &str) -> Family {
     match (has_input, outputs, category) {
@@ -119,6 +127,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
             Err(e) => defs_error.set(Some(e)),
         }
     });
+    let nav = use_navigator();
     let mut load = use_resource(move || async move {
         let answer = api::flows().await?;
         cx.selected.set(None);
@@ -127,6 +136,11 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         cx.deployed.set(answer.flows.clone());
         cx.flows.set(answer.flows);
         cx.rev.set(answer.rev);
+        if *flow.peek() == flow::NEW_FLOW
+            && let Some(id) = add_flow(cx, false)
+        {
+            nav.replace(Route::Editor { flow: id });
+        }
         Ok::<_, String>(())
     });
     // Another flow opens on the same page, so the changes that are not deployed stay.
@@ -222,6 +236,28 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                                 "{f.name}"
                             }
                         }
+                    }
+                }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-flow-edit"),
+                    aria_label: t!("editor-flow-edit"),
+                    onclick: move |_| cx.config.set(Some(flow())),
+                    icons::Pencil { class: "h-4 w-4" }
+                }
+                for (subflow, label) in [(false, t!("flows-kind-tab")), (true, t!("flows-kind-subflow"))] {
+                    button {
+                        key: "{subflow}",
+                        class: ui::BTN_SECONDARY_SM,
+                        title: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
+                        aria_label: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
+                        onclick: move |_| {
+                            if let Some(id) = add_flow(cx, subflow) {
+                                nav.push(Route::Editor { flow: id });
+                            }
+                        },
+                        icons::Plus { class: "h-4 w-4" }
+                        "{label}"
                     }
                 }
                 if dirty() {
@@ -1020,7 +1056,20 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
     };
     let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
     // The runtime refuses a node that refers to a missing configuration node.
-    let users = flow::config_nodes(&cx.flows.read()).into_iter().find(|n| n.id == **id.read()).map_or(0, |n| n.users);
+    let users = flow::users(&cx.flows.read(), &id.read());
+    // Another flow opens when this one goes. The last flow and a locked one stay.
+    let is_flow = flow::tab(&cx.flows.read(), &id.read());
+    let next = api::summarize(&cx.flows.read()).0.into_iter().map(|f| f.id).find(|f| *f != *id.read());
+    let blocked = if users > 0 {
+        Some(t!("editor-config-used", count : users))
+    } else if is_flow.as_ref().is_some_and(|f| f.1) {
+        Some(t!("editor-locked"))
+    } else if is_flow.is_some() && next.is_none() {
+        Some(t!("editor-last-flow"))
+    } else {
+        None
+    };
+    let is_flow = is_flow.is_some();
     let title = cx
         .flows
         .read()
@@ -1115,14 +1164,25 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                 div { class: "flex items-center justify-between border-t border-line px-4 py-3",
                     button {
                         class: ui::BTN_DANGER,
-                        disabled: users > 0,
-                        title: if users > 0 { t!("editor-config-used", count : users) },
+                        disabled: blocked.is_some(),
+                        title: blocked,
                         onclick: move |_| {
+                            let id = id();
                             open.set(None);
-                            cx.flows.with_mut(|f| flow::remove_node(f, &id.peek()));
+                            match next.clone().filter(|_| is_flow) {
+                                Some(next) => {
+                                    cx.flows.with_mut(|f| flow::remove_flow(f, &id));
+                                    navigator().replace(Route::Editor { flow: next });
+                                }
+                                None => cx.flows.with_mut(|f| flow::remove_node(f, &id)),
+                            }
                         },
                         icons::Trash2 { class: "h-4 w-4" }
-                        {t!("editor-delete")}
+                        if is_flow {
+                            {t!("editor-flow-delete")}
+                        } else {
+                            {t!("editor-delete")}
+                        }
                     }
                     button {
                         class: ui::BTN_PRIMARY_SM,

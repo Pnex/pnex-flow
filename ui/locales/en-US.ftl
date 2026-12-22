@@ -26,7 +26,7 @@ flows-kind-subflow = Subflow
 flows-disabled = Disabled
 flows-enabled = Enabled
 flows-open = Open in the editor
-flows-empty = No flow is deployed. Open the flow editor to create one.
+flows-empty = No flow is deployed. Create the first one with the button New flow.
 flows-config-nodes = { $count ->
     [one] { $count } configuration node
    *[other] { $count } configuration nodes
@@ -109,3 +109,8 @@ editor-port-output = Output { $number }
 editor-port-add-output = Output
 editor-port-status = Status
 editor-port-remove = Delete the port
+editor-flow-edit = Properties of the flow
+editor-flow-delete = Delete the flow
+editor-new-flow = New flow
+editor-new-subflow = New subflow
+editor-last-flow = The last flow cannot be deleted.

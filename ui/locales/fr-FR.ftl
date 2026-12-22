@@ -26,7 +26,7 @@ flows-kind-subflow = Sous-flow
 flows-disabled = Désactivé
 flows-enabled = Activé
 flows-open = Ouvrir dans l'éditeur
-flows-empty = Aucun flow n'est déployé. Ouvrez l'éditeur de flows pour en créer un.
+flows-empty = Aucun flow n'est déployé. Créez le premier avec le bouton Nouveau flow.
 flows-config-nodes = { $count ->
     [one] { $count } nœud de configuration
    *[other] { $count } nœuds de configuration
@@ -103,9 +103,14 @@ editor-config-used = { $count ->
    *[other] { $count } nœuds l'utilisent : retirez d'abord ces références.
 }
 editor-flow = Flow ouvert
-editor-flow-subflow = { $name } (subflow)
+editor-flow-subflow = { $name } (sous-flow)
 editor-port-input = Entrée
 editor-port-output = Sortie { $number }
 editor-port-add-output = Sortie
 editor-port-status = Statut
 editor-port-remove = Supprimer le port
+editor-flow-edit = Propriétés du flow
+editor-flow-delete = Supprimer le flow
+editor-new-flow = Nouveau flow
+editor-new-subflow = Nouveau sous-flow
+editor-last-flow = Le dernier flow ne se supprime pas.
