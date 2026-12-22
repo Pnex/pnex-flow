@@ -173,7 +173,26 @@ const token = JSON.parse(localStorage.getItem('auth-tokens'))?.access_token;
 const headers = { Accept: 'text/html', ...(token && { Authorization: 'Bearer ' + token }) };
 const answer = await fetch('/nodes', { headers });
 if (!answer.ok) throw new Error('HTTP ' + answer.status);
-const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+const html = await answer.text();
+const page = new DOMParser().parseFromString(html, 'text/html');
+// The words of the forms, in the two languages of the App.
+const lang = /^fr\b/i.test(navigator.language) ? 'fr' : 'en-US';
+const modules = new Set([...html.matchAll(/\[red-module:([^\/\]]+)/g)].map((m) => m[1]));
+const catalogs = await Promise.all([...modules].map(async (name) => {
+  try {
+    const answer = await fetch('/locales/' + name + '?lng=' + lang, { headers: { ...headers, Accept: 'application/json' } });
+    return answer.ok ? await answer.json() : {};
+  } catch {
+    return {};
+  }
+}));
+const say = (key) => {
+  const path = key.replace(/^[\w-]+:/, '').split('.');
+  for (const catalog of catalogs) {
+    const text = path.reduce((all, part) => all?.[part], catalog);
+    if (typeof text === 'string') return text;
+  }
+};
 const defs = [];
 const stub = new Proxy(function () {}, {
   get: (_, key) => (key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? undefined : stub),
@@ -191,7 +210,7 @@ const registerType = (type, def) => {
   }
   const credentials = {};
   for (const [key, property] of Object.entries(def.credentials || {})) credentials[key] = property.type || 'text';
-  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials });
+  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials, labels: {}, choices: {}, words: {} });
 };
 const nodes = new Proxy({ registerType }, { get: (own, key) => own[key] || stub });
 const RED = new Proxy({ nodes, _: (key) => key }, { get: (own, key) => own[key] || stub });
@@ -201,6 +220,37 @@ for (const script of page.querySelectorAll('script:not([src])')) {
     new Function('RED', '$', script.textContent)(RED, stub);
   } catch (error) {
     console.error('PNeX Flow: a node definition did not load', error);
+  }
+}
+// The text of an element. The document has no window, so its content cannot run.
+const words = (element) => {
+  for (const part of [element, ...element.querySelectorAll('[data-i18n]')]) {
+    const key = part.dataset.i18n;
+    if (key && !key.startsWith('[')) part.innerHTML = say(key) ?? '';
+  }
+  return element.textContent.replace(/\s+/g, ' ').replace(/ ?: ?$/, '').trim();
+};
+for (const template of page.querySelectorAll('script[data-template-name]')) {
+  const def = defs.find((def) => def.type === template.dataset.templateName);
+  if (!def) continue;
+  const form = new DOMParser().parseFromString(template.textContent, 'text/html');
+  for (const input of form.querySelectorAll('[id^="node-input-"], [id^="node-config-input-"]')) {
+    const key = input.id.replace(/^node-(config-)?input-/, '');
+    const label = [...form.querySelectorAll('label')].find((label) => label.htmlFor === input.id);
+    const text = label && words(label);
+    if (text) def.labels[key] = text;
+    // The Editor fills an empty list with a script, so the App does not know its values.
+    if (input.tagName === 'SELECT' && input.options.length > 1) {
+      def.choices[key] = [...input.options].map((option) => [option.value, words(option) || option.value]);
+    }
+  }
+}
+for (const def of defs.filter((def) => def.type === 'switch' || def.type === 'change')) {
+  for (const catalog of catalogs) {
+    const { label, rules, action, ...own } = catalog[def.type] || {};
+    for (const [key, text] of Object.entries({ ...own, ...label, ...rules, ...action })) {
+      if (typeof text === 'string') def.words[key] = text;
+    }
   }
 }
 return JSON.stringify(defs);

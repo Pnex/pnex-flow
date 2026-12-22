@@ -45,7 +45,7 @@ The binary serves only the pages of the App under `/app`, not all of `/app/*`. T
 
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
-The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels are the names of the properties in the Flow file.
+The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels and the fixed lists of values come from the form of the Editor, in English or in French. A property without a label there shows its name in the Flow file. The rules of `switch` and `change` and the environment variables are tables. When the user removes a rule of a `switch`, the other rules keep their wires.
 
 The form also has the credentials of the Node, such as the password of a broker. The App sends only the changed ones, with the next deploy. A saved password shows as a mark, because the runtime never sends it back. An empty field deletes the value. The JSON text never shows a credential.
 
@@ -114,7 +114,7 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
-- Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
+- Flow editor of the App: the credentials of `global-config` and of a subflow variable stay in the Editor.
+- Property form of the App: a list for the type of a typed property, such as `propertyType`, and a button to move a rule. The JSON text can do both.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

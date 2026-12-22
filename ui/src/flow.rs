@@ -4,6 +4,7 @@
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 
 pub const NODE_W: f64 = 184.0;
 /// The width of a port of a subflow.
@@ -52,6 +53,15 @@ pub struct NodeDef {
     /// The credentials with their type, `text` or `password`.
     #[serde(default)]
     pub credentials: Map<String, Value>,
+    /// The labels of the properties, from the form of the Editor in the language of the user.
+    #[serde(default)]
+    pub labels: HashMap<String, String>,
+    /// The properties with a fixed list of values: each value with its label.
+    #[serde(default)]
+    pub choices: HashMap<String, Vec<(String, String)>>,
+    /// The words of the rules of `switch` and `change`.
+    #[serde(default)]
+    pub words: HashMap<String, String>,
 }
 
 /// How the form shows a property. It follows the value, so the form never changes its JSON type.
@@ -68,8 +78,197 @@ pub enum FieldKind {
         kind: String,
         nodes: Vec<ConfigNode>,
     },
+    /// One of a fixed list of values, each with its label.
+    Choice(Vec<(String, String)>),
+    /// A list with an object for each row.
+    Rows(Rows),
     /// A list, an object or `null`.
     Json,
+}
+
+/// The lists that the form shows as a table.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Rows {
+    Switch,
+    Change,
+    Env,
+}
+
+/// A cell of a row. `word` is the key of its label in `NodeDef::words`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Column {
+    pub key: &'static str,
+    pub word: &'static str,
+    pub kind: ColumnKind,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ColumnKind {
+    Text,
+    Flag,
+    /// The values, then the one of a new row.
+    Choice(&'static [&'static str], &'static str),
+}
+
+const COMPARE_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "jsonata", "env", "prev"];
+const COUNT_TYPES: &[&str] = &["flow", "global", "num", "jsonata", "env"];
+const VALUE_TYPES: &[&str] = &["string", "number", "boolean", "array", "buffer", "object", "json", "undefined", "null"];
+const PLACE_TYPES: &[&str] = &["msg", "flow", "global"];
+const SET_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env"];
+const SEARCH_TYPES: &[&str] = &["msg", "flow", "global", "str", "re", "num", "bool", "env"];
+const REPLACE_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "env"];
+const ENV_TYPES: &[&str] = &["str", "num", "bool", "json", "bin", "env", "jsonata"];
+const OPERATORS: &[&str] = &[
+    "eq",
+    "neq",
+    "lt",
+    "lte",
+    "gt",
+    "gte",
+    "hask",
+    "btwn",
+    "cont",
+    "regex",
+    "true",
+    "false",
+    "null",
+    "nnull",
+    "istype",
+    "empty",
+    "nempty",
+    "head",
+    "index",
+    "tail",
+    "jsonata_exp",
+    "else",
+];
+
+impl Rows {
+    fn of(kind: &str, key: &str, value: &Value) -> Option<Self> {
+        let rows = match (kind, key) {
+            ("switch", "rules") => Self::Switch,
+            ("change", "rules") => Self::Change,
+            (_, "env") => Self::Env,
+            _ => return None,
+        };
+        value.as_array().is_some_and(|all| all.iter().all(Value::is_object)).then_some(rows)
+    }
+
+    /// The cells of a row: they follow its operator, as in the Editor.
+    pub fn columns(self, row: &Value) -> Vec<Column> {
+        use ColumnKind::{Choice, Flag, Text};
+        let column = |key, word, kind| Column { key, word, kind };
+        let typed =
+            |value, kind_key, word, types, new| [column(kind_key, word, Choice(types, new)), column(value, word, Text)];
+        let op = text(row, "t");
+        let mut all = Vec::new();
+        match self {
+            Self::Switch => {
+                all.push(column("t", "rule", Choice(OPERATORS, "eq")));
+                match op {
+                    "true" | "false" | "null" | "nnull" | "empty" | "nempty" | "else" => {}
+                    "btwn" | "index" => {
+                        all.extend(typed("v", "vt", "", COMPARE_TYPES, "num"));
+                        all.extend(typed("v2", "v2t", "and", COMPARE_TYPES, "num"));
+                    }
+                    "head" | "tail" => all.extend(typed("v", "vt", "", COUNT_TYPES, "num")),
+                    "istype" => all.push(column("vt", "", Choice(VALUE_TYPES, "string"))),
+                    "jsonata_exp" => all.extend(typed("v", "vt", "", &["jsonata"], "jsonata")),
+                    _ => all.extend(typed("v", "vt", "", COMPARE_TYPES, "str")),
+                }
+                if op == "regex" {
+                    all.push(column("case", "ignorecase", Flag));
+                }
+            }
+            Self::Change => {
+                all.push(column("t", "rule", Choice(&["set", "change", "delete", "move"], "set")));
+                all.extend(typed("p", "pt", "", PLACE_TYPES, "msg"));
+                match op {
+                    "set" => {
+                        all.extend(typed("to", "tot", "toValue", SET_TYPES, "str"));
+                        all.push(column("dc", "deepCopy", Flag));
+                    }
+                    "change" => {
+                        all.extend(typed("from", "fromt", "search", SEARCH_TYPES, "str"));
+                        all.extend(typed("to", "tot", "replace", REPLACE_TYPES, "str"));
+                    }
+                    "move" => all.extend(typed("to", "tot", "to", PLACE_TYPES, "msg")),
+                    _ => {}
+                }
+            }
+            Self::Env => {
+                all.push(column("name", "name", Text));
+                all.push(column("type", "type", Choice(ENV_TYPES, "str")));
+                // The value of a credential is not in the flows.
+                if text(row, "type") != "cred" {
+                    all.push(column("value", "value", Text));
+                }
+            }
+        }
+        all
+    }
+
+    pub fn new_row(self) -> Value {
+        match self {
+            Self::Switch => json!({"t": "eq", "v": "", "vt": "str"}),
+            Self::Change => json!({"t": "set", "p": "payload", "pt": "msg", "to": "", "tot": "str"}),
+            Self::Env => json!({"name": "", "value": "", "type": "str"}),
+        }
+    }
+
+    /// Changes a cell. A new operator removes the cells that it does not have and adds its own.
+    pub fn set(self, row: &mut Value, key: &str, value: Value) {
+        row[key] = value;
+        if key == "t" {
+            let columns = self.columns(row);
+            let Some(row) = row.as_object_mut() else { return };
+            row.retain(|k, _| columns.iter().any(|c| c.key == k));
+            for column in &columns {
+                match &column.kind {
+                    ColumnKind::Text => _ = row.entry(column.key).or_insert(json!("")),
+                    ColumnKind::Choice(values, new) => {
+                        let known = row.get(column.key).and_then(Value::as_str).is_some_and(|v| values.contains(&v));
+                        if !known {
+                            row.insert(column.key.into(), json!(new));
+                        }
+                    }
+                    ColumnKind::Flag => {}
+                }
+            }
+        }
+        if self == Self::Switch && row["t"] == "istype" {
+            row["v"] = row["vt"].clone();
+        }
+    }
+}
+
+/// Removes an output of a node with its wires. The outputs after it keep theirs.
+pub fn remove_output(flows: &mut [Value], id: &str, port: usize) {
+    if let Some(Value::Array(wires)) = find_mut(flows, id).and_then(|n| n.get_mut("wires"))
+        && port < wires.len()
+    {
+        wires.remove(port);
+    } else {
+        return;
+    }
+    // A subflow keeps the wires to its own ports.
+    retain_port_wires(flows, |input, w| input || text(w, "id") != id || wire_end(w).1 != port);
+    for subflow in flows.iter_mut().filter(|v| text(v, "type") == "subflow") {
+        let mut ports: Vec<&mut Value> = Vec::new();
+        for (key, value) in subflow.as_object_mut().into_iter().flatten() {
+            match (key.as_str(), value) {
+                ("out", Value::Array(out)) => ports.extend(out),
+                ("status", status) => ports.push(status),
+                _ => {}
+            }
+        }
+        for wire in ports.into_iter().filter_map(|p| p.get_mut("wires")?.as_array_mut()).flatten() {
+            let old = wire_end(wire).1;
+            if text(wire, "id") == id && old > port {
+                wire["port"] = json!(old - 1);
+            }
+        }
+    }
 }
 
 /// A configuration node, such as an MQTT broker: it has no place on the canvas.
@@ -132,10 +331,22 @@ pub fn forget_credentials(flows: &mut [Value], sent: &[Value]) {
     }
 }
 
+/// A property that the form of the Editor does not show.
+fn is_internal(kind: &str, key: &str, value: &Value) -> bool {
+    match (kind, key) {
+        // One for each rule.
+        ("switch", "outputs") => true,
+        // The only rule of an old `change`.
+        ("change", "action" | "property" | "from" | "to" | "reg") => *value == "" || *value == false,
+        _ => false,
+    }
+}
+
 /// The form of a node: its own properties, then those of its type that it does not have.
 pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
     let node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
-    let hidden = canvas_keys(find(flows, id).map_or("", |v| text(v, "type")));
+    let node_kind = find(flows, id).map_or("", |v| text(v, "type"));
+    let hidden = canvas_keys(node_kind);
     let mut all = node;
     if let Some(def) = def {
         for (key, value) in def.defaults.iter().chain(def.config.iter().map(|(k, _)| (k, &Value::Null))) {
@@ -143,7 +354,7 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
         }
     }
     all.into_iter()
-        .filter(|(key, _)| !hidden.clone().any(|k| k == key))
+        .filter(|(key, value)| !hidden.clone().any(|k| k == key) && !is_internal(node_kind, key, value))
         .map(|(key, value)| {
             let config = def.and_then(|d| d.config.get(&key)).and_then(Value::as_str);
             let kind = match (&value, config) {
@@ -152,10 +363,13 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
                     FieldKind::Config { kind: kind.to_owned(), nodes }
                 }
                 (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
-                (Value::String(_), _) => FieldKind::Text,
+                (Value::String(_), _) => match def.and_then(|d| d.choices.get(&key)) {
+                    Some(choices) => FieldKind::Choice(choices.clone()),
+                    None => FieldKind::Text,
+                },
                 (Value::Number(_), _) => FieldKind::Number,
                 (Value::Bool(_), _) => FieldKind::Bool,
-                _ => FieldKind::Json,
+                _ => Rows::of(node_kind, &key, &value).map_or(FieldKind::Json, FieldKind::Rows),
             };
             Field { key, kind }
         })
@@ -424,6 +638,9 @@ pub fn subflow_defs(flows: &[Value], z: &str) -> Vec<NodeDef> {
         .iter()
         .filter(|v| text(v, "type") == "subflow" && !holds(text(v, "id")))
         .map(|v| NodeDef {
+            labels: HashMap::new(),
+            choices: HashMap::new(),
+            words: HashMap::new(),
             kind: format!("subflow:{}", text(v, "id")),
             label: tab(flows, text(v, "id")).map(|t| t.0).unwrap_or_default(),
             category: "subflows".to_owned(),
@@ -1245,6 +1462,62 @@ mod tests {
         assert_eq!(boxes(&f).len(), 2);
         move_group(&mut f, "inner", (20.0, 0.0));
         assert_eq!(f[3]["x"], json!(220));
+    }
+
+    #[test]
+    fn a_new_operator_changes_the_cells_of_its_row() {
+        let mut row = Rows::Switch.new_row();
+        for (op, expected) in [
+            ("btwn", json!({"t": "btwn", "v": "", "vt": "str", "v2": "", "v2t": "num"})),
+            ("head", json!({"t": "head", "v": "", "vt": "num"})),
+            ("istype", json!({"t": "istype", "v": "string", "vt": "string"})),
+            ("else", json!({"t": "else"})),
+            ("regex", json!({"t": "regex", "v": "", "vt": "str"})),
+        ] {
+            Rows::Switch.set(&mut row, "t", json!(op));
+            assert_eq!(row, expected);
+        }
+        let mut row = Rows::Change.new_row();
+        Rows::Change.set(&mut row, "t", json!("delete"));
+        assert_eq!(row, json!({"t": "delete", "p": "payload", "pt": "msg"}));
+        // The other cells do not touch a key that the table does not know.
+        let mut row = json!({"name": "A", "type": "cred", "ui": {"type": "input"}});
+        Rows::Env.set(&mut row, "name", json!("B"));
+        assert_eq!(row, json!({"name": "B", "type": "cred", "ui": {"type": "input"}}));
+        assert_eq!(Rows::Env.columns(&row).len(), 2);
+    }
+
+    #[test]
+    fn a_removed_output_keeps_the_wires_of_the_others() {
+        let mut f: Vec<Value> = serde_json::from_value(json!([
+            {"id": "s", "type": "subflow", "out": [{"wires": [{"id": "n", "port": 0}]}, {"wires": [{"id": "n", "port": 2}]}]},
+            {"id": "n", "type": "switch", "z": "s", "outputs": 3, "x": 1, "y": 1, "wires": [["a"], ["b"], ["c"]]}
+        ]))
+        .unwrap();
+        remove_output(&mut f, "n", 3);
+        assert_eq!(f[1]["wires"], json!([["a"], ["b"], ["c"]]));
+        remove_output(&mut f, "n", 0);
+        assert_eq!(f[1]["wires"], json!([["b"], ["c"]]));
+        assert_eq!(f[0]["out"], json!([{"wires": []}, {"wires": [{"id": "n", "port": 1}]}]));
+    }
+
+    #[test]
+    fn a_table_or_a_list_shows_only_a_value_of_its_form() {
+        let mut f: Vec<Value> = serde_json::from_value(json!([
+            {"id": "n", "type": "switch", "outputs": 1, "rules": [{"t": "else"}], "checkall": "true"}
+        ]))
+        .unwrap();
+        let choices = json!({"checkall": [["true", "All"], ["false", "First"]]});
+        let def: NodeDef = serde_json::from_value(json!({"type": "switch", "choices": choices})).unwrap();
+        let kinds =
+            |f: &[Value]| fields(f, "n", Some(&def)).into_iter().map(|f| (f.key, f.kind)).collect::<HashMap<_, _>>();
+        let all = kinds(&f);
+        assert_eq!(all["rules"], FieldKind::Rows(Rows::Switch));
+        assert!(matches!(&all["checkall"], FieldKind::Choice(c) if c.len() == 2) && !all.contains_key("outputs"));
+        f[0]["rules"] = json!([1]);
+        f[0]["checkall"] = json!(true);
+        let all = kinds(&f);
+        assert_eq!((&all["rules"], &all["checkall"]), (&FieldKind::Json, &FieldKind::Bool));
     }
 
     #[test]
