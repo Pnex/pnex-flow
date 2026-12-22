@@ -115,8 +115,12 @@ pub fn thread_cpu_ns() -> u64 {
 mod tests {
     use super::*;
 
+    /// `drain` takes the counters of all flows: the tests that call it run one at a time.
+    static DRAIN: Mutex<()> = Mutex::new(());
+
     #[test]
     fn calls_add_up_memory_keeps_the_peak_and_drain_resets() {
+        let _guard = DRAIN.lock().unwrap_or_else(|e| e.into_inner());
         let flow = ElementId::with_u64(0xF10_0007);
         drain();
         report_call(flow, 100);
@@ -132,6 +136,7 @@ mod tests {
     #[cfg(unix)] // no thread CPU clock elsewhere
     #[test]
     fn measured_polls_add_cpu_without_a_call() {
+        let _guard = DRAIN.lock().unwrap_or_else(|e| e.into_inner());
         let flow = ElementId::with_u64(0xF10_0008);
         let busy = async {
             let mut x = 0u64;
