@@ -45,6 +45,8 @@ The binary serves only the pages of the App under `/app`, not all of `/app/*`. T
 
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
+The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels are the names of the properties in the Flow file.
+
 The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
 
 The Flows page can start and stop the Flows when the runtime has `runtimeState.enabled` and `runtimeState.ui`.
@@ -96,7 +98,8 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: forms for the properties (JSON text today), configuration Nodes, subflows, groups, undo.
+- Flow editor of the App: configuration Nodes, subflows, groups, undo.
+- Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.
