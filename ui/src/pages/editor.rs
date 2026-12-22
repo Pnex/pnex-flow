@@ -8,7 +8,7 @@ use crate::app::Route;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, FieldKind, NodeDef, NodeView, Port};
+use crate::flow::{self, FieldKind, History, NodeDef, NodeView, Port};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use serde_json::{Map, Value};
@@ -33,6 +33,7 @@ struct Cx {
     /// The flows on the runtime: the edit is dirty when `flows` differs.
     deployed: Signal<Vec<Value>>,
     rev: Signal<String>,
+    history: Signal<History>,
     defs: Signal<Vec<NodeDef>>,
     selected: Signal<Option<String>>,
     /// The configuration node that is open, over the selected node.
@@ -108,6 +109,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         flows: use_signal(Vec::new),
         deployed: use_signal(Vec::new),
         rev: use_signal(String::new),
+        history: use_signal(History::default),
         defs: use_signal(Vec::new),
         selected: use_signal(|| None),
         config: use_signal(|| None),
@@ -141,6 +143,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         {
             nav.replace(Route::Editor { flow: id });
         }
+        cx.history.set(History::new(&cx.flows.peek()));
         Ok::<_, String>(())
     });
     // Another flow opens on the same page, so the changes that are not deployed stay.
@@ -150,6 +153,29 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         cx.config.set(None);
         cx.selected_wire.set(None);
         fit(cx, &flow::nodes(&cx.flows.peek(), &flow.peek(), &[]));
+    });
+    // A drag is one edit, so it is recorded at its end.
+    use_effect(move || {
+        let flows = cx.flows.read();
+        if !matches!(*cx.gesture.read(), Gesture::Drag { .. }) {
+            cx.history.with_mut(|h| h.record(&flows));
+        }
+    });
+    let travel = use_callback(move |undo: bool| {
+        if *cx.gesture.peek() != Gesture::Idle {
+            return;
+        }
+        let state = cx.history.with_mut(|h| if undo { h.undo() } else { h.redo() });
+        let Some(state) = state else { return };
+        let next = flow::changed_flow(&cx.flows.peek(), &state, &flow.peek());
+        // An open form holds the text from before the undo.
+        cx.selected.set(None);
+        cx.config.set(None);
+        cx.selected_wire.set(None);
+        cx.flows.set(state);
+        if let Some(next) = next.filter(|id| *id != *flow.peek()) {
+            nav.push(Route::Editor { flow: next });
+        }
     });
     let dirty = use_memo(move || *cx.flows.read() != *cx.deployed.read());
     // Closing or reloading the page asks first while a change is not deployed.
@@ -175,6 +201,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 cx.flows.with_mut(|f| flow::forget_credentials(f, &sent));
                 let mut deployed = sent.clone();
                 flow::forget_credentials(&mut deployed, &sent);
+                cx.history.with_mut(|h| h.deployed(&cx.flows.peek()));
                 cx.deployed.set(deployed);
                 cx.rev.set(rev);
             }
@@ -269,6 +296,22 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     ui::StateMark { state: ui::State::Ok, label: t!("editor-deployed") }
                 }
                 div { class: "flex-1" }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-undo"),
+                    aria_label: t!("editor-undo"),
+                    disabled: !cx.history.read().can_undo(),
+                    onclick: move |_| travel.call(true),
+                    icons::Undo2 { class: "h-4 w-4" }
+                }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-redo"),
+                    aria_label: t!("editor-redo"),
+                    disabled: !cx.history.read().can_redo(),
+                    onclick: move |_| travel.call(false),
+                    icons::Redo2 { class: "h-4 w-4" }
+                }
                 ConfigList { cx }
                 button {
                     class: ui::BTN_SECONDARY_SM,
@@ -343,7 +386,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 }
             }
             div { class: "relative min-h-0 flex-1",
-                Canvas { cx, nodes: nodes.clone(), locked, subflow }
+                Canvas { cx, nodes: nodes.clone(), locked, subflow, on_undo: move |undo| travel.call(undo) }
                 if empty {
                     div { class: "pointer-events-none absolute inset-0 flex items-center justify-center",
                         p { class: "rounded-lg border border-line bg-surface px-4 py-2 text-sm text-slate", {t!("editor-empty")} }
@@ -443,7 +486,14 @@ fn fit(mut cx: Cx, nodes: &[NodeView]) {
 }
 
 #[component]
-fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool, subflow: bool) -> Element {
+fn Canvas(
+    mut cx: Cx,
+    nodes: ReadSignal<Vec<NodeView>>,
+    locked: bool,
+    subflow: bool,
+    /// `true` to undo, `false` to redo.
+    on_undo: EventHandler<bool>,
+) -> Element {
     let (pan, zoom) = ((cx.pan)(), (cx.zoom)());
     // The first gesture stops the automatic fit.
     let mut touched = use_signal(|| false);
@@ -512,6 +562,15 @@ fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool, subflow: b
         Key::Named(NamedKey::Escape) => {
             cx.selected.set(None);
             cx.selected_wire.set(None);
+        }
+        Key::Character(key) if e.modifiers().ctrl() || e.modifiers().meta() => {
+            let undo = match (key.to_lowercase().as_str(), e.modifiers().shift()) {
+                ("z", shift) => !shift,
+                ("y", _) => false,
+                _ => return,
+            };
+            e.prevent_default();
+            on_undo.call(undo);
         }
         Key::Named(NamedKey::Delete) | Key::Named(NamedKey::Backspace) if !locked => {
             if let Some((from, port, to)) = cx.selected_wire.take() {

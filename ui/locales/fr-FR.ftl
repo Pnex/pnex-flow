@@ -117,3 +117,5 @@ editor-last-flow = Le dernier flow ne se supprime pas.
 editor-credentials = Identifiants
 editor-credentials-help = Le runtime les chiffre et ne renvoie jamais un mot de passe. Un champ vide efface la valeur.
 editor-credentials-failed = Les identifiants ne se chargent pas : { $detail }
+editor-undo = Annuler (Ctrl+Z)
+editor-redo = Rétablir (Ctrl+Maj+Z)

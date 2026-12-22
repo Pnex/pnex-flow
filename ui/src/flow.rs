@@ -648,6 +648,76 @@ pub fn add_node(flows: &mut Vec<Value>, def: &NodeDef, id: String, z: &str, at: 
     move_node(flows, &id, at.0, at.1);
 }
 
+/// The number of edits that the user can undo.
+const HISTORY: usize = 50;
+
+/// The states of an edit, for undo and redo.
+#[derive(Clone, Debug, Default)]
+pub struct History {
+    past: Vec<Vec<Value>>,
+    present: Vec<Value>,
+    future: Vec<Vec<Value>>,
+}
+
+impl History {
+    pub fn new(flows: &[Value]) -> Self {
+        Self { present: flows.to_vec(), ..Self::default() }
+    }
+
+    /// Records an edit. The state that `undo` or `redo` gave is not an edit.
+    pub fn record(&mut self, flows: &[Value]) {
+        if self.present != flows {
+            self.past.push(std::mem::replace(&mut self.present, flows.to_vec()));
+            self.future.clear();
+            if self.past.len() > HISTORY {
+                self.past.remove(0);
+            }
+        }
+    }
+
+    pub fn can_undo(&self) -> bool {
+        !self.past.is_empty()
+    }
+
+    pub fn can_redo(&self) -> bool {
+        !self.future.is_empty()
+    }
+
+    pub fn undo(&mut self) -> Option<Vec<Value>> {
+        let state = self.past.pop()?;
+        self.future.push(std::mem::replace(&mut self.present, state));
+        Some(self.present.clone())
+    }
+
+    pub fn redo(&mut self) -> Option<Vec<Value>> {
+        let state = self.future.pop()?;
+        self.past.push(std::mem::replace(&mut self.present, state));
+        Some(self.present.clone())
+    }
+
+    /// After a deploy: `flows` is the edit now, and an old state must not send its credentials again.
+    pub fn deployed(&mut self, flows: &[Value]) {
+        self.present = flows.to_vec();
+        for node in self.past.iter_mut().chain(&mut self.future).flatten().filter_map(Value::as_object_mut) {
+            node.remove("credentials");
+        }
+    }
+}
+
+/// The flow to open after an undo, so that the user sees the change: `open` if it changed.
+pub fn changed_flow(old: &[Value], new: &[Value], open: &str) -> Option<String> {
+    let home = |v: &Value| if tab(new, text(v, "id")).is_some() { text(v, "id") } else { text(v, "z") }.to_owned();
+    let differs = |v: &&Value, other: &[Value]| find(other, text(v, "id")) != Some(v);
+    let changed = new.iter().filter(|v| differs(v, old)).chain(old.iter().filter(|v| differs(v, new)));
+    let changed: Vec<String> = changed.map(home).filter(|id| tab(new, id).is_some()).collect();
+    let open = tab(new, open).map(|_| open.to_owned());
+    open.clone()
+        .filter(|id| changed.contains(id))
+        .or(changed.into_iter().next())
+        .or(open)
+        .or_else(|| new.iter().map(|v| text(v, "id")).find(|id| tab(new, id).is_some()).map(str::to_owned))
+}
+
 /// The properties of a node as JSON text, without those of the canvas.
 pub fn properties(flows: &[Value], id: &str) -> String {
     let mut node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
@@ -905,6 +975,57 @@ mod tests {
         assert_eq!(kinds("t"), ["subflow:s", "subflow:o"]);
         assert_eq!(kinds("o"), ["subflow:s"]);
         assert!(kinds("s").is_empty());
+    }
+
+    #[test]
+    fn an_edit_goes_back_and_forward() {
+        let (first, mut f) = (flows(), flows());
+        let mut history = History::new(&f);
+        history.record(&f);
+        assert!(!history.can_undo() && history.undo().is_none());
+        remove_node(&mut f, "b");
+        history.record(&f);
+        assert_eq!(history.undo().unwrap(), first);
+        history.record(&first);
+        assert_eq!(history.redo().unwrap(), f);
+        history.undo();
+        move_node(&mut f, "a", 0.0, 0.0);
+        history.record(&f);
+        assert!(!history.can_redo());
+        for x in 0..HISTORY + 9 {
+            move_node(&mut f, "a", x as f64, 1.0);
+            history.record(&f);
+        }
+        assert_eq!(history.past.len(), HISTORY);
+    }
+
+    #[test]
+    fn an_old_state_does_not_send_its_credentials_again() {
+        let mut f = flows();
+        let mut history = History::new(&f);
+        set_credentials(&mut f, "m", Map::from_iter([("password".into(), json!("p"))]));
+        history.record(&f);
+        move_node(&mut f, "a", 0.0, 0.0);
+        history.record(&f);
+        let sent = f.clone();
+        forget_credentials(&mut f, &sent);
+        history.deployed(&f);
+        history.record(&f);
+        assert_eq!(history.undo().unwrap(), flows());
+    }
+
+    #[test]
+    fn an_undo_opens_the_flow_that_changed() {
+        let (old, mut f) = (subflows(), subflows());
+        remove_node(&mut f, "s:out:0");
+        assert_eq!(changed_flow(&f, &old, "s").as_deref(), Some("s"));
+        assert_eq!(changed_flow(&f, &old, "o").as_deref(), Some("o"));
+        let mut f = subflows();
+        remove_node(&mut f, "v");
+        assert_eq!(changed_flow(&f, &old, "s").as_deref(), Some("o"));
+        add_flow(&mut f, "n", false, "Flow");
+        assert_eq!(changed_flow(&f, &old, "n").as_deref(), Some("o"));
+        assert_eq!(changed_flow(&old, &old, "gone").as_deref(), Some("s"));
     }
 
     #[test]

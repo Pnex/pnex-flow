@@ -53,6 +53,8 @@ The user creates or opens a configuration Node from the property that refers to 
 
 The user creates a Flow on the Flows page, and a Flow or a subflow in the flow editor. The pencil button opens the properties of the open one, and can delete it. The App does not delete the last Flow, a locked Flow, or a subflow that a Node uses.
 
+The user can undo and redo the last 50 changes, also after a deploy. An undo opens the Flow that it changes. It does not bring back the credentials of a deleted Node.
+
 The list at the top of the flow editor opens another Flow or a subflow. The changes that are not deployed stay. In a subflow, the canvas also shows the input, the outputs and the status port. When the user adds or removes a port, the App changes the wires of the Nodes that use the subflow. The palette lists the subflows. It omits a subflow that would hold itself.
 
 The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
@@ -106,7 +108,7 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: groups, undo, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
+- Flow editor of the App: groups, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
 - Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.

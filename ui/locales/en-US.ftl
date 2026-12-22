@@ -117,3 +117,5 @@ editor-last-flow = The last flow cannot be deleted.
 editor-credentials = Credentials
 editor-credentials-help = The runtime encrypts them and never sends a password back. An empty field deletes the value.
 editor-credentials-failed = The credentials did not load: { $detail }
+editor-undo = Undo (Ctrl+Z)
+editor-redo = Redo (Ctrl+Shift+Z)
