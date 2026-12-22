@@ -1,6 +1,6 @@
 //! Flow editor of the App: the canvas of pnex-rust (`flow_editor/`) on the
 //! flows of the Admin API. It edits the nodes of one tab and deploys all flows.
-//! Configuration nodes, subflows and groups stay in the Node-RED editor.
+//! Subflows and groups stay in the Node-RED editor.
 
 use super::LoadState;
 use crate::api::{self, DeployError};
@@ -35,6 +35,8 @@ struct Cx {
     rev: Signal<String>,
     defs: Signal<Vec<NodeDef>>,
     selected: Signal<Option<String>>,
+    /// The configuration node that is open, over the selected node.
+    config: Signal<Option<String>>,
     selected_wire: Signal<Option<Wire>>,
     gesture: Signal<Gesture>,
     pan: Signal<(f64, f64)>,
@@ -100,6 +102,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         rev: use_signal(String::new),
         defs: use_signal(Vec::new),
         selected: use_signal(|| None),
+        config: use_signal(|| None),
         selected_wire: use_signal(|| None),
         gesture: use_signal(|| Gesture::Idle),
         pan: use_signal(|| (0.0, 0.0)),
@@ -119,6 +122,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     let mut load = use_resource(move || async move {
         let answer = api::flows().await?;
         cx.selected.set(None);
+        cx.config.set(None);
         cx.selected_wire.set(None);
         cx.deployed.set(answer.flows.clone());
         cx.flows.set(answer.flows);
@@ -199,6 +203,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     ui::StateMark { state: ui::State::Ok, label: t!("editor-deployed") }
                 }
                 div { class: "flex-1" }
+                ConfigList { cx }
                 button {
                     class: ui::BTN_SECONDARY_SM,
                     aria_expanded: show_debug(),
@@ -282,7 +287,11 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     Palette { cx, flow }
                 }
                 if let Some(id) = selected {
-                    Inspector { key: "{id}", cx, id: id.clone(), locked }
+                    Inspector { key: "{id}", cx, id: id.clone(), locked, open: cx.selected }
+                }
+                // After the inspector of the node, so over it. The draft of the node stays.
+                if let Some(id) = (cx.config)() {
+                    Inspector { key: "{id}", cx, id: id.clone(), locked: false, open: cx.config }
                 }
             }
             if show_debug() {
@@ -456,6 +465,7 @@ fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool) -> Element
                 }
             },
             onpointerdown: move |e| {
+                cx.config.set(None);
                 cx.selected.set(None);
                 cx.selected_wire.set(None);
                 if let Some(from) = canvas_point(e.client_coordinates()) {
@@ -548,6 +558,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
             style: if locked { "cursor: pointer" } else { "cursor: grab" },
             onpointerdown: move |e| {
                 e.stop_propagation();
+                cx.config.set(None);
                 cx.selected_wire.set(None);
                 cx.selected.set(Some(id.clone()));
                 if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
@@ -729,11 +740,65 @@ fn PaletteItem(def: NodeDef, on_add: EventHandler<NodeDef>) -> Element {
     }
 }
 
+/// The button and the list of all configuration nodes, also those that no node uses.
+#[component]
+fn ConfigList(mut cx: Cx) -> Element {
+    let mut open = use_signal(|| false);
+    let nodes = flow::config_nodes(&cx.flows.read());
+    rsx! {
+        div {
+            class: "relative",
+            onkeydown: move |e| {
+                if e.key() == Key::Named(NamedKey::Escape) {
+                    open.set(false);
+                }
+            },
+            button { class: ui::BTN_SECONDARY_SM, aria_expanded: open(), onclick: move |_| open.toggle(),
+                icons::SlidersHorizontal { class: "h-4 w-4" }
+                {t!("editor-config")}
+            }
+            if open() {
+                div { class: "{ui::PANEL} absolute right-0 top-10 z-10 max-h-[70vh] w-80 overflow-y-auto p-2 shadow-xl",
+                    if nodes.is_empty() {
+                        p { class: "p-2 text-sm text-slate", {t!("editor-config-empty")} }
+                    }
+                    for n in nodes {
+                        button {
+                            key: "{n.id}",
+                            class: "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
+                            onclick: {
+                                let id = n.id.clone();
+                                move |_| {
+                                    cx.config.set(Some(id.clone()));
+                                    open.set(false);
+                                }
+                            },
+                            span { class: "min-w-0 flex-1",
+                                span { class: "block truncate", "{n.name}" }
+                                span { class: "block text-xs text-slate", "{n.kind}" }
+                            }
+                            span { class: "shrink-0 text-xs text-slate", {t!("editor-config-users", count : n.users)} }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// One property of the form. A list or an object is JSON text, checked when the user leaves it.
 #[component]
-fn PropertyField(name: String, kind: FieldKind, value: Value, locked: bool, on_change: EventHandler<Value>) -> Element {
+fn PropertyField(
+    mut cx: Cx,
+    node: String,
+    name: String,
+    kind: FieldKind,
+    value: Value,
+    locked: bool,
+    on_change: EventHandler<Value>,
+) -> Element {
     let mut bad = use_signal(|| None::<String>);
-    let id = format!("property-{name}");
+    let id = format!("{node}-{name}");
     let text = value.as_str().map_or_else(|| value.to_string(), str::to_owned);
     let control = match kind {
         FieldKind::Bool => rsx! {
@@ -771,17 +836,44 @@ fn PropertyField(name: String, kind: FieldKind, value: Value, locked: bool, on_c
                 oninput: move |e| on_change.call(e.value().into()),
             }
         },
-        FieldKind::Config(nodes) => {
+        FieldKind::Config { kind, nodes } => {
             let current = value.as_str().unwrap_or_default().to_owned();
-            let known = current.is_empty() || nodes.iter().any(|(id, _)| *id == current);
+            let known = nodes.iter().any(|n| n.id == current);
+            let def = cx.defs.read().iter().find(|d| d.kind == kind).cloned();
+            let opened = current.clone();
             rsx! {
-                select { id: "{id}", class: ui::INPUT, disabled: locked, onchange: move |e| on_change.call(e.value().into()),
-                    option { value: "", selected: current.is_empty(), {t!("editor-config-none")} }
-                    if !known {
-                        option { value: "{current}", selected: true, {t!("editor-config-missing", id : current.clone())} }
+                div { class: "flex items-center gap-2",
+                    select { id: "{id}", class: ui::INPUT, disabled: locked, onchange: move |e| on_change.call(e.value().into()),
+                        option { value: "", selected: current.is_empty(), {t!("editor-config-none")} }
+                        if !known && !current.is_empty() {
+                            option { value: "{current}", selected: true, {t!("editor-config-missing", id : current.clone())} }
+                        }
+                        for n in nodes {
+                            option { key: "{n.id}", value: "{n.id}", selected: n.id == current, "{n.name}" }
+                        }
                     }
-                    for (id, name) in nodes {
-                        option { key: "{id}", value: "{id}", selected: id == current, "{name}" }
+                    if known {
+                        button {
+                            class: ui::BTN_SECONDARY_SM,
+                            title: t!("editor-config-edit"),
+                            aria_label: t!("editor-config-edit"),
+                            onclick: move |_| cx.config.set(Some(opened.clone())),
+                            icons::Pencil { class: "h-4 w-4" }
+                        }
+                    }
+                    if let Some(def) = def.filter(|_| !locked) {
+                        button {
+                            class: ui::BTN_SECONDARY_SM,
+                            title: t!("editor-config-add"),
+                            aria_label: t!("editor-config-add"),
+                            onclick: move |_| {
+                                let Some(new) = new_id() else { return };
+                                cx.flows.with_mut(|f| flow::add_config_node(f, &def, &new));
+                                on_change.call(new.clone().into());
+                                cx.config.set(Some(new));
+                            },
+                            icons::Plus { class: "h-4 w-4" }
+                        }
                     }
                 }
             }
@@ -816,7 +908,7 @@ fn PropertyField(name: String, kind: FieldKind, value: Value, locked: bool, on_c
 
 /// The properties of the selected node, as a form or as JSON. The JSON text is the draft of both.
 #[component]
-fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
+fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<Option<String>>) -> Element {
     let mut text = use_signal(|| flow::properties(&cx.flows.peek(), &id.peek()));
     let mut error = use_signal(|| None::<String>);
     let mut as_json = use_signal(|| false);
@@ -834,6 +926,8 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
         })
     };
     let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
+    // The runtime refuses a node that refers to a missing configuration node.
+    let users = flow::config_nodes(&cx.flows.read()).into_iter().find(|n| n.id == **id.read()).map_or(0, |n| n.users);
     let title = cx
         .flows
         .read()
@@ -847,7 +941,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
             aria_label: "{title}",
             onkeydown: move |e| {
                 if e.key() == Key::Named(NamedKey::Escape) {
-                    cx.selected.set(None);
+                    open.set(None);
                 }
             },
             div { class: "flex items-center gap-2 border-b border-line px-4 py-3",
@@ -859,7 +953,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                     class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
                     title: t!("editor-close"),
                     aria_label: t!("editor-close"),
-                    onclick: move |_| cx.selected.set(None),
+                    onclick: move |_| open.set(None),
                     icons::X { class: "h-4 w-4" }
                 }
             }
@@ -880,7 +974,9 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                     if let Some(fields) = fields {
                         for (value, field) in fields {
                             PropertyField {
+                                cx,
                                 key: "{field.key}",
+                                node: id(),
                                 name: field.key.clone(),
                                 kind: field.kind.clone(),
                                 value,
@@ -904,9 +1000,9 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                 }
             } else {
             div { class: "flex min-h-0 flex-1 flex-col p-4",
-                label { class: ui::FIELD_LABEL, r#for: "node-properties", {t!("editor-properties")} }
+                label { class: ui::FIELD_LABEL, r#for: "{id}-json", {t!("editor-properties")} }
                 textarea {
-                    id: "node-properties",
+                    id: "{id}-json",
                     class: "{ui::INPUT} min-h-0 flex-1 resize-none font-mono text-xs",
                     spellcheck: "false",
                     readonly: locked,
@@ -926,8 +1022,10 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                 div { class: "flex items-center justify-between border-t border-line px-4 py-3",
                     button {
                         class: ui::BTN_DANGER,
+                        disabled: users > 0,
+                        title: if users > 0 { t!("editor-config-used", count : users) },
                         onclick: move |_| {
-                            cx.selected.set(None);
+                            open.set(None);
                             cx.flows.with_mut(|f| flow::remove_node(f, &id.peek()));
                         },
                         icons::Trash2 { class: "h-4 w-4" }

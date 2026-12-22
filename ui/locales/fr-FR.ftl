@@ -72,7 +72,7 @@ editor-search = Chercher un type de nœud
 editor-defs-failed = Les types de nœud n'ont pas chargé, l'ajout est impossible : { $detail }
 editor-empty = Ce flow est vide. Cliquez sur + pour ajouter un nœud.
 editor-properties = Propriétés (JSON)
-editor-properties-help = Un nœud de configuration, par exemple un broker MQTT, se modifie dans l'éditeur Node-RED.
+editor-properties-help = Le mot de passe d'un nœud se modifie dans l'éditeur Node-RED.
 editor-properties-bad = Non valide : { $detail }
 editor-apply = Appliquer
 editor-delete = Supprimer le nœud
@@ -89,3 +89,16 @@ editor-json = JSON
 editor-form-bad = Le JSON n'est pas valide. Corrigez-le dans l'onglet JSON pour retrouver le formulaire.
 editor-config-none = Aucun
 editor-config-missing = { $id } (introuvable)
+editor-config = Configuration
+editor-config-empty = Aucun nœud de configuration.
+editor-config-edit = Modifier ce nœud de configuration
+editor-config-add = Créer un nœud de configuration
+editor-config-users = { $count ->
+    [0] inutilisé
+    [one] { $count } utilisation
+   *[other] { $count } utilisations
+}
+editor-config-used = { $count ->
+    [one] Un nœud l'utilise : retirez d'abord cette référence.
+   *[other] { $count } nœuds l'utilisent : retirez d'abord ces références.
+}

@@ -72,7 +72,7 @@ editor-search = Search a node type
 editor-defs-failed = The node types did not load, so you cannot add a node: { $detail }
 editor-empty = This flow is empty. Click + to add a node.
 editor-properties = Properties (JSON)
-editor-properties-help = A configuration node, for example an MQTT broker, is edited in the Node-RED editor.
+editor-properties-help = The password of a node is edited in the Node-RED editor.
 editor-properties-bad = Not valid: { $detail }
 editor-apply = Apply
 editor-delete = Delete the node
@@ -89,3 +89,16 @@ editor-json = JSON
 editor-form-bad = The JSON is not valid. Correct it in the JSON tab to get the form again.
 editor-config-none = None
 editor-config-missing = { $id } (not found)
+editor-config = Configuration
+editor-config-empty = No configuration node.
+editor-config-edit = Edit this configuration node
+editor-config-add = Create a configuration node
+editor-config-users = { $count ->
+    [0] not used
+    [one] { $count } use
+   *[other] { $count } uses
+}
+editor-config-used = { $count ->
+    [one] A node uses it: remove this reference first.
+   *[other] { $count } nodes use it: remove these references first.
+}

@@ -41,10 +41,23 @@ pub enum FieldKind {
     LongText,
     Number,
     Bool,
-    /// The id of a configuration node: the choices are `(id, name)`.
-    Config(Vec<(String, String)>),
+    /// The id of a configuration node of the type `kind`.
+    Config {
+        kind: String,
+        nodes: Vec<ConfigNode>,
+    },
     /// A list, an object or `null`.
     Json,
+}
+
+/// A configuration node, such as an MQTT broker: it has no place on the canvas.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ConfigNode {
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    /// The number of nodes that refer to it.
+    pub users: usize,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -69,7 +82,10 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
         .map(|(key, value)| {
             let config = def.and_then(|d| d.config.get(&key)).and_then(Value::as_str);
             let kind = match (&value, config) {
-                (Value::String(_) | Value::Null, Some(kind)) => FieldKind::Config(config_nodes(flows, kind)),
+                (Value::String(_) | Value::Null, Some(kind)) => {
+                    let nodes = config_nodes(flows).into_iter().filter(|n| n.kind == kind).collect();
+                    FieldKind::Config { kind: kind.to_owned(), nodes }
+                }
                 (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
                 (Value::String(_), _) => FieldKind::Text,
                 (Value::Number(_), _) => FieldKind::Number,
@@ -81,16 +97,30 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
         .collect()
 }
 
-fn config_nodes(flows: &[Value], kind: &str) -> Vec<(String, String)> {
-    flows
+/// The configuration nodes, by type then name.
+pub fn config_nodes(flows: &[Value]) -> Vec<ConfigNode> {
+    let mut nodes: Vec<_> = flows
         .iter()
-        .filter(|v| text(v, "type") == kind)
+        .filter(|v| v.get("x").is_none() && !["tab", "subflow", "group"].contains(&text(v, "type")))
         .map(|v| {
             let id = text(v, "id");
             let name = if text(v, "name").is_empty() { id } else { text(v, "name") };
-            (id.to_owned(), name.to_owned())
+            let users = flows.iter().filter(|user| text(user, "id") != id && refers_to(user, id)).count();
+            ConfigNode { id: id.to_owned(), kind: text(v, "type").to_owned(), name: name.to_owned(), users }
         })
-        .collect()
+        .collect();
+    nodes.sort_by(|a, b| (&a.kind, &a.name).cmp(&(&b.kind, &b.name)));
+    nodes
+}
+
+/// Whether a value of `node` is `id`, at any depth: an environment variable can hold the id too.
+fn refers_to(node: &Value, id: &str) -> bool {
+    match node {
+        Value::String(s) => s == id,
+        Value::Array(items) => items.iter().any(|v| refers_to(v, id)),
+        Value::Object(map) => map.values().any(|v| refers_to(v, id)),
+        _ => false,
+    }
 }
 
 /// One node of the open flow, ready to draw.
@@ -243,17 +273,30 @@ pub fn remove_node(flows: &mut Vec<Value>, id: &str) {
     }
 }
 
-/// A new node of the type `def`, with the default values of its editor file.
-pub fn add_node(flows: &mut Vec<Value>, def: &NodeDef, id: String, z: &str, at: (f64, f64)) {
+/// The properties of a new node of the type `def`: the default values of its editor file.
+fn new_node(def: &NodeDef, id: &str, z: Option<&str>) -> Map<String, Value> {
     let mut node = Map::new();
     node.insert("id".into(), json!(id));
     node.insert("type".into(), json!(def.kind));
-    node.insert("z".into(), json!(z));
+    if let Some(z) = z {
+        node.insert("z".into(), json!(z));
+    }
     node.extend(def.defaults.clone());
     // The Editor replaces this mark by a number: without a name, the canvas shows the type.
     if node.get("name").is_some_and(|n| n == "_DEFAULT_") {
         node.insert("name".into(), json!(""));
     }
+    node
+}
+
+/// A new configuration node, for all flows.
+pub fn add_config_node(flows: &mut Vec<Value>, def: &NodeDef, id: &str) {
+    flows.push(Value::Object(new_node(def, id, None)));
+}
+
+/// A new node of the type `def` on the tab `z`.
+pub fn add_node(flows: &mut Vec<Value>, def: &NodeDef, id: String, z: &str, at: (f64, f64)) {
+    let mut node = new_node(def, &id, Some(z));
     // `outputs` can be a property of the node (`function`, `switch`).
     let outputs = def.defaults.get("outputs").and_then(Value::as_u64).map_or(def.outputs, |n| n as usize);
     node.insert("wires".into(), json!(vec![Vec::<String>::new(); outputs]));
@@ -402,7 +445,18 @@ mod tests {
         assert_eq!(
             kinds,
             [
-                ("broker", FieldKind::Config(vec![("m".into(), "m".into())])),
+                (
+                    "broker",
+                    FieldKind::Config {
+                        kind: "mqtt-broker".into(),
+                        nodes: vec![ConfigNode {
+                            id: "m".into(),
+                            kind: "mqtt-broker".into(),
+                            name: "m".into(),
+                            users: 1
+                        }]
+                    }
+                ),
                 ("info", FieldKind::LongText),
                 ("topic", FieldKind::LongText),
                 ("rules", FieldKind::Json),
@@ -415,6 +469,16 @@ mod tests {
         );
         // A type that the App does not know has a form too.
         assert_eq!(fields(&f, "a", None), [Field { key: "future".into(), kind: FieldKind::Json }]);
+    }
+
+    #[test]
+    fn a_configuration_node_has_no_place_on_the_canvas() {
+        let mut f = flows();
+        add_config_node(&mut f, &def("tls-config", 0, 0, json!({"name": "", "ca": ""})), "new");
+        assert_eq!(f.last().unwrap(), &json!({"id": "new", "type": "tls-config", "name": "", "ca": ""}));
+        f[4]["tls"] = json!("new");
+        let users: Vec<_> = config_nodes(&f).into_iter().map(|n| (n.id, n.users)).collect();
+        assert_eq!(users, [("m".to_owned(), 0), ("new".to_owned(), 1)]);
     }
 
     #[test]
