@@ -1,6 +1,6 @@
 """Ported specs for the editor search (`editor-client/src/js/ui/search.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-client/ui/search_spec.js` (v5.0.10). See `tests/editor_client/__init__.py`.
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-client/ui/search_spec.js` (v5.0.12). See `tests/editor_client/__init__.py`.
 """
 
 import pytest

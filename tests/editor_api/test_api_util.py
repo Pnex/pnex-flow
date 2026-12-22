@@ -1,6 +1,6 @@
 """Ported specs for the HTTP API helpers (`editor-api/lib/util.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/util_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/util_spec.js` (v5.0.12).
 The upstream spec calls the helpers on stubbed requests. Here the real server shows their effect:
 the error handler answers a request larger than `apiMaxLength`, and the language of the request
 picks the help of the nodes in `GET /nodes`.

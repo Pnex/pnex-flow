@@ -1,6 +1,6 @@
 """Ported specs for the context routes of the admin API (`admin/context.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/context_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/context_spec.js` (v5.0.12).
 The upstream spec checks the arguments it passes to a stubbed `context.getValue` and
 `context.delete`. Here the server reads and deletes real values: a function node sets them in its
 `initialize` code, in the `memory` store and in the `file` store (`localfilesystem`).

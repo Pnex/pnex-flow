@@ -1,6 +1,6 @@
 """Ported specs for the runtime node registry entry points.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/index_spec.js` (v5.0.12).
 In PNeX Flow the node types are Rust and register at build time (`#[flow_node]` and `inventory`,
 D5), so `registerType` has no runtime caller. The tests check the same behaviour on the nodes and
 the stores that exist.

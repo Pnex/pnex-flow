@@ -34,9 +34,12 @@ const SESSIONS_FILE: &str = ".sessions.json";
 /// Upstream `clients.js`: the two known OAuth2 clients and their secret.
 const CLIENTS: [&str; 2] = ["node-red-editor", "node-red-admin"];
 const CLIENT_SECRET: &str = "not_available";
-/// Upstream `strategies.js`: more than 5 attempts for a user in 10 minutes are refused.
+/// Upstream `strategies.js`: the login attempts in 10 minutes, for a user from one address and for a
+/// user from all addresses, and the number of counters.
 const LOGIN_WINDOW: Duration = Duration::from_secs(600);
-const MAX_ATTEMPTS: usize = 5;
+const MAX_CLIENT_ATTEMPTS: u32 = 5;
+const MAX_USER_ATTEMPTS: u32 = 50;
+const MAX_TRACKED_ATTEMPTS: usize = 10000;
 /// Upstream `expireSessions` waits 5 seconds after the next expiry time.
 const EXPIRY_GRACE_MS: i64 = 5000;
 /// A bcrypt hash to check when the user is unknown, so the time does not tell which users exist.
@@ -65,6 +68,46 @@ struct Sessions {
     map: Map<String, Value>,
 }
 
+/// The login attempts by `(address, user)`, and by `(None, user)` for all addresses.
+#[derive(Default)]
+pub struct LoginAttempts(HashMap<(Option<String>, String), (Instant, u32)>);
+
+impl LoginAttempts {
+    /// Counts an attempt. `false`: there were too many, and this one does not extend the lock.
+    pub fn allow(&mut self, ip: &str, username: &str, now: Instant) -> bool {
+        let client = (Some(ip.to_owned()), username.to_owned());
+        let user = (None, username.to_owned());
+        let active = |entry: &(Instant, u32)| now.duration_since(entry.0) < LOGIN_WINDOW;
+        let count = |key| self.0.get(key).filter(|e| active(e)).map_or(0, |e| e.1);
+        if count(&client) >= MAX_CLIENT_ATTEMPTS || count(&user) >= MAX_USER_ATTEMPTS {
+            return false;
+        }
+        for key in [client, user] {
+            if self.0.len() >= MAX_TRACKED_ATTEMPTS && !self.0.contains_key(&key) {
+                self.0.retain(|_, e| active(e));
+                // Still full: the oldest counters go. A tenth of them, so that a flood of names does
+                // not scan the map at each attempt.
+                if self.0.len() >= MAX_TRACKED_ATTEMPTS {
+                    let mut starts: Vec<Instant> = self.0.values().map(|e| e.0).collect();
+                    let limit = *starts.select_nth_unstable(MAX_TRACKED_ATTEMPTS / 10).1;
+                    self.0.retain(|_, e| e.0 > limit);
+                }
+            }
+            let entry = self.0.entry(key).or_insert((now, 0));
+            if !active(entry) {
+                *entry = (now, 0);
+            }
+            entry.1 += 1;
+        }
+        true
+    }
+
+    /// A successful login resets the counter of its address only.
+    pub fn clear(&mut self, ip: &str, username: &str) {
+        self.0.remove(&(Some(ip.to_owned()), username.to_owned()));
+    }
+}
+
 /// The `adminAuth` setting, with its users and its sessions.
 pub struct AdminAuth {
     kind: Option<String>,
@@ -79,7 +122,7 @@ pub struct AdminAuth {
     sessions: Mutex<Sessions>,
     expiry_changed: Notify,
     expired: broadcast::Sender<String>,
-    login_attempts: std::sync::Mutex<Vec<(Instant, String)>>,
+    login_attempts: std::sync::Mutex<LoginAttempts>,
 }
 
 fn not_supported(what: &str) -> anyhow::Error {
@@ -251,14 +294,8 @@ impl AdminAuth {
             return true;
         };
         let text = Value::Object(sessions.clone()).to_string();
-        let result = tokio::task::spawn_blocking(move || {
-            pnex_flow_core::utils::write_file_atomic(&path, text.as_bytes())?;
-            // The file holds access tokens: only the owner can read it.
-            #[cfg(unix)]
-            std::fs::set_permissions(&path, std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
-            std::io::Result::Ok(())
-        })
-        .await;
+        let result =
+            tokio::task::spawn_blocking(move || pnex_flow_core::utils::write_file_atomic(&path, text.as_bytes())).await;
         if let Ok(Err(e)) | Err(e) = result.map_err(std::io::Error::other) {
             log::error!("Cannot save the sessions: {e}");
             return false;
@@ -376,18 +413,6 @@ impl AdminAuth {
         self.save(&sessions.map).await;
     }
 
-    /// Counts an attempt to log in as `username`: `true` when there were more than 5 in 10 minutes.
-    fn too_many_attempts(&self, username: &str) -> bool {
-        let mut attempts = self.login_attempts.lock().unwrap_or_else(|e| e.into_inner());
-        attempts.retain(|(time, _)| time.elapsed() < LOGIN_WINDOW);
-        attempts.push((Instant::now(), username.to_owned()));
-        attempts.iter().filter(|(_, user)| user == username).count() > MAX_ATTEMPTS
-    }
-
-    fn clear_attempts(&self, username: &str) {
-        self.login_attempts.lock().unwrap_or_else(|e| e.into_inner()).retain(|(_, user)| user != username);
-    }
-
     /// The user of a token, and the scope of the token (upstream bearer strategy).
     pub async fn token_user(self: &Arc<Self>, token: &str) -> Option<(Value, Value)> {
         let session = self.get_token(token).await?;
@@ -401,6 +426,7 @@ impl AdminAuth {
         self: &Arc<Self>,
         headers: &HeaderMap,
         query: Option<&str>,
+        ip: &str,
     ) -> Result<(Value, Value), (StatusCode, Option<&'static str>)> {
         let mut failure = (StatusCode::UNAUTHORIZED, Some("Bearer realm=\"Users\""));
         let from_header = match headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()) {
@@ -428,7 +454,7 @@ impl AdminAuth {
             if let Some(found) = self.token_user(&token).await {
                 return Ok(found);
             }
-            log::info!("[audit] auth.invalid-token");
+            log::info!("[audit] auth.invalid-token ip={ip}");
             failure.1 = Some("Bearer realm=\"Users\", error=\"invalid_token\"");
         }
         // The `tokens` strategy needs a JavaScript function: it always fails here.
@@ -476,20 +502,34 @@ fn unauthorized(status: StatusCode, challenge: Option<&str>) -> Response {
     response
 }
 
-/// Upstream `needsPermission`, as a route layer of the admin router.
+/// The address of the client (upstream `req.ip`).
+fn client_ip(request: &Request) -> String {
+    let peer = request.extensions().get::<axum::extract::ConnectInfo<std::net::SocketAddr>>();
+    peer.map(|p| p.0.ip().to_canonical().to_string()).unwrap_or_default()
+}
+
+/// Upstream `needsPermission`, as a route layer of the admin router. A browser cannot change the
+/// runtime from a page of another origin (upstream `checkOrigin`), with or without `adminAuth`.
 pub async fn needs_permission(
     Extension(state): Extension<Arc<WebState>>,
     mut request: Request,
     next: Next,
 ) -> Response {
-    let Some(auth) = state.auth.clone() else {
-        return next.run(request).await;
-    };
     let path = request.extensions().get::<MatchedPath>().map(|p| p.as_str().to_owned()).unwrap_or_default();
     let Some(permission) = route_permission(&state, request.method(), &path) else {
         return next.run(request).await;
     };
-    match auth.authenticate_request(request.headers(), request.uri().query()).await {
+    let safe = matches!(*request.method(), Method::GET | Method::HEAD | Method::OPTIONS);
+    if !safe && !crate::origin::is_origin_allowed(request.headers(), &state.settings) {
+        let origin = request.headers().get(header::ORIGIN);
+        log::info!("[audit] api.origin.reject origin={origin:?} ip={}", client_ip(&request));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let Some(auth) = state.auth.clone() else {
+        return next.run(request).await;
+    };
+    let ip = client_ip(&request);
+    match auth.authenticate_request(request.headers(), request.uri().query(), &ip).await {
         Ok((user, scope)) => {
             if !has_permission(&scope, &Value::from(permission)) {
                 log::info!("[audit] permission.fail permissions={permission}");
@@ -574,6 +614,7 @@ pub async fn login(Extension(state): Extension<Arc<WebState>>) -> Json<Value> {
 /// exchange of a strategy code (upstream `exchangeCodeForToken`). PNeX Flow has no strategy, so
 /// it never issues a code.
 pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request) -> Response {
+    let ip = client_ip(&request);
     let body = body_fields(request, state.settings.api_max_length()).await;
     let Some(auth) = state.auth.clone().filter(|a| a.is_credentials()) else {
         return (StatusCode::BAD_REQUEST, Json(json!({"error": "Error: Invalid exchange code"}))).into_response();
@@ -584,7 +625,7 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
         if truthy(body.get("client_secret")) { body.get("client_secret") } else { Some(&json!(CLIENT_SECRET)) };
     let client = client_id.filter(|id| CLIENTS.contains(id) && secret.and_then(Value::as_str) == Some(CLIENT_SECRET));
     let Some(client) = client else {
-        log::info!("[audit] auth.invalid-client client={}", client_id.unwrap_or_default());
+        log::info!("[audit] auth.invalid-client client={} ip={ip}", client_id.unwrap_or_default());
         return unauthorized(StatusCode::UNAUTHORIZED, None);
     };
     let grant_type = body.get("grant_type");
@@ -609,10 +650,6 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
             );
         }
     }
-    let as_text = |v: &Value| v.as_str().map(str::to_owned).unwrap_or_else(|| v.to_string());
-    let username = as_text(&body["username"]);
-    // A user name or a password that is not a string matches no user.
-    let secrets = body["username"].as_str().and(body["password"].as_str()).map(str::to_owned);
     let mut scope = body.get("scope").cloned().unwrap_or(Value::Null);
     if truthy(Some(&scope)) {
         let Some(text) = scope.as_str() else {
@@ -625,11 +662,20 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
         scope = Value::Array(text.split(' ').map(Value::from).collect());
     }
     // Upstream `passwordTokenExchange`.
-    if auth.too_many_attempts(&username) {
-        log::info!("[audit] auth.login.fail.too-many-attempts username={username} client={client}");
+    let (Some(username), Some(password)) = (body["username"].as_str(), body["password"].as_str()) else {
+        log::info!("[audit] auth.login.fail.invalid-request client={client} ip={ip}");
         return token_error(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "server_error",
+            StatusCode::BAD_REQUEST,
+            "invalid_request",
+            "Invalid parameter: username and password must be strings",
+        );
+    };
+    let (username, password) = (username.to_owned(), password.to_owned());
+    if !auth.login_attempts.lock().unwrap_or_else(|e| e.into_inner()).allow(&ip, &username, Instant::now()) {
+        log::info!("[audit] auth.login.fail.too-many-attempts username={username} client={client} ip={ip}");
+        return token_error(
+            StatusCode::TOO_MANY_REQUESTS,
+            "invalid_request",
             "Too many login attempts. Wait 10 minutes and try again",
         );
     }
@@ -637,9 +683,9 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
     // bcrypt is slow on purpose: keep it off the async workers.
     let checker = auth.clone();
     let name = username.clone();
-    let user = tokio::task::spawn_blocking(move || checker.authenticate(&name, &secrets?)).await.ok().flatten();
+    let user = tokio::task::spawn_blocking(move || checker.authenticate(&name, &password)).await.ok().flatten();
     let Some(user) = user else {
-        log::info!("[audit] auth.login.fail.credentials username={username} client={client}");
+        log::info!("[audit] auth.login.fail.credentials username={username} client={client} ip={ip}");
         return invalid();
     };
     let permissions = user.get("permissions").cloned().unwrap_or(Value::Null);
@@ -647,20 +693,20 @@ pub async fn token(Extension(state): Extension<Arc<WebState>>, request: Request)
         scope = permissions.clone();
     }
     if !has_permission(&permissions, &scope) {
-        log::info!("[audit] auth.login.fail.permissions username={username} client={client}");
+        log::info!("[audit] auth.login.fail.permissions username={username} client={client} ip={ip}");
         return invalid();
     }
-    auth.clear_attempts(&username);
+    auth.login_attempts.lock().unwrap_or_else(|e| e.into_inner()).clear(&ip, &username);
     let mut response = Map::new();
     if let Some(token) = user.get("token").filter(|t| truthy(Some(t))) {
         // A user with its own `token` gets it, not a new session.
         response.insert("access_token".to_owned(), token.clone());
     } else {
         let Some((token, expires_in)) = auth.create_token(&username, client, &scope).await else {
-            log::info!("[audit] auth.login.fail.error username={username} client={client}");
+            log::info!("[audit] auth.login.fail.error username={username} client={client} ip={ip}");
             return invalid();
         };
-        log::info!("[audit] auth.login username={username} client={client}");
+        log::info!("[audit] auth.login username={username} client={client} ip={ip}");
         response.insert("access_token".to_owned(), token.into());
         response.insert("expires_in".to_owned(), json!(expires_in));
     }

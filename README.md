@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://github.com/Pnex/pnex-flow/actions/workflows/CICD.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Pnex/pnex-flow/CICD.yml?branch=main"></a>
   <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.88-orange?logo=rust"></a>
-  <a href="#compatibility"><img alt="Compatible with Node-RED 5.0.10" src="https://img.shields.io/badge/compatible%20with-Node--RED%205.0.10-blue"></a>
+  <a href="#compatibility"><img alt="Compatible with Node-RED 5.0.12" src="https://img.shields.io/badge/compatible%20with-Node--RED%205.0.12-blue"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
 
@@ -87,18 +87,18 @@ Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the editor). T
 
 ## Compatibility
 
-PNeX Flow is compatible with Node-RED **5.0.10** (`3rd-party/node-red`). What we ship behaves like Node-RED. What does not fit an embedded budget, we do not offer, and the runtime says so with an error (`docs/architecture/compatibility.md`).
+PNeX Flow is compatible with Node-RED **5.0.12** (`3rd-party/node-red`). What we ship behaves like Node-RED. What does not fit an embedded budget, we do not offer, and the runtime says so with an error (`docs/architecture/compatibility.md`).
 
-Status on 2026-12-13: **all 3181 upstream spec tests are ported** (`scripts/spec_inventory.py`), 209 of them as skips. A skip is out of scope or an upstream placeholder without a body. A ported test is an `it()` of the Node-RED mocha suite with the same title in pytest (`tests/`).
+Status on 2026-12-22: **all 3379 upstream spec tests are ported** (`scripts/spec_inventory.py`), 256 of them as skips. A skip is out of scope or an upstream placeholder without a body. A ported test is an `it()` of the Node-RED mocha suite with the same title in pytest (`tests/`).
 
 | Area | Upstream tests | Ported | Of them, skipped | Status |
 |---|---:|---:|---:|---|
-| Core nodes (`test/nodes`) | 1638 | 1638 | 15 | done |
-| `util` | 262 | 262 | 13 | done |
-| Runtime nodes (context, credentials, flow helpers) | 318 | 318 | 8 | done |
-| Runtime: flows, API, storage, library, settings, telemetry | 506 | 506 | 21 | done |
-| Editor API (admin, auth, editor) | 259 | 259 | 35 | done |
-| Registry (palette, plugins) | 173 | 173 | 112 | done |
+| Core nodes (`test/nodes`) | 1661 | 1661 | 15 | done |
+| `util` | 265 | 265 | 13 | done |
+| Runtime nodes (context, credentials, flow helpers) | 326 | 326 | 8 | done |
+| Runtime: flows, API, storage, library, settings, telemetry | 560 | 560 | 29 | done |
+| Editor API (admin, auth, editor) | 344 | 344 | 49 | done |
+| Registry (palette, plugins) | 198 | 198 | 137 | done |
 | Other (editor client, start-up) | 25 | 25 | 5 | done |
 
 All core node types of Node-RED have a Rust implementation. The editor client specs run with mocha in Node.js on the editor code that the server serves.

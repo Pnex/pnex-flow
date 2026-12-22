@@ -1,7 +1,7 @@
 """Ported specs for the user settings routes of the editor (`editor/settings.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/settings_spec.js`
-(v5.0.10). The upstream spec stubs `runtime.settings`. Here the server keeps the settings of the
+(v5.0.12). The upstream spec stubs `runtime.settings`. Here the server keeps the settings of the
 user in `<userDir>/.config.users.json`, as upstream does. Without `adminAuth` the user is the
 anonymous user `_`.
 """

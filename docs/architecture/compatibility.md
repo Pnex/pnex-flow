@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-This doc says how PNeX Flow stays compatible with Node-RED. The reference is Upstream: the Node-RED checkout `3rd-party/node-red`, at v5.0.10. Compatibility is conditional (D1). What we ship behaves like Upstream. What we do not ship fails with an error (D8). The Spec tests prove the first part (D7).
+This doc says how PNeX Flow stays compatible with Node-RED. The reference is Upstream: the Node-RED checkout `3rd-party/node-red`, at v5.0.12. Compatibility is conditional (D1). What we ship behaves like Upstream. What we do not ship fails with an error (D8). The Spec tests prove the first part (D7).
 
 ## 2. Concepts
 
@@ -101,6 +101,8 @@ Known Out-of-scope features:
 | Palette install, remove (`POST /nodes`, `DELETE /nodes/{module}`) | HTTP 400 (`palette.md`) |
 | Node-RED plugins and theme plugins (Node.js modules) | `GET /plugins` gives an empty list |
 | Library sources of `editorTheme.library.sources` (plugins of type `node-red-library-source`) | only the `local` and `examples` libraries |
+| Sessions that several Editors share (`editorTheme.multiplayer.enabled = true`) | `NotSupported` at start |
+| `httpAdminCors.origin` as a JavaScript function or a regular expression | the `[web]` table is TOML: a string, a boolean or a list |
 | `web.https` options other than `key` and `cert` (`pfx`, `passphrase`, `ca`), an `https` function | `NotSupported` at start |
 | Serial CTS/DSR output control | configuration error at deploy |
 | External modules of the `function` node (`libs`) | deploy error, as upstream with `functionExternalModules: false` |
@@ -119,6 +121,10 @@ Deploy: `POST /flows` reads the `Node-RED-Deployment-Type` header (`full`, `flow
 Config nodes of a flow (a config node with a `z`): the flow builds them before its other nodes, in the order of the flows JSON. A config node that refers to another config node of the flow is built after it. A loop of references gives the deploy error `Circular config node dependency detected`. The flow stops its config nodes after its other nodes. `${NAME}` in a config node of a flow reads the environment of the flow.
 
 Missing node types: when the flows use a node type that the registry does not have, the engine does not start. It logs `Waiting for missing types to be registered:` and each type, and the editor gets the `runtime-state` notification with the error `missing-types`. A partial deploy needs a configuration without missing types. An embedder that leaves node types out on purpose can set `runtime.engine.missing_types = "placeholder"`. Then each node of a missing type runs as the inert `unknown` node, the flows start, and the engine logs each missing type as a warning. The default is `"wait"`, the upstream behaviour.
+
+Flow ids: a deploy or a load refuses a configuration that uses `__proto__`, `constructor` or `prototype` as an id, a type, a wire or a link. The error code is `invalid_flow_id` (HTTP 400).
+
+Credentials in the Admin API: `GET /flow/{id}` does not give the values of the `cred` environment variables or the credentials of a Node. `GET /credentials/{type}/{id}` gives an empty object when the type is not the one of the deployed Node.
 
 Subflows without an instance: Node-RED accepts a subflow that has no instance. The subflow is a template and nothing in it runs. The subflows that only this subflow uses do not run either.
 
@@ -143,7 +149,7 @@ Runtime settings (`crates/core/src/runtime/settings.rs`), as Upstream `runtime/l
 3. A Node type declares its Editor settings with `inventory::submit!(NodeSettingsDefinition { .. })`. Each name must start with the Node type in camel case. `GET /settings` gives the exportable settings of the enabled Node sets.
 4. At its first start, the server writes an `instanceId` of 16 hex digits.
 
-Telemetry (`crates/core/src/runtime/telemetry.rs`, D20): the update check of Upstream. It is off until the user makes a choice in the Editor (`telemetryEnabled` in the user settings). `telemetry.enabled` in the configuration gives the default. When it is on, the server sends one report each day to `https://telemetry.nodered.org/ping`. A newer release gives the retained notification `notification/update-available`. The report has `env.pnex-flow` in place of `env.nodejs`.
+Telemetry (`crates/core/src/runtime/telemetry.rs`, D20): the update check of Upstream. It is off until the user makes a choice in the Editor (`telemetryEnabled` in the user settings). `telemetry.enabled` in the configuration gives the default. With `telemetry.enabled = false` and `telemetry.locked = true`, the Editor cannot start it. When it is on, the server sends one report each day to `https://telemetry.nodered.org/ping`. A newer release gives the retained notification `notification/update-available`. The report has `env.pnex-flow` in place of `env.nodejs`.
 
 Diagnostics: `GET /diagnostics` gives the Upstream report. The `nodejs` part tells the PNeX Flow version and the memory of the process. `runtime.settings` gives `SET` or `UNSET` for the secret settings, and only the module of each context store.
 

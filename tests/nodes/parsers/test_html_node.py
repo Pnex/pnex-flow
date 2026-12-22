@@ -73,7 +73,7 @@ class TestHtmlNode:
     @pytest.mark.it('should fix up a unclosed tag')
     async def test_unclosed(self):
         msgs = await run_single_node_with_msgs_ntimes({"id":"1","type":"html","tag":"span"}, [{"payload":HTML}], 1)
-        assert '<img src="foo.png">' in msgs[0]["payload"][0]
+        assert '<img src="foo.png"/>' in msgs[0]["payload"][0]
 
     @pytest.mark.asyncio
     @pytest.mark.it('should retrieve an attribute from a tag')
@@ -98,6 +98,43 @@ class TestHtmlNode:
         msgs = await run_single_node_with_msgs_ntimes({"id":"1","type":"html"}, [{"topic":"bar"}], 1)
         assert msgs[0] == {"topic":"bar"}
 
+    @pytest.mark.asyncio
+    @pytest.mark.it('should exclude script, style and comment contents when retrieving text')
+    async def test_text_only(self):
+        msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "div", "ret": "text"}, [
+            {"payload": '<div>hello<script>var x = 1;</script><style>.a{}</style><!-- c --> <span>world</span></div>'}], 1)
+        assert msgs[0]["payload"] == ["hello world"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should exclude script, style and comment contents when retrieving text as multiple msgs')
+    async def test_text_only_multi(self):
+        msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "p", "ret": "text", "as": "multi"}, [
+            {"payload": '<p>one<script>s()</script></p><p><style>.b{}</style>two</p>'}], 2)
+        assert [m["payload"] for m in msgs] == ["one", "two"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should not encode non-ASCII characters in returned html')
+    async def test_non_ascii(self):
+        msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "div"}, [
+            {"payload": '<div><p title="crème $5">Caf&eacute; 日本語 😀 $5</p>'
+                        '<p>a &amp; b &lt;c&gt; &amp;#xE9;<br></p></div>'}], 1)
+        assert msgs[0]["payload"] == [
+            '<p title="crème $5">Café 日本語 😀 $5</p><p>a &amp; b &lt;c&gt; &amp;#xE9;<br/></p>']
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should not modify character references in comments in returned html')
+    async def test_references_in_comments(self):
+        msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "div"}, [
+            {"payload": '<div><!-- &#xe9; &#x3E; &#x110000; --><p>é</p></div>'}], 1)
+        assert msgs[0]["payload"] == ['<!-- &#xe9; &#x3E; &#x110000; --><p>é</p>']
+
+    @pytest.mark.asyncio
+    async def test_template_and_foreign_content(self):
+        # Checked against cheerio: the content of a template is kept, the prefix of `xlink:href` is not.
+        msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "div"}, [
+            {"payload": '<div><template><b>x</b></template><svg xlink:href="#a"><path d="M0"/></svg></div>'}], 1)
+        assert msgs[0]["payload"] == ['<template><b>x</b></template><svg href="#a"><path d="M0"/></svg>']
+
     @pytest.mark.describe('multiple messages')
     class TestMultipleMessages:
         @pytest.mark.asyncio
@@ -115,6 +152,14 @@ class TestHtmlNode:
             _check_parts(msgs, 2)
             assert "<li>Apple</li>" in msgs[0]["foo"] and "<li>Pear</li>" in msgs[0]["foo"]
             assert "<li>Potato</li>" in msgs[1]["foo"] and "<li>Parsnip</li>" in msgs[1]["foo"]
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('should not encode non-ASCII characters in html with output as multiple msgs')
+        async def test_multi_non_ascii(self):
+            msgs = await run_single_node_with_msgs_ntimes({"type": "html", "tag": "div", "as": "multi"}, [
+                {"payload": '<div><p>Café crème</p></div><div><p>日本語 😀</p></div>', "topic": "bar"}], 2)
+            _check_parts(msgs, 2)
+            assert [m["payload"] for m in msgs] == ['<p>Café crème</p>', '<p>日本語 😀</p>']
 
         @pytest.mark.asyncio
         @pytest.mark.it('should retrieve list contents as text with output as multiple msgs ')

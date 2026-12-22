@@ -67,7 +67,7 @@ flowchart LR
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
 | `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`) |
 | `tests/` | the Spec tests (pytest) |
-| `3rd-party/node-red` | Upstream, git submodule, v5.0.10 |
+| `3rd-party/node-red` | Upstream, git submodule, v5.0.12 |
 
 ### 3.2 Message path
 
@@ -208,12 +208,17 @@ sequenceDiagram
 
 1. `adminAuth.type` can be `credentials`. Each user has a `username`, a bcrypt `password` and `permissions` (`*`, `read`, `write`, `<area>.read`, `<area>.write` or a list). `default.permissions` gives the permissions of the anonymous user. `adminAuth.tokens` is a list of API tokens (`token`, `user`, `scope`).
 2. A session lives `sessionExpiryTime` seconds (default 604800). The server keeps the sessions in `<home_dir>/.sessions.json`, with the Upstream format, and removes a session 5 seconds after its expiry. With `readOnly = true`, it keeps them in memory only. A websocket connection with an expired or revoked session gets `{"auth":"fail"}` and closes.
-3. More than 5 logins for one user in 10 minutes give HTTP 500, `Too many login attempts`.
+3. The server counts the logins of 10 minutes. After 5 logins for one user from one address, or 50 for one user from all addresses, a login gives HTTP 429, `Too many login attempts`. A successful login resets the counter of its address. Behind a proxy, all clients have the address of the proxy.
 4. A route without the permission gives HTTP 401 with an empty body. A request without a valid user gives HTTP 401 `Unauthorized` and a `WWW-Authenticate: Bearer` challenge.
 5. The server makes each access token from 128 bytes of a CSPRNG. It compares tokens and basic passwords in constant time. It never logs a password or a token.
 6. A basic `pass` is a bcrypt hash, or the MD5 hex digest of the password (32 characters, the legacy Upstream form).
 
-**Danger:** `.sessions.json` holds the access tokens. On Unix the server makes it readable by its owner only. Do not copy it to another system.
+7. The server refuses a request that changes the runtime, and a `/comms` connection, when the `Origin` header is not the host of the request (HTTP 403). This applies with and without `adminAuth`. The host is the one of `Host`, `X-Forwarded-Host` or `Forwarded`. `httpAdminCors.origin` permits other origins: a string, a list, or `true` for all. A request without `Origin` does not come from a browser page, and the server accepts it.
+8. A `POST /nodes` with a `multipart/form-data` body must have the `Node-RED-API-Version` header.
+
+**Danger:** `.sessions.json` holds the access tokens, and the Flow files can hold secrets. On Unix the server makes each file that it writes readable by its owner only (mode `0600`). Do not copy `.sessions.json` to another system.
+
+**Caution:** If a proxy changes `Host`, make it send `X-Forwarded-Host`. Without this header, the Editor cannot deploy.
 
 **Caution:** Do not use a setting that needs JavaScript. It stops the start with `NotSupported`. These settings are:
 

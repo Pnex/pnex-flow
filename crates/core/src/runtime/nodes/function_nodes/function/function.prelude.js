@@ -646,6 +646,10 @@ const RED = (function () {
         return getObjectProperty(msg, expr);
     }
 
+    function isUnsafePropertyKey(key) {
+        return key === '__proto__' || key === 'constructor' || key === 'prototype';
+    }
+
     /**
      * Gets a property of an object.
      *
@@ -658,7 +662,12 @@ const RED = (function () {
         var result = null;
         var msgPropParts = normalisePropertyExpression(expr, msg);
         msgPropParts.reduce(function (obj, key) {
-            result = (typeof obj[key] !== "undefined" ? obj[key] : undefined);
+            if (isUnsafePropertyKey(key) && obj !== null && obj !== undefined && !hasOwnProperty.call(obj, key)) {
+                // The prototype and the constructor of an object are not its properties.
+                result = undefined;
+            } else {
+                result = (typeof obj[key] !== "undefined" ? obj[key] : undefined);
+            }
             return result;
         }, msg);
         return result;
@@ -686,7 +695,7 @@ const RED = (function () {
         }
         var msgPropParts = normalisePropertyExpression(prop, msg);
         // Refuse a key that can modify the prototype of an object.
-        if (msgPropParts.some(function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; })) {
+        if (msgPropParts.some(isUnsafePropertyKey)) {
             return false;
         }
         var length = msgPropParts.length;

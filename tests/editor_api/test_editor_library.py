@@ -1,6 +1,6 @@
 """Ported specs for the library routes of the editor (`editor/library.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/library_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/library_spec.js` (v5.0.12).
 The upstream spec stubs `runtime.library`. Here the `local` library of the server stores its
 entries in `<userDir>/lib/<type>/`, as the upstream `localfilesystem` storage does. The spec's
 `non-flow` type is not a type of the runtime, so these tests use `functions`, the type of the

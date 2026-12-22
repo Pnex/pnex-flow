@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Subflow` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Subflow_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Subflow_spec.js` (v5.0.12).
 The upstream spec registers stub node types and reads their counters. Here the stubs are real nodes:
 
 - `test`: a `function` node that logs `handled` for each message and `stopped` when it closes;
@@ -337,3 +337,24 @@ class TestSubflow:
         async def test_can_access_id_of_subflow_as_env_var(self):
             node = {"type": "function", "func": "return {payload: env.get('NR_SUBFLOW_ID')};"}
             assert (await _first(_env_flow(node, instance_extra={"name": "SFN"})))["payload"] == _id("2")
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('does not write credential env values into the flow config')
+        async def test_does_not_write_credential_env_values(self):
+            node = {"type": "function", "func": "return {payload: [env.get('TPL_KEY'), env.get('INST_KEY')]};"}
+            flows = _env_flow(
+                node,
+                instance_extra={"env": [{"name": "INST_KEY", "type": "cred"}], "credentials": {"INST_KEY": "instance-secret"}},
+                sf_extra={"env": [{"name": "TPL_KEY", "type": "cred"}, {"name": "INST_KEY", "type": "cred"}],
+                          "credentials": {"TPL_KEY": "template-secret", "INST_KEY": "template-inst-secret"}})
+            assert (await _first(flows))["payload"] == ["template-secret", "instance-secret"]
+
+            module = pnex_flow.Flows(None, None, None, TEST_PNEX_FLOW_CONFIG)
+            await module.set_flows([{**f, "type": "debug"} if f["type"] == "test-once" else f for f in flows])
+            await module.start_flows()
+            config = module.get_flows()
+            await module.stop_flows()
+            for element in config:
+                assert "credentials" not in element
+                for env in element.get("env", []):
+                    assert "value" not in env and "ui" not in env

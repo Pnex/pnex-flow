@@ -1,6 +1,6 @@
 """Ported specs for the routes of the admin API (`admin/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/index_spec.js` (v5.0.12).
 The upstream spec stubs each handler and counts the permission checks. Without `adminAuth` no
 permission is checked, so here each test checks that the route reaches its real handler: the
 answer is the one of that handler, never the 404 or 405 of an unknown route.
@@ -20,6 +20,9 @@ FLOWS = [
 ]
 
 JSON = {'Accept': 'application/json'}
+MULTIPART = {'Content-Type': 'multipart/form-data; boundary=x'}
+TARBALL = (b'--x\r\nContent-Disposition: form-data; name="tarball"; filename="test.tgz"\r\n'
+           b'Content-Type: application/gzip\r\n\r\ntest\r\n--x--\r\n')
 
 
 @pytest.fixture
@@ -78,6 +81,19 @@ class TestAdminIndex:
         def test_post_nodes(self, server):
             # The install handler answers: PNeX Flow has no module installer.
             res = server.post('/nodes', {"module": "node-red-contrib-x"})
+            assert res.status == 400
+            assert res.json()['code'] == 'not_supported'
+
+        @pytest.mark.it('POST /nodes rejects multipart request without api version header')
+        def test_post_nodes_multipart_without_api_version(self, server):
+            res = server.post('/nodes', TARBALL, MULTIPART)
+            assert res.status == 400
+            assert res.json()['code'] == 'invalid_request'
+
+        @pytest.mark.it('POST /nodes accepts multipart request with api version header')
+        def test_post_nodes_multipart_with_api_version(self, server):
+            # The install handler answers: PNeX Flow has no module installer.
+            res = server.post('/nodes', TARBALL, {**MULTIPART, 'Node-RED-API-Version': 'v2'})
             assert res.status == 400
             assert res.json()['code'] == 'not_supported'
 

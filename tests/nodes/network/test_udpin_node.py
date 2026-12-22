@@ -1,6 +1,6 @@
 """Ported specs for the `udp in` node.
 
-Upstream: `3rd-party/node-red/test/nodes/core/network/32-udpin_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/nodes/core/network/32-udpin_spec.js` (v5.0.12).
 
 Like upstream's `checkRecv`, each test deploys a `udp in` node and sends one IPv4 datagram to
 it from the test process. A `udp6` node also receives it, as an IPv4-mapped address.

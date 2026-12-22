@@ -1,6 +1,6 @@
 """Ported specs for the node credentials store.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/credentials_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/credentials_spec.js` (v5.0.12).
 The tests drive `pnex_flow.Credentials` (`crates/pymod/src/credentials.rs`), which wraps the
 `Credentials` store of the runtime. The settings stub is a Python object with `get`, `set` and
 `delete`: an exception means "settings not available", `None` means "not set". A rejected load
@@ -104,6 +104,34 @@ class TestCredentials:
         exported = c.export()
         # Upstream compares with `creds`, which `add` changed in place (the cache is that object).
         assert exported == {"a": {"b": 1, "c": 2}, "b": {"foo": "bar"}}
+        assert c.dirty() is False
+
+    @pytest.mark.it('extract ignores credentials for nodes with unsafe ids')
+    def test_extract_ignores_unsafe_ids(self):
+        c = _store()
+        c.load({})
+        c.take_warnings()
+        for name in ("__proto__", "constructor", "prototype"):
+            node = c.extract({"id": name, "type": "unknown-type", "credentials": {"pollutedCred": {"user": "admin"}}})
+            assert "credentials" not in node
+            assert c.get(name) is None
+        assert len(c.take_warnings()) == 3
+        assert c.dirty() is False
+
+    @pytest.mark.it('extract ignores unsafe credential names')
+    def test_extract_ignores_unsafe_names(self):
+        c = _store()
+        c.load({})
+        c.extract({"id": "n1", "type": "subflow",
+                   "credentials": {"__proto__": {"polluted": "bad"}, "constructor": "bad", "user": "abc"}})
+        assert c.get("n1") == {"user": "abc"}
+
+    @pytest.mark.it('add ignores credentials for nodes with unsafe ids')
+    def test_add_ignores_unsafe_ids(self):
+        c = _store()
+        c.load({})
+        c.add("__proto__", {"other": {"password": "abc"}})
+        assert c.get("__proto__") is None
         assert c.dirty() is False
 
     @pytest.mark.describe('#clean')
@@ -305,3 +333,33 @@ class TestCredentials:
             result = c.export()
             assert "$" not in result
             assert "node" in result
+
+        @staticmethod
+        def _export_unchanged(settings, initial):
+            creds = {"user1": "def", "password1": "456"}
+            c = _store(settings)
+            c.load(initial)
+            c.add("node", creds)
+            first = c.export()
+            # A deploy of the same flows adds the same credentials again.
+            c.add("node", creds)
+            assert c.dirty() is False
+            for result in (first, c.export()):
+                assert list(result) == ["$"]
+                c = _store(settings)
+                c.load(result)
+                assert c.get("node") == creds
+
+        @pytest.mark.it('encrypts unchanged credentials on re-export - user key, no existing credentials')
+        def test_reexport_user_key(self):
+            self._export_unchanged(DictSettings({"credentialSecret": KEY}), {})
+
+        @pytest.mark.it('encrypts unchanged credentials on re-export - default key, no existing credentials')
+        def test_reexport_default_key(self):
+            settings = DictSettings()
+            self._export_unchanged(settings, {})
+            assert "_credentialSecret" in settings.values
+
+        @pytest.mark.it('does not revert to originally loaded credentials on re-export')
+        def test_reexport_keeps_the_new_credentials(self):
+            self._export_unchanged(DictSettings({"credentialSecret": KEY}), CRYPTED)

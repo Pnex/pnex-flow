@@ -1,7 +1,7 @@
 """Ported specs for the embedded languages of the Monaco code editor
 (`editor-client/src/js/ui/editors/code-editors/monaco-embedded.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-client/ui/editors/code-editors/monaco-embedded_spec.js` (v5.0.10). See `tests/editor_client/__init__.py`.
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-client/ui/editors/code-editors/monaco-embedded_spec.js` (v5.0.12). See `tests/editor_client/__init__.py`.
 """
 
 import pytest

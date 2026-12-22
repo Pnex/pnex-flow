@@ -343,6 +343,11 @@
                 "test/unit/@node-red/runtime/lib/settings_spec.js"
             ],
             [
+                "multiplayer",
+                "runtime/test_multiplayer.py",
+                "test/unit/@node-red/runtime/lib/multiplayer/index_spec.js"
+            ],
+            [
                 "telemetry",
                 "runtime/telemetry/test_telemetry.py",
                 "test/unit/@node-red/runtime/lib/telemetry/index_spec.js"
@@ -511,6 +516,11 @@
                 "api/auth/permissions",
                 "editor_api/test_auth_permissions.py",
                 "test/unit/@node-red/editor-api/lib/auth/permissions_spec.js"
+            ],
+            [
+                "api/auth/origin",
+                "editor_api/test_auth_origin.py",
+                "test/unit/@node-red/editor-api/lib/auth/origin_spec.js"
             ],
             [
                 "api/auth/strategies",

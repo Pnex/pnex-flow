@@ -1,4 +1,4 @@
-//! The runtime settings: port of Node-RED `runtime/lib/settings.js` (v5.0.10).
+//! The runtime settings: port of Node-RED `runtime/lib/settings.js` (v5.0.12).
 //!
 //! Three kinds of settings:
 //! - the local settings: the configuration file gives them (upstream `settings.js`). They are

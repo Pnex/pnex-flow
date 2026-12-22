@@ -550,6 +550,47 @@ class TestJoinNode:
         assert msgs[-1]["payload"] == {"a": 3, "b": 2, "c": 1}
 
     @pytest.mark.asyncio
+    @pytest.mark.it('should not modify Object.prototype with an unsafe msg.parts.id')
+    async def test_unsafe_parts_id(self):
+        node = {"type": "join", "mode": "custom", "build": "array", "count": "", "timeout": 5}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"payload": 1, "parts": {"id": "__proto__", "index": 0, "count": 2}, "restartTimeout": True},
+            {"payload": 2, "parts": {"id": "__proto__", "index": 1, "count": 2}},
+        ], 1)
+        assert msgs[0]["payload"] == [1, 2]
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should keep an unsafe key as an own property when building an object')
+    async def test_unsafe_key(self):
+        msgs = await run_single_node_with_msgs_ntimes({"type": "join", "mode": "custom", "build": "object", "count": 2}, [
+            {"topic": "__proto__", "payload": {"isAdmin": True}}, {"topic": "a", "payload": 1}], 1)
+        assert msgs[0]["payload"] == {"__proto__": {"isAdmin": True}, "a": 1}
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should not remember extra properties from previous messages when accumulating a key/value object')
+    async def test_accumulate_object_extra_properties(self):
+        node = {"type": "join", "build": "object", "accumulate": True, "mode": "custom", "key": "topic", "count": 1}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"topic": "A", "payload": 100, "full": True}, {"topic": "A", "payload": 200},
+            {"topic": "B", "payload": 300, "extra": "value"}, {"topic": "B", "payload": 400},
+        ], 4)
+        assert [(m["topic"], m["payload"], m.get("full"), m.get("extra")) for m in msgs] == [
+            ("A", {"A": 100}, True, None), ("A", {"A": 200}, None, None),
+            ("B", {"A": 200, "B": 300}, None, "value"), ("B", {"A": 200, "B": 400}, None, None)]
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should not remember extra properties from previous messages when accumulating a merged object')
+    async def test_accumulate_merged_extra_properties(self):
+        node = {"type": "join", "build": "merged", "accumulate": True, "mode": "custom", "count": 2}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"payload": {"a": 1}, "topic": "a", "full": True}, {"payload": {"b": 2}, "topic": "b"},
+            {"payload": {"c": 3}, "topic": "c", "extra": "bar"}, {"payload": {"a": 4}, "topic": "d"},
+        ], 3)
+        assert [(m["topic"], m["payload"], m.get("full"), m.get("extra")) for m in msgs] == [
+            ("b", {"a": 1, "b": 2}, True, None), ("c", {"a": 1, "b": 2, "c": 3}, None, "bar"),
+            ("d", {"a": 4, "b": 2, "c": 3}, None, None)]
+
+    @pytest.mark.asyncio
     @pytest.mark.it('should be able to reset an accumulation')
     async def test_0015(self):
         # Node-RED flow:

@@ -1,6 +1,6 @@
 """Ported spec of the example flows of the modules (`@node-red/registry/lib/library.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/library_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/library_spec.js` (v5.0.12).
 The tests drive `pnex_flow.ExampleLibrary` (`crates/core/src/runtime/registry/library.rs`), which
 the `examples` library of the editor uses. Upstream `library.init()` empties the module-level
 library: here each test has a new one.

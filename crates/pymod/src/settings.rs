@@ -150,6 +150,10 @@ impl PyTelemetry {
         self.telemetry.is_enabled()
     }
 
+    fn is_locked(&self) -> bool {
+        self.telemetry.is_locked()
+    }
+
     fn enable(&self) {
         self.telemetry.enable();
     }
@@ -170,5 +174,33 @@ impl PyTelemetry {
     /// The metrics of a ping.
     fn gather(&self, py: Python) -> PyResult<Py<PyAny>> {
         json_value_to_py_object(py, &self.telemetry.gather())
+    }
+}
+
+/// The login attempts of the admin API (upstream `auth/strategies.js`), with a clock that the test
+/// moves.
+#[pyclass(module = "pnex_flow_pymod")]
+pub struct LoginAttempts {
+    attempts: pnex_flow_web::auth::LoginAttempts,
+    now: std::time::Instant,
+}
+
+#[pymethods]
+impl LoginAttempts {
+    #[new]
+    fn new() -> Self {
+        LoginAttempts { attempts: Default::default(), now: std::time::Instant::now() }
+    }
+
+    fn tick(&mut self, seconds: u64) {
+        self.now += std::time::Duration::from_secs(seconds);
+    }
+
+    fn allow(&mut self, ip: &str, username: &str) -> bool {
+        self.attempts.allow(ip, username, self.now)
+    }
+
+    fn clear(&mut self, ip: &str, username: &str) {
+        self.attempts.clear(ip, username);
     }
 }

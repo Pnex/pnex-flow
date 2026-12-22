@@ -93,6 +93,42 @@ pub fn diff_nodes(old: Option<&Value>, new: &Value) -> bool {
     old_keys.len() != new_keys.len() || new_keys.iter().any(|k| !compare_objects(old.get(k), new.get(k)))
 }
 
+/// `validateConfig`: refuse a configuration with an id that Node-RED cannot use as a key
+/// (`invalid_flow_id`).
+pub fn validate_config(config: &[Value]) -> Result<(), super::flows_module::FlowsError> {
+    fn check(id: Option<&Value>) -> Result<(), super::flows_module::FlowsError> {
+        match id {
+            Some(Value::String(id)) if matches!(id.as_str(), "__proto__" | "constructor" | "prototype") => {
+                Err(super::flows_module::FlowsError {
+                    code: "invalid_flow_id",
+                    message: format!("Invalid id in flow configuration: {id}"),
+                })
+            }
+            Some(Value::Array(ids)) => ids.iter().try_for_each(|id| check(Some(id))),
+            _ => Ok(()),
+        }
+    }
+    for n in config {
+        for key in ["id", "z", "g", "type", "wires", "links"] {
+            check(n.get(key))?;
+        }
+        if let Some(subflow) = str_of(n, "type").and_then(|t| t.strip_prefix("subflow:")) {
+            check(Some(&subflow.into()))?;
+        }
+        match str_of(n, "type") {
+            Some("group") => check(n.get("nodes"))?,
+            Some("subflow") => {
+                let ports = ["in", "out"].into_iter().filter_map(|k| n.get(k)?.as_array()).flatten();
+                for wire in ports.chain(n.get("status")).filter_map(|p| p.get("wires")?.as_array()).flatten() {
+                    check(wire.get("id"))?;
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 /// `parseConfig`: index a flow configuration by tab, subflow and config node.
 /// `is_known_type` is the type registry lookup (`typeRegistry.get`).
 pub fn parse_config(config: &[Value], is_known_type: &dyn Fn(&str) -> bool) -> Value {

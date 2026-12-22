@@ -36,6 +36,7 @@ fn pnex_flow_pymod(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(flows_util::flows_diff_nodes, m)?)?;
     m.add_function(wrap_pyfunction!(flows_util::flows_parse_config, m)?)?;
     m.add_function(wrap_pyfunction!(flows_util::flows_diff_configs, m)?)?;
+    m.add_function(wrap_pyfunction!(flows_util::flows_validate_config, m)?)?;
     m.add_function(wrap_pyfunction!(flows_util::flows_map_env_var_properties, m)?)?;
     m.add_function(wrap_pyfunction!(take_node_logs, m)?)?;
     m.add_function(wrap_pyfunction!(take_debug_messages, m)?)?;
@@ -48,6 +49,7 @@ fn pnex_flow_pymod(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<flows_module::PyFlows>()?;
     m.add_class::<settings::PyRuntimeSettings>()?;
     m.add_class::<settings::PyTelemetry>()?;
+    m.add_class::<settings::LoginAttempts>()?;
     storage::register(m)?;
     registry::register(m)?;
     m.add_function(wrap_pyfunction!(proxy::proxy_for_url, m)?)?;
@@ -321,7 +323,8 @@ fn flow_get_node(
     let engine = build_engine_only(flows, app_cfg)?;
     let bad_id = |id: &str| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("bad node id: {id}"));
     let flow_id: ElementId = flow_id.parse().map_err(|_| bad_id(flow_id))?;
-    let node_id: ElementId = node_id.parse().map_err(|_| bad_id(node_id))?;
+    let node_id =
+        pnex_flow_core::runtime::model::json::deser::parse_red_id_str(node_id).ok_or_else(|| bad_id(node_id))?;
     let flow = engine.get_flow(&flow_id).ok_or_else(|| bad_id("flow"))?;
     Ok(flow.get_node(&node_id, cancel_bubble).map(|node| node.id().to_string()))
 }

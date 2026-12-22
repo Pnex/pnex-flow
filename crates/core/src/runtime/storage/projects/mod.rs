@@ -391,8 +391,8 @@ impl Projects {
 
     fn project_path(state: &State, name: &str) -> SResult<PathBuf> {
         let full = node_join(&state.projects_dir, name);
-        if !super::util::is_inside(&state.projects_dir, &full) || full == super::util::normalize(&state.projects_dir) {
-            return Err(StorageError::new("Invalid project name"));
+        if !is_valid_project_name(name) || !is_valid_project_path(&state.projects_dir, &full) {
+            return Err(invalid_project_name());
         }
         Ok(full)
     }
@@ -400,7 +400,7 @@ impl Projects {
     /// Upstream `loadProject(name)`: the project becomes the active one, its files the flows files.
     fn load_project(&self, state: &mut State, name: &str) -> SResult<()> {
         let path = Self::project_path(state, name)?;
-        let project = load(&self.tools, &path)?;
+        let project = load(&self.tools, &state.projects_dir, &path)?;
         if let Some(flow) = project.flow_file() {
             state.flows_backup = backup_filename(&flow);
             state.flows_full_path = flow;
@@ -693,7 +693,8 @@ impl Projects {
             let _ = std::fs::remove_dir_all(path);
             return Err(e);
         }
-        load(&self.tools, path).map(|_| ())
+        let projects_dir = self.state().projects_dir.clone();
+        load(&self.tools, &projects_dir, path).map(|_| ())
     }
 
     /// Upstream `setActiveProject(user, name, clearContext)`: load the project, keep its name in the
@@ -823,9 +824,16 @@ impl Projects {
                 ));
             }
         }
+        Self::check_project_files(&state, [&state.flows_full_path, &state.flows_backup])?;
         let result = read_file(&state.flows_full_path, &state.flows_backup, Value::Null, "flow");
         state.flows_file_exists = !result.is_null();
         Ok(if result.is_null() { json!([]) } else { result })
+    }
+
+    /// Upstream `checkActiveProjectFiles`: the files of the active project must be inside it.
+    fn check_project_files(state: &State, files: [&PathBuf; 2]) -> SResult<()> {
+        let Some(project) = &state.active else { return Ok(()) };
+        files.into_iter().try_for_each(|f| project.check_file(f).map(|_| ()))
     }
 
     fn pretty(&self, state: &State) -> bool {
@@ -848,6 +856,7 @@ impl Projects {
         }
         state.flows_file_exists = true;
         let data = if self.pretty(&state) { to_json_pretty(flows) } else { flows.to_string() };
+        Self::check_project_files(&state, [&state.flows_full_path, &state.flows_backup])?;
         write_file(&state.flows_full_path, &data, Some(&state.flows_backup))?;
         let files = [
             state.flows_full_path.to_string_lossy().into_owned(),
@@ -868,6 +877,7 @@ impl Projects {
 
     pub fn get_credentials(&self) -> SResult<Value> {
         let state = self.state();
+        Self::check_project_files(&state, [&state.credentials_file, &state.credentials_backup])?;
         Ok(read_file(&state.credentials_file, &state.credentials_backup, json!({}), "credentials"))
     }
 
@@ -877,6 +887,7 @@ impl Projects {
         }
         let state = self.state();
         let data = if self.pretty(&state) { to_json_pretty(credentials) } else { credentials.to_string() };
+        Self::check_project_files(&state, [&state.credentials_file, &state.credentials_backup])?;
         write_file(&state.credentials_file, &data, Some(&state.credentials_backup))?;
         Ok(())
     }
@@ -896,8 +907,28 @@ fn check_project_exists(path: &Path) -> SResult<()> {
     Ok(())
 }
 
-/// Upstream `Projects.load(path)`: the project in a directory.
-pub fn load(tools: &Arc<Tools>, path: &Path) -> SResult<Project> {
+/// Upstream `isValidProjectName`: a name can have separators, but no empty or relative segment, no
+/// segment that Node-RED cannot use as a key, and no control character.
+fn is_valid_project_name(name: &str) -> bool {
+    !name.chars().any(|c| c < ' ')
+        && name.split(['/', '\\']).all(|s| !matches!(s, "" | "." | ".." | "__proto__" | "constructor" | "prototype"))
+}
+
+/// Upstream `isValidProjectPath`: the directory is in the projects directory, with a valid name.
+fn is_valid_project_path(projects_dir: &Path, path: &Path) -> bool {
+    let (dir, path) = (super::util::normalize(projects_dir), super::util::normalize(path));
+    path.strip_prefix(dir).is_ok_and(|name| is_valid_project_name(&name.to_string_lossy()))
+}
+
+fn invalid_project_name() -> StorageError {
+    StorageError::coded("invalid_project_name", "Invalid project name")
+}
+
+/// Upstream `Projects.load(path)`: the project in a directory of the projects directory.
+pub fn load(tools: &Arc<Tools>, projects_dir: &Path, path: &Path) -> SResult<Project> {
+    if !is_valid_project_path(projects_dir, path) {
+        return Err(invalid_project_name());
+    }
     check_project_exists(path)?;
     let mut project = Project::new(tools.clone(), path.to_owned());
     project.load()?;

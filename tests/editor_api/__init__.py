@@ -84,7 +84,7 @@ class RedServer:
 
     def __init__(self, user_dir: Path, settings: dict | None = None, flows: list | None = None,
                  config: dict | None = None, files: dict[str, str] | None = None, env: dict | None = None,
-                 static_files: dict[str, str] | None = None):
+                 static_files: dict[str, str] | None = None, verbose: int = 1):
         self.user_dir = Path(user_dir)
         self.user_dir.mkdir(parents=True, exist_ok=True)
         doc = dict(config or {})
@@ -96,6 +96,7 @@ class RedServer:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content)
         self.port = _free_port()
+        self.verbose = verbose
         self.log_path = self.user_dir / 'pnex-flow.log'
         self.process = None
         self.env = {**os.environ, **(env or {})}
@@ -104,7 +105,8 @@ class RedServer:
     def start(self) -> 'RedServer':
         log = open(self.log_path, 'wb')
         self.process = subprocess.Popen(
-            [str(_binary()), 'run', '--bind', f'127.0.0.1:{self.port}', '-u', str(self.user_dir), '-v', '1'],
+            [str(_binary()), 'run', '--bind', f'127.0.0.1:{self.port}', '-u', str(self.user_dir), '-v',
+             str(self.verbose)],
             cwd=self.cwd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=self.env)
         log.close()
         deadline = time.monotonic() + 20
@@ -178,6 +180,10 @@ def wait_for(predicate, timeout: float = 3.0, interval: float = 0.05):
 
 # 'password' -> require('bcryptjs').hashSync('password', 8), as the upstream auth specs.
 PASSWORD_HASH = '$2a$08$LpYMefvGZ3MjAfZGzcoyR.1BcfHh4wy4NpbN.cEny5aHnWOqjKOXK'
+
+
+CORS_FUNCTION = ("`httpAdminCors.origin` as a JavaScript function or RegExp comes from `settings.js`: the settings of "
+                 "PNeX Flow are TOML, which has neither, so an origin is a string, a boolean or a list")
 
 
 def credentials(*users, **extra) -> dict:

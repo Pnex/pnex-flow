@@ -1,6 +1,6 @@
 """Ported specs for the plugins routes of the admin API (`admin/plugins.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/plugins_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/plugins_spec.js` (v5.0.12).
 The upstream spec stubs a plugin list. Node-RED plugins are Node.js modules that the runtime
 loads with `require`: PNeX Flow has none (`docs/architecture/palette.md`). So the real list, the
 configs and the catalogs are empty.

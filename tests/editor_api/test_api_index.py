@@ -1,6 +1,6 @@
 """Ported specs for the HTTP API setup (`editor-api/lib/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/index_spec.js` (v5.0.12).
 The upstream spec stubs the editor, admin and auth routers and looks into the express stack.
 Here each test starts the real server with the settings of the spec and checks the routes it
 answers. The `[web]` table cannot hold a JavaScript function, so `httpAdminMiddleware` is never
@@ -16,6 +16,8 @@ pytestmark = pytest.mark.timeout(60)
 
 JS_MIDDLEWARE = ("`httpAdminMiddleware` is a JavaScript function (an express middleware): the "
                  "settings of PNeX Flow are TOML and the runtime has no JavaScript HTTP stack")
+HTTP_ADMIN = ("`RED.httpAdmin` lets a JavaScript node module add an admin route that reads `req.body`: PNeX Flow "
+              "node types are Rust (D5), and only the `/auth` routes read a form")
 PASSPORT = ("An `adminAuth` strategy is a Passport.js strategy, a Node.js module that the runtime "
             "loads with `require`: PNeX Flow has no Node.js module loader")
 
@@ -125,6 +127,34 @@ class TestApiIndex:
                 assert 'PUT' in res.headers['access-control-allow-methods']
                 res = server.get('/flows', {'Origin': 'https://other.example'})
                 assert res.headers['access-control-allow-origin'] == '*'
+
+    @pytest.mark.describe('parses urlencoded bodies')
+    class TestParsesUrlencodedBodies:
+
+        @pytest.mark.skip(reason=HTTP_ADMIN)
+        @pytest.mark.it('parses requests without an origin')
+        def test_urlencoded_1(self):
+            pass
+
+        @pytest.mark.skip(reason=HTTP_ADMIN)
+        @pytest.mark.it('parses same-origin requests')
+        def test_urlencoded_2(self):
+            pass
+
+        @pytest.mark.skip(reason=HTTP_ADMIN)
+        @pytest.mark.it('does not parse cross-origin requests')
+        def test_urlencoded_3(self):
+            pass
+
+        @pytest.mark.skip(reason=HTTP_ADMIN)
+        @pytest.mark.it('parses cross-origin requests allowed by httpAdminCors')
+        def test_urlencoded_4(self):
+            pass
+
+        @pytest.mark.skip(reason=HTTP_ADMIN)
+        @pytest.mark.it('still parses json for cross-origin requests')
+        def test_urlencoded_5(self):
+            pass
 
     @pytest.mark.describe('editor start')
     class TestEditorStart:

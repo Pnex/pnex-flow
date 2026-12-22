@@ -1,7 +1,7 @@
 """Ported specs for the git commands of the projects (`projects/git/index.js`).
 
 Upstreams: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-git/index_spec.js` and `projects/index_spec.js` (v5.0.10), which share the `describe` title. The
+git/index_spec.js` and `projects/index_spec.js` (v5.0.12), which share the `describe` title. The
 upstream specs stub `exec.run`. Here `pnex_flow.Git` runs a test double of `git` that records its
 arguments. The storage puts `-c credential.helper=` before the arguments of each command.
 """
@@ -96,3 +96,28 @@ class TestGitIndex:
         result = pnex_flow.Git(git).get_commits(str(project), 20, 'abc123~1')
         assert result['before'] == 'abc123~1'
         assert 'abc123~1' in _args(calls()[1])
+
+    @pytest.mark.describe('getRemotes')
+    class TestGetRemotes:
+
+        @pytest.mark.it('does not modify Object.prototype with unsafe remote names')
+        def test_unsafe_names(self, fake_program, project):
+            git, _ = fake_program(["__proto__\thttps://example.com/a.git (fetch)\n"
+                                   "__proto__\thttps://example.com/a.git (push)\n"
+                                   "constructor\thttps://example.com/b.git (fetch)\n"
+                                   "origin\thttps://example.com/c.git (fetch)"])
+            remotes = pnex_flow.Git(git).get_remotes(str(project))
+            assert {name: remote["fetch"] for name, remote in remotes.items()} == {
+                "__proto__": "https://example.com/a.git", "constructor": "https://example.com/b.git",
+                "origin": "https://example.com/c.git"}
+
+    @pytest.mark.describe('addRemote')
+    class TestAddRemote:
+
+        @pytest.mark.it('rejects unsafe remote names')
+        def test_unsafe_names(self, fake_program, project):
+            git, calls = fake_program([''])
+            for name in ("__proto__", "constructor", "prototype"):
+                with pytest.raises(pnex_flow.StorageError, match='is not a valid remote name'):
+                    pnex_flow.Git(git).add_remote(str(project), name, 'https://example.com/a.git')
+            assert calls() == []

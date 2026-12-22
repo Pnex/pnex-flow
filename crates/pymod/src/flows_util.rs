@@ -23,6 +23,14 @@ pub fn flows_parse_config(py: Python<'_>, config: &Bound<'_, PyAny>, missing: Ve
     json_value_to_py_object(py, &parsed)
 }
 
+/// `flowUtil.validateConfig(config)`: the code of the error, or `None`.
+#[pyfunction]
+pub fn flows_validate_config(config: &Bound<'_, PyAny>) -> PyResult<Option<&'static str>> {
+    let config = py_object_to_json_value(config)?;
+    let nodes = config.as_array().map(Vec::as_slice).unwrap_or_default();
+    Ok(flows_util::validate_config(nodes).err().map(|e| e.code))
+}
+
 /// `flowUtil.diffConfigs(old, new)` on two results of `flows_parse_config`.
 #[pyfunction]
 pub fn flows_diff_configs(py: Python<'_>, old: &Bound<'_, PyAny>, new: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {

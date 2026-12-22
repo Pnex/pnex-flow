@@ -1,7 +1,7 @@
 """Ported specs for the credentials route of the editor (`editor/credentials.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/credentials_spec.js`
-(v5.0.10). The upstream spec stubs `runtime.flows.getNodeCredentials`. Here the server answers with
+(v5.0.12). The upstream spec stubs `runtime.flows.getNodeCredentials`. Here the server answers with
 the credentials that a deploy stored: the passwords are never sent, only `has_<name>`.
 """
 

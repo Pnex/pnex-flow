@@ -34,7 +34,7 @@ fn fsync(file: &std::fs::File) -> std::io::Result<()> {
 
 /// Upstream `writeFile(path, content, backupPath)`: copy the file to `backup` when it exists,
 /// write the content to `<path>.$$$`, flush it to disk, then rename it to `path`. A failed flush is
-/// logged and the write goes on, as upstream.
+/// logged and the write goes on, as upstream. Only the owner can read the file and its backup.
 pub fn write_file(path: &Path, content: &str, backup: Option<&Path>) -> std::io::Result<()> {
     let lock = WRITE_LOCKS.lock().expect("write locks").entry(path.to_owned()).or_default().clone();
     let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
@@ -42,6 +42,9 @@ pub fn write_file(path: &Path, content: &str, backup: Option<&Path>) -> std::io:
         && path.exists()
     {
         std::fs::copy(path, backup)?;
+        // The copy has the mode of the source.
+        #[cfg(unix)]
+        std::fs::set_permissions(backup, std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
         red_log::trace(format!("utils.writeFile - copied {} TO {}", path.display(), backup.display()));
     }
     if let Some(dir) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
@@ -54,7 +57,7 @@ pub fn write_file(path: &Path, content: &str, backup: Option<&Path>) -> std::io:
         red_log::warn(format!("Flushing file {} to disk failed : {e}", path.display()));
     };
     {
-        let mut file = std::fs::File::create(&temp).inspect_err(|e| fail(&temp, e))?;
+        let mut file = crate::utils::create_private_file(&temp).inspect_err(|e| fail(&temp, e))?;
         file.write_all(content.as_bytes()).inspect_err(|e| fail(&temp, e))?;
         if let Err(e) = fsync(&file) {
             fail(&temp, &e);

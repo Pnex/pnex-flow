@@ -223,6 +223,17 @@ class TestSortNode:
         assert sorted(msg["seq"] for msg in out if "error" not in msg) == [0, 1]
 
     @pytest.mark.asyncio
+    @pytest.mark.it('should sort a sequence with an unsafe msg.parts.id')
+    async def test_unsafe_parts_id(self):
+        node = {"type": "sort", "order": "ascending", "as_num": False, "targetType": "seq", "seqKey": "payload",
+                "seqKeyType": "msg"}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"payload": payload, "parts": {"id": seq, "index": index, "count": 2}}
+            for seq in ("__proto__", "constructor") for index, payload in enumerate("BA")], 4)
+        assert [(m["parts"]["id"], m["payload"]) for m in msgs] == [
+            ("__proto__", "A"), ("__proto__", "B"), ("constructor", "A"), ("constructor", "B")]
+
+    @pytest.mark.asyncio
     @pytest.mark.it('should clear pending messages on close')
     async def test_0029(self):
         with pytest.raises(RuntimeError, match="Timed out"):

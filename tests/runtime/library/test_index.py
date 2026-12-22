@@ -1,6 +1,6 @@
 """Ported specs for the runtime library (`library/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/index_spec.js` (v5.0.12).
 The upstream spec stubs the `local` and `examples` libraries. Here the real server answers the
 library routes of the editor: the `local` library under `<userDir>/lib`, the `examples` library
 from the `examples` directories of the modules. The library types are `flows` and the types the

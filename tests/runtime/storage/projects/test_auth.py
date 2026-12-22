@@ -2,7 +2,7 @@
 `authServer.js` and `authWriter.js`).
 
 Upstreams: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-git/authCache_spec.js`, `authServer_spec.js` and `authWriter_spec.js` (v5.0.10).
+git/authCache_spec.js`, `authServer_spec.js` and `authWriter_spec.js` (v5.0.12).
 
 The response server listens on a Unix socket in a private directory. The askpass program of git
 is the `pnex-flow` binary itself: with `PNEX_FLOW_GIT_SOCK_PATH` set, it sends the first word of
@@ -73,6 +73,19 @@ class TestAuthCache:
         assert cache.get('project1', 'remote1', 'user2') is not None
         assert cache.get('project2', 'remote2', 'user1') is None
 
+
+    @pytest.mark.it('does not modify Object.prototype with unsafe keys')
+    def test_unsafe_keys(self):
+        cache = pnex_flow.AuthCache()
+        cache.set('project', '__proto__', 'user1', {"password": "secret1"})
+        cache.set('__proto__', 'remote1', 'user1', {"password": "secret2"})
+        cache.set('project', 'remote1', '__proto__', {"password": "secret3"})
+        assert cache.get('project', '__proto__', 'user1')['password'] == 'secret1'
+        assert cache.get('__proto__', 'remote1', 'user1')['password'] == 'secret2'
+        assert cache.get('project', 'remote1', '__proto__')['password'] == 'secret3'
+        assert cache.get('project', 'constructor', 'user1') is None
+        cache.clear('project', '__proto__')
+        assert cache.get('project', '__proto__', 'user1') is None
 
 @unix_only
 @pytest.mark.describe('localfilesystem/projects/git/authServer')

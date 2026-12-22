@@ -61,7 +61,7 @@ To work on the App:
 1. Start `pnex-flow` on `127.0.0.1:1888`.
 2. In `ui/`, build the CSS: `bun install`, then `bun run css:build`.
 3. In `ui/`, start `dx serve --platform web --port 8099`. The `[[web.proxy]]` entries of `Dioxus.toml` send the Admin API calls to the runtime.
-4. Open `http://127.0.0.1:8099/app/`.
+4. Open `http://127.0.0.1:8099/app/`. If a deploy gives HTTP 403, set `httpAdminCors.origin` to `http://127.0.0.1:8099` in the `[web]` table of the runtime (origin check, `overview.md` §3.7).
 
 `ui/` is a separate cargo workspace with its own `rust-toolchain.toml` (`stable` and `wasm32-unknown-unknown`). `cargo build --all` at the root does not compile it.
 

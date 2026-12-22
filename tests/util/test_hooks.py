@@ -1,6 +1,6 @@
 """Ported specs for the Node-RED hooks module (`RED.hooks`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/hooks_spec.js` (v5.0.10). The module is
+Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/hooks_spec.js` (v5.0.12). The module is
 `pnex_flow_core::runtime::hooks`, with Python handlers through the bridge (`hooks_add`, ...).
 `hooks_trigger` is the promise API: upstream's callback API gives the same result to a callback,
 so the tests of the callback API await the promise. A handler runs on a runtime thread, not on

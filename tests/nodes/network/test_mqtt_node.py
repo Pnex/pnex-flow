@@ -540,6 +540,13 @@ class TestMqttNodes:
         await _v5_roundtrip("{bad json", "auto", "application/json", None, expect_error=True)
 
     @pytest.mark.asyncio
+    @pytest.mark.it('should not modify Object.prototype when subscribing to an unsafe topic')
+    async def test_unsafe_topic_subscription(self):
+        # The subscriptions are Rust maps: the broker must still deliver on both topics.
+        await asyncio.gather(_roundtrip("a", "utf8", "a", topic="__proto__"),
+                             _roundtrip("b", "utf8", "b", topic="constructor"))
+
+    @pytest.mark.asyncio
     @pytest.mark.it('should subscribe dynamically via action')
     async def test_dynamic_subscription(self):
         async with mqtt_broker(port=0) as (host, port):

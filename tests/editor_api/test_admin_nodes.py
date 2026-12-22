@@ -1,6 +1,6 @@
 """Ported specs for the nodes routes of the admin API (`admin/nodes.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/nodes_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/nodes_spec.js` (v5.0.12).
 The upstream spec stubs `runtime.nodes`. Here the server answers from its real registry: the node
 sets that PNeX Flow links into the binary, their editor HTML and help, their message catalogs and
 their enabled state, kept in `<userDir>/.config.nodes.json`.

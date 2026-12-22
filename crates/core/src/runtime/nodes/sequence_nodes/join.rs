@@ -307,6 +307,8 @@ impl JoinNode {
             && !force_remove
             && group.header.get("complete").is_none();
         if retain {
+            // The next message starts from an empty message: only the value accumulates.
+            group.header = Msg::default();
             state.groups.insert(id.to_owned(), group);
         }
         match output {

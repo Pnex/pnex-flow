@@ -1,8 +1,8 @@
-//! The update check: port of Node-RED `runtime/lib/telemetry/index.js` and its metrics (v5.0.10).
+//! The update check: port of Node-RED `runtime/lib/telemetry/index.js` and its metrics (v5.0.12).
 //!
 //! Off until the user chooses. The `telemetry.enabled` local setting is the choice of the
 //! administrator. The `telemetryEnabled` global setting is the choice of the user in the editor,
-//! and it wins. When it is on, the runtime sends its metrics once a day, the first time 30 minutes
+//! and it wins, unless `telemetry.locked` is set with `enabled = false`. When it is on, the runtime sends its metrics once a day, the first time 30 minutes
 //! after the start, to the Node-RED telemetry endpoint. The response gives the latest Node-RED
 //! releases: a newer release than the compatibility version of the runtime is an
 //! `update-available` runtime event (unless `telemetry.updateNotification` is `false`).
@@ -63,8 +63,17 @@ impl Telemetry {
         self
     }
 
+    /// Upstream `isTelemetryLocked`: the administrator turned telemetry off with
+    /// `telemetry = { enabled = false, locked = true }`, and the user cannot turn it on.
+    pub fn is_locked(&self) -> bool {
+        self.settings.get("telemetry").ok().flatten().is_some_and(|t| t["locked"] == true && t["enabled"] == false)
+    }
+
     /// Upstream `isTelemetryEnabled`: `None` while nobody chose.
     pub fn is_enabled(&self) -> Option<bool> {
+        if self.is_locked() {
+            return Some(false);
+        }
         let telemetry = self.settings.get("telemetry").ok().flatten();
         let runtime_enabled = self.settings.get("telemetryEnabled").ok().flatten();
         if let Some(enabled) = runtime_enabled.as_ref().and_then(Value::as_bool) {
@@ -80,6 +89,10 @@ impl Telemetry {
 
     /// Upstream `telemetry.enable`: the choice of the user in the editor.
     pub fn enable(&self) {
+        if self.is_locked() {
+            (self.debug)("Telemetry is locked by the settings: it stays disabled");
+            return;
+        }
         if self.settings.available()
             && let Err(e) = self.settings.set("telemetryEnabled", Value::Bool(true))
         {

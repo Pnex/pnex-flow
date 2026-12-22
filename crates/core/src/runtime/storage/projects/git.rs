@@ -45,6 +45,15 @@ pub fn assert_valid_refname(value: &str, label: &str) -> SResult<()> {
     Ok(())
 }
 
+/// Upstream `assertValidRemoteName`: a refname that Node-RED can use as a key.
+pub fn assert_valid_remote_name(value: &str) -> SResult<()> {
+    assert_valid_refname(value, "remote name")?;
+    if matches!(value, "__proto__" | "constructor" | "prototype") {
+        return Err(bad_arg("remote name is not a valid remote name".to_owned()));
+    }
+    Ok(())
+}
+
 /// Upstream `assertValidTreeish`: an index stage (`:1`) or a limited revision (`sha~1`).
 pub fn assert_valid_treeish(value: &str, label: &str) -> SResult<()> {
     if STAGE_TREEISH_RE.is_match(value) {
@@ -354,7 +363,7 @@ impl Git {
         assert_valid_remote_url(url, "clone url")?;
         let mut args: Vec<String> = vec!["clone".into()];
         if let Some(name) = name {
-            assert_valid_refname(name, "remote name")?;
+            assert_valid_remote_name(name)?;
             args.extend(["-o".into(), name.into()]);
         }
         if let Some(branch) = branch {
@@ -620,13 +629,13 @@ impl Git {
     }
 
     pub fn add_remote(&self, cwd: &Path, name: &str, url: &str) -> SResult<String> {
-        assert_valid_refname(name, "remote name")?;
+        assert_valid_remote_name(name)?;
         assert_valid_remote_url(url, "remote url")?;
         self.run_in(&["remote", "add", name, url], cwd)
     }
 
     pub fn remove_remote(&self, cwd: &Path, name: &str) -> SResult<String> {
-        assert_valid_refname(name, "remote name")?;
+        assert_valid_remote_name(name)?;
         self.run_in(&["remote", "remove", name], cwd)
     }
 }

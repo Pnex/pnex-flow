@@ -101,7 +101,11 @@ pub async fn get_settings(
         let block = tokio::task::spawn_blocking(move || {
             let projects = storage.projects().expect("projects");
             let mut block = serde_json::Map::new();
-            if let Some(project) = projects.active_project() {
+            if let Some(mut project) = projects.active_project() {
+                // The URL of a remote can have credentials.
+                if let Some(p) = project.as_object_mut() {
+                    p.shift_remove("git");
+                }
                 block.insert("project".into(), project);
             } else if projects.flow_file_exists() {
                 block.insert(
@@ -134,6 +138,9 @@ pub async fn get_settings(
     result["runtimeState"] = json!({"enabled": runtime_state, "ui": runtime_state_ui});
     if let Some(enabled) = state.telemetry.is_enabled() {
         result["telemetryEnabled"] = enabled.into();
+    }
+    if state.telemetry.is_locked() {
+        result["telemetryLocked"] = true.into();
     }
     if let Some(defaults) = settings.get("nodeDefaults") {
         result["nodeDefaults"] = defaults.clone();
@@ -260,6 +267,11 @@ pub async fn get_diagnostics(Extension(state): Extension<Arc<WebState>>) -> Resu
         };
         context_storage.insert(name.clone(), json!({"module": module}));
     }
+    // The configuration of a library source can hold secrets.
+    let mut editor_theme = or_unset("editorTheme");
+    if let Some(sources) = editor_theme.pointer_mut("/library/sources").filter(|s| !s.is_null()) {
+        *sources = libraries();
+    }
     let now = chrono::Utc::now();
     let running = engine.as_ref().is_some_and(|e| e.is_running());
     let time_zone = std::env::var("TZ").ok().filter(|tz| !tz.is_empty()).or_else(|| {
@@ -307,7 +319,7 @@ pub async fn get_diagnostics(Extension(state): Extension<Arc<WebState>>) -> Resu
                 "disableEditor": settings.disable_editor(),
                 "contextStorage": context_storage,
                 "debugMaxLength": or_unset("debugMaxLength"),
-                "editorTheme": or_unset("editorTheme"),
+                "editorTheme": editor_theme,
                 "flowFile": or_unset("flowFile"),
                 "mqttReconnectTime": or_unset("mqttReconnectTime"),
                 "serialReconnectTime": or_unset("serialReconnectTime"),

@@ -61,7 +61,7 @@ struct RbeNodeConfig {
     #[serde(default)]
     func: RbeFunc,
 
-    #[serde(deserialize_with = "deser_f64_percent_or_0")]
+    #[serde(default, deserialize_with = "deser_f64_percent_or_0")]
     gap: f64,
 
     #[serde(skip, default)]

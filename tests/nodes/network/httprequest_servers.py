@@ -218,6 +218,17 @@ class _AppHandler(BaseHTTPRequestHandler):
             return self._digest(path, headers, *digest_routes[path])
         if path == "/proxyAuthenticate":
             return self._send_json(200, {"headers": headers})
+        if path.startswith("/redirectHeaders"):
+            state["receivedHeaders"][headers.get("host", "") + self.path] = headers
+            if path == "/redirectHeadersReturn":
+                return self._send(200)
+            base = state["base" if path == "/redirectHeadersToSameDomain" else "different_base"]
+            return self._redirect(base + "/redirectHeadersReturn")
+        if path == "/redirectDelayed":
+            params = parse_query(query)
+            time.sleep(int(params["delay"]) / 1000)
+            return self._redirect(state["base"] + "/redirectReturn",
+                                  [("Set-Cookie", f"sess={params['id']}; Path=/")])
         if path in ("/redirectToSameDomain", "/redirectToDifferentDomain", "/redirectMultipleTimes",
                     "/redirectReturn"):
             state["receivedCookies"][headers.get("host", "") + self.path] = cookies
@@ -421,7 +432,7 @@ class Servers:
     """Every server of the spec, with the URL helpers upstream defines."""
 
     def __init__(self):
-        self.state = {"receivedCookies": {}}
+        self.state = {"receivedCookies": {}, "receivedHeaders": {}}
         self.http = _AppServer(self.state)
         ssl_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ssl_ctx.load_cert_chain(SERVER_CRT, SERVER_KEY)
@@ -466,6 +477,7 @@ class Servers:
 
     def reset(self):
         self.state["receivedCookies"].clear()
+        self.state["receivedHeaders"].clear()
         self.proxy.records.clear()
         self.proxy_auth.records.clear()
 

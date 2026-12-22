@@ -97,6 +97,8 @@ fn cors_layer(cors: &Value) -> CorsLayer {
         Some(Value::Array(list)) => layer.allow_origin(AllowOrigin::list(
             list.iter().filter_map(Value::as_str).filter_map(|o| HeaderValue::from_str(o).ok()),
         )),
+        // `false` disables CORS.
+        Some(Value::Bool(false)) => layer,
         // `true` reflects the request origin.
         Some(Value::Bool(true)) => layer.allow_origin(AllowOrigin::mirror_request()),
         _ => layer.allow_origin(tower_http::cors::Any),
@@ -182,9 +184,7 @@ pub fn create_all_routes(web_state: &WebState) -> Router {
         auth_routes = auth_routes.route("/auth/revoke", post(auth::revoke));
     }
     admin = admin.merge(auth_routes);
-    if web_state.auth.is_some() {
-        admin = admin.route_layer(axum::middleware::from_fn(auth::needs_permission));
-    }
+    admin = admin.route_layer(axum::middleware::from_fn(auth::needs_permission));
     let limit = settings.api_max_length();
     admin = admin
         .layer(axum::extract::DefaultBodyLimit::max(limit))

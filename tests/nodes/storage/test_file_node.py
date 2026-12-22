@@ -333,6 +333,20 @@ class TestFileNodes:
                 assert content[0] == index
 
         @pytest.mark.asyncio
+        @pytest.mark.it('should handle an error for a message queued behind a pending write')
+        async def test_error_behind_a_pending_write(self, tmp_path):
+            file_to_test = tmp_path / "50-file-test-file.txt"
+            msgs = await _file_out(
+                _out_node(file_to_test, appendNewline=False, overwriteFile="true", encoding="setbymsg"),
+                [{"payload": "one"}, {"payload": "two", "encoding": "nosuchenc"}, {"payload": "three"}], 2)
+            assert [m["payload"] for m in msgs] == ["one", "three"]
+            assert file_to_test.read_text() == "three"
+            errors = [event for event in _log_events("file") if event["level"] == "ERROR"]
+            assert len(errors) == 1
+            # Upstream: `Encoding not recognized`.
+            assert "File encoding 'nosuchenc' is not supported" in errors[0]["msg"]
+
+        @pytest.mark.asyncio
         @pytest.mark.it('should write to multiple files if node is closed')
         async def test_should_write_to_multiple_files_if_node_is_closed(self, tmp_path):
             # Upstream writes 10 MiB per file: a smaller Buffer keeps the bridge fast, and the deploy

@@ -1,6 +1,6 @@
 """Ported specs for the single flow routes of the admin API (`admin/flow.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/flow_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/flow_spec.js` (v5.0.12).
 The upstream spec stubs `runtime.flows` and makes its errors up. Here the real server changes the
 flows of its user directory, and the errors are the ones of upstream `flows.addFlow`,
 `flows.updateFlow` and `flows.removeFlow`.

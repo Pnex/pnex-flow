@@ -362,3 +362,14 @@ class TestRbeNode:
         assert len(msgs) == 1 and msgs[0]['sentinel'] is True
         assert any(event['type'] == 'rbe' and event['level'] == 'WARN'
                    for event in take_node_logs())
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('should not be affected by an unsafe topic (rbe)')
+    async def test_unsafe_topic(self):
+        node = {"type": "rbe", "func": "rbe", "septopics": True, "topi": "topic", "property": "payload"}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"topic": "__proto__", "payload": {"sensorA": 5}},
+            {"topic": "sensorA", "payload": 5},
+            {"topic": "constructor", "payload": 5},
+        ], 3)
+        assert [m["topic"] for m in msgs] == ["__proto__", "sensorA", "constructor"]

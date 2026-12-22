@@ -353,6 +353,37 @@ class TestGetObjectProperty:
         assert await _value("RED.util.getObjectProperty({msg:{a:'foo'},a:'bar'},'msg.a')") == "foo"
 
 
+    @pytest.mark.asyncio
+    @pytest.mark.it('does not return an object prototype or constructor')
+    async def test_0002(self):
+        assert await _value("""(() => {
+            const get = RED.util.getObjectProperty, obj = { a: { b: 'foo' } };
+            let thrown = false;
+            try { get(obj, 'a.constructor.prototype'); } catch (e) { thrown = true; }
+            return [get(obj, '__proto__'), get(obj, 'a.__proto__'), get(obj, "a['__proto__']"),
+                    get(obj, 'a.constructor'), get('abc', 'constructor')].every(v => v === undefined || v === null) && thrown;
+        })()""") is True
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('returns own properties that use unsafe key names')
+    async def test_0003(self):
+        assert await _value("""(() => {
+            const obj = JSON.parse('{"a":{"__proto__":"foo","constructor":"bar","prototype":"baz"}}');
+            return ['__proto__', 'constructor', 'prototype'].map(k => RED.util.getObjectProperty(obj, 'a.' + k));
+        })()""") == ["foo", "bar", "baz"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.it('does not allow a read-then-write to pollute Object.prototype')
+    async def test_0004(self):
+        assert await _value("""(() => {
+            const store = { profiles: { alice: { name: 'Alice' } } };
+            const m = { payload: { field: 'polluted', value: 'bad' } };
+            m.profile = RED.util.getObjectProperty(store, 'profiles["__proto__"]');
+            const missing = m.profile === undefined || m.profile === null;
+            RED.util.setMessageProperty(m, 'profile[msg.payload.field]', m.payload.value);
+            return missing && ({}).polluted === undefined;
+        })()""") is True
+
 @pytest.mark.describe('@node-red/util/util')
 @pytest.mark.describe('getMessageProperty')
 class TestGetMessageProperty:

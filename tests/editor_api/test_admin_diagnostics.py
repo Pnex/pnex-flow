@@ -1,7 +1,7 @@
 """Ported specs for the diagnostics route of the admin API (`admin/diagnostics.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/diagnostics_spec.js`
-(v5.0.10). The upstream spec stubs the report. Here the server builds the real report of
+(v5.0.12). The upstream spec stubs the report. Here the server builds the real report of
 `runtime/lib/api/diagnostics.js`.
 """
 
@@ -17,7 +17,7 @@ def _check_report(res):
     report = res.json()
     assert report['report'] == 'diagnostics'
     assert report['scope'] == 'basic'
-    assert report['runtime']['version'] == '5.0.10'
+    assert report['runtime']['version'] == '5.0.12'
     assert report['runtime']['isStarted'] is True
     assert 'node-red' in report['runtime']['modules']
 

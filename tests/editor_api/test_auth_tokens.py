@@ -1,6 +1,6 @@
 """Ported specs for the access tokens of the admin API (`auth/tokens.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/tokens_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/tokens_spec.js` (v5.0.12).
 The upstream spec gives `Tokens.init` a stubbed storage. Here the storage is the real one: the
 sessions are in `<userDir>/.sessions.json`, and each test uses a token on an admin route.
 """
@@ -63,6 +63,13 @@ class TestAuthTokens:
                 # The storage saved the sessions without the expired one.
                 assert _sessions(server) == {}
 
+        @pytest.mark.it('does not return a token inherited from Object.prototype')
+        def test_does_not_return_an_inherited_token(self, tmp_path):
+            files = sessions_file({"5678": {"user": "fred", "scope": "*"}})
+            with RedServer(tmp_path, settings={"adminAuth": ADMIN_AUTH}, files=files) as server:
+                for token in ('constructor', '__proto__', 'hasOwnProperty'):
+                    assert server.get('/flows', bearer(token)).status == 401
+
         @pytest.mark.it('returns a valid api token')
         def test_returns_a_valid_api_token(self, tmp_path):
             admin_auth = {**ADMIN_AUTH, "tokens": [{"token": "1234", "user": "fred", "scope": "*"}]}
@@ -102,6 +109,15 @@ class TestAuthTokens:
                 res = server.post('/auth/token', {"code": "invalid"})
                 assert res.status == 400
                 assert res.json() == {"error": "Error: Invalid exchange code"}
+
+        @pytest.mark.it('cannot exchange a code inherited from Object.prototype')
+        def test_cannot_exchange_an_inherited_code(self, tmp_path):
+            admin_auth = {"tokens": [{"token": "1234", "user": "fred", "scope": "*"}]}
+            with RedServer(tmp_path, settings={"adminAuth": admin_auth}) as server:
+                for code in ('__proto__', 'constructor'):
+                    res = server.post('/auth/token', {"code": code})
+                    assert res.status == 400
+                    assert res.json() == {"error": "Error: Invalid exchange code"}
 
         @pytest.mark.skip(reason=STRATEGY_CODE)
         @pytest.mark.it('cannot exchange an expired code')

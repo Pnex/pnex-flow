@@ -25,7 +25,7 @@ flowchart LR
 |---|---|---|
 | P0 Fork and docs | rename, `main` branch, docs base, graphify | done when CI is green on `main` |
 | P1 Audit debt | remove the faked behaviours of the audit | done: `2026-12-12-audit-closure.md` |
-| P2 Node-RED upgrade | move `3rd-party/node-red` to the latest release (D12) | done: `2026-12-13-upgrade-5.0.10.md` |
+| P2 Node-RED upgrade | move `3rd-party/node-red` to the latest release (D12) | done: `2026-12-22-upgrade-5.0.12.md` |
 | P3 Dioxus App | App in `ui/` (D10): Flows and Nodes pages done and served by the binary, then the flow editor port | App deploys a Flow without the Editor |
 
 ## 3. Domains

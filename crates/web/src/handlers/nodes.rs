@@ -442,9 +442,16 @@ pub async fn delete_nodes_path(
 
 /// `POST /nodes` (upstream `addModule`): installing a module needs npm and a Node.js module loader,
 /// which PNeX Flow does not have (`docs/architecture/palette.md`).
-pub async fn install_node_module(body: axum::body::Bytes) -> ApiError {
+pub async fn install_node_module(headers: axum::http::HeaderMap, body: axum::body::Bytes) -> ApiError {
+    // Upstream `requireApiHeaderForMultipart`: a page of another site can send a multipart body
+    // without a preflight request, but not with this header.
+    let content_type = headers.get(axum::http::header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or_default();
+    let upload = content_type.to_ascii_lowercase().starts_with("multipart/form-data");
+    if upload && !headers.contains_key("node-red-api-version") {
+        return ApiError::bad_request("invalid_request", "Missing Node-RED-API-Version header");
+    }
     let body: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
-    if body.get("module").and_then(Value::as_str).is_none_or(str::is_empty) {
+    if !upload && body.get("module").and_then(Value::as_str).is_none_or(str::is_empty) {
         return ApiError::bad_request("invalid_request", "Invalid request");
     }
     ApiError::bad_request("not_supported", "Installing palette modules is not supported by PNeX Flow")
