@@ -192,7 +192,7 @@ mod tests {
                 ctx.eval::<Promise, _>(script).unwrap().into_future::<i32>().await.unwrap()
             })
             .await;
-        assert_eq!(count, 3);
+        assert_eq!(count.unwrap(), 3);
     }
 
     /// The time limit of a script stops the engine at any point. Two versions of QuickJS then

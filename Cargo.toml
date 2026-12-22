@@ -75,9 +75,9 @@ inventory = "0.3"
 uuid = { version = "1.0", features = ["v4", "serde"] }
 futures = "0.3"
 futures-util = "0.3"
-# Not 0.13 or 0.14: a time limit during `array.find` crashes the process (quickjs-ng #1826).
-# Not 0.15 as it is: a queued job that fails cancels the closure of `async_with`, thus the node.
-rquickjs = { version = "0.12.2", features = [
+# 0.15 (RUSTSEC-2026-0709): a job that throws cancels the closure of `async_with`, so the
+# function node runs each message in its own closure. Not 0.13 or 0.14 (quickjs-ng #1826).
+rquickjs = { version = "0.15.0", features = [
     "chrono",
     "loader",
     "either",

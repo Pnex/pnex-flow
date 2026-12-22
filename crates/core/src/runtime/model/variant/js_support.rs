@@ -92,7 +92,8 @@ fn from_js_value<'js>(
         js::Type::Array => {
             if let Some(arr) = jv.as_array() {
                 if let Some(buf) = arr.as_typed_array::<u8>() {
-                    match buf.as_bytes() {
+                    // SAFETY: the bytes are copied at once; no JavaScript runs while they are borrowed.
+                    match unsafe { buf.as_bytes() } {
                         Some(bytes) => Ok(Variant::Bytes(bytes.to_vec())),
                         None => Err(js::Error::FromJs { from: "TypedArray<u8>", to: "Variant::Bytes", message: None }),
                     }
@@ -148,12 +149,14 @@ fn from_js_value<'js>(
                     }))
                 } else if let Some(arr) = jo.as_typed_array::<u8>() {
                     // A Uint8Array (Node.js `Buffer` is one): QuickJS types it as an object.
-                    match arr.as_bytes() {
+                    // SAFETY: the bytes are copied at once; no JavaScript runs while they are borrowed.
+                    match unsafe { arr.as_bytes() } {
                         Some(bytes) => Ok(Variant::Bytes(bytes.to_vec())),
                         None => Err(js::Error::FromJs { from: "Uint8Array", to: "Variant::Bytes", message: None }),
                     }
                 } else if let Some(buf) = jo.as_array_buffer() {
-                    match buf.as_bytes() {
+                    // SAFETY: the bytes are copied at once; no JavaScript runs while they are borrowed.
+                    match unsafe { buf.as_bytes() } {
                         Some(bytes) => Ok(Variant::Bytes(bytes.to_vec())),
                         None => Err(js::Error::FromJs { from: "ArrayBuffer", to: "Variant::Bytes", message: None }),
                     }
