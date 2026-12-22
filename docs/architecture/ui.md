@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the groups.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the properties in §7.
 
 ## 2. Concepts
 
@@ -56,6 +56,8 @@ The user creates a Flow on the Flows page, and a Flow or a subflow in the flow e
 The user can undo and redo the last 50 changes, also after a deploy. An undo opens the Flow that it changes. It does not bring back the credentials of a deleted Node.
 
 The list at the top of the flow editor opens another Flow or a subflow. The changes that are not deployed stay. In a subflow, the canvas also shows the input, the outputs and the status port. When the user adds or removes a port, the App changes the wires of the Nodes that use the subflow. The palette lists the subflows. It omits a subflow that would hold itself.
+
+The canvas shows the groups, with their name and their colours. When the user moves a group, all its Nodes move. A Node that the user drops in a group joins it. The panel of a Node can create a group around it, or take it out of its group. When the user removes a group, its Nodes stay.
 
 The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
 
@@ -112,7 +114,7 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: groups, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
+- Flow editor of the App: a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
 - Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

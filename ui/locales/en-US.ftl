@@ -127,3 +127,6 @@ login-refused = Wrong username or password.
 login-too-many = Too many attempts. Wait 10 minutes.
 login-editor = This runtime has no login form. Log in to the Node-RED editor.
 logout = Log out
+editor-group-add = Group
+editor-group-leave = Leave the group
+editor-ungroup = Ungroup

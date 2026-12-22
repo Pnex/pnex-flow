@@ -127,3 +127,6 @@ login-refused = Utilisateur ou mot de passe incorrect.
 login-too-many = Trop de tentatives. Attendez 10 minutes.
 login-editor = Ce runtime n'a pas de connexion par formulaire. Connectez-vous dans l'éditeur Node-RED.
 logout = Se déconnecter
+editor-group-add = Grouper
+editor-group-leave = Sortir du groupe
+editor-ungroup = Dissocier le groupe
