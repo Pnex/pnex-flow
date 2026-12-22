@@ -1,0 +1,679 @@
+//! Flow editor of the App: the canvas of pnex-rust (`flow_editor/`) on the
+//! flows of the Admin API. It edits the nodes of one tab and deploys all flows.
+//! Configuration nodes, subflows and groups stay in the Node-RED editor.
+
+use super::LoadState;
+use crate::api::{self, DeployError};
+use crate::app::Route;
+use crate::components::graph_style::{self, Family};
+use crate::components::{icons, ui};
+use crate::flow::{self, NodeDef, NodeView};
+use dioxus::prelude::*;
+use dioxus_i18n::t;
+use serde_json::Value;
+
+const CANVAS: &str = "flow-canvas";
+
+/// Current gesture. Points are screen points of the canvas, `grab` is in graph units.
+#[derive(Clone, PartialEq)]
+enum Gesture {
+    Idle,
+    Pan { from: (f64, f64), pan: (f64, f64) },
+    Drag { id: String, grab: (f64, f64) },
+    Wire { id: String, port: usize, at: (f64, f64) },
+}
+
+/// A wire of the canvas: source, port, target.
+type Wire = (String, usize, String);
+
+#[derive(Clone, Copy, PartialEq)]
+struct Cx {
+    flows: Signal<Vec<Value>>,
+    /// The flows on the runtime: the edit is dirty when `flows` differs.
+    deployed: Signal<Vec<Value>>,
+    rev: Signal<String>,
+    defs: Signal<Vec<NodeDef>>,
+    selected: Signal<Option<String>>,
+    selected_wire: Signal<Option<Wire>>,
+    gesture: Signal<Gesture>,
+    pan: Signal<(f64, f64)>,
+    zoom: Signal<f64>,
+}
+
+/// Left, top, width and height of the canvas on the screen.
+fn canvas_rect() -> Option<(f64, f64, f64, f64)> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let rect = web_sys::window()?.document()?.get_element_by_id(CANVAS)?.get_bounding_client_rect();
+        Some((rect.left(), rect.top(), rect.width(), rect.height()))
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    None
+}
+
+fn canvas_point(client: dioxus::html::geometry::ClientPoint) -> Option<(f64, f64)> {
+    canvas_rect().map(|r| (client.x - r.0, client.y - r.1))
+}
+
+/// A node id as Node-RED makes them: 8 random bytes in hexadecimal.
+fn new_id() -> Option<String> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut bytes = [0u8; 8];
+        web_sys::window()?.crypto().ok()?.get_random_values_with_u8_array(&mut bytes).ok()?;
+        Some(bytes.iter().map(|b| format!("{b:02x}")).collect())
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    None
+}
+
+/// The tone of a node, from its place in the flow.
+fn family(has_input: bool, outputs: usize, category: &str) -> Family {
+    match (has_input, outputs, category) {
+        (false, _, _) => Family::Source,
+        (_, _, "storage") => Family::Data,
+        (_, _, "network") => Family::Action,
+        (_, 0, _) => Family::Display,
+        _ => Family::Transform,
+    }
+}
+
+fn icon(family: Family) -> Element {
+    let class = "h-4 w-4";
+    match family {
+        Family::Source => rsx! { icons::Zap { class } },
+        Family::Data => rsx! { icons::Database { class } },
+        Family::Action => rsx! { icons::Send { class } },
+        Family::Display => rsx! { icons::Monitor { class } },
+        Family::Transform | Family::Ai => rsx! { icons::Braces { class } },
+    }
+}
+
+#[component]
+pub fn Editor(flow: ReadSignal<String>) -> Element {
+    let mut cx = Cx {
+        flows: use_signal(Vec::new),
+        deployed: use_signal(Vec::new),
+        rev: use_signal(String::new),
+        defs: use_signal(Vec::new),
+        selected: use_signal(|| None),
+        selected_wire: use_signal(|| None),
+        gesture: use_signal(|| Gesture::Idle),
+        pan: use_signal(|| (0.0, 0.0)),
+        zoom: use_signal(|| 1.0),
+    };
+    let mut defs_error = use_signal(|| None::<String>);
+    use_future(move || async move {
+        match api::node_defs().await {
+            Ok(defs) => cx.defs.set(defs),
+            Err(e) => defs_error.set(Some(e)),
+        }
+    });
+    let mut load = use_resource(move || async move {
+        let answer = api::flows().await?;
+        cx.selected.set(None);
+        cx.selected_wire.set(None);
+        cx.deployed.set(answer.flows.clone());
+        cx.flows.set(answer.flows);
+        cx.rev.set(answer.rev);
+        Ok::<_, String>(())
+    });
+    let dirty = use_memo(move || *cx.flows.read() != *cx.deployed.read());
+    // Closing or reloading the page asks first while a change is not deployed.
+    use_effect(move || {
+        let _ = document::eval(&format!("window.onbeforeunload = {} ? (e) => e.preventDefault() : null;", dirty()));
+    });
+    use_drop(|| {
+        let _ = document::eval("window.onbeforeunload = null;");
+    });
+    let mut deploying = use_signal(|| false);
+    let mut deploy_error = use_signal(|| None::<DeployError>);
+    let mut leaving = use_signal(|| false);
+    let deploy = move |_| async move {
+        if deploying() {
+            return;
+        }
+        deploying.set(true);
+        deploy_error.set(None);
+        let sent = cx.flows.peek().clone();
+        let rev = cx.rev.peek().clone();
+        match api::deploy(&sent, &rev).await {
+            Ok(rev) => {
+                cx.rev.set(rev);
+                cx.deployed.set(sent);
+            }
+            Err(e) => deploy_error.set(Some(e)),
+        }
+        deploying.set(false);
+    };
+    let back = move |_| {
+        if dirty() {
+            leaving.set(true);
+        } else {
+            navigator().push(Route::Flows {});
+        }
+    };
+
+    let state = load.read().clone();
+    let tab = flow::tab(&cx.flows.read(), &flow.read());
+    let (title, locked) = match (&state, tab) {
+        (Some(Ok(())), Some(tab)) => tab,
+        (Some(Ok(())), None) => {
+            return rsx! {
+                div { class: "flex min-h-screen flex-col items-center justify-center gap-4 bg-ground text-ink",
+                    h1 { class: "text-xl font-semibold", {t!("editor-not-found")} }
+                    Link { class: ui::BTN_SECONDARY, to: Route::Flows {}, {t!("not-found-back")} }
+                }
+            };
+        }
+        (other, _) => {
+            let error = other.as_ref().and_then(|r| r.as_ref().err().cloned());
+            return rsx! {
+                div { class: "min-h-screen bg-ground p-6", LoadState { error, on_retry: move |_| load.restart() } }
+            };
+        }
+    };
+    let nodes = flow::nodes(&cx.flows.read(), &flow.read(), &cx.defs.read());
+    let empty = nodes.is_empty();
+    let selected = cx.selected.read().clone().filter(|id| nodes.iter().any(|n| n.id == *id));
+
+    rsx! {
+        div { class: "flex h-screen flex-col bg-ground text-ink font-sans",
+            div { class: "flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3",
+                button { class: ui::BTN_GHOST, onclick: back,
+                    icons::ArrowLeft { class: "h-4 w-4" }
+                    {t!("editor-back")}
+                }
+                div { class: "h-5 w-px shrink-0 bg-line" }
+                h1 { class: "min-w-0 truncate text-base font-semibold", title: "{title}", "{title}" }
+                if dirty() {
+                    ui::StateMark { state: ui::State::Warn, label: t!("editor-dirty") }
+                } else {
+                    ui::StateMark { state: ui::State::Ok, label: t!("editor-deployed") }
+                }
+                div { class: "flex-1" }
+                a { class: ui::BTN_SECONDARY_SM, href: "/#flow/{flow}",
+                    icons::ExternalLink { class: "h-4 w-4" }
+                    {t!("flows-open")}
+                }
+                button { class: ui::BTN_PRIMARY_SM, disabled: !dirty() || deploying(), onclick: deploy,
+                    {t!("editor-deploy")}
+                }
+            }
+            if leaving() && dirty() {
+                Banner {
+                    ui::StateMark { state: ui::State::Warn, label: t!("editor-leave") }
+                    button { class: ui::BTN_SECONDARY_SM, onclick: move |_| leaving.set(false), {t!("editor-stay")} }
+                    button {
+                        class: ui::BTN_DANGER,
+                        onclick: move |_| {
+                            navigator().push(Route::Flows {});
+                        },
+                        {t!("editor-discard")}
+                    }
+                }
+            }
+            match deploy_error() {
+                Some(DeployError::Conflict) => rsx! {
+                    Banner {
+                        ui::StateMark { state: ui::State::Alarm, label: t!("editor-conflict") }
+                        button {
+                            class: ui::BTN_DANGER,
+                            onclick: move |_| {
+                                deploy_error.set(None);
+                                load.restart();
+                            },
+                            {t!("editor-reload")}
+                        }
+                    }
+                },
+                Some(DeployError::Other(detail)) => rsx! {
+                    Banner {
+                        ui::StateMark { state: ui::State::Alarm, label: t!("editor-deploy-failed", detail : detail) }
+                    }
+                },
+                None => rsx! {},
+            }
+            if let Some(detail) = defs_error() {
+                Banner {
+                    ui::StateMark { state: ui::State::Warn, label: t!("editor-defs-failed", detail : detail) }
+                }
+            }
+            if locked {
+                Banner {
+                    ui::StateMark { state: ui::State::Idle, label: t!("editor-locked") }
+                }
+            }
+            div { class: "relative min-h-0 flex-1",
+                Canvas { cx, nodes, locked }
+                if empty {
+                    div { class: "pointer-events-none absolute inset-0 flex items-center justify-center",
+                        p { class: "rounded-lg border border-line bg-surface px-4 py-2 text-sm text-slate", {t!("editor-empty")} }
+                    }
+                }
+                if !locked && !cx.defs.read().is_empty() {
+                    Palette { cx, flow }
+                }
+                if let Some(id) = selected {
+                    Inspector { key: "{id}", cx, id: id.clone(), locked }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn Banner(children: Element) -> Element {
+    rsx! {
+        div { class: "flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2", role: "status", {children} }
+    }
+}
+
+/// Shows all nodes.
+fn fit(mut cx: Cx, nodes: &[NodeView]) {
+    if let Some((pan, zoom)) = canvas_rect().and_then(|r| flow::fit(nodes, r.2, r.3)) {
+        cx.pan.set(pan);
+        cx.zoom.set(zoom);
+    }
+}
+
+#[component]
+fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool) -> Element {
+    let (pan, zoom) = ((cx.pan)(), (cx.zoom)());
+    // The first gesture stops the automatic fit.
+    let mut touched = use_signal(|| false);
+    use_effect(move || {
+        if *cx.gesture.read() != Gesture::Idle {
+            touched.set(true);
+        }
+    });
+    let list = nodes.read();
+    // The wires with their two ends, and the wire that the user draws.
+    let mut wires: Vec<(Wire, String)> = Vec::new();
+    for node in list.iter() {
+        for (port, targets) in node.wires.iter().enumerate() {
+            for target in targets.iter().filter_map(|t| list.iter().find(|n| n.id == *t)) {
+                let path = graph_style::link_h(node.output(port), target.input());
+                wires.push(((node.id.clone(), port, target.id.clone()), path));
+            }
+        }
+    }
+    let drawn = match &*cx.gesture.read() {
+        Gesture::Wire { id, port, at } => list
+            .iter()
+            .find(|n| n.id == *id)
+            .map(|n| graph_style::link_h(n.output(*port), flow::to_graph(*at, pan, zoom))),
+        _ => None,
+    };
+    let on_move = move |e: PointerEvent| {
+        let Some(p) = canvas_point(e.client_coordinates()) else { return };
+        let gesture = cx.gesture.peek().clone();
+        match gesture {
+            Gesture::Idle => {}
+            Gesture::Pan { from, pan } => cx.pan.set((pan.0 + p.0 - from.0, pan.1 + p.1 - from.1)),
+            Gesture::Drag { id, grab } => {
+                let g = flow::to_graph(p, pan, zoom);
+                let (x, y) = (flow::snap(g.0 - grab.0), flow::snap(g.1 - grab.1));
+                // A click without a move must not make the flow dirty.
+                if nodes.peek().iter().any(|n| n.id == id && (flow::snap(n.x), flow::snap(n.y)) != (x, y)) {
+                    cx.flows.with_mut(|f| flow::move_node(f, &id, x, y));
+                }
+            }
+            Gesture::Wire { id, port, .. } => cx.gesture.set(Gesture::Wire { id, port, at: p }),
+        }
+    };
+    let on_up = move |_: PointerEvent| {
+        if let Gesture::Wire { id, port, at } = cx.gesture.replace(Gesture::Idle) {
+            let nodes = nodes.peek();
+            let target = flow::node_at(&nodes, flow::to_graph(at, pan, zoom)).filter(|n| n.has_input);
+            if let Some(target) = target {
+                let there = nodes.iter().any(|n| n.id == id && n.wires[port].contains(&target.id));
+                if !there {
+                    cx.flows.with_mut(|f| flow::toggle_wire(f, &id, port, &target.id));
+                }
+            }
+        }
+    };
+    let on_wheel = move |e: WheelEvent| {
+        e.prevent_default();
+        touched.set(true);
+        let Some(p) = canvas_point(e.client_coordinates()) else { return };
+        let factor = if e.delta().strip_units().y < 0.0 { 1.1 } else { 1.0 / 1.1 };
+        let new = (zoom * factor).clamp(flow::ZOOM_MIN, flow::ZOOM_MAX);
+        cx.pan.set(flow::zoom_pan(p, pan, zoom, new));
+        cx.zoom.set(new);
+    };
+    let on_key = move |e: KeyboardEvent| match e.key() {
+        Key::Named(NamedKey::Escape) => {
+            cx.selected.set(None);
+            cx.selected_wire.set(None);
+        }
+        Key::Named(NamedKey::Delete) | Key::Named(NamedKey::Backspace) if !locked => {
+            if let Some((from, port, to)) = cx.selected_wire.take() {
+                cx.flows.with_mut(|f| flow::toggle_wire(f, &from, port, &to));
+            } else if let Some(id) = cx.selected.take() {
+                cx.flows.with_mut(|f| flow::remove_node(f, &id));
+            }
+        }
+        _ => {}
+    };
+    rsx! {
+        svg {
+            id: CANVAS,
+            class: "absolute inset-0 h-full w-full touch-none select-none outline-none",
+            tabindex: "0",
+            // The canvas gets its size when the style sheet is there, which can be after the mount.
+            onresize: move |_| {
+                if !*touched.peek() {
+                    fit(cx, &nodes.peek());
+                }
+            },
+            onpointerdown: move |e| {
+                cx.selected.set(None);
+                cx.selected_wire.set(None);
+                if let Some(from) = canvas_point(e.client_coordinates()) {
+                    cx.gesture.set(Gesture::Pan { from, pan });
+                }
+            },
+            onpointermove: on_move,
+            onpointerup: on_up,
+            onpointerleave: move |_| cx.gesture.set(Gesture::Idle),
+            onwheel: on_wheel,
+            onkeydown: on_key,
+            defs {
+                pattern { id: "flow-grid", width: "20", height: "20", "patternUnits": "userSpaceOnUse",
+                    circle { cx: "1", cy: "1", r: "1", fill: "var(--color-line-strong)" }
+                }
+            }
+            rect { width: "100%", height: "100%", fill: "url(#flow-grid)" }
+            g { transform: "translate({pan.0} {pan.1}) scale({zoom})",
+                for (wire, d) in wires {
+                    WirePath { key: "{wire.0}-{wire.1}-{wire.2}", cx, wire: wire.clone(), d }
+                }
+                if let Some(d) = drawn {
+                    path { d, fill: "none", stroke: graph_style::LINK_ACTIVE, "stroke-width": "2", "stroke-dasharray": "6 4", "pointer-events": "none" }
+                }
+                for node in list.iter() {
+                    Node { key: "{node.id}", cx, node: node.clone(), locked }
+                }
+            }
+        }
+        button {
+            class: "absolute bottom-3 left-3 {ui::BTN_SECONDARY_SM}",
+            onclick: move |_| fit(cx, &nodes.peek()),
+            icons::Maximize { class: "h-4 w-4" }
+            {t!("editor-fit")}
+        }
+    }
+}
+
+/// A wire: a wide path that takes the click, and the visible one.
+#[component]
+fn WirePath(mut cx: Cx, wire: Wire, d: String) -> Element {
+    let selected = cx.selected_wire.read().as_ref() == Some(&wire);
+    rsx! {
+        path {
+            d: "{d}",
+            fill: "none",
+            stroke: "transparent",
+            "stroke-width": "12",
+            "pointer-events": "stroke",
+            style: "cursor: pointer",
+            onpointerdown: move |e| {
+                e.stop_propagation();
+                cx.selected.set(None);
+                cx.selected_wire.set(Some(wire.clone()));
+            },
+        }
+        path {
+            d: "{d}",
+            fill: "none",
+            stroke: if selected { graph_style::LINK_ACTIVE } else { graph_style::LINK_STROKE },
+            "stroke-width": if selected { "2.5" } else { "1.5" },
+            "stroke-linecap": "round",
+            "pointer-events": "none",
+        }
+    }
+}
+
+/// `text` cut to `max` characters.
+fn short(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_owned();
+    }
+    text.chars().take(max - 1).chain(['…']).collect()
+}
+
+#[component]
+fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
+    let selected = cx.selected.read().as_deref() == Some(node.id.as_str());
+    let height = node.height();
+    let category = cx.defs.read().iter().find(|d| d.kind == node.kind).map(|d| d.category.clone()).unwrap_or_default();
+    let family = family(node.has_input, node.wires.len(), &category);
+    let (id, x, y) = (node.id.clone(), node.x, node.y);
+    let ports: Vec<(usize, f64)> = (0..node.wires.len()).map(|p| (p, node.port_y(p))).collect();
+    let tile_y = (height - 28.0) / 2.0;
+    rsx! {
+        g {
+            transform: "translate({node.left()} {node.top()})",
+            opacity: if node.disabled { "0.5" } else { "1" },
+            style: if locked { "cursor: pointer" } else { "cursor: grab" },
+            onpointerdown: move |e| {
+                e.stop_propagation();
+                cx.selected_wire.set(None);
+                cx.selected.set(Some(id.clone()));
+                if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
+                    let g = flow::to_graph(p, (cx.pan)(), (cx.zoom)());
+                    cx.gesture.set(Gesture::Drag { id: id.clone(), grab: (g.0 - x, g.1 - y) });
+                }
+            },
+            title { "{node.name} ({node.kind})" }
+            rect {
+                width: "{flow::NODE_W}",
+                height: "{height}",
+                rx: "{graph_style::NODE_RADIUS}",
+                fill: graph_style::NODE_FILL,
+                stroke: if selected { graph_style::LINK_ACTIVE } else { graph_style::NODE_STROKE },
+                "stroke-width": if selected { "2" } else { "1" },
+            }
+            rect { x: "10", y: "{tile_y}", width: "28", height: "28", rx: "5", fill: family.soft() }
+            svg { x: "16", y: "{tile_y + 6.0}", width: "16", height: "16", style: "color: {family.color()}", {icon(family)} }
+            text { x: "46", y: "{height / 2.0 - 3.0}", "font-size": "12", "font-weight": "600", fill: "var(--color-ink)", {short(&node.name, 19)} }
+            text { x: "46", y: "{height / 2.0 + 12.0}", "font-size": "10", fill: "var(--color-slate)", {short(&node.kind, 22)} }
+            if node.has_input {
+                circle { cx: "0", cy: "{height / 2.0}", r: "4", fill: graph_style::NODE_FILL, stroke: graph_style::LINK_STROKE, "stroke-width": "1.5" }
+            }
+            for (port, port_y) in ports {
+                // The transparent ring makes the port easier to take.
+                circle {
+                    key: "{port}",
+                    cx: "{flow::NODE_W}",
+                    cy: "{port_y}",
+                    r: "4",
+                    fill: family.color(),
+                    stroke: "transparent",
+                    "stroke-width": "12",
+                    "pointer-events": "all",
+                    style: "cursor: crosshair",
+                    onpointerdown: {
+                        let id = node.id.clone();
+                        move |e: PointerEvent| {
+                            e.stop_propagation();
+                            if let Some(at) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
+                                cx.gesture.set(Gesture::Wire { id: id.clone(), port, at });
+                            }
+                        }
+                    },
+                }
+            }
+        }
+    }
+}
+
+/// The `+` button and the list of node types, by category.
+#[component]
+fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
+    let mut open = use_signal(|| false);
+    let mut filter = use_signal(String::new);
+    let mut add = move |def: NodeDef| {
+        // The middle of the visible part of the canvas.
+        let (Some(rect), Some(id)) = (canvas_rect(), new_id()) else { return };
+        let at = flow::to_graph((rect.2 / 2.0, rect.3 / 2.0), (cx.pan)(), (cx.zoom)());
+        let nodes = flow::nodes(&cx.flows.peek(), &flow.peek(), &[]);
+        let at = flow::free_place(&nodes, at);
+        cx.flows.with_mut(|f| flow::add_node(f, &def, id.clone(), &flow.peek(), at));
+        cx.selected.set(Some(id));
+        open.set(false);
+    };
+    let needle = filter.read().trim().to_lowercase();
+    let mut groups: Vec<(String, Vec<NodeDef>)> = Vec::new();
+    for def in cx.defs.read().iter() {
+        // `config` nodes have no place on a flow, and `unknown` stands for a missing type.
+        if ["", "config", "unknown"].contains(&def.category.as_str()) || !def.kind.to_lowercase().contains(&needle) {
+            continue;
+        }
+        match groups.iter_mut().find(|(c, _)| *c == def.category) {
+            Some((_, defs)) => defs.push(def.clone()),
+            None => groups.push((def.category.clone(), vec![def.clone()])),
+        }
+    }
+    rsx! {
+        div { class: "absolute left-4 top-4",
+            button {
+                class: ui::BTN_FAB,
+                title: t!("editor-add"),
+                aria_label: t!("editor-add"),
+                aria_expanded: open(),
+                onclick: move |_| open.toggle(),
+                icons::Plus { class: "h-5 w-5" }
+            }
+            if open() {
+                div {
+                    class: "{ui::PANEL} absolute left-0 top-14 flex max-h-[70vh] w-72 flex-col shadow-xl",
+                    onkeydown: move |e| {
+                        if e.key() == Key::Named(NamedKey::Escape) {
+                            open.set(false);
+                        }
+                    },
+                    div { class: "border-b border-line p-3",
+                        input {
+                            class: ui::INPUT,
+                            r#type: "search",
+                            autofocus: true,
+                            placeholder: t!("editor-search"),
+                            aria_label: t!("editor-search"),
+                            value: "{filter}",
+                            oninput: move |e| filter.set(e.value()),
+                        }
+                    }
+                    div { class: "overflow-y-auto p-2",
+                        for (category, defs) in groups {
+                            div { key: "{category}", class: "mb-2",
+                                p { class: "px-2 py-1 text-xs font-medium text-slate", "{category}" }
+                                for def in defs {
+                                    PaletteItem { key: "{def.kind}", def: def.clone(), on_add: move |def| add(def) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[component]
+fn PaletteItem(def: NodeDef, on_add: EventHandler<NodeDef>) -> Element {
+    let family = family(def.inputs > 0, def.outputs, &def.category);
+    let kind = def.kind.clone();
+    rsx! {
+        button {
+            class: "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
+            onclick: move |_| on_add.call(def.clone()),
+            span { class: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md {family.tile_class()}", {icon(family)} }
+            "{kind}"
+        }
+    }
+}
+
+/// The properties of the selected node, as JSON.
+#[component]
+fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
+    let mut text = use_signal(|| flow::properties(&cx.flows.peek(), &id.peek()));
+    let mut error = use_signal(|| None::<String>);
+    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
+    let title = cx
+        .flows
+        .read()
+        .iter()
+        .find(|v| v["id"] == **id.read())
+        .and_then(|v| v["type"].as_str().map(str::to_owned))
+        .unwrap_or_default();
+    rsx! {
+        aside {
+            class: "absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-surface shadow-xl sm:w-96",
+            aria_label: "{title}",
+            onkeydown: move |e| {
+                if e.key() == Key::Named(NamedKey::Escape) {
+                    cx.selected.set(None);
+                }
+            },
+            div { class: "flex items-center gap-2 border-b border-line px-4 py-3",
+                div { class: "min-w-0 flex-1",
+                    h2 { class: "truncate text-base font-semibold", "{title}" }
+                    code { class: "font-mono text-xs text-slate", "{id}" }
+                }
+                button {
+                    class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
+                    title: t!("editor-close"),
+                    aria_label: t!("editor-close"),
+                    onclick: move |_| cx.selected.set(None),
+                    icons::X { class: "h-4 w-4" }
+                }
+            }
+            div { class: "flex min-h-0 flex-1 flex-col p-4",
+                label { class: ui::FIELD_LABEL, r#for: "node-properties", {t!("editor-properties")} }
+                textarea {
+                    id: "node-properties",
+                    class: "{ui::INPUT} min-h-0 flex-1 resize-none font-mono text-xs",
+                    spellcheck: "false",
+                    readonly: locked,
+                    value: "{text}",
+                    oninput: move |e| {
+                        error.set(None);
+                        text.set(e.value());
+                    },
+                }
+                if let Some(detail) = error() {
+                    p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
+                }
+                p { class: ui::FIELD_HELP, {t!("editor-properties-help")} }
+            }
+            if !locked {
+                div { class: "flex items-center justify-between border-t border-line px-4 py-3",
+                    button {
+                        class: ui::BTN_DANGER,
+                        onclick: move |_| {
+                            cx.selected.set(None);
+                            cx.flows.with_mut(|f| flow::remove_node(f, &id.peek()));
+                        },
+                        icons::Trash2 { class: "h-4 w-4" }
+                        {t!("editor-delete")}
+                    }
+                    button {
+                        class: ui::BTN_PRIMARY_SM,
+                        disabled: !changed,
+                        onclick: move |_| {
+                            let done = cx.flows.with_mut(|f| flow::set_properties(f, &id.peek(), &text.peek()));
+                            match done {
+                                Ok(()) => text.set(flow::properties(&cx.flows.peek(), &id.peek())),
+                                Err(e) => error.set(Some(e)),
+                            }
+                        },
+                        {t!("editor-apply")}
+                    }
+                }
+            }
+        }
+    }
+}

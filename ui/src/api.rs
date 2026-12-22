@@ -2,6 +2,7 @@
 //! contract (https://nodered.org/docs/api/admin/), so the UI codes against it.
 //! Same origin: the binary serves the UI and the API on one address.
 
+use crate::flow::NodeDef;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -74,6 +75,81 @@ async fn get<T: for<'de> Deserialize<'de>>(path: &str) -> Result<T, String> {
     }
     response.json::<T>().await.map_err(|e| e.to_string())
 }
+
+/// Answer of a deploy that the runtime refused.
+#[derive(Clone, Debug, PartialEq)]
+pub enum DeployError {
+    /// Someone else deployed since the flows were loaded.
+    Conflict,
+    Other(String),
+}
+
+/// Deploys all flows (`POST /flows`, v2) and returns the new revision. `rev` is the revision that
+/// the edit started from.
+pub async fn deploy(flows: &[Value], rev: &str) -> Result<String, DeployError> {
+    let other = |e: reqwest::Error| DeployError::Other(e.to_string());
+    let response = reqwest::Client::new()
+        .post(url("/flows"))
+        .header(API_VERSION.0, API_VERSION.1)
+        .header("Node-RED-Deployment-Type", "full")
+        .json(&serde_json::json!({ "flows": flows, "rev": rev }))
+        .send()
+        .await
+        .map_err(other)?;
+    let status = response.status();
+    if status == reqwest::StatusCode::CONFLICT {
+        return Err(DeployError::Conflict);
+    }
+    let body = response.text().await.map_err(other)?;
+    let body: Value = serde_json::from_str(&body).unwrap_or(Value::String(body));
+    match body.get("rev").and_then(Value::as_str) {
+        Some(rev) if status.is_success() => Ok(rev.to_owned()),
+        _ => {
+            let detail = body.get("message").or(Some(&body)).and_then(Value::as_str).unwrap_or_default();
+            Err(DeployError::Other(format!("HTTP {status} {detail}")))
+        }
+    }
+}
+
+/// The node types with their inputs, outputs and default values. The Admin API has them only in
+/// the editor files (`GET /nodes` as HTML), as arguments of `RED.nodes.registerType`. This runs
+/// their scripts, as the Editor does, with a `RED` that only records these calls.
+pub async fn node_defs() -> Result<Vec<NodeDef>, String> {
+    let json: String = dioxus::document::eval(NODE_DEFS_JS).join().await.map_err(|e| e.to_string())?;
+    serde_json::from_str(&json).map_err(|e| e.to_string())
+}
+
+const NODE_DEFS_JS: &str = r#"
+const answer = await fetch('/nodes', { headers: { Accept: 'text/html' } });
+if (!answer.ok) throw new Error('HTTP ' + answer.status);
+const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+const defs = [];
+const stub = new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? undefined : stub),
+  apply: () => stub,
+  construct: () => stub,
+});
+const registerType = (type, def) => {
+  const defaults = {};
+  for (const [key, property] of Object.entries(def.defaults || {})) {
+    let value = property.value;
+    if (typeof value === 'function') value = undefined;
+    if (value !== undefined) defaults[key] = value;
+  }
+  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults });
+};
+const nodes = new Proxy({ registerType }, { get: (own, key) => own[key] || stub });
+const RED = new Proxy({ nodes, _: (key) => key }, { get: (own, key) => own[key] || stub });
+for (const script of page.querySelectorAll('script:not([src])')) {
+  if (script.type && script.type !== 'text/javascript') continue;
+  try {
+    new Function('RED', '$', script.textContent)(RED, stub);
+  } catch (error) {
+    console.error('PNeX Flow: a node definition did not load', error);
+  }
+}
+return JSON.stringify(defs);
+"#;
 
 pub async fn flows() -> Result<Flows, String> {
     get("/flows").await

@@ -35,7 +35,8 @@ tasks:
     cmds:
       - bun install --frozen-lockfile
       - bun run css:build
-      - rm -rf dist
+      # dx keeps the files of its earlier builds.
+      - rm -rf dist target/dx/pnex-flow-ui/release/web/public
       # deno also ships a `dx`: use the one of dioxus-cli.
       - $HOME/.cargo/bin/dx bundle --platform web --release --out-dir dist
       # Cargo does not watch ui/dist when it was missing in the last build.

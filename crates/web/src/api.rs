@@ -58,11 +58,12 @@ fn create_admin_routes(settings: &RedSettings) -> Router {
 
 /// The editor (upstream `editor-api/lib/editor/index.js`): absent when `disableEditor` is set.
 fn create_editor_routes(state: &WebState) -> Router {
-    // The App (`ui/`): the fallback serves `/app/` and its files, this one the page that the App
+    // The App (`ui/`): the fallback serves `/app/` and its files, these the pages that the App
     // routes itself. Not all of `/app/*`: an `http in` node can use such a path.
     let app_page = ServeFile::new(state.static_dir.join("app/index.html"));
     Router::new()
-        .route_service("/app/nodes", app_page)
+        .route_service("/app/nodes", app_page.clone())
+        .route_service("/app/editor", app_page)
         .route("/", get(get_editor_index))
         .route("/index.html", get(get_editor_index))
         .route("/icons", get(get_icons))

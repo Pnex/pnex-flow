@@ -15,13 +15,14 @@ publish = false
 dioxus = { version = "=0.8.0-alpha.4", features = ["router"] }
 dioxus-i18n = "=0.7.0-alpha.1"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# preserve_order: a deploy keeps the order of the properties in flows.json.
+serde_json = { version = "1", features = ["preserve_order"] }
 # On wasm32, reqwest uses the browser's fetch().
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 # navigator.language (first locale), location.origin (API URL) and localStorage (theme).
-web-sys = { version = "0.3", features = ["Window", "Navigator", "Location", "Storage"] }
+web-sys = { version = "0.3", features = ["Window", "Navigator", "Location", "Storage", "Document", "Element", "DomRect", "Crypto"] }
 
 [features]
 default = ["web"]

@@ -1,7 +1,9 @@
+pub mod editor;
 pub mod flows;
 pub mod nodes;
 pub mod shell;
 
+pub use editor::Editor;
 pub use flows::Flows;
 pub use nodes::Nodes;
 

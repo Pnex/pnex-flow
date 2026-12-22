@@ -7,6 +7,7 @@
 mod api;
 mod app;
 mod components;
+mod flow;
 mod i18n;
 mod pages;
 mod theme;

@@ -207,10 +207,10 @@ async fn app_pages_are_served_and_leave_other_paths_to_the_nodes() {
     let cfg = config::Config::builder().build().unwrap();
     let router = WebServer::new(&dir, CancellationToken::new(), &cfg).router();
     let mut answers = Vec::new();
-    for path in ["/app/", "/app/nodes", "/app/other"] {
+    for path in ["/app/", "/app/nodes", "/app/editor?flow=a", "/app/other"] {
         let response = router.clone().oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
         answers.push(response.status());
     }
     std::fs::remove_dir_all(&dir).unwrap();
-    assert_eq!(answers, [StatusCode::OK, StatusCode::OK, StatusCode::NOT_FOUND]);
+    assert_eq!(answers, [StatusCode::OK, StatusCode::OK, StatusCode::OK, StatusCode::NOT_FOUND]);
 }
