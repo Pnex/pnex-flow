@@ -8,6 +8,7 @@ pub use flows::Flows;
 pub use nodes::Nodes;
 
 use crate::app::Route;
+use crate::auth;
 use crate::components::ui;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -29,6 +30,15 @@ pub fn PageHeader(title: String, subtitle: String, children: Element) -> Element
 /// Loading and error states of a page that reads the runtime.
 #[component]
 pub fn LoadState(error: Option<String>, on_retry: EventHandler<()>) -> Element {
+    // A login repairs a page that did not load.
+    let mut session = use_signal(|| *auth::SESSION.peek());
+    use_effect(move || {
+        let now = auth::SESSION();
+        if now != *session.peek() {
+            session.set(now);
+            on_retry.call(());
+        }
+    });
     rsx! {
         div { class: "{ui::PANEL} p-6 text-sm",
             match error {

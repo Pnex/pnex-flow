@@ -5,6 +5,7 @@
 use super::LoadState;
 use crate::api::{self, DeployError};
 use crate::app::Route;
+use crate::auth;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
@@ -123,9 +124,14 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     let mut show_debug = use_signal(|| false);
     let debug_count = cx.comms.debug.read().len();
     let mut defs_error = use_signal(|| None::<String>);
-    use_future(move || async move {
+    // Again after a login.
+    use_resource(move || async move {
+        auth::SESSION();
         match api::node_defs().await {
-            Ok(defs) => cx.defs.set(defs),
+            Ok(defs) => {
+                cx.defs.set(defs);
+                defs_error.set(None);
+            }
             Err(e) => defs_error.set(Some(e)),
         }
     });

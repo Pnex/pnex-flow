@@ -2,6 +2,7 @@
 //! contract (https://nodered.org/docs/api/admin/), so the UI codes against it.
 //! Same origin: the binary serves the UI and the API on one address.
 
+use crate::auth;
 use crate::flow::NodeDef;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -62,18 +63,68 @@ fn url(path: &str) -> String {
     }
 }
 
+/// Sends a request with the token of the session. HTTP 401 opens the login form.
+async fn send(request: reqwest::RequestBuilder) -> reqwest::Result<reqwest::Response> {
+    let request = match auth::token() {
+        Some(token) => request.bearer_auth(token),
+        None => request,
+    };
+    let response = request.send().await?;
+    if response.status() == reqwest::StatusCode::UNAUTHORIZED {
+        *auth::ASKED.write() = true;
+    }
+    Ok(response)
+}
+
 async fn get<T: for<'de> Deserialize<'de>>(path: &str) -> Result<T, String> {
-    let response = reqwest::Client::new()
-        .get(url(path))
-        .header(API_VERSION.0, API_VERSION.1)
-        .header("Accept", "application/json")
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
+    let request =
+        reqwest::Client::new().get(url(path)).header(API_VERSION.0, API_VERSION.1).header("Accept", "application/json");
+    let response = send(request).await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
         return Err(format!("HTTP {}", response.status()));
     }
     response.json::<T>().await.map_err(|e| e.to_string())
+}
+
+/// Why the runtime refused a login.
+pub enum LoginError {
+    Refused,
+    TooMany,
+    Other(String),
+}
+
+/// How the user logs in (`GET /auth/login`): `credentials`, or empty for a login that is not a form.
+pub async fn login_kind() -> Result<String, String> {
+    let answer: Value = get("/auth/login").await?;
+    Ok(answer["type"].as_str().unwrap_or_default().to_owned())
+}
+
+/// Opens a session (`POST /auth/token`), with the client name of the Editor.
+pub async fn login(username: &str, password: &str) -> Result<Value, LoginError> {
+    let other = |e: reqwest::Error| LoginError::Other(e.to_string());
+    let body = serde_json::json!({
+        "client_id": "node-red-editor", "grant_type": "password", "scope": "",
+        "username": username, "password": password
+    });
+    let response = reqwest::Client::new().post(url("/auth/token")).json(&body).send().await.map_err(other)?;
+    match response.status().as_u16() {
+        200 => response.json().await.map_err(other),
+        401 | 403 => Err(LoginError::Refused),
+        429 => Err(LoginError::TooMany),
+        status => Err(LoginError::Other(format!("HTTP {status}"))),
+    }
+}
+
+/// Ends a session (`POST /auth/revoke`) and returns the page to open after it, if there is one.
+pub async fn revoke(token: &str) -> Result<Option<String>, String> {
+    let request = reqwest::Client::new().post(url("/auth/revoke")).json(&serde_json::json!({ "token": token }));
+    let response = request.bearer_auth(token).send().await.map_err(|e| e.to_string())?;
+    // HTTP 401: the session is already over.
+    if !response.status().is_success() && response.status() != reqwest::StatusCode::UNAUTHORIZED {
+        return Err(format!("HTTP {}", response.status()));
+    }
+    let answer: Value = serde_json::from_str(&response.text().await.unwrap_or_default()).unwrap_or_default();
+    Ok(answer["redirect"].as_str().map(str::to_owned))
 }
 
 /// Answer of a deploy that the runtime refused.
@@ -88,14 +139,12 @@ pub enum DeployError {
 /// the edit started from.
 pub async fn deploy(flows: &[Value], rev: &str) -> Result<String, DeployError> {
     let other = |e: reqwest::Error| DeployError::Other(e.to_string());
-    let response = reqwest::Client::new()
+    let request = reqwest::Client::new()
         .post(url("/flows"))
         .header(API_VERSION.0, API_VERSION.1)
         .header("Node-RED-Deployment-Type", "full")
-        .json(&serde_json::json!({ "flows": flows, "rev": rev }))
-        .send()
-        .await
-        .map_err(other)?;
+        .json(&serde_json::json!({ "flows": flows, "rev": rev }));
+    let response = send(request).await.map_err(other)?;
     let status = response.status();
     if status == reqwest::StatusCode::CONFLICT {
         return Err(DeployError::Conflict);
@@ -120,7 +169,9 @@ pub async fn node_defs() -> Result<Vec<NodeDef>, String> {
 }
 
 const NODE_DEFS_JS: &str = r#"
-const answer = await fetch('/nodes', { headers: { Accept: 'text/html' } });
+const token = JSON.parse(localStorage.getItem('auth-tokens'))?.access_token;
+const headers = { Accept: 'text/html', ...(token && { Authorization: 'Bearer ' + token }) };
+const answer = await fetch('/nodes', { headers });
 if (!answer.ok) throw new Error('HTTP ' + answer.status);
 const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
 const defs = [];
@@ -186,7 +237,7 @@ pub async fn inject(id: &str) -> Result<(), String> {
 }
 
 async fn post(path: &str, body: Value) -> Result<(), String> {
-    let response = reqwest::Client::new().post(url(path)).json(&body).send().await.map_err(|e| e.to_string())?;
+    let response = send(reqwest::Client::new().post(url(path)).json(&body)).await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
         return Err(format!("HTTP {}", response.status()));
     }

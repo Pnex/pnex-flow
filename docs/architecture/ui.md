@@ -61,6 +61,8 @@ The flow editor is connected to `/comms`. It shows the status of each Node and, 
 
 The Flows page can start and stop the Flows when the runtime has `runtimeState.enabled` and `runtimeState.ui`.
 
+With `adminAuth`, the App shows a login form when the runtime refuses a request or the token. The form is over the page, so the changes that are not deployed stay. The App keeps the token where the Editor keeps it (`auth-tokens` in localStorage), so one login is for both. The Shell has a logout button.
+
 The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
 
 | Route | Page | Admin API |
@@ -68,6 +70,7 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET` and `POST /flows/state`, `GET /settings` |
 | `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `GET /credentials/{type}/{id}`, `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
+| all | Login form and logout | `GET /auth/login`, `POST /auth/token`, `POST /auth/revoke` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
 The App copies the Primitives of pnex-rust (D13). A change to a Primitive goes into pnex-rust first, then into `ui/`. The texts are in `ui/locales/en-US.ftl` and `fr-FR.ftl`, with the same keys (test `locales_have_the_same_keys`).
@@ -102,6 +105,7 @@ To work on the App:
 | `ui/Dioxus.toml` | name, `base_path = "app"`, proxies of `dx serve` |
 | `ui/src/api.rs` | Admin API client and `summarize` (Flow table) |
 | `ui/src/flow.rs` | Flow model of the flow editor |
+| `ui/src/auth.rs` | Session of `adminAuth`: token, login form, logout |
 | `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
 | `ui/src/pages/` | Shell, Flows, Nodes, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
@@ -111,5 +115,4 @@ To work on the App:
 - Flow editor of the App: groups, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
 - Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
-- Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

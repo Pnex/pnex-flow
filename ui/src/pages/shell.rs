@@ -3,7 +3,8 @@
 //! the logo's vermilion cross, the "you are here" mark of the design system.
 
 use crate::app::Route;
-use crate::components::icons;
+use crate::auth;
+use crate::components::{icons, ui};
 use crate::theme::Theme;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -13,6 +14,8 @@ pub fn Shell() -> Element {
     let mut rail = use_signal(|| false);
     let route = use_route::<Route>();
     let mut theme = use_signal(crate::theme::stored);
+    let mut logout_error = use_signal(|| None::<String>);
+    let logged_in = auth::SESSION.with(|_| auth::token().is_some());
     let theme_label = match theme() {
         Theme::Auto => t!("theme-auto"),
         Theme::Light => t!("theme-light"),
@@ -66,6 +69,21 @@ pub fn Shell() -> Element {
                     }
                 }
                 div { class: "border-t border-line px-2 py-2",
+                    if logged_in {
+                        button {
+                            class: "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate hover:bg-surface hover:text-ink",
+                            title: t!("logout"),
+                            aria_label: t!("logout"),
+                            onclick: move |_| async move { logout_error.set(auth::logout().await.err()) },
+                            icons::LogOut { class: "h-5 w-5 shrink-0" }
+                            if !rail() {
+                                span { {t!("logout")} }
+                            }
+                        }
+                        if let Some(detail) = logout_error() {
+                            p { class: ui::FIELD_ERROR, role: "alert", {t!("state-error", detail : detail)} }
+                        }
+                    }
                     button {
                         class: "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate hover:bg-surface hover:text-ink",
                         title: "{theme_label}",
