@@ -64,7 +64,7 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | Route | Page | Admin API |
 |---|---|---|
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET` and `POST /flows/state`, `GET /settings` |
-| `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
+| `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `GET /credentials/{type}/{id}`, `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
