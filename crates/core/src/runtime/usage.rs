@@ -129,6 +129,7 @@ mod tests {
         assert!(!drain().contains_key(&flow));
     }
 
+    #[cfg(unix)] // no thread CPU clock elsewhere
     #[test]
     fn measured_polls_add_cpu_without_a_call() {
         let flow = ElementId::with_u64(0xF10_0008);
@@ -144,6 +145,7 @@ mod tests {
         assert!(u.cpu_ns > 0 && u.calls == 0, "{u:?}");
     }
 
+    #[cfg(unix)] // no thread CPU clock elsewhere
     #[test]
     fn thread_cpu_clock_moves_forward() {
         let a = thread_cpu_ns();
