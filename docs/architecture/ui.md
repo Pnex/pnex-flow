@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the groups.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the properties in §7.
 
 ## 2. Concepts
 
@@ -45,7 +45,7 @@ The binary serves only the pages of the App under `/app`, not all of `/app/*`. T
 
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
-The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels are the names of the properties in the Flow file.
+The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels and the fixed lists of values come from the form of the Editor, in English or in French. A property without a label there shows its name in the Flow file. The rules of `switch` and `change` and the environment variables are tables. When the user removes a rule of a `switch`, the other rules keep their wires.
 
 The form also has the credentials of the Node, such as the password of a broker. The App sends only the changed ones, with the next deploy. A saved password shows as a mark, because the runtime never sends it back. An empty field deletes the value. The JSON text never shows a credential.
 
@@ -57,9 +57,13 @@ The user can undo and redo the last 50 changes, also after a deploy. An undo ope
 
 The list at the top of the flow editor opens another Flow or a subflow. The changes that are not deployed stay. In a subflow, the canvas also shows the input, the outputs and the status port. When the user adds or removes a port, the App changes the wires of the Nodes that use the subflow. The palette lists the subflows. It omits a subflow that would hold itself.
 
+The canvas shows the groups, with their name and their colours. When the user moves a group, all its Nodes move. A Node that the user drops in a group joins it. The panel of a Node can create a group around it, or take it out of its group. When the user removes a group, its Nodes stay.
+
 The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
 
 The Flows page can start and stop the Flows when the runtime has `runtimeState.enabled` and `runtimeState.ui`.
+
+With `adminAuth`, the App shows a login form when the runtime refuses a request or the token. The form is over the page, so the changes that are not deployed stay. The App keeps the token where the Editor keeps it (`auth-tokens` in localStorage), so one login is for both. The Shell has a logout button.
 
 The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
 
@@ -68,6 +72,7 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET` and `POST /flows/state`, `GET /settings` |
 | `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `GET /credentials/{type}/{id}`, `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
+| all | Login form and logout | `GET /auth/login`, `POST /auth/token`, `POST /auth/revoke` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
 The App copies the Primitives of pnex-rust (D13). A change to a Primitive goes into pnex-rust first, then into `ui/`. The texts are in `ui/locales/en-US.ftl` and `fr-FR.ftl`, with the same keys (test `locales_have_the_same_keys`).
@@ -102,14 +107,14 @@ To work on the App:
 | `ui/Dioxus.toml` | name, `base_path = "app"`, proxies of `dx serve` |
 | `ui/src/api.rs` | Admin API client and `summarize` (Flow table) |
 | `ui/src/flow.rs` | Flow model of the flow editor |
+| `ui/src/auth.rs` | Session of `adminAuth`: token, login form, logout |
 | `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
 | `ui/src/pages/` | Shell, Flows, Nodes, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
 
 ## 7. Remaining work
 
-- Flow editor of the App: groups, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
-- Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
+- Flow editor of the App: the credentials of `global-config` and of a subflow variable stay in the Editor.
+- Property form of the App: a list for the type of a typed property, such as `propertyType`, and a button to move a rule. The JSON text can do both.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
-- Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

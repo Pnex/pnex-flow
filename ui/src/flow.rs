@@ -4,6 +4,7 @@
 
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use std::collections::HashMap;
 
 pub const NODE_W: f64 = 184.0;
 /// The width of a port of a subflow.
@@ -18,12 +19,16 @@ pub const ZOOM_MAX: f64 = 2.0;
 pub const NEW_FLOW: &str = "new";
 
 /// The properties that the canvas owns, and the new credentials: the JSON form does not show them.
-const CANVAS_KEYS: [&str; 7] = ["id", "type", "z", "x", "y", "wires", "credentials"];
+const CANVAS_KEYS: [&str; 8] = ["id", "type", "z", "g", "x", "y", "wires", "credentials"];
 
-/// The same for a node or a flow of the type `kind`: the ports of a subflow are on its canvas.
+/// The same for a node or a flow of the type `kind`: the ports of a subflow and the box of a group are on the canvas.
 fn canvas_keys(kind: &str) -> impl Iterator<Item = &'static str> + Clone + use<> {
-    let ports: &[&str] = if kind == "subflow" { &["in", "out", "status"] } else { &[] };
-    CANVAS_KEYS.iter().chain(ports).copied()
+    let own: &[&str] = match kind {
+        "subflow" => &["in", "out", "status"],
+        "group" => &["nodes", "w", "h"],
+        _ => &[],
+    };
+    CANVAS_KEYS.iter().chain(own).copied()
 }
 
 /// A node type, from the `registerType` call of its editor file.
@@ -48,6 +53,15 @@ pub struct NodeDef {
     /// The credentials with their type, `text` or `password`.
     #[serde(default)]
     pub credentials: Map<String, Value>,
+    /// The labels of the properties, from the form of the Editor in the language of the user.
+    #[serde(default)]
+    pub labels: HashMap<String, String>,
+    /// The properties with a fixed list of values: each value with its label.
+    #[serde(default)]
+    pub choices: HashMap<String, Vec<(String, String)>>,
+    /// The words of the rules of `switch` and `change`.
+    #[serde(default)]
+    pub words: HashMap<String, String>,
 }
 
 /// How the form shows a property. It follows the value, so the form never changes its JSON type.
@@ -64,8 +78,197 @@ pub enum FieldKind {
         kind: String,
         nodes: Vec<ConfigNode>,
     },
+    /// One of a fixed list of values, each with its label.
+    Choice(Vec<(String, String)>),
+    /// A list with an object for each row.
+    Rows(Rows),
     /// A list, an object or `null`.
     Json,
+}
+
+/// The lists that the form shows as a table.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Rows {
+    Switch,
+    Change,
+    Env,
+}
+
+/// A cell of a row. `word` is the key of its label in `NodeDef::words`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Column {
+    pub key: &'static str,
+    pub word: &'static str,
+    pub kind: ColumnKind,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ColumnKind {
+    Text,
+    Flag,
+    /// The values, then the one of a new row.
+    Choice(&'static [&'static str], &'static str),
+}
+
+const COMPARE_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "jsonata", "env", "prev"];
+const COUNT_TYPES: &[&str] = &["flow", "global", "num", "jsonata", "env"];
+const VALUE_TYPES: &[&str] = &["string", "number", "boolean", "array", "buffer", "object", "json", "undefined", "null"];
+const PLACE_TYPES: &[&str] = &["msg", "flow", "global"];
+const SET_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env"];
+const SEARCH_TYPES: &[&str] = &["msg", "flow", "global", "str", "re", "num", "bool", "env"];
+const REPLACE_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "env"];
+const ENV_TYPES: &[&str] = &["str", "num", "bool", "json", "bin", "env", "jsonata"];
+const OPERATORS: &[&str] = &[
+    "eq",
+    "neq",
+    "lt",
+    "lte",
+    "gt",
+    "gte",
+    "hask",
+    "btwn",
+    "cont",
+    "regex",
+    "true",
+    "false",
+    "null",
+    "nnull",
+    "istype",
+    "empty",
+    "nempty",
+    "head",
+    "index",
+    "tail",
+    "jsonata_exp",
+    "else",
+];
+
+impl Rows {
+    fn of(kind: &str, key: &str, value: &Value) -> Option<Self> {
+        let rows = match (kind, key) {
+            ("switch", "rules") => Self::Switch,
+            ("change", "rules") => Self::Change,
+            (_, "env") => Self::Env,
+            _ => return None,
+        };
+        value.as_array().is_some_and(|all| all.iter().all(Value::is_object)).then_some(rows)
+    }
+
+    /// The cells of a row: they follow its operator, as in the Editor.
+    pub fn columns(self, row: &Value) -> Vec<Column> {
+        use ColumnKind::{Choice, Flag, Text};
+        let column = |key, word, kind| Column { key, word, kind };
+        let typed =
+            |value, kind_key, word, types, new| [column(kind_key, word, Choice(types, new)), column(value, word, Text)];
+        let op = text(row, "t");
+        let mut all = Vec::new();
+        match self {
+            Self::Switch => {
+                all.push(column("t", "rule", Choice(OPERATORS, "eq")));
+                match op {
+                    "true" | "false" | "null" | "nnull" | "empty" | "nempty" | "else" => {}
+                    "btwn" | "index" => {
+                        all.extend(typed("v", "vt", "", COMPARE_TYPES, "num"));
+                        all.extend(typed("v2", "v2t", "and", COMPARE_TYPES, "num"));
+                    }
+                    "head" | "tail" => all.extend(typed("v", "vt", "", COUNT_TYPES, "num")),
+                    "istype" => all.push(column("vt", "", Choice(VALUE_TYPES, "string"))),
+                    "jsonata_exp" => all.extend(typed("v", "vt", "", &["jsonata"], "jsonata")),
+                    _ => all.extend(typed("v", "vt", "", COMPARE_TYPES, "str")),
+                }
+                if op == "regex" {
+                    all.push(column("case", "ignorecase", Flag));
+                }
+            }
+            Self::Change => {
+                all.push(column("t", "rule", Choice(&["set", "change", "delete", "move"], "set")));
+                all.extend(typed("p", "pt", "", PLACE_TYPES, "msg"));
+                match op {
+                    "set" => {
+                        all.extend(typed("to", "tot", "toValue", SET_TYPES, "str"));
+                        all.push(column("dc", "deepCopy", Flag));
+                    }
+                    "change" => {
+                        all.extend(typed("from", "fromt", "search", SEARCH_TYPES, "str"));
+                        all.extend(typed("to", "tot", "replace", REPLACE_TYPES, "str"));
+                    }
+                    "move" => all.extend(typed("to", "tot", "to", PLACE_TYPES, "msg")),
+                    _ => {}
+                }
+            }
+            Self::Env => {
+                all.push(column("name", "name", Text));
+                all.push(column("type", "type", Choice(ENV_TYPES, "str")));
+                // The value of a credential is not in the flows.
+                if text(row, "type") != "cred" {
+                    all.push(column("value", "value", Text));
+                }
+            }
+        }
+        all
+    }
+
+    pub fn new_row(self) -> Value {
+        match self {
+            Self::Switch => json!({"t": "eq", "v": "", "vt": "str"}),
+            Self::Change => json!({"t": "set", "p": "payload", "pt": "msg", "to": "", "tot": "str"}),
+            Self::Env => json!({"name": "", "value": "", "type": "str"}),
+        }
+    }
+
+    /// Changes a cell. A new operator removes the cells that it does not have and adds its own.
+    pub fn set(self, row: &mut Value, key: &str, value: Value) {
+        row[key] = value;
+        if key == "t" {
+            let columns = self.columns(row);
+            let Some(row) = row.as_object_mut() else { return };
+            row.retain(|k, _| columns.iter().any(|c| c.key == k));
+            for column in &columns {
+                match &column.kind {
+                    ColumnKind::Text => _ = row.entry(column.key).or_insert(json!("")),
+                    ColumnKind::Choice(values, new) => {
+                        let known = row.get(column.key).and_then(Value::as_str).is_some_and(|v| values.contains(&v));
+                        if !known {
+                            row.insert(column.key.into(), json!(new));
+                        }
+                    }
+                    ColumnKind::Flag => {}
+                }
+            }
+        }
+        if self == Self::Switch && row["t"] == "istype" {
+            row["v"] = row["vt"].clone();
+        }
+    }
+}
+
+/// Removes an output of a node with its wires. The outputs after it keep theirs.
+pub fn remove_output(flows: &mut [Value], id: &str, port: usize) {
+    if let Some(Value::Array(wires)) = find_mut(flows, id).and_then(|n| n.get_mut("wires"))
+        && port < wires.len()
+    {
+        wires.remove(port);
+    } else {
+        return;
+    }
+    // A subflow keeps the wires to its own ports.
+    retain_port_wires(flows, |input, w| input || text(w, "id") != id || wire_end(w).1 != port);
+    for subflow in flows.iter_mut().filter(|v| text(v, "type") == "subflow") {
+        let mut ports: Vec<&mut Value> = Vec::new();
+        for (key, value) in subflow.as_object_mut().into_iter().flatten() {
+            match (key.as_str(), value) {
+                ("out", Value::Array(out)) => ports.extend(out),
+                ("status", status) => ports.push(status),
+                _ => {}
+            }
+        }
+        for wire in ports.into_iter().filter_map(|p| p.get_mut("wires")?.as_array_mut()).flatten() {
+            let old = wire_end(wire).1;
+            if text(wire, "id") == id && old > port {
+                wire["port"] = json!(old - 1);
+            }
+        }
+    }
 }
 
 /// A configuration node, such as an MQTT broker: it has no place on the canvas.
@@ -128,10 +331,22 @@ pub fn forget_credentials(flows: &mut [Value], sent: &[Value]) {
     }
 }
 
+/// A property that the form of the Editor does not show.
+fn is_internal(kind: &str, key: &str, value: &Value) -> bool {
+    match (kind, key) {
+        // One for each rule.
+        ("switch", "outputs") => true,
+        // The only rule of an old `change`.
+        ("change", "action" | "property" | "from" | "to" | "reg") => *value == "" || *value == false,
+        _ => false,
+    }
+}
+
 /// The form of a node: its own properties, then those of its type that it does not have.
 pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
     let node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
-    let hidden = canvas_keys(find(flows, id).map_or("", |v| text(v, "type")));
+    let node_kind = find(flows, id).map_or("", |v| text(v, "type"));
+    let hidden = canvas_keys(node_kind);
     let mut all = node;
     if let Some(def) = def {
         for (key, value) in def.defaults.iter().chain(def.config.iter().map(|(k, _)| (k, &Value::Null))) {
@@ -139,7 +354,7 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
         }
     }
     all.into_iter()
-        .filter(|(key, _)| !hidden.clone().any(|k| k == key))
+        .filter(|(key, value)| !hidden.clone().any(|k| k == key) && !is_internal(node_kind, key, value))
         .map(|(key, value)| {
             let config = def.and_then(|d| d.config.get(&key)).and_then(Value::as_str);
             let kind = match (&value, config) {
@@ -148,10 +363,13 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
                     FieldKind::Config { kind: kind.to_owned(), nodes }
                 }
                 (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
-                (Value::String(_), _) => FieldKind::Text,
+                (Value::String(_), _) => match def.and_then(|d| d.choices.get(&key)) {
+                    Some(choices) => FieldKind::Choice(choices.clone()),
+                    None => FieldKind::Text,
+                },
                 (Value::Number(_), _) => FieldKind::Number,
                 (Value::Bool(_), _) => FieldKind::Bool,
-                _ => FieldKind::Json,
+                _ => Rows::of(node_kind, &key, &value).map_or(FieldKind::Json, FieldKind::Rows),
             };
             Field { key, kind }
         })
@@ -420,6 +638,9 @@ pub fn subflow_defs(flows: &[Value], z: &str) -> Vec<NodeDef> {
         .iter()
         .filter(|v| text(v, "type") == "subflow" && !holds(text(v, "id")))
         .map(|v| NodeDef {
+            labels: HashMap::new(),
+            choices: HashMap::new(),
+            words: HashMap::new(),
             kind: format!("subflow:{}", text(v, "id")),
             label: tab(flows, text(v, "id")).map(|t| t.0).unwrap_or_default(),
             category: "subflows".to_owned(),
@@ -540,6 +761,190 @@ pub fn move_node(flows: &mut [Value], id: &str, x: f64, y: f64) {
         node["x"] = json!(x.round() as i64);
         node["y"] = json!(y.round() as i64);
     }
+    store_boxes(flows, id);
+}
+
+/// A group of nodes, ready to draw. `at` is its left top corner.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GroupView {
+    pub id: String,
+    pub name: String,
+    pub at: (f64, f64),
+    pub size: (f64, f64),
+    pub fill: Option<String>,
+    pub stroke: Option<String>,
+}
+
+impl GroupView {
+    fn contains(&self, p: (f64, f64)) -> bool {
+        (self.at.0..=self.at.0 + self.size.0).contains(&p.0) && (self.at.1..=self.at.1 + self.size.1).contains(&p.1)
+    }
+}
+
+/// The nodes in a group, also those in the groups that it holds.
+fn members(flows: &[Value], group: &str) -> Vec<String> {
+    let (mut seen, mut next) = (Vec::new(), vec![group.to_owned()]);
+    while let Some(id) = next.pop() {
+        if !seen.contains(&id) {
+            next.extend(flows.iter().filter(|v| text(v, "g") == id).map(|v| text(v, "id").to_owned()));
+            seen.push(id);
+        }
+    }
+    seen.retain(|id| id != group);
+    seen
+}
+
+/// The groups of the tab `z`, the outer ones first. A group is as large as the App draws its nodes.
+pub fn groups(flows: &[Value], z: &str, nodes: &[NodeView]) -> Vec<GroupView> {
+    const PADDING: f64 = 20.0;
+    const LABEL: f64 = 20.0;
+    let mut views: Vec<(usize, GroupView)> = flows
+        .iter()
+        .filter(|v| text(v, "type") == "group" && text(v, "z") == z)
+        .map(|v| {
+            let members = members(flows, text(v, "id"));
+            let inside: Vec<_> = nodes.iter().filter(|n| members.contains(&n.id)).collect();
+            let number = |key: &str| v.get(key).and_then(Value::as_f64).unwrap_or_default();
+            let style = |key: &str| v["style"][key].as_str().filter(|c| !c.is_empty()).map(str::to_owned);
+            // An empty group keeps the box that it had.
+            let (at, size) = if inside.is_empty() {
+                ((number("x"), number("y")), (number("w").max(NODE_W), number("h").max(NODE_H)))
+            } else {
+                let min = |f: fn(&NodeView) -> f64| inside.iter().map(|n| f(n)).fold(f64::INFINITY, f64::min);
+                let max = |f: fn(&NodeView) -> f64| inside.iter().map(|n| f(n)).fold(f64::NEG_INFINITY, f64::max);
+                let depth = nesting(flows, &members) as f64;
+                let padding = PADDING * (depth + 1.0);
+                let at = (min(NodeView::left) - padding, min(NodeView::top) - padding - LABEL * (depth + 1.0));
+                let end = (max(|n| n.left() + n.width()) + padding, max(|n| n.top() + n.height()) + padding);
+                (at, (end.0 - at.0, end.1 - at.1))
+            };
+            let view = GroupView {
+                id: text(v, "id").to_owned(),
+                name: text(v, "name").to_owned(),
+                at,
+                size,
+                fill: style("fill"),
+                stroke: style("stroke"),
+            };
+            (members.len(), view)
+        })
+        .collect();
+    views.sort_by_key(|(members, _)| std::cmp::Reverse(*members));
+    views.into_iter().map(|(_, view)| view).collect()
+}
+
+/// The number of levels of groups in `members`.
+fn nesting(flows: &[Value], members: &[String]) -> usize {
+    let mut level: Vec<&str> = Vec::new();
+    let groups: Vec<&Value> =
+        members.iter().filter_map(|id| find(flows, id)).filter(|v| text(v, "type") == "group").collect();
+    let mut depth = 0;
+    // The first level has its parent out of `members`.
+    let mut next: Vec<&str> =
+        groups.iter().filter(|v| !members.iter().any(|m| m == text(v, "g"))).map(|v| text(v, "id")).collect();
+    while !next.is_empty() && depth <= groups.len() {
+        depth += 1;
+        level.clone_from(&next);
+        next = groups.iter().filter(|v| level.contains(&text(v, "g"))).map(|v| text(v, "id")).collect();
+    }
+    depth
+}
+
+/// Writes the boxes of the groups that hold `id`, for the Editor.
+fn store_boxes(flows: &mut [Value], id: &str) {
+    let Some(node) = find(flows, id) else { return };
+    let (z, mut group) = (text(node, "z").to_owned(), text(node, "g").to_owned());
+    if group.is_empty() {
+        return;
+    }
+    let views = groups(flows, &z, &nodes(flows, &z, &[]));
+    for _ in 0..views.len() {
+        let Some(view) = views.iter().find(|v| v.id == group) else { return };
+        let Some(node) = find_mut(flows, &group) else { return };
+        for (key, value) in [("x", view.at.0), ("y", view.at.1), ("w", view.size.0), ("h", view.size.1)] {
+            node[key] = json!(value.round() as i64);
+        }
+        group = text(node, "g").to_owned();
+    }
+}
+
+/// `None` for a node that has no place on the canvas, then the group of the node.
+pub fn group_of(flows: &[Value], id: &str) -> Option<Option<String>> {
+    let node = find(flows, id).filter(|v| v.get("x").is_some() && text(v, "type") != "group")?;
+    Some(Some(text(node, "g")).filter(|g| !g.is_empty()).map(str::to_owned))
+}
+
+/// Moves a group with all that it holds.
+pub fn move_group(flows: &mut [Value], id: &str, by: (f64, f64)) {
+    let mut all = members(flows, id);
+    all.push(id.to_owned());
+    for node in flows.iter_mut().filter(|v| all.iter().any(|id| id == text(v, "id"))) {
+        for (key, by) in [("x", by.0), ("y", by.1)] {
+            if let Some(old) = node.get(key).and_then(Value::as_f64) {
+                node[key] = json!((old + by).round() as i64);
+            }
+        }
+    }
+    store_boxes(flows, id);
+}
+
+/// A new group around one node.
+pub fn add_group(flows: &mut Vec<Value>, id: &str, node: &str) {
+    let Some(z) = find(flows, node).map(|v| text(v, "z").to_owned()) else { return };
+    flows.push(json!({
+        "id": id, "type": "group", "z": z, "name": "", "style": {"label": true}, "nodes": [], "x": 0, "y": 0, "w": 0, "h": 0
+    }));
+    join_group(flows, node, id);
+}
+
+pub fn join_group(flows: &mut [Value], node: &str, group: &str) {
+    if let Some(Value::Array(nodes)) = find_mut(flows, group).and_then(|g| g.get_mut("nodes")) {
+        nodes.push(json!(node));
+        if let Some(node) = find_mut(flows, node) {
+            node["g"] = json!(group);
+        }
+        store_boxes(flows, node);
+    }
+}
+
+pub fn leave_group(flows: &mut [Value], id: &str) {
+    let Some(Value::Object(node)) = find_mut(flows, id) else { return };
+    let Some(Value::String(group)) = node.remove("g") else { return };
+    if let Some(Value::Array(nodes)) = find_mut(flows, &group).and_then(|g| g.get_mut("nodes")) {
+        nodes.retain(|n| n != id);
+    }
+    if let Some(member) = members(flows, &group).first().cloned() {
+        store_boxes(flows, &member);
+    }
+}
+
+/// The smallest group at a point that the node can join: a node that is in a group stays there.
+pub fn group_to_join(flows: &[Value], z: &str, id: &str) -> Option<String> {
+    if group_of(flows, id)?.is_some() {
+        return None;
+    }
+    let nodes = nodes(flows, z, &[]);
+    let at = nodes.iter().find(|n| n.id == id).map(|n| (n.x, n.y))?;
+    groups(flows, z, &nodes).into_iter().rfind(|g| g.contains(at)).map(|g| g.id)
+}
+
+/// Removes a group. Its nodes stay, in the group that held it if there is one.
+fn ungroup(flows: &mut Vec<Value>, id: &str) {
+    let parent = find(flows, id).map(|v| text(v, "g").to_owned()).unwrap_or_default();
+    flows.retain(|v| text(v, "id") != id);
+    let mut children = Vec::new();
+    for node in flows.iter_mut().filter(|v| text(v, "g") == id).filter_map(Value::as_object_mut) {
+        children.push(node["id"].clone());
+        if parent.is_empty() {
+            node.remove("g");
+        } else {
+            node.insert("g".into(), json!(parent));
+        }
+    }
+    if let Some(Value::Array(nodes)) = find_mut(flows, &parent).and_then(|g| g.get_mut("nodes")) {
+        nodes.retain(|n| n != id);
+        nodes.extend(children);
+    }
 }
 
 /// Adds the wire, or removes it when it is there.
@@ -577,6 +982,9 @@ fn toggle_node_wire(flows: &mut [Value], from: &str, port: usize, to: &str) {
 pub fn remove_node(flows: &mut Vec<Value>, id: &str) {
     if let Some((subflow, port)) = port_of(id) {
         return remove_port(flows, subflow, port);
+    }
+    if find(flows, id).is_some_and(|v| text(v, "type") == "group") {
+        return ungroup(flows, id);
     }
     retain_port_wires(flows, |_, w| text(w, "id") != id);
     flows.retain(|v| text(v, "id") != id);
@@ -975,6 +1383,141 @@ mod tests {
         assert_eq!(kinds("t"), ["subflow:s", "subflow:o"]);
         assert_eq!(kinds("o"), ["subflow:s"]);
         assert!(kinds("s").is_empty());
+    }
+
+    /// `outer` holds the node `c` and the group `inner`, which holds `a` and `b`. `d` is free.
+    fn grouped() -> Vec<Value> {
+        serde_json::from_value(json!([
+            {"id": "t", "type": "tab", "label": "Main"},
+            {"id": "inner", "type": "group", "z": "t", "g": "outer", "name": "In", "nodes": ["a", "b"], "x": 0, "y": 0, "w": 0, "h": 0},
+            {"id": "outer", "type": "group", "z": "t", "name": "Out", "style": {"stroke": "#f00"}, "nodes": ["c", "inner"], "x": 0, "y": 0, "w": 0, "h": 0},
+            {"id": "a", "type": "inject", "z": "t", "g": "inner", "x": 200, "y": 200, "wires": [[]]},
+            {"id": "b", "type": "debug", "z": "t", "g": "inner", "x": 500, "y": 200, "wires": []},
+            {"id": "c", "type": "debug", "z": "t", "g": "outer", "x": 200, "y": 400, "wires": []},
+            {"id": "d", "type": "debug", "z": "t", "x": 900, "y": 900, "wires": []}
+        ]))
+        .unwrap()
+    }
+
+    fn boxes(flows: &[Value]) -> Vec<GroupView> {
+        groups(flows, "t", &nodes(flows, "t", &[]))
+    }
+
+    #[test]
+    fn a_group_is_around_its_nodes_and_groups() {
+        let views = boxes(&grouped());
+        assert_eq!(views.iter().map(|g| g.name.as_str()).collect::<Vec<_>>(), ["Out", "In"]);
+        let (outer, inner) = (&views[0], &views[1]);
+        assert_eq!((inner.at, inner.size), ((88.0, 136.0), (524.0, 108.0)));
+        assert!(outer.contains(inner.at) && outer.contains((inner.at.0 + inner.size.0, inner.at.1 + inner.size.1)));
+        assert_eq!(outer.stroke.as_deref(), Some("#f00"));
+    }
+
+    #[test]
+    fn a_group_moves_with_all_its_nodes() {
+        let mut f = grouped();
+        let before = boxes(&f);
+        move_group(&mut f, "outer", (40.0, -20.0));
+        assert_eq!(
+            [&f[3]["x"], &f[3]["y"], &f[5]["y"], &f[6]["x"]],
+            [200 + 40, 180, 380, 900].map(|n| json!(n)).each_ref()
+        );
+        assert_eq!(boxes(&f)[1].at, (before[1].at.0 + 40.0, before[1].at.1 - 20.0));
+        move_node(&mut f, "b", 900.0, 180.0);
+        assert_eq!((&f[1]["w"], f[2]["w"].as_f64()), (&json!(884), Some(boxes(&f)[0].size.0)));
+    }
+
+    #[test]
+    fn a_node_joins_and_leaves_a_group() {
+        let mut f = grouped();
+        assert_eq!((group_to_join(&f, "t", "d"), group_to_join(&f, "t", "a")), (None, None));
+        move_node(&mut f, "d", 350.0, 200.0);
+        assert_eq!(group_to_join(&f, "t", "d").as_deref(), Some("inner"));
+        join_group(&mut f, "d", "inner");
+        assert_eq!((&f[1]["nodes"], group_of(&f, "d")), (&json!(["a", "b", "d"]), Some(Some("inner".into()))));
+        leave_group(&mut f, "d");
+        assert_eq!((&f[1]["nodes"], group_of(&f, "d")), (&json!(["a", "b"]), Some(None)));
+        add_group(&mut f, "new", "d");
+        assert_eq!((&f[7]["nodes"], &f[7]["w"], &f[6]["g"]), (&json!(["d"]), &json!(224), &json!("new")));
+        assert_eq!((group_of(&f, "new"), group_of(&f, "t")), (None, None));
+    }
+
+    #[test]
+    fn a_removed_group_leaves_its_nodes() {
+        let mut f = grouped();
+        remove_node(&mut f, "inner");
+        assert_eq!((&f[1]["nodes"], &f[2]["g"]), (&json!(["c", "a", "b"]), &json!("outer")));
+        remove_node(&mut f, "outer");
+        assert_eq!(f.len(), 5);
+        assert!(!serde_json::to_string(&f).unwrap().contains("outer"));
+        let mut f = grouped();
+        remove_flow(&mut f, "t");
+        assert!(f.is_empty());
+    }
+
+    #[test]
+    fn a_group_that_holds_itself_does_not_block() {
+        let mut f = grouped();
+        f[2]["g"] = json!("inner");
+        assert_eq!(boxes(&f).len(), 2);
+        move_group(&mut f, "inner", (20.0, 0.0));
+        assert_eq!(f[3]["x"], json!(220));
+    }
+
+    #[test]
+    fn a_new_operator_changes_the_cells_of_its_row() {
+        let mut row = Rows::Switch.new_row();
+        for (op, expected) in [
+            ("btwn", json!({"t": "btwn", "v": "", "vt": "str", "v2": "", "v2t": "num"})),
+            ("head", json!({"t": "head", "v": "", "vt": "num"})),
+            ("istype", json!({"t": "istype", "v": "string", "vt": "string"})),
+            ("else", json!({"t": "else"})),
+            ("regex", json!({"t": "regex", "v": "", "vt": "str"})),
+        ] {
+            Rows::Switch.set(&mut row, "t", json!(op));
+            assert_eq!(row, expected);
+        }
+        let mut row = Rows::Change.new_row();
+        Rows::Change.set(&mut row, "t", json!("delete"));
+        assert_eq!(row, json!({"t": "delete", "p": "payload", "pt": "msg"}));
+        // The other cells do not touch a key that the table does not know.
+        let mut row = json!({"name": "A", "type": "cred", "ui": {"type": "input"}});
+        Rows::Env.set(&mut row, "name", json!("B"));
+        assert_eq!(row, json!({"name": "B", "type": "cred", "ui": {"type": "input"}}));
+        assert_eq!(Rows::Env.columns(&row).len(), 2);
+    }
+
+    #[test]
+    fn a_removed_output_keeps_the_wires_of_the_others() {
+        let mut f: Vec<Value> = serde_json::from_value(json!([
+            {"id": "s", "type": "subflow", "out": [{"wires": [{"id": "n", "port": 0}]}, {"wires": [{"id": "n", "port": 2}]}]},
+            {"id": "n", "type": "switch", "z": "s", "outputs": 3, "x": 1, "y": 1, "wires": [["a"], ["b"], ["c"]]}
+        ]))
+        .unwrap();
+        remove_output(&mut f, "n", 3);
+        assert_eq!(f[1]["wires"], json!([["a"], ["b"], ["c"]]));
+        remove_output(&mut f, "n", 0);
+        assert_eq!(f[1]["wires"], json!([["b"], ["c"]]));
+        assert_eq!(f[0]["out"], json!([{"wires": []}, {"wires": [{"id": "n", "port": 1}]}]));
+    }
+
+    #[test]
+    fn a_table_or_a_list_shows_only_a_value_of_its_form() {
+        let mut f: Vec<Value> = serde_json::from_value(json!([
+            {"id": "n", "type": "switch", "outputs": 1, "rules": [{"t": "else"}], "checkall": "true"}
+        ]))
+        .unwrap();
+        let choices = json!({"checkall": [["true", "All"], ["false", "First"]]});
+        let def: NodeDef = serde_json::from_value(json!({"type": "switch", "choices": choices})).unwrap();
+        let kinds =
+            |f: &[Value]| fields(f, "n", Some(&def)).into_iter().map(|f| (f.key, f.kind)).collect::<HashMap<_, _>>();
+        let all = kinds(&f);
+        assert_eq!(all["rules"], FieldKind::Rows(Rows::Switch));
+        assert!(matches!(&all["checkall"], FieldKind::Choice(c) if c.len() == 2) && !all.contains_key("outputs"));
+        f[0]["rules"] = json!([1]);
+        f[0]["checkall"] = json!(true);
+        let all = kinds(&f);
+        assert_eq!((&all["rules"], &all["checkall"]), (&FieldKind::Json, &FieldKind::Bool));
     }
 
     #[test]

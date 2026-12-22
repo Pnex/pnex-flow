@@ -1,14 +1,14 @@
 //! Flow editor of the App: the canvas of pnex-rust (`flow_editor/`) on the
 //! flows of the Admin API. It edits the nodes of one tab or subflow and deploys all flows.
-//! Groups stay in the Node-RED editor.
 
 use super::LoadState;
 use crate::api::{self, DeployError};
 use crate::app::Route;
+use crate::auth;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, FieldKind, History, NodeDef, NodeView, Port};
+use crate::flow::{self, ColumnKind, FieldKind, GroupView, History, NodeDef, NodeView, Port, Rows};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use serde_json::{Map, Value};
@@ -19,9 +19,25 @@ const CANVAS: &str = "flow-canvas";
 #[derive(Clone, PartialEq)]
 enum Gesture {
     Idle,
-    Pan { from: (f64, f64), pan: (f64, f64) },
-    Drag { id: String, grab: (f64, f64) },
-    Wire { id: String, port: usize, at: (f64, f64) },
+    Pan {
+        from: (f64, f64),
+        pan: (f64, f64),
+    },
+    Drag {
+        id: String,
+        grab: (f64, f64),
+        moved: bool,
+    },
+    /// `last` is the graph point of the last step.
+    DragGroup {
+        id: String,
+        last: (f64, f64),
+    },
+    Wire {
+        id: String,
+        port: usize,
+        at: (f64, f64),
+    },
 }
 
 /// A wire of the canvas: source, port, target.
@@ -123,9 +139,14 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     let mut show_debug = use_signal(|| false);
     let debug_count = cx.comms.debug.read().len();
     let mut defs_error = use_signal(|| None::<String>);
-    use_future(move || async move {
+    // Again after a login.
+    use_resource(move || async move {
+        auth::SESSION();
         match api::node_defs().await {
-            Ok(defs) => cx.defs.set(defs),
+            Ok(defs) => {
+                cx.defs.set(defs);
+                defs_error.set(None);
+            }
             Err(e) => defs_error.set(Some(e)),
         }
     });
@@ -157,7 +178,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     // A drag is one edit, so it is recorded at its end.
     use_effect(move || {
         let flows = cx.flows.read();
-        if !matches!(*cx.gesture.read(), Gesture::Drag { .. }) {
+        if !matches!(*cx.gesture.read(), Gesture::Drag { .. } | Gesture::DragGroup { .. }) {
             cx.history.with_mut(|h| h.record(&flows));
         }
     });
@@ -238,8 +259,13 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     };
     let nodes = flow::nodes(&cx.flows.read(), &flow.read(), &cx.defs.read());
     let empty = nodes.is_empty();
+    let groups = flow::groups(&cx.flows.read(), &flow.read(), &nodes);
     // A port of a subflow has no properties.
-    let selected = cx.selected.read().clone().filter(|id| nodes.iter().any(|n| n.id == *id && n.port.is_none()));
+    let selected = cx
+        .selected
+        .read()
+        .clone()
+        .filter(|id| nodes.iter().any(|n| n.id == *id && n.port.is_none()) || groups.iter().any(|g| g.id == *id));
     let (tabs, _) = api::summarize(&cx.flows.read());
     let subflow = tabs.iter().any(|f| f.subflow && f.id == *flow.read());
 
@@ -386,7 +412,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 }
             }
             div { class: "relative min-h-0 flex-1",
-                Canvas { cx, nodes: nodes.clone(), locked, subflow, on_undo: move |undo| travel.call(undo) }
+                Canvas { cx, flow, nodes: nodes.clone(), groups, locked, subflow, on_undo: move |undo| travel.call(undo) }
                 if empty {
                     div { class: "pointer-events-none absolute inset-0 flex items-center justify-center",
                         p { class: "rounded-lg border border-line bg-surface px-4 py-2 text-sm text-slate", {t!("editor-empty")} }
@@ -488,7 +514,9 @@ fn fit(mut cx: Cx, nodes: &[NodeView]) {
 #[component]
 fn Canvas(
     mut cx: Cx,
+    flow: ReadSignal<String>,
     nodes: ReadSignal<Vec<NodeView>>,
+    groups: Vec<GroupView>,
     locked: bool,
     subflow: bool,
     /// `true` to undo, `false` to redo.
@@ -526,19 +554,36 @@ fn Canvas(
         match gesture {
             Gesture::Idle => {}
             Gesture::Pan { from, pan } => cx.pan.set((pan.0 + p.0 - from.0, pan.1 + p.1 - from.1)),
-            Gesture::Drag { id, grab } => {
+            Gesture::Drag { id, grab, .. } => {
                 let g = flow::to_graph(p, pan, zoom);
                 let (x, y) = (flow::snap(g.0 - grab.0), flow::snap(g.1 - grab.1));
                 // A click without a move must not make the flow dirty.
                 if nodes.peek().iter().any(|n| n.id == id && (flow::snap(n.x), flow::snap(n.y)) != (x, y)) {
                     cx.flows.with_mut(|f| flow::move_node(f, &id, x, y));
+                    cx.gesture.set(Gesture::Drag { id, grab, moved: true });
+                }
+            }
+            Gesture::DragGroup { id, last } => {
+                let g = flow::to_graph(p, pan, zoom);
+                let by = (flow::snap(g.0 - last.0), flow::snap(g.1 - last.1));
+                if by != (0.0, 0.0) {
+                    cx.flows.with_mut(|f| flow::move_group(f, &id, by));
+                    cx.gesture.set(Gesture::DragGroup { id, last: (last.0 + by.0, last.1 + by.1) });
                 }
             }
             Gesture::Wire { id, port, .. } => cx.gesture.set(Gesture::Wire { id, port, at: p }),
         }
     };
     let on_up = move |_: PointerEvent| {
-        if let Gesture::Wire { id, port, at } = cx.gesture.replace(Gesture::Idle) {
+        let gesture = cx.gesture.replace(Gesture::Idle);
+        // As in the Editor, a node that the user drops in a group joins it.
+        if let Gesture::Drag { id, moved: true, .. } = &gesture {
+            let group = flow::group_to_join(&cx.flows.peek(), &flow.peek(), id);
+            if let Some(group) = group {
+                cx.flows.with_mut(|f| flow::join_group(f, id, &group));
+            }
+        }
+        if let Gesture::Wire { id, port, at } = gesture {
             let nodes = nodes.peek();
             let target = flow::node_at(&nodes, flow::to_graph(at, pan, zoom)).filter(|n| n.has_input);
             if let Some(target) = target {
@@ -612,6 +657,9 @@ fn Canvas(
             }
             rect { width: "100%", height: "100%", fill: "url(#flow-grid)" }
             g { transform: "translate({pan.0} {pan.1}) scale({zoom})",
+                for group in groups {
+                    Group { key: "{group.id}", cx, group: group.clone(), locked }
+                }
                 for (wire, d) in wires {
                     WirePath { key: "{wire.0}-{wire.1}-{wire.2}", cx, wire: wire.clone(), d }
                 }
@@ -628,6 +676,40 @@ fn Canvas(
             onclick: move |_| fit(cx, &nodes.peek()),
             icons::Maximize { class: "h-4 w-4" }
             {t!("editor-fit")}
+        }
+    }
+}
+
+/// The box of a group, under its nodes.
+#[component]
+fn Group(mut cx: Cx, group: GroupView, locked: bool) -> Element {
+    let selected = cx.selected.read().as_deref() == Some(group.id.as_str());
+    let id = group.id.clone();
+    let stroke = group.stroke.clone().unwrap_or_else(|| "var(--color-line-strong)".to_owned());
+    rsx! {
+        g {
+            transform: "translate({group.at.0} {group.at.1})",
+            style: if locked { "cursor: pointer" } else { "cursor: grab" },
+            onpointerdown: move |e| {
+                e.stop_propagation();
+                cx.config.set(None);
+                cx.selected_wire.set(None);
+                cx.selected.set(Some(id.clone()));
+                if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
+                    let last = flow::to_graph(p, (cx.pan)(), (cx.zoom)());
+                    cx.gesture.set(Gesture::DragGroup { id: id.clone(), last });
+                }
+            },
+            rect {
+                width: "{group.size.0}",
+                height: "{group.size.1}",
+                rx: "{graph_style::NODE_RADIUS}",
+                fill: group.fill.clone().unwrap_or_else(|| "var(--color-surface)".to_owned()),
+                "fill-opacity": "0.4",
+                stroke: if selected { graph_style::LINK_ACTIVE.to_owned() } else { stroke },
+                "stroke-width": if selected { "2" } else { "1" },
+            }
+            text { x: "12", y: "20", "font-size": "12", "font-weight": "600", fill: "var(--color-slate)", {short(&group.name, (group.size.0 / 8.0) as usize)} }
         }
     }
 }
@@ -692,7 +774,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                 cx.selected.set(Some(id.clone()));
                 if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
                     let g = flow::to_graph(p, (cx.pan)(), (cx.zoom)());
-                    cx.gesture.set(Gesture::Drag { id: id.clone(), grab: (g.0 - x, g.1 - y) });
+                    cx.gesture.set(Gesture::Drag { id: id.clone(), grab: (g.0 - x, g.1 - y), moved: false });
                 }
             },
             title {
@@ -1037,14 +1119,19 @@ fn PropertyField(
     mut cx: Cx,
     node: String,
     name: String,
+    /// The type of the node, for the words of its form.
+    #[props(default)]
+    of: String,
     kind: FieldKind,
     value: Value,
     locked: bool,
     on_change: EventHandler<Value>,
+    #[props(default)] on_remove_row: EventHandler<usize>,
 ) -> Element {
     let mut bad = use_signal(|| None::<String>);
     let id = format!("{node}-{name}");
     let text = value.as_str().map_or_else(|| value.to_string(), str::to_owned);
+    let label = cx.defs.read().iter().find(|d| d.kind == of).and_then(|d| d.labels.get(&name)).cloned();
     let control = match kind {
         FieldKind::Bool => rsx! {
             input {
@@ -1134,6 +1221,22 @@ fn PropertyField(
                 }
             }
         }
+        FieldKind::Choice(choices) => {
+            let known = choices.iter().any(|(v, _)| *v == text);
+            rsx! {
+                select { id: "{id}", class: ui::INPUT, disabled: locked, onchange: move |e| on_change.call(e.value().into()),
+                    if !known {
+                        option { value: "{text}", selected: true, "{text}" }
+                    }
+                    for (choice, label) in choices {
+                        option { key: "{choice}", value: "{choice}", selected: choice == text, "{label}" }
+                    }
+                }
+            }
+        }
+        FieldKind::Rows(rows) => rsx! {
+            RowsField { cx, id: id.clone(), of: of.clone(), rows, value: value.clone(), locked, on_change, on_remove: on_remove_row }
+        },
         FieldKind::Json => rsx! {
             textarea {
                 id: "{id}",
@@ -1153,10 +1256,157 @@ fn PropertyField(
     };
     rsx! {
         div {
-            label { class: "{ui::FIELD_LABEL} font-mono", r#for: "{id}", "{name}" }
+            if let Some(label) = label {
+                label { class: ui::FIELD_LABEL, r#for: "{id}", title: "{name}", "{label}" }
+            } else {
+                label { class: "{ui::FIELD_LABEL} font-mono", r#for: "{id}", "{name}" }
+            }
             {control}
             if let Some(detail) = bad() {
                 p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
+            }
+        }
+    }
+}
+
+/// A list as a table: the rules of `switch` and `change`, or the environment variables.
+#[component]
+fn RowsField(
+    cx: Cx,
+    id: String,
+    of: String,
+    rows: Rows,
+    value: Value,
+    locked: bool,
+    on_change: EventHandler<Value>,
+    on_remove: EventHandler<usize>,
+) -> Element {
+    let all = value.as_array().cloned().unwrap_or_default();
+    let words = cx.defs.read().iter().find(|d| d.kind == of).map(|d| d.words.clone()).unwrap_or_default();
+    let word = move |key: &str| match key {
+        "name" => t!("editor-row-name"),
+        "type" => t!("editor-row-type"),
+        "value" => t!("editor-row-value"),
+        _ => words.get(key).cloned().unwrap_or_else(|| key.to_owned()),
+    };
+    let choice = |key: &str, choice: &str| match (key, choice) {
+        ("t", "eq") => "==".to_owned(),
+        ("t", "neq") => "!=".to_owned(),
+        ("t", "lt") => "<".to_owned(),
+        ("t", "lte") => "<=".to_owned(),
+        ("t", "gt") => ">".to_owned(),
+        ("t", "gte") => ">=".to_owned(),
+        ("t", "jsonata_exp") => word("exp"),
+        ("t", other) => word(other),
+        (_, other) => other.to_owned(),
+    };
+    let change = {
+        let all = all.clone();
+        move |row: usize, key: &'static str, value: Value| {
+            let mut all = all.clone();
+            rows.set(&mut all[row], key, value);
+            on_change.call(all.into());
+        }
+    };
+    let remove = {
+        let all = all.clone();
+        move |row: usize| {
+            let mut all = all.clone();
+            all.remove(row);
+            on_remove.call(row);
+            on_change.call(all.into());
+        }
+    };
+    let add = {
+        let all = all.clone();
+        move |_| {
+            let mut all = all.clone();
+            all.push(rows.new_row());
+            on_change.call(all.into());
+        }
+    };
+    rsx! {
+        ol { id: "{id}", class: "flex flex-col gap-2",
+            for (i, row) in all.iter().enumerate() {
+                li { key: "{i}", class: "flex items-start gap-2 rounded-md border border-line p-2",
+                    span { class: "pt-2 font-mono text-xs text-slate", "{i + 1}" }
+                    div { class: "flex min-w-0 flex-1 flex-col gap-2",
+                        for column in rows.columns(row) {
+                            {
+                                let change = change.clone();
+                                let key = column.key;
+                                let cell = row.get(key).cloned().unwrap_or_default();
+                                let text = cell.as_str().map_or_else(|| if cell.is_null() { String::new() } else { cell.to_string() }, str::to_owned);
+                                let label = if column.word.is_empty() { word("rule") } else { word(column.word) };
+                                let label = format!("{} {label}", i + 1);
+                                match column.kind {
+                                    ColumnKind::Text => rsx! {
+                                        input {
+                                            key: "{key}",
+                                            class: ui::INPUT,
+                                            r#type: "text",
+                                            aria_label: "{label}",
+                                            placeholder: if rows == Rows::Env { word(column.word) },
+                                            readonly: locked,
+                                            value: "{text}",
+                                            oninput: move |e| change(i, key, e.value().into()),
+                                        }
+                                    },
+                                    ColumnKind::Flag => rsx! {
+                                        label { key: "{key}", class: "flex items-center gap-2 text-sm",
+                                            input {
+                                                r#type: "checkbox",
+                                                class: "h-4 w-4 accent-signal",
+                                                disabled: locked,
+                                                checked: cell == true,
+                                                onchange: move |e| change(i, key, e.checked().into()),
+                                            }
+                                            {word(column.word)}
+                                        }
+                                    },
+                                    ColumnKind::Choice(values, _) => rsx! {
+                                        div { key: "{key}", class: "flex items-center gap-2",
+                                            if !matches!(column.word, "" | "rule" | "type") {
+                                                span { class: "shrink-0 text-sm text-slate", {word(column.word)} }
+                                            }
+                                            select {
+                                                class: ui::INPUT,
+                                                aria_label: "{label}",
+                                                disabled: locked,
+                                                onchange: move |e| change(i, key, e.value().into()),
+                                                if !values.contains(&text.as_str()) {
+                                                    option { value: "{text}", selected: true, "{text}" }
+                                                }
+                                                for value in values.iter().copied() {
+                                                    option { key: "{value}", value: "{value}", selected: value == text, {choice(key, value)} }
+                                                }
+                                            }
+                                        }
+                                    },
+                                }
+                            }
+                        }
+                    }
+                    if !locked {
+                        button {
+                            class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
+                            r#type: "button",
+                            title: t!("editor-row-remove"),
+                            aria_label: t!("editor-row-remove"),
+                            onclick: {
+                                let remove = remove.clone();
+                                move |_| remove(i)
+                            },
+                            icons::Trash2 { class: "h-4 w-4" }
+                        }
+                    }
+                }
+            }
+        }
+        if !locked {
+            button { class: "{ui::BTN_SECONDARY_SM} mt-2", r#type: "button", onclick: add,
+                icons::Plus { class: "h-4 w-4" }
+                {t!("editor-row-add")}
             }
         }
     }
@@ -1182,6 +1432,8 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         })
     };
     let mut new_credentials = use_signal(Map::<String, Value>::new);
+    // The rules of a `switch` that the draft lost: their wires go with them.
+    let mut removed = use_signal(Vec::<usize>::new);
     let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read()) || !new_credentials.read().is_empty();
     // The runtime refuses a node that refers to a missing configuration node.
     let users = flow::users(&cx.flows.read(), &id.read());
@@ -1198,6 +1450,9 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         None
     };
     let is_flow = is_flow.is_some();
+    let is_group = cx.flows.read().iter().any(|v| v["id"] == **id.read() && v["type"] == "group");
+    // `None`: this one cannot be in a group.
+    let group = flow::group_of(&cx.flows.read(), &id.read());
     let title = cx
         .flows
         .read()
@@ -1205,6 +1460,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         .find(|v| v["id"] == **id.read())
         .and_then(|v| v["type"].as_str().map(str::to_owned))
         .unwrap_or_default();
+    let is_switch = title == "switch";
     rsx! {
         aside {
             class: "absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-surface shadow-xl sm:w-96",
@@ -1218,6 +1474,26 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                 div { class: "min-w-0 flex-1",
                     h2 { class: "truncate text-base font-semibold", "{title}" }
                     code { class: "font-mono text-xs text-slate", "{id}" }
+                }
+                if let Some(group) = group.filter(|_| !locked) {
+                    button {
+                        class: ui::BTN_SECONDARY_SM,
+                        onclick: {
+                            let leave = group.is_some();
+                            move |_| {
+                                if leave {
+                                    cx.flows.with_mut(|f| flow::leave_group(f, &id.peek()));
+                                } else if let Some(new) = new_id() {
+                                    cx.flows.with_mut(|f| flow::add_group(f, &new, &id.peek()));
+                                }
+                            }
+                        },
+                        if group.is_some() {
+                            {t!("editor-group-leave")}
+                        } else {
+                            {t!("editor-group-add")}
+                        }
+                    }
                 }
                 button {
                     class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
@@ -1248,13 +1524,19 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                                 key: "{field.key}",
                                 node: id(),
                                 name: field.key.clone(),
+                                of: title.clone(),
                                 kind: field.kind.clone(),
                                 value,
                                 locked,
+                                on_remove_row: move |row| removed.write().push(row),
                                 on_change: move |value: Value| {
                                     error.set(None);
                                     let draft = serde_json::from_str::<Map<String, Value>>(&text.peek());
                                     if let Ok(mut draft) = draft {
+                                        if field.kind == FieldKind::Rows(Rows::Switch) {
+                                            // Each rule has its output.
+                                            draft.insert("outputs".into(), value.as_array().map_or(0, Vec::len).into());
+                                        }
                                         draft.insert(field.key.clone(), value);
                                         text.set(serde_json::to_string_pretty(&draft).unwrap_or_default());
                                     }
@@ -1309,6 +1591,8 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         icons::Trash2 { class: "h-4 w-4" }
                         if is_flow {
                             {t!("editor-flow-delete")}
+                        } else if is_group {
+                            {t!("editor-ungroup")}
                         } else {
                             {t!("editor-delete")}
                         }
@@ -1317,9 +1601,18 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         class: ui::BTN_PRIMARY_SM,
                         disabled: !changed,
                         onclick: move |_| {
-                            let done = cx.flows.with_mut(|f| flow::set_properties(f, &id.peek(), &text.peek()));
+                            let done = cx.flows.with_mut(|f| {
+                                let mut new = f.clone();
+                                for row in removed.peek().iter().filter(|_| is_switch) {
+                                    flow::remove_output(&mut new, &id.peek(), *row);
+                                }
+                                flow::set_properties(&mut new, &id.peek(), &text.peek())?;
+                                *f = new;
+                                Ok::<_, String>(())
+                            });
                             match done {
                                 Ok(()) => {
+                                    removed.write().clear();
                                     let new = new_credentials.take();
                                     cx.flows.with_mut(|f| flow::set_credentials(f, &id.peek(), new));
                                     text.set(flow::properties(&cx.flows.peek(), &id.peek()));

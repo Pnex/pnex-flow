@@ -1,6 +1,7 @@
 //! The live events of the runtime: the websocket `/comms` of the Admin API,
 //! with the `debug` messages and the node statuses.
 
+use crate::auth;
 use dioxus::prelude::*;
 use serde::Deserialize;
 use serde_json::{Map, Value};
@@ -64,6 +65,9 @@ fn plain(value: &Value) -> String {
 #[derive(Deserialize)]
 struct Batch {
     connected: Option<bool>,
+    /// The runtime refused the token.
+    #[serde(default)]
+    refused: bool,
     debug: Vec<DebugMessage>,
     /// By node id.
     status: Map<String, Value>,
@@ -83,6 +87,9 @@ impl Comms {
             // A new connection gets all current statuses again.
             self.status.write().clear();
             self.connected.set(connected);
+        }
+        if batch.refused {
+            *auth::ASKED.write() = true;
         }
         if !batch.status.is_empty() {
             self.status.write().extend(batch.status);
@@ -120,11 +127,13 @@ pub fn use_comms() -> Comms {
 const COMMS_JS: &str = r#"
 window.pnexCommsStop?.();
 let socket, retry, flush, connected = null, debug = [], status = {}, seq = 0, stopped = false;
+// The login form opens one time for each lost session, not at each new try.
+let refused = false, asked = false;
 const later = () => {
   flush ??= setTimeout(() => {
     flush = undefined;
-    dioxus.send({ connected, debug, status });
-    connected = null; debug = []; status = {};
+    dioxus.send({ connected, refused, debug, status });
+    connected = null; refused = false; debug = []; status = {};
   }, 100);
 };
 const connect = () => {
@@ -132,10 +141,18 @@ const connect = () => {
   socket.onopen = () => {
     connected = true; status = {};
     later();
+    // The runtime reads the messages in order, so the subscriptions come after the token.
+    const token = JSON.parse(localStorage.getItem('auth-tokens'))?.access_token;
+    if (token) socket.send(JSON.stringify({ auth: token }));
     for (const topic of ['debug', 'status/#']) socket.send(JSON.stringify({ subscribe: topic }));
   };
   socket.onmessage = (event) => {
     const messages = JSON.parse(event.data);
+    if (messages.auth === 'ok') asked = false;
+    if (messages.auth === 'fail' && !asked) {
+      asked = refused = true;
+      later();
+    }
     if (!Array.isArray(messages)) return;
     for (const { topic, data } of messages) {
       if (topic === 'debug') {

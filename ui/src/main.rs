@@ -6,6 +6,7 @@
 
 mod api;
 mod app;
+mod auth;
 mod comms;
 mod components;
 mod flow;
@@ -27,6 +28,10 @@ fn App() -> Element {
     rsx! {
         document::Link { rel: "icon", r#type: "image/svg+xml", href: asset!("/assets/logo-mark.svg") }
         document::Stylesheet { href: asset!("/assets/tailwind.css") }
-        Router::<Route> {}
+        // No focus goes under the login form. `inert="false"` is inert too, so the attribute must go.
+        div { inert: auth::ASKED().then_some(true), Router::<Route> {} }
+        if auth::ASKED() {
+            auth::Login {}
+        }
     }
 }
