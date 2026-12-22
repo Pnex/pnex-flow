@@ -45,12 +45,16 @@ The binary serves only the pages of the App under `/app`, not all of `/app/*`. T
 
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
+The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
+
+The Flows page can start and stop the Flows when the runtime has `runtimeState.enabled` and `runtimeState.ui`.
+
 The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
 
 | Route | Page | Admin API |
 |---|---|---|
-| `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET /flows/state` |
-| `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy | `GET /flows` (v2), `GET /nodes` (HTML), `POST /flows` (v2, with `rev`) |
+| `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET` and `POST /flows/state`, `GET /settings` |
+| `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
@@ -61,7 +65,7 @@ To work on the App:
 1. Start `pnex-flow` on `127.0.0.1:1888`.
 2. In `ui/`, build the CSS: `bun install`, then `bun run css:build`.
 3. In `ui/`, start `dx serve --platform web --port 8099`. The `[[web.proxy]]` entries of `Dioxus.toml` send the Admin API calls to the runtime.
-4. Open `http://127.0.0.1:8099/app/`. If a deploy gives HTTP 403, set `httpAdminCors.origin` to `http://127.0.0.1:8099` in the `[web]` table of the runtime (origin check, `overview.md` §3.7).
+4. Open `http://127.0.0.1:8099/app/`. If a deploy gives HTTP 403, or the App shows no connection, set `httpAdminCors.origin` to `http://127.0.0.1:8099` in the `[web]` table of the runtime (origin check, `overview.md` §3.7).
 
 `ui/` is a separate cargo workspace with its own `rust-toolchain.toml` (`stable` and `wasm32-unknown-unknown`). `cargo build --all` at the root does not compile it.
 
@@ -86,12 +90,12 @@ To work on the App:
 | `ui/Dioxus.toml` | name, `base_path = "app"`, proxies of `dx serve` |
 | `ui/src/api.rs` | Admin API client and `summarize` (Flow table) |
 | `ui/src/flow.rs` | Flow model of the flow editor |
+| `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
 | `ui/src/pages/` | Shell, Flows, Nodes, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
 
 ## 7. Remaining work
 
-- Flow editor of the App: start an `inject` Node, show the `debug` messages and the Node status of `/comms`, start and stop the Flows.
 - Flow editor of the App: forms for the properties (JSON text today), configuration Nodes, subflows, groups, undo.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.

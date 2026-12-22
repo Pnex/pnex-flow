@@ -6,6 +6,7 @@
 
 mod api;
 mod app;
+mod comms;
 mod components;
 mod flow;
 mod i18n;

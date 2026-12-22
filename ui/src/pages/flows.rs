@@ -11,7 +11,11 @@ use dioxus_i18n::t;
 
 #[component]
 pub fn Flows() -> Element {
-    let mut data = use_resource(|| async { Ok::<_, String>((api::flows().await?, api::flows_state().await?)) });
+    let mut data = use_resource(|| async {
+        Ok::<_, String>((api::flows().await?, api::flows_state().await?, api::can_set_flows_state().await?))
+    });
+    let mut setting = use_signal(|| false);
+    let mut state_error = use_signal(|| None::<String>);
     let refresh = move |_| data.restart();
     rsx! {
         PageHeader { title: t!("flows-title"), subtitle: t!("flows-subtitle"),
@@ -31,7 +35,7 @@ pub fn Flows() -> Element {
             Some(Err(e)) => rsx! {
                 LoadState { error: Some(e.clone()), on_retry: move |_| data.restart() }
             },
-            Some(Ok((flows, state))) => {
+            Some(Ok((flows, state, can_set))) => {
                 let (tabs, config) = api::summarize(&flows.flows);
                 let started = state.state == "start";
                 rsx! {
@@ -43,6 +47,28 @@ pub fn Flows() -> Element {
                         ui::StateMark {
                             state: if started { ui::State::Ok } else { ui::State::Idle },
                             label: if started { t!("flows-state-start") } else { t!("flows-state-stop") },
+                        }
+                        if *can_set {
+                            button {
+                                class: ui::BTN_SECONDARY_SM,
+                                disabled: setting(),
+                                onclick: move |_| async move {
+                                    setting.set(true);
+                                    state_error.set(api::set_flows_state(if started { "stop" } else { "start" }).await.err());
+                                    setting.set(false);
+                                    data.restart();
+                                },
+                                if started {
+                                    icons::Pause { class: "h-4 w-4" }
+                                    {t!("flows-stop")}
+                                } else {
+                                    icons::Play { class: "h-4 w-4" }
+                                    {t!("flows-start")}
+                                }
+                            }
+                        }
+                        if let Some(detail) = state_error() {
+                            ui::StateMark { state: ui::State::Alarm, label: t!("flows-state-failed", detail : detail) }
                         }
                         span { class: "text-slate",
                             {t!("flows-rev")}

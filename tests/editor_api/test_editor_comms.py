@@ -225,6 +225,22 @@ class TestEditorComms:
                     thread.join()
 
 
+def test_a_status_has_the_node_id_of_the_flows_file(tmp_path):
+    """Node-RED 1.2 and earlier made ids such as `abcdef12.345678`: the editor knows only this form."""
+    flows = [
+        {"id": "f1", "type": "tab"},
+        {"id": "i1", "type": "inject", "z": "f1", "props": [], "x": 10, "y": 10, "wires": [["abcdef12.345678"]]},
+        {"id": "abcdef12.345678", "type": "function", "z": "f1", "func": "node.status({text: 'ready'});",
+         "outputs": 0, "x": 20, "y": 10, "wires": []},
+    ]
+    with RedServer(tmp_path, flows=flows) as server, connect(server.ws_url(), open_timeout=3) as ws:
+        ws.send('{"subscribe":"status/#"}')
+        time.sleep(0.1)
+        _inject(server)
+        _, batch = _recv_topic(ws, 'status/abcdef12.345678')
+        assert batch[0]['data'] == {'text': 'ready'}
+
+
 def _closed_after_fail(ws):
     """The server sends `{"auth":"fail"}` and closes the connection."""
     assert _recv(ws) == '{"auth":"fail"}'

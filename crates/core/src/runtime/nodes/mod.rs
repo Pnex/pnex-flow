@@ -726,7 +726,7 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
 
         // Report to engine
         if let Some(engine) = self.engine() {
-            engine.report_node_status(self.id(), status);
+            engine.report_node_status(self.id(), &self.get_base().red_id, status);
         } else {
             log::error!("Failed to get engine instance!");
         }

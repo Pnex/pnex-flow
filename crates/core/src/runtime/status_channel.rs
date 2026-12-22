@@ -7,6 +7,9 @@ use crate::runtime::{model::ElementId, nodes::StatusObject};
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StatusMessage {
     pub sender_id: ElementId,
+    /// The id of the node as the flows JSON has it: `sender_id` is a hash for an id such as
+    /// `abcdef12.345678`, and the editor does not know the hash.
+    pub red_id: String,
     pub status: StatusObject,
 }
 

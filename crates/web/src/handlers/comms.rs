@@ -94,7 +94,7 @@ impl CommsManager {
                         match result {
                             Ok(status_msg) => {
                                 let jv = status_json(&status_msg.status);
-                                comms_manager.send_node_status_json(format!("{}", status_msg.sender_id).as_ref(), jv).await;
+                                comms_manager.send_node_status_json(&status_msg.red_id, jv).await;
                             }
                             Err(tokio::sync::broadcast::error::RecvError::Lagged(skipped)) => {
                                 log::warn!("Status message receiver lagged, skipped {skipped} messages");
@@ -119,7 +119,7 @@ impl CommsManager {
                                     Ok(status_msg) => {
                                         log::debug!("Received final status message: {status_msg:?}");
                                         let jv = status_json(&status_msg.status);
-                                        comms_manager.send_node_status_json(format!("{}", status_msg.sender_id).as_ref(), jv).await;
+                                        comms_manager.send_node_status_json(&status_msg.red_id, jv).await;
                                     }
                                     Err(_) => {
                                         log::debug!("Status channel closed during shutdown");

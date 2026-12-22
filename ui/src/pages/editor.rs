@@ -5,6 +5,7 @@
 use super::LoadState;
 use crate::api::{self, DeployError};
 use crate::app::Route;
+use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
 use crate::flow::{self, NodeDef, NodeView};
@@ -38,6 +39,8 @@ struct Cx {
     gesture: Signal<Gesture>,
     pan: Signal<(f64, f64)>,
     zoom: Signal<f64>,
+    comms: Comms,
+    inject_error: Signal<Option<String>>,
 }
 
 /// Left, top, width and height of the canvas on the screen.
@@ -101,7 +104,11 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         gesture: use_signal(|| Gesture::Idle),
         pan: use_signal(|| (0.0, 0.0)),
         zoom: use_signal(|| 1.0),
+        comms: comms::use_comms(),
+        inject_error: use_signal(|| None),
     };
+    let mut show_debug = use_signal(|| false);
+    let debug_count = cx.comms.debug.read().len();
     let mut defs_error = use_signal(|| None::<String>);
     use_future(move || async move {
         match api::node_defs().await {
@@ -192,6 +199,16 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     ui::StateMark { state: ui::State::Ok, label: t!("editor-deployed") }
                 }
                 div { class: "flex-1" }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    aria_expanded: show_debug(),
+                    onclick: move |_| show_debug.toggle(),
+                    icons::Monitor { class: "h-4 w-4" }
+                    {t!("editor-debug")}
+                    if debug_count > 0 {
+                        span { class: "tabular-nums text-slate", "{debug_count}" }
+                    }
+                }
                 a { class: ui::BTN_SECONDARY_SM, href: "/#flow/{flow}",
                     icons::ExternalLink { class: "h-4 w-4" }
                     {t!("flows-open")}
@@ -239,6 +256,16 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     ui::StateMark { state: ui::State::Warn, label: t!("editor-defs-failed", detail : detail) }
                 }
             }
+            if !(cx.comms.connected)() {
+                Banner {
+                    ui::StateMark { state: ui::State::Warn, label: t!("editor-offline") }
+                }
+            }
+            if let Some(detail) = (cx.inject_error)() {
+                Banner {
+                    ui::StateMark { state: ui::State::Alarm, label: t!("editor-inject-failed", detail : detail) }
+                }
+            }
             if locked {
                 Banner {
                     ui::StateMark { state: ui::State::Idle, label: t!("editor-locked") }
@@ -258,6 +285,9 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     Inspector { key: "{id}", cx, id: id.clone(), locked }
                 }
             }
+            if show_debug() {
+                DebugPanel { cx, flow }
+            }
         }
     }
 }
@@ -266,6 +296,63 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
 fn Banner(children: Element) -> Element {
     rsx! {
         div { class: "flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2", role: "status", {children} }
+    }
+}
+
+/// The last messages of all `debug` nodes, the newest first, as the Editor shows them.
+#[component]
+fn DebugPanel(mut cx: Cx, flow: ReadSignal<String>) -> Element {
+    let debug = cx.comms.debug.read();
+    let messages: Vec<_> = debug.iter().rev().cloned().collect();
+    let empty = messages.is_empty();
+    let names = flow::nodes(&cx.flows.read(), &flow.read(), &[]);
+    rsx! {
+        section { class: "flex h-64 shrink-0 flex-col border-t border-line bg-surface", aria_label: t!("editor-debug"),
+            div { class: "flex items-center justify-between border-b border-line px-4 py-2",
+                h2 { class: "text-sm font-semibold", {t!("editor-debug")} }
+                button {
+                    class: ui::BTN_GHOST,
+                    disabled: empty,
+                    onclick: move |_| cx.comms.debug.write().clear(),
+                    icons::Trash2 { class: "h-4 w-4" }
+                    {t!("editor-debug-clear")}
+                }
+            }
+            if empty {
+                p { class: "p-4 text-sm text-slate", {t!("editor-debug-empty")} }
+            } else {
+                ul { class: "min-h-0 flex-1 overflow-y-auto",
+                    for m in messages {
+                        li { key: "{m.seq}", class: "border-b border-line px-4 py-2 text-xs last:border-0",
+                            div { class: "flex flex-wrap items-center gap-3 text-slate",
+                                span { class: "tabular-nums", "{m.time}" }
+                                // A node of another flow is not on this canvas.
+                                if let Some(node) = names.iter().find(|n| n.id == m.id) {
+                                    button {
+                                        class: "font-medium text-signal hover:underline focus-visible:outline-2 focus-visible:outline-signal",
+                                        onclick: {
+                                            let id = m.id.clone();
+                                            move |_| {
+                                                cx.selected_wire.set(None);
+                                                cx.selected.set(Some(id.clone()));
+                                            }
+                                        },
+                                        "{node.name}"
+                                    }
+                                } else {
+                                    span { class: "font-medium", if m.name.is_empty() { "{m.id}" } else { "{m.name}" } }
+                                }
+                                if !m.property.is_empty() {
+                                    code { class: "font-mono", "msg.{m.property}" }
+                                }
+                                span { "{m.format}" }
+                            }
+                            pre { class: "mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-ink", "{m.text()}" }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -453,6 +540,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
     let (id, x, y) = (node.id.clone(), node.x, node.y);
     let ports: Vec<(usize, f64)> = (0..node.wires.len()).map(|p| (p, node.port_y(p))).collect();
     let tile_y = (height - 28.0) / 2.0;
+    let status = cx.comms.status.read().get(&node.id).and_then(comms::status);
     rsx! {
         g {
             transform: "translate({node.left()} {node.top()})",
@@ -480,6 +568,15 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
             svg { x: "16", y: "{tile_y + 6.0}", width: "16", height: "16", style: "color: {family.color()}", {icon(family)} }
             text { x: "46", y: "{height / 2.0 - 3.0}", "font-size": "12", "font-weight": "600", fill: "var(--color-ink)", {short(&node.name, 19)} }
             text { x: "46", y: "{height / 2.0 + 12.0}", "font-size": "10", fill: "var(--color-slate)", {short(&node.kind, 22)} }
+            if let Some(status) = status {
+                if let Some(fill) = status.fill {
+                    circle { cx: "10", cy: "{height + 11.0}", r: "3.5", fill: if status.ring { "none" } else { fill }, stroke: fill, "stroke-width": "2" }
+                }
+                text { x: if status.fill.is_some() { "20" } else { "6" }, y: "{height + 14.5}", "font-size": "10", fill: "var(--color-slate)", {short(&status.text, 30)} }
+            }
+            if node.kind == "inject" {
+                InjectButton { cx, id: node.id.clone(), disabled: node.disabled, y: (height - 24.0) / 2.0 }
+            }
             if node.has_input {
                 circle { cx: "0", cy: "{height / 2.0}", r: "4", fill: graph_style::NODE_FILL, stroke: graph_style::LINK_STROKE, "stroke-width": "1.5" }
             }
@@ -506,6 +603,42 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
                     },
                 }
             }
+        }
+    }
+}
+
+/// Starts an `inject` node. As in the Editor, the node must be deployed first.
+#[component]
+fn InjectButton(mut cx: Cx, id: String, disabled: bool, y: f64) -> Element {
+    let ready = !disabled && flow::is_deployed(&cx.flows.read(), &cx.deployed.read(), &id);
+    let start = use_callback(move |()| {
+        let id = id.clone();
+        if ready {
+            spawn(async move { cx.inject_error.set(api::inject(&id).await.err()) });
+        }
+    });
+    let label = if ready { t!("editor-inject") } else { t!("editor-inject-deploy") };
+    rsx! {
+        g {
+            class: "group outline-none",
+            transform: "translate(-32 {y})",
+            role: "button",
+            tabindex: "0",
+            "aria-label": "{label}",
+            "aria-disabled": "{!ready}",
+            opacity: if ready { "1" } else { "0.5" },
+            style: if ready { "cursor: pointer" } else { "cursor: not-allowed" },
+            onpointerdown: move |e| e.stop_propagation(),
+            onclick: move |_| start.call(()),
+            onkeydown: move |e| {
+                if e.key() == Key::Named(NamedKey::Enter) || e.key() == Key::Character(" ".into()) {
+                    e.prevent_default();
+                    start.call(());
+                }
+            },
+            title { "{label}" }
+            rect { class: "group-focus-visible:stroke-2 group-active:opacity-60", width: "24", height: "24", rx: "5", fill: Family::Source.soft(), stroke: Family::Source.color() }
+            svg { x: "6", y: "6", width: "12", height: "12", style: "color: {Family::Source.color()}", icons::Play { class: "h-3 w-3" } }
         }
     }
 }

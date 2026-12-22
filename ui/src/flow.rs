@@ -119,6 +119,14 @@ pub fn nodes(flows: &[Value], z: &str, defs: &[NodeDef]) -> Vec<NodeView> {
         .collect()
 }
 
+/// Whether the runtime has this node as the App shows it. Its place on the canvas does not count.
+pub fn is_deployed(flows: &[Value], deployed: &[Value], id: &str) -> bool {
+    let (Some(Value::Object(new)), Some(Value::Object(old))) = (find(flows, id), find(deployed, id)) else {
+        return false;
+    };
+    new.len() == old.len() && new.iter().all(|(k, v)| ["x", "y"].contains(&k.as_str()) || old.get(k) == Some(v))
+}
+
 pub fn node_at(nodes: &[NodeView], p: (f64, f64)) -> Option<&NodeView> {
     nodes.iter().rev().find(|n| n.contains(p))
 }
@@ -266,6 +274,15 @@ mod tests {
         assert!(!views[0].has_input && views[1].has_input);
         assert_eq!(views[0].output(0), (192.0, 100.0));
         assert_eq!(node_at(&views, (400.0, 110.0)).map(|n| n.id.as_str()), Some("b"));
+    }
+
+    #[test]
+    fn a_changed_node_is_not_deployed() {
+        let (deployed, mut f) = (flows(), flows());
+        move_node(&mut f, "a", 0.0, 0.0);
+        toggle_wire(&mut f, "b", 0, "a");
+        assert!(is_deployed(&f, &deployed, "a"));
+        assert!(!is_deployed(&f, &deployed, "b") && !is_deployed(&f, &deployed, "new"));
     }
 
     #[test]

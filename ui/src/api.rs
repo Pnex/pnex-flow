@@ -159,6 +159,30 @@ pub async fn flows_state() -> Result<FlowsState, String> {
     get("/flows/state").await
 }
 
+/// Whether the runtime permits to start and stop the flows from its interface (`runtimeState`).
+pub async fn can_set_flows_state() -> Result<bool, String> {
+    let settings: Value = get("/settings").await?;
+    Ok(settings["runtimeState"]["ui"] == true)
+}
+
+/// Starts or stops the flows (`POST /flows/state`). `state` is `start` or `stop`.
+pub async fn set_flows_state(state: &str) -> Result<(), String> {
+    post("/flows/state", serde_json::json!({ "state": state })).await
+}
+
+/// Starts an `inject` node, as its button in the Editor does.
+pub async fn inject(id: &str) -> Result<(), String> {
+    post(&format!("/inject/{id}"), serde_json::json!({})).await
+}
+
+async fn post(path: &str, body: Value) -> Result<(), String> {
+    let response = reqwest::Client::new().post(url(path)).json(&body).send().await.map_err(|e| e.to_string())?;
+    if !response.status().is_success() {
+        return Err(format!("HTTP {}", response.status()));
+    }
+    Ok(())
+}
+
 pub async fn nodes() -> Result<Vec<NodeSet>, String> {
     get("/nodes").await
 }
