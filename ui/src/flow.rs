@@ -17,8 +17,8 @@ pub const ZOOM_MAX: f64 = 2.0;
 /// The flow id of the page address that asks for a new flow.
 pub const NEW_FLOW: &str = "new";
 
-/// The properties that the canvas owns: the JSON form does not show them.
-const CANVAS_KEYS: [&str; 6] = ["id", "type", "z", "x", "y", "wires"];
+/// The properties that the canvas owns, and the new credentials: the JSON form does not show them.
+const CANVAS_KEYS: [&str; 7] = ["id", "type", "z", "x", "y", "wires", "credentials"];
 
 /// The same for a node or a flow of the type `kind`: the ports of a subflow are on its canvas.
 fn canvas_keys(kind: &str) -> impl Iterator<Item = &'static str> + Clone + use<> {
@@ -45,6 +45,9 @@ pub struct NodeDef {
     /// The properties that hold the id of a configuration node, with its type.
     #[serde(default)]
     pub config: Map<String, Value>,
+    /// The credentials with their type, `text` or `password`.
+    #[serde(default)]
+    pub credentials: Map<String, Value>,
 }
 
 /// How the form shows a property. It follows the value, so the form never changes its JSON type.
@@ -53,6 +56,7 @@ pub enum FieldKind {
     Text,
     /// A string of several lines: code, a template, a description.
     LongText,
+    Password,
     Number,
     Bool,
     /// The id of a configuration node of the type `kind`.
@@ -80,7 +84,49 @@ pub struct Field {
     pub kind: FieldKind,
 }
 
-const LONG_TEXT: [&str; 5] = ["func", "initialize", "finalize", "template", "info"];
+const LONG_TEXT: [&str; 10] =
+    ["func", "initialize", "finalize", "template", "info", "certdata", "keydata", "cadata", "p12data", "creds"];
+
+/// The credentials of a node type. A certificate needs its lines, so it is not in a field of one line.
+pub fn credential_fields(def: Option<&NodeDef>) -> Vec<Field> {
+    def.iter()
+        .flat_map(|d| &d.credentials)
+        .filter_map(|(key, kind)| {
+            let kind = match kind.as_str()? {
+                _ if LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
+                "text" => FieldKind::Text,
+                "password" => FieldKind::Password,
+                _ => return None,
+            };
+            Some(Field { key: key.clone(), kind })
+        })
+        .collect()
+}
+
+/// The new credentials of a node, for the next deploy. The runtime keeps those that are not here.
+pub fn credentials(flows: &[Value], id: &str) -> Map<String, Value> {
+    find(flows, id).and_then(|n| n["credentials"].as_object()).cloned().unwrap_or_default()
+}
+
+pub fn set_credentials(flows: &mut [Value], id: &str, new: Map<String, Value>) {
+    if let Some(Value::Object(node)) = find_mut(flows, id).filter(|_| !new.is_empty())
+        && let Value::Object(all) = node.entry("credentials").or_insert(json!({}))
+    {
+        all.extend(new);
+    }
+}
+
+/// Removes the credentials that a deploy sent. Those that changed during the deploy stay.
+pub fn forget_credentials(flows: &mut [Value], sent: &[Value]) {
+    for node in flows.iter_mut().filter_map(Value::as_object_mut) {
+        let id = node.get("id").and_then(Value::as_str).unwrap_or_default();
+        if node.contains_key("credentials")
+            && find(sent, id).is_some_and(|s| s.get("credentials") == node.get("credentials"))
+        {
+            node.remove("credentials");
+        }
+    }
+}
 
 /// The form of a node: its own properties, then those of its type that it does not have.
 pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
@@ -381,6 +427,7 @@ pub fn subflow_defs(flows: &[Value], z: &str) -> Vec<NodeDef> {
             outputs: list(v, "out").len(),
             defaults: Map::from_iter([("name".to_owned(), json!(""))]),
             config: Map::new(),
+            credentials: Map::new(),
         })
         .collect()
 }
@@ -858,6 +905,37 @@ mod tests {
         assert_eq!(kinds("t"), ["subflow:s", "subflow:o"]);
         assert_eq!(kinds("o"), ["subflow:s"]);
         assert!(kinds("s").is_empty());
+    }
+
+    #[test]
+    fn new_credentials_are_in_the_deploy_only() {
+        let mut f = flows();
+        set_credentials(&mut f, "m", Map::new());
+        assert_eq!(f, flows());
+        set_credentials(&mut f, "m", Map::from_iter([("user".into(), json!("u")), ("password".into(), json!("p"))]));
+        set_properties(&mut f, "m", r#"{"name": "n"}"#).unwrap();
+        assert_eq!(credentials(&f, "m").len(), 2);
+        assert!(!properties(&f, "m").contains("password") && fields(&f, "m", None).len() == 1);
+        let sent = f.clone();
+        set_credentials(&mut f, "m", Map::from_iter([("password".into(), json!("later"))]));
+        forget_credentials(&mut f, &sent);
+        assert_eq!(credentials(&f, "m")["password"], "later");
+        let mut deployed = sent.clone();
+        forget_credentials(&mut deployed, &sent);
+        assert!(deployed.iter().all(|n| n.get("credentials").is_none()));
+    }
+
+    #[test]
+    fn a_certificate_has_several_lines() {
+        let mut tls = def("tls-config", 0, 0, json!({}));
+        tls.credentials = Map::from_iter([
+            ("certdata".into(), json!("text")),
+            ("map".into(), json!("map")),
+            ("passphrase".into(), json!("password")),
+            ("user".into(), json!("text")),
+        ]);
+        let kinds: Vec<_> = credential_fields(Some(&tls)).into_iter().map(|f| f.kind).collect();
+        assert_eq!(kinds, [FieldKind::LongText, FieldKind::Password, FieldKind::Text]);
     }
 
     #[test]

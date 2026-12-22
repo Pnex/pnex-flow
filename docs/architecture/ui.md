@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the groups and the credentials.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the groups.
 
 ## 2. Concepts
 
@@ -46,6 +46,8 @@ The binary serves only the pages of the App under `/app`, not all of `/app/*`. T
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
 The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels are the names of the properties in the Flow file.
+
+The form also has the credentials of the Node, such as the password of a broker. The App sends only the changed ones, with the next deploy. A saved password shows as a mark, because the runtime never sends it back. An empty field deletes the value. The JSON text never shows a credential.
 
 The user creates or opens a configuration Node from the property that refers to it. The button **Configuration** lists all of them, with the number of Nodes that use each one. The App does not delete a configuration Node while a Node uses it.
 
@@ -104,7 +106,7 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: groups, credentials, undo, a table for the environment variables.
+- Flow editor of the App: groups, undo, a table for the environment variables. The credentials of `global-config` and of a subflow variable stay in the Editor.
 - Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.

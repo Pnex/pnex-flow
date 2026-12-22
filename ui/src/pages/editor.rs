@@ -172,8 +172,11 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         let rev = cx.rev.peek().clone();
         match api::deploy(&sent, &rev).await {
             Ok(rev) => {
+                cx.flows.with_mut(|f| flow::forget_credentials(f, &sent));
+                let mut deployed = sent.clone();
+                flow::forget_credentials(&mut deployed, &sent);
+                cx.deployed.set(deployed);
                 cx.rev.set(rev);
-                cx.deployed.set(sent);
             }
             Err(e) => deploy_error.set(Some(e)),
         }
@@ -915,6 +918,60 @@ fn ConfigList(mut cx: Cx) -> Element {
     }
 }
 
+/// The credentials of a node. They are not in the flows, so they have their own request and draft.
+#[component]
+fn CredentialFields(
+    cx: Cx,
+    id: ReadSignal<String>,
+    kind: ReadSignal<String>,
+    locked: bool,
+    mut new: Signal<Map<String, Value>>,
+) -> Element {
+    // A deploy changes the revision, and the answer with it.
+    let saved = use_resource(move || async move {
+        cx.rev.read();
+        api::credentials(&kind(), &id()).await
+    });
+    let fields = flow::credential_fields(cx.defs.read().iter().find(|d| d.kind == *kind.read()));
+    if fields.is_empty() {
+        return rsx! {};
+    }
+    let saved = match &*saved.read() {
+        None => return rsx! {},
+        // Without the saved values, an edit is blind.
+        Some(Err(e)) => {
+            return rsx! {
+                p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-credentials-failed", detail : e.clone())} }
+            };
+        }
+        Some(Ok(saved)) => saved.clone(),
+    };
+    let pending = flow::credentials(&cx.flows.read(), &id.read());
+    rsx! {
+        h3 { class: "border-t border-line pt-4 text-sm font-semibold", {t!("editor-credentials")} }
+        for field in fields {
+            PropertyField {
+                cx,
+                key: "{field.key}",
+                node: id(),
+                name: field.key.clone(),
+                kind: field.kind.clone(),
+                value: {
+                    // As in the Editor, this mark stands for a saved password.
+                    let mark = saved.get(&format!("has_{}", field.key)).filter(|v| **v == true).map(|_| Value::from("__PWRD__"));
+                    let new = new.read().get(&field.key).cloned();
+                    new.or(pending.get(&field.key).cloned()).or(mark).or(saved.get(&field.key).cloned()).unwrap_or("".into())
+                },
+                locked,
+                on_change: move |value: Value| {
+                    new.write().insert(field.key.clone(), value);
+                },
+            }
+        }
+        p { class: ui::FIELD_HELP, {t!("editor-credentials-help")} }
+    }
+}
+
 /// One property of the form. A list or an object is JSON text, checked when the user leaves it.
 #[component]
 fn PropertyField(
@@ -954,6 +1011,17 @@ fn PropertyField(
         },
         FieldKind::Text => rsx! {
             input { id: "{id}", class: ui::INPUT, r#type: "text", readonly: locked, value: "{text}", oninput: move |e| on_change.call(e.value().into()) }
+        },
+        FieldKind::Password => rsx! {
+            input {
+                id: "{id}",
+                class: ui::INPUT,
+                r#type: "password",
+                autocomplete: "new-password",
+                readonly: locked,
+                value: "{text}",
+                oninput: move |e| on_change.call(e.value().into()),
+            }
         },
         FieldKind::LongText => rsx! {
             textarea {
@@ -1054,7 +1122,8 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
             fields.into_iter().map(|f| (value(&f.key), f)).collect::<Vec<_>>()
         })
     };
-    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
+    let mut new_credentials = use_signal(Map::<String, Value>::new);
+    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read()) || !new_credentials.read().is_empty();
     // The runtime refuses a node that refers to a missing configuration node.
     let users = flow::users(&cx.flows.read(), &id.read());
     // Another flow opens when this one goes. The last flow and a locked one stay.
@@ -1136,6 +1205,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                     } else {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-form-bad")} }
                     }
+                    CredentialFields { cx, id, kind: title.clone(), locked, new: new_credentials }
                     if let Some(detail) = error() {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
                     }
@@ -1190,7 +1260,11 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         onclick: move |_| {
                             let done = cx.flows.with_mut(|f| flow::set_properties(f, &id.peek(), &text.peek()));
                             match done {
-                                Ok(()) => text.set(flow::properties(&cx.flows.peek(), &id.peek())),
+                                Ok(()) => {
+                                    let new = new_credentials.take();
+                                    cx.flows.with_mut(|f| flow::set_credentials(f, &id.peek(), new));
+                                    text.set(flow::properties(&cx.flows.peek(), &id.peek()));
+                                }
                                 Err(e) => error.set(Some(e)),
                             }
                         },
