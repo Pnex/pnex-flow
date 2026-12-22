@@ -11,7 +11,7 @@ use axum::{
 use serde_json::Value;
 use tower::ServiceExt;
 use tower_http::cors::{AllowOrigin, CorsLayer};
-use tower_http::services::ServeDir;
+use tower_http::services::{ServeDir, ServeFile};
 
 use crate::auth;
 use crate::handlers::library::*;
@@ -58,7 +58,11 @@ fn create_admin_routes(settings: &RedSettings) -> Router {
 
 /// The editor (upstream `editor-api/lib/editor/index.js`): absent when `disableEditor` is set.
 fn create_editor_routes(state: &WebState) -> Router {
+    // The App (`ui/`): the fallback serves `/app/` and its files, this one the page that the App
+    // routes itself. Not all of `/app/*`: an `http in` node can use such a path.
+    let app_page = ServeFile::new(state.static_dir.join("app/index.html"));
     Router::new()
+        .route_service("/app/nodes", app_page)
         .route("/", get(get_editor_index))
         .route("/index.html", get(get_editor_index))
         .route("/icons", get(get_icons))

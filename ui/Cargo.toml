@@ -20,8 +20,8 @@ serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-# navigator.language (first locale) and location.origin (API URL).
-web-sys = { version = "0.3", features = ["Window", "Navigator", "Location"] }
+# navigator.language (first locale), location.origin (API URL) and localStorage (theme).
+web-sys = { version = "0.3", features = ["Window", "Navigator", "Location", "Storage"] }
 
 [features]
 default = ["web"]

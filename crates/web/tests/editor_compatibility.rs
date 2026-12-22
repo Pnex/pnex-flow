@@ -198,3 +198,19 @@ async fn deploy_keeps_credentials_out_of_the_flows() {
     cancel.cancel();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn app_pages_are_served_and_leave_other_paths_to_the_nodes() {
+    let dir = std::env::temp_dir().join(format!("pnex-flow-app-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("app")).unwrap();
+    std::fs::write(dir.join("app/index.html"), "the App").unwrap();
+    let cfg = config::Config::builder().build().unwrap();
+    let router = WebServer::new(&dir, CancellationToken::new(), &cfg).router();
+    let mut answers = Vec::new();
+    for path in ["/app/", "/app/nodes", "/app/other"] {
+        let response = router.clone().oneshot(Request::get(path).body(Body::empty()).unwrap()).await.unwrap();
+        answers.push(response.status());
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(answers, [StatusCode::OK, StatusCode::OK, StatusCode::NOT_FOUND]);
+}

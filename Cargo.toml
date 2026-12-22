@@ -182,12 +182,14 @@ identifier = "io.pnex.flow"
 
 [features]
 full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats"]
-default = ["core", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
+default = ["core", "app_ui", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
 nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]
 nodes_nats = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/nats", "nodes_network"]
 core = ["pnex-flow-core/core"]
+# The Dioxus App at `/app`, from `ui/dist` (`task ui`).
+app_ui = []
 # The allocator of the binary (D34). It has an effect on Linux only.
 mimalloc = ["dep:mimalloc"]
 metrics = ["pnex-flow-core/metrics"]

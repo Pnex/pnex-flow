@@ -39,6 +39,12 @@ flowchart LR
 
 ### 3.2 App
 
+`task ui` builds the App into `ui/dist`. Then `cargo build` copies it to `target/ui_static/app`, and the binary serves it at `/app/`. Without `ui/dist`, the build shows a warning and `/app/` answers 404. The `app_ui` feature is on by default. A minimal build can remove it.
+
+The binary serves only the pages of the App under `/app`, not all of `/app/*`. The other paths stay free for the `http in` Nodes. A new page of the App needs its route in `create_editor_routes` (`crates/web/src/api.rs`).
+
+The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
+
 | Route | Page | Admin API |
 |---|---|---|
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET /flows/state` |
@@ -81,4 +87,6 @@ To work on the App:
 
 ## 7. Remaining work
 
+- Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
+- Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

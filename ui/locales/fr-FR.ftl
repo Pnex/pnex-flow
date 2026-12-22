@@ -4,7 +4,9 @@ nav-nodes = Nœuds
 nav-editor = Éditeur de flows
 nav-collapse = Réduire le menu
 nav-expand = Déplier le menu
-theme-toggle = Changer de thème
+theme-auto = Thème : automatique
+theme-light = Thème : clair
+theme-dark = Thème : sombre
 
 flows-title = Flows
 flows-subtitle = Les flows déployés sur ce runtime.

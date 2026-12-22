@@ -29,6 +29,18 @@ tasks:
     cmds:
       - cargo build --all
 
+  ui:
+    desc: Build the App (ui/dist). The next cargo build serves it at /app
+    dir: ui
+    cmds:
+      - bun install --frozen-lockfile
+      - bun run css:build
+      - rm -rf dist
+      # deno also ships a `dx`: use the one of dioxus-cli.
+      - $HOME/.cargo/bin/dx bundle --platform web --release --out-dir dist
+      # Cargo does not watch ui/dist when it was missing in the last build.
+      - touch ../build.rs
+
   test:
     desc: Rust tests (full set)
     cmds:

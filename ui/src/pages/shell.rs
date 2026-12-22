@@ -4,6 +4,7 @@
 
 use crate::app::Route;
 use crate::components::icons;
+use crate::theme::Theme;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
@@ -11,6 +12,12 @@ use dioxus_i18n::t;
 pub fn Shell() -> Element {
     let mut rail = use_signal(|| false);
     let route = use_route::<Route>();
+    let mut theme = use_signal(crate::theme::stored);
+    let theme_label = match theme() {
+        Theme::Auto => t!("theme-auto"),
+        Theme::Light => t!("theme-light"),
+        Theme::Dark => t!("theme-dark"),
+    };
     rsx! {
         div { class: "min-h-screen bg-ground text-ink font-sans",
             aside { class: if rail() { "fixed inset-y-0 left-0 flex w-16 flex-col border-r border-line bg-rail" } else { "fixed inset-y-0 left-0 flex w-64 flex-col border-r border-line bg-rail" },
@@ -61,11 +68,19 @@ pub fn Shell() -> Element {
                 div { class: "border-t border-line px-2 py-2",
                     button {
                         class: "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate hover:bg-surface hover:text-ink",
-                        title: t!("theme-toggle"),
-                        onclick: move |_| crate::theme::toggle(),
-                        icons::Eye { class: "h-5 w-5 shrink-0" }
+                        title: "{theme_label}",
+                        aria_label: "{theme_label}",
+                        onclick: move |_| {
+                            theme.set(theme().next());
+                            crate::theme::apply(theme());
+                        },
+                        match theme() {
+                            Theme::Auto => rsx! { icons::Monitor { class: "h-5 w-5 shrink-0" } },
+                            Theme::Light => rsx! { icons::Sun { class: "h-5 w-5 shrink-0" } },
+                            Theme::Dark => rsx! { icons::Moon { class: "h-5 w-5 shrink-0" } },
+                        }
                         if !rail() {
-                            span { {t!("theme-toggle")} }
+                            span { "{theme_label}" }
                         }
                     }
                 }
