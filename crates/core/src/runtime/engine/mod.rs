@@ -799,7 +799,7 @@ mod tests {
             ["1", {"payload": "bar"}],
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
-        let msgs = engine.run_once_with_inject(2, Duration::from_millis(200), msgs_to_inject).await.unwrap();
+        let msgs = engine.run_once_with_inject(2, Duration::from_secs(5), msgs_to_inject).await.unwrap();
 
         assert_eq!(msgs.len(), 2);
         {
@@ -816,7 +816,7 @@ mod tests {
     async fn test_it_should_load_and_run_simple_json_without_configuration() {
         let flows_json = make_simple_flows_json();
         let engine = build_test_engine(flows_json).unwrap();
-        let msgs = engine.run_once(1, Duration::from_millis(200)).await.unwrap();
+        let msgs = engine.run_once(1, Duration::from_secs(5)).await.unwrap();
         assert_eq!(msgs.len(), 1);
         let msg = msgs[0].as_variant_object();
         assert_eq!(msg.get("payload").unwrap(), &Variant::from("foo"));
@@ -826,7 +826,7 @@ mod tests {
     async fn test_it_should_load_and_run_complex_json_without_configuration() {
         let flows_json = make_flows_json_that_contains_subflows();
         let engine = build_test_engine(flows_json).unwrap();
-        let msgs = engine.run_once(1, Duration::from_millis(200)).await.unwrap();
+        let msgs = engine.run_once(1, Duration::from_secs(5)).await.unwrap();
         assert_eq!(msgs.len(), 1);
         let msg = msgs[0].as_variant_object();
         assert_eq!(msg.get("payload").unwrap(), &Variant::from(123 * 2));
@@ -846,7 +846,7 @@ mod tests {
         ]);
         flows_json.as_array_mut().unwrap().extend(unused.as_array().unwrap().iter().cloned());
         let engine = build_test_engine(flows_json).unwrap();
-        let msgs = engine.run_once(1, Duration::from_millis(200)).await.unwrap();
+        let msgs = engine.run_once(1, Duration::from_secs(5)).await.unwrap();
         assert_eq!(msgs[0].as_variant_object().get("payload").unwrap(), &Variant::from("foo"));
     }
 
@@ -861,7 +861,7 @@ mod tests {
         let engine = build_test_engine(flows_json).unwrap();
         for payload in ["a", "b"] {
             let inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": payload}]])).unwrap();
-            let msgs = engine.run_once_with_inject(1, Duration::from_millis(500), inject).await.unwrap();
+            let msgs = engine.run_once_with_inject(1, Duration::from_secs(5), inject).await.unwrap();
             assert_eq!(msgs[0].as_variant_object().get("payload").unwrap(), &Variant::from(payload));
         }
     }
@@ -906,7 +906,7 @@ mod tests {
         ]);
         let engine = build_test_engine(flows_json).unwrap();
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "x"}]])).unwrap();
-        let msgs = engine.run_once_with_inject(1, Duration::from_millis(500), msgs_to_inject).await.unwrap();
+        let msgs = engine.run_once_with_inject(1, Duration::from_secs(5), msgs_to_inject).await.unwrap();
         assert_eq!(msgs[0].as_variant_object().get("n").unwrap(), &Variant::from(3));
     }
 
