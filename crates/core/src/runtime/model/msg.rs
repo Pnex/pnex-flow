@@ -328,8 +328,11 @@ impl<'js> js::FromJs<'js> for Msg {
                                     body.insert(k.clone(), Variant::String(element_id.to_string()));
                                 }
                                 wellknown::LINK_SOURCE_PROPERTY => {
-                                    if let Some(bytes) =
-                                        v.as_object().and_then(|x| x.as_array_buffer()).and_then(|x| x.as_bytes())
+                                    // SAFETY: the bytes are decoded at once; no JavaScript runs meanwhile.
+                                    if let Some(bytes) = v
+                                        .as_object()
+                                        .and_then(|x| x.as_array_buffer())
+                                        .and_then(|x| unsafe { x.as_bytes() })
                                     {
                                         link_call_stack =
                                             bincode::serde::decode_from_slice(bytes, bincode::config::legacy())
