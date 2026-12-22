@@ -213,6 +213,7 @@ impl Engine {
         project_key: Option<Option<String>>,
         elcfg: Option<config::Config>,
     ) -> crate::Result<Engine> {
+        crate::runtime::flows_util::validate_config(json.as_array().map(Vec::as_slice).unwrap_or_default())?;
         let mut credentials = Self::new_credentials(reg, credentials, project_key, elcfg.as_ref());
         let mut json = json;
         reg.expand_subflow_modules(&mut json);
@@ -327,8 +328,17 @@ impl Engine {
         self.inner.credentials.lock().expect("credentials lock").key_type()
     }
 
-    /// `GET /credentials/:type/:id`: text values, and `has_<name>` for passwords.
+    /// `GET /credentials/:type/:id`: text values, and `has_<name>` for passwords. The type tells which
+    /// values are passwords, so it must be the type of the deployed node, as the editor writes it:
+    /// `subflow` for an instance, `-` for a space.
     pub fn node_credentials_for_editor(&self, node_type: &str, id: &str) -> serde_json::Value {
+        let deployed = self.inner.deployed_json.lock().expect("deployed json lock").as_ref().and_then(|json| {
+            let node = json.as_array()?.iter().find(|n| n.get("id").and_then(|i| i.as_str()) == Some(id))?;
+            node.get("type")?.as_str().map(super::credentials::editor_type)
+        });
+        if deployed.as_deref() != Some(node_type) {
+            return serde_json::json!({});
+        }
         self.inner.credentials.lock().expect("credentials lock").for_editor(node_type, id)
     }
 

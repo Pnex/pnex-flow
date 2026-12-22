@@ -1,7 +1,7 @@
 """Ported specs for the default files of a new project (`projects/defaultFileSet.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/projects/
-defaultFileSet_spec.js` (v5.0.10). The tests drive `pnex_flow.storage_default_file`.
+defaultFileSet_spec.js` (v5.0.12). The tests drive `pnex_flow.storage_default_file`.
 """
 
 import json

@@ -1,6 +1,6 @@
 """Ported specs for the Node-RED log module.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/log_spec.js` (v5.0.10). The module is
+Upstream: `3rd-party/node-red/test/unit/@node-red/util/lib/log_spec.js` (v5.0.12). The module is
 `pnex_flow_core::runtime::red_log`. Upstream stubs `console.log`: here the bridge captures the
 console lines (`log_capture`). Upstream adds JavaScript objects as handlers: here a recording
 Rust handler does the same (`log_add_recorder`).

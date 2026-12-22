@@ -6,6 +6,7 @@ A Buffer cannot cross the pytest bridge, so a `function` node builds or reads it
 function sandbox has no Node.js `Buffer`: binary values are `Uint8Array` there (`Variant::Bytes`).
 """
 
+import base64
 import os
 import re
 from urllib.parse import quote
@@ -981,6 +982,76 @@ class TestHttpRequestNode:
             assert redirect2["location"] == f"http://127.0.0.1:{S.port}/redirectReturn"
             assert redirect2["cookies"]["redirectToDifferentDomain"]["Path"] == "/"
             assert redirect2["cookies"]["redirectToDifferentDomain"]["value"] == "different1"
+
+        @pytest.mark.describe('sensitive headers')
+        class TestSensitiveHeaders:
+
+            @staticmethod
+            async def _redirect(same, msg, **node):
+                """The headers that the target of the redirect received."""
+                route = "/redirectHeadersToSameDomain" if same else "/redirectHeadersToDifferentDomain"
+                await _run({"method": "GET", "ret": "obj", "url": S.url(route), **node}, msg)
+                received = S.state["receivedHeaders"]
+                assert f"localhost:{S.port}{route}" in received
+                return received[f"{'localhost' if same else '127.0.0.1'}:{S.port}/redirectHeadersReturn"]
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should not send basic auth to the different domain when redirected')
+            async def test_basic_different_domain(self):
+                headers = await self._redirect(False, {}, authType="basic",
+                                               credentials={"user": "userfoo", "password": "passwordfoo"})
+                assert "authorization" not in headers
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should not send bearer auth to the different domain when redirected')
+            async def test_bearer_different_domain(self):
+                headers = await self._redirect(False, {}, authType="bearer", credentials={"password": "tokenfoo"})
+                assert "authorization" not in headers
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should not send mixed-case Authorization/Cookie/Host headers to the different domain when redirected(msg.headers)')
+            async def test_msg_headers_different_domain(self):
+                headers = await self._redirect(False, {"headers": {
+                    "Authorization": "Bearer msgtoken", "Cookie": "session=secret", "Host": f"localhost:{S.port}",
+                    "X-Other": "keep"}})
+                assert "authorization" not in headers
+                assert "cookie" not in headers
+                assert headers["host"] == f"127.0.0.1:{S.port}"
+                assert headers["x-other"] == "keep"
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should not send mixed-case Authorization/Cookie headers to the different domain when redirected(node headers)')
+            async def test_node_headers_different_domain(self):
+                headers = await self._redirect(False, {}, headers=[
+                    {"keyType": "other", "keyValue": "Authorization", "valueType": "other", "valueValue": "Bearer nodetoken"},
+                    {"keyType": "other", "keyValue": "Cookie", "valueType": "other", "valueValue": "session=secret"}])
+                assert "authorization" not in headers
+                assert "cookie" not in headers
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should send mixed-case Authorization/Cookie headers to the same domain when redirected')
+            async def test_msg_headers_same_domain(self):
+                headers = await self._redirect(True, {"headers": {
+                    "Authorization": "Bearer msgtoken", "Cookie": "session=secret"}})
+                assert headers["authorization"] == "Bearer msgtoken"
+                assert headers["cookie"] == "session=secret"
+
+            @pytest.mark.asyncio
+            @pytest.mark.it('should send basic auth to the same domain when redirected')
+            async def test_basic_same_domain(self):
+                headers = await self._redirect(True, {}, authType="basic",
+                                               credentials={"user": "userfoo", "password": "passwordfoo"})
+                assert headers["authorization"] == "Basic " + base64.b64encode(b"userfoo:passwordfoo").decode()
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('should not mix redirect information between concurrent requests')
+        async def test_concurrent_redirects(self):
+            msgs = await run_flow_with_msgs_ntimes(_flow({"method": "GET", "ret": "obj"}), [
+                {"id": "userA", "url": S.url("/redirectDelayed?id=userA&delay=200")},
+                {"id": "userB", "url": S.url("/redirectDelayed?id=userB&delay=0")},
+            ], 2)
+            assert {m["id"]: [r["cookies"]["sess"]["value"] for r in m["redirectList"]] for m in msgs} == {
+                "userA": ["userA"], "userB": ["userB"]}
 
     @pytest.mark.describe('should parse broken headers')
     class TestShouldParseBrokenHeaders:

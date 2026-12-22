@@ -780,6 +780,18 @@ class TestTriggerNode:
         assert msgs[1]['payload'] == "bar"
 
     @pytest.mark.asyncio
+    @pytest.mark.it('should handle unsafe topic names without modifying Object.prototype')
+    async def test_unsafe_topic_names(self):
+        node = {"type": "trigger", "bytopic": "topic", "op1": "", "op2": "", "op1type": "nul", "op2type": "pay",
+                "duration": "30"}
+        msgs = await run_single_node_with_msgs_ntimes(node, [
+            {"payload": {"user": "admin", "scope": "*"}, "topic": "__proto__"},
+            {"payload": "b", "topic": "constructor"},
+        ], 2)
+        assert [(m["topic"], m["payload"]) for m in msgs] == [
+            ("__proto__", {"user": "admin", "scope": "*"}), ("constructor", "b")]
+
+    @pytest.mark.asyncio
     @pytest.mark.it('should be able to return things from multiple persistable flow context variables')
     async def test_0011o(self):
         msgs = await self._persistable_context_trigger(

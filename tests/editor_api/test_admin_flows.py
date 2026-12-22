@@ -1,6 +1,6 @@
 """Ported specs for the flows routes of the admin API (`admin/flows.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/flows_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/admin/flows_spec.js` (v5.0.12).
 The upstream spec stubs `runtime.flows`. Here the real server deploys the flows of its user
 directory. The run state of the runtime API is `{state: "start" | "stop"}`
 (`runtime/lib/api/flows.js` `getState`); the stub of the spec returns other values.

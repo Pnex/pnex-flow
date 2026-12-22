@@ -1,7 +1,7 @@
 """Ported specs for the local file-system context store.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/localfilesystem_spec.js`
-(v5.0.10). The upstream spec drives the store object directly rather than through a flow, so these
+(v5.0.12). The upstream spec drives the store object directly rather than through a flow, so these
 tests go through the `pnex_flow.ContextStore` bridge in `crates/pymod/src/context.rs`, which
 exposes the very same `ContextStore` the runtime uses.
 

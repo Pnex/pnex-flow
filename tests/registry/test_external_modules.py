@@ -1,7 +1,7 @@
 """Spec of the external modules of the function node (`@node-red/registry/lib/externalModules.js`),
 skipped.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/externalModules_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/externalModules_spec.js` (v5.0.12).
 Each test installs an npm module for the `libs` of a function node, or loads one with `require` or
 `import`. The refusal of PNeX Flow is checked by the function node specs
 (`tests/nodes/function/test_function_node.py`).
@@ -89,6 +89,26 @@ class TestExternalModules:
             pass
 
         @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('reports install fail - node: prefixed built-in module disallowed')
+        def test_check_1(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('reports install fail - invalid version spec')
+        def test_check_2(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('installs modules with a valid version spec')
+        def test_check_3(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('reports install fail - path traversal in module name')
+        def test_check_4(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
         @pytest.mark.it('reports install fail - built-in module disallowed')
         def test_0015(self):
             pass
@@ -114,6 +134,26 @@ class TestExternalModules:
         @pytest.mark.skip(reason=EXTERNAL)
         @pytest.mark.it('rejects disallowed modules')
         def test_0019(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('requires a subpath of an allowed external module')
+        def test_require_1(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects disallowed built-in modules using node: prefix, version or subpath')
+        def test_require_2(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects disallowed modules using a subpath')
+        def test_require_3(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects module paths that escape the module directory')
+        def test_require_4(self):
             pass
 
     @pytest.mark.describe('import')
@@ -170,4 +210,19 @@ class TestExternalModules:
         @pytest.mark.skip(reason=EXTERNAL)
         @pytest.mark.it('rejects disallowed modules')
         def test_0029(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects disallowed built-in modules using node: prefix, version or subpath')
+        def test_import_1(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects disallowed modules using a subpath')
+        def test_import_2(self):
+            pass
+
+        @pytest.mark.skip(reason=EXTERNAL)
+        @pytest.mark.it('rejects module paths that escape the module directory')
+        def test_import_3(self):
             pass

@@ -1,6 +1,6 @@
 """Ported specs for Node-RED's proxy helper.
 
-Upstream: `3rd-party/node-red/test/nodes/core/network/lib/proxyHelper_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/nodes/core/network/lib/proxyHelper_spec.js` (v5.0.12).
 
 The spec builds its 239 `it()` in a `testProxyUrl()` helper while it mutates one `env` object
 between calls, so each case is recorded from the upstream file by

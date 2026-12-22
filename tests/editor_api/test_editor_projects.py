@@ -1,7 +1,7 @@
 """Ported spec for the project routes of the editor (`editor/projects.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/projects_spec.js`
-(v5.0.10). Upstream has one placeholder, `it.skip("NEEDS TESTS WRITING")`. Here the placeholder
+(v5.0.12). Upstream has one placeholder, `it.skip("NEEDS TESTS WRITING")`. Here the placeholder
 checks what the routes themselves do (the runtime functions they call are covered by
 `tests/runtime_api/test_projects.py`): a 404 without Projects, `invalid_request` for a `PUT` with
 no known property, and the refusal of a remote URL that holds a user name and a password.

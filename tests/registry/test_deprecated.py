@@ -1,6 +1,6 @@
 """Ported spec of the deprecated node types (`@node-red/registry/lib/deprecated.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/deprecated_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/deprecated_spec.js` (v5.0.12).
 The table is `crates/core/src/runtime/registry/deprecated.rs`. The engine uses it when a flow
 has a missing type: the log names the module of a type that moved out of the core.
 """

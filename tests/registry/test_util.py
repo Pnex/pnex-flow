@@ -1,6 +1,6 @@
 """Ported spec of the registry utilities (`@node-red/registry/lib/util.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/util_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/util_spec.js` (v5.0.12).
 `checkModuleAllowed` is `crates/core/src/runtime/registry/util.rs`. The runtime applies the
 `externalModules.palette.allowList` and `denyList` settings with it to the node modules other
 than `node-red` (`RegistryBuilder::with_palette_lists`).
@@ -9,6 +9,7 @@ than `node-red` (`RegistryBuilder::with_palette_lists`).
 import pytest
 
 from tests import *
+from tests.registry import NPM
 
 _NODE_API = ("`createNodeApi` builds the `RED` object that a JavaScript node module gets when it is "
              "`require`d: it needs the Node.js module loader, and PNeX Flow node types are Rust, linked at "
@@ -61,3 +62,16 @@ class TestRegistryUtil:
             assert check_list("abc", "1.2.3", ["abc"], ["abc@>1.2.3"]) is True
             assert check_list("abc", "1.2.3", ["abc"], ["abc@<1.2.3||>1.2.3"]) is True
             assert check_list("node-red-contrib-foo", "1.2.3", ["*contrib*"], ["*"]) is True
+
+    @pytest.mark.describe('isValidVersionSpec')
+    class TestIsValidVersionSpec:
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('accepts semver versions, ranges and dist-tags')
+        def test_spec_1(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects specs that install a different package')
+        def test_spec_2(self):
+            pass

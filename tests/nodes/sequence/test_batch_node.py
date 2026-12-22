@@ -380,6 +380,19 @@ class TestBatchNode:
             assert [m["payload"] for m in msgs] == expected
 
         @pytest.mark.asyncio
+        @pytest.mark.it('should concat sequences with unsafe msg.parts.id values')
+        async def test_concat_unsafe_parts_id(self):
+            node = {"type": "batch", "name": "BatchNode", "mode": "concat", "count": 0, "overlap": 0, "interval": 1,
+                    "allowEmptySequence": False, "topics": [{"topic": "TA"}, {"topic": "TB"}]}
+            msgs = await run_single_node_with_msgs_ntimes(node, [
+                {"topic": "TB", "payload": 0, "parts": {"id": "__proto__", "index": 0, "count": 2}},
+                {"topic": "TB", "payload": 1, "parts": {"id": "__proto__", "index": 1, "count": 2}},
+                {"topic": "TA", "payload": 2, "parts": {"id": "constructor", "index": 0, "count": 2}},
+                {"topic": "TA", "payload": 3, "parts": {"id": "constructor", "index": 1, "count": 2}},
+            ], 4)
+            assert [m["payload"] for m in msgs] == [2, 3, 0, 1]
+
+        @pytest.mark.asyncio
         @pytest.mark.it('should concat two seq. (mixed)')
         async def test_concat_two_seq_mixed(self):
             node = {

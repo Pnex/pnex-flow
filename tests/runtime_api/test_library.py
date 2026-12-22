@@ -1,6 +1,6 @@
 """Ported specs for the library part of the runtime API (`api/library.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/library_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/library_spec.js` (v5.0.12).
 The upstream spec gives `getEntry` and `saveEntry` a stubbed library that fails with each error
 code. Here the errors are real: a path out of the `local` library is `forbidden` (403), an
 unknown example is `not_found` (404), any other error is 400.

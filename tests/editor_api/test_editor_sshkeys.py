@@ -1,7 +1,7 @@
 """Ported specs for the SSH key routes of the editor (`editor/sshkeys.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/sshkeys_spec.js`
-(v5.0.10). The upstream spec stubs `runtime.settings`. Here the server runs with Projects enabled
+(v5.0.12). The upstream spec stubs `runtime.settings`. Here the server runs with Projects enabled
 and keeps the keys in `<userDir>/projects/.sshkeys`, as upstream does: `ssh-keygen` makes them.
 `HOME` is a temporary directory, so the keys of `~/.ssh` do not show.
 

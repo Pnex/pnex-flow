@@ -1,6 +1,6 @@
 """Ported specs for the `local` library (`library/local.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/local_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/library/local_spec.js` (v5.0.12).
 The upstream spec stubs the storage. Here the `local` library of the real server keeps its
 entries in `<userDir>/lib/<type>/`, as the upstream `localfilesystem` storage.
 """

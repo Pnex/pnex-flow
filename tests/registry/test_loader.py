@@ -1,6 +1,6 @@
 """Ported spec of the node loader (`@node-red/registry/lib/loader.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/loader_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/loader_spec.js` (v5.0.12).
 Upstream `require`s the JavaScript files of the node sets. PNeX Flow node types are Rust, linked
 at build time (D5): `TypeRegistry.load_builtins(modules)` is the loader of the linked node sets
 (`TypeRegistry::load_metas`), and `registry_get_node_help` is `getNodeHelp`

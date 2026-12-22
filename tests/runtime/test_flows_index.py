@@ -1,6 +1,6 @@
 """Ported specs for the runtime flows module (`flows/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/index_spec.js` (v5.0.12).
 The upstream spec drives the module with stubbed storage, credentials and `Flow` objects.
 `pnex_flow.Flows` is the Rust flows module (`runtime::flows_module`) over a memory storage. The
 node type `test` of the spec is a `comment` node here, a node type that PNeX Flow has.
@@ -9,6 +9,7 @@ node type `test` of the spec is a `comment` node here, a node type that PNeX Flo
 import pytest
 
 from tests import *
+from tests.editor_api import RedServer
 
 
 def _id(name):
@@ -104,6 +105,14 @@ class TestFlowsIndex:
         async def test_updates_existing_flows_with_partial_deployment_flows(self):
             await _partial_deployment("flows")
 
+        @pytest.mark.asyncio
+        @pytest.mark.it('rejects a flow containing an unsafe node id')
+        async def test_rejects_an_unsafe_node_id(self):
+            flows = _flows()
+            with pytest.raises(RuntimeError, match="invalid_flow_id"):
+                await flows.set_flows([{**_config()[0], "id": "__proto__"}, _config()[1]])
+            assert flows.saved() is None
+
     @pytest.mark.describe('#load')
     class TestLoad:
 
@@ -116,6 +125,14 @@ class TestFlowsIndex:
             assert flows.saved() is None
             assert flows.get_flows() == _config()
             assert not await flows.is_running()
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('does not load a flow config containing an unsafe node id')
+        async def test_does_not_load_an_unsafe_node_id(self):
+            flows = _flows([_config()[0], {"id": "constructor", "type": "tab"}])
+            with pytest.raises(RuntimeError, match="invalid_flow_id"):
+                await flows.load()
+            assert not flows.get_flows()
 
     @pytest.mark.describe('#startFlows')
     class TestStartFlows:
@@ -207,6 +224,36 @@ class TestFlowsIndex:
             assert await flows.is_running()
             await flows.stop_flows()
 
+    @pytest.mark.describe('#getFlow')
+    class TestGetFlow:
+
+        @pytest.mark.timeout(60)
+        @pytest.mark.it('does not return credential env values or node credentials')
+        def test_does_not_return_credentials(self, tmp_path):
+            def cred(value):
+                return {"name": "KEY", "type": "cred", "value": value}
+
+            node = {"x": 10, "y": 10, "wires": []}
+            flows = [
+                {"id": "t1", "type": "tab", "env": [cred("tab-secret"), {"name": "S", "type": "str", "value": "tab-str"}]},
+                {"id": "t1-1", "z": "t1", "type": "subflow:sf1", "env": [cred("instance-secret")], **node},
+                {"id": "t1-2", "z": "t1", "type": "http request", "credentials": {"password": "node-secret"}, **node},
+                {"id": "sf1", "type": "subflow", "name": "Subflow", "in": [], "out": [],
+                 "env": [cred("template-secret"), {"name": "S", "type": "str", "value": "sf-str"}]},
+                {"id": "sf1-1", "z": "sf1", "type": "comment", "env": [cred("sf-node-secret")], **node},
+            ]
+            with RedServer(tmp_path) as server:
+                assert server.post('/flows', flows).status == 204
+                tab, everything = server.get('/flow/t1'), server.get('/flow/global')
+            assert 'secret' not in tab.text + everything.text
+            assert tab.json()["env"] == [{"name": "KEY", "type": "cred"}, {"name": "S", "type": "str", "value": "tab-str"}]
+            nodes = {n["id"]: n for n in tab.json()["nodes"]}
+            assert nodes["t1-1"]["env"] == [{"name": "KEY", "type": "cred"}]
+            assert "credentials" not in nodes["t1-2"]
+            subflow = everything.json()["subflows"][0]
+            assert subflow["env"] == [{"name": "KEY", "type": "cred"}, {"name": "S", "type": "str", "value": "sf-str"}]
+            assert subflow["nodes"][0]["env"] == [{"name": "KEY", "type": "cred"}]
+
     @pytest.mark.describe('#updateFlow')
     class TestUpdateFlow:
 
@@ -222,6 +269,15 @@ class TestFlowsIndex:
         @pytest.mark.it("removeFlow")
         def test_removeflow(self):
             pass
+
+        @pytest.mark.timeout(60)
+        @pytest.mark.it('does not remove a flow using an inherited property name')
+        def test_inherited_property_name(self, tmp_path):
+            with RedServer(tmp_path, flows=[{"id": "t1", "type": "tab"}]) as server:
+                assert server.get('/flow/constructor').status == 404
+                assert server.get('/flow/toString').status == 404
+                assert server.delete('/flow/constructor').status == 404
+                assert server.put('/flow/constructor', {"nodes": []}).status == 404
 
     @pytest.mark.describe('#disableFlow')
     class TestDisableFlow:

@@ -1,7 +1,7 @@
 """Ported specs for the context module.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/index_spec.js`
-(v5.0.10). The upstream spec drives the context module directly. These tests use two paths:
+(v5.0.12). The upstream spec drives the context module directly. These tests use two paths:
 
 * The module operations (`get`, `getFlowContext`, `delete`, `clean`, `clear`, `close`,
   `listStores`) go through the `pnex_flow.ContextManager` bridge (`crates/pymod/src/context.rs`).
@@ -296,6 +296,18 @@ class TestContext:
             cm.get_flow_context('flowA')
             context = cm.get('1', 'flowA')
             assert await context.global_.get('foo.bar') == 123
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('does not modify Object.prototype via an unsafe flow id')
+        async def test_unsafe_flow_id(self):
+            cm = await manager()
+            flow = cm.get_flow_context('__proto__')
+            await flow.set('polluted', 'test')
+            assert await flow.get('polluted') == 'test'
+            cm.get_flow_context('constructor')
+            await cm.get('1', 'constructor').flow.set('polluted', 'test2')
+            assert await cm.get_flow_context('__proto__').get('polluted') == 'test'
+            assert await cm.get_flow_context('flowA').get('polluted') is None
 
         @pytest.mark.describe('$parent')
         class TestParent:

@@ -1,6 +1,6 @@
 """Ported specs for the flows part of the runtime API (`api/flows.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/flows_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/flows_spec.js` (v5.0.12).
 The upstream spec checks the arguments it gives to stubbed `runtime.flows` functions. Here the
 real server deploys the flows of its user directory, and the tests check the effect: the saved
 flows file, the revision, the credentials, and which nodes start again. A function node sets its
@@ -252,7 +252,11 @@ class TestRuntimeApiFlows:
         @pytest.fixture
         def creds_server(self, tmp_path):
             with RedServer(tmp_path) as srv:
-                flows = [FLOWS[0],
+                creds = {"credentials": {"user": "abc", "password": "123"}}
+                flows = [{**FLOWS[0], **creds}, {"id": "g1", "type": "group", "z": "f1", "nodes": [], **creds},
+                         {"id": "sf1", "type": "subflow", "name": "sf", "in": [], "out": [], **creds},
+                         {"id": "sfi1", "type": "subflow:sf1", "z": "f1", "x": 10, "y": 10, "wires": [], **creds},
+                         {"id": "known3", "type": "unknown-type", "z": "f1", "x": 10, "y": 10, "wires": [[]], **creds},
                          {"id": "known", "type": "http request", "z": "f1", "url": "http://127.0.0.1:9/",
                           "x": 10, "y": 10, "wires": [[]], "credentials": {"user": "abc", "password": "123"}},
                          {"id": "known2", "type": "http request", "z": "f1", "url": "http://127.0.0.1:9/",
@@ -276,7 +280,31 @@ class TestRuntimeApiFlows:
 
         @pytest.mark.it('gets the empty credentials for a known node without a registered definition')
         def test_gets_the_empty_credentials_for_a_known_node_without_a_registered_definition(self, creds_server):
+            assert creds_server.get('/credentials/unknown-type/known3').json() == {}
+
+        @pytest.mark.it('returns an empty object for a node that is not deployed')
+        def test_returns_an_empty_object_for_a_node_that_is_not_deployed(self, creds_server):
+            assert creds_server.get('/credentials/http-request/not-deployed').json() == {}
+
+        @pytest.mark.it('returns an empty object if the requested type does not match the deployed node')
+        def test_returns_an_empty_object_for_another_type(self, creds_server):
             assert creds_server.get('/credentials/unknown-type/known2').json() == {}
+            assert creds_server.get('/credentials/mqtt-broker/known').json() == {}
+
+        @pytest.mark.it('handles node types containing whitespace')
+        def test_handles_node_types_containing_whitespace(self, creds_server):
+            assert creds_server.get('/credentials/http-request/known').json() == {"user": "abc", "has_password": True}
+
+        @pytest.mark.it('masks tab/group/subflow credentials')
+        def test_masks_container_credentials(self, creds_server):
+            for path in ('tab/f1', 'group/g1', 'subflow/sf1', 'subflow/sfi1'):
+                assert creds_server.get(f'/credentials/{path}').json() == {"has_user": True, "has_password": True}
+
+        @pytest.mark.it('does not reveal tab/group/subflow credentials when a different type is requested')
+        def test_does_not_reveal_container_credentials(self, creds_server):
+            for node in ('f1', 'g1', 'sf1', 'sfi1'):
+                assert creds_server.get(f'/credentials/http-request/{node}').json() == {}
+            assert creds_server.get('/credentials/subflow:sf1/sfi1').json() == {}
 
     @pytest.mark.describe('flow run state')
     class TestFlowRunState:

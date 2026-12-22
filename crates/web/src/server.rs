@@ -184,6 +184,12 @@ impl WebServer {
     ) -> pnex_flow_core::Result<Self> {
         let settings = RedSettings::from_config(cfg)?;
         let user_dir = cfg.get_string("home_dir").ok().map(PathBuf::from);
+        if settings.editor_theme().pointer("/multiplayer/enabled").and_then(serde_json::Value::as_bool) == Some(true) {
+            return Err(pnex_flow_core::PnexFlowError::NotSupported(
+                "`web.editorTheme.multiplayer`: PNeX Flow does not share the sessions of the editors".to_owned(),
+            )
+            .into());
+        }
         let auth = crate::auth::AdminAuth::from_settings(&settings, user_dir.clone())?.map(Arc::new);
         // The basic authentication settings, checked here so a bad one stops the start.
         for (key, fallback) in [("httpNodeAuth", Some("httpAuth")), ("httpAdminAuth", Some("httpAuth"))] {

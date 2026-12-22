@@ -90,6 +90,8 @@ async fn current_rev(state: &WebState) -> String {
 /// Upstream `runtime.flows.setFlows`: save the flows, deploy them, save their credentials and
 /// notify the editor. Returns the revision.
 async fn set_flows(state: &WebState, flows: Vec<Value>, deployment_type: DeploymentType) -> Result<String, ApiError> {
+    pnex_flow_core::runtime::flows_util::validate_config(&flows)
+        .map_err(|e| ApiError::bad_request(e.code, e.message))?;
     if let Some(storage) = state.storage.clone().filter(|s| s.projects().is_some()) {
         return set_project_flows(state, storage, flows, deployment_type).await;
     }
@@ -321,11 +323,25 @@ fn get_flow_config(flows: &[Value], registry_known: &dyn Fn(&str) -> bool, id: &
             result.insert(key.into(), value.clone());
         }
     }
+    // The value of an env of type `cred` is a credential (upstream `sanitiseNode`).
+    let strip_env = |node: &mut Value| {
+        for env in node.get_mut("env").and_then(Value::as_array_mut).into_iter().flatten() {
+            if env.get("type").and_then(Value::as_str) == Some("cred")
+                && let Some(o) = env.as_object_mut()
+            {
+                o.shift_remove("value");
+            }
+        }
+    };
+    let mut result = Value::Object(result);
+    strip_env(&mut result);
+    let Value::Object(mut result) = result else { unreachable!("an object") };
     let strip = |node: &Value| {
         let mut node = node.clone();
         if let Some(o) = node.as_object_mut() {
             o.shift_remove("credentials");
         }
+        strip_env(&mut node);
         node
     };
     let values = |v: Option<&Value>| -> Vec<Value> {
@@ -354,7 +370,7 @@ fn get_flow_config(flows: &[Value], registry_known: &dyn Fn(&str) -> bool, id: &
         .into_iter()
         .flat_map(|m| m.values())
         .map(|sf| {
-            let mut sf = sf.clone();
+            let mut sf = strip(sf);
             let mut nodes = values(sf.get("nodes"));
             nodes.extend(values(sf.get("groups")));
             sf["nodes"] = Value::Array(nodes);

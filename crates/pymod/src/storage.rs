@@ -484,6 +484,15 @@ impl PyGit {
         py.detach(|| self.inner.get_file(&cwd, &file, &treeish)).map_err(to_py_err)
     }
 
+    fn get_remotes(&self, py: Python, cwd: PathBuf) -> PyResult<Py<PyAny>> {
+        let remotes = py.detach(|| self.inner.get_remotes(&cwd)).map_err(to_py_err)?;
+        py_value(py, &json!(remotes))
+    }
+
+    fn add_remote(&self, py: Python, cwd: PathBuf, name: String, url: String) -> PyResult<String> {
+        py.detach(|| self.inner.add_remote(&cwd, &name, &url)).map_err(to_py_err)
+    }
+
     #[pyo3(signature = (cwd, limit=None, before=None))]
     fn get_commits(
         &self,
@@ -499,7 +508,7 @@ impl PyGit {
     }
 }
 
-/// Upstream `Project.js`: a project in a directory. The settings only hold `userDir`.
+/// Upstream `Project.js`: a project in a directory. The settings hold `userDir` and `settings`.
 #[pyclass(name = "Project", module = "pnex_flow_pymod")]
 pub struct PyProject {
     inner: Project,
@@ -508,10 +517,38 @@ pub struct PyProject {
 #[pymethods]
 impl PyProject {
     #[staticmethod]
-    fn load(py: Python, user_dir: PathBuf, path: PathBuf) -> PyResult<Self> {
-        let settings = Arc::new(Settings::new(Map::from_iter([("userDir".to_owned(), json!(user_dir))])));
+    #[pyo3(signature = (user_dir, path, settings=None))]
+    fn load(py: Python, user_dir: PathBuf, path: PathBuf, settings: Option<&Bound<'_, PyAny>>) -> PyResult<Self> {
+        let settings = settings.map(py_object_to_json_value).transpose()?;
+        let mut settings = settings.and_then(|s| s.as_object().cloned()).unwrap_or_default();
+        settings.insert("userDir".to_owned(), json!(user_dir));
+        let settings = Arc::new(Settings::new(settings));
         let tools = Tools::new(settings, Git::default(), None);
-        Ok(PyProject { inner: py.detach(|| load(&tools, &path)).map_err(to_py_err)? })
+        Ok(PyProject { inner: py.detach(|| load(&tools, &user_dir.join("projects"), &path)).map_err(to_py_err)? })
+    }
+
+    fn name(&self) -> String {
+        self.inner.name.clone()
+    }
+
+    fn check_file(&self, file: PathBuf) -> PyResult<PathBuf> {
+        self.inner.check_file(&file).map_err(to_py_err)
+    }
+
+    fn get_file(&self, file: &str, treeish: &str) -> PyResult<String> {
+        self.inner.get_file(file, treeish).map_err(to_py_err)
+    }
+
+    fn initialise(&mut self, data: &Bound<'_, PyAny>) -> PyResult<()> {
+        self.inner.initialise(None, &py_object_to_json_value(data)?).map_err(to_py_err)
+    }
+
+    fn update(&mut self, data: &Bound<'_, PyAny>) -> PyResult<()> {
+        self.inner.update(None, &py_object_to_json_value(data)?).map(|_| ()).map_err(to_py_err)
+    }
+
+    fn export(&self, py: Python) -> PyResult<Py<PyAny>> {
+        py_value(py, &self.inner.export())
     }
 
     fn flow_file(&self) -> Option<PathBuf> {

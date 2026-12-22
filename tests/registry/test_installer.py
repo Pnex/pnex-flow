@@ -1,6 +1,6 @@
 """Spec of the npm installer (`@node-red/registry/lib/installer.js`), skipped.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/installer_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/installer_spec.js` (v5.0.12).
 Each test runs npm to install, update or remove a module: PNeX Flow has no npm.
 """
 
@@ -160,6 +160,69 @@ class TestInstaller:
         @pytest.mark.it('rejects tarball with missing version')
         def test_tarball_0005(self):
             pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('removes the tarball if the install fails')
+        def test_tarball_1(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('restores the previous tarball if the install fails')
+        def test_tarball_2(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects tarball that would replace the tarball of a different module')
+        def test_tarball_3(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('rejects a version that is not a semver range or dist-tag')
+        def test_version_1(self):
+            pass
+
+        @pytest.mark.skip(reason=NPM)
+        @pytest.mark.it('accepts a dist-tag version')
+        def test_version_2(self):
+            pass
+
+        @pytest.mark.describe('with allowList/denyList')
+        class TestWithAllowList:
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('rejects url that contains a different module to the one named')
+            def test_allow_list_1(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('rejects url that contains a module not on the allowList')
+            def test_allow_list_2(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('rejects uploaded tarball of a module not on the allowList before writing it')
+            def test_allow_list_3(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('does not replace an existing tarball when the upload is not allowed')
+            def test_allow_list_4(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('rejects git url')
+            def test_allow_list_5(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('rejects local tgz that contains a different module to the one named')
+            def test_allow_list_6(self):
+                pass
+
+            @pytest.mark.skip(reason=NPM)
+            @pytest.mark.it('installs the downloaded tarball of an allowed module from a url')
+            def test_allow_list_7(self):
+                pass
 
         @pytest.mark.skip(reason=NPM)
         @pytest.mark.it('rejects tarball with path traversal in name')

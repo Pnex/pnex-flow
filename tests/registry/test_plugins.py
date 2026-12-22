@@ -1,6 +1,6 @@
 """Spec of the plugin registry (`@node-red/registry/lib/plugins.js`), skipped.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/plugins_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/registry/lib/plugins_spec.js` (v5.0.12).
 Each test registers a plugin definition of a JavaScript plugin module.
 """
 

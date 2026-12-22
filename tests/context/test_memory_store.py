@@ -1,7 +1,7 @@
 """Ported specs for the memory context store.
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/nodes/context/memory_spec.js`
-(v5.0.10). Like the local file-system port, the tests drive the store through the
+(v5.0.12). Like the local file-system port, the tests drive the store through the
 `pnex_flow.ContextStore` bridge (`crates/pymod/src/context.rs`), which wraps the very
 `MemoryContextStore` the runtime uses.
 
@@ -67,6 +67,17 @@ class TestMemory:
             await context.remove(NODE_X, 'foo')
             with pytest.raises(KeyError):
                 await context.get(NODE_X, 'foo')
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('should not modify Object.prototype via an unsafe scope')
+        async def test_unsafe_scope(self, context):
+            await context.set('__proto__', 'polluted', {'user': 'admin'})
+            assert await context.get('__proto__', 'polluted') == {'user': 'admin'}
+            await context.set('constructor', 'polluted', 'test')
+            with pytest.raises(KeyError):
+                await context.remove('__proto__', 'hasOwnProperty')
+            with pytest.raises(KeyError):
+                await context.get(NODE_X, 'polluted')
 
         @pytest.mark.asyncio
         @pytest.mark.it('should not shared context with other scope')

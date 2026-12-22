@@ -1,6 +1,6 @@
 """Ported specs for the storage (`storage/index.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/index_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/index_spec.js` (v5.0.12).
 The tests drive `pnex_flow.Storage` (`crates/pymod/src/storage.rs`). A storage module that is not
 a name is an object with the functions of the module interface: here a Python object, as an
 embedding Rust program gives a `StorageModule`. In the settings file, `storageModule` can only

@@ -1,7 +1,7 @@
 use axum::{
     Extension,
     extract::ws::{WebSocket, WebSocketUpgrade},
-    response::Response,
+    response::{IntoResponse, Response},
 };
 use futures_util::{SinkExt, StreamExt};
 use serde::{Deserialize, Serialize};
@@ -376,7 +376,15 @@ impl CommsManager {
 }
 
 /// WebSocket upgrade handler
-pub async fn websocket_handler(ws: WebSocketUpgrade, Extension(state): Extension<Arc<WebState>>) -> Response {
+pub async fn websocket_handler(
+    headers: axum::http::HeaderMap,
+    ws: WebSocketUpgrade,
+    Extension(state): Extension<Arc<WebState>>,
+) -> Response {
+    if !crate::origin::is_origin_allowed(&headers, &state.settings) {
+        log::info!("[audit] comms.upgrade.origin.reject origin={:?}", headers.get(axum::http::header::ORIGIN));
+        return axum::http::StatusCode::FORBIDDEN.into_response();
+    }
     ws.on_upgrade(move |socket| handle_websocket(socket, Arc::clone(&state)))
 }
 
@@ -509,9 +517,10 @@ async fn handle_websocket(socket: WebSocket, state: Arc<WebState>) {
                                         // Upstream `handleAuthPacket`, or the anonymous user.
                                         let (scope, new_token, ack) = match packet {
                                             Some(packet) => {
-                                                let packet = packet.as_str().map(str::to_owned).unwrap_or_else(|| packet.to_string());
-                                                match auth.token_user(&packet).await {
-                                                    Some((_, scope)) => (Some(scope), Some(packet), true),
+                                                // A token that is not a string matches no user.
+                                                let token = packet.as_str().unwrap_or_default();
+                                                match auth.token_user(token).await {
+                                                    Some((_, scope)) => (Some(scope), Some(token.to_owned()), true),
                                                     None => (None, None, false),
                                                 }
                                             }

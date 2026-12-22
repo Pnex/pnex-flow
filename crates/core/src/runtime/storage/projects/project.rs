@@ -128,6 +128,15 @@ impl Project {
         }
     }
 
+    /// Upstream `checkFile(path)`: the real path of a file, which must be inside the project.
+    pub fn check_file(&self, file: &Path) -> SResult<PathBuf> {
+        resolve_project_file(&self.path, file)
+    }
+
+    fn read_file(&self, file: &str) -> SResult<String> {
+        Ok(std::fs::read_to_string(self.check_file(&node_join(&self.path, file))?)?)
+    }
+
     fn project_settings(&self) -> Value {
         let global = self.tools.global_projects();
         global["projects"].get(&self.name).cloned().filter(|v| !v.is_null()).unwrap_or_else(|| json!({}))
@@ -162,7 +171,8 @@ impl Project {
         if !self.missing_files.iter().any(|f| f == "package.json") {
             let package = rel_join(&self.paths.root, "package.json");
             self.paths.package_json = Some(package.clone());
-            if let Ok(content) = std::fs::read_to_string(node_join(&self.path, &package)) {
+            self.package = Map::new();
+            if let Ok(content) = self.read_file(&package) {
                 match parse_json(&content) {
                     Ok(Value::Object(package)) => {
                         let settings = package.get("node-red").and_then(|n| n.get("settings")).cloned();
@@ -180,10 +190,8 @@ impl Project {
             }
             if !self.missing_files.iter().any(|f| f == "README.md") {
                 let readme = rel_join(&self.paths.root, "README.md");
-                self.paths.readme = Some(readme.clone());
-                if let Ok(content) = std::fs::read_to_string(node_join(&self.path, &readme)) {
-                    self.description = content;
-                }
+                self.description = self.read_file(&readme).unwrap_or_default();
+                self.paths.readme = Some(readme);
             } else {
                 self.description = String::new();
             }
@@ -199,12 +207,8 @@ impl Project {
     /// files of `data.files`), then commit them.
     pub fn initialise(&mut self, user: Option<&str>, data: &Value) -> SResult<()> {
         let mut files: Vec<String> = DEFAULT_FILES.iter().map(|f| f.to_string()).collect();
-        if let Some(secret) = data.get("credentialSecret") {
-            let mut projects = self.tools.global_projects();
-            projects["projects"][&self.name]["credentialSecret"] = secret.clone();
-            self.tools.set_global_projects(projects)?;
-        }
         let mut file_set = FileSetProject { name: self.name.clone(), ..Default::default() };
+        let mut flow_files = None;
         if let (Some(flow), Some(creds)) = (
             data.get("files").and_then(|f| f.get("flow")).and_then(Value::as_str),
             data.get("files").and_then(|f| f.get("credentials")).and_then(Value::as_str),
@@ -217,12 +221,23 @@ impl Project {
             if !is_strictly_inside(&self.path, &creds_path) {
                 return Err(StorageError::new("Credentials file path is outside the project directory"));
             }
-            write_file(&flow_path, "[]", None)?;
-            write_file(&creds_path, "{}", None)?;
+            // Before anything is written.
+            self.check_file(&flow_path)?;
+            self.check_file(&creds_path)?;
             files.push(flow.to_owned());
             files.push(creds.to_owned());
             file_set.flow = Some(flow.to_owned());
             file_set.credentials = Some(creds.to_owned());
+            flow_files = Some((flow_path, creds_path));
+        }
+        if let Some(secret) = data.get("credentialSecret") {
+            let mut projects = self.tools.global_projects();
+            projects["projects"][&self.name]["credentialSecret"] = secret.clone();
+            self.tools.set_global_projects(projects)?;
+        }
+        if let Some((flow_path, creds_path)) = flow_files {
+            write_file(&flow_path, "[]", None)?;
+            write_file(&creds_path, "{}", None)?;
         }
         for file in DEFAULT_FILES {
             let path = self.path.join(file);
@@ -275,6 +290,11 @@ impl Project {
 
     pub fn is_merging(&self) -> bool {
         self.merging
+    }
+
+    fn is_file_inside(&self, file: &str) -> bool {
+        let full = node_join(&self.path, file);
+        is_strictly_inside(&self.path, &full) && self.check_file(&full).is_ok()
     }
 
     fn write_settings(&self, settings: Value) -> SResult<()> {
@@ -331,7 +351,7 @@ impl Project {
                 if !package.ends_with("package.json") {
                     return Err(StorageError::new(format!("Invalid package file: {package}")));
                 }
-                if !is_strictly_inside(&self.path, &node_join(&self.path, package)) {
+                if !self.is_file_inside(package) {
                     return Err(StorageError::new(format!("Invalid package file: {package}")));
                 }
                 let root = package[..package.len() - "package.json".len()].to_owned();
@@ -358,7 +378,7 @@ impl Project {
             if let Some(flow) = files.get("flow").and_then(Value::as_str)
                 && settings_of(&self.package, "flowFile") != Some(json!(flow.get(root_len..).unwrap_or_default()))
             {
-                if !is_strictly_inside(&self.path, &node_join(&self.path, flow)) {
+                if !self.is_file_inside(flow) {
                     return Err(StorageError::new(format!("Invalid flow file: {flow}")));
                 }
                 self.paths.flow_file = Some(flow.to_owned());
@@ -370,7 +390,7 @@ impl Project {
                 && settings_of(&self.package, "credentialsFile")
                     != Some(json!(creds.get(root_len..).unwrap_or_default()))
             {
-                if !is_strictly_inside(&self.path, &node_join(&self.path, creds)) {
+                if !self.is_file_inside(creds) {
                     return Err(StorageError::new(format!("Invalid credentials file: {creds}")));
                 }
                 self.paths.credentials_file = Some(creds.to_owned());
@@ -439,12 +459,15 @@ impl Project {
         let mut modified = Vec::new();
         if save_readme {
             let readme = self.paths.readme.clone().unwrap_or_else(|| rel_join(&self.paths.root, "README.md"));
-            let _ = write_file(&node_join(&self.path, &readme), &self.description, None);
+            if let Ok(path) = self.check_file(&node_join(&self.path, &readme)) {
+                let _ = write_file(&path, &self.description, None);
+            }
             modified.push("README.md");
         }
         if save_package && let Some(package) = self.paths.package_json.clone() {
-            let full = node_join(&self.path, &package);
-            if let Ok(content) = std::fs::read_to_string(&full) {
+            if let Ok(full) = self.check_file(&node_join(&self.path, &package))
+                && let Ok(content) = std::fs::read_to_string(&full)
+            {
                 let mut current = match parse_json(&content) {
                     Ok(Value::Object(map)) => map,
                     _ => Map::new(),
@@ -548,7 +571,7 @@ impl Project {
         if !is_inside(&self.path, &full) {
             return Err(StorageError::new("Invalid file name"));
         }
-        Ok(std::fs::read_to_string(full)?)
+        self.read_file(file)
     }
 
     pub fn revert_file(&mut self, file: &str) -> SResult<()> {
@@ -694,6 +717,8 @@ impl Project {
                 "File does not have an unresolved merge conflict",
             ));
         }
+        // The file comes from the repository: it can be a symbolic link.
+        self.check_file(&file_path)?;
         let content = match resolutions {
             Value::String(content) => content.clone(),
             Value::Object(blocks) => {
@@ -872,6 +897,27 @@ impl Project {
 fn is_strictly_inside(dir: &Path, path: &Path) -> bool {
     is_inside(dir, path)
         && crate::runtime::storage::util::normalize(path) != crate::runtime::storage::util::normalize(dir)
+}
+
+/// Upstream `resolveProjectFile(projectPath, filePath)`: the real path of a file of a project. The
+/// project can come from a remote repository, so its symbolic links can leave it: this is an error, as
+/// is a link without a target. For a file that does not exist, the check is on its directory.
+pub(super) fn resolve_project_file(project: &Path, file: &Path) -> SResult<PathBuf> {
+    let invalid = || StorageError::coded("invalid_file_name", "Invalid file name");
+    let root = project.canonicalize()?;
+    let full = crate::runtime::storage::util::normalize(&project.join(file));
+    let real = match full.canonicalize() {
+        Ok(real) => real,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            if full.symlink_metadata().is_ok_and(|m| m.is_symlink()) {
+                return Err(invalid());
+            }
+            let (Some(dir), Some(name)) = (full.parent(), full.file_name()) else { return Err(invalid()) };
+            resolve_project_file(project, dir)?.join(name)
+        }
+        Err(e) => return Err(e.into()),
+    };
+    if real.starts_with(&root) { Ok(real) } else { Err(invalid()) }
 }
 
 /// The truth of a JavaScript value.

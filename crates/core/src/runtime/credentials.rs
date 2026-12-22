@@ -1,4 +1,4 @@
-//! Node credentials: port of Node-RED `runtime/lib/nodes/credentials.js` (v5.0.10).
+//! Node credentials: port of Node-RED `runtime/lib/nodes/credentials.js` (v5.0.12).
 //!
 //! AES-256-CTR comes from `aws-lc-rs`, the crypto library of pnex-rust.
 //!
@@ -135,6 +135,16 @@ fn is_subflow_type(node_type: &str) -> bool {
     node_type == "subflow" || node_type.starts_with("subflow:")
 }
 
+/// The type of a node in the credential requests of the editor.
+pub(crate) fn editor_type(node_type: &str) -> String {
+    if node_type.starts_with("subflow:") { "subflow".to_owned() } else { dashed(node_type) }
+}
+
+/// Upstream `isUnsafeKey`: a node id or a credential name that Node-RED cannot use as a key.
+fn is_unsafe_key(key: &str) -> bool {
+    matches!(key, "__proto__" | "constructor" | "prototype")
+}
+
 fn dashed(node_type: &str) -> String {
     node_type.split_whitespace().collect::<Vec<_>>().join("-")
 }
@@ -255,9 +265,9 @@ impl Credentials {
             }
         }
 
-        if self.encryption_enabled == Some(true) && !self.dirty {
-            self.encrypted = Some(credentials.clone());
-        }
+        // Credentials that are not encrypted yet: `export` must encrypt them.
+        self.encrypted =
+            (self.encryption_enabled == Some(true) && !self.dirty && encrypted).then(|| credentials.clone());
         if self.key_type == "system" {
             (self.warn)(
                 "Your flow credentials file is encrypted using a system-generated key. Set your own key with the 'credentialSecret' setting.",
@@ -293,6 +303,9 @@ impl Credentials {
     }
 
     pub fn add(&mut self, id: &str, creds: Value) {
+        if is_unsafe_key(id) {
+            return;
+        }
         if !same_json(self.cache.get(id), &creds) {
             self.cache.insert(id.to_owned(), creds);
             self.dirty = true;
@@ -348,6 +361,10 @@ impl Credentials {
             _ => return,
         };
         let id = obj.get("id").and_then(Value::as_str).unwrap_or_default().to_owned();
+        if is_unsafe_key(&id) {
+            (self.warn)(&format!("Ignoring credentials for node with invalid id '{id}'"));
+            return;
+        }
         let node_type = obj.get("type").and_then(Value::as_str).unwrap_or_default().to_owned();
         let mut saved = match self.cache.get(&id) {
             Some(Value::Object(m)) => m.clone(),
@@ -356,7 +373,7 @@ impl Credentials {
 
         if is_subflow_type(&node_type) || !(self.is_node_type)(&node_type) {
             for (cred, value) in &new_creds {
-                if value.as_str() == Some(UNCHANGED_PASSWORD) {
+                if value.as_str() == Some(UNCHANGED_PASSWORD) || is_unsafe_key(cred) {
                     continue;
                 }
                 if is_blank(value) {
@@ -462,12 +479,13 @@ impl Credentials {
     pub fn export(&mut self) -> Result<Value, CredentialsError> {
         let mut result = Value::Object(self.cache.clone());
         if self.encryption_enabled == Some(true) {
-            if self.dirty {
-                if let Some(key) = &self.key {
+            match (&self.encrypted, &self.key) {
+                (Some(encrypted), _) if !self.dirty => result = encrypted.clone(),
+                (_, Some(key)) => {
                     result = encrypt(key, &self.cache);
+                    self.encrypted = Some(result.clone());
                 }
-            } else if let Some(encrypted) = &self.encrypted {
-                result = encrypted.clone();
+                _ => {}
             }
         }
         self.dirty = false;

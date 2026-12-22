@@ -1,6 +1,6 @@
 """Ported specs for the users of `adminAuth` (`auth/users.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/users_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/auth/users_spec.js` (v5.0.12).
 The upstream spec calls `Users.get`, `Users.default` and `Users.authenticate`. Here the server
 has the `adminAuth` of the spec, and each test checks the effect: a login with
 `POST /auth/token`, the `user` of `GET /settings`, or a session (in `.sessions.json`) of a user.
@@ -89,6 +89,12 @@ class TestAuthUsers:
                 for name in PROTOTYPE_NAMES:
                     assert login(server, name, 'password').status == 403
 
+            @pytest.mark.it('rejects a non-string username with a valid password')
+            def test_rejects_a_non_string_username(self, server):
+                body = {"client_id": "node-red-editor", "grant_type": "password", "scope": "*", "password": "password"}
+                for username in [{"username": "fred"}, ["fred"]]:
+                    assert server.post('/auth/token', {**body, "username": username}).status == 400
+
             @pytest.mark.it('rejects a non-string password for a known user')
             def test_rejects_a_non_string_password(self, tmp_path):
                 # The bcrypt hash of `123`: the text of the number must not match it.
@@ -98,7 +104,7 @@ class TestAuthUsers:
                 with RedServer(tmp_path, settings={"adminAuth": {"type": "credentials", "users": user}}) as server:
                     assert server.post('/auth/token', {**body, "password": "123"}).status == 200
                     for password in [['password'], {"a": 'password'}, 123]:
-                        assert server.post('/auth/token', {**body, "password": password}).status == 403
+                        assert server.post('/auth/token', {**body, "password": password}).status == 400
 
     @pytest.mark.describe('Initalised with a credentials object including anon')
     class TestCredentialsWithAnon:

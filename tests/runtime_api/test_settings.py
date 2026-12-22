@@ -1,6 +1,6 @@
 """Ported specs for the settings part of the runtime API (`api/settings.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/settings_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/api/settings_spec.js` (v5.0.12).
 The upstream spec gives `getRuntimeSettings` and the user settings functions stubbed runtime
 parts. Here the real server answers `GET /settings`, `GET` and `POST /settings/user`, with the
 `[web]` table as the settings file, `.config.users.json` as the stored user settings and the users
@@ -57,6 +57,7 @@ class TestRuntimeApiSettings:
             assert result['functionTimeout'] == 0
             assert result['tlsConfigDisableLocalFiles'] is False
             assert 'debugMaxLength' not in result
+            assert 'telemetryLocked' not in result
             assert 'foo' not in result
             assert result['flowEncryptionType'] == 'system'
             assert 'user' not in result
@@ -198,6 +199,9 @@ class TestRuntimeApiSettingsProjects:
                 assert res.status == 200
                 result = server.get('/settings').json()
             assert result['project']['name'] == 'p1'
+            # The remotes of `git` can hold a token.
+            assert 'git' not in result['project']
+            assert 'credentialSecret' not in result['project']
             assert 'files' not in result
             assert result['git'] == {"globalUser": GIT_USER}
 

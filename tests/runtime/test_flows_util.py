@@ -1,6 +1,6 @@
 """Ported specs for the flow configuration helpers.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/util_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/util_spec.js` (v5.0.12).
 The helpers are Rust (`pnex_flow_core::runtime::flows_util`, `eval::map_env_var_properties`), and
 the pymod bridge calls them. The upstream stub of the type registry knows every type except
 `missing`: `_parse` passes that list.
@@ -67,6 +67,46 @@ class TestFlowsUtil:
         @pytest.mark.it('returns undefined for an excluded env var')
         def test_returns_undefined_for_an_excluded_env_var(self):
             pass
+
+        @pytest.mark.skip(reason=SKIP)
+        @pytest.mark.it('returns undefined for properties inherited by process.env')
+        def test_returns_undefined_for_inherited_properties(self):
+            pass
+
+    @pytest.mark.describe('#validateConfig')
+    class TestValidateConfig:
+
+        @pytest.mark.it('accepts a valid flow configuration')
+        def test_accepts_a_valid_flow_configuration(self):
+            assert pnex_flow.flows_validate_config([
+                {"id": "t1", "type": "tab"},
+                {"id": "sf1", "type": "subflow", "in": [{"wires": [{"id": "sf1-1"}]}],
+                 "out": [{"wires": [{"id": "sf1-1", "port": 0}]}], "status": {"wires": [{"id": "sf1-1", "port": 0}]}},
+                {"id": "sf1-1", "type": "test", "z": "sf1", "wires": []},
+                {"id": "g1", "type": "group", "z": "t1", "nodes": ["t1-1"]},
+                {"id": "t1-1", "type": "test", "z": "t1", "g": "g1", "wires": [["t1-2"]]},
+                {"id": "t1-2", "type": "link out", "z": "t1", "links": ["t1-3"], "wires": []},
+                {"id": "t1-3", "type": "link in", "z": "t1", "links": ["t1-2"], "wires": []},
+                {"id": "t1-4", "type": "subflow:sf1", "z": "t1", "wires": []},
+                {"id": "t1-5", "type": "test", "z": "t1", "name": "constructor", "topic": "__proto__", "wires": []},
+            ]) is None
+
+        @pytest.mark.it('rejects unsafe ids')
+        def test_rejects_unsafe_ids(self):
+            for element in [
+                {"id": "__proto__", "type": "test"},
+                {"id": "n1", "type": "test", "z": "constructor"},
+                {"id": "n1", "type": "test", "z": "t1", "g": "prototype"},
+                {"id": "n1", "type": "constructor", "z": "t1"},
+                {"id": "n1", "type": "subflow:__proto__", "z": "t1"},
+                {"id": "n1", "type": "test", "z": "t1", "wires": [["n2", "__proto__"]]},
+                {"id": "n1", "type": "link in", "z": "t1", "links": ["__proto__"]},
+                {"id": "g1", "type": "group", "z": "t1", "nodes": ["__proto__"]},
+                {"id": "sf1", "type": "subflow", "in": [{"wires": [{"id": "__proto__"}]}]},
+                {"id": "sf1", "type": "subflow", "out": [{"wires": [{"id": "constructor", "port": 0}]}]},
+                {"id": "sf1", "type": "subflow", "status": {"wires": [{"id": "prototype", "port": 0}]}},
+            ]:
+                assert pnex_flow.flows_validate_config([element]) == "invalid_flow_id", element
 
     @pytest.mark.describe('#diffNodes')
     class TestDiffNodes:
@@ -379,6 +419,16 @@ class TestFlowsUtil:
                                                             'wires': []}}}},
                         'missingTypes': []}
             assert _parse(config) == expected
+
+        @pytest.mark.it('does not modify Object.prototype via link node ids')
+        def test_unsafe_link_node_ids(self):
+            # The configuration is Rust maps: the parser takes the names as the other ones.
+            result = _parse([
+                {"id": "t1", "type": "tab"},
+                {"id": "a", "type": "link in", "x": 10, "y": 10, "z": "t1", "links": ["__proto__"], "wires": []},
+                {"id": "__proto__", "type": "link out", "x": 10, "y": 10, "z": "t1", "links": ["b"], "wires": []},
+            ])
+            assert set(result["allNodes"]) == {"t1", "a", "__proto__"}
 
     @pytest.mark.describe('#diffConfigs')
     class TestDiffConfigs:

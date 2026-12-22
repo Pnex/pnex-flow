@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use scraper::{ElementRef, Html, Selector};
+use scraper::{ElementRef, Html, Node, Selector};
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 
@@ -50,6 +50,68 @@ fn default_chr() -> String {
     "_".to_string()
 }
 
+/// Upstream `getText`: the text of an element without its scripts and its styles.
+fn text_of(element: ElementRef<'_>) -> String {
+    let hidden = |node: &Node| node.as_element().is_some_and(|e| matches!(e.name(), "script" | "style"));
+    element
+        .descendants()
+        .filter(|n| n.value().is_text() && !n.ancestors().any(|a| hidden(a.value())))
+        .filter_map(|n| n.value().as_text().map(|t| t.to_string()))
+        .collect()
+}
+
+/// Upstream `getXml`: the content of an element as XML, without numeric character references.
+fn xml_of(element: ElementRef<'_>) -> String {
+    fn escape(text: &str, xml: &mut String) {
+        for c in text.chars() {
+            match c {
+                '&' => xml.push_str("&amp;"),
+                '<' => xml.push_str("&lt;"),
+                '>' => xml.push_str("&gt;"),
+                '"' => xml.push_str("&quot;"),
+                '\'' => xml.push_str("&apos;"),
+                c => xml.push(c),
+            }
+        }
+    }
+    let mut xml = String::new();
+    // A stack and not a recursion: the depth of the document is not limited.
+    let mut open = vec![(None, element.children())];
+    while let Some((_, children)) = open.last_mut() {
+        let Some(node) = children.next() else {
+            if let Some((Some(name), _)) = open.pop() {
+                xml.push_str(&format!("</{name}>"));
+            }
+            continue;
+        };
+        match node.value() {
+            Node::Element(e) => {
+                xml.push_str(&format!("<{}", e.name()));
+                // shortcut: `scraper` sorts the attributes, upstream keeps their order. Change it if a flow
+                // compares the text.
+                for (name, value) in &e.attrs {
+                    xml.push_str(&format!(" {}=\"", name.local));
+                    escape(value, &mut xml);
+                    xml.push('"');
+                }
+                if node.has_children() {
+                    xml.push('>');
+                    open.push((Some(e.name()), node.children()));
+                } else {
+                    xml.push_str("/>");
+                }
+            }
+            Node::Text(text) => escape(text, &mut xml),
+            // The content of a `<template>`.
+            Node::Fragment => open.push((None, node.children())),
+            Node::Comment(comment) => xml.push_str(&format!("<!--{}-->", &**comment)),
+            _ => {}
+        }
+    }
+    // Upstream trims the HTML, where a no-break space is `&nbsp;`.
+    xml.trim_matches(|c: char| c.is_whitespace() && c != '\u{a0}').to_owned()
+}
+
 #[derive(Debug)]
 #[flow_node("html", red_name = "HTML")]
 struct HtmlNode {
@@ -69,8 +131,8 @@ impl HtmlNode {
 
     fn value(element: ElementRef<'_>, ret: HtmlReturn, chr: &str) -> Variant {
         match ret {
-            HtmlReturn::Html => Variant::String(element.inner_html().trim().to_string()),
-            HtmlReturn::Text => Variant::String(element.text().collect::<String>()),
+            HtmlReturn::Html => Variant::String(xml_of(element)),
+            HtmlReturn::Text => Variant::String(text_of(element)),
             HtmlReturn::Attr => Variant::Object(
                 element.value().attrs().map(|(k, v)| (k.to_string(), Variant::String(v.to_string()))).collect(),
             ),

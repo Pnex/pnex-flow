@@ -1,6 +1,6 @@
 """Ported specs for the runtime `Flow` object.
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Flow_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/flows/Flow_spec.js` (v5.0.12).
 The upstream spec registers stub node types and calls `Flow` methods. Here the stubs are real nodes:
 
 - a config node of the flow (no `x` and `y`): `test-config`, a config node type for the specs;
@@ -292,6 +292,22 @@ class TestFlow:
         def test_does_not_pass_to_parent_if_cancel_bubble_set(self):
             assert self._get("1", True) == _id("1")
             assert self._get("parentNode", True) is None
+
+    @pytest.mark.describe('#getNode with inherited property names')
+    class TestGetNodeInheritedNames:
+
+        @pytest.mark.it('does not return inherited properties as nodes')
+        def test_does_not_return_inherited_properties(self):
+            flows = [{"id": T1, "type": "tab"}, _group("g1"), _test("1", g=_id("g1")), _config("2")]
+
+            def get(node_id, cancel_bubble=False):
+                return pnex_flow.flow_get_node(flows, T1, node_id, cancel_bubble, TEST_PNEX_FLOW_CONFIG)
+
+            for name in ("constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"):
+                assert get(name, True) is None
+                assert get(name) is None
+            assert get(_id("1")) == _id("1")
+            assert get(_id("2")) == _id("2")
 
     @pytest.mark.describe('#handleStatus')
     class TestHandleStatus:
@@ -672,6 +688,21 @@ class TestFlow:
                 "t1__V0": "t1v0", "t1__V1": "gv1", "t1g1V0": "g1v0", "t1g1V1": "g1v1",
                 "t1g2V0": "g1v0", "t1g2V1": "g2v1", "t1g2V2": "t1v2", "t1g2V3": "gv3",
             }
+
+        @pytest.mark.asyncio
+        @pytest.mark.it('can use environment variables named after Object.prototype properties')
+        async def test_can_use_environment_variables_with_prototype_names(self):
+            flows = [
+                {"id": T1, "type": "tab", "env": _env([("hasOwnProperty", "t1v0")])},
+                _group("g1", env=_env([("hasOwnProperty", "g1v0")])),
+                _change("t1__V0", "${hasOwnProperty}"),
+                _change("t1g1V0", "${hasOwnProperty}", group="g1"),
+                _change("t1__V1", "${constructor}"),
+                _collector(),
+            ]
+            # `constructor` is an environment variable that is not set: the text does not change.
+            assert await _payloads(flows, ["t1__V0", "t1g1V0", "t1__V1"]) == {
+                "t1__V0": "t1v0", "t1g1V0": "g1v0", "t1__V1": "${constructor}"}
 
         @pytest.mark.asyncio
         @pytest.mark.it('can access environment variable property using $parent')

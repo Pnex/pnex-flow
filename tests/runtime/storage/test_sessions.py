@@ -1,7 +1,7 @@
 """Ported specs for the sessions of the `localfilesystem` storage (`localfilesystem/sessions.js`).
 
 Upstream: `3rd-party/node-red/test/unit/@node-red/runtime/lib/storage/localfilesystem/sessions_spec.js`
-(v5.0.10). The tests drive `pnex_flow.LocalFileSystem`, which keeps the sessions in
+(v5.0.12). The tests drive `pnex_flow.LocalFileSystem`, which keeps the sessions in
 `<userDir>/.sessions.json`.
 """
 

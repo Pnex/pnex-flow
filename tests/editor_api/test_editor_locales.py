@@ -1,6 +1,6 @@
 """Ported specs for the message catalogs of the editor (`editor/locales.js`).
 
-Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/locales_spec.js` (v5.0.10).
+Upstream: `3rd-party/node-red/test/unit/@node-red/editor-api/lib/editor/locales_spec.js` (v5.0.12).
 The upstream spec stubs `i18n` to echo the namespace and the language. Here the server answers
 with the real catalogs of the editor, built from the Node-RED locales.
 """

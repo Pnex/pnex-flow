@@ -1065,6 +1065,18 @@ class TestSwitchNode:
         await _multi_sequence_switch(True, True)
 
     @pytest.mark.asyncio
+    @pytest.mark.it("should handle a sequence with an unsafe msg.parts.id when repairing")
+    async def test_unsafe_parts_id_when_repairing(self):
+        node = {"type": "switch", "property": "payload", "rules": [{"t": "nnull"}], "checkall": False,
+                "repair": True, "outputs": 1}
+        msgs = await run_single_node_with_msgs_ntimes(
+            node, [{"payload": index + 1, "parts": {"id": seq, "index": index, "count": 2}}
+                   for seq in ("__proto__", "constructor") for index in range(2)], 4)
+        # Repaired sequences are given a new id.
+        assert [(m["parts"]["index"], m["parts"]["count"]) for m in msgs] == [(0, 2), (1, 2), (0, 2), (1, 2)]
+        assert len({m["parts"]["id"] for m in msgs}) == 2
+
+    @pytest.mark.asyncio
     @pytest.mark.it("should handle too many pending messages")
     async def test_it_should_handle_too_many_pending_messages(self):
         flow = [
