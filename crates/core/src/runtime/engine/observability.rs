@@ -117,8 +117,8 @@ impl Engine {
         &self.inner.node_log_channel
     }
 
-    pub fn report_node_status(&self, from: ElementId, status: StatusObject) {
-        self.inner.status_channel.send(StatusMessage { sender_id: from, status });
+    pub fn report_node_status(&self, from: ElementId, red_id: &str, status: StatusObject) {
+        self.inner.status_channel.send(StatusMessage { sender_id: from, red_id: red_id.to_owned(), status });
     }
 
     pub fn is_running(&self) -> bool {
