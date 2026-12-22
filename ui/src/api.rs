@@ -131,12 +131,14 @@ const stub = new Proxy(function () {}, {
 });
 const registerType = (type, def) => {
   const defaults = {};
+  const config = {};
   for (const [key, property] of Object.entries(def.defaults || {})) {
     let value = property.value;
     if (typeof value === 'function') value = undefined;
     if (value !== undefined) defaults[key] = value;
+    if (typeof property.type === 'string') config[key] = property.type;
   }
-  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults });
+  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config });
 };
 const nodes = new Proxy({ registerType }, { get: (own, key) => own[key] || stub });
 const RED = new Proxy({ nodes, _: (key) => key }, { get: (own, key) => own[key] || stub });

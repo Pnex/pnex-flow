@@ -8,10 +8,10 @@ use crate::app::Route;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, NodeDef, NodeView};
+use crate::flow::{self, FieldKind, NodeDef, NodeView};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 const CANVAS: &str = "flow-canvas";
 
@@ -729,11 +729,110 @@ fn PaletteItem(def: NodeDef, on_add: EventHandler<NodeDef>) -> Element {
     }
 }
 
-/// The properties of the selected node, as JSON.
+/// One property of the form. A list or an object is JSON text, checked when the user leaves it.
+#[component]
+fn PropertyField(name: String, kind: FieldKind, value: Value, locked: bool, on_change: EventHandler<Value>) -> Element {
+    let mut bad = use_signal(|| None::<String>);
+    let id = format!("property-{name}");
+    let text = value.as_str().map_or_else(|| value.to_string(), str::to_owned);
+    let control = match kind {
+        FieldKind::Bool => rsx! {
+            input {
+                id: "{id}",
+                r#type: "checkbox",
+                class: "h-4 w-4 accent-signal",
+                disabled: locked,
+                checked: value == true,
+                onchange: move |e| on_change.call(e.checked().into()),
+            }
+        },
+        FieldKind::Number => rsx! {
+            input {
+                id: "{id}",
+                class: ui::INPUT,
+                r#type: "number",
+                step: "any",
+                readonly: locked,
+                value: "{text}",
+                // An empty field gives an empty string, as in the Editor.
+                onchange: move |e| on_change.call(serde_json::from_str(&e.value()).unwrap_or_else(|_| e.value().into())),
+            }
+        },
+        FieldKind::Text => rsx! {
+            input { id: "{id}", class: ui::INPUT, r#type: "text", readonly: locked, value: "{text}", oninput: move |e| on_change.call(e.value().into()) }
+        },
+        FieldKind::LongText => rsx! {
+            textarea {
+                id: "{id}",
+                class: "{ui::INPUT} h-40 resize-y font-mono text-xs",
+                spellcheck: "false",
+                readonly: locked,
+                value: "{text}",
+                oninput: move |e| on_change.call(e.value().into()),
+            }
+        },
+        FieldKind::Config(nodes) => {
+            let current = value.as_str().unwrap_or_default().to_owned();
+            let known = current.is_empty() || nodes.iter().any(|(id, _)| *id == current);
+            rsx! {
+                select { id: "{id}", class: ui::INPUT, disabled: locked, onchange: move |e| on_change.call(e.value().into()),
+                    option { value: "", selected: current.is_empty(), {t!("editor-config-none")} }
+                    if !known {
+                        option { value: "{current}", selected: true, {t!("editor-config-missing", id : current.clone())} }
+                    }
+                    for (id, name) in nodes {
+                        option { key: "{id}", value: "{id}", selected: id == current, "{name}" }
+                    }
+                }
+            }
+        }
+        FieldKind::Json => rsx! {
+            textarea {
+                id: "{id}",
+                class: "{ui::INPUT} h-28 resize-y font-mono text-xs",
+                spellcheck: "false",
+                readonly: locked,
+                initial_value: serde_json::to_string_pretty(&value).unwrap_or_default(),
+                onchange: move |e| match serde_json::from_str(&e.value()) {
+                    Ok(new) => {
+                        bad.set(None);
+                        on_change.call(new);
+                    }
+                    Err(e) => bad.set(Some(e.to_string())),
+                },
+            }
+        },
+    };
+    rsx! {
+        div {
+            label { class: "{ui::FIELD_LABEL} font-mono", r#for: "{id}", "{name}" }
+            {control}
+            if let Some(detail) = bad() {
+                p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
+            }
+        }
+    }
+}
+
+/// The properties of the selected node, as a form or as JSON. The JSON text is the draft of both.
 #[component]
 fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
     let mut text = use_signal(|| flow::properties(&cx.flows.peek(), &id.peek()));
     let mut error = use_signal(|| None::<String>);
+    let mut as_json = use_signal(|| false);
+    let draft = serde_json::from_str::<Map<String, Value>>(&text.read());
+    let fields = {
+        let flows = cx.flows.read();
+        let kind = flows.iter().find(|v| v["id"] == **id.read()).and_then(|v| v["type"].as_str()).unwrap_or_default();
+        let defs = cx.defs.read();
+        let def = defs.iter().find(|d| d.kind == kind);
+        let default = |key: &str| def.and_then(|d| d.defaults.get(key)).cloned().unwrap_or_default();
+        let fields = flow::fields(&flows, &id.read(), def);
+        draft.as_ref().ok().map(|draft| {
+            let value = |key: &str| draft.get(key).cloned().unwrap_or_else(|| default(key));
+            fields.into_iter().map(|f| (value(&f.key), f)).collect::<Vec<_>>()
+        })
+    };
     let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
     let title = cx
         .flows
@@ -764,6 +863,46 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                     icons::X { class: "h-4 w-4" }
                 }
             }
+            div { class: "{ui::TAB_BAR} px-4", role: "tablist",
+                for (json, label) in [(false, t!("editor-form")), (true, t!("editor-json"))] {
+                    button {
+                        key: "{json}",
+                        class: if as_json() == json { ui::TAB_ACTIVE } else { ui::TAB },
+                        role: "tab",
+                        aria_selected: as_json() == json,
+                        onclick: move |_| as_json.set(json),
+                        "{label}"
+                    }
+                }
+            }
+            if !as_json() {
+                div { class: "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4",
+                    if let Some(fields) = fields {
+                        for (value, field) in fields {
+                            PropertyField {
+                                key: "{field.key}",
+                                name: field.key.clone(),
+                                kind: field.kind.clone(),
+                                value,
+                                locked,
+                                on_change: move |value: Value| {
+                                    error.set(None);
+                                    let draft = serde_json::from_str::<Map<String, Value>>(&text.peek());
+                                    if let Ok(mut draft) = draft {
+                                        draft.insert(field.key.clone(), value);
+                                        text.set(serde_json::to_string_pretty(&draft).unwrap_or_default());
+                                    }
+                                },
+                            }
+                        }
+                    } else {
+                        p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-form-bad")} }
+                    }
+                    if let Some(detail) = error() {
+                        p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
+                    }
+                }
+            } else {
             div { class: "flex min-h-0 flex-1 flex-col p-4",
                 label { class: ui::FIELD_LABEL, r#for: "node-properties", {t!("editor-properties")} }
                 textarea {
@@ -781,6 +920,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool) -> Element {
                     p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
                 }
                 p { class: ui::FIELD_HELP, {t!("editor-properties-help")} }
+            }
             }
             if !locked {
                 div { class: "flex items-center justify-between border-t border-line px-4 py-3",

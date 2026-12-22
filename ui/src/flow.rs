@@ -28,6 +28,69 @@ pub struct NodeDef {
     pub outputs: usize,
     #[serde(default)]
     pub defaults: Map<String, Value>,
+    /// The properties that hold the id of a configuration node, with its type.
+    #[serde(default)]
+    pub config: Map<String, Value>,
+}
+
+/// How the form shows a property. It follows the value, so the form never changes its JSON type.
+#[derive(Clone, Debug, PartialEq)]
+pub enum FieldKind {
+    Text,
+    /// A string of several lines: code, a template, a description.
+    LongText,
+    Number,
+    Bool,
+    /// The id of a configuration node: the choices are `(id, name)`.
+    Config(Vec<(String, String)>),
+    /// A list, an object or `null`.
+    Json,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Field {
+    pub key: String,
+    pub kind: FieldKind,
+}
+
+const LONG_TEXT: [&str; 5] = ["func", "initialize", "finalize", "template", "info"];
+
+/// The form of a node: its own properties, then those of its type that it does not have.
+pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
+    let node = find(flows, id).and_then(Value::as_object).cloned().unwrap_or_default();
+    let mut all = node;
+    if let Some(def) = def {
+        for (key, value) in def.defaults.iter().chain(def.config.iter().map(|(k, _)| (k, &Value::Null))) {
+            all.entry(key.clone()).or_insert(value.clone());
+        }
+    }
+    all.into_iter()
+        .filter(|(key, _)| !CANVAS_KEYS.contains(&key.as_str()))
+        .map(|(key, value)| {
+            let config = def.and_then(|d| d.config.get(&key)).and_then(Value::as_str);
+            let kind = match (&value, config) {
+                (Value::String(_) | Value::Null, Some(kind)) => FieldKind::Config(config_nodes(flows, kind)),
+                (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
+                (Value::String(_), _) => FieldKind::Text,
+                (Value::Number(_), _) => FieldKind::Number,
+                (Value::Bool(_), _) => FieldKind::Bool,
+                _ => FieldKind::Json,
+            };
+            Field { key, kind }
+        })
+        .collect()
+}
+
+fn config_nodes(flows: &[Value], kind: &str) -> Vec<(String, String)> {
+    flows
+        .iter()
+        .filter(|v| text(v, "type") == kind)
+        .map(|v| {
+            let id = text(v, "id");
+            let name = if text(v, "name").is_empty() { id } else { text(v, "name") };
+            (id.to_owned(), name.to_owned())
+        })
+        .collect()
 }
 
 /// One node of the open flow, ready to draw.
@@ -326,6 +389,32 @@ mod tests {
             f.last().unwrap(),
             &json!({"id": "n", "type": "switch", "z": "t", "name": "", "outputs": 2, "wires": [[], []], "x": 100, "y": 60})
         );
+    }
+
+    #[test]
+    fn the_form_follows_the_values_and_the_type() {
+        let mut f = flows();
+        let mut mqtt = def("mqtt in", 0, 1, json!({"name": "", "qos": "2", "retries": 3, "flag": true}));
+        mqtt.config = serde_json::from_value(json!({"broker": "mqtt-broker"})).unwrap();
+        f.push(json!({"id": "q", "type": "mqtt in", "z": "t", "x": 1, "y": 1, "wires": [[]],
+                      "broker": "m", "info": "", "topic": "a\nb", "rules": [], "qos": "1"}));
+        let kinds: Vec<_> = fields(&f, "q", Some(&mqtt)).into_iter().map(|f| (f.key, f.kind)).collect();
+        assert_eq!(
+            kinds,
+            [
+                ("broker", FieldKind::Config(vec![("m".into(), "m".into())])),
+                ("info", FieldKind::LongText),
+                ("topic", FieldKind::LongText),
+                ("rules", FieldKind::Json),
+                ("qos", FieldKind::Text),
+                ("name", FieldKind::Text),
+                ("retries", FieldKind::Number),
+                ("flag", FieldKind::Bool),
+            ]
+            .map(|(k, v)| (k.to_owned(), v))
+        );
+        // A type that the App does not know has a form too.
+        assert_eq!(fields(&f, "a", None), [Field { key: "future".into(), kind: FieldKind::Json }]);
     }
 
     #[test]
