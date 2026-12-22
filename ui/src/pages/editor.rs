@@ -1,6 +1,6 @@
 //! Flow editor of the App: the canvas of pnex-rust (`flow_editor/`) on the
-//! flows of the Admin API. It edits the nodes of one tab and deploys all flows.
-//! Subflows and groups stay in the Node-RED editor.
+//! flows of the Admin API. It edits the nodes of one tab or subflow and deploys all flows.
+//! Groups stay in the Node-RED editor.
 
 use super::LoadState;
 use crate::api::{self, DeployError};
@@ -8,7 +8,7 @@ use crate::app::Route;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, FieldKind, NodeDef, NodeView};
+use crate::flow::{self, FieldKind, History, NodeDef, NodeView, Port};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use serde_json::{Map, Value};
@@ -33,6 +33,7 @@ struct Cx {
     /// The flows on the runtime: the edit is dirty when `flows` differs.
     deployed: Signal<Vec<Value>>,
     rev: Signal<String>,
+    history: Signal<History>,
     defs: Signal<Vec<NodeDef>>,
     selected: Signal<Option<String>>,
     /// The configuration node that is open, over the selected node.
@@ -72,6 +73,14 @@ fn new_id() -> Option<String> {
     None
 }
 
+/// Adds a tab or a subflow to the edit, and returns its id.
+fn add_flow(mut cx: Cx, subflow: bool) -> Option<String> {
+    let id = new_id()?;
+    let prefix = if subflow { t!("flows-kind-subflow") } else { t!("flows-kind-tab") };
+    cx.flows.with_mut(|f| flow::add_flow(f, &id, subflow, &prefix));
+    Some(id)
+}
+
 /// The tone of a node, from its place in the flow.
 fn family(has_input: bool, outputs: usize, category: &str) -> Family {
     match (has_input, outputs, category) {
@@ -100,6 +109,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         flows: use_signal(Vec::new),
         deployed: use_signal(Vec::new),
         rev: use_signal(String::new),
+        history: use_signal(History::default),
         defs: use_signal(Vec::new),
         selected: use_signal(|| None),
         config: use_signal(|| None),
@@ -119,6 +129,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
             Err(e) => defs_error.set(Some(e)),
         }
     });
+    let nav = use_navigator();
     let mut load = use_resource(move || async move {
         let answer = api::flows().await?;
         cx.selected.set(None);
@@ -127,7 +138,44 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         cx.deployed.set(answer.flows.clone());
         cx.flows.set(answer.flows);
         cx.rev.set(answer.rev);
+        if *flow.peek() == flow::NEW_FLOW
+            && let Some(id) = add_flow(cx, false)
+        {
+            nav.replace(Route::Editor { flow: id });
+        }
+        cx.history.set(History::new(&cx.flows.peek()));
         Ok::<_, String>(())
+    });
+    // Another flow opens on the same page, so the changes that are not deployed stay.
+    use_effect(move || {
+        flow.read();
+        cx.selected.set(None);
+        cx.config.set(None);
+        cx.selected_wire.set(None);
+        fit(cx, &flow::nodes(&cx.flows.peek(), &flow.peek(), &[]));
+    });
+    // A drag is one edit, so it is recorded at its end.
+    use_effect(move || {
+        let flows = cx.flows.read();
+        if !matches!(*cx.gesture.read(), Gesture::Drag { .. }) {
+            cx.history.with_mut(|h| h.record(&flows));
+        }
+    });
+    let travel = use_callback(move |undo: bool| {
+        if *cx.gesture.peek() != Gesture::Idle {
+            return;
+        }
+        let state = cx.history.with_mut(|h| if undo { h.undo() } else { h.redo() });
+        let Some(state) = state else { return };
+        let next = flow::changed_flow(&cx.flows.peek(), &state, &flow.peek());
+        // An open form holds the text from before the undo.
+        cx.selected.set(None);
+        cx.config.set(None);
+        cx.selected_wire.set(None);
+        cx.flows.set(state);
+        if let Some(next) = next.filter(|id| *id != *flow.peek()) {
+            nav.push(Route::Editor { flow: next });
+        }
     });
     let dirty = use_memo(move || *cx.flows.read() != *cx.deployed.read());
     // Closing or reloading the page asks first while a change is not deployed.
@@ -150,8 +198,12 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         let rev = cx.rev.peek().clone();
         match api::deploy(&sent, &rev).await {
             Ok(rev) => {
+                cx.flows.with_mut(|f| flow::forget_credentials(f, &sent));
+                let mut deployed = sent.clone();
+                flow::forget_credentials(&mut deployed, &sent);
+                cx.history.with_mut(|h| h.deployed(&cx.flows.peek()));
+                cx.deployed.set(deployed);
                 cx.rev.set(rev);
-                cx.deployed.set(sent);
             }
             Err(e) => deploy_error.set(Some(e)),
         }
@@ -186,7 +238,10 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     };
     let nodes = flow::nodes(&cx.flows.read(), &flow.read(), &cx.defs.read());
     let empty = nodes.is_empty();
-    let selected = cx.selected.read().clone().filter(|id| nodes.iter().any(|n| n.id == *id));
+    // A port of a subflow has no properties.
+    let selected = cx.selected.read().clone().filter(|id| nodes.iter().any(|n| n.id == *id && n.port.is_none()));
+    let (tabs, _) = api::summarize(&cx.flows.read());
+    let subflow = tabs.iter().any(|f| f.subflow && f.id == *flow.read());
 
     rsx! {
         div { class: "flex h-screen flex-col bg-ground text-ink font-sans",
@@ -196,13 +251,67 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     {t!("editor-back")}
                 }
                 div { class: "h-5 w-px shrink-0 bg-line" }
-                h1 { class: "min-w-0 truncate text-base font-semibold", title: "{title}", "{title}" }
+                h1 { class: "sr-only", "{title}" }
+                select {
+                    class: "min-w-0 max-w-64 truncate rounded-md border border-line bg-surface px-2 py-1 text-base font-semibold focus-visible:outline-2 focus-visible:outline-signal",
+                    aria_label: t!("editor-flow"),
+                    onchange: move |e| {
+                        navigator().push(Route::Editor { flow: e.value() });
+                    },
+                    for f in tabs {
+                        option { key: "{f.id}", value: "{f.id}", selected: f.id == *flow.read(),
+                            if f.subflow {
+                                {t!("editor-flow-subflow", name : f.name.clone())}
+                            } else {
+                                "{f.name}"
+                            }
+                        }
+                    }
+                }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-flow-edit"),
+                    aria_label: t!("editor-flow-edit"),
+                    onclick: move |_| cx.config.set(Some(flow())),
+                    icons::Pencil { class: "h-4 w-4" }
+                }
+                for (subflow, label) in [(false, t!("flows-kind-tab")), (true, t!("flows-kind-subflow"))] {
+                    button {
+                        key: "{subflow}",
+                        class: ui::BTN_SECONDARY_SM,
+                        title: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
+                        aria_label: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
+                        onclick: move |_| {
+                            if let Some(id) = add_flow(cx, subflow) {
+                                nav.push(Route::Editor { flow: id });
+                            }
+                        },
+                        icons::Plus { class: "h-4 w-4" }
+                        "{label}"
+                    }
+                }
                 if dirty() {
                     ui::StateMark { state: ui::State::Warn, label: t!("editor-dirty") }
                 } else {
                     ui::StateMark { state: ui::State::Ok, label: t!("editor-deployed") }
                 }
                 div { class: "flex-1" }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-undo"),
+                    aria_label: t!("editor-undo"),
+                    disabled: !cx.history.read().can_undo(),
+                    onclick: move |_| travel.call(true),
+                    icons::Undo2 { class: "h-4 w-4" }
+                }
+                button {
+                    class: ui::BTN_SECONDARY_SM,
+                    title: t!("editor-redo"),
+                    aria_label: t!("editor-redo"),
+                    disabled: !cx.history.read().can_redo(),
+                    onclick: move |_| travel.call(false),
+                    icons::Redo2 { class: "h-4 w-4" }
+                }
                 ConfigList { cx }
                 button {
                     class: ui::BTN_SECONDARY_SM,
@@ -277,7 +386,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 }
             }
             div { class: "relative min-h-0 flex-1",
-                Canvas { cx, nodes, locked }
+                Canvas { cx, nodes: nodes.clone(), locked, subflow, on_undo: move |undo| travel.call(undo) }
                 if empty {
                     div { class: "pointer-events-none absolute inset-0 flex items-center justify-center",
                         p { class: "rounded-lg border border-line bg-surface px-4 py-2 text-sm text-slate", {t!("editor-empty")} }
@@ -285,6 +394,9 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 }
                 if !locked && !cx.defs.read().is_empty() {
                     Palette { cx, flow }
+                }
+                if subflow && !locked {
+                    PortBar { cx, flow, nodes }
                 }
                 if let Some(id) = selected {
                     Inspector { key: "{id}", cx, id: id.clone(), locked, open: cx.selected }
@@ -374,7 +486,14 @@ fn fit(mut cx: Cx, nodes: &[NodeView]) {
 }
 
 #[component]
-fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool) -> Element {
+fn Canvas(
+    mut cx: Cx,
+    nodes: ReadSignal<Vec<NodeView>>,
+    locked: bool,
+    subflow: bool,
+    /// `true` to undo, `false` to redo.
+    on_undo: EventHandler<bool>,
+) -> Element {
     let (pan, zoom) = ((cx.pan)(), (cx.zoom)());
     // The first gesture stops the automatic fit.
     let mut touched = use_signal(|| false);
@@ -444,6 +563,15 @@ fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool) -> Element
             cx.selected.set(None);
             cx.selected_wire.set(None);
         }
+        Key::Character(key) if e.modifiers().ctrl() || e.modifiers().meta() => {
+            let undo = match (key.to_lowercase().as_str(), e.modifiers().shift()) {
+                ("z", shift) => !shift,
+                ("y", _) => false,
+                _ => return,
+            };
+            e.prevent_default();
+            on_undo.call(undo);
+        }
         Key::Named(NamedKey::Delete) | Key::Named(NamedKey::Backspace) if !locked => {
             if let Some((from, port, to)) = cx.selected_wire.take() {
                 cx.flows.with_mut(|f| flow::toggle_wire(f, &from, port, &to));
@@ -491,7 +619,7 @@ fn Canvas(mut cx: Cx, nodes: ReadSignal<Vec<NodeView>>, locked: bool) -> Element
                     path { d, fill: "none", stroke: graph_style::LINK_ACTIVE, "stroke-width": "2", "stroke-dasharray": "6 4", "pointer-events": "none" }
                 }
                 for node in list.iter() {
-                    Node { key: "{node.id}", cx, node: node.clone(), locked }
+                    Node { key: "{node.id}", cx, node: node.clone(), locked, subflow }
                 }
             }
         }
@@ -542,7 +670,7 @@ fn short(text: &str, max: usize) -> String {
 }
 
 #[component]
-fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
+fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
     let selected = cx.selected.read().as_deref() == Some(node.id.as_str());
     let height = node.height();
     let category = cx.defs.read().iter().find(|d| d.kind == node.kind).map(|d| d.category.clone()).unwrap_or_default();
@@ -551,6 +679,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
     let ports: Vec<(usize, f64)> = (0..node.wires.len()).map(|p| (p, node.port_y(p))).collect();
     let tile_y = (height - 28.0) / 2.0;
     let status = cx.comms.status.read().get(&node.id).and_then(comms::status);
+    let port_name = node.port.map(port_name);
     rsx! {
         g {
             transform: "translate({node.left()} {node.top()})",
@@ -566,26 +695,37 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
                     cx.gesture.set(Gesture::Drag { id: id.clone(), grab: (g.0 - x, g.1 - y) });
                 }
             },
-            title { "{node.name} ({node.kind})" }
+            title {
+                if let Some(name) = &port_name {
+                    "{name}"
+                } else {
+                    "{node.name} ({node.kind})"
+                }
+            }
             rect {
-                width: "{flow::NODE_W}",
+                width: "{node.width()}",
                 height: "{height}",
                 rx: "{graph_style::NODE_RADIUS}",
                 fill: graph_style::NODE_FILL,
                 stroke: if selected { graph_style::LINK_ACTIVE } else { graph_style::NODE_STROKE },
                 "stroke-width": if selected { "2" } else { "1" },
             }
+            if let Some(name) = port_name {
+                text { x: "{node.width() / 2.0}", y: "{height / 2.0 + 4.0}", "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "var(--color-slate)", "{name}" }
+            } else {
             rect { x: "10", y: "{tile_y}", width: "28", height: "28", rx: "5", fill: family.soft() }
             svg { x: "16", y: "{tile_y + 6.0}", width: "16", height: "16", style: "color: {family.color()}", {icon(family)} }
             text { x: "46", y: "{height / 2.0 - 3.0}", "font-size": "12", "font-weight": "600", fill: "var(--color-ink)", {short(&node.name, 19)} }
             text { x: "46", y: "{height / 2.0 + 12.0}", "font-size": "10", fill: "var(--color-slate)", {short(&node.kind, 22)} }
+            }
             if let Some(status) = status {
                 if let Some(fill) = status.fill {
                     circle { cx: "10", cy: "{height + 11.0}", r: "3.5", fill: if status.ring { "none" } else { fill }, stroke: fill, "stroke-width": "2" }
                 }
                 text { x: if status.fill.is_some() { "20" } else { "6" }, y: "{height + 14.5}", "font-size": "10", fill: "var(--color-slate)", {short(&status.text, 30)} }
             }
-            if node.kind == "inject" {
+            // The nodes of a subflow run in the nodes that use it, so this one cannot start.
+            if node.kind == "inject" && !subflow {
                 InjectButton { cx, id: node.id.clone(), disabled: node.disabled, y: (height - 24.0) / 2.0 }
             }
             if node.has_input {
@@ -595,7 +735,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
                 // The transparent ring makes the port easier to take.
                 circle {
                     key: "{port}",
-                    cx: "{flow::NODE_W}",
+                    cx: "{node.width()}",
                     cy: "{port_y}",
                     r: "4",
                     fill: family.color(),
@@ -612,6 +752,55 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool) -> Element {
                             }
                         }
                     },
+                }
+            }
+        }
+    }
+}
+
+fn port_name(port: Port) -> String {
+    match port {
+        Port::Input => t!("editor-port-input"),
+        Port::Output(i) => t!("editor-port-output", number : i + 1),
+        Port::Status => t!("editor-port-status"),
+    }
+}
+
+/// The buttons that add a port to the open subflow, or remove the selected one.
+#[component]
+fn PortBar(mut cx: Cx, flow: ReadSignal<String>, nodes: Vec<NodeView>) -> Element {
+    let has = |port: Port| nodes.iter().any(|n| n.port == Some(port));
+    let selected = cx.selected.read().clone().filter(|id| nodes.iter().any(|n| n.id == *id && n.port.is_some()));
+    // The input is on the left of the nodes. The others are on the right, one below the other.
+    let y = nodes.iter().map(|n| n.y).reduce(f64::min).unwrap_or(100.0);
+    let min_x = nodes.iter().map(|n| n.left()).fold(200.0, f64::min) - 100.0;
+    let max_x = nodes.iter().map(|n| n.left() + n.width()).fold(200.0, f64::max) + 100.0;
+    let column = nodes.iter().find(|n| n.port.is_some_and(|p| p != Port::Input)).map_or(max_x, |n| n.x);
+    let (left, right) = (flow::free_place(&nodes, (min_x, y)), flow::free_place(&nodes, (column, y)));
+    let mut add = move |port: Port, at: (f64, f64)| cx.flows.with_mut(|f| flow::add_port(f, &flow.peek(), port, at));
+    rsx! {
+        div { class: "absolute left-20 top-5 flex flex-wrap gap-2",
+            button { class: ui::BTN_SECONDARY_SM, disabled: has(Port::Input), onclick: move |_| add(Port::Input, left),
+                icons::Plus { class: "h-4 w-4" }
+                {t!("editor-port-input")}
+            }
+            button { class: ui::BTN_SECONDARY_SM, onclick: move |_| add(Port::Output(0), right),
+                icons::Plus { class: "h-4 w-4" }
+                {t!("editor-port-add-output")}
+            }
+            button { class: ui::BTN_SECONDARY_SM, disabled: has(Port::Status), onclick: move |_| add(Port::Status, right),
+                icons::Plus { class: "h-4 w-4" }
+                {t!("editor-port-status")}
+            }
+            if let Some(id) = selected {
+                button {
+                    class: ui::BTN_DANGER,
+                    onclick: move |_| {
+                        cx.selected.set(None);
+                        cx.flows.with_mut(|f| flow::remove_node(f, &id));
+                    },
+                    icons::Trash2 { class: "h-4 w-4" }
+                    {t!("editor-port-remove")}
                 }
             }
         }
@@ -671,9 +860,11 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
     };
     let needle = filter.read().trim().to_lowercase();
     let mut groups: Vec<(String, Vec<NodeDef>)> = Vec::new();
-    for def in cx.defs.read().iter() {
+    let subflows = flow::subflow_defs(&cx.flows.read(), &flow.read());
+    for def in subflows.iter().chain(cx.defs.read().iter()) {
+        let name = if def.label.is_empty() { &def.kind } else { &def.label };
         // `config` nodes have no place on a flow, and `unknown` stands for a missing type.
-        if ["", "config", "unknown"].contains(&def.category.as_str()) || !def.kind.to_lowercase().contains(&needle) {
+        if ["", "config", "unknown"].contains(&def.category.as_str()) || !name.to_lowercase().contains(&needle) {
             continue;
         }
         match groups.iter_mut().find(|(c, _)| *c == def.category) {
@@ -729,13 +920,13 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
 #[component]
 fn PaletteItem(def: NodeDef, on_add: EventHandler<NodeDef>) -> Element {
     let family = family(def.inputs > 0, def.outputs, &def.category);
-    let kind = def.kind.clone();
+    let name = if def.label.is_empty() { def.kind.clone() } else { def.label.clone() };
     rsx! {
         button {
             class: "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
             onclick: move |_| on_add.call(def.clone()),
             span { class: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md {family.tile_class()}", {icon(family)} }
-            "{kind}"
+            "{name}"
         }
     }
 }
@@ -786,6 +977,60 @@ fn ConfigList(mut cx: Cx) -> Element {
     }
 }
 
+/// The credentials of a node. They are not in the flows, so they have their own request and draft.
+#[component]
+fn CredentialFields(
+    cx: Cx,
+    id: ReadSignal<String>,
+    kind: ReadSignal<String>,
+    locked: bool,
+    mut new: Signal<Map<String, Value>>,
+) -> Element {
+    // A deploy changes the revision, and the answer with it.
+    let saved = use_resource(move || async move {
+        cx.rev.read();
+        api::credentials(&kind(), &id()).await
+    });
+    let fields = flow::credential_fields(cx.defs.read().iter().find(|d| d.kind == *kind.read()));
+    if fields.is_empty() {
+        return rsx! {};
+    }
+    let saved = match &*saved.read() {
+        None => return rsx! {},
+        // Without the saved values, an edit is blind.
+        Some(Err(e)) => {
+            return rsx! {
+                p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-credentials-failed", detail : e.clone())} }
+            };
+        }
+        Some(Ok(saved)) => saved.clone(),
+    };
+    let pending = flow::credentials(&cx.flows.read(), &id.read());
+    rsx! {
+        h3 { class: "border-t border-line pt-4 text-sm font-semibold", {t!("editor-credentials")} }
+        for field in fields {
+            PropertyField {
+                cx,
+                key: "{field.key}",
+                node: id(),
+                name: field.key.clone(),
+                kind: field.kind.clone(),
+                value: {
+                    // As in the Editor, this mark stands for a saved password.
+                    let mark = saved.get(&format!("has_{}", field.key)).filter(|v| **v == true).map(|_| Value::from("__PWRD__"));
+                    let new = new.read().get(&field.key).cloned();
+                    new.or(pending.get(&field.key).cloned()).or(mark).or(saved.get(&field.key).cloned()).unwrap_or("".into())
+                },
+                locked,
+                on_change: move |value: Value| {
+                    new.write().insert(field.key.clone(), value);
+                },
+            }
+        }
+        p { class: ui::FIELD_HELP, {t!("editor-credentials-help")} }
+    }
+}
+
 /// One property of the form. A list or an object is JSON text, checked when the user leaves it.
 #[component]
 fn PropertyField(
@@ -825,6 +1070,17 @@ fn PropertyField(
         },
         FieldKind::Text => rsx! {
             input { id: "{id}", class: ui::INPUT, r#type: "text", readonly: locked, value: "{text}", oninput: move |e| on_change.call(e.value().into()) }
+        },
+        FieldKind::Password => rsx! {
+            input {
+                id: "{id}",
+                class: ui::INPUT,
+                r#type: "password",
+                autocomplete: "new-password",
+                readonly: locked,
+                value: "{text}",
+                oninput: move |e| on_change.call(e.value().into()),
+            }
         },
         FieldKind::LongText => rsx! {
             textarea {
@@ -925,9 +1181,23 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
             fields.into_iter().map(|f| (value(&f.key), f)).collect::<Vec<_>>()
         })
     };
-    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read());
+    let mut new_credentials = use_signal(Map::<String, Value>::new);
+    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read()) || !new_credentials.read().is_empty();
     // The runtime refuses a node that refers to a missing configuration node.
-    let users = flow::config_nodes(&cx.flows.read()).into_iter().find(|n| n.id == **id.read()).map_or(0, |n| n.users);
+    let users = flow::users(&cx.flows.read(), &id.read());
+    // Another flow opens when this one goes. The last flow and a locked one stay.
+    let is_flow = flow::tab(&cx.flows.read(), &id.read());
+    let next = api::summarize(&cx.flows.read()).0.into_iter().map(|f| f.id).find(|f| *f != *id.read());
+    let blocked = if users > 0 {
+        Some(t!("editor-config-used", count : users))
+    } else if is_flow.as_ref().is_some_and(|f| f.1) {
+        Some(t!("editor-locked"))
+    } else if is_flow.is_some() && next.is_none() {
+        Some(t!("editor-last-flow"))
+    } else {
+        None
+    };
+    let is_flow = is_flow.is_some();
     let title = cx
         .flows
         .read()
@@ -994,6 +1264,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                     } else {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-form-bad")} }
                     }
+                    CredentialFields { cx, id, kind: title.clone(), locked, new: new_credentials }
                     if let Some(detail) = error() {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
                     }
@@ -1022,14 +1293,25 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                 div { class: "flex items-center justify-between border-t border-line px-4 py-3",
                     button {
                         class: ui::BTN_DANGER,
-                        disabled: users > 0,
-                        title: if users > 0 { t!("editor-config-used", count : users) },
+                        disabled: blocked.is_some(),
+                        title: blocked,
                         onclick: move |_| {
+                            let id = id();
                             open.set(None);
-                            cx.flows.with_mut(|f| flow::remove_node(f, &id.peek()));
+                            match next.clone().filter(|_| is_flow) {
+                                Some(next) => {
+                                    cx.flows.with_mut(|f| flow::remove_flow(f, &id));
+                                    navigator().replace(Route::Editor { flow: next });
+                                }
+                                None => cx.flows.with_mut(|f| flow::remove_node(f, &id)),
+                            }
                         },
                         icons::Trash2 { class: "h-4 w-4" }
-                        {t!("editor-delete")}
+                        if is_flow {
+                            {t!("editor-flow-delete")}
+                        } else {
+                            {t!("editor-delete")}
+                        }
                     }
                     button {
                         class: ui::BTN_PRIMARY_SM,
@@ -1037,7 +1319,11 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         onclick: move |_| {
                             let done = cx.flows.with_mut(|f| flow::set_properties(f, &id.peek(), &text.peek()));
                             match done {
-                                Ok(()) => text.set(flow::properties(&cx.flows.peek(), &id.peek())),
+                                Ok(()) => {
+                                    let new = new_credentials.take();
+                                    cx.flows.with_mut(|f| flow::set_credentials(f, &id.peek(), new));
+                                    text.set(flow::properties(&cx.flows.peek(), &id.peek()));
+                                }
                                 Err(e) => error.set(Some(e)),
                             }
                         },

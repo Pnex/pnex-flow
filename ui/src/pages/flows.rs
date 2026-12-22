@@ -1,11 +1,11 @@
 //! Flows page: the tabs and subflows deployed on the runtime, with the
-//! revision and the runtime state. Flow design stays in the Node-RED editor
-//! until the Dioxus flow editor lands (docs/architecture/ui.md).
+//! revision and the runtime state.
 
 use super::{LoadState, PageHeader};
 use crate::api;
 use crate::app::Route;
 use crate::components::{icons, ui};
+use crate::flow;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 
@@ -23,9 +23,13 @@ pub fn Flows() -> Element {
                 icons::RefreshCw { class: "h-4 w-4" }
                 {t!("action-refresh")}
             }
-            a { class: ui::BTN_PRIMARY_SM, href: "/",
+            a { class: ui::BTN_SECONDARY_SM, href: "/",
                 icons::ExternalLink { class: "h-4 w-4" }
                 {t!("nav-editor")}
+            }
+            Link { class: ui::BTN_PRIMARY_SM, to: Route::Editor { flow: flow::NEW_FLOW.to_owned() },
+                icons::Plus { class: "h-4 w-4" }
+                {t!("editor-new-flow")}
             }
         }
         match &*data.read() {
@@ -110,17 +114,15 @@ pub fn Flows() -> Element {
                                                 }
                                             }
                                             td { class: "px-4 py-2 text-right",
-                                                if !f.subflow {
-                                                    Link {
-                                                        class: ui::BTN_GHOST,
-                                                        to: Route::Editor { flow: f.id.clone() },
-                                                        {t!("flows-edit")}
-                                                    }
-                                                    a {
-                                                        class: ui::BTN_GHOST,
-                                                        href: "/#flow/{f.id}",
-                                                        {t!("flows-open")}
-                                                    }
+                                                Link {
+                                                    class: ui::BTN_GHOST,
+                                                    to: Route::Editor { flow: f.id.clone() },
+                                                    {t!("flows-edit")}
+                                                }
+                                                a {
+                                                    class: ui::BTN_GHOST,
+                                                    href: "/#flow/{f.id}",
+                                                    {t!("flows-open")}
                                                 }
                                             }
                                         }

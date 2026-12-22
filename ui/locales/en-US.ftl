@@ -26,7 +26,7 @@ flows-kind-subflow = Subflow
 flows-disabled = Disabled
 flows-enabled = Enabled
 flows-open = Open in the editor
-flows-empty = No flow is deployed. Open the flow editor to create one.
+flows-empty = No flow is deployed. Create the first one with the button New flow.
 flows-config-nodes = { $count ->
     [one] { $count } configuration node
    *[other] { $count } configuration nodes
@@ -72,7 +72,7 @@ editor-search = Search a node type
 editor-defs-failed = The node types did not load, so you cannot add a node: { $detail }
 editor-empty = This flow is empty. Click + to add a node.
 editor-properties = Properties (JSON)
-editor-properties-help = The password of a node is edited in the Node-RED editor.
+editor-properties-help = The credentials are in the form.
 editor-properties-bad = Not valid: { $detail }
 editor-apply = Apply
 editor-delete = Delete the node
@@ -102,3 +102,20 @@ editor-config-used = { $count ->
     [one] A node uses it: remove this reference first.
    *[other] { $count } nodes use it: remove these references first.
 }
+editor-flow = Open flow
+editor-flow-subflow = { $name } (subflow)
+editor-port-input = Input
+editor-port-output = Output { $number }
+editor-port-add-output = Output
+editor-port-status = Status
+editor-port-remove = Delete the port
+editor-flow-edit = Properties of the flow
+editor-flow-delete = Delete the flow
+editor-new-flow = New flow
+editor-new-subflow = New subflow
+editor-last-flow = The last flow cannot be deleted.
+editor-credentials = Credentials
+editor-credentials-help = The runtime encrypts them and never sends a password back. An empty field deletes the value.
+editor-credentials-failed = The credentials did not load: { $detail }
+editor-undo = Undo (Ctrl+Z)
+editor-redo = Redo (Ctrl+Shift+Z)

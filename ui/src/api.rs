@@ -4,7 +4,7 @@
 
 use crate::flow::NodeDef;
 use serde::Deserialize;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 /// Node-RED API version 2: `GET /flows` answers `{ rev, flows }`.
 const API_VERSION: (&str, &str) = ("Node-RED-API-Version", "v2");
@@ -138,7 +138,9 @@ const registerType = (type, def) => {
     if (value !== undefined) defaults[key] = value;
     if (typeof property.type === 'string') config[key] = property.type;
   }
-  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config });
+  const credentials = {};
+  for (const [key, property] of Object.entries(def.credentials || {})) credentials[key] = property.type || 'text';
+  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials });
 };
 const nodes = new Proxy({ registerType }, { get: (own, key) => own[key] || stub });
 const RED = new Proxy({ nodes, _: (key) => key }, { get: (own, key) => own[key] || stub });
@@ -152,6 +154,12 @@ for (const script of page.querySelectorAll('script:not([src])')) {
 }
 return JSON.stringify(defs);
 "#;
+
+/// The credentials of a deployed node: its text values, and `has_<name>` in place of a password.
+pub async fn credentials(kind: &str, id: &str) -> Result<Map<String, Value>, String> {
+    // The Editor sends the type in this form too.
+    get(&format!("/credentials/{}/{id}", kind.replace(' ', "-"))).await
+}
 
 pub async fn flows() -> Result<Flows, String> {
     get("/flows").await
