@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the subflows, the groups and the credentials.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for new Flows and subflows, the groups and the credentials.
 
 ## 2. Concepts
 
@@ -48,6 +48,8 @@ The flow editor of the App has the canvas style of pnex-rust. It keeps each Node
 The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels are the names of the properties in the Flow file.
 
 The user creates or opens a configuration Node from the property that refers to it. The button **Configuration** lists all of them, with the number of Nodes that use each one. The App does not delete a configuration Node while a Node uses it.
+
+The list at the top of the flow editor opens another Flow or a subflow. The changes that are not deployed stay. In a subflow, the canvas also shows the input, the outputs and the status port. When the user adds or removes a port, the App changes the wires of the Nodes that use the subflow. The palette lists the subflows. It omits a subflow that would hold itself.
 
 The flow editor is connected to `/comms`. It shows the status of each Node and, in the debug panel, the last 100 messages of all `debug` Nodes. The button of an `inject` Node starts it. A Node with a change that is not deployed cannot start, as in the Editor. When the connection closes, the App shows a warning and tries again each 2 seconds.
 
@@ -100,7 +102,7 @@ To work on the App:
 
 ## 7. Remaining work
 
-- Flow editor of the App: subflows, groups, credentials, undo.
+- Flow editor of the App: a new Flow or subflow, the properties of a subflow, groups, credentials, undo.
 - Property form of the App: translated labels, choices for a property with a fixed list of values, and a table for the rules of `switch` and `change`.
 - Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
 - Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.

@@ -6,6 +6,8 @@ use serde::Deserialize;
 use serde_json::{Map, Value, json};
 
 pub const NODE_W: f64 = 184.0;
+/// The width of a port of a subflow.
+const PORT_W: f64 = 88.0;
 const NODE_H: f64 = 48.0;
 const PORT_PITCH: f64 = 20.0;
 pub const GRID: f64 = 20.0;
@@ -20,6 +22,9 @@ const CANVAS_KEYS: [&str; 6] = ["id", "type", "z", "x", "y", "wires"];
 pub struct NodeDef {
     #[serde(rename = "type")]
     pub kind: String,
+    /// The name of a subflow. The other types show their type.
+    #[serde(default)]
+    pub label: String,
     #[serde(default)]
     pub category: String,
     #[serde(default)]
@@ -123,6 +128,43 @@ fn refers_to(node: &Value, id: &str) -> bool {
     }
 }
 
+/// A port of the open subflow. The canvas draws it as a node, with an id from `port_id`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Port {
+    Input,
+    Output(usize),
+    Status,
+}
+
+impl Port {
+    /// The property of the subflow that holds the port.
+    fn key(self) -> &'static str {
+        match self {
+            Port::Input => "in",
+            Port::Output(_) => "out",
+            Port::Status => "status",
+        }
+    }
+}
+
+fn port_id(subflow: &str, port: Port) -> String {
+    match port {
+        Port::Output(i) => format!("{subflow}:out:{i}"),
+        _ => format!("{subflow}:{}", port.key()),
+    }
+}
+
+/// The subflow and the port of an id from `port_id`. `None` for the id of a node.
+pub fn port_of(id: &str) -> Option<(&str, Port)> {
+    let (subflow, port) = id.split_once(':')?;
+    let port = match port {
+        "in" => Port::Input,
+        "status" => Port::Status,
+        _ => Port::Output(port.strip_prefix("out:")?.parse().ok()?),
+    };
+    Some((subflow, port))
+}
+
 /// One node of the open flow, ready to draw.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NodeView {
@@ -134,14 +176,19 @@ pub struct NodeView {
     pub disabled: bool,
     pub has_input: bool,
     pub wires: Vec<Vec<String>>,
+    /// Set for a port of the open subflow.
+    pub port: Option<Port>,
 }
 
 impl NodeView {
     pub fn height(&self) -> f64 {
         NODE_H.max((self.wires.len() + 1) as f64 * PORT_PITCH)
     }
+    pub fn width(&self) -> f64 {
+        if self.port.is_some() { PORT_W } else { NODE_W }
+    }
     pub fn left(&self) -> f64 {
-        self.x - NODE_W / 2.0
+        self.x - self.width() / 2.0
     }
     pub fn top(&self) -> f64 {
         self.y - self.height() / 2.0
@@ -151,13 +198,14 @@ impl NodeView {
         self.height() * (port + 1) as f64 / (self.wires.len() + 1) as f64
     }
     pub fn output(&self, port: usize) -> (f64, f64) {
-        (self.left() + NODE_W, self.top() + self.port_y(port))
+        (self.left() + self.width(), self.top() + self.port_y(port))
     }
     pub fn input(&self) -> (f64, f64) {
         (self.left(), self.y)
     }
     fn contains(&self, p: (f64, f64)) -> bool {
-        (self.left()..=self.left() + NODE_W).contains(&p.0) && (self.top()..=self.top() + self.height()).contains(&p.1)
+        (self.left()..=self.left() + self.width()).contains(&p.0)
+            && (self.top()..=self.top() + self.height()).contains(&p.1)
     }
 }
 
@@ -173,17 +221,18 @@ fn find_mut<'a>(flows: &'a mut [Value], id: &str) -> Option<&'a mut Value> {
     flows.iter_mut().find(|v| text(v, "id") == id)
 }
 
-/// The tab `id`: its name, and whether Node-RED has it locked. `None` when it is not a tab.
+/// The tab or the subflow `id`: its name, and whether Node-RED has it locked. `None` for another node.
 pub fn tab(flows: &[Value], id: &str) -> Option<(String, bool)> {
-    let tab = find(flows, id).filter(|v| text(v, "type") == "tab")?;
-    let label = text(tab, "label");
+    let tab = find(flows, id).filter(|v| ["tab", "subflow"].contains(&text(v, "type")))?;
+    let label = text(tab, if text(tab, "type") == "tab" { "label" } else { "name" });
     let name = if label.is_empty() { id } else { label };
     Some((name.to_owned(), tab.get("locked").and_then(Value::as_bool).unwrap_or(false)))
 }
 
-/// The nodes on the tab `z`. Groups and configuration nodes have no place on the canvas.
+/// The nodes on the tab or the subflow `z`, then the ports of the subflow. Groups and configuration
+/// nodes have no place on the canvas.
 pub fn nodes(flows: &[Value], z: &str, defs: &[NodeDef]) -> Vec<NodeView> {
-    flows
+    let mut views: Vec<NodeView> = flows
         .iter()
         .filter(|v| text(v, "z") == z && text(v, "type") != "group")
         .filter_map(|v| {
@@ -207,9 +256,189 @@ pub fn nodes(flows: &[Value], z: &str, defs: &[NodeDef]) -> Vec<NodeView> {
                 disabled: v.get("d").and_then(Value::as_bool).unwrap_or(false),
                 has_input,
                 wires: serde_json::from_value(v.get("wires").cloned().unwrap_or(json!([]))).unwrap_or_default(),
+                port: None,
             })
         })
+        .collect();
+    let Some(subflow) = find(flows, z).filter(|v| text(v, "type") == "subflow") else { return views };
+    let ports: Vec<(Port, &Value)> = list(subflow, "in")
+        .iter()
+        .take(1)
+        .map(|p| (Port::Input, p))
+        .chain(list(subflow, "out").iter().enumerate().map(|(i, p)| (Port::Output(i), p)))
+        .chain(subflow.get("status").filter(|p| p.is_object()).map(|p| (Port::Status, p)))
+        .collect();
+    for (port, value) in &ports {
+        let input = *port == Port::Input;
+        views.push(NodeView {
+            id: port_id(z, *port),
+            kind: String::new(),
+            name: String::new(),
+            x: value.get("x").and_then(Value::as_f64).unwrap_or_default(),
+            y: value.get("y").and_then(Value::as_f64).unwrap_or_default(),
+            disabled: false,
+            has_input: !input,
+            // The input holds its targets, the other ports hold their sources.
+            wires: if input {
+                vec![list(value, "wires").iter().map(|w| text(w, "id").to_owned()).collect()]
+            } else {
+                Vec::new()
+            },
+            port: Some(*port),
+        });
+    }
+    for (port, value) in ports.iter().filter(|(port, _)| *port != Port::Input) {
+        for wire in list(value, "wires") {
+            let (source, output) = wire_end(wire);
+            let source = if source == z { port_id(z, Port::Input) } else { source.to_owned() };
+            let output = views.iter_mut().find(|n| n.id == source).and_then(|n| n.wires.get_mut(output));
+            if let Some(targets) = output {
+                targets.push(port_id(z, *port));
+            }
+        }
+    }
+    views
+}
+
+fn list<'a>(v: &'a Value, key: &str) -> &'a [Value] {
+    v.get(key).and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default()
+}
+
+/// The node and the output of a wire of a subflow port. The wire of the input has no `port`.
+fn wire_end(wire: &Value) -> (&str, usize) {
+    (text(wire, "id"), wire.get("port").and_then(Value::as_u64).unwrap_or(0) as usize)
+}
+
+/// The JSON of a port in its subflow.
+fn port_mut<'a>(flows: &'a mut [Value], id: &str) -> Option<&'a mut Value> {
+    let (subflow, port) = port_of(id)?;
+    let ports = find_mut(flows, subflow)?.get_mut(port.key())?;
+    match port {
+        Port::Input => ports.get_mut(0),
+        Port::Output(i) => ports.get_mut(i),
+        Port::Status => Some(ports),
+    }
+}
+
+/// Keeps or changes the wires of the ports of all subflows. The first argument says if it is a wire of an input.
+fn retain_port_wires(flows: &mut [Value], mut keep: impl FnMut(bool, &mut Value) -> bool) {
+    for subflow in flows.iter_mut().filter(|v| text(v, "type") == "subflow") {
+        for key in ["in", "out", "status"] {
+            let ports = match subflow.get_mut(key) {
+                Some(Value::Array(ports)) => ports.as_mut_slice(),
+                Some(port) => std::slice::from_mut(port),
+                None => continue,
+            };
+            for wires in ports.iter_mut().filter_map(|p| p.get_mut("wires")).filter_map(Value::as_array_mut) {
+                wires.retain_mut(|w| keep(key == "in", w));
+            }
+        }
+    }
+}
+
+/// The subflows that `z` can use, as node types: not itself, nor one that holds it.
+pub fn subflow_defs(flows: &[Value], z: &str) -> Vec<NodeDef> {
+    let holds = |id: &str| {
+        let (mut seen, mut next) = (Vec::new(), vec![id]);
+        while let Some(id) = next.pop() {
+            if !seen.contains(&id) {
+                seen.push(id);
+                next.extend(
+                    flows
+                        .iter()
+                        .filter(|v| text(v, "z") == id)
+                        .filter_map(|v| text(v, "type").strip_prefix("subflow:")),
+                );
+            }
+        }
+        seen.contains(&z)
+    };
+    flows
+        .iter()
+        .filter(|v| text(v, "type") == "subflow" && !holds(text(v, "id")))
+        .map(|v| NodeDef {
+            kind: format!("subflow:{}", text(v, "id")),
+            label: tab(flows, text(v, "id")).map(|t| t.0).unwrap_or_default(),
+            category: "subflows".to_owned(),
+            inputs: list(v, "in").len(),
+            outputs: list(v, "out").len(),
+            defaults: Map::from_iter([("name".to_owned(), json!(""))]),
+            config: Map::new(),
+        })
         .collect()
+}
+
+/// Adds a port to the subflow. It has one input and one status port at most.
+pub fn add_port(flows: &mut [Value], subflow: &str, port: Port, at: (f64, f64)) {
+    let Some(Value::Object(s)) = find_mut(flows, subflow) else { return };
+    let value = json!({"x": at.0.round() as i64, "y": at.1.round() as i64, "wires": []});
+    if port == Port::Status {
+        s.entry("status").or_insert(value);
+        return;
+    }
+    let Value::Array(ports) = s.entry(port.key()).or_insert(json!([])) else { return };
+    if port == Port::Input {
+        if ports.is_empty() {
+            ports.push(value);
+        }
+        return;
+    }
+    ports.push(value);
+    let kind = format!("subflow:{subflow}");
+    for instance in flows.iter_mut().filter(|v| text(v, "type") == kind) {
+        if let Some(Value::Array(outputs)) = instance.get_mut("wires") {
+            outputs.push(json!([]));
+        }
+    }
+}
+
+/// Removes a port of a subflow, and the wires to it on the nodes that use the subflow.
+fn remove_port(flows: &mut [Value], subflow: &str, port: Port) {
+    let kind = format!("subflow:{subflow}");
+    let users: Vec<String> =
+        flows.iter().filter(|v| text(v, "type") == kind).map(|v| text(v, "id").to_owned()).collect();
+    let is_user = |id: &str| users.iter().any(|u| u == id);
+    let Some(Value::Object(s)) = find_mut(flows, subflow) else { return };
+    match port {
+        Port::Status => {
+            s.remove("status");
+        }
+        Port::Input => {
+            s.insert("in".into(), json!([]));
+            for targets in flows
+                .iter_mut()
+                .filter_map(|v| v.get_mut("wires")?.as_array_mut())
+                .flatten()
+                .filter_map(Value::as_array_mut)
+            {
+                targets.retain(|t| !t.as_str().is_some_and(is_user));
+            }
+            retain_port_wires(flows, |input, w| {
+                let id = text(w, "id");
+                id != subflow && !(input && is_user(id))
+            });
+        }
+        Port::Output(i) => {
+            if let Some(Value::Array(ports)) = s.get_mut("out").filter(|p| p.get(i).is_some()) {
+                ports.remove(i);
+            }
+            for user in flows.iter_mut().filter(|v| text(v, "type") == kind) {
+                if let Some(Value::Array(outputs)) = user.get_mut("wires").filter(|w| w.get(i).is_some()) {
+                    outputs.remove(i);
+                }
+            }
+            retain_port_wires(flows, |input, w| {
+                let (id, output) = wire_end(w);
+                if input || !is_user(id) || output < i {
+                    return true;
+                }
+                if output > i {
+                    w["port"] = json!(output - 1);
+                }
+                output != i
+            });
+        }
+    }
 }
 
 /// Whether the runtime has this node as the App shows it. Its place on the canvas does not count.
@@ -227,7 +456,10 @@ pub fn node_at(nodes: &[NodeView], p: (f64, f64)) -> Option<&NodeView> {
 /// The first free place for a new node, at `at` or below.
 pub fn free_place(nodes: &[NodeView], at: (f64, f64)) -> (f64, f64) {
     let (x, mut y) = (snap(at.0), snap(at.1));
-    while nodes.iter().any(|n| (n.x - x).abs() < NODE_W && (n.y - y).abs() < (n.height() + NODE_H) / 2.0) {
+    while nodes
+        .iter()
+        .any(|n| (n.x - x).abs() < (n.width() + NODE_W) / 2.0 && (n.y - y).abs() < (n.height() + NODE_H) / 2.0)
+    {
         y += GRID;
     }
     (x, y)
@@ -238,7 +470,8 @@ pub fn snap(v: f64) -> f64 {
 }
 
 pub fn move_node(flows: &mut [Value], id: &str, x: f64, y: f64) {
-    if let Some(node) = find_mut(flows, id) {
+    let node = if port_of(id).is_some() { port_mut(flows, id) } else { find_mut(flows, id) };
+    if let Some(node) = node {
         // Whole numbers, as the Node-RED editor writes them.
         node["x"] = json!(x.round() as i64);
         node["y"] = json!(y.round() as i64);
@@ -247,6 +480,24 @@ pub fn move_node(flows: &mut [Value], id: &str, x: f64, y: f64) {
 
 /// Adds the wire, or removes it when it is there.
 pub fn toggle_wire(flows: &mut [Value], from: &str, port: usize, to: &str) {
+    // A wire to an output or to the status is in that port, and a wire of the input is in the input.
+    let (holder, end) = match (port_of(from), port_of(to)) {
+        (Some((subflow, _)), Some(_)) => (to, json!({"id": subflow, "port": 0})),
+        (None, Some(_)) => (to, json!({"id": from, "port": port})),
+        (Some(_), None) => (from, json!({"id": to})),
+        (None, None) => return toggle_node_wire(flows, from, port, to),
+    };
+    let Some(Value::Object(holder)) = port_mut(flows, holder) else { return };
+    let Value::Array(wires) = holder.entry("wires").or_insert(json!([])) else { return };
+    match wires.iter().position(|w| wire_end(w) == wire_end(&end)) {
+        Some(i) => {
+            wires.remove(i);
+        }
+        None => wires.push(end),
+    }
+}
+
+fn toggle_node_wire(flows: &mut [Value], from: &str, port: usize, to: &str) {
     let Some(Value::Array(ports)) = find_mut(flows, from).and_then(|n| n.get_mut("wires")) else { return };
     let Some(Value::Array(targets)) = ports.get_mut(port) else { return };
     match targets.iter().position(|t| t == to) {
@@ -258,7 +509,12 @@ pub fn toggle_wire(flows: &mut [Value], from: &str, port: usize, to: &str) {
 }
 
 /// Removes the node, the wires to it, its place in a group and its `links` in other nodes.
+/// The id can be a port of a subflow.
 pub fn remove_node(flows: &mut Vec<Value>, id: &str) {
+    if let Some((subflow, port)) = port_of(id) {
+        return remove_port(flows, subflow, port);
+    }
+    retain_port_wires(flows, |_, w| text(w, "id") != id);
     flows.retain(|v| text(v, "id") != id);
     for node in flows.iter_mut() {
         let group = text(node, "type") == "group";
@@ -324,6 +580,7 @@ pub fn set_properties(flows: &mut [Value], id: &str, json_text: &str) -> Result<
     node.extend(new);
     if let (Some(n), Some(Value::Array(ports))) = (outputs, node.get_mut("wires")) {
         ports.resize(n as usize, json!([]));
+        retain_port_wires(flows, |input, w| input || text(w, "id") != id || wire_end(w).1 < n as usize);
     }
     Ok(())
 }
@@ -348,7 +605,7 @@ pub fn fit(nodes: &[NodeView], w: f64, h: f64) -> Option<((f64, f64), f64)> {
     let min = |f: fn(&NodeView) -> f64| nodes.iter().map(f).fold(f64::INFINITY, f64::min);
     let max = |f: fn(&NodeView) -> f64| nodes.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
     let (x0, y0) = (min(|n| n.left()), min(|n| n.top()));
-    let (x1, y1) = (max(|n| n.left() + NODE_W), max(|n| n.top() + n.height()));
+    let (x1, y1) = (max(|n| n.left() + n.width()), max(|n| n.top() + n.height()));
     let zoom = ((w - 2.0 * MARGIN) / (x1 - x0)).min((h - 2.0 * MARGIN) / (y1 - y0)).clamp(ZOOM_MIN, 1.0);
     Some((((w - (x0 + x1) * zoom) / 2.0, (h - (y0 + y1) * zoom) / 2.0), zoom))
 }
@@ -469,6 +726,96 @@ mod tests {
         );
         // A type that the App does not know has a form too.
         assert_eq!(fields(&f, "a", None), [Field { key: "future".into(), kind: FieldKind::Json }]);
+    }
+
+    /// `s` has an input, two outputs and a status. `u` uses it in the subflow `o`, with its own output.
+    fn subflows() -> Vec<Value> {
+        serde_json::from_value(json!([
+            {"id": "s", "type": "subflow", "name": "Filter",
+                "in": [{"x": 60, "y": 60, "wires": [{"id": "f"}]}],
+                "out": [
+                    {"x": 500, "y": 60, "wires": [{"id": "f", "port": 1}]},
+                    {"x": 500, "y": 120, "wires": [{"id": "s", "port": 0}]}
+                ],
+                "status": {"x": 500, "y": 180, "wires": [{"id": "f", "port": 0}]}},
+            {"id": "f", "type": "function", "z": "s", "x": 280, "y": 60, "wires": [[], []]},
+            {"id": "o", "type": "subflow", "name": "", "in": [{"x": 0, "y": 0, "wires": [{"id": "u"}]}],
+                "out": [{"x": 0, "y": 0, "wires": [{"id": "u", "port": 0}, {"id": "u", "port": 1}]}]},
+            {"id": "u", "type": "subflow:s", "z": "o", "x": 0, "y": 0, "wires": [["v"], ["w"]]},
+            {"id": "v", "type": "function", "z": "o", "x": 0, "y": 0, "wires": [["u"]]}
+        ]))
+        .unwrap()
+    }
+
+    #[test]
+    fn the_ports_of_a_subflow_are_on_its_canvas() {
+        let views = nodes(&subflows(), "s", &[]);
+        let wires: Vec<_> = views.iter().map(|n| (n.id.as_str(), n.has_input, n.wires.clone())).collect();
+        let to = |ids: &[&str]| ids.iter().map(|i| i.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            wires,
+            [
+                ("f", true, vec![to(&["s:status"]), to(&["s:out:0"])]),
+                ("s:in", false, vec![to(&["f", "s:out:1"])]),
+                ("s:out:0", true, vec![]),
+                ("s:out:1", true, vec![]),
+                ("s:status", true, vec![]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_wire_of_a_port_goes_off_and_on() {
+        for (from, output, to) in [("s:in", 0, "f"), ("s:in", 0, "s:out:1"), ("f", 1, "s:out:0"), ("f", 0, "s:status")]
+        {
+            let mut f = subflows();
+            toggle_wire(&mut f, from, output, to);
+            assert_ne!(f, subflows(), "{from} {to}");
+            toggle_wire(&mut f, from, output, to);
+            assert_eq!(f, subflows(), "{from} {to}");
+        }
+    }
+
+    #[test]
+    fn a_new_port_is_on_the_nodes_that_use_the_subflow() {
+        let mut f = subflows();
+        add_port(&mut f, "s", Port::Input, (0.0, 0.0));
+        add_port(&mut f, "s", Port::Status, (0.0, 0.0));
+        assert_eq!(f, subflows());
+        add_port(&mut f, "s", Port::Output(0), (20.0, 40.0));
+        assert_eq!(f[0]["out"][2], json!({"x": 20, "y": 40, "wires": []}));
+        assert_eq!(f[3]["wires"], json!([["v"], ["w"], []]));
+    }
+
+    #[test]
+    fn a_removed_port_leaves_no_wire() {
+        let mut f = subflows();
+        remove_node(&mut f, "s:out:0");
+        assert_eq!((f[0]["out"].as_array().unwrap().len(), &f[3]["wires"]), (1, &json!([["w"]])));
+        assert_eq!(f[2]["out"][0]["wires"], json!([{"id": "u", "port": 0}]));
+        remove_node(&mut f, "s:in");
+        assert_eq!((&f[0]["in"], &f[0]["out"][0]["wires"]), (&json!([]), &json!([])));
+        assert_eq!((&f[2]["in"][0]["wires"], &f[4]["wires"]), (&json!([]), &json!([[]])));
+        assert_eq!(f[2]["out"][0]["wires"], json!([{"id": "u", "port": 0}]));
+        remove_node(&mut f, "s:status");
+        assert!(f[0].get("status").is_none());
+    }
+
+    #[test]
+    fn a_port_does_not_keep_a_wire_of_a_node_that_changed() {
+        let mut f = subflows();
+        set_properties(&mut f, "f", r#"{"outputs": 1}"#).unwrap();
+        assert_eq!((&f[0]["out"][0]["wires"], &f[0]["in"]), (&json!([]), &subflows()[0]["in"]));
+        remove_node(&mut f, "f");
+        assert!(!serde_json::to_string(&f).unwrap().contains("\"f\""));
+    }
+
+    #[test]
+    fn a_subflow_cannot_hold_itself() {
+        let kinds = |z: &str| subflow_defs(&subflows(), z).into_iter().map(|d| d.kind).collect::<Vec<_>>();
+        assert_eq!(kinds("t"), ["subflow:s", "subflow:o"]);
+        assert_eq!(kinds("o"), ["subflow:s"]);
+        assert!(kinds("s").is_empty());
     }
 
     #[test]

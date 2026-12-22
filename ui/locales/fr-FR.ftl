@@ -102,3 +102,10 @@ editor-config-used = { $count ->
     [one] Un nœud l'utilise : retirez d'abord cette référence.
    *[other] { $count } nœuds l'utilisent : retirez d'abord ces références.
 }
+editor-flow = Flow ouvert
+editor-flow-subflow = { $name } (subflow)
+editor-port-input = Entrée
+editor-port-output = Sortie { $number }
+editor-port-add-output = Sortie
+editor-port-status = Statut
+editor-port-remove = Supprimer le port

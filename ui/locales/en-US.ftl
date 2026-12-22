@@ -102,3 +102,10 @@ editor-config-used = { $count ->
     [one] A node uses it: remove this reference first.
    *[other] { $count } nodes use it: remove these references first.
 }
+editor-flow = Open flow
+editor-flow-subflow = { $name } (subflow)
+editor-port-input = Input
+editor-port-output = Output { $number }
+editor-port-add-output = Output
+editor-port-status = Status
+editor-port-remove = Delete the port
