@@ -431,16 +431,20 @@ jobs:
         working-directory: ui
         run: cargo fmt --check
 
+      # `asset!` needs the generated style sheet at compile time.
+      - name: Style sheet
+        working-directory: ui
+        run: |
+          bun install --frozen-lockfile
+          bun run css:build
+
       - name: Tests
         working-directory: ui
         run: cargo test
 
       - name: Build
         working-directory: ui
-        run: |
-          bun install --frozen-lockfile
-          bun run css:build
-          dx bundle --platform web --release --out-dir dist
+        run: dx bundle --platform web --release --out-dir dist
 
       - uses: actions/upload-artifact@v4
         with:
