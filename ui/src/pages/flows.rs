@@ -4,6 +4,7 @@
 
 use super::{LoadState, PageHeader};
 use crate::api;
+use crate::app::Route;
 use crate::components::{icons, ui};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -84,6 +85,11 @@ pub fn Flows() -> Element {
                                             }
                                             td { class: "px-4 py-2 text-right",
                                                 if !f.subflow {
+                                                    Link {
+                                                        class: ui::BTN_GHOST,
+                                                        to: Route::Editor { flow: f.id.clone() },
+                                                        {t!("flows-edit")}
+                                                    }
                                                     a {
                                                         class: ui::BTN_GHOST,
                                                         href: "/#flow/{f.id}",

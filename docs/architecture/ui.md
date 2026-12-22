@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). Today the App shows the deployed Flows and the Node types, and it opens the Editor for flow design. Later, a Dioxus flow editor ported from pnex-rust replaces the Editor in the App.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. The Editor stays necessary for the configuration Nodes, the subflows and the groups.
 
 ## 2. Concepts
 
@@ -39,9 +39,18 @@ flowchart LR
 
 ### 3.2 App
 
+`task ui` builds the App into `ui/dist`. Then `cargo build` copies it to `target/ui_static/app`, and the binary serves it at `/app/`. Without `ui/dist`, the build shows a warning and `/app/` answers 404. The `app_ui` feature is on by default. A minimal build can remove it.
+
+The binary serves only the pages of the App under `/app`, not all of `/app/*`. The other paths stay free for the `http in` Nodes. A new page of the App needs its route in `create_editor_routes` (`crates/web/src/api.rs`).
+
+The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
+
+The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
+
 | Route | Page | Admin API |
 |---|---|---|
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET /flows/state` |
+| `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy | `GET /flows` (v2), `GET /nodes` (HTML), `POST /flows` (v2, with `rev`) |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
@@ -76,9 +85,14 @@ To work on the App:
 |---|---|
 | `ui/Dioxus.toml` | name, `base_path = "app"`, proxies of `dx serve` |
 | `ui/src/api.rs` | Admin API client and `summarize` (Flow table) |
-| `ui/src/pages/` | Shell, Flows, Nodes |
+| `ui/src/flow.rs` | Flow model of the flow editor |
+| `ui/src/pages/` | Shell, Flows, Nodes, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
 
 ## 7. Remaining work
 
+- Flow editor of the App: start an `inject` Node, show the `debug` messages and the Node status of `/comms`, start and stop the Flows.
+- Flow editor of the App: forms for the properties (JSON text today), configuration Nodes, subflows, groups, undo.
+- Serve the App under a `httpAdminRoot` other than `/`. The App has `/app` as a fixed path.
+- Add a login page to the App. With `adminAuth`, the App shows the HTTP 401 error.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

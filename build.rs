@@ -235,6 +235,22 @@ fn build_static_files() {
                 fs::copy(source, streaming_dst.join(file)).expect("copy streaming editor file");
             }
         }
+        // The App. Without the feature, remove the files of an earlier build.
+        let app_dst = static_dir.join("app");
+        if app_dst.exists() {
+            fs::remove_dir_all(&app_dst).expect("remove stale App files");
+        }
+        if env::var_os("CARGO_FEATURE_APP_UI").is_some() {
+            let app_src = PathBuf::from("ui/dist/public");
+            if app_src.join("index.html").is_file() {
+                println!("cargo:rerun-if-changed=ui/dist");
+                fs::create_dir_all(&app_dst).expect("create App directory");
+                copy_dir_contents_incremental(&app_src, &app_dst).expect("copy App files");
+            } else {
+                // No `rerun-if-changed` on a missing path: cargo would build again each time.
+                println!("cargo:warning=No App at /app: run `task ui` first");
+            }
+        }
         println!("cargo:warning=Static files build complete!");
     }
 

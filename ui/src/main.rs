@@ -7,6 +7,7 @@
 mod api;
 mod app;
 mod components;
+mod flow;
 mod i18n;
 mod pages;
 mod theme;
@@ -21,7 +22,7 @@ fn main() {
 #[component]
 fn App() -> Element {
     i18n::init();
-    use_hook(theme::restore);
+    use_hook(|| theme::apply(theme::stored()));
     rsx! {
         document::Link { rel: "icon", r#type: "image/svg+xml", href: asset!("/assets/logo-mark.svg") }
         document::Stylesheet { href: asset!("/assets/tailwind.css") }
