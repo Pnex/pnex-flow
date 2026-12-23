@@ -186,6 +186,15 @@ def test_a_value_of_the_login_is_not_a_missing_value(selection, kind, works):
             gen.make(selection, [gen.Spec(doc)])
 
 
+def test_the_author_can_give_a_page_parameter_of_the_documentation(selection):
+    spec = gen.Spec(gen.read_document(DATA / "spec.yaml"))
+    selection["operations"][0]["pagination"] = {"next": {"offset": {"param": "skip"}}, "sizeParam": "per_page", "maxSize": 50}
+    with pytest.raises(gen.Problem, match="no query parameter `skip`"):
+        gen.make(copy.deepcopy(selection), [spec])
+    selection["documented"] = ["skip"]
+    gen.make(selection, [spec])
+
+
 def test_a_graphql_query_is_compared_with_the_schema():
     schema = gen.GraphQl(GRAPHQL)
     make_query = "mutation($input: MakeInput!) { make(input: $input) { item { id } errors } }"

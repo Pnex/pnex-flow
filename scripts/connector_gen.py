@@ -679,6 +679,8 @@ def check_names(spec, found, operation, manifest, documented):
             if operation["method"] == "GET":
                 # `page[size]` is a part of the object `page`.
                 name = name if name in in_query else name.split("[")[0]
+                if name in documented:
+                    continue
                 if name not in in_query:
                     raise Problem(f"no query parameter `{name}` for the pages. Known here: {sorted(in_query)}")
                 limit = [p.get("maximum") for p, _ in spec.parts(parameters[("query", name)][0]) if p.get("maximum")]
@@ -700,7 +702,7 @@ def check_names(spec, found, operation, manifest, documented):
         paths.append(pagination["next"]["url"])
     if reply:
         for path in paths:
-            # Some specifications omit the pages. The author gives these paths, from the documentation.
+            # Some specifications omit the pages. The author gives these names, from the documentation.
             if path not in documented:
                 spec.descend(reply, path)
         result = spec.descend(reply, operation.get("result", ""))[0]
