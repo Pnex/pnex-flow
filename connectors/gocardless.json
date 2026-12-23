@@ -1,0 +1,373 @@
+{
+  "format": 1,
+  "id": "gocardless",
+  "name": "GoCardless",
+  "info": "Collects bank payments with GoCardless.\n\nMake an access token in \"Developers > Create\" of the dashboard. The sandbox has its own token. An amount is in the smallest unit: `1000` is 10.00.\n\nA payment needs a mandate: create a customer flow, then use the mandate id that it gives.",
+  "source": [
+    {"url": "https://docs.gocardless.com/openapi-schema-public.json", "license": "GoCardless Legal, https://gocardless.com/legal"},
+    {"url": "https://docs.gocardless.com/docs/api-reference/making-requests", "license": "GoCardless Legal, https://gocardless.com/legal"},
+    {
+      "url": "https://docs.gocardless.com/docs/api-reference/responses-and-errors",
+      "license": "GoCardless Legal, https://gocardless.com/legal"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [
+    {
+      "name": "host",
+      "label": "Environment",
+      "default": "api.gocardless.com",
+      "options": ["api.gocardless.com", "api-sandbox.gocardless.com"]
+    }
+  ],
+  "headers": {"GoCardless-Version": "2015-07-06"},
+  "color": "#f7e39d",
+  "icon": "batch.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "customers_email", "label": "Email", "in": "body", "key": "customers.email"},
+        {"name": "customers_given_name", "label": "First name", "in": "body", "key": "customers.given_name"},
+        {"name": "customers_family_name", "label": "Last name", "in": "body", "key": "customers.family_name"},
+        {"name": "customers_company_name", "label": "Company", "in": "body", "key": "customers.company_name"},
+        {"name": "customers_address_line1", "label": "Address", "in": "body", "key": "customers.address_line1"},
+        {"name": "customers_city", "label": "City", "in": "body", "key": "customers.city"},
+        {"name": "customers_postal_code", "label": "Postal code", "in": "body", "key": "customers.postal_code"},
+        {"name": "customers_country_code", "label": "Country", "in": "body", "key": "customers.country_code", "placeholder": "FR"},
+        {"name": "customers_language", "label": "Language", "in": "body", "key": "customers.language", "placeholder": "fr"},
+        {
+          "name": "customers_metadata",
+          "label": "Metadata",
+          "in": "body",
+          "key": "customers.metadata",
+          "type": "json",
+          "placeholder": "{\"id\":\"42\"}"
+        }
+      ],
+      "result": "customers"
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true}],
+      "result": "customers"
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [
+        {"name": "since", "label": "After", "in": "query", "key": "created_at[gte]", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "currency", "label": "Currency", "in": "query", "options": ["AUD", "CAD", "DKK", "EUR", "GBP", "NZD", "SEK", "USD"]}
+      ],
+      "result": "customers",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "meta.cursors.after"}}}
+    },
+    {
+      "id": "request.create",
+      "name": "Create a billing request",
+      "method": "POST",
+      "path": "/billing_requests",
+      "info": "It asks for a payment, a mandate, or the two.",
+      "fields": [
+        {
+          "name": "billing_requests_payment_request",
+          "label": "Payment",
+          "in": "body",
+          "key": "billing_requests.payment_request",
+          "type": "json",
+          "placeholder": "{\"description\":\"First payment\",\"amount\":500,\"currency\":\"GBP\"}"
+        },
+        {
+          "name": "billing_requests_mandate_request",
+          "label": "Mandate",
+          "in": "body",
+          "key": "billing_requests.mandate_request",
+          "type": "json",
+          "placeholder": "{\"scheme\":\"bacs\"}"
+        },
+        {
+          "name": "billing_requests_links",
+          "label": "Links",
+          "in": "body",
+          "key": "billing_requests.links",
+          "type": "json",
+          "placeholder": "{\"customer\":\"CU123\"}"
+        },
+        {"name": "billing_requests_metadata", "label": "Metadata", "in": "body", "key": "billing_requests.metadata", "type": "json"}
+      ],
+      "result": "billing_requests"
+    },
+    {
+      "id": "flow.create",
+      "name": "Create the page of a billing request",
+      "method": "POST",
+      "path": "/billing_request_flows",
+      "info": "`payload.authorisation_url` is the page for the customer.",
+      "fields": [
+        {
+          "name": "billing_request_flows_links",
+          "label": "Links",
+          "in": "body",
+          "key": "billing_request_flows.links",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"billing_request\":\"BRQ123\"}"
+        },
+        {
+          "name": "billing_request_flows_redirect_uri",
+          "label": "Address after the page",
+          "in": "body",
+          "key": "billing_request_flows.redirect_uri",
+          "placeholder": "https://example.com/thanks"
+        },
+        {
+          "name": "billing_request_flows_exit_uri",
+          "label": "Address after a cancellation",
+          "in": "body",
+          "key": "billing_request_flows.exit_uri"
+        },
+        {
+          "name": "billing_request_flows_prefilled_customer",
+          "label": "Values of the customer",
+          "in": "body",
+          "key": "billing_request_flows.prefilled_customer",
+          "type": "json",
+          "placeholder": "{\"email\":\"ann@example.com\"}"
+        }
+      ],
+      "result": "billing_request_flows"
+    },
+    {
+      "id": "mandate.get",
+      "name": "Get a mandate",
+      "method": "GET",
+      "path": "/mandates/{mandate}",
+      "fields": [{"name": "mandate", "label": "Mandate id", "in": "path", "required": true}],
+      "result": "mandates"
+    },
+    {
+      "id": "mandate.cancel",
+      "name": "Cancel a mandate",
+      "method": "POST",
+      "path": "/mandates/{mandate}/actions/cancel",
+      "info": "It also cancels the payments of the mandate that are not sent.",
+      "fields": [
+        {"name": "mandate", "label": "Mandate id", "in": "path", "required": true},
+        {"name": "mandates_metadata", "label": "Metadata", "in": "body", "key": "mandates.metadata", "type": "json"}
+      ],
+      "result": "mandates"
+    },
+    {
+      "id": "mandate.list",
+      "name": "List the mandates",
+      "method": "GET",
+      "path": "/mandates",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "query"}, {"name": "status", "label": "Status", "in": "query"}],
+      "result": "mandates",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "meta.cursors.after"}}}
+    },
+    {
+      "id": "payment.create",
+      "name": "Create a payment",
+      "method": "POST",
+      "path": "/payments",
+      "fields": [
+        {"name": "payments_amount", "label": "Amount", "in": "body", "key": "payments.amount", "type": "number", "required": true},
+        {
+          "name": "payments_currency",
+          "label": "Currency",
+          "in": "body",
+          "key": "payments.currency",
+          "required": true,
+          "options": ["AUD", "CAD", "DKK", "EUR", "GBP", "NZD", "SEK", "USD"]
+        },
+        {"name": "payments_links_mandate", "label": "Mandate id", "in": "body", "key": "payments.links.mandate", "required": true},
+        {"name": "payments_description", "label": "Description", "in": "body", "key": "payments.description"},
+        {"name": "payments_charge_date", "label": "Date", "in": "body", "key": "payments.charge_date", "placeholder": "2026-01-31"},
+        {"name": "payments_reference", "label": "Reference", "in": "body", "key": "payments.reference"},
+        {
+          "name": "payments_retry_if_possible",
+          "label": "Try again after a failure",
+          "in": "body",
+          "key": "payments.retry_if_possible",
+          "type": "boolean"
+        },
+        {"name": "payments_metadata", "label": "Metadata", "in": "body", "key": "payments.metadata", "type": "json"}
+      ],
+      "result": "payments"
+    },
+    {
+      "id": "payment.get",
+      "name": "Get a payment",
+      "method": "GET",
+      "path": "/payments/{payment}",
+      "fields": [{"name": "payment", "label": "Payment id", "in": "path", "required": true}],
+      "result": "payments"
+    },
+    {
+      "id": "payment.cancel",
+      "name": "Cancel a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/actions/cancel",
+      "fields": [
+        {"name": "payment", "label": "Payment id", "in": "path", "required": true},
+        {"name": "payments_metadata", "label": "Metadata", "in": "body", "key": "payments.metadata", "type": "json"}
+      ],
+      "result": "payments"
+    },
+    {
+      "id": "payment.retry",
+      "name": "Try a failed payment again",
+      "method": "POST",
+      "path": "/payments/{payment}/actions/retry",
+      "fields": [
+        {"name": "payment", "label": "Payment id", "in": "path", "required": true},
+        {"name": "payments_charge_date", "label": "Date", "in": "body", "key": "payments.charge_date", "placeholder": "2026-01-31"}
+      ],
+      "result": "payments"
+    },
+    {
+      "id": "payment.list",
+      "name": "List the payments",
+      "method": "GET",
+      "path": "/payments",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query"},
+        {"name": "mandate", "label": "Mandate id", "in": "query"},
+        {"name": "subscription", "label": "Subscription id", "in": "query"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "query",
+          "options": [
+            "pending_customer_approval",
+            "pending_submission",
+            "submitted",
+            "confirmed",
+            "paid_out",
+            "cancelled",
+            "customer_approval_denied",
+            "failed",
+            "charged_back"
+          ]
+        }
+      ],
+      "result": "payments",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "meta.cursors.after"}}}
+    },
+    {
+      "id": "subscription.create",
+      "name": "Create a subscription",
+      "method": "POST",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "subscriptions_amount", "label": "Amount", "in": "body", "key": "subscriptions.amount", "type": "number", "required": true},
+        {"name": "subscriptions_currency", "label": "Currency", "in": "body", "key": "subscriptions.currency", "required": true},
+        {
+          "name": "subscriptions_interval_unit",
+          "label": "Unit of the interval",
+          "in": "body",
+          "key": "subscriptions.interval_unit",
+          "required": true,
+          "options": ["weekly", "monthly", "yearly"]
+        },
+        {"name": "subscriptions_interval", "label": "Interval", "in": "body", "key": "subscriptions.interval", "type": "number"},
+        {"name": "subscriptions_links_mandate", "label": "Mandate id", "in": "body", "key": "subscriptions.links.mandate", "required": true},
+        {"name": "subscriptions_name", "label": "Name", "in": "body", "key": "subscriptions.name"},
+        {
+          "name": "subscriptions_day_of_month",
+          "label": "Day of the month",
+          "in": "body",
+          "key": "subscriptions.day_of_month",
+          "type": "number"
+        },
+        {
+          "name": "subscriptions_start_date",
+          "label": "First day",
+          "in": "body",
+          "key": "subscriptions.start_date",
+          "placeholder": "2026-01-31"
+        },
+        {"name": "subscriptions_count", "label": "Number of payments", "in": "body", "key": "subscriptions.count", "type": "number"}
+      ],
+      "result": "subscriptions"
+    },
+    {
+      "id": "subscription.cancel",
+      "name": "Cancel a subscription",
+      "method": "POST",
+      "path": "/subscriptions/{subscription}/actions/cancel",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true},
+        {"name": "subscriptions_metadata", "label": "Metadata", "in": "body", "key": "subscriptions.metadata", "type": "json"}
+      ],
+      "result": "subscriptions"
+    },
+    {
+      "id": "refund.create",
+      "name": "Refund a payment",
+      "method": "POST",
+      "path": "/refunds",
+      "fields": [
+        {"name": "refunds_amount", "label": "Amount", "in": "body", "key": "refunds.amount", "type": "number", "required": true},
+        {"name": "refunds_links_payment", "label": "Payment id", "in": "body", "key": "refunds.links.payment", "required": true},
+        {
+          "name": "refunds_total_amount_confirmation",
+          "label": "Total of all the refunds of the payment",
+          "in": "body",
+          "key": "refunds.total_amount_confirmation",
+          "type": "number"
+        },
+        {"name": "refunds_reference", "label": "Reference", "in": "body", "key": "refunds.reference"}
+      ],
+      "result": "refunds"
+    },
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/events",
+      "fields": [
+        {
+          "name": "resource_type",
+          "label": "Type",
+          "in": "query",
+          "options": [
+            "billing_requests",
+            "creditors",
+            "customers",
+            "exports",
+            "instalment_schedules",
+            "mandates",
+            "organisations",
+            "outbound_payments",
+            "payer_authorisations",
+            "payments",
+            "payment_account_transactions",
+            "payouts",
+            "refunds",
+            "scheme_identifiers",
+            "subscriptions"
+          ]
+        },
+        {"name": "action", "label": "Action", "in": "query", "placeholder": "confirmed"},
+        {"name": "payment", "label": "Payment id", "in": "query"},
+        {"name": "mandate", "label": "Mandate id", "in": "query"},
+        {"name": "since", "label": "After", "in": "query", "key": "created_at[gte]", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "result": "events",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "meta.cursors.after"}}}
+    }
+  ]
+}

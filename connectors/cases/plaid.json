@@ -1,0 +1,152 @@
+[
+  {
+    "operation": "link.create",
+    "fields": {
+      "client_name": {"type": "str", "value": "client_name é&1"},
+      "language": {"type": "str", "value": "language é&1"},
+      "country_codes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "user": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "products": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "webhook": {"type": "str", "value": "webhook é&1"},
+      "redirect_uri": {"type": "str", "value": "redirect_uri é&1"},
+      "access_token": {"type": "str", "value": "access_token é&1"}
+    },
+    "method": "POST",
+    "path": "/link/token/create",
+    "query": [],
+    "body": {
+      "client_name": "client_name é&1",
+      "language": "language é&1",
+      "country_codes": ["é", {"a": 1}],
+      "user": {"a": ["é", 1]},
+      "products": ["é", {"a": 1}],
+      "webhook": "webhook é&1",
+      "redirect_uri": "redirect_uri é&1",
+      "access_token": "access_token é&1"
+    }
+  },
+  {
+    "operation": "token.exchange",
+    "fields": {"public_token": {"type": "str", "value": "public_token é&1"}},
+    "method": "POST",
+    "path": "/item/public_token/exchange",
+    "query": [],
+    "body": {"public_token": "public_token é&1"}
+  },
+  {
+    "operation": "item.get",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}},
+    "method": "POST",
+    "path": "/item/get",
+    "query": [],
+    "body": {"access_token": "access_token é&1"}
+  },
+  {
+    "operation": "item.remove",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}, "reason_note": {"type": "str", "value": "reason_note é&1"}},
+    "method": "POST",
+    "path": "/item/remove",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "reason_note": "reason_note é&1"}
+  },
+  {
+    "operation": "account.list",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}, "options_account_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/accounts/get",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "options": {"account_ids": ["é", {"a": 1}]}}
+  },
+  {
+    "operation": "balance.get",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}, "options_account_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/accounts/balance/get",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "options": {"account_ids": ["é", {"a": 1}]}}
+  },
+  {
+    "operation": "transaction.sync",
+    "fields": {
+      "access_token": {"type": "str", "value": "access_token é&1"},
+      "cursor": {"type": "str", "value": "cursor é&1"},
+      "count": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/transactions/sync",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "cursor": "cursor é&1", "count": 7}
+  },
+  {
+    "operation": "transaction.list",
+    "fields": {
+      "access_token": {"type": "str", "value": "access_token é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "options_count": {"type": "num", "value": "7"},
+      "options_offset": {"type": "num", "value": "7"},
+      "options_account_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/transactions/get",
+    "query": [],
+    "body": {
+      "access_token": "access_token é&1",
+      "start_date": "start_date é&1",
+      "end_date": "end_date é&1",
+      "options": {"count": 7, "offset": 7, "account_ids": ["é", {"a": 1}]}
+    }
+  },
+  {
+    "operation": "transaction.refresh",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}},
+    "method": "POST",
+    "path": "/transactions/refresh",
+    "query": [],
+    "body": {"access_token": "access_token é&1"}
+  },
+  {
+    "operation": "auth.get",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}, "options_account_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/auth/get",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "options": {"account_ids": ["é", {"a": 1}]}}
+  },
+  {
+    "operation": "identity.get",
+    "fields": {"access_token": {"type": "str", "value": "access_token é&1"}, "options_account_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/identity/get",
+    "query": [],
+    "body": {"access_token": "access_token é&1", "options": {"account_ids": ["é", {"a": 1}]}}
+  },
+  {
+    "operation": "institution.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "country_codes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "products": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/institutions/search",
+    "query": [],
+    "body": {"query": "query é&1", "country_codes": ["é", {"a": 1}], "products": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "institution.get",
+    "fields": {"institution_id": {"type": "str", "value": "institution_id é&1"}, "country_codes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/institutions/get_by_id",
+    "query": [],
+    "body": {"institution_id": "institution_id é&1", "country_codes": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "sandbox.create",
+    "fields": {"institution_id": {"type": "str", "value": "institution_id é&1"}, "initial_products": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/sandbox/public_token/create",
+    "query": [],
+    "body": {"institution_id": "institution_id é&1", "initial_products": ["é", {"a": 1}]}
+  }
+]

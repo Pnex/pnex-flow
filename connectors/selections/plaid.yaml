@@ -1,0 +1,76 @@
+id: plaid
+name: Plaid
+info: |-
+  Reads bank accounts, balances and transactions with Plaid.
+
+  The client id and the secret are in "Developers > Keys" of the Plaid dashboard. Each environment has its own secret.
+
+  An access token gives the data of one bank login. Keep it as a secret, for example in an environment variable of the Flow.
+spec:
+  url: https://raw.githubusercontent.com/plaid/plaid-openapi/92608f27be925d4ca7e22544db7a91348cb2732d/2020-09-14.yml
+  server: /
+  license: Plaid Legal, https://plaid.com/legal/
+settings:
+  - {name: environment, label: Environment, default: production, options: [production, sandbox]}
+hosts: ["{environment}.plaid.com"]
+baseUrl: "https://{environment}.plaid.com"
+headers: {Plaid-Version: "2020-09-14"}
+color: "#d5d8dc"
+icon: db.svg
+logins:
+  - {type: header, label: Secret, userLabel: Client id, values: {PLAID-CLIENT-ID: "{user}", PLAID-SECRET: "{token}"}}
+errors: {message: error_message}
+operations:
+  - link.create: POST /link/token/create
+    name: Create a Link token
+    info: The Link of Plaid uses this token to connect a bank account. An update of an Item needs its access token and no product.
+    fields: {client_name: Name of your application, language: Language (en), country_codes: 'Countries (["FR"])', user: 'User* <json> ({"client_user_id":"42"})', products: 'Products (["transactions"])', webhook: "Address for the events (https://example.com/plaid)", redirect_uri: Address after the login, access_token: Access token}
+  - token.exchange: POST /item/public_token/exchange
+    name: Exchange a public token
+    info: The response has the access token.
+    fields: {public_token: Public token}
+  - item.get: POST /item/get
+    name: Get an Item
+    fields: {access_token: &t Access token}
+  - item.remove: POST /item/remove
+    name: Remove an Item
+    info: The access token does not work after it.
+    fields: {access_token: *t, reason_note: Reason}
+  - account.list: POST /accounts/get
+    name: List the accounts
+    info: The balances can be some hours old.
+    fields: {access_token: *t, options.account_ids: Account ids}
+    result: accounts
+  - balance.get: POST /accounts/balance/get
+    name: Get the balances in real time
+    fields: {access_token: *t, options.account_ids: Account ids}
+    result: accounts
+  - transaction.sync: POST /transactions/sync
+    name: Get the changes of the transactions
+    info: One page. Keep `next_cursor` for the next request. `has_more` says that there are more changes now.
+    fields: {access_token: *t, cursor: Cursor of the last response, count: Maximum number of changes (500)}
+  - transaction.list: POST /transactions/get
+    name: Get the transactions of a period
+    info: One page. `total_transactions` gives the full number.
+    fields: {access_token: *t, start_date: From the day (2026-01-01), end_date: Until the day (2026-01-31), options.count: Maximum number of transactions (500), options.offset: Number to skip, options.account_ids: Account ids}
+  - transaction.refresh: POST /transactions/refresh
+    name: Ask for the last transactions
+    fields: {access_token: *t}
+  - auth.get: POST /auth/get
+    name: Get the account and routing numbers
+    fields: {access_token: *t, options.account_ids: Account ids}
+  - identity.get: POST /identity/get
+    name: Get the owners of the accounts
+    fields: {access_token: *t, options.account_ids: Account ids}
+    result: accounts
+  - institution.search: POST /institutions/search
+    name: Search a bank
+    fields: {query: Name, country_codes: 'Countries (["FR"])', products: Products}
+    result: institutions
+  - institution.get: POST /institutions/get_by_id
+    name: Get a bank
+    fields: {institution_id: Bank id (ins_3), country_codes: 'Countries (["FR"])'}
+    result: institution
+  - sandbox.create: POST /sandbox/public_token/create
+    name: Create a public token in the sandbox
+    fields: {institution_id: Bank id (ins_3), initial_products: 'Products (["transactions"])'}

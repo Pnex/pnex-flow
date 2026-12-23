@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-161 services, 1728 Operations.
+164 services, 1774 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -72,6 +72,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Gitea | `gitea` | key | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `comment.create`, `comment.list`, `pull.create`, `pull.list`, `repo.get`, `repo.list`, `file.get`, `file.put`, `release.create`, `release.list` | `repository.event` | specification, 2026-12-23 |
 | GitLab | `gitlab` | key, OAuth2 | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `note.create`, `note.list`, `merge_request.create`, `merge_request.get`, `merge_request.list`, `merge_request.merge`, `project.get`, `project.list`, `pipeline.run`, `pipeline.get`, `pipeline.list`, `file.get`, `file.create`, `file.update`, `release.create` | `project.event` | specification, 2026-12-23 |
 | Gmail | `gmail` | OAuth2 | `message.send`, `message.list`, `message.get`, `message.labels`, `message.trash`, `thread.get`, `label.list`, `label.create` | - | specification, 2026-12-23 |
+| GoCardless | `gocardless` | token | `customer.create`, `customer.get`, `customer.list`, `request.create`, `flow.create`, `mandate.get`, `mandate.cancel`, `mandate.list`, `payment.create`, `payment.get`, `payment.cancel`, `payment.retry`, `payment.list`, `subscription.create`, `subscription.cancel`, `refund.create`, `event.list` | - | specification, 2026-12-23 |
 | Google Analytics | `google-analytics` | OAuth2 | `report.run`, `report.realtime`, `report.pivot`, `metadata.get`, `report.check` | - | specification, 2026-12-23 |
 | Google BigQuery | `google-bigquery` | OAuth2 | `query.run`, `query.rows`, `row.insert`, `row.list`, `table.list`, `table.get`, `dataset.list`, `project.list` | - | specification, 2026-12-23 |
 | Google Calendar | `google-calendar` | OAuth2 | `event.create`, `event.get`, `event.update`, `event.delete`, `event.list`, `event.quick_add`, `calendar.list`, `free_busy.query` | `event.changed` | specification, 2026-12-23 |
@@ -132,6 +133,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | PayPal | `paypal` | OAuth2 client | `order.create`, `order.get`, `order.capture`, `capture.get`, `capture.refund`, `invoice.create`, `invoice.send`, `invoice.get` | - | specification, 2026-12-23 |
 | Pinecone | `pinecone` | key | `record.query`, `record.upsert`, `record.update`, `record.fetch`, `record.list`, `record.delete`, `index.stats`, `index.list`, `index.get`, `text.embed`, `text.rerank` | - | specification, 2026-12-23 |
 | Pipedrive | `pipedrive` | key | `deal.create`, `deal.get`, `deal.update`, `deal.list`, `deal.search`, `person.create`, `person.get`, `person.update`, `person.search`, `organization.create`, `organization.search`, `activity.create`, `note.create` | - | specification, 2026-12-23 |
+| Plaid | `plaid` | key | `link.create`, `token.exchange`, `item.get`, `item.remove`, `account.list`, `balance.get`, `transaction.sync`, `transaction.list`, `transaction.refresh`, `auth.get`, `identity.get`, `institution.search`, `institution.get`, `sandbox.create` | - | specification, 2026-12-23 |
 | Plausible | `plausible` | token | `stats.query`, `event.create`, `site.list`, `site.get`, `goal.list` | - | documentation |
 | PocketBase | `pocketbase` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `file.download` | - | documentation |
 | PostHog | `posthog` | token | `query.run`, `flag.list`, `flag.get`, `flag.create`, `flag.update`, `person.list`, `person.get`, `annotation.create`, `annotation.list`, `insight.list`, `insight.get`, `cohort.list` | - | specification, 2026-12-23 |
@@ -176,6 +178,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Cisco Webex | `webex` | token | `message.send`, `message.list`, `message.get`, `message.update`, `message.delete`, `room.list`, `room.get`, `room.create`, `room.delete`, `member.list`, `member.add`, `member.delete`, `person.list`, `person.me` | - | specification, 2026-12-23 |
 | Webflow | `webflow` | token | `item.list`, `item.get`, `item.create`, `item.create_live`, `item.update`, `item.publish`, `item.delete`, `collection.list`, `collection.get`, `site.list`, `site.publish`, `page.list`, `form.list`, `submission.list`, `order.list` | - | specification, 2026-12-23 |
 | WhatsApp Business | `whatsapp` | token | `message.send`, `message.template`, `message.image`, `message.document`, `message.location`, `message.interactive`, `message.react`, `media.get`, `template.list`, `number.list` | - | specification, 2026-12-23 |
+| Wise | `wise` | token | `profile.list`, `rate.get`, `quote.create`, `quote.get`, `recipient.create`, `recipient.get`, `recipient.delete`, `recipient.list`, `transfer.create`, `transfer.fund`, `transfer.get`, `transfer.cancel`, `transfer.list`, `balance.list`, `activity.list` | - | specification, 2026-12-23 |
 | WooCommerce | `woocommerce` | user and password | `order.list`, `order.get`, `order.create`, `order.update`, `order.note`, `product.list`, `product.get`, `product.create`, `product.update`, `customer.list`, `customer.create` | - | documentation |
 | WordPress | `wordpress` | user and password | `post.create`, `post.get`, `post.update`, `post.delete`, `post.list`, `page.create`, `page.update`, `page.list`, `comment.create`, `comment.update`, `comment.list`, `media.upload`, `media.list`, `category.list`, `tag.list`, `user.me` | - | documentation |
 | X | `x` | OAuth2 | `post.create`, `post.get`, `post.delete`, `post.search`, `user.posts`, `user.get`, `user.me` | - | specification, 2026-12-23 |

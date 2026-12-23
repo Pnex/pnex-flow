@@ -1,0 +1,76 @@
+id: wise
+name: Wise
+info: |-
+  Makes quotes, recipients and transfers with a Wise business account, and reads its balances.
+
+  Make the token in the settings of the account: "Accounting integrations > Developer tools > API tokens". Outside the US, Canada, Australia, New Zealand, Singapore and Malaysia, such a token cannot fund a transfer: a person does it in Wise.
+spec:
+  url: https://docs.wise.com/_bundle/api-reference/@latest/index.yaml
+  server: /2026Q4
+  license: Wise Platform, https://wise.com/platform/
+source:
+  - {url: "https://docs.wise.com/guides/developer/auth-and-security/personal-api-token", license: "Wise Platform, https://wise.com/platform/"}
+settings:
+  - {name: host, label: Environment, default: api.wise.com, options: [api.wise.com, api.wise-sandbox.com]}
+hosts: ["{host}"]
+baseUrl: "https://{host}/2026Q4"
+color: "#c8e6c0"
+icon: link-out.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: errors.0.message}
+operations:
+  - profile.list: GET /profiles
+    name: List the profiles
+  - rate.get: GET /rates
+    name: Get the exchange rates
+    fields: {source: From the currency (GBP), target: To the currency (EUR), time: "Time (2026-01-31T14:00:00)", from: From the time, to: Until the time, group: Interval}
+  - quote.create: POST /profiles/{profileId}/quotes
+    name: Create a quote
+    info: Give one of the two amounts. The rate stays the same for 30 minutes.
+    fields: {profileId: &p {label: Profile id, name: profile}, sourceCurrency: From the currency (GBP), targetCurrency: To the currency (EUR), sourceAmount: Amount to send, targetAmount: Amount to receive, targetAccount: Recipient id, payOut: Payment method (BANK_TRANSFER)}
+  - quote.get: GET /profiles/{profileId}/quotes/{quoteId}
+    name: Get a quote
+    fields: {profileId: *p, quoteId: {label: Quote id, name: quote}}
+  - recipient.create: POST /accounts
+    name: Create a recipient
+    fields: {currency: Currency* (EUR), type: Type* (iban), profile: Profile id, accountHolderName: Name of the holder*, ownedByCustomer: Account of the profile itself, details: 'Details* <json> ({"legalType":"PRIVATE","IBAN":"DE89370400440532013000"})'}
+  - recipient.get: GET /accounts/{accountId}
+    name: Get a recipient
+    fields: {accountId: &a {label: Recipient id, name: recipient}}
+  - recipient.delete: DELETE /accounts/{accountId}
+    name: Deactivate a recipient
+    fields: {accountId: *a}
+  - recipient.list: GET /accounts
+    name: List the recipients
+    fields: {profileId: {label: Profile id, name: profile}, currency: Currency, active: Active recipients}
+    pagination: {next: {cursor: {param: seekPosition, path: seekPositionForNext}}, sizeParam: size, maxSize: 20}
+    list: content
+  - transfer.create: POST /transfers
+    name: Create a transfer
+    info: The transaction id is a new UUID. With the same UUID, Wise does not make a second transfer.
+    fields: {targetAccount: Recipient id, quoteUuid: Quote id, customerTransactionId: Transaction id, details.reference: Reference, details.transferPurpose: Purpose, details.sourceOfFunds: Source of the money, sourceAccount: Recipient id for a refund}
+  - transfer.fund: POST /profiles/{profileId}/transfers/{transferId}/payments
+    name: Fund a transfer from the balance
+    body: {type: BALANCE}
+    fields: {profileId: *p, transferId: &t {label: Transfer id, name: transfer}}
+  - transfer.get: GET /transfers/{transferId}
+    name: Get a transfer
+    fields: {transferId: *t}
+  - transfer.cancel: PUT /transfers/{transferId}/cancel
+    name: Cancel a transfer
+    fields: {transferId: *t}
+  - transfer.list: GET /transfers
+    name: List the transfers
+    fields: {profile: Profile id, status: Status (funds_converted), sourceCurrency: From the currency, targetCurrency: To the currency, createdDateStart: "After (2026-01-31T00:00:00Z)", createdDateEnd: Before}
+    list: true
+    pagination: {next: {offset: {param: offset}}}
+  - balance.list: GET /profiles/{profileId}/balances
+    name: List the balances
+    query: {types: "STANDARD,SAVINGS"}
+    fields: {profileId: *p}
+  - activity.list: GET /profiles/{profileId}/activities
+    name: List the activities
+    fields: {profileId: *p, status: Status, since: "After (2026-01-31T00:00:00Z)", until: Before}
+    list: activities
+    pagination: {next: {cursor: {param: nextCursor, path: cursor}}, sizeParam: size, maxSize: 100}
