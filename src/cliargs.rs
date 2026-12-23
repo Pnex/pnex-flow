@@ -64,6 +64,11 @@ pub enum Commands {
         /// `function` nodes share this thread. With more, each `function` node has its own thread.
         #[arg(long)]
         threads: Option<std::num::NonZeroUsize>,
+
+        /// Stop when the standard input closes, and use the user directory alone. The desktop application
+        /// starts the engine so: it stops with it on each system, also when it is killed.
+        #[arg(long, default_value_t = false)]
+        stop_with_stdin: bool,
     },
     /// List all available node types
     List,
@@ -77,7 +82,7 @@ impl CliArgs {
     ) -> Result<config::ConfigBuilder<config::builder::DefaultState>, config::ConfigError> {
         let mut builder = builder;
         // Handle all Run subcommand parameters together
-        if let Some(Commands::Run { flows_path, bind, headless, threads }) = &self.command {
+        if let Some(Commands::Run { flows_path, bind, headless, threads, stop_with_stdin }) = &self.command {
             if let Some(fp) = flows_path {
                 builder = builder.set_override("flows_path", fp.clone())?;
             }
@@ -88,6 +93,7 @@ impl CliArgs {
                 builder = builder.set_override("runtime.threads", threads.get() as u64)?;
             }
             builder = builder.set_override("headless", *headless)?;
+            builder = builder.set_override("stop_with_stdin", *stop_with_stdin)?;
         }
         // verbose
         builder = builder.set_override("verbose", self.verbose as i64)?;

@@ -121,9 +121,10 @@ def main():
             merged_toml = tmp / "pnex-flow.toml"
             merge_toml_files(ROOT / "pnex-flow.toml", ROOT / "pnex-flow.prod.toml", merged_toml)
 
-            # 3. Copy README and LICENSE
+            # 3. Copy README, LICENSE and NOTICE
             shutil.copy(ROOT / "README.md", tmp / "README.md")
             shutil.copy(ROOT / "LICENSE", tmp / "LICENSE")
+            shutil.copy(ROOT / "NOTICE", tmp / "NOTICE")
 
             # 4. bin directory
             bin_dir = tmp / "bin"

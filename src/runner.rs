@@ -45,6 +45,35 @@ fn tokio_runtime(threads: usize) -> std::io::Result<tokio::runtime::Runtime> {
     tokio::runtime::Builder::new_multi_thread().worker_threads(threads).enable_all().build()
 }
 
+/// The time that the flows have to stop after the standard input closed.
+const STOP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Holds the user directory until the file drops. `alone` refuses each other process: the desktop
+/// application and a command line instance must not write the same flows. Two command line instances
+/// can share a directory, as before.
+fn use_user_dir(dir: &str, alone: bool) -> pnex_flow_core::Result<Option<std::fs::File>> {
+    use std::fs::TryLockError;
+    let path = std::path::Path::new(dir).join(".pnex-flow.lock");
+    let lock = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(TryLockError::Error).and_then(
+        |file| {
+            if alone { file.try_lock() } else { file.try_lock_shared() }?;
+            Ok(file)
+        },
+    );
+    match lock {
+        Ok(file) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => {
+            Err(anyhow::anyhow!("Another PNeX Flow uses the user directory `{dir}`. Stop it first."))
+        }
+        // A directory that is read-only, or a file system without locks.
+        Err(TryLockError::Error(e)) if !alone => {
+            log::debug!("No lock on `{}`: {e}", path.display());
+            Ok(None)
+        }
+        Err(TryLockError::Error(e)) => Err(anyhow::anyhow!("Cannot lock `{}`: {e}", path.display())),
+    }
+}
+
 async fn run_app_internal(cli_args: Arc<CliArgs>, cfg: config::Config) -> pnex_flow_core::Result<()> {
     logging::log_init(&cfg);
     if cfg.get_int("verbose").unwrap_or(2) > 0 {
@@ -57,6 +86,8 @@ async fn run_app_internal(cli_args: Arc<CliArgs>, cfg: config::Config) -> pnex_f
     // Prepare the runtime environment (ensure flows file exists, etc.)
     let env = Arc::new(PnexFlowEnv::new(cfg));
     env.prepare()?;
+    let stop_with_stdin = env.config.get_bool("stop_with_stdin").unwrap_or(false);
+    let _user_dir = use_user_dir(&env.config.get_string("home_dir")?, stop_with_stdin)?;
 
     // Create cancellation token for graceful shutdown
     let cancel = CancellationToken::new();
@@ -77,6 +108,19 @@ async fn run_app_internal(cli_args: Arc<CliArgs>, cfg: config::Config) -> pnex_f
             term.recv().await;
             log::info!("SIGTERM received, cancelling tasks...");
             term_token.cancel();
+        });
+    }
+
+    if stop_with_stdin {
+        let stdin_token = cancel.clone();
+        // Not a tokio task: a `function` node with an endless loop can hold all its threads.
+        std::thread::spawn(move || {
+            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+            log::info!("Standard input closed, cancelling tasks...");
+            stdin_token.cancel();
+            std::thread::sleep(STOP_TIMEOUT);
+            log::error!("The flows did not stop in {} s", STOP_TIMEOUT.as_secs());
+            std::process::exit(1);
         });
     }
 
@@ -167,4 +211,26 @@ async fn start_web_server(
 
     log::info!("Starting web server at http://{addr}");
     web_server.spawn(addr, cancel.clone()).await.map(Some)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::use_user_dir;
+
+    #[test]
+    fn the_desktop_application_uses_its_directory_alone() {
+        let dir = std::env::temp_dir().join(format!("pnex-flow-lock-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.to_str().unwrap();
+        let (one, two) = (use_user_dir(path, false).unwrap(), use_user_dir(path, false).unwrap());
+        assert!(one.is_some() && two.is_some());
+        assert!(use_user_dir(path, true).is_err());
+        drop((one, two));
+        let desktop = use_user_dir(path, true).unwrap();
+        assert!(use_user_dir(path, false).is_err());
+        assert!(use_user_dir(path, true).is_err());
+        drop(desktop);
+        assert!(use_user_dir(path, false).unwrap().is_some());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
