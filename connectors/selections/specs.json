@@ -365,6 +365,22 @@
    "version": "4.0.0"
   }
  ],
+ "microsoft-excel": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
+   "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+   "version": "v1.0"
+  }
+ ],
+ "microsoft-planner": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
+   "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+   "version": "v1.0"
+  }
+ ],
  "microsoft-teams": [
   {
    "date": "2026-12-23",
@@ -501,6 +517,14 @@
    "sha256": "bd867f48620577e4e95447d87e2cb8e14aeeeb860f5ffc40d5b45adfee6e1115",
    "url": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/d8e95f7f3c95b8aa5f60983f6f2239b71ac529d6/openapi-derefed.json",
    "version": "v0"
+  }
+ ],
+ "sharepoint": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
+   "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+   "version": "v1.0"
   }
  ],
  "shopify": [

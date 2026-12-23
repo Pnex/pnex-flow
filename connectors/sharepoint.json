@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "id": "sharepoint",
+  "name": "Microsoft SharePoint",
+  "info": "Works with the lists and the libraries of SharePoint.\n\nRegister an app in Microsoft Entra ID with the delegated permission `Sites.ReadWrite.All`. \"OneDrive\" gets the files of a library from its drive id.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#b7d7c4",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Sites.ReadWrite.All"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "site.search",
+      "name": "Search sites",
+      "method": "GET",
+      "path": "/sites",
+      "fields": [{"name": "search", "label": "Search text", "in": "query", "key": "$search", "required": true, "placeholder": "team"}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "site.get",
+      "name": "Get a site",
+      "method": "GET",
+      "path": "/sites/{site}",
+      "info": "The id can be an address: `contoso.sharepoint.com:/sites/team`.",
+      "fields": [
+        {
+          "name": "site",
+          "label": "Site id",
+          "in": "path",
+          "required": true,
+          "placeholder": "contoso.sharepoint.com:/sites/team",
+          "slashes": true
+        }
+      ]
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists of a site",
+      "method": "GET",
+      "path": "/sites/{site}/lists",
+      "fields": [{"name": "site", "label": "Site id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "column.list",
+      "name": "List the columns of a list",
+      "method": "GET",
+      "path": "/sites/{site}/lists/{list}/columns",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "item.list",
+      "name": "List the items of a list",
+      "method": "GET",
+      "path": "/sites/{site}/lists/{list}/items",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "fields/Title eq 'Hello'"}
+      ],
+      "query": {"$expand": "fields"},
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "item.get",
+      "name": "Get an item",
+      "method": "GET",
+      "path": "/sites/{site}/lists/{list}/items/{item}",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true}
+      ],
+      "query": {"$expand": "fields"}
+    },
+    {
+      "id": "item.create",
+      "name": "Create an item",
+      "method": "POST",
+      "path": "/sites/{site}/lists/{list}/items",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "fields", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"Title\":\"Hello\"}"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.listItem"}
+    },
+    {
+      "id": "item.update",
+      "name": "Update an item",
+      "method": "PATCH",
+      "path": "/sites/{site}/lists/{list}/items/{item}/fields",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"Title\":\"Hello\"}"}
+      ]
+    },
+    {
+      "id": "item.delete",
+      "name": "Delete an item",
+      "method": "DELETE",
+      "path": "/sites/{site}/lists/{list}/items/{item}",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "drive.list",
+      "name": "List the libraries of a site",
+      "method": "GET",
+      "path": "/sites/{site}/drives",
+      "fields": [{"name": "site", "label": "Site id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    }
+  ]
+}

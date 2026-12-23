@@ -1,0 +1,167 @@
+{
+  "format": 1,
+  "id": "microsoft-excel",
+  "name": "Microsoft Excel",
+  "info": "Reads the sheets of an Excel file in OneDrive or SharePoint, and works with its tables.\n\nRegister an app in Microsoft Entra ID with the delegated permission `Files.ReadWrite`. \"OneDrive\" gives the drive id and the file id. The file must be a `.xlsx`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#c8e6c0",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Files.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "sheet.list",
+      "name": "List the sheets",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "sheet.create",
+      "name": "Create a sheet",
+      "method": "POST",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets/add",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"}
+      ]
+    },
+    {
+      "id": "sheet.delete",
+      "name": "Delete a sheet",
+      "method": "DELETE",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets/{sheet}",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "sheet", "label": "Name or id of the sheet", "in": "path", "required": true, "placeholder": "Sheet1"}
+      ]
+    },
+    {
+      "id": "range.get",
+      "name": "Get the cells of a range",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets/{sheet}/range(address='{address}')",
+      "info": "The rows are in `payload.values`.",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "sheet", "label": "Name or id of the sheet", "in": "path", "required": true, "placeholder": "Sheet1"},
+        {"name": "address", "label": "Range", "in": "path", "required": true, "placeholder": "A1:B10"}
+      ]
+    },
+    {
+      "id": "range.used",
+      "name": "Get all the cells of a sheet",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets/{sheet}/usedRange()",
+      "info": "The rows are in `payload.values`.",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "sheet", "label": "Name or id of the sheet", "in": "path", "required": true, "placeholder": "Sheet1"}
+      ]
+    },
+    {
+      "id": "range.clear",
+      "name": "Clear a range",
+      "method": "POST",
+      "path": "/drives/{drive}/items/{file}/workbook/worksheets/{sheet}/range(address='{address}')/clear",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "sheet", "label": "Name or id of the sheet", "in": "path", "required": true, "placeholder": "Sheet1"},
+        {"name": "address", "label": "Range", "in": "path", "required": true, "placeholder": "A1:B10"},
+        {"name": "applyTo", "label": "What to clear", "in": "body", "placeholder": "Contents"}
+      ]
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/tables",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "table.create",
+      "name": "Make a table from a range",
+      "method": "POST",
+      "path": "/drives/{drive}/items/{file}/workbook/tables/add",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "address", "label": "Range", "in": "body", "required": true, "placeholder": "Sheet1!A1:B10"},
+        {"name": "hasHeaders", "label": "The first row has the names", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "column.list",
+      "name": "List the columns of a table",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/tables/{table}/columns",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "table", "label": "Name or id of the table", "in": "path", "required": true, "placeholder": "Table1"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "row.list",
+      "name": "List the rows of a table",
+      "method": "GET",
+      "path": "/drives/{drive}/items/{file}/workbook/tables/{table}/rows",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "table", "label": "Name or id of the table", "in": "path", "required": true, "placeholder": "Table1"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "row.add",
+      "name": "Add rows to a table",
+      "method": "POST",
+      "path": "/drives/{drive}/items/{file}/workbook/tables/{table}/rows/add",
+      "fields": [
+        {"name": "drive", "label": "Drive id", "in": "path", "required": true},
+        {"name": "file", "label": "File id", "in": "path", "required": true},
+        {"name": "table", "label": "Name or id of the table", "in": "path", "required": true, "placeholder": "Table1"},
+        {"name": "values", "label": "Rows", "in": "body", "type": "json", "required": true, "placeholder": "[[\"Ann\",12],[\"Bob\",7]]"},
+        {"name": "index", "label": "Position", "in": "body", "type": "number", "placeholder": "0"}
+      ]
+    }
+  ]
+}

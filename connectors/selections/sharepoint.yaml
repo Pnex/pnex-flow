@@ -1,0 +1,62 @@
+id: sharepoint
+name: Microsoft SharePoint
+info: |-
+  Works with the lists and the libraries of SharePoint.
+
+  Register an app in Microsoft Entra ID with the delegated permission `Sites.ReadWrite.All`. "OneDrive" gets the files of a library from its drive id.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Sites.ReadWrite.All], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+color: "#b7d7c4"
+icon: db.svg
+operations:
+  - site.search: GET /sites
+    name: Search sites
+    fields: {$search: {label: Search text, name: search, placeholder: team, required: true}}
+    list: value
+  - site.get: GET /sites/{site-id}
+    name: Get a site
+    info: "The id can be an address: `contoso.sharepoint.com:/sites/team`."
+    fields: {site-id: &s {label: Site id, name: site, placeholder: "contoso.sharepoint.com:/sites/team", slashes: true}}
+  - list.list: GET /sites/{site-id}/lists
+    name: List the lists of a site
+    fields: {site-id: &i {label: Site id, name: site}}
+    list: value
+  - column.list: GET /sites/{site-id}/lists/{list-id}/columns
+    name: List the columns of a list
+    fields: {site-id: *i, list-id: &l {label: List id, name: list}}
+    list: value
+  - item.list: GET /sites/{site-id}/lists/{list-id}/items
+    name: List the items of a list
+    query: {$expand: fields}
+    fields: {site-id: *i, list-id: *l, $filter: {label: Filter, name: filter, placeholder: "fields/Title eq 'Hello'"}}
+    list: value
+  - item.get: GET /sites/{site-id}/lists/{list-id}/items/{listItem-id}
+    name: Get an item
+    query: {$expand: fields}
+    fields: {site-id: *i, list-id: *l, listItem-id: &t {label: Item id, name: item}}
+  - item.create: POST /sites/{site-id}/lists/{list-id}/items
+    name: Create an item
+    body: {"@odata.type": "#microsoft.graph.listItem"}
+    fields: {site-id: *i, list-id: *l, fields: 'Values* ({"Title":"Hello"})'}
+  - item.update: PATCH /sites/{site-id}/lists/{list-id}/items/{listItem-id}/fields
+    name: Update an item
+    fields: {site-id: *i, list-id: *l, listItem-id: *t, values: 'Values* <json> @content ({"Title":"Hello"})'}
+  - item.delete: DELETE /sites/{site-id}/lists/{list-id}/items/{listItem-id}
+    name: Delete an item
+    fields: {site-id: *i, list-id: *l, listItem-id: *t}
+  - drive.list: GET /sites/{site-id}/drives
+    name: List the libraries of a site
+    fields: {site-id: *i}
+    list: value

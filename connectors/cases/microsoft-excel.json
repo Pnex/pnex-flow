@@ -1,0 +1,125 @@
+[
+  {
+    "operation": "sheet.list",
+    "fields": {"drive": {"type": "str", "value": "drive é&1"}, "file": {"type": "str", "value": "file é&1"}},
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets",
+    "query": []
+  },
+  {
+    "operation": "sheet.create",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "name": {"type": "str", "value": "name é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets/add",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {
+    "operation": "sheet.delete",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "sheet": {"type": "str", "value": "sheet é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets/sheet%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "range.get",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "sheet": {"type": "str", "value": "sheet é&1"},
+      "address": {"type": "str", "value": "address é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets/sheet%20%C3%A9%261/range(address='address%20%C3%A9%261')",
+    "query": []
+  },
+  {
+    "operation": "range.used",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "sheet": {"type": "str", "value": "sheet é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets/sheet%20%C3%A9%261/usedRange()",
+    "query": []
+  },
+  {
+    "operation": "range.clear",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "sheet": {"type": "str", "value": "sheet é&1"},
+      "address": {"type": "str", "value": "address é&1"},
+      "applyTo": {"type": "str", "value": "applyTo é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/worksheets/sheet%20%C3%A9%261/range(address='address%20%C3%A9%261')/clear",
+    "query": [],
+    "body": {"applyTo": "applyTo é&1"}
+  },
+  {
+    "operation": "table.list",
+    "fields": {"drive": {"type": "str", "value": "drive é&1"}, "file": {"type": "str", "value": "file é&1"}},
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/tables",
+    "query": []
+  },
+  {
+    "operation": "table.create",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "address": {"type": "str", "value": "address é&1"},
+      "hasHeaders": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/tables/add",
+    "query": [],
+    "body": {"address": "address é&1", "hasHeaders": true}
+  },
+  {
+    "operation": "column.list",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "table": {"type": "str", "value": "table é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/tables/table%20%C3%A9%261/columns",
+    "query": []
+  },
+  {
+    "operation": "row.list",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "table": {"type": "str", "value": "table é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/tables/table%20%C3%A9%261/rows",
+    "query": []
+  },
+  {
+    "operation": "row.add",
+    "fields": {
+      "drive": {"type": "str", "value": "drive é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "index": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1.0/drives/drive%20%C3%A9%261/items/file%20%C3%A9%261/workbook/tables/table%20%C3%A9%261/rows/add",
+    "query": [],
+    "body": {"values": {"a": ["é", 1]}, "index": 7}
+  }
+]

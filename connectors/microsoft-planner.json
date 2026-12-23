@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "id": "microsoft-planner",
+  "name": "Microsoft Planner",
+  "info": "Works with the tasks and the buckets of Microsoft Planner.\n\nRegister an app in Microsoft Entra ID with the delegated permissions `Tasks.ReadWrite` and `Team.ReadBasic.All`. An update and a removal need the ETag of the task: `payload[\"@odata.etag\"]` of \"Get a task\".",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#c8e6c0",
+  "icon": "status.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Tasks.ReadWrite", "Team.ReadBasic.All"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/planner/tasks",
+      "fields": [
+        {"name": "planId", "label": "Plan id", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "bucketId", "label": "Bucket id", "in": "body"},
+        {"name": "dueDateTime", "label": "Due date", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {
+          "name": "assignments",
+          "label": "Persons",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"<user id>\":{\"@odata.type\":\"#microsoft.graph.plannerAssignment\",\"orderHint\":\" !\"}}"
+        },
+        {"name": "priority", "label": "Priority from 0 to 10", "in": "body", "type": "number"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.plannerTask"}
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/planner/tasks/{task}",
+      "fields": [{"name": "task", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PATCH",
+      "path": "/planner/tasks/{task}",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "etag", "label": "ETag", "in": "headers", "key": "If-Match", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "percentComplete", "label": "Progress in percent", "in": "body", "type": "number"},
+        {"name": "bucketId", "label": "Bucket id", "in": "body"},
+        {"name": "dueDateTime", "label": "Due date", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "priority", "label": "Priority from 0 to 10", "in": "body", "type": "number"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.plannerTask"}
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/planner/tasks/{task}",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "etag", "label": "ETag", "in": "headers", "key": "If-Match", "required": true}
+      ]
+    },
+    {
+      "id": "task.details",
+      "name": "Get the text and the checklist of a task",
+      "method": "GET",
+      "path": "/planner/tasks/{task}/details",
+      "fields": [{"name": "task", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.describe",
+      "name": "Change the text and the checklist of a task",
+      "method": "PATCH",
+      "path": "/planner/tasks/{task}/details",
+      "info": "The ETag is the one of \"Get the text and the checklist of a task\".",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "etag", "label": "ETag", "in": "headers", "key": "If-Match", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {
+          "name": "checklist",
+          "label": "Checklist",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"<new id>\":{\"@odata.type\":\"microsoft.graph.plannerChecklistItem\",\"title\":\"Call\",\"isChecked\":false}}"
+        }
+      ],
+      "body": {"@odata.type": "#microsoft.graph.plannerTaskDetails"}
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks of a plan",
+      "method": "GET",
+      "path": "/planner/plans/{plan}/tasks",
+      "fields": [{"name": "plan", "label": "Plan id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "task.mine",
+      "name": "List my tasks",
+      "method": "GET",
+      "path": "/me/planner/tasks",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "bucket.list",
+      "name": "List the buckets of a plan",
+      "method": "GET",
+      "path": "/planner/plans/{plan}/buckets",
+      "fields": [{"name": "plan", "label": "Plan id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "bucket.create",
+      "name": "Create a bucket",
+      "method": "POST",
+      "path": "/planner/buckets",
+      "fields": [
+        {"name": "planId", "label": "Plan id", "in": "body", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.plannerBucket"}
+    },
+    {
+      "id": "plan.list",
+      "name": "List the plans of a group",
+      "method": "GET",
+      "path": "/groups/{group}/planner/plans",
+      "fields": [{"name": "group", "label": "Group id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "team.list",
+      "name": "List my teams",
+      "method": "GET",
+      "path": "/me/joinedTeams",
+      "info": "The id of a team is the id of its group.",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    }
+  ]
+}

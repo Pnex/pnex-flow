@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "planId": {"type": "str", "value": "planId é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "bucketId": {"type": "str", "value": "bucketId é&1"},
+      "dueDateTime": {"type": "str", "value": "dueDateTime é&1"},
+      "assignments": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "priority": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1.0/planner/tasks",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.plannerTask",
+      "planId": "planId é&1",
+      "title": "title é&1",
+      "bucketId": "bucketId é&1",
+      "dueDateTime": "dueDateTime é&1",
+      "assignments": {"a": ["é", 1]},
+      "priority": 7
+    }
+  },
+  {
+    "operation": "task.get",
+    "fields": {"task": {"type": "str", "value": "task é&1"}},
+    "method": "GET",
+    "path": "/v1.0/planner/tasks/task%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "etag": {"type": "str", "value": "etag 1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "percentComplete": {"type": "num", "value": "7"},
+      "bucketId": {"type": "str", "value": "bucketId é&1"},
+      "dueDateTime": {"type": "str", "value": "dueDateTime é&1"},
+      "priority": {"type": "num", "value": "7"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/planner/tasks/task%20%C3%A9%261",
+    "query": [],
+    "headers": {"If-Match": "etag 1"},
+    "body": {
+      "@odata.type": "#microsoft.graph.plannerTask",
+      "title": "title é&1",
+      "percentComplete": 7,
+      "bucketId": "bucketId é&1",
+      "dueDateTime": "dueDateTime é&1",
+      "priority": 7
+    }
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"task": {"type": "str", "value": "task é&1"}, "etag": {"type": "str", "value": "etag 1"}},
+    "method": "DELETE",
+    "path": "/v1.0/planner/tasks/task%20%C3%A9%261",
+    "query": [],
+    "headers": {"If-Match": "etag 1"}
+  },
+  {
+    "operation": "task.details",
+    "fields": {"task": {"type": "str", "value": "task é&1"}},
+    "method": "GET",
+    "path": "/v1.0/planner/tasks/task%20%C3%A9%261/details",
+    "query": []
+  },
+  {
+    "operation": "task.describe",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "etag": {"type": "str", "value": "etag 1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "checklist": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/planner/tasks/task%20%C3%A9%261/details",
+    "query": [],
+    "headers": {"If-Match": "etag 1"},
+    "body": {"@odata.type": "#microsoft.graph.plannerTaskDetails", "description": "description é&1", "checklist": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "task.list",
+    "fields": {"plan": {"type": "str", "value": "plan é&1"}},
+    "method": "GET",
+    "path": "/v1.0/planner/plans/plan%20%C3%A9%261/tasks",
+    "query": []
+  },
+  {"operation": "task.mine", "fields": {}, "method": "GET", "path": "/v1.0/me/planner/tasks", "query": []},
+  {
+    "operation": "bucket.list",
+    "fields": {"plan": {"type": "str", "value": "plan é&1"}},
+    "method": "GET",
+    "path": "/v1.0/planner/plans/plan%20%C3%A9%261/buckets",
+    "query": []
+  },
+  {
+    "operation": "bucket.create",
+    "fields": {"planId": {"type": "str", "value": "planId é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/v1.0/planner/buckets",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.plannerBucket", "planId": "planId é&1", "name": "name é&1"}
+  },
+  {
+    "operation": "plan.list",
+    "fields": {"group": {"type": "str", "value": "group é&1"}},
+    "method": "GET",
+    "path": "/v1.0/groups/group%20%C3%A9%261/planner/plans",
+    "query": []
+  },
+  {"operation": "team.list", "fields": {}, "method": "GET", "path": "/v1.0/me/joinedTeams", "query": []}
+]

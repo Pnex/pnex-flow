@@ -1,0 +1,62 @@
+id: microsoft-excel
+name: Microsoft Excel
+info: |-
+  Reads the sheets of an Excel file in OneDrive or SharePoint, and works with its tables.
+
+  Register an app in Microsoft Entra ID with the delegated permission `Files.ReadWrite`. "OneDrive" gives the drive id and the file id. The file must be a `.xlsx`.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Files.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+color: "#c8e6c0"
+icon: db.svg
+operations:
+  - sheet.list: GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets
+    name: List the sheets
+    fields: &f {drive-id: &d {label: Drive id, name: drive}, driveItem-id: &i {label: File id, name: file}}
+    list: value
+  - sheet.create: POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/add
+    name: Create a sheet
+    fields: {drive-id: *d, driveItem-id: *i, name: Name}
+  - sheet.delete: DELETE /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}
+    name: Delete a sheet
+    fields: {drive-id: *d, driveItem-id: *i, workbookWorksheet-id: &s {label: Name or id of the sheet, name: sheet, placeholder: Sheet1}}
+  - range.get: GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')
+    name: Get the cells of a range
+    info: The rows are in `payload.values`.
+    fields: {drive-id: *d, driveItem-id: *i, workbookWorksheet-id: *s, address: "Range (A1:B10)"}
+  - range.used: GET /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/usedRange()
+    name: Get all the cells of a sheet
+    info: The rows are in `payload.values`.
+    fields: {drive-id: *d, driveItem-id: *i, workbookWorksheet-id: *s}
+  - range.clear: POST /drives/{drive-id}/items/{driveItem-id}/workbook/worksheets/{workbookWorksheet-id}/range(address='{address}')/clear
+    name: Clear a range
+    fields: {drive-id: *d, driveItem-id: *i, workbookWorksheet-id: *s, address: "Range (A1:B10)", applyTo: What to clear (Contents)}
+  - table.list: GET /drives/{drive-id}/items/{driveItem-id}/workbook/tables
+    name: List the tables
+    fields: *f
+    list: value
+  - table.create: POST /drives/{drive-id}/items/{driveItem-id}/workbook/tables/add
+    name: Make a table from a range
+    fields: {drive-id: *d, driveItem-id: *i, address: "Range* (Sheet1!A1:B10)", hasHeaders: The first row has the names}
+  - column.list: GET /drives/{drive-id}/items/{driveItem-id}/workbook/tables/{workbookTable-id}/columns
+    name: List the columns of a table
+    fields: &t {drive-id: *d, driveItem-id: *i, workbookTable-id: {label: Name or id of the table, name: table, placeholder: Table1}}
+    list: value
+  - row.list: GET /drives/{drive-id}/items/{driveItem-id}/workbook/tables/{workbookTable-id}/rows
+    name: List the rows of a table
+    fields: *t
+    list: value
+  - row.add: POST /drives/{drive-id}/items/{driveItem-id}/workbook/tables/{workbookTable-id}/rows/add
+    name: Add rows to a table
+    fields: {drive-id: *d, driveItem-id: *i, workbookTable-id: {label: Name or id of the table, name: table, placeholder: Table1}, values: 'Rows* <json> ([["Ann",12],["Bob",7]])', index: Position (0)}

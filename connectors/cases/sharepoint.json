@@ -1,0 +1,95 @@
+[
+  {
+    "operation": "site.search",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1.0/sites",
+    "query": [["$search", "search é&1"]]
+  },
+  {
+    "operation": "site.get",
+    "fields": {"site": {"type": "str", "value": "site é&1/x"}},
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "list.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists",
+    "query": []
+  },
+  {
+    "operation": "column.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}, "list": {"type": "str", "value": "list é&1"}},
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/columns",
+    "query": []
+  },
+  {
+    "operation": "item.list",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "list": {"type": "str", "value": "list é&1"},
+      "filter": {"type": "str", "value": "filter é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/items",
+    "query": [["$expand", "fields"], ["$filter", "filter é&1"]]
+  },
+  {
+    "operation": "item.get",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "list": {"type": "str", "value": "list é&1"},
+      "item": {"type": "str", "value": "item é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/items/item%20%C3%A9%261",
+    "query": [["$expand", "fields"]]
+  },
+  {
+    "operation": "item.create",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "list": {"type": "str", "value": "list é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/items",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.listItem", "fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "item.update",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "list": {"type": "str", "value": "list é&1"},
+      "item": {"type": "str", "value": "item é&1"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/items/item%20%C3%A9%261/fields",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "item.delete",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "list": {"type": "str", "value": "list é&1"},
+      "item": {"type": "str", "value": "item é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v1.0/sites/site%20%C3%A9%261/lists/list%20%C3%A9%261/items/item%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "drive.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/v1.0/sites/site%20%C3%A9%261/drives",
+    "query": []
+  }
+]

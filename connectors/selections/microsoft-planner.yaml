@@ -1,0 +1,68 @@
+id: microsoft-planner
+name: Microsoft Planner
+info: |-
+  Works with the tasks and the buckets of Microsoft Planner.
+
+  Register an app in Microsoft Entra ID with the delegated permissions `Tasks.ReadWrite` and `Team.ReadBasic.All`. An update and a removal need the ETag of the task: `payload["@odata.etag"]` of "Get a task".
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Tasks.ReadWrite, Team.ReadBasic.All], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+color: "#c8e6c0"
+icon: status.svg
+operations:
+  - task.create: POST /planner/tasks
+    name: Create a task
+    body: {"@odata.type": "#microsoft.graph.plannerTask"}
+    fields: {planId: Plan id*, title: Title*, bucketId: Bucket id, dueDateTime: "Due date (2026-01-31T14:00:00Z)", assignments: 'Persons ({"<user id>":{"@odata.type":"#microsoft.graph.plannerAssignment","orderHint":" !"}})', priority: Priority from 0 to 10}
+  - task.get: GET /planner/tasks/{plannerTask-id}
+    name: Get a task
+    fields: {plannerTask-id: &t {label: Task id, name: task}}
+  - task.update: PATCH /planner/tasks/{plannerTask-id}
+    name: Update a task
+    body: {"@odata.type": "#microsoft.graph.plannerTask"}
+    fields: {plannerTask-id: *t, If-Match: {label: ETag, name: etag}, title: Title, percentComplete: Progress in percent, bucketId: Bucket id, dueDateTime: "Due date (2026-01-31T14:00:00Z)", priority: Priority from 0 to 10}
+  - task.delete: DELETE /planner/tasks/{plannerTask-id}
+    name: Delete a task
+    fields: {plannerTask-id: *t, If-Match: {label: ETag, name: etag, required: true}}
+  - task.details: GET /planner/tasks/{plannerTask-id}/details
+    name: Get the text and the checklist of a task
+    fields: {plannerTask-id: *t}
+  - task.describe: PATCH /planner/tasks/{plannerTask-id}/details
+    name: Change the text and the checklist of a task
+    info: 'The ETag is the one of "Get the text and the checklist of a task".'
+    body: {"@odata.type": "#microsoft.graph.plannerTaskDetails"}
+    fields: {plannerTask-id: *t, If-Match: {label: ETag, name: etag}, description: Text, checklist: 'Checklist ({"<new id>":{"@odata.type":"microsoft.graph.plannerChecklistItem","title":"Call","isChecked":false}})'}
+  - task.list: GET /planner/plans/{plannerPlan-id}/tasks
+    name: List the tasks of a plan
+    fields: {plannerPlan-id: &p {label: Plan id, name: plan}}
+    list: value
+  - task.mine: GET /me/planner/tasks
+    name: List my tasks
+    list: value
+  - bucket.list: GET /planner/plans/{plannerPlan-id}/buckets
+    name: List the buckets of a plan
+    fields: {plannerPlan-id: *p}
+    list: value
+  - bucket.create: POST /planner/buckets
+    name: Create a bucket
+    body: {"@odata.type": "#microsoft.graph.plannerBucket"}
+    fields: {planId: Plan id*, name: Name*}
+  - plan.list: GET /groups/{group-id}/planner/plans
+    name: List the plans of a group
+    fields: {group-id: {label: Group id, name: group}}
+    list: value
+  - team.list: GET /me/joinedTeams
+    name: List my teams
+    info: The id of a team is the id of its group.
+    list: value
