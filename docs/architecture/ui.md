@@ -7,7 +7,7 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. Section 7 gives what the App does not have.
+PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. It also shows the history of the Executions. Section 7 gives what the App does not have.
 
 ## 2. Concepts
 
@@ -75,6 +75,8 @@ The Flows page can start and stop the Flows when the runtime has `runtimeState.e
 
 With `adminAuth`, the App shows a login form when the runtime refuses a request or the token. The form is over the page, so the changes that are not deployed stay. The App keeps the token where the Editor keeps it (`auth-tokens` in localStorage), so one login is for both. The Shell has a logout button.
 
+The Executions page shows the history of `executions.md`. The button **Run again** asks first: the Flow runs as it is deployed now, and its effects happen again. When the Execution cannot run again, the button is disabled and the page gives the reason. The page reads an Execution that runs each second. If the runtime answers HTTP 404, the page says that the history is off and how to enable it.
+
 The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
 
 | Route | Page | Admin API |
@@ -82,6 +84,8 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | `/app/` | Flows: tabs and subflows, node count, status, revision, runtime state | `GET /flows` (v2), `GET` and `POST /flows/state`, `GET /settings` |
 | `/app/editor?flow=<id>` | Flow editor of the App: move, wire, add, change and delete the Nodes of one Flow, then deploy. Status, `debug` messages and `inject` | `GET /flows` (v2), `GET /nodes` (HTML), `GET /credentials/{type}/{id}`, `POST /flows` (v2, with `rev`), `POST /inject/{id}`, `/comms` |
 | `/app/nodes` | Nodes: Node types, module, version, state, with a filter | `GET /nodes` |
+| `/app/executions?flow=<id>&status=<status>` | Executions: the last 100, with a filter on the Flow and the status | `GET /executions`, `GET /flows` (v2) |
+| `/app/executions?id=<id>` | One Execution: its Nodes, its errors, its start Msg, and the button to run it again | `GET /executions/{id}`, `POST /executions/{id}/run` |
 | all | Login form and logout | `GET /auth/login`, `POST /auth/token`, `POST /auth/revoke` |
 | link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
 
@@ -100,7 +104,7 @@ To work on the App:
 
 1. All that the Editor can produce must work or fail loudly (D8).
 2. The App must follow the UI rules of pnex-rust: style, Primitives, i18n in `en-US` and `fr-FR`, lexicon.
-3. The App must call only the Admin API, with the Node-RED contract. It must not depend on a deviation of PNeX Flow from that contract.
+3. The App must call only the Admin API, with the Node-RED contract. It must not depend on a deviation of PNeX Flow from that contract. The routes of `executions.md` are the one addition: the App must work without them, and the page must say that they are absent.
 4. Each visible text of the App must come from `t!`, with its key in the two locale files.
 
 ## 5. Decisions
@@ -119,7 +123,7 @@ To work on the App:
 | `ui/src/flow.rs` | Flow model of the flow editor |
 | `ui/src/auth.rs` | Session of `adminAuth`: token, login form, logout |
 | `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
-| `ui/src/pages/` | Shell, Flows, Nodes, flow editor |
+| `ui/src/pages/` | Shell, Flows, Nodes, Executions, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
 
 ## 7. Remaining work

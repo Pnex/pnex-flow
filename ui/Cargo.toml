@@ -21,7 +21,8 @@ serde_json = { version = "1", features = ["preserve_order"] }
 reqwest = { version = "0.12", default-features = false, features = ["json"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-# navigator.language (first locale), location.origin (API URL) and localStorage (theme).
+# Date in the language of the App (js-sys), navigator.language (first locale), location.origin (API URL) and localStorage (theme).
+js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Window", "Navigator", "Location", "Storage", "Document", "Element", "DomRect", "Crypto"] }
 
 [features]

@@ -21,6 +21,9 @@ backend = "http://127.0.0.1:1888/flows"
 backend = "http://127.0.0.1:1888/nodes"
 
 [[web.proxy]]
+backend = "http://127.0.0.1:1888/executions"
+
+[[web.proxy]]
 backend = "http://127.0.0.1:1888/credentials"
 
 [[web.proxy]]

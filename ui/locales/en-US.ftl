@@ -138,3 +138,56 @@ editor-row-type = Type
 editor-row-value = Value
 editor-row-up = Move the row up
 editor-global-env = Global variables
+
+nav-executions = Executions
+executions-title = Executions
+executions-subtitle = What each start message did in the flows.
+executions-off = This runtime does not record the executions.
+executions-off-help = Add these lines to the configuration file pnex-flow.toml, then start the runtime again. The start messages are then on the disk of the runtime.
+executions-filter-flow = Filter by flow
+executions-filter-status = Filter by status
+executions-all-flows = All flows
+executions-all-statuses = All statuses
+executions-count = { $count ->
+    [one] { $count } execution
+   *[other] { $count } executions
+}
+executions-last = The last { $count } executions
+executions-dropped = { $count ->
+    [one] { $count } execution is not in this list: the runtime was too busy, or the disk refused it.
+   *[other] { $count } executions are not in this list: the runtime was too busy, or the disk refused them.
+}
+executions-empty = No execution yet. Start a flow, then refresh this page.
+executions-no-match = No execution matches the filters.
+executions-col-start = Start
+executions-col-flow = Flow
+executions-col-node = Start node
+executions-col-time = Time
+executions-col-name = Node
+executions-col-count = Messages
+executions-col-after = After
+executions-running = Running
+executions-success = Success
+executions-error = Error
+executions-stopped = Interrupted
+executions-back = Executions
+executions-gone = This execution is not in the history any more.
+executions-nodes = Nodes
+executions-msg = Start message
+executions-no-msg = The start message is not in the history.
+executions-caught = A catch node received this error.
+executions-rerun-of = New run of another execution
+executions-run = Run again
+executions-run-title = Run this execution again?
+executions-run-text = The recorded message goes out of the node "{ $node }" again, in the flow as it is deployed now.
+executions-run-effects = All the effects happen again: requests, messages, writes to a database.
+executions-cancel = Cancel
+executions-no-node = The start node is not deployed any more, or it is disabled.
+executions-flows-stopped = The flows are stopped. Start them first.
+executions-not-recorded = The runtime does not record this flow now, or too many executions are running.
+executions-blocked-running = This execution is not finished.
+executions-blocked-size = It cannot run again: the start message is too large for the history.
+executions-blocked-type = It cannot run again: the start message has a value that the history cannot keep, such as a date.
+executions-blocked-request = It cannot run again: it started with an HTTP request, which is over.
+executions-blocked-redacted = It cannot run again: the history hides a part of the start message.
+executions-blocked-credential = It cannot run again: the start message had a credential, which the history does not keep.

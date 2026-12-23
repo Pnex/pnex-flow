@@ -64,7 +64,7 @@ pub fn root() -> String {
 
 /// URL of a path of the runtime, from the page origin. The UI is under
 /// `/app`, the API at the root.
-fn url(path: &str) -> String {
+pub fn url(path: &str) -> String {
     #[cfg(target_arch = "wasm32")]
     {
         let origin = web_sys::window().and_then(|w| w.location().origin().ok()).unwrap_or_default();
@@ -77,7 +77,7 @@ fn url(path: &str) -> String {
 }
 
 /// Sends a request with the token of the session. HTTP 401 opens the login form.
-async fn send(request: reqwest::RequestBuilder) -> reqwest::Result<reqwest::Response> {
+pub async fn send(request: reqwest::RequestBuilder) -> reqwest::Result<reqwest::Response> {
     let request = match auth::token() {
         Some(token) => request.bearer_auth(token),
         None => request,

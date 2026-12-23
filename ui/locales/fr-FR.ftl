@@ -138,3 +138,56 @@ editor-row-type = Type
 editor-row-value = Valeur
 editor-row-up = Monter la ligne
 editor-global-env = Variables globales
+
+nav-executions = Exécutions
+executions-title = Exécutions
+executions-subtitle = Ce que chaque message de départ a fait dans les flows.
+executions-off = Ce runtime n'enregistre pas les exécutions.
+executions-off-help = Ajoutez ces lignes au fichier de configuration pnex-flow.toml, puis redémarrez le runtime. Les messages de départ sont alors sur le disque du runtime.
+executions-filter-flow = Filtrer par flow
+executions-filter-status = Filtrer par statut
+executions-all-flows = Tous les flows
+executions-all-statuses = Tous les statuts
+executions-count = { $count ->
+    [one] { $count } exécution
+   *[other] { $count } exécutions
+}
+executions-last = Les { $count } dernières exécutions
+executions-dropped = { $count ->
+    [one] { $count } exécution manque dans cette liste : le runtime était trop chargé, ou le disque l'a refusée.
+   *[other] { $count } exécutions manquent dans cette liste : le runtime était trop chargé, ou le disque les a refusées.
+}
+executions-empty = Aucune exécution pour l'instant. Lancez un flow, puis actualisez cette page.
+executions-no-match = Aucune exécution ne correspond aux filtres.
+executions-col-start = Début
+executions-col-flow = Flow
+executions-col-node = Nœud de départ
+executions-col-time = Durée
+executions-col-name = Nœud
+executions-col-count = Messages
+executions-col-after = Après
+executions-running = En cours
+executions-success = Succès
+executions-error = Erreur
+executions-stopped = Interrompue
+executions-back = Exécutions
+executions-gone = Cette exécution n'est plus dans l'historique.
+executions-nodes = Nœuds
+executions-msg = Message de départ
+executions-no-msg = Le message de départ n'est pas dans l'historique.
+executions-caught = Un nœud catch a reçu cette erreur.
+executions-rerun-of = Relance d'une autre exécution
+executions-run = Relancer
+executions-run-title = Relancer cette exécution ?
+executions-run-text = Le message enregistré repart du nœud « { $node } », dans le flow tel qu'il est déployé maintenant.
+executions-run-effects = Tous les effets se produisent à nouveau : requêtes, messages, écritures en base de données.
+executions-cancel = Annuler
+executions-no-node = Le nœud de départ n'est plus déployé, ou il est désactivé.
+executions-flows-stopped = Les flows sont arrêtés. Démarrez-les d'abord.
+executions-not-recorded = Le runtime n'enregistre pas ce flow actuellement, ou trop d'exécutions sont en cours.
+executions-blocked-running = Cette exécution n'est pas terminée.
+executions-blocked-size = Relance impossible : le message de départ est trop grand pour l'historique.
+executions-blocked-type = Relance impossible : le message de départ a une valeur que l'historique ne peut pas garder, comme une date.
+executions-blocked-request = Relance impossible : l'exécution a commencé par une requête HTTP, qui est terminée.
+executions-blocked-redacted = Relance impossible : l'historique masque une partie du message de départ.
+executions-blocked-credential = Relance impossible : le message de départ contenait un identifiant secret, que l'historique ne garde pas.

@@ -51,6 +51,13 @@ pub fn Shell() -> Element {
                         icons::Workflow { class: "h-5 w-5 shrink-0" }
                     }
                     NavItem {
+                        to: Route::Executions { id: String::new(), flow: String::new(), status: String::new() },
+                        active: matches!(route, Route::Executions { .. }),
+                        label: t!("nav-executions"),
+                        rail: rail(),
+                        icons::History { class: "h-5 w-5 shrink-0" }
+                    }
+                    NavItem {
                         to: Route::Nodes {},
                         active: matches!(route, Route::Nodes {}),
                         label: t!("nav-nodes"),

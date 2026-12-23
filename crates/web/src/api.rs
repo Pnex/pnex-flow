@@ -63,7 +63,10 @@ fn create_editor_routes(state: &WebState) -> Router {
     let root = state.settings.admin_root().unwrap_or_else(|| "/".to_owned());
     let app = if root == "/" {
         let page = ServeFile::new(state.static_dir.join("app/index.html"));
-        Router::new().route_service("/app/nodes", page.clone()).route_service("/app/editor", page)
+        Router::new()
+            .route_service("/app/nodes", page.clone())
+            .route_service("/app/executions", page.clone())
+            .route_service("/app/editor", page)
     } else {
         let files = ServeDir::new(&state.static_dir);
         let location = format!("{root}app/");
@@ -72,6 +75,7 @@ fn create_editor_routes(state: &WebState) -> Router {
             .route("/app", get(move || async move { axum::response::Redirect::permanent(&location) }))
             .route("/app/", serve.clone())
             .route("/app/nodes", serve.clone())
+            .route("/app/executions", serve.clone())
             .route("/app/editor", serve.clone())
             .route("/app/assets/{file}", serve)
     };

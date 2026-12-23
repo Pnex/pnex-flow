@@ -3,7 +3,7 @@
 // The `Routable` derive emits code after an infallible parse; rustc flags it.
 #![allow(unreachable_code)]
 
-use crate::pages::{Editor, Flows, Nodes, NotFound, shell::Shell};
+use crate::pages::{Editor, Executions, Flows, Nodes, NotFound, shell::Shell};
 use dioxus::prelude::*;
 
 #[derive(Clone, Debug, PartialEq, Routable)]
@@ -15,6 +15,9 @@ pub enum Route {
 
         #[route("/nodes")]
         Nodes {},
+
+        #[route("/executions?:id&:flow&:status")]
+        Executions { id: String, flow: String, status: String },
     #[end_layout]
 
     // Full page, without the Shell.
