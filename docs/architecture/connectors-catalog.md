@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-157 services, 1669 Operations.
+161 services, 1728 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -40,6 +40,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Baserow | `baserow` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `field.list` | - | specification, 2026-12-23 |
 | Better Stack | `better-stack` | token | `monitor.list`, `monitor.get`, `monitor.create`, `monitor.update`, `monitor.delete`, `monitor.availability`, `incident.list`, `incident.get`, `incident.create`, `incident.acknowledge`, `incident.resolve`, `incident.comment`, `heartbeat.list`, `heartbeat.create`, `page.list`, `report.create` | - | specification, 2026-12-23 |
 | BigCommerce | `bigcommerce` | key | `product.list`, `product.get`, `product.create`, `product.update`, `product.delete`, `order.list`, `order.get`, `order.update`, `order.products`, `shipment.create`, `customer.list`, `customer.create` | - | specification, 2026-12-23 |
+| Bird | `bird` | token | `sms.send`, `sms.get`, `sms.list`, `whatsapp.send`, `whatsapp.get`, `whatsapp.list`, `email.send`, `email.get`, `contact.create`, `contact.update`, `contact.delete`, `contact.list`, `code.send`, `code.check`, `phone.lookup`, `email.lookup` | `sms.received` | specification, 2026-12-23 |
 | Bitbucket | `bitbucket` | user and password, token | `repository.list`, `repository.get`, `pull_request.create`, `pull_request.get`, `pull_request.list`, `pull_request.merge`, `comment.create`, `comment.list`, `pipeline.run`, `pipeline.get` | `repository.event` | specification, 2026-12-23 |
 | Bitly | `bitly` | token | `link.shorten`, `link.create`, `link.get`, `link.update`, `link.delete`, `link.expand`, `link.clicks`, `link.countries`, `link.list`, `group.list`, `qrcode.create` | - | specification, 2026-12-23 |
 | Box | `box` | OAuth2 | `folder.items`, `folder.create`, `folder.delete`, `file.get`, `file.download`, `file.update`, `file.copy`, `file.delete`, `content.search`, `user.me` | - | specification, 2026-12-23 |
@@ -104,6 +105,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Mailchimp | `mailchimp` | token | `member.add`, `member.put`, `member.get`, `member.archive`, `member.list`, `member.tags`, `audience.list`, `campaign.create`, `campaign.content`, `campaign.send`, `campaign.list` | - | specification, 2026-12-23 |
 | MailerLite | `mailerlite` | token | `subscriber.put`, `subscriber.get`, `subscriber.update`, `subscriber.delete`, `subscriber.list`, `group.list`, `group.create`, `group.subscribers`, `group.add`, `group.remove`, `campaign.list`, `campaign.create`, `campaign.schedule`, `field.list` | - | documentation |
 | Mailgun | `mailgun` | user and password | `email.send`, `email.send_file`, `event.list`, `bounce.delete`, `unsubscribe.delete`, `domain.list`, `list.list`, `list.create`, `member.list`, `member.add`, `member.update`, `member.delete` | - | specification, 2026-12-23 |
+| Mailjet | `mailjet` | user and password | `email.send`, `contact.create`, `contact.get`, `contact.update`, `contact.values`, `contact.list`, `contact.lists`, `list.create`, `list.list`, `list.contact`, `template.list`, `message.get`, `message.history`, `message.list` | - | specification, 2026-12-23 |
 | Mastodon | `mastodon` | token | `post.create`, `post.get`, `post.context`, `post.update`, `post.delete`, `post.boost`, `post.favourite`, `media.upload`, `timeline.home`, `timeline.tag`, `account.posts`, `account.find`, `account.follow`, `account.me`, `notification.list`, `content.search` | - | documentation |
 | Matrix | `matrix` | token | `message.send`, `message.list`, `message.redact`, `room.list`, `room.create`, `room.join`, `room.leave`, `room.find`, `room.members`, `state.set`, `file.upload`, `user.get`, `user.me` | - | specification, 2026-12-23 |
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
@@ -135,6 +137,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | PostHog | `posthog` | token | `query.run`, `flag.list`, `flag.get`, `flag.create`, `flag.update`, `person.list`, `person.get`, `annotation.create`, `annotation.list`, `insight.list`, `insight.get`, `cohort.list` | - | specification, 2026-12-23 |
 | Postmark | `postmark` | key | `email.send`, `email.template`, `message.list`, `bounce.list`, `stats.get` | - | specification, 2026-12-23 |
 | Pushbullet | `pushbullet` | key | `push.note`, `push.link`, `push.list`, `push.dismiss`, `push.delete`, `device.list`, `user.me` | - | documentation |
+| Pushover | `pushover` | key | `message.send`, `user.check`, `receipt.get`, `receipt.cancel`, `receipt.cancel_tag`, `glance.update`, `group.list`, `group.get`, `group.create`, `group.add`, `group.remove`, `sound.list`, `limit.get` | - | documentation |
 | Qdrant | `qdrant` | key | `point.query`, `point.upsert`, `point.get`, `point.scroll`, `point.count`, `point.delete`, `collection.create`, `collection.get`, `collection.list` | - | specification, 2026-12-23 |
 | Quay | `quay` | token | `repository.list`, `repository.get`, `repository.create`, `repository.update`, `repository.delete`, `tag.list`, `tag.update`, `tag.delete`, `image.security`, `build.start`, `build.list`, `user.me` | - | specification, 2026-12-23 |
 | Radarr | `radarr` | key | `movie.list`, `movie.get`, `movie.lookup`, `movie.create`, `movie.delete`, `calendar.list`, `queue.list`, `missing.list`, `command.run`, `profile.list`, `folder.list`, `system.health` | - | specification, 2026-12-23 |
@@ -179,6 +182,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | YouTube | `youtube` | OAuth2 | `video.search`, `video.get`, `channel.get`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create`, `comment.list` | - | specification, 2026-12-23 |
 | Zendesk | `zendesk` | user and password, token | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.comment`, `ticket.list`, `ticket.comments`, `search.query`, `user.put`, `user.search` | - | specification, 2026-12-23 |
 | Zoho CRM | `zoho-crm` | OAuth2 | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `note.create`, `note.delete`, `user.list`, `module.list` | - | specification, 2026-12-23 |
+| Zoom | `zoom` | OAuth2 client | `meeting.create`, `meeting.get`, `meeting.update`, `meeting.delete`, `meeting.list`, `meeting.end`, `meeting.participants`, `registrant.add`, `registrant.list`, `recording.list`, `recording.get`, `recording.delete`, `webinar.create`, `user.create`, `user.get`, `user.list` | - | specification, 2026-12-23 |
 | Zulip | `zulip` | user and password | `message.send`, `message.list`, `message.get`, `message.update`, `message.delete`, `reaction.add`, `channel.list`, `channel.subscribe`, `channel.leave`, `topic.list`, `user.list`, `user.get` | - | specification, 2026-12-23 |
 <!-- end -->
 <!-- vale on -->

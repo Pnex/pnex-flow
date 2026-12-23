@@ -91,6 +91,14 @@
    "version": ""
   }
  ],
+ "bird": [
+  {
+   "date": "2026-12-23",
+   "sha256": "285840d4bcf2b3c19e1eb65f3694fbfac3f174cff65679f0ec38642768355f8a",
+   "url": "https://bird.com/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
@@ -583,6 +591,14 @@
    "sha256": "415dbce5d2e714f4396e224a35645e41654c8a76eba3f8b3c986a9e5b37e1a08",
    "url": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
    "version": "3.0.0"
+  }
+ ],
+ "mailjet": [
+  {
+   "date": "2026-12-23",
+   "sha256": "64447d1a2314da4bb81c6a03b94d6c84cf0d7546e7568f00bf290a707c62d475",
+   "url": "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml",
+   "version": "1.0.0"
   }
  ],
  "matrix": [
@@ -1153,6 +1169,20 @@
    "sha256": "2f4a73b7c5ee7e3fbd3657a6f735f7839d3e14f7b785430e66b8672c05bb8541",
    "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml",
    "version": "8"
+  }
+ ],
+ "zoom": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d558e1d47706fe77eeca57e93b7b758d10023490a051be4b3de15f5d8f467a58",
+   "url": "https://developers.zoom.us/api/zoap/meetings/methods/",
+   "version": "2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "9ea79d57d657d5f81060e0d00c98b3ae0c21a90d71ccbdfd97dc6a9b325d86a8",
+   "url": "https://developers.zoom.us/api/zoap/users/methods/",
+   "version": "2"
   }
  ],
  "zulip": [

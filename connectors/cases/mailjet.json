@@ -1,0 +1,126 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {"Messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}, "SandboxMode": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/v3.1/send",
+    "query": [],
+    "body": {"Messages": ["é", {"a": 1}], "SandboxMode": true}
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "Email": {"type": "str", "value": "Email é&1"},
+      "Name": {"type": "str", "value": "Name é&1"},
+      "IsExcludedFromCampaigns": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v3/REST/contact",
+    "query": [],
+    "body": {"Email": "Email é&1", "Name": "Name é&1", "IsExcludedFromCampaigns": true}
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"contact": {"type": "str", "value": "contact é&1"}},
+    "method": "GET",
+    "path": "/v3/REST/contact/contact%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contact": {"type": "str", "value": "contact é&1"},
+      "Name": {"type": "str", "value": "Name é&1"},
+      "IsExcludedFromCampaigns": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/v3/REST/contact/contact%20%C3%A9%261",
+    "query": [],
+    "body": {"Name": "Name é&1", "IsExcludedFromCampaigns": true}
+  },
+  {
+    "operation": "contact.values",
+    "fields": {"contact": {"type": "num", "value": "7"}, "Data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "PUT",
+    "path": "/v3/REST/contactdata/7",
+    "query": [],
+    "body": {"Data": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "contact.list",
+    "fields": {"ContactsList": {"type": "num", "value": "7"}, "IsExcludedFromCampaigns": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v3/REST/contact",
+    "query": [["ContactsList", "7"], ["IsExcludedFromCampaigns", "true"], ["Limit", "1"]]
+  },
+  {
+    "operation": "contact.lists",
+    "fields": {"contact": {"type": "num", "value": "7"}, "ContactsLists": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v3/REST/contact/7/managecontactslists",
+    "query": [],
+    "body": {"ContactsLists": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "list.create",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}},
+    "method": "POST",
+    "path": "/v3/REST/contactslist",
+    "query": [],
+    "body": {"Name": "Name é&1"}
+  },
+  {
+    "operation": "list.list",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}},
+    "method": "GET",
+    "path": "/v3/REST/contactslist",
+    "query": [["Name", "Name é&1"], ["Limit", "1"]]
+  },
+  {
+    "operation": "list.contact",
+    "fields": {
+      "list": {"type": "num", "value": "7"},
+      "Email": {"type": "str", "value": "Email é&1"},
+      "Action": {"type": "str", "value": "Action é&1"},
+      "Name": {"type": "str", "value": "Name é&1"},
+      "Properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v3/REST/contactslist/7/managecontact",
+    "query": [],
+    "body": {"Email": "Email é&1", "Action": "Action é&1", "Name": "Name é&1", "Properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "template.list",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}, "OwnerType": {"type": "str", "value": "OwnerType é&1"}},
+    "method": "GET",
+    "path": "/v3/REST/template",
+    "query": [["Name", "Name é&1"], ["OwnerType", "OwnerType é&1"], ["Limit", "1"]]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"message": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v3/REST/message/7",
+    "query": []
+  },
+  {
+    "operation": "message.history",
+    "fields": {"message": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v3/REST/messagehistory/7",
+    "query": []
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "FromTS": {"type": "str", "value": "FromTS é&1"},
+      "ToTS": {"type": "str", "value": "ToTS é&1"},
+      "ContactAlt": {"type": "str", "value": "ContactAlt é&1"},
+      "MessageStatus": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v3/REST/message",
+    "query": [["FromTS", "FromTS é&1"], ["ToTS", "ToTS é&1"], ["ContactAlt", "ContactAlt é&1"], ["MessageStatus", "7"], ["Limit", "1"]]
+  }
+]

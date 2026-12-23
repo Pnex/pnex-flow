@@ -1,0 +1,77 @@
+id: mailjet
+name: Mailjet
+info: |-
+  Sends emails with Mailjet and works with its contacts, lists and templates.
+
+  The API key and the secret key are in "Account settings > API Key Management".
+spec:
+  url: https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml
+  license: Mailjet Terms, https://www.mailjet.com/legal/terms/
+source:
+  - {url: "https://dev.mailjet.com/docs/email-api/email-api-overview/pagination", license: "Mailjet Terms, https://www.mailjet.com/legal/terms/"}
+documented: [Limit, Offset]
+hosts: [api.mailjet.com]
+baseUrl: https://api.mailjet.com
+color: "#f7cf9d"
+icon: envelope.svg
+logins:
+  - {type: basic, label: Secret key, userLabel: API key, user: "{user}", password: "{token}"}
+errors: {message: ErrorMessage}
+pagination: {next: {offset: {param: Offset}}, sizeParam: Limit, maxSize: 1000}
+operations:
+  - email.send: POST /v3.1/send
+    name: Send 50 emails maximum
+    info: '`payload.Messages[0].Status` gives the result of each email.'
+    fields: {Messages: 'Emails* ([{"From":{"Email":"shop@example.com","Name":"Shop"},"To":[{"Email":"ann@example.com"}],"Subject":"Hello","TextPart":"Hello Ann"}])', SandboxMode: Test without sending}
+  - contact.create: POST /v3/REST/contact
+    name: Create a contact
+    fields: {Email: Email, Name: Name, IsExcludedFromCampaigns: Without marketing emails}
+    result: Data.0
+  - contact.get: GET /v3/REST/contact/{contact_ID}
+    name: Get a contact
+    fields: {contact_ID: &c {label: Contact id or email, name: contact}}
+    result: Data.0
+  - contact.update: PUT /v3/REST/contact/{contact_ID}
+    name: Update a contact
+    fields: {contact_ID: *c, Name: Name, IsExcludedFromCampaigns: Without marketing emails}
+    result: Data.0
+  - contact.values: PUT /v3/REST/contactdata/{contact_ID}
+    name: Set the properties of a contact
+    info: The properties must exist in Mailjet.
+    fields: {contact_ID: *c, Data: 'Properties* ([{"Name":"first_name","Value":"Ann"}])'}
+  - contact.list: GET /v3/REST/contact
+    name: List the contacts
+    fields: {ContactsList: List id, IsExcludedFromCampaigns: Without marketing emails}
+    list: Data
+  - contact.lists: POST /v3/REST/contact/{contact_ID}/managecontactslists
+    name: Add a contact to lists, or remove it
+    fields: {contact_ID: *c, ContactsLists: 'Changes ([{"ListID":42,"Action":"addnoforce"}])'}
+  - list.create: POST /v3/REST/contactslist
+    name: Create a contact list
+    fields: {Name: Name}
+    result: Data.0
+  - list.list: GET /v3/REST/contactslist
+    name: List the contact lists
+    fields: {Name: Name}
+    list: Data
+  - list.contact: POST /v3/REST/contactslist/{list_ID}/managecontact
+    name: Add an email to a list, or remove it
+    info: The contact is created if it does not exist.
+    fields: {list_ID: {label: List id, name: list}, Email: Email, Action: Action (addnoforce), Name: Name, Properties: 'Properties ({"first_name":"Ann"})'}
+    result: Data.0
+  - template.list: GET /v3/REST/template
+    name: List the templates
+    fields: {Name: Name, OwnerType: Owner (user)}
+    list: Data
+  - message.get: GET /v3/REST/message/{message_ID}
+    name: Get the state of a message
+    fields: {message_ID: &m {label: Message id, name: message}}
+    result: Data.0
+  - message.history: GET /v3/REST/messagehistory/{message_ID}
+    name: List the events of a message
+    fields: {message_ID: *m}
+    result: Data
+  - message.list: GET /v3/REST/message
+    name: List the messages
+    fields: {FromTS: "After (2026-01-31T00:00:00Z)", ToTS: Before, ContactAlt: Email of the contact, MessageStatus: "Status: 2 sent, 3 opened, 4 clicked, 5 bounce"}
+    list: Data

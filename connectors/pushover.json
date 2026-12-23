@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "id": "pushover",
+  "name": "Pushover",
+  "info": "Sends notifications to phones and computers with Pushover.\n\nRegister an application on the Pushover dashboard to get the API token. The user key is on the same page.",
+  "source": [
+    {"url": "https://pushover.net/api", "license": "Pushover Terms of Service, https://pushover.net/terms"},
+    {"url": "https://pushover.net/api/receipts", "license": "Pushover Terms of Service, https://pushover.net/terms"},
+    {"url": "https://pushover.net/api/groups", "license": "Pushover Terms of Service, https://pushover.net/terms"},
+    {"url": "https://pushover.net/api/glances", "license": "Pushover Terms of Service, https://pushover.net/terms"}
+  ],
+  "hosts": ["api.pushover.net"],
+  "baseUrl": "https://api.pushover.net/1",
+  "bodyType": "form",
+  "color": "#a9c8f5",
+  "icon": "alert.svg",
+  "logins": [{"type": "body", "label": "API token of the application", "values": {"token": "{token}"}}],
+  "errors": {"message": "errors.0"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a notification",
+      "method": "POST",
+      "path": "/messages.json",
+      "info": "The priority 2 needs `retry` (30 seconds minimum) and `expire` (10800 seconds maximum). The response then has a `receipt`.",
+      "fields": [
+        {"name": "user", "label": "User key or group key", "in": "body", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "device", "label": "Device", "in": "body"},
+        {"name": "priority", "label": "Priority", "in": "body", "options": ["-2", "-1", "0", "1", "2"]},
+        {"name": "sound", "label": "Sound", "in": "body", "placeholder": "siren"},
+        {"name": "url", "label": "Link", "in": "body", "placeholder": "https://example.com"},
+        {"name": "url_title", "label": "Title of the link", "in": "body"},
+        {"name": "html", "label": "Text is HTML", "in": "body", "options": ["1"]},
+        {"name": "ttl", "label": "Life in seconds", "in": "body"},
+        {"name": "timestamp", "label": "Unix time to show", "in": "body"},
+        {"name": "retry", "label": "Seconds between two tries", "in": "body"},
+        {"name": "expire", "label": "Seconds before the last try", "in": "body"},
+        {"name": "callback", "label": "Address for the acknowledgement", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body"},
+        {"name": "image", "label": "Image", "in": "body", "key": "attachment_base64", "base64": true},
+        {"name": "attachment_type", "label": "Type of the image", "in": "body", "placeholder": "image/jpeg"}
+      ]
+    },
+    {
+      "id": "user.check",
+      "name": "Check a user key",
+      "method": "POST",
+      "path": "/users/validate.json",
+      "info": "The response has the devices of the user.",
+      "fields": [
+        {"name": "user", "label": "User key or group key", "in": "body", "required": true},
+        {"name": "device", "label": "Device", "in": "body"}
+      ]
+    },
+    {
+      "id": "receipt.get",
+      "name": "Get the state of an emergency notification",
+      "method": "GET",
+      "path": "/receipts/{receipt}.json",
+      "info": "Ask one time each 5 seconds maximum.",
+      "fields": [{"name": "receipt", "label": "Receipt", "in": "path", "required": true}]
+    },
+    {
+      "id": "receipt.cancel",
+      "name": "Stop an emergency notification",
+      "method": "POST",
+      "path": "/receipts/{receipt}/cancel.json",
+      "fields": [{"name": "receipt", "label": "Receipt", "in": "path", "required": true}]
+    },
+    {
+      "id": "receipt.cancel_tag",
+      "name": "Stop the emergency notifications with a tag",
+      "method": "POST",
+      "path": "/receipts/cancel_by_tag/{tag}.json",
+      "fields": [{"name": "tag", "label": "Tag", "in": "path", "required": true}]
+    },
+    {
+      "id": "glance.update",
+      "name": "Update the widget of a watch or a phone",
+      "method": "POST",
+      "path": "/glances.json",
+      "info": "Give one value or more. The widget can show it after 10 minutes.",
+      "fields": [
+        {"name": "user", "label": "User key", "in": "body", "required": true},
+        {"name": "device", "label": "Device", "in": "body"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "subtext", "label": "Second text", "in": "body"},
+        {"name": "count", "label": "Count", "in": "body"},
+        {"name": "percent", "label": "Percentage", "in": "body"}
+      ]
+    },
+    {"id": "group.list", "name": "List the groups", "method": "GET", "path": "/groups.json", "fields": [], "result": "groups"},
+    {
+      "id": "group.get",
+      "name": "Get the users of a group",
+      "method": "GET",
+      "path": "/groups/{group}.json",
+      "fields": [{"name": "group", "label": "Group key", "in": "path", "required": true}]
+    },
+    {
+      "id": "group.create",
+      "name": "Create a group",
+      "method": "POST",
+      "path": "/groups.json",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true}],
+      "result": "group"
+    },
+    {
+      "id": "group.add",
+      "name": "Add a user to a group",
+      "method": "POST",
+      "path": "/groups/{group}/add_user.json",
+      "fields": [
+        {"name": "group", "label": "Group key", "in": "path", "required": true},
+        {"name": "user", "label": "User key", "in": "body", "required": true},
+        {"name": "device", "label": "Device", "in": "body"},
+        {"name": "memo", "label": "Note", "in": "body"}
+      ]
+    },
+    {
+      "id": "group.remove",
+      "name": "Remove a user from a group",
+      "method": "POST",
+      "path": "/groups/{group}/remove_user.json",
+      "fields": [
+        {"name": "group", "label": "Group key", "in": "path", "required": true},
+        {"name": "user", "label": "User key", "in": "body", "required": true},
+        {"name": "device", "label": "Device", "in": "body"}
+      ]
+    },
+    {"id": "sound.list", "name": "List the sounds", "method": "GET", "path": "/sounds.json", "fields": [], "result": "sounds"},
+    {"id": "limit.get", "name": "Get the monthly limit", "method": "GET", "path": "/apps/limits.json", "fields": []}
+  ]
+}

@@ -1,0 +1,144 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "device": {"type": "str", "value": "device é&1"},
+      "priority": {"type": "str", "value": "-2"},
+      "sound": {"type": "str", "value": "sound é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "url_title": {"type": "str", "value": "url_title é&1"},
+      "html": {"type": "str", "value": "1"},
+      "ttl": {"type": "str", "value": "ttl é&1"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"},
+      "retry": {"type": "str", "value": "retry é&1"},
+      "expire": {"type": "str", "value": "expire é&1"},
+      "callback": {"type": "str", "value": "callback é&1"},
+      "tags": {"type": "str", "value": "tags é&1"},
+      "image": {"type": "str", "value": "image é&1"},
+      "attachment_type": {"type": "str", "value": "attachment_type é&1"}
+    },
+    "method": "POST",
+    "path": "/1/messages.json",
+    "query": [],
+    "form": [
+      ["user", "user é&1"],
+      ["message", "message é&1"],
+      ["title", "title é&1"],
+      ["device", "device é&1"],
+      ["priority", "-2"],
+      ["sound", "sound é&1"],
+      ["url", "url é&1"],
+      ["url_title", "url_title é&1"],
+      ["html", "1"],
+      ["ttl", "ttl é&1"],
+      ["timestamp", "timestamp é&1"],
+      ["retry", "retry é&1"],
+      ["expire", "expire é&1"],
+      ["callback", "callback é&1"],
+      ["tags", "tags é&1"],
+      ["attachment_base64", "aW1hZ2Ugw6kmMQ=="],
+      ["attachment_type", "attachment_type é&1"]
+    ]
+  },
+  {
+    "operation": "user.check",
+    "fields": {"user": {"type": "str", "value": "user é&1"}, "device": {"type": "str", "value": "device é&1"}},
+    "method": "POST",
+    "path": "/1/users/validate.json",
+    "query": [],
+    "form": [["user", "user é&1"], ["device", "device é&1"]]
+  },
+  {
+    "operation": "receipt.get",
+    "fields": {"receipt": {"type": "str", "value": "receipt é&1"}},
+    "method": "GET",
+    "path": "/1/receipts/receipt%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "receipt.cancel",
+    "fields": {"receipt": {"type": "str", "value": "receipt é&1"}},
+    "method": "POST",
+    "path": "/1/receipts/receipt%20%C3%A9%261/cancel.json",
+    "query": [],
+    "form": []
+  },
+  {
+    "operation": "receipt.cancel_tag",
+    "fields": {"tag": {"type": "str", "value": "tag é&1"}},
+    "method": "POST",
+    "path": "/1/receipts/cancel_by_tag/tag%20%C3%A9%261.json",
+    "query": [],
+    "form": []
+  },
+  {
+    "operation": "glance.update",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "device": {"type": "str", "value": "device é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "subtext": {"type": "str", "value": "subtext é&1"},
+      "count": {"type": "str", "value": "count é&1"},
+      "percent": {"type": "str", "value": "percent é&1"}
+    },
+    "method": "POST",
+    "path": "/1/glances.json",
+    "query": [],
+    "form": [
+      ["user", "user é&1"],
+      ["device", "device é&1"],
+      ["title", "title é&1"],
+      ["text", "text é&1"],
+      ["subtext", "subtext é&1"],
+      ["count", "count é&1"],
+      ["percent", "percent é&1"]
+    ]
+  },
+  {"operation": "group.list", "fields": {}, "method": "GET", "path": "/1/groups.json", "query": []},
+  {
+    "operation": "group.get",
+    "fields": {"group": {"type": "str", "value": "group é&1"}},
+    "method": "GET",
+    "path": "/1/groups/group%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "group.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/1/groups.json",
+    "query": [],
+    "form": [["name", "name é&1"]]
+  },
+  {
+    "operation": "group.add",
+    "fields": {
+      "group": {"type": "str", "value": "group é&1"},
+      "user": {"type": "str", "value": "user é&1"},
+      "device": {"type": "str", "value": "device é&1"},
+      "memo": {"type": "str", "value": "memo é&1"}
+    },
+    "method": "POST",
+    "path": "/1/groups/group%20%C3%A9%261/add_user.json",
+    "query": [],
+    "form": [["user", "user é&1"], ["device", "device é&1"], ["memo", "memo é&1"]]
+  },
+  {
+    "operation": "group.remove",
+    "fields": {
+      "group": {"type": "str", "value": "group é&1"},
+      "user": {"type": "str", "value": "user é&1"},
+      "device": {"type": "str", "value": "device é&1"}
+    },
+    "method": "POST",
+    "path": "/1/groups/group%20%C3%A9%261/remove_user.json",
+    "query": [],
+    "form": [["user", "user é&1"], ["device", "device é&1"]]
+  },
+  {"operation": "sound.list", "fields": {}, "method": "GET", "path": "/1/sounds.json", "query": []},
+  {"operation": "limit.get", "fields": {}, "method": "GET", "path": "/1/apps/limits.json", "query": []}
+]

@@ -1,0 +1,76 @@
+id: zoom
+name: Zoom
+info: |-
+  Works with the meetings, the webinars, the recordings and the users of a Zoom account.
+
+  Make a "Server-to-Server OAuth" app in the Zoom App Marketplace. Add the scopes that you need, for example `meeting:write:meeting:admin`, then activate the app. The app gives the account id, the client id and the client secret. In a server-to-server app, a user is an email or a user id, not `me`.
+spec:
+  - {url: "https://developers.zoom.us/api/zoap/meetings/methods/", license: "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"}
+  - {url: "https://developers.zoom.us/api/zoap/users/methods/", license: "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"}
+source:
+  - {url: "https://developers.zoom.us/docs/internal-apps/s2s-oauth/", license: "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"}
+settings:
+  - {name: account, label: Account id}
+hosts: [api.zoom.us, zoom.us]
+baseUrl: https://api.zoom.us/v2
+color: "#a9c8f5"
+icon: user.svg
+logins:
+  - {type: client, label: Server-to-Server OAuth app, tokenUrl: "https://zoom.us/oauth/token", scopes: [], clientAuth: basic, tokenParams: {grant_type: account_credentials, account_id: "{account}"}}
+errors: {message: message}
+pagination: {next: {cursor: {param: next_page_token, path: next_page_token}}, sizeParam: page_size, maxSize: 300}
+operations:
+  - meeting.create: POST /users/{userId}/meetings
+    name: Create a meeting
+    fields: {userId: &u {label: User id or email, name: user}, topic: Subject, type: "Type: 1 now, 2 scheduled, 3 or 8 recurring (2)", start_time: "Start (2026-01-31T14:00:00Z)", duration: Duration in minutes, timezone: Time zone (Europe/Paris), agenda: Description, password: Passcode, recurrence: 'Recurrence ({"type":2,"weekly_days":"2","end_times":10})', settings: 'Settings ({"waiting_room":true,"auto_recording":"cloud"})'}
+  - meeting.get: GET /meetings/{meetingId}
+    name: Get a meeting
+    fields: {meetingId: &m {label: Meeting id, name: meeting}, occurrence_id: Occurrence id}
+  - meeting.update: PATCH /meetings/{meetingId}
+    name: Update a meeting
+    fields: {meetingId: *m, occurrence_id: Occurrence id, topic: Subject, start_time: "Start (2026-01-31T14:00:00Z)", duration: Duration in minutes, timezone: Time zone (Europe/Paris), agenda: Description, settings: Settings}
+  - meeting.delete: DELETE /meetings/{meetingId}
+    name: Delete a meeting
+    fields: {meetingId: *m, occurrence_id: Occurrence id, cancel_meeting_reminder: Send an email to the registrants}
+  - meeting.list: GET /users/{userId}/meetings
+    name: List the meetings of a user
+    fields: {userId: *u, type: Type, from: "From the day (2026-01-31)", to: Until the day}
+    list: meetings
+  - meeting.end: PUT /meetings/{meetingId}/status
+    name: End or restore a meeting
+    fields: {meetingId: *m, action: Action*}
+  - meeting.participants: GET /past_meetings/{meetingId}/participants
+    name: List the participants of a past meeting
+    fields: {meetingId: *m}
+    list: participants
+  - registrant.add: POST /meetings/{meetingId}/registrants
+    name: Add a registrant to a meeting
+    fields: {meetingId: *m, email: Email, first_name: First name, last_name: Last name, phone: Phone, org: Company, comments: Comments, auto_approve: Accept immediately}
+  - registrant.list: GET /meetings/{meetingId}/registrants
+    name: List the registrants of a meeting
+    fields: {meetingId: *m, status: Status}
+    list: registrants
+  - recording.list: GET /users/{userId}/recordings
+    name: List the cloud recordings of a user
+    info: The range is one month maximum.
+    fields: {userId: *u, from: "From the day (2026-01-01)", to: Until the day}
+    list: meetings
+  - recording.get: GET /meetings/{meetingId}/recordings
+    name: Get the recordings of a meeting
+    fields: {meetingId: *m}
+  - recording.delete: DELETE /meetings/{meetingId}/recordings
+    name: Delete the recordings of a meeting
+    fields: {meetingId: *m, action: Action}
+  - webinar.create: POST /users/{userId}/webinars
+    name: Create a webinar
+    fields: {userId: *u, topic: Subject, start_time: "Start (2026-01-31T14:00:00Z)", duration: Duration in minutes, timezone: Time zone (Europe/Paris), agenda: Description, settings: Settings}
+  - user.create: POST /users
+    name: Create a user
+    fields: {action: Action*, user_info: 'User ({"email":"ann@example.com","type":1,"first_name":"Ann"})'}
+  - user.get: GET /users/{userId}
+    name: Get a user
+    fields: {userId: *u}
+  - user.list: GET /users
+    name: List the users
+    fields: {status: Status, role_id: Role id}
+    list: users

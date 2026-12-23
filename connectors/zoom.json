@@ -1,0 +1,258 @@
+{
+  "format": 1,
+  "id": "zoom",
+  "name": "Zoom",
+  "info": "Works with the meetings, the webinars, the recordings and the users of a Zoom account.\n\nMake a \"Server-to-Server OAuth\" app in the Zoom App Marketplace. Add the scopes that you need, for example `meeting:write:meeting:admin`, then activate the app. The app gives the account id, the client id and the client secret. In a server-to-server app, a user is an email or a user id, not `me`.",
+  "source": [
+    {
+      "url": "https://developers.zoom.us/api/zoap/meetings/methods/",
+      "license": "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"
+    },
+    {
+      "url": "https://developers.zoom.us/api/zoap/users/methods/",
+      "license": "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"
+    },
+    {
+      "url": "https://developers.zoom.us/docs/internal-apps/s2s-oauth/",
+      "license": "Zoom API License and Terms of Use, https://zoom.us/docs/en-us/zoom_api_license_and_tou.html"
+    }
+  ],
+  "hosts": ["api.zoom.us", "zoom.us"],
+  "baseUrl": "https://api.zoom.us/v2",
+  "settings": [{"name": "account", "label": "Account id"}],
+  "color": "#a9c8f5",
+  "icon": "user.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "Server-to-Server OAuth app",
+      "tokenUrl": "https://zoom.us/oauth/token",
+      "scopes": [],
+      "clientAuth": "basic",
+      "tokenParams": {"grant_type": "account_credentials", "account_id": "{account}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "meeting.create",
+      "name": "Create a meeting",
+      "method": "POST",
+      "path": "/users/{user}/meetings",
+      "fields": [
+        {"name": "user", "label": "User id or email", "in": "path", "required": true},
+        {"name": "topic", "label": "Subject", "in": "body"},
+        {"name": "type", "label": "Type: 1 now, 2 scheduled, 3 or 8 recurring", "in": "body", "type": "number", "placeholder": "2"},
+        {"name": "start_time", "label": "Start", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "duration", "label": "Duration in minutes", "in": "body", "type": "number"},
+        {"name": "timezone", "label": "Time zone", "in": "body", "placeholder": "Europe/Paris"},
+        {"name": "agenda", "label": "Description", "in": "body"},
+        {"name": "password", "label": "Passcode", "in": "body"},
+        {
+          "name": "recurrence",
+          "label": "Recurrence",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"type\":2,\"weekly_days\":\"2\",\"end_times\":10}"
+        },
+        {
+          "name": "settings",
+          "label": "Settings",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"waiting_room\":true,\"auto_recording\":\"cloud\"}"
+        }
+      ]
+    },
+    {
+      "id": "meeting.get",
+      "name": "Get a meeting",
+      "method": "GET",
+      "path": "/meetings/{meeting}",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "occurrence_id", "label": "Occurrence id", "in": "query"}
+      ]
+    },
+    {
+      "id": "meeting.update",
+      "name": "Update a meeting",
+      "method": "PATCH",
+      "path": "/meetings/{meeting}",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "occurrence_id", "label": "Occurrence id", "in": "query"},
+        {"name": "topic", "label": "Subject", "in": "body"},
+        {"name": "start_time", "label": "Start", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "duration", "label": "Duration in minutes", "in": "body", "type": "number"},
+        {"name": "timezone", "label": "Time zone", "in": "body", "placeholder": "Europe/Paris"},
+        {"name": "agenda", "label": "Description", "in": "body"},
+        {"name": "settings", "label": "Settings", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "meeting.delete",
+      "name": "Delete a meeting",
+      "method": "DELETE",
+      "path": "/meetings/{meeting}",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "occurrence_id", "label": "Occurrence id", "in": "query"},
+        {"name": "cancel_meeting_reminder", "label": "Send an email to the registrants", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "meeting.list",
+      "name": "List the meetings of a user",
+      "method": "GET",
+      "path": "/users/{user}/meetings",
+      "fields": [
+        {"name": "user", "label": "User id or email", "in": "path", "required": true},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "options": ["scheduled", "live", "upcoming", "upcoming_meetings", "previous_meetings"]
+        },
+        {"name": "from", "label": "From the day", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "to", "label": "Until the day", "in": "query"}
+      ],
+      "result": "meetings",
+      "pagination": {"next": {"cursor": {"param": "next_page_token", "path": "next_page_token"}}, "sizeParam": "page_size", "maxSize": 300}
+    },
+    {
+      "id": "meeting.end",
+      "name": "End or restore a meeting",
+      "method": "PUT",
+      "path": "/meetings/{meeting}/status",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "action", "label": "Action", "in": "body", "required": true, "options": ["end", "recover"]}
+      ]
+    },
+    {
+      "id": "meeting.participants",
+      "name": "List the participants of a past meeting",
+      "method": "GET",
+      "path": "/past_meetings/{meeting}/participants",
+      "fields": [{"name": "meeting", "label": "Meeting id", "in": "path", "required": true}],
+      "result": "participants",
+      "pagination": {"next": {"cursor": {"param": "next_page_token", "path": "next_page_token"}}, "sizeParam": "page_size", "maxSize": 300}
+    },
+    {
+      "id": "registrant.add",
+      "name": "Add a registrant to a meeting",
+      "method": "POST",
+      "path": "/meetings/{meeting}/registrants",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body", "required": true},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "org", "label": "Company", "in": "body"},
+        {"name": "comments", "label": "Comments", "in": "body"},
+        {"name": "auto_approve", "label": "Accept immediately", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "registrant.list",
+      "name": "List the registrants of a meeting",
+      "method": "GET",
+      "path": "/meetings/{meeting}/registrants",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "type": "number", "required": true},
+        {"name": "status", "label": "Status", "in": "query", "options": ["pending", "approved", "denied"]}
+      ],
+      "result": "registrants",
+      "pagination": {"next": {"cursor": {"param": "next_page_token", "path": "next_page_token"}}, "sizeParam": "page_size", "maxSize": 300}
+    },
+    {
+      "id": "recording.list",
+      "name": "List the cloud recordings of a user",
+      "method": "GET",
+      "path": "/users/{user}/recordings",
+      "info": "The range is one month maximum.",
+      "fields": [
+        {"name": "user", "label": "User id or email", "in": "path", "required": true},
+        {"name": "from", "label": "From the day", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "to", "label": "Until the day", "in": "query"}
+      ],
+      "result": "meetings",
+      "pagination": {"next": {"cursor": {"param": "next_page_token", "path": "next_page_token"}}, "sizeParam": "page_size", "maxSize": 300}
+    },
+    {
+      "id": "recording.get",
+      "name": "Get the recordings of a meeting",
+      "method": "GET",
+      "path": "/meetings/{meeting}/recordings",
+      "fields": [{"name": "meeting", "label": "Meeting id", "in": "path", "required": true}]
+    },
+    {
+      "id": "recording.delete",
+      "name": "Delete the recordings of a meeting",
+      "method": "DELETE",
+      "path": "/meetings/{meeting}/recordings",
+      "fields": [
+        {"name": "meeting", "label": "Meeting id", "in": "path", "required": true},
+        {"name": "action", "label": "Action", "in": "query", "options": ["trash", "delete"]}
+      ]
+    },
+    {
+      "id": "webinar.create",
+      "name": "Create a webinar",
+      "method": "POST",
+      "path": "/users/{user}/webinars",
+      "fields": [
+        {"name": "user", "label": "User id or email", "in": "path", "required": true},
+        {"name": "topic", "label": "Subject", "in": "body"},
+        {"name": "start_time", "label": "Start", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "duration", "label": "Duration in minutes", "in": "body", "type": "number"},
+        {"name": "timezone", "label": "Time zone", "in": "body", "placeholder": "Europe/Paris"},
+        {"name": "agenda", "label": "Description", "in": "body"},
+        {"name": "settings", "label": "Settings", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users",
+      "fields": [
+        {
+          "name": "action",
+          "label": "Action",
+          "in": "body",
+          "required": true,
+          "options": ["create", "autoCreate", "custCreate", "ssoCreate"]
+        },
+        {
+          "name": "user_info",
+          "label": "User",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"email\":\"ann@example.com\",\"type\":1,\"first_name\":\"Ann\"}"
+        }
+      ]
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{user}",
+      "fields": [{"name": "user", "label": "User id or email", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [
+        {"name": "status", "label": "Status", "in": "query", "options": ["active", "inactive", "pending"]},
+        {"name": "role_id", "label": "Role id", "in": "query"}
+      ],
+      "result": "users",
+      "pagination": {"next": {"cursor": {"param": "next_page_token", "path": "next_page_token"}}, "sizeParam": "page_size", "maxSize": 300}
+    }
+  ]
+}
