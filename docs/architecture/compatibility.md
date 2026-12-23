@@ -145,7 +145,7 @@ An environment variable of type `conf-type` with the value `${NAME}` reads the s
 
 Context settings: `runtime.context` is the Node-RED `contextStorage` (`default`, `stores.<name>.provider`). The top-level keys `functionGlobalContext` and `exportGlobalContextKeys` have the Node-RED meaning.
 
-Admin API settings: the `[web]` table holds the Node-RED settings of the Admin API, with their Node-RED names. The server reads `httpAdminRoot` (`false` removes the Admin API), `httpNodeRoot`, `httpNodeCors` (`overview.md` §3.9), `disableEditor`, `httpAdminCors`, `apiMaxLength`, `webSocketKeepAliveTime`, `diagnostics`, `runtimeState`, `editorTheme`, `paletteCategories`, `flowFilePretty`, `externalModules`, `nodeDefaults`, `httpStatic` and `httpStaticRoot`. The security settings (`adminAuth`, `httpNodeAuth`, `httpStaticAuth`, `https`, `requireHttps`) are in `overview.md` §3.7. `editorTheme` is the Upstream theme (`editor/theme.js`). `editorTheme.codeEditor.lib` can be `monaco`, `ace` or `basic` (other values give `basic`). `editorTheme.schemes` can hold `light` and `dark`: both by default.
+Admin API settings: the `[web]` table holds the Node-RED settings of the Admin API, with their Node-RED names. The server reads `httpAdminRoot` (`false` removes the Admin API), `httpNodeRoot`, `httpNodeCors` (`overview.md` §3.9), `disableEditor`, `httpAdminCors`, `apiMaxLength`, `webSocketKeepAliveTime`, `diagnostics`, `runtimeState`, `editorTheme`, `paletteCategories`, `readOnly`, `flowFilePretty`, `externalModules`, `nodeDefaults`, `httpStatic` and `httpStaticRoot`. The security settings (`adminAuth`, `httpNodeAuth`, `httpStaticAuth`, `https`, `requireHttps`) are in `overview.md` §3.7. `editorTheme` is the Upstream theme (`editor/theme.js`). `editorTheme.codeEditor.lib` can be `monaco`, `ace` or `basic` (other values give `basic`). `editorTheme.schemes` can hold `light` and `dark`: both by default.
 
 Admin API files in the user directory, as Upstream: `.config.nodes.json` (Node set states, `palette.md`), `.config.users.json` (the settings of each Editor user) and `lib/<type>/` (the `local` library). `.sessions.json` holds the sessions of `adminAuth`. A library path that leaves `lib/<type>/` gives HTTP 403.
 
@@ -168,7 +168,11 @@ Start and stop:
 
 Comms: a blank status of a Node goes to the Editor only when it replaces a retained status. A status gives only `text`, `fill` and `shape`.
 
-Admin API deploy: `POST /flows` with `Node-RED-API-Version: v2` and a `rev` that is not the current revision gives HTTP 409, `version_mismatch`. One deploy runs at a time. An error gives HTTP 400 with `{code, message}`.
+Admin API deploy: `POST /flows` with `Node-RED-API-Version: v2` and a `rev` that is not the current revision gives HTTP 409, `version_mismatch`. One deploy runs at a time. An error gives HTTP 400 with `{code, message}`. A deploy continues to its end when the client disconnects. During a merge of the active Project, a deploy gives `git_merge_conflict` and the flows do not change.
+
+Files of a deploy: the server first copies the old `flows.json` and `flows_cred.json` to `.flows.json.backup` and `.flows_cred.json.backup`. The JSON is indented with 4 spaces, unless `flowFilePretty = false`. With `readOnly = true`, a deploy writes no file. A `reload` deploy reads the flows and the Credentials from their files. It writes no file.
+
+A Node that cannot be built: at the start of the runtime, the engine logs the error of the Node and starts the other Nodes, as Upstream. A deploy gives the error and restores the previous flows. `Engine::with_json` gives the error to the embedder.
 
 The Spec tests of the Admin API are in `tests/editor_api/`. Each test starts the `pnex-flow` binary with a new user directory. Then it sends HTTP and websocket requests (`tests/editor_api/__init__.py`).
 

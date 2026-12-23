@@ -1,12 +1,12 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
-use tokio::io::{AsyncReadExt, AsyncWriteExt, BufReader};
-use tokio::net::{TcpListener, TcpStream};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 
 use serde::Deserialize;
 
+use super::tcp_stream::{TcpIo, TcpTls};
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
@@ -36,11 +36,12 @@ enum DataMode {
 struct TcpInNode {
     base: BaseFlowNodeState,
     config: TcpInNodeConfig,
+    tls: TcpTls,
 }
 
 impl TcpInNode {
     fn build(
-        _flow: &Flow,
+        flow: &Flow,
         state: BaseFlowNodeState,
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
@@ -49,7 +50,8 @@ impl TcpInNode {
         // Upstream: the editor stores `\n`, `\r` and `\t` as text.
         tcp_config.newline =
             tcp_config.newline.map(|n| n.replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t"));
-        let node = TcpInNode { base: state, config: tcp_config };
+        let tls = TcpTls::new(flow, tcp_config.tls.as_deref());
+        let node = TcpInNode { base: state, config: tcp_config, tls };
         Ok(Box::new(node))
     }
 }
@@ -82,8 +84,17 @@ struct TcpInNodeConfig {
     trim: bool,
 
     /// Whether to act as server (true) or client (false)
-    #[serde(default)]
+    #[serde(default, deserialize_with = "is_server")]
     server: bool,
+
+    /// The `tls-config` node
+    tls: Option<String>,
+}
+
+/// Upstream: `(typeof n.server == 'boolean') ? n.server : (n.server == "server")`.
+fn is_server<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    Ok(value.as_bool().unwrap_or(value == "server"))
 }
 
 impl TcpInNode {
@@ -125,15 +136,13 @@ impl TcpInNode {
         MsgHandle::with_properties(body)
     }
 
-    async fn handle_connection(&self, stream: TcpStream, session_id: String, stop_token: CancellationToken) {
-        let remote_addr = match stream.peer_addr() {
-            Ok(addr) => addr,
-            Err(e) => {
-                log::error!("TCP in: Failed to get peer address: {e}");
-                return;
-            }
-        };
-
+    async fn handle_connection(
+        &self,
+        stream: TcpIo,
+        remote_addr: SocketAddr,
+        session_id: String,
+        stop_token: CancellationToken,
+    ) {
         log::info!("TCP in: New connection from {remote_addr}");
 
         let Some(engine) = self.engine() else { return };
@@ -145,11 +154,10 @@ impl TcpInNode {
             return;
         }
         let _registration = engine.request_sessions().registration(session_id.clone());
-        let (read, mut write) = stream.into_split();
-        let mut reader = BufReader::new(read);
+        let (mut reader, mut write) = tokio::io::split(stream);
         let mut buffer = Vec::new();
         let writer_cancel = cancel.clone();
-        let writer = tokio::spawn(async move {
+        let mut writer = tokio::spawn(async move {
             loop {
                 tokio::select! {
                     _ = writer_cancel.cancelled() => break,
@@ -160,6 +168,7 @@ impl TcpInNode {
                 }
             }
             writer_cancel.cancel();
+            let _ = write.shutdown().await;
         });
         let stop_token = cancel;
 
@@ -197,16 +206,20 @@ impl TcpInNode {
         // Send any remaining buffer data if in single mode
         if matches!(self.config.datamode, DataMode::Single) && !buffer.is_empty() {
             let msg = self.create_message(&buffer, remote_addr, session_id.clone()).await;
-            if let Err(e) = self.fan_out_one(Envelope { port: 0, msg }, stop_token).await {
+            if let Err(e) = self.fan_out_one(Envelope { port: 0, msg }, stop_token.clone()).await {
                 log::error!("TCP in: Failed to send final message: {e}");
             }
         }
-        writer.abort();
+        // The writer tells the peer the end: TLS has its own message for it.
+        stop_token.cancel();
+        if tokio::time::timeout(tokio::time::Duration::from_secs(1), &mut writer).await.is_err() {
+            writer.abort();
+        }
     }
 
     async fn read_data(
         &self,
-        reader: &mut BufReader<tokio::net::tcp::OwnedReadHalf>,
+        reader: &mut (impl AsyncRead + Unpin),
         buffer: &mut Vec<u8>,
     ) -> Result<Option<Vec<u8>>, std::io::Error> {
         match self.config.datamode {
@@ -270,55 +283,45 @@ impl FlowNodeBehavior for TcpInNode {
     async fn run(self: Arc<Self>, stop_token: CancellationToken) {
         if self.config.server {
             // Server mode
-            let bind_addr =
-                format!("{}:{}", self.config.host.as_deref().unwrap_or("0.0.0.0"), self.config.port.unwrap_or(0));
-
-            match TcpListener::bind(&bind_addr).await {
-                Ok(listener) => {
-                    let actual_addr = listener.local_addr().unwrap_or_else(|_| bind_addr.parse().unwrap());
-                    log::info!("TCP in: Server listening on {actual_addr}");
-
-                    let connection_counter = Arc::new(Mutex::new(0u64));
-
-                    loop {
-                        tokio::select! {
-                            _ = stop_token.cancelled() => {
-                                log::debug!("TCP in: Server stop token cancelled");
-                                break;
-                            }
-                            accept_result = listener.accept() => {
-                                match accept_result {
-                                    Ok((stream, _remote_addr)) => {
-                                        let mut counter = connection_counter.lock().await;
-                                        *counter += 1;
-                                        let session_id = format!("tcp_server_{}_{}", actual_addr.port(), *counter);
-                                        drop(counter);
-
-                                        let self_clone = self.clone();
-                                        let stop_token_clone = stop_token.clone();
-
-                                        tokio::spawn(async move {
-                                            self_clone.handle_connection(stream, session_id, stop_token_clone).await;
-                                        });
-                                    }
-                                    Err(e) => {
-                                        log::error!("TCP in: Failed to accept connection: {e}");
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    log::info!("TCP in: Server stopped listening on {actual_addr}");
-                }
+            let port = self.config.port.unwrap_or(0);
+            let server = match self.tls.listen(self.config.host.as_deref(), port).await {
+                Ok(server) => server,
                 Err(e) => {
-                    log::error!("TCP in: Cannot bind to {bind_addr}: {e}");
+                    let error = format!("tcpin.errors.cannot-listen: port {port}: {e}");
+                    self.report_error_text(error, stop_token).await;
+                    return;
                 }
+            };
+            let port = server.listener.local_addr().map_or(port, |addr| addr.port());
+            log::info!("TCP in: Server listening on port {port}");
+
+            let mut counter = 0u64;
+            loop {
+                let incoming = tokio::select! {
+                    _ = stop_token.cancelled() => break,
+                    accepted = server.accept() => accepted,
+                };
+                let remote_addr = incoming.peer;
+                counter += 1;
+                let session_id = format!("tcp_server_{port}_{counter}");
+                let node = self.clone();
+                let stop_token = stop_token.clone();
+                tokio::spawn(async move {
+                    let stream = tokio::select! {
+                        _ = stop_token.cancelled() => return,
+                        stream = incoming.handshake() => stream,
+                    };
+                    match stream {
+                        Ok(stream) => node.handle_connection(stream, remote_addr, session_id, stop_token).await,
+                        Err(e) => log::error!("TCP in: Handshake with {remote_addr} failed: {e}"),
+                    }
+                });
             }
+
+            log::info!("TCP in: Server stopped listening on port {port}");
         } else {
             // Client mode
-            let host = self.config.host.as_deref().unwrap_or("localhost");
+            let host = self.config.host.as_deref().filter(|host| !host.is_empty()).unwrap_or("localhost");
             let port = self.config.port.unwrap_or(0);
 
             if port == 0 {
@@ -335,8 +338,8 @@ impl FlowNodeBehavior for TcpInNode {
             while !stop_token.is_cancelled() {
                 log::info!("TCP in: Attempting to connect to {remote_addr}");
 
-                match TcpStream::connect(&remote_addr).await {
-                    Ok(stream) => {
+                match self.tls.connect(host, port, &stop_token).await {
+                    Ok((stream, peer)) => {
                         let mut counter = connection_counter.lock().await;
                         *counter += 1;
                         let session_id = format!("tcp_client_{}_{}", self.id(), *counter);
@@ -345,7 +348,7 @@ impl FlowNodeBehavior for TcpInNode {
                         log::info!("TCP in: Connected to {remote_addr}");
                         reconnect_delay = tokio::time::Duration::from_secs(1); // Reset delay on successful connection
 
-                        self.handle_connection(stream, session_id, stop_token.clone()).await;
+                        self.handle_connection(stream, peer, session_id, stop_token.clone()).await;
 
                         if stop_token.is_cancelled() {
                             break;
@@ -353,6 +356,7 @@ impl FlowNodeBehavior for TcpInNode {
 
                         log::info!("TCP in: Connection to {remote_addr} lost, will reconnect");
                     }
+                    Err(_) if stop_token.is_cancelled() => break,
                     Err(e) => {
                         log::error!("TCP in: Failed to connect to {remote_addr}: {e}");
                     }
@@ -369,5 +373,45 @@ impl FlowNodeBehavior for TcpInNode {
 
             log::info!("TCP in: Client stopped");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tcp_stream::test_tls;
+    use super::*;
+    use crate::runtime::engine::build_test_engine;
+    use serde_json::json;
+    use std::time::Duration;
+
+    /// The node as the editor saves it: `server` is a text, `host` is empty.
+    #[tokio::test]
+    async fn an_editor_tls_server_receives_over_tls_only() {
+        let port = test_tls::free_port().await;
+        let engine = build_test_engine(json!([
+            {"id": "100", "type": "tab"},
+            test_tls::node(),
+            {"id": "1", "z": "100", "type": "tcp in", "server": "server", "host": "", "port": port.to_string(),
+             "datamode": "stream", "datatype": "utf8", "newline": "", "tls": "9", "wires": [["2"]]},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]))
+        .unwrap();
+        engine.start().await.unwrap();
+        let mut plain = loop {
+            match tokio::net::TcpStream::connect(("127.0.0.1", port)).await {
+                Ok(stream) => break stream,
+                Err(_) => tokio::time::sleep(Duration::from_millis(5)).await,
+            }
+        };
+        plain.write_all(b"plain").await.unwrap();
+        let send = async {
+            let mut stream = test_tls::connect(port).await;
+            stream.write_all(b"hello").await.unwrap();
+            stream.flush().await.unwrap();
+            stream
+        };
+        let (msgs, _stream) = tokio::join!(engine.inject_and_collect(1, Duration::from_secs(5), vec![]), send);
+        assert_eq!(msgs.unwrap()[0]["payload"], Variant::String("hello".into()));
+        engine.stop().await.unwrap();
     }
 }

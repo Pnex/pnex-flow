@@ -106,6 +106,15 @@ pub fn backup_filename(path: &Path) -> PathBuf {
     path.with_file_name(format!(".{name}.backup"))
 }
 
+/// Write a JSON file of the user directory: a backup of the old file, and nothing with `readOnly`.
+pub fn write_user_json(path: &Path, value: &Value, read_only: bool, pretty: bool) -> crate::Result<()> {
+    if read_only {
+        return Ok(());
+    }
+    let text = if pretty { to_json_pretty(value) } else { value.to_string() };
+    Ok(write_file(path, &text, Some(&backup_filename(path)))?)
+}
+
 /// The credentials file of a flows file: `<dir>/<base>_cred<ext>`.
 pub fn credentials_filename(path: &Path) -> PathBuf {
     let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();

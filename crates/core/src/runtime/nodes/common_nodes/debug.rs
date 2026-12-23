@@ -314,7 +314,7 @@ impl DebugNode {
     fn make_status_object(&self, msg: &crate::runtime::model::Msg) -> crate::Result<StatusObject> {
         let text = match &self.status_type {
             DebugStatusType::Counter => return Ok(self.counter_status_object()),
-            DebugStatusType::Property(path) => debug_status_text(msg.get_nav_stripped(path)),
+            DebugStatusType::Property(path) => debug_status_text(msg.get_nav_value(path).as_deref()),
             #[cfg(feature = "jsonata")]
             DebugStatusType::Jsonata => {
                 let value = match &self.status_expression {
@@ -368,7 +368,7 @@ impl DebugNode {
 
         Ok(match &self._config.complete {
             DebugComplete::Full => Some(msg.as_variant().clone()),
-            DebugComplete::Property(property) => msg.get_nav_stripped(property).cloned(),
+            DebugComplete::Property(property) => msg.get_nav_value(property).map(|value| value.into_owned()),
         })
     }
 

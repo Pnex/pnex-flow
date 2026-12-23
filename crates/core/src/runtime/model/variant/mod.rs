@@ -465,6 +465,8 @@ impl Variant {
 
     pub fn get_seg(&self, pseg: &PropexSegment) -> Option<&Variant> {
         match pseg {
+            // A JavaScript object has text keys: `obj[1]` is `obj["1"]`.
+            PropexSegment::Index(index) if self.is_object() => self.as_object()?.get_property(&index.to_string()),
             PropexSegment::Index(index) => self.get_array_item(*index),
             PropexSegment::Property(prop) => self.as_object()?.get_property(prop),
             PropexSegment::Nested(_) => None, // TODO log debug
@@ -473,6 +475,9 @@ impl Variant {
 
     pub fn get_seg_mut(&mut self, pseg: &PropexSegment) -> Option<&mut Variant> {
         match pseg {
+            PropexSegment::Index(index) if self.is_object() => {
+                self.as_object_mut()?.get_property_mut(&index.to_string())
+            }
             PropexSegment::Index(index) => self.get_array_item_mut(*index),
             PropexSegment::Property(prop) => self.as_object_mut()?.get_property_mut(prop),
             PropexSegment::Nested(_) => None, // TODO log debug
@@ -481,6 +486,19 @@ impl Variant {
 
     pub fn get_segs(&self, psegs: &[PropexSegment]) -> Option<&Variant> {
         psegs.iter().try_fold(self, |prev, pseg| prev.get_seg(pseg))
+    }
+
+    /// `get_segs`, with the properties that JavaScript computes: `length`, the bytes of a buffer, the
+    /// characters of a text, the fields of an `Error`.
+    pub fn get_segs_value(&self, psegs: &[PropexSegment]) -> Option<Cow<'_, Variant>> {
+        if let Some(value) = self.get_segs(psegs) {
+            return Some(Cow::Borrowed(value));
+        }
+        psegs.iter().try_fold(Cow::Borrowed(self), |value, pseg| match pseg {
+            PropexSegment::Index(index) => crate::text::js::member(value, &index.to_string()),
+            PropexSegment::Property(prop) => crate::text::js::member(value, prop),
+            PropexSegment::Nested(_) => None,
+        })
     }
 
     pub fn get_segs_mut(&mut self, psegs: &[PropexSegment]) -> Option<&mut Variant> {
@@ -505,6 +523,13 @@ impl Variant {
         let mut prop_segs = propex::parse(expr).ok()?;
         self.expand_sesg_property(&mut prop_segs, eval_env).ok()?;
         self.get_segs(&prop_segs)
+    }
+
+    /// `get_nav`, with the properties of [`Self::get_segs_value`].
+    pub fn get_nav_value(&self, expr: &str, eval_env: &[PropexEnv]) -> Option<Cow<'_, Variant>> {
+        let mut prop_segs = propex::parse(expr).ok()?;
+        self.expand_sesg_property(&mut prop_segs, eval_env).ok()?;
+        self.get_segs_value(&prop_segs)
     }
 
     pub fn get_nav_mut(&mut self, expr: &str, eval_env: &[PropexEnv]) -> Option<&mut Variant> {
@@ -546,6 +571,9 @@ impl Variant {
 
     pub fn set_seg_property(&mut self, pseg: &PropexSegment, value: Variant) -> crate::Result<()> {
         match pseg {
+            PropexSegment::Index(index) if self.is_object() => {
+                self.set_seg_property(&PropexSegment::Property(Cow::Owned(index.to_string())), value)
+            }
             PropexSegment::Index(index) => self.set_array_item(*index, value),
             PropexSegment::Property(prop) => {
                 self.as_object_mut()
@@ -726,34 +754,9 @@ impl Debug for Variant {
 }
 
 impl PartialOrd for Variant {
+    /// The order of the JavaScript `a < b`, which converts its operands.
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        match (self, other) {
-            (Variant::String(s1), Variant::String(s2)) => s1.partial_cmp(s2),
-            (Variant::Number(n1), Variant::Number(n2)) if n1.is_i64() && n2.is_i64() => {
-                n1.as_i64().partial_cmp(&n2.as_i64())
-            }
-            (Variant::Number(n1), Variant::Number(n2)) if n1.is_u64() && n2.is_u64() => {
-                n1.as_u64().partial_cmp(&n2.as_u64())
-            }
-            (Variant::Number(n1), Variant::Number(n2)) => n1.as_f64().partial_cmp(&n2.as_f64()),
-            (Variant::Date(a), Variant::Date(b)) => a.partial_cmp(b),
-            (Variant::Bytes(a), Variant::Bytes(b)) => a.partial_cmp(b),
-            (Variant::Array(a), Variant::Array(b)) => a.partial_cmp(b),
-            // JS has no order between two objects (`<` and `>` are both false): only equal ones compare.
-            (Variant::Object(a), Variant::Object(b)) => (a == b).then_some(std::cmp::Ordering::Equal),
-
-            // TODO FIXME:
-            // I am unsure whether it is reasonable to implement weak typing/implicit type conversion comparison here...
-            (Variant::String(a), Variant::Number(b)) if b.is_f64() => a.parse::<f64>().ok().partial_cmp(&b.as_f64()),
-            (Variant::String(a), Variant::Number(b)) if b.is_i64() => a.parse::<i64>().ok().partial_cmp(&b.as_i64()),
-            (Variant::String(a), Variant::Number(b)) if b.is_u64() => a.parse::<u64>().ok().partial_cmp(&b.as_u64()),
-
-            (Variant::Number(a), Variant::String(b)) if a.is_f64() => a.as_f64().partial_cmp(&b.parse::<f64>().ok()),
-            (Variant::Number(a), Variant::String(b)) if a.is_i64() => a.as_i64().partial_cmp(&b.parse::<i64>().ok()),
-            (Variant::Number(a), Variant::String(b)) if a.is_u64() => a.as_u64().partial_cmp(&b.parse::<u64>().ok()),
-
-            _ => None,
-        }
+        crate::text::js::compare(self, other)
     }
 }
 
@@ -876,6 +879,39 @@ mod tests {
     }
 
     #[test]
+    fn a_path_reads_the_properties_of_javascript() {
+        let root = Variant::from(json!({
+            "text": "h\u{e9}\u{1f600}", "list": [1, 2, 3], "map": {"1": "one", "length": "own"}, "key": "2"
+        }));
+        let get = |expr: &str| root.get_nav_value(expr, &[PropexEnv::ThisRef("msg")]).map(Cow::into_owned);
+        for (expr, expected) in [
+            ("text.length", Some(Variant::from(4))),
+            ("text[1]", Some(Variant::from("\u{e9}"))),
+            ("list.length", Some(Variant::from(3))),
+            ("list[msg.key]", Some(Variant::from(3))),
+            ("list[3]", None),
+            ("map[1]", Some(Variant::from("one"))),
+            ("map.length", Some(Variant::from("own"))),
+            ("map[2]", None),
+            ("missing.length", None),
+        ] {
+            assert_eq!(get(expr), expected, "{expr}");
+        }
+        assert_eq!(Variant::Bytes(vec![7, 8]).get_nav_value("length", &[]).as_deref(), Some(&Variant::from(2)));
+    }
+
+    #[test]
+    fn a_numeric_key_of_an_object_is_read_written_and_removed() {
+        let mut root = Variant::from(json!({"map": {"1": "one"}}));
+        root.set_nav("map[1]", "uno".into(), false, &[]).unwrap();
+        root.set_nav("map[2]", "two".into(), true, &[]).unwrap();
+        assert_eq!(root, Variant::from(json!({"map": {"1": "uno", "2": "two"}})));
+        let map = root.as_object_mut().unwrap();
+        assert_eq!(map.remove_nav_property("map[1]", &[]), Some("uno".into()));
+        assert_eq!(root, Variant::from(json!({"map": {"2": "two"}})));
+    }
+
+    #[test]
     fn variant_propex_set_nav_property_with_empty_object_should_be_ok() {
         let mut obj1 = Variant::empty_object();
 
@@ -930,6 +966,13 @@ mod tests {
         let jv = serde_json::to_value(org).unwrap();
         assert_eq!(jv.get("a").cloned(), Some(1.into()));
         assert_eq!(jv.get("b").cloned(), Some("hello".into()));
+    }
+
+    #[test]
+    fn a_date_before_1970_serializes_to_negative_milliseconds() {
+        let date = |ms: u64| Variant::Date(UNIX_EPOCH - std::time::Duration::from_millis(ms));
+        assert_eq!(serde_json::to_value(date(1500)).unwrap(), json!(-1500));
+        assert_eq!(serde_json::to_value(date(0)).unwrap(), json!(0));
     }
 
     #[test]

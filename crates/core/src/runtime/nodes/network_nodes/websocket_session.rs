@@ -100,6 +100,11 @@ pub(super) fn deserialize_wholemsg<'de, D: serde::Deserializer<'de>>(deserialize
     Ok(value == serde_json::Value::String("true".into()) || value == serde_json::Value::Bool(true))
 }
 
+/// Upstream: `(n.client) ? n.client : n.server`. The editor saves both, one of them empty.
+pub(super) fn endpoint_id(config: &serde_json::Value) -> Option<String> {
+    ["client", "server"].iter().filter_map(|key| config.get(key)?.as_str()).find(|id| !id.is_empty()).map(str::to_owned)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

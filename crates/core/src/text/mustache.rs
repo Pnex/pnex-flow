@@ -30,7 +30,7 @@ use std::borrow::Cow;
 
 use crate::runtime::model::Variant;
 
-use super::js::{f64_string, number_string};
+use super::js::{js_string, member};
 
 /// A compiled template (upstream `mustache.parse`).
 #[derive(Debug)]
@@ -286,34 +286,6 @@ impl<'a> Scope<'a> {
     }
 }
 
-/// `value[key]`, for the data properties of the JavaScript value.
-fn member<'a>(value: Cow<'a, Variant>, key: &str) -> Option<Cow<'a, Variant>> {
-    let number = |n: usize| Some(Cow::Owned(Variant::from(n as i64)));
-    // `"01"` is not an index.
-    let index = || key.parse::<usize>().ok().filter(|i| i.to_string() == key);
-    match value {
-        Cow::Borrowed(Variant::Object(map)) => map.get(key).map(Cow::Borrowed),
-        Cow::Borrowed(Variant::Array(items)) if key != "length" => items.get(index()?).map(Cow::Borrowed),
-        value => match value.as_ref() {
-            Variant::Array(items) => number(items.len()),
-            Variant::String(text) if key == "length" => number(text.encode_utf16().count()),
-            Variant::String(text) => {
-                let unit = text.encode_utf16().nth(index()?)?;
-                Some(Cow::Owned(Variant::String(String::from_utf16_lossy(&[unit]))))
-            }
-            Variant::Bytes(bytes) if key == "length" => number(bytes.len()),
-            Variant::Bytes(bytes) => number((*bytes.get(index()?)?).into()),
-            Variant::Error(error) => match key {
-                "name" => Some(Cow::Owned(Variant::String(error.name.clone()))),
-                "message" => Some(Cow::Owned(Variant::String(error.message.clone()))),
-                "stack" => error.stack.clone().map(|stack| Cow::Owned(Variant::String(stack))),
-                _ => None,
-            },
-            _ => None,
-        },
-    }
-}
-
 fn render_tokens(tokens: &[Token], scope: &Scope<'_>, out: &mut String) -> Result<(), String> {
     for token in tokens {
         match token {
@@ -359,26 +331,6 @@ fn is_truthy(value: &Variant) -> bool {
         Variant::String(text) => !text.is_empty(),
         _ => true,
     }
-}
-
-/// `String(value)`, with the empty text for `null` (mustache.js writes nothing for it).
-fn js_string(value: &Variant) -> Cow<'_, str> {
-    Cow::Owned(match value {
-        Variant::Null => return Cow::Borrowed(""),
-        Variant::String(text) => return Cow::Borrowed(text),
-        Variant::Bytes(bytes) => return String::from_utf8_lossy(bytes),
-        Variant::Object(_) => return Cow::Borrowed("[object Object]"),
-        Variant::Bool(b) => return Cow::Borrowed(if *b { "true" } else { "false" }),
-        Variant::Number(n) => number_string(n),
-        Variant::NonFinite(f) => f64_string(*f).unwrap_or_default(),
-        Variant::Array(items) => items.iter().map(js_string).collect::<Vec<_>>().join(","),
-        Variant::Regexp(re) => format!("/{re}/"),
-        Variant::Error(error) => error.to_string(),
-        // `Date.prototype.toString`. shortcut: without the zone name in brackets, chrono has no such table.
-        Variant::Date(time) => {
-            chrono::DateTime::<chrono::Local>::from(*time).format("%a %b %d %Y %H:%M:%S GMT%z").to_string()
-        }
-    })
 }
 
 fn escape_html(text: &str, out: &mut String) {

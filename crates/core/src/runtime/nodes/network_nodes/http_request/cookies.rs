@@ -228,11 +228,12 @@ impl Jar {
         }
         if let Some(age) = max_age {
             // Max-Age wins over Expires. Zero or less means "expired now".
-            cookie.expires = Some(if age <= 0 {
-                SystemTime::UNIX_EPOCH
+            cookie.expires = if age <= 0 {
+                Some(SystemTime::UNIX_EPOCH)
             } else {
-                SystemTime::now() + Duration::from_secs(age as u64)
-            });
+                // A date past the range of `SystemTime` never comes.
+                SystemTime::now().checked_add(Duration::from_secs(age as u64))
+            };
         }
         let same = |c: &Cookie| c.name == cookie.name && c.domain == cookie.domain && c.path == cookie.path;
         let previous = self.cookies.iter().position(same);
@@ -310,6 +311,14 @@ mod tests {
         jar.set("c=3; Domain=127.0.0.1", &local);
         jar.set("d=4", &local);
         assert_eq!(jar.header_for(&local), "d=4");
+    }
+
+    #[test]
+    fn jar_keeps_a_cookie_with_a_huge_max_age() {
+        let url = url::Url::parse("http://localhost/").unwrap();
+        let mut jar = Jar::default();
+        jar.set(&format!("a=1; Max-Age={}", i64::MAX), &url);
+        assert_eq!(jar.header_for(&url), "a=1");
     }
 
     #[test]

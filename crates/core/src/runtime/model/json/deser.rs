@@ -197,221 +197,156 @@ fn preprocess_subflows(jv_root: JsonValue) -> crate::Result<JsonValue> {
     let elements = jv_root
         .as_array()
         .ok_or_else(|| PnexFlowError::BadFlowsJson("Cannot convert the value into an array".to_owned()))?;
-    let mut elements_to_delete = HashSet::new();
-
-    #[derive(Debug)]
-    struct SubflowPack<'a> {
-        subflow_id: &'a str,
-        instance: &'a JsonValue,
-        subflow: &'a JsonValue,
-        children: Vec<&'a JsonValue>,
-    }
-
-    let mut subflow_packs = Vec::new();
-
-    // Upstream keeps a subflow without an instance as a template that runs nothing. A subflow is
-    // live when an instance of it sits outside every subflow, or in a live subflow.
     let definitions: HashSet<&str> =
         elements.iter().filter(|x| x.get_str("type") == Some("subflow")).filter_map(|x| x.get_str("id")).collect();
-    let mut live: HashSet<&str> = HashSet::new();
-    loop {
-        let before = live.len();
-        for jv in elements.iter() {
-            if let Some(("subflow", subflow_id)) = jv.get_str("type").and_then(|x| x.split_once(':'))
-                && jv.get_str("z").is_none_or(|z| !definitions.contains(z) || live.contains(z))
-            {
-                live.insert(subflow_id);
-            }
-        }
-        if live.len() == before {
-            break;
-        }
-    }
-    let dead = |id: Option<&str>| id.is_some_and(|id| definitions.contains(id) && !live.contains(id));
-    for jv in elements.iter() {
-        let definition = jv.get_str("type") == Some("subflow");
-        if (definition && dead(jv.get_str("id"))) || dead(jv.get_str("z")) {
-            elements_to_delete.insert(jv);
-        }
-    }
 
-    // Find out all of subflow related elements
+    // Upstream keeps a subflow without an instance as a template that runs nothing: only the
+    // instances outside every subflow are expanded, and each one expands the instances it holds.
+    let mut new_elements = Vec::new();
+    let mut rest = Vec::new();
     for jv in elements.iter() {
-        if dead(jv.get_str("z")) {
+        if jv.get_str("type") == Some("subflow") || jv.get_str("z").is_some_and(|z| definitions.contains(z)) {
             continue;
         }
-        if let Some(("subflow", subflow_id)) = jv.get_str("type").and_then(|x| x.split_once(':')) {
-            let subflow = elements.iter().find(|x| x.get_str("id").is_some_and(|y| y == subflow_id)).ok_or(
-                PnexFlowError::BadFlowsJson(format!(
-                    "The cannot found the subflow for subflow instance node(id='{}', type='{}', name='{}')",
-                    subflow_id,
-                    jv.get_str_or("type", ""),
-                    jv.get_str_or("name", "")
-                )),
-            )?;
-
-            // All elements belongs to this flow
-            let children = elements.iter().filter(|x| x.get_str("z").is_some_and(|y| y == subflow_id)).collect();
-
-            let pack = SubflowPack { subflow_id, instance: jv, subflow, children };
-
-            elements_to_delete.insert(pack.instance);
-            elements_to_delete.insert(pack.subflow);
-            elements_to_delete.extend(pack.children.iter());
-
-            subflow_packs.push(pack);
+        if subflow_id_of(jv).is_some() {
+            expand_subflow_instance(jv.clone(), elements, &mut Vec::new(), &mut new_elements)?;
+        } else {
+            rest.push(jv.clone());
         }
     }
-
-    let mut new_elements = Vec::new();
-    let mut id_map: HashMap<String, String> = HashMap::new();
-
-    for pack in subflow_packs.iter() {
-        let subflow_new_id = ElementId::new();
-
-        // "subflow" element
-        {
-            let mut new_subflow = pack.subflow.clone();
-            let new_subflow_id = subflow_new_id.to_string();
-            new_subflow["id"] = JsonValue::String(new_subflow_id.clone());
-            id_map.insert(pack.subflow_id.to_string(), new_subflow_id);
-            new_elements.push(new_subflow);
-        }
-
-        // the fixed subflow instance node
-        {
-            let mut new_instance = pack.instance.clone();
-            // Keep the type the editor wrote: status and error sources report it.
-            new_instance["_red_type"] = new_instance["type"].clone();
-            new_instance["type"] = JsonValue::String(format!("subflow:{subflow_new_id}"));
-            new_elements.push(new_instance);
-        }
-
-        // The children elements in the subflow
-        for old_child in pack.children.iter() {
-            let old_child_id = old_child.get_str("id").ok_or_else(|| {
-                PnexFlowError::BadFlowsJson("A node inside a subflow must have a string 'id' property".to_owned())
-            })?;
-            let new_child_id = generate_new_xored_id(subflow_new_id, old_child_id)?;
-            let mut new_child = (*old_child).clone();
-            new_child["id"] = JsonValue::String(new_child_id.to_string());
-            id_map.insert(old_child_id.to_string(), new_child_id.to_string());
-            new_elements.push(new_child);
-        }
-    }
-
-    // Remap all known properties of the new elements
-    for node in new_elements.iter_mut() {
-        let node = node
-            .as_object_mut()
-            .ok_or_else(|| PnexFlowError::BadFlowsJson("A subflow element must be an object".to_owned()))?;
-
-        if let Some(JsonValue::String(pvalue)) = node.get_mut("z")
-            && let Some(new_id) = id_map.get(pvalue.as_str())
-        {
-            *pvalue = new_id.to_string();
-        }
-
-        if let Some(JsonValue::String(pvalue)) = node.get_mut("g")
-            && let Some(new_id) = id_map.get(pvalue.as_str())
-        {
-            *pvalue = new_id.to_string();
-        }
-
-        // Replace the nested flow instance `type` property
-        if let Some(JsonValue::String(pvalue)) = node.get_mut("type")
-            && let Some(("subflow", old_id)) = pvalue.split_once(':')
-            && let Some(new_id) = id_map.get(old_id)
-        {
-            *pvalue = format!("subflow:{new_id}");
-        }
-
-        // Node with `wires` property
-        if let Some(wires) = node.get_mut("wires").and_then(|x| x.as_array_mut()) {
-            for wire in wires {
-                let wire = wire.as_array_mut().ok_or_else(|| {
-                    PnexFlowError::BadFlowsJson("A 'wires' entry must be an array of node ids".to_owned())
-                })?;
-                for id in wire {
-                    if let JsonValue::String(pvalue) = id
-                        && let Some(new_id) = id_map.get(pvalue.as_str())
-                    {
-                        *pvalue = new_id.to_string();
-                    }
-                }
-            }
-        }
-
-        // Node with `scope` property
-        // TODO CHECK TYPE: complete/catch/status
-        if let Some(scope) = node.get_mut("scope").and_then(|x| x.as_array_mut()) {
-            for id in scope {
-                if let JsonValue::String(pvalue) = id
-                    && let Some(new_id) = id_map.get(pvalue.as_str())
-                {
-                    *pvalue = new_id.to_string();
-                }
-            }
-        }
-
-        // Node with `links` property
-        if let Some(links) = node.get_mut("links").and_then(|x| x.as_array_mut()) {
-            for id in links {
-                if let JsonValue::String(pvalue) = id
-                    && let Some(new_id) = id_map.get(pvalue.as_str())
-                {
-                    *pvalue = new_id.to_string();
-                }
-            }
-        }
-
-        // Replace the `in` property
-        if let Some(JsonValue::Array(in_props)) = node.get_mut("in") {
-            for in_item in in_props.iter_mut() {
-                let in_wires = in_item["wires"].as_array_mut().ok_or_else(|| {
-                    PnexFlowError::BadFlowsJson("A subflow 'in' port must have a 'wires' array".to_owned())
-                })?;
-                for wires_item in in_wires.iter_mut() {
-                    if let Some(JsonValue::String(pvalue)) = wires_item.get_mut("id")
-                        && let Some(new_id) = id_map.get(pvalue.as_str())
-                    {
-                        *pvalue = new_id.to_string();
-                    }
-                }
-            }
-        }
-
-        // Replace the `out` property
-        if let Some(JsonValue::Array(out_props)) = node.get_mut("out") {
-            for out_item in out_props.iter_mut() {
-                let out_wires = out_item["wires"].as_array_mut().ok_or_else(|| {
-                    PnexFlowError::BadFlowsJson("A subflow 'out' port must have a 'wires' array".to_owned())
-                })?;
-                for wires_item in out_wires.iter_mut() {
-                    if let Some(JsonValue::String(pvalue)) = wires_item.get_mut("id")
-                        && let Some(new_id) = id_map.get(pvalue.as_str())
-                    {
-                        *pvalue = new_id.to_string();
-                    }
-                }
-            }
-        }
-
-        // Replace the `status` property: the status output of the subflow
-        if let Some(JsonValue::Array(status_wires)) = node.get_mut("status").and_then(|s| s.get_mut("wires")) {
-            for wires_item in status_wires.iter_mut() {
-                if let Some(JsonValue::String(pvalue)) = wires_item.get_mut("id")
-                    && let Some(new_id) = id_map.get(pvalue.as_str())
-                {
-                    *pvalue = new_id.to_string();
-                }
-            }
-        }
-    }
-
-    new_elements.extend(elements.iter().filter(|x| !elements_to_delete.contains(x)).cloned());
+    new_elements.extend(rest);
 
     Ok(JsonValue::Array(new_elements))
+}
+
+/// The id of the definition when `node` is an instance of a subflow.
+fn subflow_id_of(node: &JsonValue) -> Option<&str> {
+    match node.get_str("type")?.split_once(':') {
+        Some(("subflow", subflow_id)) => Some(subflow_id),
+        _ => None,
+    }
+}
+
+/// Push a copy of the definition, the instance and a copy of each child, with ids of this instance
+/// only (upstream `Subflow`). `path` has the definitions being expanded.
+fn expand_subflow_instance(
+    mut instance: JsonValue,
+    elements: &[JsonValue],
+    path: &mut Vec<String>,
+    new_elements: &mut Vec<JsonValue>,
+) -> crate::Result<()> {
+    let subflow_id = subflow_id_of(&instance).unwrap_or_default().to_owned();
+    let mut subflow = elements
+        .iter()
+        .find(|x| x.get_str("type") == Some("subflow") && x.get_str("id") == Some(&subflow_id))
+        .cloned()
+        .ok_or_else(|| {
+            PnexFlowError::BadFlowsJson(format!(
+                "Cannot find the subflow of the subflow instance node(id='{}', type='{}', name='{}')",
+                instance.get_str_or("id", ""),
+                instance.get_str_or("type", ""),
+                instance.get_str_or("name", "")
+            ))
+        })?;
+    if path.contains(&subflow_id) {
+        return Err(PnexFlowError::BadFlowsJson(format!("The subflow '{subflow_id}' contains itself")).into());
+    }
+    let instance_id = instance
+        .get_str("id")
+        .ok_or_else(|| PnexFlowError::BadFlowsJson("A subflow instance must have a string 'id' property".to_owned()))?;
+
+    // Derived from the instance, so the contexts of the subflow and of its nodes survive a restart.
+    let subflow_new_id = parse_red_id_str(&format!("{instance_id}-{subflow_id}"))
+        .ok_or_else(|| PnexFlowError::BadFlowsJson(format!("Cannot parse id: '{instance_id}'")))?;
+    let mut id_map = HashMap::from([(subflow_id.clone(), subflow_new_id.to_string())]);
+    let children: Vec<JsonValue> = elements.iter().filter(|x| x.get_str("z") == Some(&subflow_id)).cloned().collect();
+    for child in children.iter() {
+        let old_child_id = child.get_str("id").ok_or_else(|| {
+            PnexFlowError::BadFlowsJson("A node inside a subflow must have a string 'id' property".to_owned())
+        })?;
+        id_map.insert(old_child_id.to_owned(), generate_new_xored_id(subflow_new_id, old_child_id)?.to_string());
+    }
+
+    // Keep the type the editor wrote: status and error sources report it.
+    instance["_red_type"] = instance["type"].clone();
+    instance["type"] = JsonValue::String(format!("subflow:{subflow_new_id}"));
+    remap_subflow_element(&mut subflow, &id_map)?;
+    new_elements.push(subflow);
+    new_elements.push(instance);
+
+    path.push(subflow_id);
+    let mut nested = Vec::new();
+    for mut child in children {
+        remap_subflow_element(&mut child, &id_map)?;
+        if subflow_id_of(&child).is_some() {
+            nested.push(child);
+        } else {
+            new_elements.push(child);
+        }
+    }
+    for child in nested {
+        expand_subflow_instance(child, elements, path, new_elements)?;
+    }
+    path.pop();
+    Ok(())
+}
+
+/// Replace the ids of `id_map` in a definition or in a child of it.
+fn remap_subflow_element(node: &mut JsonValue, id_map: &HashMap<String, String>) -> crate::Result<()> {
+    let remap = |value: &mut JsonValue| {
+        if let JsonValue::String(id) = value
+            && let Some(new_id) = id_map.get(id.as_str())
+        {
+            *id = new_id.clone();
+        }
+    };
+    let node = node
+        .as_object_mut()
+        .ok_or_else(|| PnexFlowError::BadFlowsJson("A subflow element must be an object".to_owned()))?;
+
+    // Upstream `remapSubflowNodes`: any property can name a node of the subflow (`z`, `g`, the
+    // config node of a node).
+    for (_, value) in node.iter_mut() {
+        remap(value);
+    }
+
+    if let Some(wires) = node.get_mut("wires").and_then(|x| x.as_array_mut()) {
+        for wire in wires {
+            wire.as_array_mut()
+                .ok_or_else(|| PnexFlowError::BadFlowsJson("A 'wires' entry must be an array of node ids".to_owned()))?
+                .iter_mut()
+                .for_each(remap);
+        }
+    }
+
+    // `scope`: complete, catch and status. `links`: the link nodes. `nodes`: the groups.
+    for key in ["scope", "links", "nodes"] {
+        if let Some(ids) = node.get_mut(key).and_then(|x| x.as_array_mut()) {
+            ids.iter_mut().for_each(remap);
+        }
+    }
+
+    // The ports of a definition
+    for key in ["in", "out"] {
+        if let Some(JsonValue::Array(ports)) = node.get_mut(key) {
+            for port in ports.iter_mut() {
+                port.get_mut("wires")
+                    .and_then(|x| x.as_array_mut())
+                    .ok_or_else(|| {
+                        PnexFlowError::BadFlowsJson(format!("A subflow '{key}' port must have a 'wires' array"))
+                    })?
+                    .iter_mut()
+                    .filter_map(|wire| wire.get_mut("id"))
+                    .for_each(remap);
+            }
+        }
+    }
+
+    // The status output of a definition
+    if let Some(JsonValue::Array(wires)) = node.get_mut("status").and_then(|s| s.get_mut("wires")) {
+        wires.iter_mut().filter_map(|wire| wire.get_mut("id")).for_each(remap);
+    }
+    Ok(())
 }
 
 fn generate_new_xored_id(subflow_id: ElementId, old_id: &str) -> crate::Result<ElementId> {
@@ -931,5 +866,59 @@ mod stable_id_tests {
     fn a_non_hex_id_maps_to_the_same_id_on_each_build() {
         // FNV-1a 64 of "n1".
         assert_eq!(parse_red_id_str("n1"), Some(ElementId::from(0x08b3_7b07_b558_d4c0u64)));
+    }
+
+    /// Two instances of a subflow that holds an instance of another one and a config node.
+    fn nested_subflows() -> JsonValue {
+        serde_json::json!([
+            { "id": "100", "type": "tab" },
+            { "id": "1", "z": "100", "type": "subflow:a0", "wires": [["3"]] },
+            { "id": "2", "z": "100", "type": "subflow:a0", "wires": [["3"]] },
+            { "id": "3", "z": "100", "type": "test-once" },
+            { "id": "a0", "type": "subflow", "in": [{ "wires": [{ "id": "a1" }] }],
+              "out": [{ "wires": [{ "id": "a1", "port": 0 }] }] },
+            { "id": "a1", "z": "a0", "type": "subflow:b0", "wires": [[]] },
+            { "id": "a2", "z": "a0", "type": "mqtt in", "broker": "a3", "wires": [["a1"]] },
+            { "id": "a3", "z": "a0", "type": "mqtt-broker" },
+            { "id": "b0", "type": "subflow", "in": [{ "wires": [{ "id": "b1" }] }],
+              "out": [{ "wires": [{ "id": "b1", "port": 0 }] }] },
+            { "id": "b1", "z": "b0", "type": "junction", "wires": [[]] }
+        ])
+    }
+
+    #[test]
+    fn each_subflow_instance_has_its_own_stable_ids() {
+        let expanded = preprocess_subflows(nested_subflows()).unwrap();
+        assert_eq!(expanded, preprocess_subflows(nested_subflows()).unwrap(), "the same ids on each load");
+
+        let elements = expanded.as_array().unwrap();
+        let ids: HashSet<&str> = elements.iter().filter_map(|x| x.get_str("id")).collect();
+        assert_eq!(ids.len(), elements.len(), "{expanded:#}");
+        // The tab, node 3 and, for each instance: itself, a0, a1, a2, a3, b0 and b1.
+        assert_eq!(elements.len(), 2 + 2 * 7);
+
+        let find = |id: &str| elements.iter().find(|x| x.get_str("id") == Some(id)).unwrap();
+        for instance in ["1", "2"] {
+            let outer = find(subflow_id_of(find(instance)).unwrap());
+            let nested = find(outer["in"][0]["wires"][0]["id"].as_str().unwrap());
+            assert_eq!(nested["z"], outer["id"]);
+            assert_eq!(nested["_red_type"].as_str().and_then(|t| t.split_once(':')).unwrap().0, "subflow");
+            let inner = find(subflow_id_of(nested).unwrap());
+            let junction = find(inner["out"][0]["wires"][0]["id"].as_str().unwrap());
+            assert_eq!(junction["z"], inner["id"]);
+            let mqtt = elements.iter().find(|x| x["type"] == "mqtt in" && x["z"] == outer["id"]).unwrap();
+            assert_eq!(mqtt["wires"][0][0], nested["id"]);
+            assert_eq!(find(mqtt["broker"].as_str().unwrap())["z"], outer["id"]);
+        }
+    }
+
+    #[test]
+    fn a_subflow_that_contains_itself_is_refused() {
+        let flows = serde_json::json!([
+            { "id": "1", "z": "100", "type": "subflow:a0", "wires": [] },
+            { "id": "a0", "type": "subflow", "in": [], "out": [] },
+            { "id": "a1", "z": "a0", "type": "subflow:a0", "wires": [] }
+        ]);
+        assert!(preprocess_subflows(flows).unwrap_err().to_string().contains("contains itself"));
     }
 }

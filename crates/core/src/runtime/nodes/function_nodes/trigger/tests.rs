@@ -117,6 +117,22 @@ async fn test_trigger_node_reset() {
     assert_eq!(msgs[1]["payload"], "1".into());
 }
 
+/// A repeat (negative duration) sends each new message, then repeats the last one.
+#[tokio::test]
+async fn a_new_message_replaces_the_one_that_repeats() {
+    let flows = json!([
+        {"id": "100", "type": "tab"},
+        {"id": "1", "type": "trigger", "z": "100", "wires": [["2"]],
+         "op1": "", "op1type": "pay", "op2type": "nul", "duration": "-50"},
+        {"id": "2", "z": "100", "type": "test-once"},
+    ]);
+    let msgs = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "a"}], ["1", {"payload": "b"}]])).unwrap();
+    let engine = crate::runtime::engine::build_test_engine(flows).unwrap();
+    let msgs = engine.run_once_with_inject(4, std::time::Duration::from_secs(2), msgs).await.unwrap();
+    let payloads: Vec<_> = msgs.iter().map(|msg| msg["payload"].as_str().unwrap()).collect();
+    assert_eq!(payloads, ["a", "b", "b", "b"]);
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_trigger_node_configured_outputs() {
     let flows_json = json!([

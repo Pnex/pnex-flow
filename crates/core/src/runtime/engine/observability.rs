@@ -48,6 +48,13 @@ impl Engine {
         metrics
     }
 
+    /// The flows of the last load or deploy, without their credentials.
+    pub fn deployed_flows(&self) -> Option<serde_json::Value> {
+        let mut flows = self.inner.deployed_json.lock().expect("deployed json lock").clone()?;
+        crate::runtime::credentials::strip_credentials(&mut flows);
+        Some(flows)
+    }
+
     pub fn find_flow_node_by_name(&self, name: &str) -> crate::Result<Option<Arc<dyn FlowNodeBehavior>>> {
         let mut found: Option<Arc<dyn FlowNodeBehavior>> = None;
         for entry in self.inner.flows.iter() {
@@ -70,19 +77,6 @@ impl Engine {
 
     pub fn find_global_node_by_id(&self, id: &ElementId) -> Option<Arc<dyn GlobalNodeBehavior>> {
         self.inner.global_nodes.get(id).or_else(|| self.inner.flow_config_nodes.get(id)).map(|x| x.value().clone())
-    }
-
-    pub fn find_global_node_by_name(&self, name: &str) -> crate::Result<Option<Arc<dyn GlobalNodeBehavior>>> {
-        let mut iter =
-            self.inner.global_nodes.iter().chain(self.inner.flow_config_nodes.iter()).filter(|val| val.name() == name);
-        let nfound = iter.clone().count();
-        if nfound == 1 {
-            Ok(iter.next().map(|x| x.clone()))
-        } else if nfound == 0 {
-            Ok(None)
-        } else {
-            Err(PnexFlowError::InvalidOperation(format!("There are multiple global nodes with name '{name}'")).into())
-        }
     }
 
     pub fn get_envs(&self) -> RedEnvs {

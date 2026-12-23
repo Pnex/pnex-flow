@@ -223,6 +223,18 @@ impl Engine {
         project_key: Option<Option<String>>,
         elcfg: Option<config::Config>,
     ) -> crate::Result<Engine> {
+        Self::load(reg, json, credentials, project_key, elcfg, false)
+    }
+
+    /// `skip_failed`: a node that cannot be built is logged and left out, as upstream `createNode`.
+    fn load(
+        reg: &RegistryHandle,
+        json: serde_json::Value,
+        credentials: serde_json::Value,
+        project_key: Option<Option<String>>,
+        elcfg: Option<config::Config>,
+        skip_failed: bool,
+    ) -> crate::Result<Engine> {
         crate::runtime::flows_util::validate_config(json.as_array().map(Vec::as_slice).unwrap_or_default())?;
         let mut credentials = Self::new_credentials(reg, credentials, project_key, elcfg.as_ref());
         let mut json = json;
@@ -299,13 +311,15 @@ impl Engine {
         };
 
         engine.set_active_config(&active_json, reg);
-        engine.clone().load_global_nodes(json_values.global_nodes, reg.clone(), elcfg.as_ref())?;
-        engine.clone().load_flows(json_values.flows, reg, elcfg.as_ref())?;
+        engine.clone().load_global_nodes(json_values.global_nodes, reg.clone(), elcfg.as_ref(), skip_failed)?;
+        engine.clone().load_flows(json_values.flows, reg, elcfg.as_ref(), skip_failed)?;
 
         log::debug!("Loaded flow revision: {}", hex::encode(&flows_hash));
         Ok(engine)
     }
 
+    /// The engine of the saved flows at the start of the runtime. A node that cannot be built is logged and
+    /// left out, and the other nodes run. The other constructors, and a deploy, give the error instead.
     pub async fn with_flows_file(
         reg: &RegistryHandle,
         flows_json_path: &str,
@@ -321,10 +335,12 @@ impl Engine {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => serde_json::json!({}),
             Err(e) => return Err(e.into()),
         };
-        let engine = Self::with_json_and_credentials(reg, json, credentials, elcfg)?;
+        let web = elcfg.as_ref().and_then(|cfg| cfg.get::<serde_json::Value>("web").ok()).unwrap_or_default();
+        let read_only = web.get("readOnly") == Some(&serde_json::Value::Bool(true));
+        let pretty = web.get("flowFilePretty") != Some(&serde_json::Value::Bool(false));
+        let engine = Self::load(reg, json, credentials, None, elcfg, true)?;
         engine.set_credentials_writer(move |credentials| {
-            let text = serde_json::to_string_pretty(credentials)?;
-            Ok(crate::utils::write_file_atomic(&cred_path, text.as_bytes())?)
+            crate::runtime::storage::util::write_user_json(&cred_path, credentials, read_only, pretty)
         });
         Ok(engine)
     }
@@ -449,11 +465,12 @@ impl Engine {
         flow_cfg: Vec<RedFlowConfig>,
         reg: &RegistryHandle,
         elcfg: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<()> {
         // load flows
         for flow_config in flow_cfg.into_iter() {
             log::info!("---- Loading flow/subflow: (id='{}', label='{}')...", flow_config.id, flow_config.label);
-            let flow = Flow::new(self, flow_config, reg, elcfg)?;
+            let flow = Flow::new(self, flow_config, reg, elcfg, skip_failed)?;
             {
                 // register all nodes
                 for fnode in flow.get_all_flow_nodes().iter() {
@@ -477,6 +494,7 @@ impl Engine {
         node_configs: Vec<RedGlobalNodeConfig>,
         reg: RegistryHandle,
         settings: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<()> {
         for global_config in node_configs.into_iter() {
             let node_type_name = global_config.type_name.as_str();
@@ -505,7 +523,14 @@ impl Engine {
                     // A config node in a tab is built by its flow, with the env of the flow.
                     let mut global_config = global_config.clone();
                     crate::runtime::eval::map_env_var_properties(&mut global_config.rest, &|name| self.get_env(name));
-                    factory(self, &global_config, settings)?
+                    match factory(self, &global_config, settings) {
+                        Ok(node) => node,
+                        Err(e) if skip_failed => {
+                            log::error!("Failed to build global node(id='{}'): {e}", global_config.id);
+                            continue;
+                        }
+                        Err(e) => return Err(e),
+                    }
                 }
                 _ => {
                     return Err(PnexFlowError::NotSupported(format!(
@@ -533,22 +558,6 @@ impl Engine {
             Ok(())
         } else {
             Err(PnexFlowError::BadArgument("flow_id")).with_context(|| format!("Can not found flow_id: {flow_id}"))
-        }
-    }
-
-    pub async fn forward_msg_to_link_in(
-        &self,
-        link_in_id: &ElementId,
-        msg: MsgHandle,
-        cancel: CancellationToken,
-    ) -> crate::Result<()> {
-        let flow = { self.inner.flows.get(link_in_id).as_deref().cloned() };
-        if let Some(flow) = flow {
-            flow.inject_msg(msg, cancel.clone()).await?;
-            Ok(())
-        } else {
-            Err(PnexFlowError::BadArgument("link_in_id"))
-                .with_context(|| format!("Can not found `link id`: {link_in_id}"))
         }
     }
 
@@ -1036,5 +1045,130 @@ mod tests {
         let flow = engine.get_flow(&"100".parse().expect("valid flow id")).expect("The flow must be loaded");
         assert_eq!(flow.settings().node_message_buffer_max_length, 2);
         engine.stop().await.unwrap();
+    }
+
+    /// A node that waits on the full queue of its catch node goes on when a deploy replaces that catch node.
+    #[cfg(feature = "js")]
+    #[tokio::test]
+    async fn a_node_goes_on_when_its_full_catch_node_is_redeployed() {
+        let flows = |name: &str| {
+            json!([
+                { "id": "100", "type": "tab" },
+                { "id": "1", "z": "100", "type": "function", "func": "throw new Error('boom');", "wires": [] },
+                { "id": "2", "z": "100", "type": "catch", "name": name, "scope": null, "wires": [["3"]] },
+                { "id": "3", "z": "100", "type": "test-once" }
+            ])
+        };
+        let elcfg = config::Config::builder().set_override("runtime.flow.node_msg_queue_capacity", 1i64).unwrap();
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = Engine::with_json(&registry, flows("a"), Some(elcfg.build().unwrap())).unwrap();
+        engine.start().await.unwrap();
+        // The catch node takes nothing more: the first error fills its queue, the second one waits.
+        engine.get_flow(&"100".parse().unwrap()).unwrap().stop_node_list(&["2".parse().unwrap()]).await;
+        let inject = || Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "x"}]])).unwrap().remove(0);
+        for _ in 0..2 {
+            let (id, msg) = inject();
+            engine.inject_msg(&id, MsgHandle::new(msg), CancellationToken::new()).await.unwrap();
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+
+        engine.deploy_flows(flows("b"), &registry, None, DeploymentType::Nodes).await.unwrap();
+        let msgs = engine.inject_and_collect(1, Duration::from_secs(5), vec![inject()]).await.unwrap();
+        assert!(msgs[0].get("error").is_some());
+        engine.stop().await.unwrap();
+    }
+
+    /// A context store that cannot write its files stops with an error in the log, as upstream: the
+    /// engine starts again, and the values are still there.
+    #[tokio::test]
+    async fn an_engine_that_cannot_save_its_context_starts_again() {
+        let dir = std::env::temp_dir().join(format!("pnex-flow-stop-{}", uuid::Uuid::new_v4().simple()));
+        let elcfg = config::Config::builder()
+            .set_override("runtime.context.default", "file")
+            .unwrap()
+            .set_override("runtime.context.stores.file.provider", "localfilesystem")
+            .unwrap()
+            .set_override("runtime.context.stores.file.dir", dir.to_str().unwrap())
+            .unwrap()
+            .build()
+            .unwrap();
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = Engine::with_json(&registry, json!([{ "id": "100", "type": "tab" }]), Some(elcfg)).unwrap();
+        engine.start().await.unwrap();
+        let store = engine.get_context_manager().store_or_default(None);
+        let key = propex::parse("k").unwrap();
+        store.set_one("global", &key, "new".into()).await.unwrap();
+
+        // A file where the directory of the scope must be.
+        let scope_dir = dir.join("context").join("global");
+        std::fs::write(&scope_dir, "").unwrap();
+        engine.stop().await.unwrap();
+        assert!(!engine.is_running());
+
+        std::fs::remove_file(&scope_dir).unwrap();
+        std::fs::create_dir(&scope_dir).unwrap();
+        std::fs::write(scope_dir.join("global.json"), r#"{"k": "old"}"#).unwrap();
+        engine.start().await.unwrap();
+        assert!(engine.is_running());
+        assert_eq!(store.get_one("global", &key).await.unwrap(), Variant::from("new"));
+        engine.stop().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Upstream `createNode` logs the error of a node and starts the others. A deploy still gives the error.
+    #[cfg(feature = "nodes_http")]
+    #[tokio::test]
+    async fn a_node_that_cannot_be_built_does_not_stop_the_start() {
+        let file = std::env::temp_dir().join(format!("pnex-flow-start-{}.json", uuid::Uuid::new_v4().simple()));
+        let flows = json!([
+            { "id": "100", "type": "tab" },
+            { "id": "1", "z": "100", "type": "change", "rules": [], "wires": [["2", "3"]] },
+            { "id": "2", "z": "100", "type": "test-once" },
+            { "id": "3", "z": "100", "type": "http in", "url": "/b", "port": 1880, "wires": [] }
+        ]);
+        std::fs::write(&file, flows.to_string()).unwrap();
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = Engine::with_flows_file(&registry, file.to_str().unwrap(), None).await.unwrap();
+        let inject = || Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "x"}]])).unwrap();
+        // The second start builds the flows again.
+        for _ in 0..2 {
+            let msgs = engine.run_once_with_inject(1, Duration::from_secs(5), inject()).await.unwrap();
+            assert_eq!(msgs.len(), 1);
+        }
+        engine.start().await.unwrap();
+        assert!(engine.deploy_flows(flows.clone(), &registry, None, DeploymentType::Full).await.is_err());
+        let msgs = engine.inject_and_collect(1, Duration::from_secs(5), inject()).await.unwrap();
+        assert_eq!(msgs.len(), 1, "the flows from before the deploy run again");
+        engine.stop().await.unwrap();
+        assert!(Engine::with_json(&registry, flows, None).is_err(), "an embedder gets the error");
+        let _ = std::fs::remove_file(&file);
+    }
+
+    /// A refreshed OAuth2 token follows the same rules as a deploy.
+    #[cfg(feature = "nodes_connectors")]
+    #[tokio::test]
+    async fn the_credentials_writer_keeps_a_backup_and_respects_read_only() {
+        let dir = std::env::temp_dir().join(format!("pnex-flow-cred-{}", uuid::Uuid::new_v4().simple()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (file, cred) = (dir.join("flows.json"), dir.join("flows_cred.json"));
+        std::fs::write(&file, "[]").unwrap();
+        let old = r#"{"1":{"token":"old"}}"#;
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        for read_only in [true, false] {
+            std::fs::write(&cred, old).unwrap();
+            let config = config::Config::builder()
+                .set_override("web.readOnly", read_only)
+                .and_then(|c| c.set_override("credentialSecret", false))
+                .and_then(|c| c.build())
+                .unwrap();
+            let engine = Engine::with_flows_file(&registry, file.to_str().unwrap(), Some(config)).await.unwrap();
+            engine.inner.credentials.lock().unwrap().add("1", json!({"token": "old"}));
+            let new = json!({"token": "new"}).as_object().cloned().unwrap();
+            engine.update_node_credentials("1", new).unwrap();
+            let text = std::fs::read_to_string(&cred).unwrap();
+            assert_eq!(text == old, read_only, "{text}");
+            assert_eq!(dir.join(".flows_cred.json.backup").exists(), !read_only);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -14,6 +14,7 @@ use serde_json::{Map, Value, json};
 
 use pnex_flow_core::runtime::engine::DeploymentType;
 use pnex_flow_core::runtime::model::ElementId;
+use pnex_flow_core::runtime::storage::util;
 
 use crate::handlers::{ApiError, WebState};
 
@@ -29,27 +30,28 @@ async fn load_flows_from_file(file_path: &StdPath) -> anyhow::Result<Vec<Value>>
     Ok(serde_json::from_str(&content)?)
 }
 
-/// Save flows to a JSON file
-async fn save_flows_to_file(flows: &[Value], file_path: &StdPath) -> anyhow::Result<()> {
-    let flows_json = serde_json::to_string_pretty(flows)?;
-    if let Some(parent) = file_path.parent() {
-        tokio::fs::create_dir_all(parent).await?;
-    }
-    let path = file_path.to_owned();
-    tokio::task::spawn_blocking(move || pnex_flow_core::utils::write_file_atomic(&path, flows_json.as_bytes()))
-        .await??;
-    Ok(())
+fn read_only(state: &WebState) -> bool {
+    state.settings.get("readOnly") == Some(&Value::Bool(true))
+}
+
+fn pretty(state: &WebState) -> bool {
+    state.settings.get("flowFilePretty") != Some(&Value::Bool(false))
+}
+
+/// Write a file of the user directory as the storage does: a backup of the old file, and nothing with
+/// `readOnly`. The JSON is indented unless `flowFilePretty` is `false`.
+async fn save_json(state: &WebState, path: std::path::PathBuf, value: Value) -> anyhow::Result<()> {
+    let (read_only, pretty) = (read_only(state), pretty(state));
+    tokio::task::spawn_blocking(move || util::write_user_json(&path, &value, read_only, pretty)).await?
 }
 
 /// Write `flows_cred.json` beside the flows file when the deploy changed the credentials.
 async fn save_credentials(state: &WebState, flows_path: &StdPath) -> anyhow::Result<()> {
     let Some(engine) = state.engine.read().await.clone() else { return Ok(()) };
     let path = pnex_flow_core::runtime::credentials::credentials_file_path(flows_path);
+    let (read_only, pretty) = (read_only(state), pretty(state));
     tokio::task::spawn_blocking(move || {
-        engine.write_credentials_if_dirty(|credentials| {
-            let text = serde_json::to_string_pretty(credentials)?;
-            Ok(pnex_flow_core::utils::write_file_atomic(&path, text.as_bytes())?)
-        })
+        engine.write_credentials_if_dirty(|credentials| util::write_user_json(&path, credentials, read_only, pretty))
     })
     .await?
 }
@@ -61,6 +63,13 @@ async fn flows_path(state: &WebState) -> Result<std::path::PathBuf, ApiError> {
 
 /// The flows of the runtime (upstream `activeConfig.flows`), with their credentials stripped.
 async fn active_flows(state: &WebState) -> Result<Vec<Value>, ApiError> {
+    // With `readOnly`, the files do not have the deployed flows.
+    if read_only(state)
+        && let Some(engine) = state.engine.read().await.as_ref()
+        && let Some(Value::Array(flows)) = engine.deployed_flows()
+    {
+        return Ok(flows);
+    }
     let flows = match state.storage.clone().filter(|s| s.projects().is_some()) {
         // With Projects, the flows of the active project: a project that cannot load gives none.
         Some(storage) => tokio::task::spawn_blocking(move || storage.get_flows())
@@ -86,9 +95,35 @@ async fn current_rev(state: &WebState) -> String {
     }
 }
 
+/// The deploy lock (`WebState::deploy_lock`), held for the whole deploy.
+type DeployLock = tokio::sync::OwnedMutexGuard<()>;
+
+/// Runs `work` to its end in a task of its own. The server drops the future of a request when its client
+/// goes away: a deploy cut there leaves stopped flows, or flows that are not in the file.
+async fn detached<T: Send + 'static>(
+    lock: DeployLock,
+    work: impl Future<Output = Result<T, ApiError>> + Send + 'static,
+) -> Result<T, ApiError> {
+    let task = tokio::spawn(async move {
+        let _lock = lock;
+        work.await
+    });
+    task.await.map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
+}
+
+async fn set_flows(
+    state: &Arc<WebState>,
+    lock: DeployLock,
+    flows: Vec<Value>,
+    deployment_type: DeploymentType,
+) -> Result<String, ApiError> {
+    let state = state.clone();
+    detached(lock, async move { apply_flows(&state, flows, deployment_type).await }).await
+}
+
 /// Upstream `runtime.flows.setFlows`: save the flows, deploy them, save their credentials and
 /// notify the editor. Returns the revision.
-async fn set_flows(state: &WebState, flows: Vec<Value>, deployment_type: DeploymentType) -> Result<String, ApiError> {
+async fn apply_flows(state: &WebState, flows: Vec<Value>, deployment_type: DeploymentType) -> Result<String, ApiError> {
     pnex_flow_core::runtime::flows_util::validate_config(&flows)
         .map_err(|e| ApiError::bad_request(e.code, e.message))?;
     if let Some(storage) = state.storage.clone().filter(|s| s.projects().is_some()) {
@@ -99,7 +134,7 @@ async fn set_flows(state: &WebState, flows: Vec<Value>, deployment_type: Deploym
     let mut stored = Value::Array(flows.clone());
     pnex_flow_core::runtime::credentials::strip_credentials(&mut stored);
     let save = || async {
-        save_flows_to_file(stored.as_array().map(Vec::as_slice).unwrap_or_default(), &path)
+        save_json(state, path.clone(), stored.clone())
             .await
             .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))
     };
@@ -131,6 +166,12 @@ async fn set_project_flows(
 ) -> Result<String, ApiError> {
     let mut stored = Value::Array(flows.clone());
     pnex_flow_core::runtime::credentials::strip_credentials(&mut stored);
+    // The storage refuses to save during a merge: refuse before the flows change.
+    let task_storage = storage.clone();
+    tokio::task::spawn_blocking(move || task_storage.projects().map_or(Ok(()), |p| p.check_deploy()))
+        .await
+        .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
+        .map_err(ApiError::from)?;
     state.deploy_flows(Value::Array(flows), deployment_type).await.map_err(|e| {
         log::warn!("Error saving flows: {e}");
         ApiError::bad_request("unexpected_error", e.to_string())
@@ -154,6 +195,49 @@ async fn set_project_flows(
                 .map_err(|e| failed.map_or_else(|| ApiError::from(e), ApiError::from))
         });
         written.await.map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))??;
+    }
+    let rev = current_rev(state).await;
+    state.comms.send_deploy_notification(true, Some(&rev)).await;
+    Ok(rev)
+}
+
+/// Upstream `flows.load(true)`, the `reload` deploy: read the flows and the credentials of the storage, and
+/// start them. Nothing is saved. Flows that cannot be read leave the running flows.
+async fn reload_flows(state: &WebState) -> Result<String, ApiError> {
+    if let Some(storage) = state.storage.clone().filter(|s| s.projects().is_some()) {
+        tokio::task::spawn_blocking(move || storage.get_flows())
+            .await
+            .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
+            .map_err(ApiError::from)?;
+        state.reload_flows_from_storage(false, true).await?;
+    } else {
+        let path = flows_path(state).await?;
+        let flows =
+            load_flows_from_file(&path).await.map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
+        pnex_flow_core::runtime::flows_util::validate_config(&flows)
+            .map_err(|e| ApiError::bad_request(e.code, e.message))?;
+        let engine = state.engine.read().await.clone();
+        if let Some(engine) = engine {
+            let credentials = tokio::task::spawn_blocking(move || {
+                let path = pnex_flow_core::runtime::credentials::credentials_file_path(&path);
+                util::read_file(&path, &util::backup_filename(&path), json!({}), "credentials")
+            })
+            .await
+            .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
+            let mut notification = json!({});
+            if let Err(e) = engine.load_credentials(credentials) {
+                log::warn!("Error loading flows: {e}");
+                notification = json!({"type": "warning", "error": "credentials_load_failed_reset",
+                    "text": "notification.warnings.credentials_load_failed_reset"});
+            }
+            state.comms.publish("notification/runtime-state", &notification, true).await;
+            state
+                .deploy_flows(Value::Array(flows), DeploymentType::Full)
+                .await
+                .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
+        } else {
+            restart_engine_if_available(state).await;
+        }
     }
     let rev = current_rev(state).await;
     state.comms.send_deploy_notification(true, Some(&rev)).await;
@@ -226,12 +310,10 @@ pub async fn post_flows(
     if header != "reload" && !is_json {
         return Ok(StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response());
     }
-    let _deploy = state.deploy_lock.lock().await;
+    let lock = state.deploy_lock.clone().lock_owned().await;
     let rev = if header == "reload" {
-        let flows = load_flows_from_file(&flows_path(&state).await?)
-            .await
-            .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?;
-        set_flows(&state, flows, DeploymentType::Full).await?
+        let state = state.clone();
+        detached(lock, async move { reload_flows(&state).await }).await?
     } else {
         let deployment_type: DeploymentType = header
             .parse()
@@ -271,7 +353,7 @@ pub async fn post_flows(
                 }
             }
         }
-        set_flows(&state, flows, deployment_type).await?
+        set_flows(&state, lock, flows, deployment_type).await?
     };
     if version == "v1" {
         Ok(StatusCode::NO_CONTENT.into_response())
@@ -301,12 +383,21 @@ pub async fn post_flows_state(
     let requested = payload.get("state").and_then(Value::as_str).unwrap_or_default();
     let engine = state.engine.read().await.clone();
     let engine = engine.ok_or_else(|| ApiError::bad_request("unexpected_error", "Runtime not started"))?;
-    match requested {
-        "start" if !engine.is_running() => engine.start().await?,
-        "stop" if engine.is_running() => engine.stop().await?,
-        "start" | "stop" => {}
+    let start = match requested {
+        "start" => true,
+        "stop" => false,
         _ => return Err(ApiError::bad_request("invalid_run_state", "Cannot set runtime state. Invalid state")),
-    }
+    };
+    let lock = state.deploy_lock.clone().lock_owned().await;
+    detached(lock, async move {
+        match start {
+            true if !engine.is_running() => engine.start().await?,
+            false if engine.is_running() => engine.stop().await?,
+            _ => {}
+        }
+        Ok(())
+    })
+    .await?;
     let current = flows_state(&state).await;
     state.comms.publish("notification/runtime-state", &json!({"state": current, "deploy": false}), true).await;
     Ok(Json(json!({ "state": current })))
@@ -435,7 +526,7 @@ pub async fn post_flow(
     Extension(state): Extension<Arc<WebState>>,
     Json(flow): Json<Value>,
 ) -> Result<Json<Value>, ApiError> {
-    let _deploy = state.deploy_lock.lock().await;
+    let lock = state.deploy_lock.clone().lock_owned().await;
     if flow.get("nodes").is_none() {
         return Err(ApiError::bad_request("unexpected_error", "missing nodes property"));
     }
@@ -461,7 +552,7 @@ pub async fn post_flow(
         added.push(node);
     }
     config.extend(added);
-    set_flows(&state, config, DeploymentType::Flows).await?;
+    set_flows(&state, lock, config, DeploymentType::Flows).await?;
     Ok(Json(json!({ "id": id })))
 }
 
@@ -472,7 +563,7 @@ pub async fn put_flow(
     Path(id): Path<String>,
     Json(flow): Json<Value>,
 ) -> Result<Json<Value>, ApiError> {
-    let _deploy = state.deploy_lock.lock().await;
+    let lock = state.deploy_lock.clone().lock_owned().await;
     let config = active_flows(&state).await?;
     let is_tab =
         |z: &str| config.iter().any(|n| n.get("type") == Some(&json!("tab")) && n.get("id") == Some(&json!(z)));
@@ -512,7 +603,7 @@ pub async fn put_flow(
         }
     }
     new_config.extend(nodes);
-    set_flows(&state, new_config, DeploymentType::Flows).await?;
+    set_flows(&state, lock, new_config, DeploymentType::Flows).await?;
     Ok(Json(json!({ "id": id })))
 }
 
@@ -521,7 +612,7 @@ pub async fn delete_flow(
     Extension(state): Extension<Arc<WebState>>,
     Path(id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    let _deploy = state.deploy_lock.lock().await;
+    let lock = state.deploy_lock.clone().lock_owned().await;
     if id == "global" {
         return Err(ApiError::bad_request("unexpected_error", "not allowed to remove global"));
     }
@@ -531,6 +622,6 @@ pub async fn delete_flow(
     }
     let new_config =
         config.into_iter().filter(|n| n.get("z") != Some(&json!(id)) && n.get("id") != Some(&json!(id))).collect();
-    set_flows(&state, new_config, DeploymentType::Flows).await?;
+    set_flows(&state, lock, new_config, DeploymentType::Flows).await?;
     Ok(StatusCode::NO_CONTENT)
 }

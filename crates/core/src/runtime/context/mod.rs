@@ -577,10 +577,6 @@ impl ContextManager {
         c
     }
 
-    pub fn get_default_store(&self) -> &ContextStoreHandle {
-        &self.default_store
-    }
-
     /// A context made before, by its scope.
     pub fn get_context(&self, scope: &str) -> Option<Context> {
         self.contexts.get(scope).map(|c| c.value().clone())
@@ -631,13 +627,6 @@ impl ContextManager {
         self.delete_context(GLOBAL_CONTEXT_NAME).await
     }
 
-    pub fn get_context_store<'a>(&'a self, store_name: &str) -> Option<&'a ContextStoreHandle> {
-        match store_name {
-            DEFAULT_STORE_NAME | DEFAULT_STORE_NAME_ALIAS | "" => Some(&self.default_store),
-            _ => self.stores.get(store_name),
-        }
-    }
-
     /// Open every configured store, the way Node-RED's context loader does on startup.
     ///
     /// A store that persists its scopes (`localfilesystem`) loads them here, so this has to
@@ -651,10 +640,12 @@ impl ContextManager {
 
     /// Close every configured store, flushing whatever the persistent ones still hold.
     pub async fn close_all(&self) -> crate::Result<()> {
+        let mut result = Ok(());
         for (name, store) in self.stores.iter() {
-            store.close().await.with_context(|| format!("Cannot close the context store '{name}'"))?;
+            let closed = store.close().await.with_context(|| format!("Cannot close the context store '{name}'"));
+            result = result.and(closed);
         }
-        Ok(())
+        result
     }
 
     /// Drop the scopes that no longer belong to a deployed node or flow.

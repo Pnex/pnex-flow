@@ -97,7 +97,10 @@ impl InjectNode {
         let cron_job_stop_token = stop_token.clone();
         let self1 = Arc::clone(&self);
 
-        let cron_job_result = Job::new_async(self.config.crontab.as_str(), move |_, _| {
+        // Upstream runs the schedule in the time zone of the host.
+        // shortcut: the scheduler reads the UTC offset once, so a change to or from summer time moves the
+        // schedule by one hour until the next deploy. Schedule here when a flow must follow it.
+        let cron_job_result = Job::new_async_tz(self.config.crontab.as_str(), chrono::Local, move |_, _| {
             let self2 = Arc::clone(&self1);
             let job_stop_token = cron_job_stop_token.clone();
             Box::pin(async move {
@@ -356,6 +359,37 @@ mod inject_web {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::runtime::engine::build_test_engine;
+    use chrono::Timelike;
+    use serde_json::json;
+    use std::time::Duration;
+
+    /// The test runs itself again in a zone five hours away from UTC: `TZ` is read once per process.
+    #[tokio::test]
+    async fn a_crontab_is_in_local_time() {
+        const TZ: &str = "XYZ-5";
+        if std::env::var("TZ").as_deref() != Ok(TZ) {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .arg("inject::tests::a_crontab_is_in_local_time")
+                .env("TZ", TZ)
+                .output()
+                .unwrap();
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            assert!(output.status.success() && stdout.contains("1 passed"), "{stdout}");
+            return;
+        }
+        let hour = chrono::Local::now().hour();
+        assert_ne!(hour, chrono::Utc::now().hour(), "the time zone is not in use");
+        let flows = json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "z": "100", "type": "inject", "props": [], "wires": [["2"]],
+             "crontab": format!("* * {},{} * * *", hour, (hour + 1) % 24)},
+            {"id": "2", "z": "100", "type": "test-once"}
+        ]);
+        let engine = build_test_engine(flows).unwrap();
+        let msgs = engine.run_once_with_inject(1, Duration::from_secs(5), Vec::new()).await.unwrap();
+        assert_eq!(msgs.len(), 1);
+    }
 
     #[test]
     fn parse_red_property_triple_should_be_ok() {

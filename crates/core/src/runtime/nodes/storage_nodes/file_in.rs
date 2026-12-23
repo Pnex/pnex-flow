@@ -122,13 +122,6 @@ impl FileInNode {
         self.publish_node_log("WARN", key.to_string());
     }
 
-    fn error_event(&self, err: &std::io::Error) {
-        // Node-RED logs the `Error` object, whose text form is `Error: <message>`.
-        let message = format!("Error: {err}");
-        log::error!("[file in:{}] {message}", self.name());
-        self.publish_node_log("ERROR", message);
-    }
-
     /// The `error` property Node-RED puts on the message it sends when the read failed.
     ///
     /// Node-RED hands over the `Error` object itself; a message here carries JSON, so the fields the
@@ -272,21 +265,13 @@ impl FlowNodeBehavior for FileInNode {
                 async move {
                     let filename = {
                         let msg_guard = msg.read().await;
-                        match node.evaluated_filename(&msg_guard).await {
-                            Ok(filename) => filename.unwrap_or_default(),
-                            Err(err) => {
-                                node.publish_node_log("ERROR", format!("{err:#}"));
-                                let error_message = err.to_string();
-                                if let Some(flow) = node.flow()
-                                    && let Err(report_error) = flow
-                                        .handle_error(node, &error_message, Some(msg.clone()), None, cancel.clone())
-                                        .await
-                                {
-                                    log::error!("Failed to report file-in filename error: {report_error}");
-                                }
-                                node.notify_uow_completed(msg.clone(), cancel.clone()).await;
-                                return Ok(());
-                            }
+                        node.evaluated_filename(&msg_guard).await
+                    };
+                    let filename = match filename {
+                        Ok(filename) => filename.unwrap_or_default(),
+                        Err(err) => {
+                            node.report_error(format!("{err:#}"), msg, cancel).await;
+                            return Ok(());
                         }
                     };
                     // Upstream strips tabs, CR and LF from the filename before it is used.
@@ -347,14 +332,8 @@ impl FlowNodeBehavior for FileInNode {
                         }
                         Err(e) => {
                             let io_error = e.downcast_ref::<std::io::Error>();
-                            match io_error {
-                                Some(io_error) => node.error_event(io_error),
-                                None => {
-                                    let message = format!("Error: {e:#}");
-                                    log::error!("[file in:{}] {message}", node.name());
-                                    node.publish_node_log("ERROR", message);
-                                }
-                            }
+                            // Upstream `node.error(err, msg)`: the text form of an `Error` is `Error: <message>`.
+                            node.report_error(format!("Error: {e:#}"), msg.clone(), cancel.clone()).await;
 
                             node.report_status(
                                 StatusObject {

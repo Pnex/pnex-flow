@@ -7,7 +7,8 @@ use serde::Deserialize;
 use tokio::sync::Mutex;
 use tokio::task::JoinSet;
 
-use crate::runtime::flow::Flow;
+use crate::runtime::flow::{Flow, queue_of};
+use crate::runtime::model::PortWire;
 use crate::runtime::model::json::deser::parse_red_id_str;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
@@ -59,7 +60,6 @@ struct LinkCallMutState {
 pub(crate) struct LinkCallNode {
     base: BaseFlowNodeState,
     config: LinkCallNodeConfig,
-    linked_nodes: Vec<Weak<dyn FlowNodeBehavior>>,
     event_id_atomic: AtomicU64,
     mut_state: Mutex<LinkCallMutState>,
 }
@@ -74,14 +74,9 @@ impl LinkCallNode {
         let link_call_config = LinkCallNodeConfig::deserialize(&config.rest)?;
         let engine = flow.engine().expect("The engine must be created!");
 
-        let mut linked_nodes = Vec::new();
         if link_call_config.link_type == LinkType::Static {
             for link_in_id in link_call_config.links.iter() {
-                if let Some(link_in) = flow.get_node_by_id(link_in_id) {
-                    linked_nodes.push(Arc::downgrade(&link_in));
-                } else if let Some(link_in) = engine.find_flow_node_by_id(link_in_id) {
-                    linked_nodes.push(Arc::downgrade(&link_in));
-                } else {
+                if flow.get_node_by_id(link_in_id).is_none() && engine.find_flow_node_by_id(link_in_id).is_none() {
                     log::error!("LinkCallNode: Cannot found the required `link in` node(id={link_in_id})!");
                     return Err(PnexFlowError::BadFlowsJson("Cannot found the required `link in`".to_owned()).into());
                 }
@@ -92,7 +87,6 @@ impl LinkCallNode {
             base: state,
             config: link_call_config,
             event_id_atomic: AtomicU64::new(1),
-            linked_nodes,
             mut_state: Mutex::new(LinkCallMutState { msg_events: HashMap::new(), timeout_tasks: JoinSet::new() }),
         };
         Ok(Box::new(node))
@@ -111,6 +105,8 @@ impl LinkCallNode {
         };
         {
             let mut mut_state = self.mut_state.lock().await;
+            // A `JoinSet` keeps its finished tasks until someone joins them.
+            while mut_state.timeout_tasks.try_join_next().is_some() {}
             let timeout_handle = mut_state.timeout_tasks.spawn(async move { node.timeout_task(entry_id).await });
             mut_state.msg_events.insert(entry_id, MsgEvent { _msg: cloned_msg, timeout_handle });
         }
@@ -120,25 +116,19 @@ impl LinkCallNode {
     async fn fan_out_linked_msg(&self, msg: MsgHandle, cancel: CancellationToken) -> crate::Result<()> {
         match self.config.link_type {
             LinkType::Static => {
-                for link_node in self.linked_nodes.iter() {
-                    if let Some(link_node) = link_node.upgrade() {
-                        link_node.inject_msg(msg.clone(), cancel.clone()).await?;
-                    } else {
-                        let err_msg =
-                            format!("The required `link in` was unavailable in `link out` node(id={})!", self.id());
-                        return Err(PnexFlowError::InvalidOperation(err_msg).into());
-                    }
+                for link_in_id in self.config.links.iter() {
+                    link_in_queue(self, link_in_id)?.tx(msg.clone(), cancel.clone()).await?;
                 }
             }
             LinkType::Dynamic => {
                 // get the target_node_id from msg
                 let target_node = {
                     let locked_msg = msg.read().await;
-                    self.get_dynamic_target_node(&locked_msg)?
+                    self.get_dynamic_target_node(&locked_msg)?.map(|node| queue_of(&node))
                 };
                 if let Some(target_node) = target_node {
                     // Now we got the dynamic target
-                    target_node.inject_msg(msg.clone(), cancel.clone()).await?;
+                    target_node.tx(msg.clone(), cancel.clone()).await?;
                 } else {
                     let err_msg = "Cannot found node by msg.target";
                     return Err(PnexFlowError::InvalidOperation(err_msg.to_owned()).into());
@@ -212,6 +202,18 @@ impl LinkCallNode {
             None => log::warn!("LinkCallNode: Cannot found the event_id={event_id}"),
         }
     }
+}
+
+/// The queue of a `link in`, found for each message: a deploy can replace that node and keep this one.
+pub(super) fn link_in_queue(node: &dyn FlowNodeBehavior, link_in_id: &ElementId) -> crate::Result<PortWire> {
+    node.engine()
+        .and_then(|engine| engine.find_flow_node_by_id(link_in_id))
+        .map(|link_in| queue_of(&link_in))
+        .ok_or_else(|| {
+            let text =
+                format!("The required `link in` was unavailable in `{}` node(id={})!", node.type_str(), node.id());
+            PnexFlowError::InvalidOperation(text).into()
+        })
 }
 
 /// The wording Node-RED uses when a `link call` target name matches more than one `link in` node.

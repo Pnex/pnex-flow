@@ -106,21 +106,24 @@ pub mod proxy_helper;
 mod http_proxy_config;
 mod tls_config;
 
-#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt"))]
+#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt", feature = "nodes_tcp"))]
 mod pkcs12;
-#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt"))]
+#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt", feature = "nodes_tcp"))]
 mod tls_client;
 
 pub use tls_config::{TlsOptions, tls_options};
 
 /// The rustls configuration of a TLS client, for the node plug-ins.
-#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt"))]
+#[cfg(any(feature = "nodes_http", feature = "nodes_mqtt", feature = "nodes_tcp"))]
 pub fn tls_client_config(options: &TlsOptions) -> crate::Result<std::sync::Arc<rustls::ClientConfig>> {
     tls_client::client_config(options)
 }
 
 #[cfg(feature = "nodes_tcp")]
 mod tcp_session;
+
+#[cfg(feature = "nodes_tcp")]
+mod tcp_stream;
 
 #[cfg(all(test, feature = "nodes_mqtt"))]
 mod mqtt_editor_tests {

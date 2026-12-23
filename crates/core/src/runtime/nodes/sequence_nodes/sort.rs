@@ -2,6 +2,7 @@
 // Based on Node-RED 4.0.9's 18-sort.js.
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+use crate::text::js::{to_number as js_number, to_text};
 use pnex_flow_macro::*;
 use serde::Deserialize;
 use std::cmp::Ordering;
@@ -149,7 +150,7 @@ impl SortNode {
             } else {
                 let primitive = |v: &Variant| match v {
                     Variant::Array(_) | Variant::Object(_) | Variant::Bytes(_) | Variant::Regexp(_) => {
-                        Variant::from(js_string(v))
+                        Variant::from(to_text(Some(v)).into_owned())
                     }
                     _ => v.clone(),
                 };
@@ -247,7 +248,7 @@ impl SortNode {
             self.notify_uow_completed(msg, cancel).await;
             return Ok(());
         };
-        let id = js_string(&parts["id"]);
+        let id = to_text(Some(&parts["id"])).into_owned();
         let count = parts.get("count").and_then(Variant::as_u64).map(|v| v as usize);
         let mut state = self.state.lock().await;
         let sequence = state.next_sequence;
@@ -274,60 +275,6 @@ impl SortNode {
             self.finish_group(group, overflow, cancel).await;
         }
         Ok(())
-    }
-}
-fn js_string(value: &Variant) -> String {
-    match value {
-        Variant::String(s) => s.clone(),
-        Variant::Null => "null".into(),
-        Variant::Array(a) => a
-            .iter()
-            .map(|v| if matches!(v, Variant::Null) { String::new() } else { js_string(v) })
-            .collect::<Vec<_>>()
-            .join(","),
-        Variant::Object(_) => "[object Object]".into(),
-        Variant::Bytes(b) => String::from_utf8_lossy(b).into_owned(),
-        Variant::Regexp(r) => format!("/{r}/"),
-        _ => String::from(value),
-    }
-}
-fn js_number(value: Option<&Variant>) -> f64 {
-    match value {
-        None => f64::NAN,
-        Some(Variant::Null) => 0.0,
-        Some(Variant::Bool(b)) => {
-            if *b {
-                1.0
-            } else {
-                0.0
-            }
-        }
-        Some(Variant::Number(n)) => n.as_f64().unwrap_or(f64::NAN),
-        Some(Variant::Date(d)) => match d.duration_since(std::time::UNIX_EPOCH) {
-            Ok(duration) => duration.as_secs_f64() * 1000.0,
-            Err(err) => -err.duration().as_secs_f64() * 1000.0,
-        },
-        Some(v @ (Variant::String(_) | Variant::Array(_))) => {
-            let text = js_string(v);
-            let text = text.trim();
-            if text.is_empty() {
-                return 0.0;
-            }
-            for (prefix, radix) in [("0x", 16), ("0X", 16), ("0b", 2), ("0B", 2), ("0o", 8), ("0O", 8)] {
-                if let Some(digits) = text.strip_prefix(prefix) {
-                    return u64::from_str_radix(digits, radix).map(|n| n as f64).unwrap_or(f64::NAN);
-                }
-            }
-            if text.bytes().any(|c| c.is_ascii_alphabetic() && c != b'e' && c != b'E') {
-                return match text {
-                    "Infinity" | "+Infinity" => f64::INFINITY,
-                    "-Infinity" => f64::NEG_INFINITY,
-                    _ => f64::NAN,
-                };
-            }
-            text.parse().unwrap_or(f64::NAN)
-        }
-        _ => f64::NAN,
     }
 }
 #[async_trait]
@@ -362,18 +309,6 @@ impl FlowNodeBehavior for SortNode {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn numeric_coercion_preserves_nan_instead_of_fabricating_zero() {
-        assert!(js_number(None).is_nan());
-        assert!(js_number(Some(&Variant::from("bad"))).is_nan());
-        assert_eq!(js_number(Some(&Variant::Null)), 0.0);
-        assert_eq!(js_number(Some(&Variant::from(true))), 1.0);
-        assert_eq!(js_number(Some(&Variant::from(" 0x20 "))), 32.0);
-        assert_eq!(js_number(Some(&Variant::Array(vec![]))), 0.0);
-        assert_eq!(js_number(Some(&Variant::Array(vec![Variant::from("2")]))), 2.0);
-        assert!(js_number(Some(&Variant::Array(vec![Variant::from(1), Variant::from(2)]))).is_nan());
-    }
 
     #[test]
     fn unsupported_keys_fail_deploy() {

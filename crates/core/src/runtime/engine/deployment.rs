@@ -85,14 +85,14 @@ impl Engine {
         let result = if partial {
             self.redeploy_partial(json, reg, elcfg, deployment_type, &diff).await
         } else {
-            self.redeploy_full(json, reg, elcfg, true).await
+            self.redeploy_full(json, reg, elcfg, true, false).await
         };
         // A deploy that fails puts back the flows that ran before it, so that the runtime never
         // stays empty (the caller then keeps the flows file of these flows).
         if let (Err(error), Some(previous)) = (&result, previous) {
             crate::runtime::red_log::warn(format!("Deploy failed, the previous flows are restored: {error}").as_str());
             self.set_active_config(&previous, reg);
-            if let Err(e) = Box::pin(self.redeploy_full(previous, reg, elcfg, was_running)).await {
+            if let Err(e) = Box::pin(self.redeploy_full(previous, reg, elcfg, was_running, true)).await {
                 crate::runtime::red_log::error(format!("The previous flows cannot be restored: {e}").as_str());
             }
         }
@@ -101,6 +101,17 @@ impl Engine {
 
     /// Load a new configuration in a stopped engine, without starting it.
     pub async fn replace_flows(&self, json: serde_json::Value, reg: &RegistryHandle) -> crate::Result<()> {
+        self.load_stopped(json, reg, false).await
+    }
+
+    /// [`Engine::replace_flows`]. With `skip_failed`, for the saved flows at the start of the runtime, a node
+    /// that cannot be built is logged and left out.
+    pub(crate) async fn load_stopped(
+        &self,
+        json: serde_json::Value,
+        reg: &RegistryHandle,
+        skip_failed: bool,
+    ) -> crate::Result<()> {
         if self.is_running() {
             return Err(PnexFlowError::invalid_operation("the flows run: deploy them"));
         }
@@ -108,7 +119,7 @@ impl Engine {
         let mut json = json;
         reg.expand_subflow_modules(&mut json);
         self.set_active_config(&json, reg);
-        self.redeploy_full(json, reg, None, false).await
+        self.redeploy_full(json, reg, None, false, skip_failed).await
     }
 
     /// Replace the credentials with the content of a credentials file (upstream `credentials.load`).
@@ -155,6 +166,7 @@ impl Engine {
         reg: &RegistryHandle,
         elcfg: Option<&config::Config>,
         start: bool,
+        skip_failed: bool,
     ) -> crate::Result<()> {
         log::info!("-- Redeploying flows...");
 
@@ -163,7 +175,7 @@ impl Engine {
 
         if self.is_running() {
             // Node-RED closes a node that the new flows do not have with `removed = true`.
-            // shortcut: the nodes inside a subflow instance have runtime ids, so they count as
+            // shortcut: the nodes inside a subflow instance have ids that the JSON does not hold, so they count as
             // removed on each redeploy. Compare by instance when a node needs the exact flag.
             let kept: HashSet<ElementId> = json
                 .as_array()
@@ -185,7 +197,7 @@ impl Engine {
             self.inner.removed_nodes.lock().expect("removed nodes lock").clear();
             stopped?;
         }
-        self.build_flows(json, reg, elcfg).await?;
+        self.build_flows(json, reg, elcfg, skip_failed).await?;
         self.clean_context().await?;
         if start {
             self.start().await?;
@@ -201,6 +213,7 @@ impl Engine {
         json: serde_json::Value,
         reg: &RegistryHandle,
         elcfg: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<()> {
         // A loaded but never-started engine also owns configuration sessions.
         self.inner.request_sessions.close_all();
@@ -213,8 +226,8 @@ impl Engine {
 
         let json_values = self.load_deployed_json(json, reg).await?;
         self.inner.request_sessions.reopen();
-        self.load_global_nodes(json_values.global_nodes, reg.clone(), elcfg)?;
-        self.load_flows(json_values.flows, reg, elcfg)?;
+        self.load_global_nodes(json_values.global_nodes, reg.clone(), elcfg, skip_failed)?;
+        self.load_flows(json_values.flows, reg, elcfg, skip_failed)?;
         self.inner.flows_stale.store(false, std::sync::atomic::Ordering::Release);
         Ok(())
     }
@@ -332,14 +345,14 @@ impl Engine {
         let new_globals: Vec<RedGlobalNodeConfig> =
             json_values.global_nodes.into_iter().filter(|cfg| !self.inner.global_nodes.contains_key(&cfg.id)).collect();
         let new_global_ids: Vec<ElementId> = new_globals.iter().map(|cfg| cfg.id).collect();
-        self.load_global_nodes(new_globals, reg.clone(), elcfg)?;
+        self.load_global_nodes(new_globals, reg.clone(), elcfg, false)?;
 
         let mut updated = Vec::new();
         let mut created = Vec::new();
         for flow_config in json_values.flows.into_iter() {
             if let Some(instance) = flow_config.subflow_node_id {
-                // The subflow of a kept instance keeps running. The instance of a nested subflow
-                // has a new id on each load: it lives in a kept subflow when it does not exist.
+                // The subflow of a kept instance keeps running. An instance that does not exist yet
+                // is nested in a kept subflow.
                 let kept = self.inner.flows.iter().any(|f| f.value().parent_element() == Some(instance));
                 if kept || self.find_flow_node_by_id(&instance).is_none() {
                     continue;
@@ -355,7 +368,7 @@ impl Engine {
                     updated.push((flow, new_nodes));
                 }
                 None => {
-                    let flow = Flow::new(self, flow_config, reg, elcfg)?;
+                    let flow = Flow::new(self, flow_config, reg, elcfg, false)?;
                     for node in flow.get_all_flow_nodes() {
                         self.inner.all_flow_nodes.insert(node.id(), node);
                     }

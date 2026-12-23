@@ -579,7 +579,7 @@ impl ProjectsRuntime for WebProjectsRuntime {
     fn reload_flows(&self, clear_context: bool) -> SResult<()> {
         let state = self.state()?;
         self.handle
-            .block_on(state.reload_flows_from_storage(clear_context))
+            .block_on(state.reload_flows_from_storage(clear_context, true))
             .map_err(|e| StorageError::new(e.to_string()))
     }
 

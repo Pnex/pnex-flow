@@ -12,6 +12,7 @@ use std::sync::Arc;
 use std::task::{Context, Poll, ready};
 
 use base64::Engine as _;
+use futures_util::FutureExt;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::TcpStream;
 
@@ -152,6 +153,18 @@ pub struct Response {
 struct Conn {
     io: Box<dyn Io>,
     buf: Vec<u8>,
+}
+
+impl Conn {
+    /// Whether the server sent nothing, not even the end of the stream, since the last response.
+    fn is_idle(&mut self) -> bool {
+        self.io.read(&mut [0; 1]).now_or_never().is_none()
+    }
+}
+
+/// RFC 9110, 9.2.2.
+fn is_idempotent(method: &str) -> bool {
+    ["GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE"].iter().any(|m| method.eq_ignore_ascii_case(m))
 }
 
 /// The idle keep-alive connections of one node, by origin and proxy.
@@ -325,10 +338,16 @@ pub(super) async fn send(req: &Request<'_>, route: &Route<'_>) -> Result<Respons
     let bytes = request_bytes(req, route.pool.is_some())?;
     let key = pool_key(req.url, route);
     if let Some(pool) = route.pool {
-        // An idle connection the server closed meanwhile fails at once: then use a new one.
         while let Some(mut conn) = pool.take(&key) {
-            if let Ok(response) = exchange(&mut conn, req, &bytes, route).await {
-                return finish(conn, response, route, key);
+            // The server closed it meanwhile: use another one.
+            if !conn.is_idle() {
+                continue;
+            }
+            match exchange(&mut conn, req, &bytes, route).await {
+                Ok(response) => return finish(conn, response, route, key),
+                // The server can have processed the request: only an idempotent one goes out again.
+                Err(err) if !is_idempotent(req.method) => return Err(err),
+                Err(_) => {}
             }
         }
     }
@@ -564,6 +583,50 @@ mod tests {
             text,
             "GET /a?b=c HTTP/1.1\r\nX-Test-HEAD: foo\r\nHost: localhost:1880\r\nConnection: close\r\n\r\n"
         );
+    }
+
+    /// Send two requests to a server that answers the first one of each connection, then reads one more and closes.
+    async fn send_twice(method: &'static str) -> Result<Response, HttpError> {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = url::Url::parse(&format!("http://{}/", listener.local_addr().unwrap())).unwrap();
+        let server = tokio::spawn(async move {
+            loop {
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut request = [0; 1024];
+                let _ = stream.read(&mut request).await;
+                let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n").await;
+                let _ = stream.read(&mut request).await;
+            }
+        });
+        let pool = Pool::default();
+        let route = Route {
+            tls: super::super::super::tls_client::default_client_config(),
+            servername: None,
+            proxy: None,
+            insecure_parser: false,
+            pool: Some(&pool),
+            limit: None,
+        };
+        let req = Request { method, url: &url, headers: &[], body: None };
+        send(&req, &route).await.unwrap();
+        let second = send(&req, &route).await;
+        server.abort();
+        second
+    }
+
+    #[tokio::test]
+    async fn a_post_is_not_sent_twice_when_the_connection_breaks() {
+        assert_eq!(send_twice("POST").await.unwrap_err().code.as_deref(), Some("ECONNRESET"));
+        assert_eq!(send_twice("GET").await.unwrap().status, 200);
+    }
+
+    #[tokio::test]
+    async fn a_connection_the_server_closed_is_not_idle() {
+        let (client, server) = tokio::io::duplex(8);
+        let mut conn = Conn { io: Box::new(client), buf: Vec::new() };
+        assert!(conn.is_idle());
+        drop(server);
+        assert!(!conn.is_idle());
     }
 
     #[tokio::test]
