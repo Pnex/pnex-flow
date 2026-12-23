@@ -1,0 +1,216 @@
+[
+  {
+    "operation": "lead.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "status_id": {"type": "str", "value": "status_id é&1"},
+      "contacts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "addresses": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v1/lead/",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "description": "description é&1",
+      "url": "url é&1",
+      "status_id": "status_id é&1",
+      "contacts": ["é", {"a": 1}],
+      "addresses": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "lead.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "properties": {"type": "str", "value": "properties é&1"}},
+    "method": "GET",
+    "path": "/api/v1/lead/id%20%C3%A9%261/",
+    "query": [["_fields", "properties é&1"]]
+  },
+  {
+    "operation": "lead.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "status_id": {"type": "str", "value": "status_id é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/lead/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "url": "url é&1", "status_id": "status_id é&1"}
+  },
+  {
+    "operation": "lead.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/lead/id%20%C3%A9%261/",
+    "query": []
+  },
+  {
+    "operation": "lead.list",
+    "fields": {"properties": {"type": "str", "value": "properties é&1"}},
+    "method": "GET",
+    "path": "/api/v1/lead/",
+    "query": [["_fields", "properties é&1"], ["_limit", "1"]]
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "phones": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v1/contact/",
+    "query": [],
+    "body": {"lead_id": "lead_id é&1", "name": "name é&1", "title": "title é&1", "emails": ["é", {"a": 1}], "phones": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/contact/id%20%C3%A9%261/",
+    "query": []
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "phones": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/contact/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"name": "name é&1", "title": "title é&1", "emails": ["é", {"a": 1}], "phones": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "contact.list",
+    "fields": {"lead_id": {"type": "str", "value": "lead_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/contact/",
+    "query": [["lead_id", "lead_id é&1"], ["_limit", "1"]]
+  },
+  {
+    "operation": "opportunity.create",
+    "fields": {
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "status_id": {"type": "str", "value": "status_id é&1"},
+      "value": {"type": "num", "value": "7"},
+      "value_period": {"type": "str", "value": "one_time"},
+      "confidence": {"type": "num", "value": "7"},
+      "note": {"type": "str", "value": "note é&1"},
+      "contact_id": {"type": "str", "value": "contact_id é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/opportunity/",
+    "query": [],
+    "body": {
+      "lead_id": "lead_id é&1",
+      "status_id": "status_id é&1",
+      "value": 7,
+      "value_period": "one_time",
+      "confidence": 7,
+      "note": "note é&1",
+      "contact_id": "contact_id é&1",
+      "user_id": "user_id é&1"
+    }
+  },
+  {
+    "operation": "opportunity.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "status_id": {"type": "str", "value": "status_id é&1"},
+      "value": {"type": "num", "value": "7"},
+      "value_period": {"type": "str", "value": "one_time"},
+      "confidence": {"type": "num", "value": "7"},
+      "note": {"type": "str", "value": "note é&1"},
+      "date_won": {"type": "str", "value": "date_won é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/opportunity/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"status_id": "status_id é&1", "value": 7, "value_period": "one_time", "confidence": 7, "note": "note é&1", "date_won": "date_won é&1"}
+  },
+  {
+    "operation": "opportunity.list",
+    "fields": {
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "status_type": {"type": "str", "value": "status_type é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/opportunity/",
+    "query": [["lead_id", "lead_id é&1"], ["status_type", "status_type é&1"], ["user_id", "user_id é&1"], ["_limit", "1"]]
+  },
+  {
+    "operation": "task.create",
+    "fields": {
+      "type": {"type": "str", "value": "lead"},
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "date": {"type": "str", "value": "date é&1"},
+      "assigned_to": {"type": "str", "value": "assigned_to é&1"},
+      "is_complete": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/task/",
+    "query": [],
+    "body": {
+      "_type": "lead",
+      "lead_id": "lead_id é&1",
+      "text": "text é&1",
+      "date": "date é&1",
+      "assigned_to": "assigned_to é&1",
+      "is_complete": true
+    }
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "date": {"type": "str", "value": "date é&1"},
+      "assigned_to": {"type": "str", "value": "assigned_to é&1"},
+      "is_complete": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/task/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"text": "text é&1", "date": "date é&1", "assigned_to": "assigned_to é&1", "is_complete": true}
+  },
+  {
+    "operation": "task.list",
+    "fields": {
+      "assigned_to": {"type": "str", "value": "assigned_to é&1"},
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "is_complete": {"type": "bool", "value": "true"},
+      "type": {"type": "str", "value": "all"}
+    },
+    "method": "GET",
+    "path": "/api/v1/task/",
+    "query": [["assigned_to", "assigned_to é&1"], ["lead_id", "lead_id é&1"], ["is_complete", "true"], ["_type", "all"], ["_limit", "1"]]
+  },
+  {
+    "operation": "note.create",
+    "fields": {
+      "lead_id": {"type": "str", "value": "lead_id é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "contact_id": {"type": "str", "value": "contact_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/activity/note/",
+    "query": [],
+    "body": {"lead_id": "lead_id é&1", "note": "note é&1", "contact_id": "contact_id é&1"}
+  },
+  {"operation": "status.leads", "fields": {}, "method": "GET", "path": "/api/v1/status/lead/", "query": []},
+  {"operation": "status.opportunities", "fields": {}, "method": "GET", "path": "/api/v1/status/opportunity/", "query": []}
+]

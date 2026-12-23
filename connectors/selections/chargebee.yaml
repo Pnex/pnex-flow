@@ -1,0 +1,73 @@
+id: chargebee
+name: Chargebee
+info: |-
+  Works with the customers, the subscriptions and the invoices of Chargebee.
+
+  The site is the first part of your address: `my-company` or `my-company-test`. Each amount is in cents.
+spec: {url: "https://raw.githubusercontent.com/chargebee/openapi/c839114bd09dcbe907c62e914059a2015442ad9b/spec/chargebee_api_v2_pc_v2_spec.yaml", license: "Chargebee terms, https://www.chargebee.com/company/terms/", server: /api/v2}
+settings:
+  - {name: site, label: Site, placeholder: my-company-test}
+hosts: ["{site}.chargebee.com"]
+baseUrl: https://{site}.chargebee.com/api/v2
+color: "#f7cf9d"
+icon: batch.svg
+logins:
+  - {type: basic, label: API key, user: "{token}", password: ""}
+errors: {message: message}
+pagination: {next: {cursor: {param: offset, path: next_offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - customer.create: POST /customers
+    name: Create a customer
+    fields: {first_name: First name, last_name: Last name, email: Email, company: Company, phone: Phone, id: Customer id, billing_address: 'Address ({"line1":"1 Main Street","city":"Paris","country":"FR"})'}
+    result: customer
+  - customer.get: GET /customers/{customer-id}
+    name: Get a customer
+    fields: {customer-id: &c {label: Customer id, name: customer}}
+    result: customer
+  - customer.update: POST /customers/{customer-id}
+    name: Update a customer
+    fields: {customer-id: *c, first_name: First name, last_name: Last name, email: Email, company: Company, phone: Phone}
+    result: customer
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {"email[is]": {label: Email, name: email}}
+    list: list
+  - subscription.create: POST /customers/{customer-id}/subscription_for_items
+    name: Create a subscription
+    fields: {customer-id: *c, subscription_items: 'Items* ({"item_price_id":["basic-EUR-monthly"],"quantity":[1]})', auto_collection: Automatic payment, trial_end: End of the trial (Unix time), coupon_ids: 'Coupons (["SALE"])', po_number: Order number}
+    result: subscription
+  - subscription.get: GET /subscriptions/{subscription-id}
+    name: Get a subscription
+    fields: {subscription-id: &s {label: Subscription id, name: subscription}}
+    result: subscription
+  - subscription.cancel: POST /subscriptions/{subscription-id}/cancel_for_items
+    name: Cancel a subscription
+    fields: {subscription-id: *s, cancel_option: Time of the end, cancel_at: Date of the end (Unix time)}
+    result: subscription
+  - subscription.list: GET /subscriptions
+    name: List the subscriptions
+    fields: {"customer_id[is]": {label: Customer id, name: customer}, "status[is]": {label: Status, name: status}}
+    list: list
+  - invoice.get: GET /invoices/{invoice-id}
+    name: Get an invoice
+    fields: {invoice-id: &i {label: Invoice id, name: invoice}}
+    result: invoice
+  - invoice.list: GET /invoices
+    name: List the invoices
+    fields: {"customer_id[is]": {label: Customer id, name: customer}, "status[is]": {label: Status, name: status}}
+    list: list
+  - invoice.pdf: POST /invoices/{invoice-id}/pdf
+    name: Get the address of the PDF of an invoice
+    fields: {invoice-id: *i}
+    result: download
+  - invoice.void: POST /invoices/{invoice-id}/void
+    name: Void an invoice
+    fields: {invoice-id: *i, comment: Reason}
+    result: invoice
+  - checkout.create: POST /hosted_pages/checkout_new_for_items
+    name: Create a payment page for a subscription
+    fields: {subscription_items: 'Items* ({"item_price_id":["basic-EUR-monthly"],"quantity":[1]})', customer: 'Customer ({"email":"ann@example.com"})', redirect_url: Page after the payment, cancel_url: Page after a cancellation}
+    result: hosted_page
+  - price.list: GET /item_prices
+    name: List the prices
+    list: list

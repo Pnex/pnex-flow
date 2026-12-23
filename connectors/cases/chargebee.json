@@ -1,0 +1,162 @@
+[
+  {
+    "operation": "customer.create",
+    "fields": {
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "company": {"type": "str", "value": "company é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "billing_address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/customers",
+    "query": [],
+    "form": [
+      ["first_name", "first_name é&1"],
+      ["last_name", "last_name é&1"],
+      ["email", "email é&1"],
+      ["company", "company é&1"],
+      ["phone", "phone é&1"],
+      ["id", "id é&1"],
+      ["billing_address[a][0]", "é"],
+      ["billing_address[a][1]", "1"]
+    ]
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/api/v2/customers/customer%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.update",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "company": {"type": "str", "value": "company é&1"},
+      "phone": {"type": "str", "value": "phone é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/customers/customer%20%C3%A9%261",
+    "query": [],
+    "form": [
+      ["first_name", "first_name é&1"],
+      ["last_name", "last_name é&1"],
+      ["email", "email é&1"],
+      ["company", "company é&1"],
+      ["phone", "phone é&1"]
+    ]
+  },
+  {
+    "operation": "customer.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/api/v2/customers",
+    "query": [["email[is]", "email é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "subscription.create",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "subscription_items": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "auto_collection": {"type": "str", "value": "on"},
+      "trial_end": {"type": "num", "value": "7"},
+      "coupon_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "po_number": {"type": "str", "value": "po_number é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/customers/customer%20%C3%A9%261/subscription_for_items",
+    "query": [],
+    "form": [
+      ["subscription_items[a][0]", "é"],
+      ["subscription_items[a][1]", "1"],
+      ["auto_collection", "on"],
+      ["trial_end", "7"],
+      ["coupon_ids[0]", "é"],
+      ["coupon_ids[1][a]", "1"],
+      ["po_number", "po_number é&1"]
+    ]
+  },
+  {
+    "operation": "subscription.get",
+    "fields": {"subscription": {"type": "str", "value": "subscription é&1"}},
+    "method": "GET",
+    "path": "/api/v2/subscriptions/subscription%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "subscription.cancel",
+    "fields": {
+      "subscription": {"type": "str", "value": "subscription é&1"},
+      "cancel_option": {"type": "str", "value": "immediately"},
+      "cancel_at": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/v2/subscriptions/subscription%20%C3%A9%261/cancel_for_items",
+    "query": [],
+    "form": [["cancel_option", "immediately"], ["cancel_at", "7"]]
+  },
+  {
+    "operation": "subscription.list",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "GET",
+    "path": "/api/v2/subscriptions",
+    "query": [["customer_id[is]", "customer é&1"], ["status[is]", "status é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "invoice.get",
+    "fields": {"invoice": {"type": "str", "value": "invoice é&1"}},
+    "method": "GET",
+    "path": "/api/v2/invoices/invoice%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "invoice.list",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "GET",
+    "path": "/api/v2/invoices",
+    "query": [["customer_id[is]", "customer é&1"], ["status[is]", "status é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "invoice.pdf",
+    "fields": {"invoice": {"type": "str", "value": "invoice é&1"}},
+    "method": "POST",
+    "path": "/api/v2/invoices/invoice%20%C3%A9%261/pdf",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "invoice.void",
+    "fields": {"invoice": {"type": "str", "value": "invoice é&1"}, "comment": {"type": "str", "value": "comment é&1"}},
+    "method": "POST",
+    "path": "/api/v2/invoices/invoice%20%C3%A9%261/void",
+    "query": [],
+    "form": [["comment", "comment é&1"]]
+  },
+  {
+    "operation": "checkout.create",
+    "fields": {
+      "subscription_items": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "customer": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "redirect_url": {"type": "str", "value": "redirect_url é&1"},
+      "cancel_url": {"type": "str", "value": "cancel_url é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/hosted_pages/checkout_new_for_items",
+    "query": [],
+    "form": [
+      ["subscription_items[a][0]", "é"],
+      ["subscription_items[a][1]", "1"],
+      ["customer[a][0]", "é"],
+      ["customer[a][1]", "1"],
+      ["redirect_url", "redirect_url é&1"],
+      ["cancel_url", "cancel_url é&1"]
+    ]
+  },
+  {"operation": "price.list", "fields": {}, "method": "GET", "path": "/api/v2/item_prices", "query": [["limit", "1"]]}
+]

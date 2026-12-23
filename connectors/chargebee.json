@@ -1,0 +1,205 @@
+{
+  "format": 1,
+  "id": "chargebee",
+  "name": "Chargebee",
+  "info": "Works with the customers, the subscriptions and the invoices of Chargebee.\n\nThe site is the first part of your address: `my-company` or `my-company-test`. Each amount is in cents.",
+  "hosts": ["{site}.chargebee.com"],
+  "baseUrl": "https://{site}.chargebee.com/api/v2",
+  "settings": [{"name": "site", "label": "Site", "placeholder": "my-company-test"}],
+  "color": "#f7cf9d",
+  "icon": "batch.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "{token}", "password": ""}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/chargebee/openapi/c839114bd09dcbe907c62e914059a2015442ad9b/spec/chargebee_api_v2_pc_v2_spec.yaml",
+      "license": "Chargebee terms, https://www.chargebee.com/company/terms/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "company", "label": "Company", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "id", "label": "Customer id", "in": "body"},
+        {
+          "name": "billing_address",
+          "label": "Address",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"line1\":\"1 Main Street\",\"city\":\"Paris\",\"country\":\"FR\"}"
+        }
+      ],
+      "bodyType": "form",
+      "result": "customer"
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true}],
+      "result": "customer"
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "POST",
+      "path": "/customers/{customer}",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "company", "label": "Company", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"}
+      ],
+      "bodyType": "form",
+      "result": "customer"
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [{"name": "email", "label": "Email", "in": "query", "key": "email[is]"}],
+      "result": "list",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "subscription.create",
+      "name": "Create a subscription",
+      "method": "POST",
+      "path": "/customers/{customer}/subscription_for_items",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true},
+        {
+          "name": "subscription_items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"item_price_id\":[\"basic-EUR-monthly\"],\"quantity\":[1]}"
+        },
+        {"name": "auto_collection", "label": "Automatic payment", "in": "body", "options": ["on", "off"]},
+        {"name": "trial_end", "label": "End of the trial", "in": "body", "type": "number", "placeholder": "Unix time"},
+        {"name": "coupon_ids", "label": "Coupons", "in": "body", "type": "json", "placeholder": "[\"SALE\"]"},
+        {"name": "po_number", "label": "Order number", "in": "body"}
+      ],
+      "bodyType": "form",
+      "result": "subscription"
+    },
+    {
+      "id": "subscription.get",
+      "name": "Get a subscription",
+      "method": "GET",
+      "path": "/subscriptions/{subscription}",
+      "fields": [{"name": "subscription", "label": "Subscription id", "in": "path", "required": true}],
+      "result": "subscription"
+    },
+    {
+      "id": "subscription.cancel",
+      "name": "Cancel a subscription",
+      "method": "POST",
+      "path": "/subscriptions/{subscription}/cancel_for_items",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true},
+        {
+          "name": "cancel_option",
+          "label": "Time of the end",
+          "in": "body",
+          "options": ["immediately", "end_of_term", "specific_date", "end_of_billing_term"]
+        },
+        {"name": "cancel_at", "label": "Date of the end", "in": "body", "type": "number", "placeholder": "Unix time"}
+      ],
+      "bodyType": "form",
+      "result": "subscription"
+    },
+    {
+      "id": "subscription.list",
+      "name": "List the subscriptions",
+      "method": "GET",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query", "key": "customer_id[is]"},
+        {"name": "status", "label": "Status", "in": "query", "key": "status[is]"}
+      ],
+      "result": "list",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "invoice.get",
+      "name": "Get an invoice",
+      "method": "GET",
+      "path": "/invoices/{invoice}",
+      "fields": [{"name": "invoice", "label": "Invoice id", "in": "path", "required": true}],
+      "result": "invoice"
+    },
+    {
+      "id": "invoice.list",
+      "name": "List the invoices",
+      "method": "GET",
+      "path": "/invoices",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query", "key": "customer_id[is]"},
+        {"name": "status", "label": "Status", "in": "query", "key": "status[is]"}
+      ],
+      "result": "list",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "invoice.pdf",
+      "name": "Get the address of the PDF of an invoice",
+      "method": "POST",
+      "path": "/invoices/{invoice}/pdf",
+      "fields": [{"name": "invoice", "label": "Invoice id", "in": "path", "required": true}],
+      "result": "download"
+    },
+    {
+      "id": "invoice.void",
+      "name": "Void an invoice",
+      "method": "POST",
+      "path": "/invoices/{invoice}/void",
+      "fields": [{"name": "invoice", "label": "Invoice id", "in": "path", "required": true}, {"name": "comment", "label": "Reason", "in": "body"}],
+      "bodyType": "form",
+      "result": "invoice"
+    },
+    {
+      "id": "checkout.create",
+      "name": "Create a payment page for a subscription",
+      "method": "POST",
+      "path": "/hosted_pages/checkout_new_for_items",
+      "fields": [
+        {
+          "name": "subscription_items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"item_price_id\":[\"basic-EUR-monthly\"],\"quantity\":[1]}"
+        },
+        {"name": "customer", "label": "Customer", "in": "body", "type": "json", "placeholder": "{\"email\":\"ann@example.com\"}"},
+        {"name": "redirect_url", "label": "Page after the payment", "in": "body"},
+        {"name": "cancel_url", "label": "Page after a cancellation", "in": "body"}
+      ],
+      "bodyType": "form",
+      "result": "hosted_page"
+    },
+    {
+      "id": "price.list",
+      "name": "List the prices",
+      "method": "GET",
+      "path": "/item_prices",
+      "fields": [],
+      "result": "list",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

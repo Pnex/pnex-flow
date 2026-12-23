@@ -1,0 +1,323 @@
+{
+  "format": 1,
+  "id": "paddle",
+  "name": "Paddle",
+  "info": "Works with the products, the customers, the transactions and the subscriptions of Paddle Billing.\n\nThe host `sandbox-api.paddle.com` is for tests and has its own keys.",
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [{"name": "host", "label": "Host", "options": ["api.paddle.com", "sandbox-api.paddle.com"], "default": "api.paddle.com"}],
+  "headers": {"Paddle-Version": "1"},
+  "color": "#f7e39d",
+  "icon": "hash.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "error.detail"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/c8207382fa0fa660620a02a23a6a2806ae8894fb/v1/openapi.yaml",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "placeholder": "active"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "locale", "label": "Language", "in": "body", "placeholder": "en"},
+        {"name": "custom_data", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "PATCH",
+      "path": "/customers/{customer}",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "status", "label": "State", "in": "body", "options": ["active", "archived"]},
+        {"name": "custom_data", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "GET",
+      "path": "/products",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "placeholder": "active"},
+        {"name": "include", "label": "More values", "in": "query", "placeholder": "prices"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/products",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "tax_category",
+          "label": "Tax category",
+          "in": "body",
+          "required": true,
+          "options": [
+            "digital-goods",
+            "ebooks",
+            "implementation-services",
+            "professional-services",
+            "saas",
+            "software-programming-services",
+            "standard",
+            "training-services",
+            "website-hosting"
+          ]
+        },
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "image_url", "label": "Address of the picture", "in": "body"},
+        {"name": "custom_data", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "price.list",
+      "name": "List the prices",
+      "method": "GET",
+      "path": "/prices",
+      "fields": [
+        {"name": "product_id", "label": "Product id", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "placeholder": "active"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "price.create",
+      "name": "Create a price",
+      "method": "POST",
+      "path": "/prices",
+      "info": "The amount is in the smallest unit of the currency, for example cents.",
+      "fields": [
+        {"name": "product_id", "label": "Product id", "in": "body", "required": true},
+        {"name": "description", "label": "Text for you", "in": "body", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "unit_price_amount", "label": "Amount", "in": "body", "key": "unit_price.amount", "required": true, "placeholder": "1000"},
+        {
+          "name": "unit_price_currency_code",
+          "label": "Currency",
+          "in": "body",
+          "key": "unit_price.currency_code",
+          "required": true,
+          "options": [
+            "USD",
+            "EUR",
+            "GBP",
+            "JPY",
+            "AUD",
+            "CAD",
+            "CHF",
+            "HKD",
+            "SGD",
+            "SEK",
+            "ARS",
+            "BRL",
+            "CLP",
+            "CNY",
+            "COP",
+            "CZK",
+            "DKK",
+            "HUF",
+            "ILS",
+            "INR",
+            "KRW",
+            "MXN",
+            "NOK",
+            "NZD",
+            "PEN",
+            "PLN",
+            "RUB",
+            "THB",
+            "TRY",
+            "TWD",
+            "UAH",
+            "VND",
+            "ZAR"
+          ]
+        },
+        {
+          "name": "billing_cycle",
+          "label": "Period",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"interval\":\"month\",\"frequency\":1}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "transaction.create",
+      "name": "Create a transaction",
+      "method": "POST",
+      "path": "/transactions",
+      "fields": [
+        {
+          "name": "items",
+          "label": "Prices",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"price_id\":\"pri_01gsz8x8sawmvhz1pv30nge1ke\",\"quantity\":1}]"
+        },
+        {"name": "customer_id", "label": "Customer id", "in": "body"},
+        {"name": "address_id", "label": "Address id", "in": "body"},
+        {"name": "collection_mode", "label": "Payment", "in": "body", "options": ["automatic", "manual"]},
+        {"name": "discount_id", "label": "Discount id", "in": "body"},
+        {"name": "custom_data", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "transaction.get",
+      "name": "Get a transaction",
+      "method": "GET",
+      "path": "/transactions/{transaction}",
+      "fields": [{"name": "transaction", "label": "Transaction id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "transaction.list",
+      "name": "List the transactions",
+      "method": "GET",
+      "path": "/transactions",
+      "fields": [
+        {"name": "customer_id", "label": "Customer id", "in": "query"},
+        {"name": "subscription_id", "label": "Subscription id", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "placeholder": "completed"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 30}
+    },
+    {
+      "id": "refund.create",
+      "name": "Refund a transaction",
+      "method": "POST",
+      "path": "/adjustments",
+      "info": "Paddle checks a refund before it pays. For a part of the amount, give `partial` and the items.",
+      "fields": [
+        {"name": "transaction_id", "label": "Transaction id", "in": "body", "required": true},
+        {"name": "reason", "label": "Reason", "in": "body", "required": true},
+        {"name": "type", "label": "Part", "in": "body", "options": ["full", "partial"]},
+        {
+          "name": "items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"item_id\":\"txnitm_01\",\"type\":\"partial\",\"amount\":\"500\"}]"
+        }
+      ],
+      "body": {"action": "refund"},
+      "result": "data"
+    },
+    {
+      "id": "subscription.list",
+      "name": "List the subscriptions",
+      "method": "GET",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "customer_id", "label": "Customer id", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "placeholder": "active"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "subscription.get",
+      "name": "Get a subscription",
+      "method": "GET",
+      "path": "/subscriptions/{subscription}",
+      "fields": [{"name": "subscription", "label": "Subscription id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "subscription.cancel",
+      "name": "Cancel a subscription",
+      "method": "POST",
+      "path": "/subscriptions/{subscription}/cancel",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true},
+        {"name": "effective_from", "label": "When", "in": "body", "options": ["next_billing_period", "immediately"]}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "subscription.pause",
+      "name": "Pause a subscription",
+      "method": "POST",
+      "path": "/subscriptions/{subscription}/pause",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true},
+        {"name": "effective_from", "label": "When", "in": "body", "options": ["next_billing_period", "immediately"]},
+        {"name": "resume_at", "label": "Start again at", "in": "body", "placeholder": "2026-12-31T11:00:00Z"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "subscription.resume",
+      "name": "Resume a subscription",
+      "method": "POST",
+      "path": "/subscriptions/{subscription}/resume",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true},
+        {"name": "effective_from", "label": "When", "in": "body", "options": ["immediately"]}
+      ],
+      "result": "data"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "transaction.changed",
+      "name": "New or changed transaction (polling)",
+      "fields": [],
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/transactions",
+          "query": {"updated_at[GTE]": "{cursor}", "order_by": "updated_at[ASC]"},
+          "result": "data",
+          "pagination": {"next": {"url": "meta.pagination.next"}, "more": "meta.pagination.has_more", "sizeParam": "per_page", "maxSize": 30}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "updated_at", "id": ["id", "updated_at"], "overlap": 60}}
+      }
+    }
+  ]
+}

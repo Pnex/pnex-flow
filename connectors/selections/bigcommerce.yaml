@@ -1,0 +1,64 @@
+id: bigcommerce
+name: BigCommerce
+info: |-
+  Works with the products, the orders and the customers of a BigCommerce store.
+
+  Make a store-level API account. It gives the token and the API path with the store hash.
+spec:
+  - {url: "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/catalog/products_catalog.v3.yml", license: "BigCommerce terms, https://www.bigcommerce.com/terms/"}
+  - {url: "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/customers.v3.yml", license: "BigCommerce terms, https://www.bigcommerce.com/terms/"}
+  - {url: "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/orders.v2.oas2.yml", license: "BigCommerce terms, https://www.bigcommerce.com/terms/"}
+settings:
+  - {name: store_hash, label: Store hash, placeholder: abc123}
+hosts: [api.bigcommerce.com]
+baseUrl: https://api.bigcommerce.com/stores/{store_hash}
+color: "#d5d8dc"
+icon: batch.svg
+logins:
+  - {type: header, label: API token, values: {X-Auth-Token: "{token}"}}
+errors: {message: title}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 250}
+operations:
+  - product.list: GET /catalog/products
+    name: List the products
+    fields: {name: Name, keyword: Search text, sku: SKU, is_visible: Visible}
+    list: data
+  - product.get: GET /catalog/products/{product_id}
+    name: Get a product
+    fields: {product_id: &p Product id}
+    result: data
+  - product.create: POST /catalog/products
+    name: Create a product
+    fields: {name: Name, type: Type, weight: Weight, price: Price, sku: SKU, description: Text (HTML), categories: "Category ids ([12])", inventory_level: Stock, inventory_tracking: Follow the stock, is_visible: Visible}
+    result: data
+  - product.update: PUT /catalog/products/{product_id}
+    name: Update a product
+    fields: {product_id: *p, name: Name, type: Type, weight: Weight, price: Price, sku: SKU, description: Text (HTML), inventory_level: Stock, is_visible: Visible}
+    result: data
+  - product.delete: DELETE /catalog/products/{product_id}
+    name: Delete a product
+    fields: {product_id: *p}
+  - order.list: GET /orders
+    name: List the orders
+    info: One page. The payload is empty when there is no order.
+    fields: {status_id: Status id, customer_id: Customer id, email: Email, min_date_created: "Created after (2026-01-31T14:00:00Z)", sort: Sort by, page: Page, limit: Number of orders (250)}
+  - order.get: GET /orders/{order_id}
+    name: Get an order
+    fields: {order_id: &o Order id}
+  - order.update: PUT /orders/{order_id}
+    name: Update an order
+    fields: {order_id: *o, status_id: Status id, staff_notes: Note of the staff, customer_message: Message of the customer}
+  - order.products: GET /orders/{order_id}/products
+    name: List the products of an order
+    fields: {order_id: *o, page: Page, limit: Number of products (250)}
+  - shipment.create: POST /orders/{order_id}/shipments
+    name: Create a shipment
+    fields: {order_id: *o, order_address_id: Address id*, items: 'Products* ([{"order_product_id":12,"quantity":1}])', tracking_number: Tracking number, comments: Text}
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {"email:in": {label: Email, name: email}}
+    list: data
+  - customer.create: POST /customers
+    name: Create customers
+    fields: {customers: 'Customers* <json> @content ([{"email":"ann@example.com","first_name":"Ann","last_name":"Doe"}])'}
+    result: data

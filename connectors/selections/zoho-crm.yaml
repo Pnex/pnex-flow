@@ -1,0 +1,62 @@
+id: zoho-crm
+name: Zoho CRM
+info: |-
+  Works with the records and the notes of Zoho CRM.
+
+  A module is for example `Leads`, `Contacts`, `Accounts` or `Deals`. Make a client of the type "Server-based Applications" in the data center of your account.
+spec:
+  - {url: "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/record/record.yaml", license: "Zoho terms, https://www.zoho.com/terms.html", server: /crm/v8}
+  - {url: "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/notes/notes.yaml", license: "Zoho terms, https://www.zoho.com/terms.html", server: /crm/v8}
+  - {url: "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/users/users.yaml", license: "Zoho terms, https://www.zoho.com/terms.html", server: /crm/v8}
+  - {url: "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml", license: "Zoho terms, https://www.zoho.com/terms.html", server: /crm/v8}
+source:
+  - {url: "https://www.zoho.com/crm/developer/docs/api/v8/auth-request.html", license: "Zoho terms, https://www.zoho.com/terms.html"}
+settings:
+  - {name: domain, label: Data center, options: [com, eu, in, com.au, jp], default: com}
+hosts: ["www.zohoapis.{domain}", "accounts.zoho.{domain}"]
+baseUrl: https://www.zohoapis.{domain}/crm/v8
+color: "#f3b5bb"
+icon: db.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.zoho.{domain}/oauth/v2/auth", tokenUrl: "https://accounts.zoho.{domain}/oauth/v2/token", scopes: [ZohoCRM.modules.ALL, ZohoCRM.users.READ, ZohoCRM.settings.modules.READ], scopeSeparator: ",", authorizeParams: {access_type: offline, prompt: consent}}
+errors: {message: message}
+pagination: &p {next: {page: {param: page, start: 1}}, more: info.more_records, sizeParam: per_page, maxSize: 200}
+operations:
+  - record.list: GET /{module}
+    name: List the records
+    fields: {module: &m Module (Leads), fields: "Fields (Last_Name,Email)", sort_by: Sort by, sort_order: Direction}
+    list: data
+  - record.get: GET /{module}/{recordId}
+    name: Get a record
+    fields: {module: *m, recordId: &r {label: Record id, name: record}}
+    result: data.0
+  - record.create: POST /{module}
+    name: Create records
+    fields: &d {module: *m, data: 'Records ([{"Last_Name":"Doe","Email":"ann@example.com"}])', trigger: 'Rules to start (["workflow"])'}
+    result: data
+  - record.update: PUT /{module}/{recordId}
+    name: Update a record
+    fields: {module: *m, recordId: *r, data: 'Values ([{"Phone":"+33612345678"}])', trigger: 'Rules to start (["workflow"])'}
+    result: data
+  - record.upsert: POST /{module}/upsert
+    name: Create or update records
+    fields: {module: *m, data: 'Records ([{"Last_Name":"Doe","Email":"ann@example.com"}])', duplicate_check_fields: 'Fields that identify a record (["Email"])', trigger: 'Rules to start (["workflow"])'}
+    result: data
+  - record.delete: DELETE /{module}/{recordId}
+    name: Delete a record
+    fields: {module: *m, recordId: *r}
+    result: data
+  - note.create: POST /Notes
+    name: Create notes
+    fields: {data: 'Notes ([{"Note_Title":"Call","Note_Content":"Hello","Parent_Id":{"id":"12","module":{"api_name":"Leads"}}}])'}
+    result: data
+  - note.delete: DELETE /Notes/{id}
+    name: Delete a note
+    fields: {id: Note id}
+    result: data
+  - user.list: GET /users
+    name: List the users
+    list: users
+  - module.list: GET /settings/modules
+    name: List the modules
+    result: modules

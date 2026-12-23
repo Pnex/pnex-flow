@@ -1,0 +1,75 @@
+id: close
+name: Close
+info: |-
+  Works with the leads, the contacts, the opportunities and the tasks of Close.
+
+  The API key is in the settings of Close, below Developer.
+spec: {url: "https://developer.close.com/openapi.json", license: "Close terms, https://www.close.com/terms"}
+hosts: [api.close.com]
+baseUrl: https://api.close.com/api/v1
+color: "#a9c8f5"
+icon: hash.svg
+logins:
+  - {type: basic, label: API key, user: "{token}", password: ""}
+errors: {message: error}
+pagination: {next: {offset: {param: _skip}}, more: has_more, sizeParam: _limit, maxSize: 100}
+operations:
+  - lead.create: POST /lead/
+    name: Create a lead
+    fields: {name: Name*, description: Text, url: Website, status_id: Status id, contacts: 'Contacts ([{"name":"Ann","emails":[{"type":"office","email":"ann@example.com"}]}])', addresses: 'Addresses ([{"city":"Paris","country":"FR"}])'}
+  - lead.get: GET /lead/{id}/
+    name: Get a lead
+    fields: {id: Lead id, _fields: {label: "Properties", name: properties, placeholder: "id,display_name"}}
+  - lead.update: PUT /lead/{id}/
+    name: Update a lead
+    fields: {id: Lead id, name: Name, description: Text, url: Website, status_id: Status id}
+  - lead.delete: DELETE /lead/{id}/
+    name: Delete a lead
+    fields: {id: Lead id}
+  - lead.list: GET /lead/
+    name: List the leads
+    fields: {_fields: {label: "Properties", name: properties, placeholder: "id,display_name"}}
+    list: data
+  - contact.create: POST /contact/
+    name: Create a contact
+    fields: {lead_id: Lead id, name: Name, title: Title, emails: 'Emails ([{"type":"office","email":"ann@example.com"}])', phones: 'Phones ([{"type":"office","phone":"+33612345678"}])'}
+  - contact.get: GET /contact/{id}/
+    name: Get a contact
+    fields: {id: Contact id}
+  - contact.update: PUT /contact/{id}/
+    name: Update a contact
+    fields: {id: Contact id, name: Name, title: Title, emails: 'Emails ([{"type":"office","email":"ann@example.com"}])', phones: 'Phones ([{"type":"office","phone":"+33612345678"}])'}
+  - contact.list: GET /contact/
+    name: List the contacts
+    fields: {lead_id: Lead id}
+    list: data
+  - opportunity.create: POST /opportunity/
+    name: Create an opportunity
+    info: The value is in the smallest unit of the currency, for example cents.
+    fields: {lead_id: Lead id*, status_id: Status id, value: Value, value_period: Period, confidence: Confidence in percent, note: Text, contact_id: Contact id, user_id: User id}
+  - opportunity.update: PUT /opportunity/{id}/
+    name: Update an opportunity
+    fields: {id: Opportunity id, status_id: Status id, value: Value, value_period: Period, confidence: Confidence in percent, note: Text, date_won: Date of the sale (2026-01-31)}
+  - opportunity.list: GET /opportunity/
+    name: List the opportunities
+    fields: {lead_id: Lead id, status_type: "State (won)", user_id: User id}
+    list: data
+  - task.create: POST /task/
+    name: Create a task
+    fields: {_type: {label: Type, name: type, default: lead}, lead_id: Lead id*, text: Text, date: Date (2026-01-31), assigned_to: User id, is_complete: Done}
+  - task.update: PUT /task/{id}/
+    name: Update a task
+    fields: {id: Task id, text: Text, date: Date (2026-01-31), assigned_to: User id, is_complete: Done}
+  - task.list: GET /task/
+    name: List the tasks
+    fields: {assigned_to: User id, lead_id: Lead id, is_complete: Done, _type: {label: Type, name: type}}
+    list: data
+  - note.create: POST /activity/note/
+    name: Add a note to a lead
+    fields: {lead_id: Lead id, note: Text, contact_id: Contact id}
+  - status.leads: GET /status/lead/
+    name: List the status of the leads
+    result: data
+  - status.opportunities: GET /status/opportunity/
+    name: List the status of the opportunities
+    result: data

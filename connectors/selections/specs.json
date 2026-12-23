@@ -47,6 +47,26 @@
    "version": "3.1.30"
   }
  ],
+ "bigcommerce": [
+  {
+   "date": "2026-12-23",
+   "sha256": "2d54040e1f6f779f694cc3889bd52cd8526e7f699d444f9d8303d3809200e805",
+   "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/catalog/products_catalog.v3.yml",
+   "version": ""
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7b8de8e30a449f76cd86a3ae79f48d6db301ce38938caed6115819a250c77d59",
+   "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/customers.v3.yml",
+   "version": ""
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "65433a2b6246bfa0bc431bec00faa5782708f8390963bbf5c9f47aeadb6d1a7a",
+   "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/orders.v2.oas2.yml",
+   "version": ""
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
@@ -79,6 +99,14 @@
    "version": "2.0.0"
   }
  ],
+ "chargebee": [
+  {
+   "date": "2026-12-23",
+   "sha256": "242d4787427c857b77806f04433807179b024993adf43e6db9346c010819dd5a",
+   "url": "https://raw.githubusercontent.com/chargebee/openapi/c839114bd09dcbe907c62e914059a2015442ad9b/spec/chargebee_api_v2_pc_v2_spec.yaml",
+   "version": "2026-12-15.eff7afbef329"
+  }
+ ],
  "circleci": [
   {
    "date": "2026-12-23",
@@ -93,6 +121,14 @@
    "sha256": "1719294ea0236399bad79c8f102ea9a65e88b00c7851fe999bd901e6d63684de",
    "url": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
    "version": "2.0"
+  }
+ ],
+ "close": [
+  {
+   "date": "2026-12-23",
+   "sha256": "af96b03a640dbb991c85f91b953c613b719e12084f24046ee1a4186938705af9",
+   "url": "https://developer.close.com/openapi.json",
+   "version": "1.0.0"
   }
  ],
  "cloudflare": [
@@ -461,6 +497,14 @@
    "version": "v1.0"
   }
  ],
+ "mollie": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8bfa24a5438169e2057d6f0a8118ceab36310b0305ab93367b8b7413c24d00b6",
+   "url": "https://raw.githubusercontent.com/mollie/openapi/573a9d9b88d16dbb978c99d88d35a83a76f08264/specs.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "monday": [
   {
    "date": "2026-12-23",
@@ -507,6 +551,14 @@
    "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
    "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
    "version": "v1.0"
+  }
+ ],
+ "paddle": [
+  {
+   "date": "2026-12-23",
+   "sha256": "bbc0c72039c8235659bf536271952cde67be512f32a31e95873fccd49b9793ef",
+   "url": "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/c8207382fa0fa660620a02a23a6a2806ae8894fb/v1/openapi.yaml",
+   "version": "1.0"
   }
  ],
  "pagerduty": [
@@ -753,6 +805,32 @@
    "sha256": "7bea5ecf0a62caf7d6bb67e283de68b1bcfddb701d05d5f567acca7ecc80b99d",
    "url": "https://developer.zendesk.com/zendesk/oas.yaml",
    "version": "2.0.0"
+  }
+ ],
+ "zoho-crm": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5397f63e5beba143086bd2aec8789291b2a59474200b096bc7c5faecff12423a",
+   "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/record/record.yaml",
+   "version": "8"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ec970a913a89a0983987970e4e644a588abe94e38a3af7d3bebfe02416d6cd43",
+   "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/notes/notes.yaml",
+   "version": "8.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e3534e5e118c8016145a81d3f8719c0dde8f8b67668c74e0d334040c2ee09e05",
+   "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/users/users.yaml",
+   "version": "8.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2f4a73b7c5ee7e3fbd3657a6f735f7839d3e14f7b785430e66b8672c05bb8541",
+   "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml",
+   "version": "8"
   }
  ]
 }

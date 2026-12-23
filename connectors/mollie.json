@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "id": "mollie",
+  "name": "Mollie",
+  "info": "Works with the payments, the refunds and the customers of Mollie.\n\nA key that starts with `test_` does not move money.",
+  "hosts": ["api.mollie.com"],
+  "baseUrl": "https://api.mollie.com/v2",
+  "color": "#d5d8dc",
+  "icon": "hash.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "detail"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/mollie/openapi/573a9d9b88d16dbb978c99d88d35a83a76f08264/specs.yaml",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "payment.create",
+      "name": "Create a payment",
+      "method": "POST",
+      "path": "/payments",
+      "info": "The customer pays at `payload._links.checkout.href`.",
+      "fields": [
+        {"name": "amount_value", "label": "Amount", "in": "body", "key": "amount.value", "required": true, "placeholder": "10.00"},
+        {"name": "amount_currency", "label": "Currency", "in": "body", "key": "amount.currency", "required": true, "placeholder": "EUR"},
+        {"name": "description", "label": "Text", "in": "body", "required": true},
+        {"name": "redirectUrl", "label": "Page after the payment", "in": "body"},
+        {"name": "webhookUrl", "label": "Address for the events", "in": "body"},
+        {"name": "method", "label": "Method", "in": "body", "placeholder": "ideal"},
+        {"name": "metadata", "label": "Metadata", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"},
+        {"name": "customerId", "label": "Customer id", "in": "body"},
+        {"name": "sequenceType", "label": "Sequence", "in": "body", "options": ["oneoff", "first", "recurring"]},
+        {"name": "idempotency_key", "label": "Key against double requests", "in": "headers", "key": "idempotency-key"}
+      ]
+    },
+    {
+      "id": "payment.get",
+      "name": "Get a payment",
+      "method": "GET",
+      "path": "/payments/{payment}",
+      "fields": [{"name": "payment", "label": "Payment id", "in": "path", "required": true, "placeholder": "tr_5B8cwPMGnU6qLbRvo7qEZo"}]
+    },
+    {
+      "id": "payment.list",
+      "name": "List the payments",
+      "method": "GET",
+      "path": "/payments",
+      "fields": [{"name": "sort", "label": "Direction", "in": "query", "options": ["asc", "desc"]}],
+      "result": "_embedded.payments",
+      "pagination": {"next": {"url": "_links.next.href"}, "sizeParam": "limit", "maxSize": 250}
+    },
+    {
+      "id": "payment.cancel",
+      "name": "Cancel a payment",
+      "method": "DELETE",
+      "path": "/payments/{payment}",
+      "fields": [{"name": "payment", "label": "Payment id", "in": "path", "required": true, "placeholder": "tr_5B8cwPMGnU6qLbRvo7qEZo"}]
+    },
+    {
+      "id": "refund.create",
+      "name": "Refund a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/refunds",
+      "fields": [
+        {"name": "payment", "label": "Payment id", "in": "path", "required": true, "placeholder": "tr_5B8cwPMGnU6qLbRvo7qEZo"},
+        {"name": "amount_value", "label": "Amount", "in": "body", "key": "amount.value", "required": true, "placeholder": "10.00"},
+        {"name": "amount_currency", "label": "Currency", "in": "body", "key": "amount.currency", "required": true, "placeholder": "EUR"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "idempotency_key", "label": "Key against double requests", "in": "headers", "key": "idempotency-key"}
+      ]
+    },
+    {
+      "id": "refund.list",
+      "name": "List the refunds of a payment",
+      "method": "GET",
+      "path": "/payments/{payment}/refunds",
+      "fields": [{"name": "payment", "label": "Payment id", "in": "path", "required": true, "placeholder": "tr_5B8cwPMGnU6qLbRvo7qEZo"}],
+      "result": "_embedded.refunds",
+      "pagination": {"next": {"url": "_links.next.href"}, "sizeParam": "limit", "maxSize": 250}
+    },
+    {
+      "id": "link.create",
+      "name": "Create a payment link",
+      "method": "POST",
+      "path": "/payment-links",
+      "info": "The link is `payload._links.paymentLink.href`.",
+      "fields": [
+        {"name": "description", "label": "Text", "in": "body", "required": true},
+        {"name": "amount_value", "label": "Amount", "in": "body", "key": "amount.value", "placeholder": "10.00"},
+        {"name": "amount_currency", "label": "Currency", "in": "body", "key": "amount.currency", "placeholder": "EUR"},
+        {"name": "redirectUrl", "label": "Page after the payment", "in": "body"},
+        {"name": "webhookUrl", "label": "Address for the events", "in": "body"},
+        {"name": "reusable", "label": "More than one payment", "in": "body", "type": "boolean"},
+        {"name": "expiresAt", "label": "End", "in": "body", "placeholder": "2026-12-31T11:00:00+00:00"},
+        {"name": "idempotency_key", "label": "Key against double requests", "in": "headers", "key": "idempotency-key"}
+      ]
+    },
+    {
+      "id": "link.get",
+      "name": "Get a payment link",
+      "method": "GET",
+      "path": "/payment-links/{link}",
+      "fields": [{"name": "link", "label": "Link id", "in": "path", "required": true}]
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "metadata", "label": "Metadata", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"},
+        {"name": "idempotency_key", "label": "Key against double requests", "in": "headers", "key": "idempotency-key"}
+      ]
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "cst_5B8cwPMGnU"}]
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "PATCH",
+      "path": "/customers/{customer}",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "cst_5B8cwPMGnU"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "metadata", "label": "Metadata", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [],
+      "result": "_embedded.customers",
+      "pagination": {"next": {"url": "_links.next.href"}, "sizeParam": "limit", "maxSize": 250}
+    },
+    {
+      "id": "customer.payments",
+      "name": "List the payments of a customer",
+      "method": "GET",
+      "path": "/customers/{customer}/payments",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "cst_5B8cwPMGnU"}],
+      "result": "_embedded.payments",
+      "pagination": {"next": {"url": "_links.next.href"}, "sizeParam": "limit", "maxSize": 250}
+    }
+  ]
+}

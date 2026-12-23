@@ -1,0 +1,148 @@
+[
+  {
+    "operation": "payment.create",
+    "fields": {
+      "amount_value": {"type": "str", "value": "amount_value é&1"},
+      "amount_currency": {"type": "str", "value": "amount_currency é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "redirectUrl": {"type": "str", "value": "redirectUrl é&1"},
+      "webhookUrl": {"type": "str", "value": "webhookUrl é&1"},
+      "method": {"type": "str", "value": "method é&1"},
+      "metadata": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "customerId": {"type": "str", "value": "customerId é&1"},
+      "sequenceType": {"type": "str", "value": "oneoff"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v2/payments",
+    "query": [],
+    "headers": {"idempotency-key": "idempotency_key 1"},
+    "body": {
+      "amount": {"value": "amount_value é&1", "currency": "amount_currency é&1"},
+      "description": "description é&1",
+      "redirectUrl": "redirectUrl é&1",
+      "webhookUrl": "webhookUrl é&1",
+      "method": "method é&1",
+      "metadata": ["é", {"a": 1}],
+      "customerId": "customerId é&1",
+      "sequenceType": "oneoff"
+    }
+  },
+  {
+    "operation": "payment.get",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}},
+    "method": "GET",
+    "path": "/v2/payments/payment%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "payment.list",
+    "fields": {"sort": {"type": "str", "value": "asc"}},
+    "method": "GET",
+    "path": "/v2/payments",
+    "query": [["sort", "asc"], ["limit", "1"]]
+  },
+  {
+    "operation": "payment.cancel",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}},
+    "method": "DELETE",
+    "path": "/v2/payments/payment%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "refund.create",
+    "fields": {
+      "payment": {"type": "str", "value": "payment é&1"},
+      "amount_value": {"type": "str", "value": "amount_value é&1"},
+      "amount_currency": {"type": "str", "value": "amount_currency é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v2/payments/payment%20%C3%A9%261/refunds",
+    "query": [],
+    "headers": {"idempotency-key": "idempotency_key 1"},
+    "body": {"amount": {"value": "amount_value é&1", "currency": "amount_currency é&1"}, "description": "description é&1"}
+  },
+  {
+    "operation": "refund.list",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}},
+    "method": "GET",
+    "path": "/v2/payments/payment%20%C3%A9%261/refunds",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "link.create",
+    "fields": {
+      "description": {"type": "str", "value": "description é&1"},
+      "amount_value": {"type": "str", "value": "amount_value é&1"},
+      "amount_currency": {"type": "str", "value": "amount_currency é&1"},
+      "redirectUrl": {"type": "str", "value": "redirectUrl é&1"},
+      "webhookUrl": {"type": "str", "value": "webhookUrl é&1"},
+      "reusable": {"type": "bool", "value": "true"},
+      "expiresAt": {"type": "str", "value": "expiresAt é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v2/payment-links",
+    "query": [],
+    "headers": {"idempotency-key": "idempotency_key 1"},
+    "body": {
+      "description": "description é&1",
+      "amount": {"value": "amount_value é&1", "currency": "amount_currency é&1"},
+      "redirectUrl": "redirectUrl é&1",
+      "webhookUrl": "webhookUrl é&1",
+      "reusable": true,
+      "expiresAt": "expiresAt é&1"
+    }
+  },
+  {
+    "operation": "link.get",
+    "fields": {"link": {"type": "str", "value": "link é&1"}},
+    "method": "GET",
+    "path": "/v2/payment-links/link%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "metadata": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v2/customers",
+    "query": [],
+    "headers": {"idempotency-key": "idempotency_key 1"},
+    "body": {"name": "name é&1", "email": "email é&1", "metadata": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/v2/customers/customer%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.update",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "metadata": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/v2/customers/customer%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "email": "email é&1", "metadata": ["é", {"a": 1}]}
+  },
+  {"operation": "customer.list", "fields": {}, "method": "GET", "path": "/v2/customers", "query": [["limit", "1"]]},
+  {
+    "operation": "customer.payments",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/v2/customers/customer%20%C3%A9%261/payments",
+    "query": [["limit", "1"]]
+  }
+]

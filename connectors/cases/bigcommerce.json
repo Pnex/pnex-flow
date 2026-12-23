@@ -1,0 +1,164 @@
+[
+  {
+    "operation": "product.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "keyword": {"type": "str", "value": "keyword é&1"},
+      "sku": {"type": "str", "value": "sku é&1"},
+      "is_visible": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/stores/store_hash/v3/catalog/products",
+    "query": [["name", "name é&1"], ["keyword", "keyword é&1"], ["sku", "sku é&1"], ["is_visible", "true"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "product.get",
+    "fields": {"product_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/stores/store_hash/v3/catalog/products/7",
+    "query": []
+  },
+  {
+    "operation": "product.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "physical"},
+      "weight": {"type": "num", "value": "7"},
+      "price": {"type": "num", "value": "7"},
+      "sku": {"type": "str", "value": "sku é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "categories": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "inventory_level": {"type": "num", "value": "7"},
+      "inventory_tracking": {"type": "str", "value": "none"},
+      "is_visible": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/stores/store_hash/v3/catalog/products",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "type": "physical",
+      "weight": 7,
+      "price": 7,
+      "sku": "sku é&1",
+      "description": "description é&1",
+      "categories": ["é", {"a": 1}],
+      "inventory_level": 7,
+      "inventory_tracking": "none",
+      "is_visible": true
+    }
+  },
+  {
+    "operation": "product.update",
+    "fields": {
+      "product_id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "physical"},
+      "weight": {"type": "num", "value": "7"},
+      "price": {"type": "num", "value": "7"},
+      "sku": {"type": "str", "value": "sku é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "inventory_level": {"type": "num", "value": "7"},
+      "is_visible": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/stores/store_hash/v3/catalog/products/7",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "type": "physical",
+      "weight": 7,
+      "price": 7,
+      "sku": "sku é&1",
+      "description": "description é&1",
+      "inventory_level": 7,
+      "is_visible": true
+    }
+  },
+  {
+    "operation": "product.delete",
+    "fields": {"product_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/stores/store_hash/v3/catalog/products/7",
+    "query": []
+  },
+  {
+    "operation": "order.list",
+    "fields": {
+      "status_id": {"type": "num", "value": "7"},
+      "customer_id": {"type": "num", "value": "7"},
+      "email": {"type": "str", "value": "email é&1"},
+      "min_date_created": {"type": "str", "value": "min_date_created é&1"},
+      "sort": {"type": "str", "value": "id"},
+      "page": {"type": "num", "value": "7"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/stores/store_hash/v2/orders",
+    "query": [
+      ["status_id", "7"],
+      ["customer_id", "7"],
+      ["email", "email é&1"],
+      ["min_date_created", "min_date_created é&1"],
+      ["sort", "id"],
+      ["page", "7"],
+      ["limit", "7"]
+    ]
+  },
+  {
+    "operation": "order.get",
+    "fields": {"order_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/stores/store_hash/v2/orders/7",
+    "query": []
+  },
+  {
+    "operation": "order.update",
+    "fields": {
+      "order_id": {"type": "num", "value": "7"},
+      "status_id": {"type": "num", "value": "7"},
+      "staff_notes": {"type": "str", "value": "staff_notes é&1"},
+      "customer_message": {"type": "str", "value": "customer_message é&1"}
+    },
+    "method": "PUT",
+    "path": "/stores/store_hash/v2/orders/7",
+    "query": [],
+    "body": {"status_id": 7, "staff_notes": "staff_notes é&1", "customer_message": "customer_message é&1"}
+  },
+  {
+    "operation": "order.products",
+    "fields": {"order_id": {"type": "num", "value": "7"}, "page": {"type": "num", "value": "7"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/stores/store_hash/v2/orders/7/products",
+    "query": [["page", "7"], ["limit", "7"]]
+  },
+  {
+    "operation": "shipment.create",
+    "fields": {
+      "order_id": {"type": "num", "value": "7"},
+      "order_address_id": {"type": "num", "value": "7"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tracking_number": {"type": "str", "value": "tracking_number é&1"},
+      "comments": {"type": "str", "value": "comments é&1"}
+    },
+    "method": "POST",
+    "path": "/stores/store_hash/v2/orders/7/shipments",
+    "query": [],
+    "body": {"order_address_id": 7, "items": ["é", {"a": 1}], "tracking_number": "tracking_number é&1", "comments": "comments é&1"}
+  },
+  {
+    "operation": "customer.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/stores/store_hash/v3/customers",
+    "query": [["email:in", "email é&1"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "customer.create",
+    "fields": {"customers": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/stores/store_hash/v3/customers",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  }
+]

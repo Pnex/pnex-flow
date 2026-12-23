@@ -1,0 +1,197 @@
+[
+  {
+    "operation": "customer.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "status": {"type": "str", "value": "status é&1"}
+    },
+    "method": "GET",
+    "path": "/customers",
+    "query": [["email", "email é&1"], ["search", "search é&1"], ["status", "status é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "locale": {"type": "str", "value": "locale é&1"},
+      "custom_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/customers",
+    "query": [],
+    "body": {"email": "email é&1", "name": "name é&1", "locale": "locale é&1", "custom_data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/customers/customer%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.update",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "status": {"type": "str", "value": "active"},
+      "custom_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/customers/customer%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "email": "email é&1", "status": "active", "custom_data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "product.list",
+    "fields": {"status": {"type": "str", "value": "status é&1"}, "include": {"type": "str", "value": "include é&1"}},
+    "method": "GET",
+    "path": "/products",
+    "query": [["status", "status é&1"], ["include", "include é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "product.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "tax_category": {"type": "str", "value": "digital-goods"},
+      "description": {"type": "str", "value": "description é&1"},
+      "image_url": {"type": "str", "value": "image_url é&1"},
+      "custom_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/products",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "tax_category": "digital-goods",
+      "description": "description é&1",
+      "image_url": "image_url é&1",
+      "custom_data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "price.list",
+    "fields": {"product_id": {"type": "str", "value": "product_id é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "GET",
+    "path": "/prices",
+    "query": [["product_id", "product_id é&1"], ["status", "status é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "price.create",
+    "fields": {
+      "product_id": {"type": "str", "value": "product_id é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "unit_price_amount": {"type": "str", "value": "unit_price_amount é&1"},
+      "unit_price_currency_code": {"type": "str", "value": "USD"},
+      "billing_cycle": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/prices",
+    "query": [],
+    "body": {
+      "product_id": "product_id é&1",
+      "description": "description é&1",
+      "name": "name é&1",
+      "unit_price": {"amount": "unit_price_amount é&1", "currency_code": "USD"},
+      "billing_cycle": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "transaction.create",
+    "fields": {
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "customer_id": {"type": "str", "value": "customer_id é&1"},
+      "address_id": {"type": "str", "value": "address_id é&1"},
+      "collection_mode": {"type": "str", "value": "automatic"},
+      "discount_id": {"type": "str", "value": "discount_id é&1"},
+      "custom_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/transactions",
+    "query": [],
+    "body": {
+      "items": ["é", {"a": 1}],
+      "customer_id": "customer_id é&1",
+      "address_id": "address_id é&1",
+      "collection_mode": "automatic",
+      "discount_id": "discount_id é&1",
+      "custom_data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "transaction.get",
+    "fields": {"transaction": {"type": "str", "value": "transaction é&1"}},
+    "method": "GET",
+    "path": "/transactions/transaction%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "transaction.list",
+    "fields": {
+      "customer_id": {"type": "str", "value": "customer_id é&1"},
+      "subscription_id": {"type": "str", "value": "subscription_id é&1"},
+      "status": {"type": "str", "value": "status é&1"}
+    },
+    "method": "GET",
+    "path": "/transactions",
+    "query": [["customer_id", "customer_id é&1"], ["subscription_id", "subscription_id é&1"], ["status", "status é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "refund.create",
+    "fields": {
+      "transaction_id": {"type": "str", "value": "transaction_id é&1"},
+      "reason": {"type": "str", "value": "reason é&1"},
+      "type": {"type": "str", "value": "full"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/adjustments",
+    "query": [],
+    "body": {"action": "refund", "transaction_id": "transaction_id é&1", "reason": "reason é&1", "type": "full", "items": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "subscription.list",
+    "fields": {"customer_id": {"type": "str", "value": "customer_id é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "GET",
+    "path": "/subscriptions",
+    "query": [["customer_id", "customer_id é&1"], ["status", "status é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "subscription.get",
+    "fields": {"subscription": {"type": "str", "value": "subscription é&1"}},
+    "method": "GET",
+    "path": "/subscriptions/subscription%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "subscription.cancel",
+    "fields": {"subscription": {"type": "str", "value": "subscription é&1"}, "effective_from": {"type": "str", "value": "next_billing_period"}},
+    "method": "POST",
+    "path": "/subscriptions/subscription%20%C3%A9%261/cancel",
+    "query": [],
+    "body": {"effective_from": "next_billing_period"}
+  },
+  {
+    "operation": "subscription.pause",
+    "fields": {
+      "subscription": {"type": "str", "value": "subscription é&1"},
+      "effective_from": {"type": "str", "value": "next_billing_period"},
+      "resume_at": {"type": "str", "value": "resume_at é&1"}
+    },
+    "method": "POST",
+    "path": "/subscriptions/subscription%20%C3%A9%261/pause",
+    "query": [],
+    "body": {"effective_from": "next_billing_period", "resume_at": "resume_at é&1"}
+  },
+  {
+    "operation": "subscription.resume",
+    "fields": {"subscription": {"type": "str", "value": "subscription é&1"}, "effective_from": {"type": "str", "value": "immediately"}},
+    "method": "POST",
+    "path": "/subscriptions/subscription%20%C3%A9%261/resume",
+    "query": [],
+    "body": {"effective_from": "immediately"}
+  }
+]

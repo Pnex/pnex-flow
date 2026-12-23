@@ -1,0 +1,83 @@
+[
+  {
+    "operation": "record.list",
+    "fields": {
+      "module": {"type": "str", "value": "module é&1"},
+      "fields": {"type": "str", "value": "fields é&1"},
+      "sort_by": {"type": "str", "value": "id"},
+      "sort_order": {"type": "str", "value": "desc"}
+    },
+    "method": "GET",
+    "path": "/crm/v8/module%20%C3%A9%261",
+    "query": [["fields", "fields é&1"], ["sort_by", "id"], ["sort_order", "desc"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.get",
+    "fields": {"module": {"type": "str", "value": "module é&1"}, "record": {"type": "str", "value": "record é&1"}},
+    "method": "GET",
+    "path": "/crm/v8/module%20%C3%A9%261/record%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "module": {"type": "str", "value": "module é&1"},
+      "data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "trigger": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/v8/module%20%C3%A9%261",
+    "query": [],
+    "body": {"data": ["é", {"a": 1}], "trigger": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "module": {"type": "str", "value": "module é&1"},
+      "record": {"type": "str", "value": "record é&1"},
+      "data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "trigger": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/crm/v8/module%20%C3%A9%261/record%20%C3%A9%261",
+    "query": [],
+    "body": {"data": ["é", {"a": 1}], "trigger": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.upsert",
+    "fields": {
+      "module": {"type": "str", "value": "module é&1"},
+      "data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "duplicate_check_fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "trigger": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/v8/module%20%C3%A9%261/upsert",
+    "query": [],
+    "body": {"data": ["é", {"a": 1}], "duplicate_check_fields": ["é", {"a": 1}], "trigger": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"module": {"type": "str", "value": "module é&1"}, "record": {"type": "str", "value": "record é&1"}},
+    "method": "DELETE",
+    "path": "/crm/v8/module%20%C3%A9%261/record%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "note.create",
+    "fields": {"data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/crm/v8/Notes",
+    "query": [],
+    "body": {"data": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "note.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/crm/v8/Notes/id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "user.list", "fields": {}, "method": "GET", "path": "/crm/v8/users", "query": [["per_page", "1"], ["page", "1"]]},
+  {"operation": "module.list", "fields": {}, "method": "GET", "path": "/crm/v8/settings/modules", "query": []}
+]

@@ -1,0 +1,107 @@
+id: paddle
+name: Paddle
+info: |-
+  Works with the products, the customers, the transactions and the subscriptions of Paddle Billing.
+
+  The host `sandbox-api.paddle.com` is for tests and has its own keys.
+spec:
+  url: "https://raw.githubusercontent.com/PaddleHQ/paddle-openapi/c8207382fa0fa660620a02a23a6a2806ae8894fb/v1/openapi.yaml"
+  license: Apache-2.0
+  server: /
+settings:
+  - {name: host, label: Host, options: [api.paddle.com, sandbox-api.paddle.com], default: api.paddle.com}
+hosts: ["{host}"]
+baseUrl: https://{host}
+headers: {Paddle-Version: "1"}
+color: "#f7e39d"
+icon: hash.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error.detail}
+pagination: {next: {url: meta.pagination.next}, more: meta.pagination.has_more, sizeParam: per_page, maxSize: 200}
+operations:
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {email: Email <string>, search: Search text, status: "State <string> (active)"}
+    list: data
+  - customer.create: POST /customers
+    name: Create a customer
+    fields: {email: Email, name: Name, locale: Language (en), custom_data: 'Your data ({"id":"12"})'}
+    result: data
+  - customer.get: GET /customers/{customer_id}
+    name: Get a customer
+    fields: {customer_id: {label: Customer id, name: customer}}
+    result: data
+  - customer.update: PATCH /customers/{customer_id}
+    name: Update a customer
+    fields: {customer_id: {label: Customer id, name: customer}, name: Name, email: Email, status: State, custom_data: 'Your data ({"id":"12"})'}
+    result: data
+  - product.list: GET /products
+    name: List the products
+    fields: {status: "State <string> (active)", include: More values <string> (prices)}
+    list: data
+  - product.create: POST /products
+    name: Create a product
+    fields: {name: Name, tax_category: Tax category, description: Text, image_url: Address of the picture, custom_data: 'Your data ({"id":"12"})'}
+    result: data
+  - price.list: GET /prices
+    name: List the prices
+    fields: {product_id: Product id <string>, status: "State <string> (active)"}
+    list: data
+  - price.create: POST /prices
+    name: Create a price
+    info: The amount is in the smallest unit of the currency, for example cents.
+    fields: {product_id: Product id, description: Text for you, name: Name, unit_price.amount: Amount* (1000), unit_price.currency_code: Currency* , billing_cycle: 'Period ({"interval":"month","frequency":1})'}
+    result: data
+  - transaction.create: POST /transactions
+    name: Create a transaction
+    fields: {items: 'Prices* ([{"price_id":"pri_01gsz8x8sawmvhz1pv30nge1ke","quantity":1}])', customer_id: Customer id, address_id: Address id, collection_mode: Payment, discount_id: Discount id, custom_data: 'Your data ({"id":"12"})'}
+    result: data
+  - transaction.get: GET /transactions/{transaction_id}
+    name: Get a transaction
+    fields: {transaction_id: {label: Transaction id, name: transaction}}
+    result: data
+  - transaction.list: GET /transactions
+    name: List the transactions
+    fields: {customer_id: Customer id <string>, subscription_id: Subscription id <string>, status: "State <string> (completed)"}
+    list: data
+    pagination: {next: {url: meta.pagination.next}, more: meta.pagination.has_more, sizeParam: per_page, maxSize: 30}
+  - refund.create: POST /adjustments
+    name: Refund a transaction
+    info: "Paddle checks a refund before it pays. For a part of the amount, give `partial` and the items."
+    body: {action: refund}
+    fields: {transaction_id: Transaction id, reason: Reason, type: Part, items: 'Items ([{"item_id":"txnitm_01","type":"partial","amount":"500"}])'}
+    result: data
+  - subscription.list: GET /subscriptions
+    name: List the subscriptions
+    fields: {customer_id: Customer id <string>, status: "State <string> (active)"}
+    list: data
+  - subscription.get: GET /subscriptions/{subscription_id}
+    name: Get a subscription
+    fields: {subscription_id: &s {label: Subscription id, name: subscription}}
+    result: data
+  - subscription.cancel: POST /subscriptions/{subscription_id}/cancel
+    name: Cancel a subscription
+    fields: {subscription_id: *s, effective_from: When}
+    result: data
+  - subscription.pause: POST /subscriptions/{subscription_id}/pause
+    name: Pause a subscription
+    fields: {subscription_id: *s, effective_from: When, resume_at: "Start again at (2026-12-31T11:00:00Z)"}
+    result: data
+  - subscription.resume: POST /subscriptions/{subscription_id}/resume
+    name: Resume a subscription
+    fields: {subscription_id: *s, effective_from: When}
+    result: data
+triggers:
+  - id: transaction.changed
+    name: New or changed transaction (polling)
+    fields: []
+    poll:
+      request:
+        method: GET
+        path: /transactions
+        query: {"updated_at[GTE]": "{cursor}", order_by: "updated_at[ASC]"}
+        result: data
+        pagination: {next: {url: meta.pagination.next}, more: meta.pagination.has_more, sizeParam: per_page, maxSize: 30}
+      interval: 60
+      cursor: {time: {path: updated_at, id: [id, updated_at], overlap: 60}}

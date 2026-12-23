@@ -1,0 +1,275 @@
+{
+  "format": 1,
+  "id": "close",
+  "name": "Close",
+  "info": "Works with the leads, the contacts, the opportunities and the tasks of Close.\n\nThe API key is in the settings of Close, below Developer.",
+  "hosts": ["api.close.com"],
+  "baseUrl": "https://api.close.com/api/v1",
+  "color": "#a9c8f5",
+  "icon": "hash.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "{token}", "password": ""}],
+  "errors": {"message": "error"},
+  "source": [{"url": "https://developer.close.com/openapi.json", "license": "Close terms, https://www.close.com/terms"}],
+  "operations": [
+    {
+      "id": "lead.create",
+      "name": "Create a lead",
+      "method": "POST",
+      "path": "/lead/",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "url", "label": "Website", "in": "body"},
+        {"name": "status_id", "label": "Status id", "in": "body"},
+        {
+          "name": "contacts",
+          "label": "Contacts",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"name\":\"Ann\",\"emails\":[{\"type\":\"office\",\"email\":\"ann@example.com\"}]}]"
+        },
+        {
+          "name": "addresses",
+          "label": "Addresses",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"city\":\"Paris\",\"country\":\"FR\"}]"
+        }
+      ]
+    },
+    {
+      "id": "lead.get",
+      "name": "Get a lead",
+      "method": "GET",
+      "path": "/lead/{id}/",
+      "fields": [
+        {"name": "id", "label": "Lead id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "query", "key": "_fields", "placeholder": "id,display_name"}
+      ]
+    },
+    {
+      "id": "lead.update",
+      "name": "Update a lead",
+      "method": "PUT",
+      "path": "/lead/{id}/",
+      "fields": [
+        {"name": "id", "label": "Lead id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "url", "label": "Website", "in": "body"},
+        {"name": "status_id", "label": "Status id", "in": "body"}
+      ]
+    },
+    {
+      "id": "lead.delete",
+      "name": "Delete a lead",
+      "method": "DELETE",
+      "path": "/lead/{id}/",
+      "fields": [{"name": "id", "label": "Lead id", "in": "path", "required": true}]
+    },
+    {
+      "id": "lead.list",
+      "name": "List the leads",
+      "method": "GET",
+      "path": "/lead/",
+      "fields": [{"name": "properties", "label": "Properties", "in": "query", "key": "_fields", "placeholder": "id,display_name"}],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "_skip"}}, "more": "has_more", "sizeParam": "_limit", "maxSize": 100}
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contact/",
+      "fields": [
+        {"name": "lead_id", "label": "Lead id", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"office\",\"email\":\"ann@example.com\"}]"
+        },
+        {
+          "name": "phones",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"office\",\"phone\":\"+33612345678\"}]"
+        }
+      ]
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/contact/{id}/",
+      "fields": [{"name": "id", "label": "Contact id", "in": "path", "required": true}]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/contact/{id}/",
+      "fields": [
+        {"name": "id", "label": "Contact id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"office\",\"email\":\"ann@example.com\"}]"
+        },
+        {
+          "name": "phones",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"office\",\"phone\":\"+33612345678\"}]"
+        }
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contact/",
+      "fields": [{"name": "lead_id", "label": "Lead id", "in": "query"}],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "_skip"}}, "more": "has_more", "sizeParam": "_limit", "maxSize": 100}
+    },
+    {
+      "id": "opportunity.create",
+      "name": "Create an opportunity",
+      "method": "POST",
+      "path": "/opportunity/",
+      "info": "The value is in the smallest unit of the currency, for example cents.",
+      "fields": [
+        {"name": "lead_id", "label": "Lead id", "in": "body", "required": true},
+        {"name": "status_id", "label": "Status id", "in": "body"},
+        {"name": "value", "label": "Value", "in": "body", "type": "number"},
+        {"name": "value_period", "label": "Period", "in": "body", "options": ["one_time", "monthly", "annual"]},
+        {"name": "confidence", "label": "Confidence in percent", "in": "body", "type": "number"},
+        {"name": "note", "label": "Text", "in": "body"},
+        {"name": "contact_id", "label": "Contact id", "in": "body"},
+        {"name": "user_id", "label": "User id", "in": "body"}
+      ]
+    },
+    {
+      "id": "opportunity.update",
+      "name": "Update an opportunity",
+      "method": "PUT",
+      "path": "/opportunity/{id}/",
+      "fields": [
+        {"name": "id", "label": "Opportunity id", "in": "path", "required": true},
+        {"name": "status_id", "label": "Status id", "in": "body"},
+        {"name": "value", "label": "Value", "in": "body", "type": "number"},
+        {"name": "value_period", "label": "Period", "in": "body", "options": ["one_time", "monthly", "annual"]},
+        {"name": "confidence", "label": "Confidence in percent", "in": "body", "type": "number"},
+        {"name": "note", "label": "Text", "in": "body"},
+        {"name": "date_won", "label": "Date of the sale", "in": "body", "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "opportunity.list",
+      "name": "List the opportunities",
+      "method": "GET",
+      "path": "/opportunity/",
+      "fields": [
+        {"name": "lead_id", "label": "Lead id", "in": "query"},
+        {"name": "status_type", "label": "State", "in": "query", "placeholder": "won"},
+        {"name": "user_id", "label": "User id", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "_skip"}}, "more": "has_more", "sizeParam": "_limit", "maxSize": 100}
+    },
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/task/",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "body", "key": "_type", "options": ["lead", "outgoing_call"], "default": "lead"},
+        {"name": "lead_id", "label": "Lead id", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "date", "label": "Date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "assigned_to", "label": "User id", "in": "body"},
+        {"name": "is_complete", "label": "Done", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PUT",
+      "path": "/task/{id}/",
+      "fields": [
+        {"name": "id", "label": "Task id", "in": "path", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "date", "label": "Date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "assigned_to", "label": "User id", "in": "body"},
+        {"name": "is_complete", "label": "Done", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/task/",
+      "fields": [
+        {"name": "assigned_to", "label": "User id", "in": "query"},
+        {"name": "lead_id", "label": "Lead id", "in": "query"},
+        {"name": "is_complete", "label": "Done", "in": "query", "type": "boolean"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "key": "_type",
+          "options": [
+            "all",
+            "lead",
+            "outgoing_call",
+            "draft_email",
+            "draft_sms",
+            "incoming_email",
+            "lead_suggestion_incoming_email",
+            "incoming_sms",
+            "incoming_whatsapp_message",
+            "missed_call",
+            "voicemail",
+            "opportunity_due",
+            "answered_detached_call",
+            "email_followup",
+            "opportunities_awaiting_action_notification",
+            "agent_handled_call"
+          ]
+        }
+      ],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "_skip"}}, "more": "has_more", "sizeParam": "_limit", "maxSize": 100}
+    },
+    {
+      "id": "note.create",
+      "name": "Add a note to a lead",
+      "method": "POST",
+      "path": "/activity/note/",
+      "fields": [
+        {"name": "lead_id", "label": "Lead id", "in": "body", "required": true},
+        {"name": "note", "label": "Text", "in": "body"},
+        {"name": "contact_id", "label": "Contact id", "in": "body"}
+      ]
+    },
+    {"id": "status.leads", "name": "List the status of the leads", "method": "GET", "path": "/status/lead/", "fields": [], "result": "data"},
+    {
+      "id": "status.opportunities",
+      "name": "List the status of the opportunities",
+      "method": "GET",
+      "path": "/status/opportunity/",
+      "fields": [],
+      "result": "data"
+    }
+  ]
+}

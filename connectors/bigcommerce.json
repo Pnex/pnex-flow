@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "id": "bigcommerce",
+  "name": "BigCommerce",
+  "info": "Works with the products, the orders and the customers of a BigCommerce store.\n\nMake a store-level API account. It gives the token and the API path with the store hash.",
+  "hosts": ["api.bigcommerce.com"],
+  "baseUrl": "https://api.bigcommerce.com/stores/{store_hash}",
+  "settings": [{"name": "store_hash", "label": "Store hash", "placeholder": "abc123"}],
+  "color": "#d5d8dc",
+  "icon": "batch.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"X-Auth-Token": "{token}"}}],
+  "errors": {"message": "title"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/catalog/products_catalog.v3.yml",
+      "license": "BigCommerce terms, https://www.bigcommerce.com/terms/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/customers.v3.yml",
+      "license": "BigCommerce terms, https://www.bigcommerce.com/terms/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bigcommerce/api-specs/dcf48407308710b882374ffafbeefdb0b3598abe/reference/orders.v2.oas2.yml",
+      "license": "BigCommerce terms, https://www.bigcommerce.com/terms/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "GET",
+      "path": "/v3/catalog/products",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "keyword", "label": "Search text", "in": "query"},
+        {"name": "sku", "label": "SKU", "in": "query"},
+        {"name": "is_visible", "label": "Visible", "in": "query", "type": "boolean"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 250}
+    },
+    {
+      "id": "product.get",
+      "name": "Get a product",
+      "method": "GET",
+      "path": "/v3/catalog/products/{product_id}",
+      "fields": [{"name": "product_id", "label": "Product id", "in": "path", "type": "number", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/v3/catalog/products",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["physical", "digital"]},
+        {"name": "weight", "label": "Weight", "in": "body", "type": "number", "required": true},
+        {"name": "price", "label": "Price", "in": "body", "type": "number", "required": true},
+        {"name": "sku", "label": "SKU", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {"name": "categories", "label": "Category ids", "in": "body", "type": "json", "placeholder": "[12]"},
+        {"name": "inventory_level", "label": "Stock", "in": "body", "type": "number"},
+        {"name": "inventory_tracking", "label": "Follow the stock", "in": "body", "options": ["none", "product", "variant"]},
+        {"name": "is_visible", "label": "Visible", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "product.update",
+      "name": "Update a product",
+      "method": "PUT",
+      "path": "/v3/catalog/products/{product_id}",
+      "fields": [
+        {"name": "product_id", "label": "Product id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["physical", "digital"]},
+        {"name": "weight", "label": "Weight", "in": "body", "type": "number", "required": true},
+        {"name": "price", "label": "Price", "in": "body", "type": "number", "required": true},
+        {"name": "sku", "label": "SKU", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {"name": "inventory_level", "label": "Stock", "in": "body", "type": "number"},
+        {"name": "is_visible", "label": "Visible", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "product.delete",
+      "name": "Delete a product",
+      "method": "DELETE",
+      "path": "/v3/catalog/products/{product_id}",
+      "fields": [{"name": "product_id", "label": "Product id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "order.list",
+      "name": "List the orders",
+      "method": "GET",
+      "path": "/v2/orders",
+      "info": "One page. The payload is empty when there is no order.",
+      "fields": [
+        {"name": "status_id", "label": "Status id", "in": "query", "type": "number"},
+        {"name": "customer_id", "label": "Customer id", "in": "query", "type": "number"},
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "min_date_created", "label": "Created after", "in": "query", "placeholder": "2026-01-31T14:00:00Z"},
+        {
+          "name": "sort",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["id", "customer_id", "date_created", "date_modified", "status_id", "channel_id", "external_id"]
+        },
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "limit", "label": "Number of orders", "in": "query", "type": "number", "placeholder": "250"}
+      ]
+    },
+    {
+      "id": "order.get",
+      "name": "Get an order",
+      "method": "GET",
+      "path": "/v2/orders/{order_id}",
+      "fields": [{"name": "order_id", "label": "Order id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "order.update",
+      "name": "Update an order",
+      "method": "PUT",
+      "path": "/v2/orders/{order_id}",
+      "fields": [
+        {"name": "order_id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "status_id", "label": "Status id", "in": "body", "type": "number"},
+        {"name": "staff_notes", "label": "Note of the staff", "in": "body"},
+        {"name": "customer_message", "label": "Message of the customer", "in": "body"}
+      ]
+    },
+    {
+      "id": "order.products",
+      "name": "List the products of an order",
+      "method": "GET",
+      "path": "/v2/orders/{order_id}/products",
+      "fields": [
+        {"name": "order_id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "limit", "label": "Number of products", "in": "query", "type": "number", "placeholder": "250"}
+      ]
+    },
+    {
+      "id": "shipment.create",
+      "name": "Create a shipment",
+      "method": "POST",
+      "path": "/v2/orders/{order_id}/shipments",
+      "fields": [
+        {"name": "order_id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "order_address_id", "label": "Address id", "in": "body", "type": "number", "required": true},
+        {
+          "name": "items",
+          "label": "Products",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"order_product_id\":12,\"quantity\":1}]"
+        },
+        {"name": "tracking_number", "label": "Tracking number", "in": "body"},
+        {"name": "comments", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/v3/customers",
+      "fields": [{"name": "email", "label": "Email", "in": "query", "key": "email:in"}],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 250}
+    },
+    {
+      "id": "customer.create",
+      "name": "Create customers",
+      "method": "POST",
+      "path": "/v3/customers",
+      "fields": [
+        {
+          "name": "customers",
+          "label": "Customers",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"email\":\"ann@example.com\",\"first_name\":\"Ann\",\"last_name\":\"Doe\"}]"
+        }
+      ],
+      "result": "data"
+    }
+  ]
+}

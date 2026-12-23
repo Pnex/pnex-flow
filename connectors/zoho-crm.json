@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "id": "zoho-crm",
+  "name": "Zoho CRM",
+  "info": "Works with the records and the notes of Zoho CRM.\n\nA module is for example `Leads`, `Contacts`, `Accounts` or `Deals`. Make a client of the type \"Server-based Applications\" in the data center of your account.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/record/record.yaml",
+      "license": "Zoho terms, https://www.zoho.com/terms.html"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/notes/notes.yaml",
+      "license": "Zoho terms, https://www.zoho.com/terms.html"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/users/users.yaml",
+      "license": "Zoho terms, https://www.zoho.com/terms.html"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml",
+      "license": "Zoho terms, https://www.zoho.com/terms.html"
+    },
+    {"url": "https://www.zoho.com/crm/developer/docs/api/v8/auth-request.html", "license": "Zoho terms, https://www.zoho.com/terms.html"}
+  ],
+  "hosts": ["www.zohoapis.{domain}", "accounts.zoho.{domain}"],
+  "baseUrl": "https://www.zohoapis.{domain}/crm/v8",
+  "settings": [{"name": "domain", "label": "Data center", "options": ["com", "eu", "in", "com.au", "jp"], "default": "com"}],
+  "color": "#f3b5bb",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.zoho.{domain}/oauth/v2/auth",
+      "tokenUrl": "https://accounts.zoho.{domain}/oauth/v2/token",
+      "scopes": ["ZohoCRM.modules.ALL", "ZohoCRM.users.READ", "ZohoCRM.settings.modules.READ"],
+      "scopeSeparator": ",",
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "record.list",
+      "name": "List the records",
+      "method": "GET",
+      "path": "/{module}",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {"name": "fields", "label": "Fields", "in": "query", "required": true, "placeholder": "Last_Name,Email"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "options": ["id", "Created_Time", "Modified_Time"]},
+        {"name": "sort_order", "label": "Direction", "in": "query", "options": ["desc", "asc"]}
+      ],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "more": "info.more_records", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "record.get",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/{module}/{record}",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {"name": "record", "label": "Record id", "in": "path", "required": true}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "record.create",
+      "name": "Create records",
+      "method": "POST",
+      "path": "/{module}",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {
+          "name": "data",
+          "label": "Records",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Last_Name\":\"Doe\",\"Email\":\"ann@example.com\"}]"
+        },
+        {"name": "trigger", "label": "Rules to start", "in": "body", "type": "json", "placeholder": "[\"workflow\"]"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "record.update",
+      "name": "Update a record",
+      "method": "PUT",
+      "path": "/{module}/{record}",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {"name": "record", "label": "Record id", "in": "path", "required": true},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "[{\"Phone\":\"+33612345678\"}]"},
+        {"name": "trigger", "label": "Rules to start", "in": "body", "type": "json", "placeholder": "[\"workflow\"]"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "record.upsert",
+      "name": "Create or update records",
+      "method": "POST",
+      "path": "/{module}/upsert",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {
+          "name": "data",
+          "label": "Records",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Last_Name\":\"Doe\",\"Email\":\"ann@example.com\"}]"
+        },
+        {
+          "name": "duplicate_check_fields",
+          "label": "Fields that identify a record",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"Email\"]"
+        },
+        {"name": "trigger", "label": "Rules to start", "in": "body", "type": "json", "placeholder": "[\"workflow\"]"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record",
+      "method": "DELETE",
+      "path": "/{module}/{record}",
+      "fields": [
+        {"name": "module", "label": "Module", "in": "path", "required": true, "placeholder": "Leads"},
+        {"name": "record", "label": "Record id", "in": "path", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "note.create",
+      "name": "Create notes",
+      "method": "POST",
+      "path": "/Notes",
+      "fields": [
+        {
+          "name": "data",
+          "label": "Notes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Note_Title\":\"Call\",\"Note_Content\":\"Hello\",\"Parent_Id\":{\"id\":\"12\",\"module\":{\"api_name\":\"Leads\"}}}]"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "note.delete",
+      "name": "Delete a note",
+      "method": "DELETE",
+      "path": "/Notes/{id}",
+      "fields": [{"name": "id", "label": "Note id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [],
+      "result": "users",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "more": "info.more_records", "sizeParam": "per_page", "maxSize": 200}
+    },
+    {"id": "module.list", "name": "List the modules", "method": "GET", "path": "/settings/modules", "fields": [], "result": "modules"}
+  ]
+}

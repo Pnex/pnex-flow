@@ -1,0 +1,63 @@
+id: mollie
+name: Mollie
+info: |-
+  Works with the payments, the refunds and the customers of Mollie.
+
+  A key that starts with `test_` does not move money.
+spec: {url: "https://raw.githubusercontent.com/mollie/openapi/573a9d9b88d16dbb978c99d88d35a83a76f08264/specs.yaml", license: CC BY-NC-SA 4.0}
+hosts: [api.mollie.com]
+baseUrl: https://api.mollie.com/v2
+color: "#d5d8dc"
+icon: hash.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: detail}
+operations:
+  - payment.create: POST /v2/payments
+    name: Create a payment
+    info: "The customer pays at `payload._links.checkout.href`."
+    fields: {amount.value: Amount* (10.00), amount.currency: Currency* (EUR), description: Text, redirectUrl: Page after the payment, webhookUrl: Address for the events, method: {label: Method, type: string, options: [], placeholder: ideal}, metadata: 'Metadata <json> ({"order":"12"})', customerId: Customer id, sequenceType: Sequence, idempotency-key: &idem {label: Key against double requests, name: idempotency_key}}
+  - payment.get: GET /v2/payments/{paymentId}
+    name: Get a payment
+    fields: {paymentId: &p {label: Payment id, name: payment, placeholder: tr_5B8cwPMGnU6qLbRvo7qEZo}}
+  - payment.list: GET /v2/payments
+    name: List the payments
+    fields: {sort: Direction}
+    list: _embedded.payments
+    pagination: &pages {next: {url: _links.next.href}, sizeParam: limit, maxSize: 250}
+  - payment.cancel: DELETE /v2/payments/{paymentId}
+    name: Cancel a payment
+    fields: {paymentId: *p}
+  - refund.create: POST /v2/payments/{paymentId}/refunds
+    name: Refund a payment
+    fields: {paymentId: *p, amount.value: Amount* (10.00), amount.currency: Currency* (EUR), description: Text, idempotency-key: *idem}
+  - refund.list: GET /v2/payments/{paymentId}/refunds
+    name: List the refunds of a payment
+    fields: {paymentId: *p}
+    list: _embedded.refunds
+    pagination: *pages
+  - link.create: POST /v2/payment-links
+    name: Create a payment link
+    info: "The link is `payload._links.paymentLink.href`."
+    fields: {description: Text, amount.value: Amount (10.00), amount.currency: Currency (EUR), redirectUrl: Page after the payment, webhookUrl: Address for the events, reusable: More than one payment, expiresAt: "End (2026-12-31T11:00:00+00:00)", idempotency-key: *idem}
+  - link.get: GET /v2/payment-links/{paymentLinkId}
+    name: Get a payment link
+    fields: {paymentLinkId: {label: Link id, name: link}}
+  - customer.create: POST /v2/customers
+    name: Create a customer
+    fields: {name: Name, email: Email, metadata: 'Metadata <json> ({"id":"12"})', idempotency-key: *idem}
+  - customer.get: GET /v2/customers/{customerId}
+    name: Get a customer
+    fields: {customerId: &c {label: Customer id, name: customer, placeholder: cst_5B8cwPMGnU}}
+  - customer.update: PATCH /v2/customers/{customerId}
+    name: Update a customer
+    fields: {customerId: *c, name: Name, email: Email, metadata: 'Metadata <json> ({"id":"12"})'}
+  - customer.list: GET /v2/customers
+    name: List the customers
+    list: _embedded.customers
+    pagination: *pages
+  - customer.payments: GET /v2/customers/{customerId}/payments
+    name: List the payments of a customer
+    fields: {customerId: *c}
+    list: _embedded.payments
+    pagination: *pages
