@@ -1,0 +1,223 @@
+<!-- PNeX Flow nodes: docs/architecture/databases.md -->
+<script type="text/html" data-template-name="smtp-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host">Host</label>
+        <input type="text" id="node-config-input-host" placeholder="localhost">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-port">Port</label>
+        <input type="text" id="node-config-input-port" placeholder="465, or 587 without TLS">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-security">Security</label>
+        <select id="node-config-input-security" style="width:70%"><option value="tls">TLS</option><option value="starttls">STARTTLS</option><option value="none">none: the password is not protected</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="smtp-server">
+    <p>The connection to a server that sends mails (SMTP). OAuth2 is not supported: use an application password.</p>
+</script>
+
+<script type="text/html" data-template-name="mail out">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-from">From</label>
+        <input type="text" id="node-input-from" placeholder="empty: msg.from">
+    </div>
+    <div class="form-row">
+        <label for="node-input-to">To</label>
+        <input type="text" id="node-input-to" placeholder="empty: msg.to">
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-input-timeout" placeholder="30, 0: no limit">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mail out">
+    <p>Sends one mail for each message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt class="optional">topic <span class="property-type">string</span></dt><dd>the subject.</dd>
+        <dt class="optional">payload <span class="property-type">string | object</span></dt><dd>the text. An object is sent as JSON.</dd>
+        <dt class="optional">html <span class="property-type">string</span></dt><dd>the HTML text.</dd>
+        <dt class="optional">from <span class="property-type">string</span></dt><dd>the sender, when the node has none.</dd>
+        <dt class="optional">to, cc, bcc, replyTo <span class="property-type">string | array</span></dt><dd>the addresses. A string can have more than one, with commas. <code>to</code> is used when the node has none.</dd>
+        <dt class="optional">attachments <span class="property-type">array</span></dt><dd>objects with <code>filename</code>, <code>content</code> (a buffer or a string) and <code>contentType</code>.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>A message completes when the server takes the mail for all the recipients. A <code>catch</code> node gets the messages that failed. The node never sends a mail again.</p>
+</script>
+
+<script type="text/html" data-template-name="imap-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host">Host</label>
+        <input type="text" id="node-config-input-host" placeholder="localhost">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-port">Port</label>
+        <input type="text" id="node-config-input-port" placeholder="993, or 143 without TLS">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-security">Security</label>
+        <select id="node-config-input-security" style="width:70%"><option value="tls">TLS</option><option value="starttls">STARTTLS</option><option value="none">none: the password is not protected</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="imap-server">
+    <p>The connection to a mailbox (IMAP). OAuth2 is not supported: use an application password.</p>
+</script>
+
+<script type="text/html" data-template-name="mail in">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-mailbox">Mailbox</label>
+        <input type="text" id="node-input-mailbox" placeholder="INBOX">
+    </div>
+    <div class="form-row">
+        <label for="node-input-interval">Interval (s)</label>
+        <input type="text" id="node-input-interval" placeholder="60">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxsize">Maximum (MB)</label>
+        <input type="text" id="node-input-maxsize" placeholder="25">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mail in">
+    <p>Gives each unread mail of a mailbox.</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>topic <span class="property-type">string</span></dt><dd>the subject.</dd>
+        <dt>payload <span class="property-type">string</span></dt><dd>the text.</dd>
+        <dt class="optional">html <span class="property-type">string</span></dt><dd>the HTML text.</dd>
+        <dt>from, to, cc <span class="property-type">array</span></dt><dd>objects with <code>name</code> and <code>address</code>.</dd>
+        <dt class="optional">date <span class="property-type">date</span></dt><dd>the date of the mail.</dd>
+        <dt>messageId <span class="property-type">string</span></dt><dd>the <code>Message-ID</code>.</dd>
+        <dt>uid <span class="property-type">number</span></dt><dd>the number of the mail in the mailbox.</dd>
+        <dt>attachments <span class="property-type">array</span></dt><dd>objects with <code>filename</code>, <code>contentType</code>, <code>contentId</code> and <code>content</code> (a buffer).</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>A mail is new when it does not have the flag <code>\Seen</code>. The node sets this flag after the flow took the mail.
+    After a crash, a mail can come two times. A mail that you read in another client before the node does not come.</p>
+    <p>A new mail comes at once when the server supports <code>IDLE</code>. The node also searches at each interval.</p>
+    <p>A mail that is larger than the maximum is an error, and it stays unread.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('smtp-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            host: {value:"", required:true},
+            port: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            security: {value:"tls"},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.host || "smtp-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-security").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).val() !== "none");
+            }).trigger("change");
+        }
+    });
+    RED.nodes.registerType('imap-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            host: {value:"", required:true},
+            port: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            security: {value:"tls"},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.host || "imap-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-security").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).val() !== "none");
+            }).trigger("change");
+        }
+    });
+    RED.nodes.registerType('mail in',{
+        category: 'network',
+        color: "#c7e9c0",
+        defaults: {
+            name: {value:""},
+            server: {type:"imap-server", required:true},
+            mailbox: {value:"INBOX"},
+            interval: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            maxsize: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }}
+        },
+        inputs: 0,
+        outputs: 1,
+        icon: "envelope.svg",
+        label: function() { return this.name || this.mailbox || "mail in"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+    RED.nodes.registerType('mail out',{
+        category: 'network',
+        color: "#c7e9c0",
+        defaults: {
+            name: {value:""},
+            server: {type:"smtp-server", required:true},
+            from: {value:""},
+            to: {value:""},
+            timeout: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }}
+        },
+        inputs: 1,
+        outputs: 0,
+        icon: "envelope.svg",
+        align: "right",
+        label: function() { return this.name || this.to || "mail out"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+})();
+</script>

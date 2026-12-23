@@ -1,0 +1,150 @@
+<!-- PNeX Flow nodes: docs/architecture/databases.md -->
+<script type="text/html" data-template-name="mysql-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host">Host</label>
+        <input type="text" id="node-config-input-host" placeholder="localhost">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-port">Port</label>
+        <input type="text" id="node-config-input-port" placeholder="3306">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-database">Database</label>
+        <input type="text" id="node-config-input-database" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    <div class="form-row">
+        <input type="checkbox" id="node-config-input-usetls" style="width:auto; margin-left:105px; vertical-align:top">
+        <label for="node-config-input-usetls" style="width:auto">Use TLS</label>
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mysql-server">
+    <p>The connection to a MySQL or MariaDB server.</p>
+</script>
+
+<script type="text/html" data-template-name="mysql">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-query">Query</label>
+        <div style="height:220px; min-height:120px;" class="node-text-editor" id="node-input-query-editor"></div>
+        <input type="hidden" id="node-input-query">
+    </div>
+    <div class="form-row">
+        <label for="node-input-params">Parameters</label>
+        <input type="text" id="node-input-params" style="width:70%">
+        <input type="hidden" id="node-input-paramsType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-output">Output</label>
+        <select id="node-input-output" style="width:70%"><option value="all">one message with all the rows</option><option value="batch">one message for each group of rows</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-rows">Rows</label>
+        <input type="text" id="node-input-rows" placeholder="limit: 10000, or group: 1000">
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-input-timeout" placeholder="30, 0: no limit">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mysql">
+    <p>Runs one SQL statement on a MySQL or MariaDB server for each message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt class="optional">params <span class="property-type">array</span></dt><dd>the values of each <code>?</code>, in their order. The node can read another property.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">array</span></dt><dd>the rows. Each row is an object with the names of the columns.</dd>
+        <dt>rowCount <span class="property-type">number</span></dt><dd>the number of rows, or of changed rows. For groups, only the last message has it.</dd>
+        <dt class="optional">insertId <span class="property-type">number</span></dt><dd>the first new <code>AUTO_INCREMENT</code> value.</dd>
+        <dt class="optional">parts <span class="property-type">object</span></dt><dd>for groups: the position of the message. A <code>join</code> node can use it.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The text of the query comes from the node only. Give each value of a message as a parameter: the server never reads it as SQL.</p>
+    <p>A large integer and a <code>DECIMAL</code> value are strings. The time zone of the session is UTC.</p>
+    <p>With one message, a result that has more rows than the limit is an error. The node never sends a statement again after an error. MySQL cannot prepare some statements, for example <code>CREATE PROCEDURE</code>: the node cannot run them.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('mysql-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            host: {value:"", required:true},
+            port: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            database: {value:"", required:true},
+            usetls: {value:false},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.host || "mysql-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-usetls").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).is(":checked"));
+            }).trigger("change");
+        }
+    });
+    RED.nodes.registerType('mysql',{
+        category: 'storage',
+        color: "#e2d96e",
+        defaults: {
+            name: {value:""},
+            server: {type:"mysql-server", required:true},
+            query: {value:"", required:true},
+            params: {value:"params"},
+            paramsType: {value:"msg"},
+            output: {value:"all"},
+            rows: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            timeout: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }}
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "db.svg",
+        label: function() { return this.name || "mysql"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; },
+        oneditprepare: function() {
+            $("#node-input-params").typedInput({default: "msg", types: ["msg", "flow", "global", "json", "jsonata"], typeField: $("#node-input-paramsType")});
+            this.editor = RED.editor.createEditor({id: "node-input-query-editor", mode: "ace/mode/sql", value: $("#node-input-query").val()});
+        },
+        oneditsave: function() {
+            $("#node-input-query").val(this.editor.getValue());
+            this.editor.destroy();
+            delete this.editor;
+        },
+        oneditcancel: function() {
+            this.editor.destroy();
+            delete this.editor;
+        },
+        oneditresize: function(size) {
+            $("#node-input-query-editor").css("height", Math.max(120, size.height - 260) + "px");
+            this.editor.resize();
+        }
+    });
+})();
+</script>

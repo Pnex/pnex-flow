@@ -1,0 +1,67 @@
+[package]
+name = "pnex-flow-nodes-data"
+version.workspace = true
+edition = "2024"
+license = "Apache-2.0"
+
+[features]
+default = ["postgres", "mysql", "redis", "mongodb", "mail"]
+postgres = ["dep:tokio-postgres", "dep:tokio-postgres-rustls", "dep:chrono", "dep:uuid", "dep:bytes", "dep:futures-util"]
+mysql = ["dep:mysql_async", "dep:chrono"]
+redis = ["dep:redis"]
+mongodb = ["dep:mongodb", "dep:bson", "dep:tempfile"]
+mail = ["dep:lettre", "dep:async-imap", "dep:mail-parser", "dep:tokio-rustls", "dep:futures-util"]
+
+[dependencies]
+tokio-postgres = { version = "0.7", default-features = false, features = ["runtime"], optional = true }
+tokio-postgres-rustls = { version = "0.14", default-features = false, features = ["aws-lc-rs"], optional = true }
+mysql_async = { version = "0.37", default-features = false, features = [
+    "minimal-rust",
+    "rustls-tls",
+    "aws-lc-rs",
+    "tls12",
+], optional = true }
+redis = { version = "1.8", default-features = false, features = [
+    "tokio-rustls-comp",
+    "tls-rustls-webpki-roots",
+    "tls-rustls-insecure",
+], optional = true }
+# Without `dns-resolver`: a `mongodb+srv` address needs a DNS client of its own.
+mongodb = { version = "3.11", default-features = false, features = [
+    "bson-3",
+    "compat-3-3-0",
+    "rustls-tls",
+], optional = true }
+# The types of `mongodb`, with their JSON form (Extended JSON).
+bson = { version = "3", features = ["serde_json-1"], optional = true }
+# The TLS options of the `mongodb` driver are file paths only.
+tempfile = { version = "3", optional = true }
+lettre = { version = "0.11", default-features = false, features = [
+    "aws-lc-rs",
+    "builder",
+    "smtp-transport",
+    "tokio1-rustls",
+    "webpki-roots",
+], optional = true }
+async-imap = { version = "0.12", default-features = false, features = ["runtime-tokio"], optional = true }
+mail-parser = { version = "1.0.6", features = ["full_encoding"], optional = true }
+chrono = { workspace = true, optional = true }
+uuid = { workspace = true, optional = true }
+bytes = { workspace = true, optional = true }
+futures-util = { workspace = true, optional = true }
+tokio-rustls = { workspace = true, optional = true }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["net", "sync", "time", "rt", "macros"] }
+tokio-util.workspace = true
+async-trait.workspace = true
+config.workspace = true
+inventory.workspace = true
+log.workspace = true
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "nodes_network"] }
+pnex-flow-macro = { path = "../../crates/macro" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "process"] }
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "jsonata", "nodes_network", "pymod"] }
