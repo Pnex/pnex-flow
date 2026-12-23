@@ -39,6 +39,9 @@ mod storage_nodes;
 #[cfg(feature = "nodes_network")]
 pub mod network_nodes;
 
+#[cfg(feature = "nodes_network")]
+pub mod plugin_support;
+
 pub mod wellknown_names {
     pub const UNKNOWN_GLOBAL_NODE: &str = "unknown.global";
     pub const UNKNOWN_FLOW_NODE: &str = "unknown";
