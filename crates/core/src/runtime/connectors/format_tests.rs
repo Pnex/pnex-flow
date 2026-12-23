@@ -556,3 +556,21 @@ fn the_editor_gets_the_settings_and_the_logins() {
     let places = ["__TYPE__", "__ACCOUNT__", "__USER_INPUT__", "__DATA__", "__TRIGGER__"];
     assert!(places.iter().all(|place| !html.contains(place)));
 }
+
+#[test]
+fn the_app_gets_the_data_of_the_form() {
+    let trigger = json!({"id": "new", "name": "New", "poll": {
+        "request": {"method": "GET", "path": "/items"}, "interval": 60, "cursor": {"count": "items"}}});
+    let source = manifest(json!({}), json!({ "triggers": [trigger] }));
+    let html = super::editor_html(&Manifest::parse(&source.to_string()).unwrap());
+    for select in ["select: 'operation', items: M.operations", "select: 'trigger', items: M.triggers"] {
+        assert!(html.contains(select), "{select}");
+    }
+    assert!(html.contains("logins: M.logins, settings: M.settings"));
+    // The names that `ui/src/connector.rs` reads.
+    let data = html.split_once("const M = ").unwrap().1.lines().next().unwrap().trim_end_matches(';');
+    let data: Value = serde_json::from_str(data).unwrap();
+    assert!(data["logins"][0]["kind"].is_string() && data["logins"][0]["label"].is_string());
+    assert!(data["operations"][0]["list"].is_boolean() && data["operations"][0]["fields"].is_array());
+    assert_eq!((&data["triggers"][0]["interval"], &data["triggers"][0]["secret"]), (&json!(60), &Value::Null));
+}

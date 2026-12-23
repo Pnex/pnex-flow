@@ -1,6 +1,8 @@
 //! Flow editor of the App: the canvas of pnex-rust (`flow_editor/`) on the
 //! flows of the Admin API. It edits the nodes of one tab or subflow and deploys all flows.
 
+mod connector;
+
 use super::LoadState;
 use crate::api::{self, DeployError};
 use crate::app::Route;
@@ -8,10 +10,13 @@ use crate::auth;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, ColumnKind, FieldKind, GroupView, History, NodeDef, NodeView, Port, RowMove, Rows};
+use crate::flow::{
+    self, ColumnKind, ConfigNode, FieldKind, GroupView, History, NodeDef, NodeView, Port, RowMove, Rows,
+};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use serde_json::{Map, Value};
+use std::rc::Rc;
 
 const CANVAS: &str = "flow-canvas";
 
@@ -359,7 +364,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
 
     rsx! {
         div { class: "flex h-screen flex-col bg-ground text-ink font-sans",
-            div { class: "flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-3",
+            div { class: "flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-surface px-3 py-1.5",
                 button { class: ui::BTN_GHOST, onclick: back,
                     icons::ArrowLeft { class: "h-4 w-4" }
                     {t!("editor-back")}
@@ -889,7 +894,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
             class: "group outline-none",
             role: "button",
             tabindex: "0",
-            "aria-label": if let Some(name) = &port_name { "{name}" } else { "{node.name} ({node.kind})" },
+            "aria-label": if let Some(name) = &port_name { "{name}" } else { "{node.name} ({node.title})" },
             style: if locked { "cursor: pointer" } else { "cursor: grab" },
             onkeydown: {
                 let id = id.clone();
@@ -909,7 +914,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                 if let Some(name) = &port_name {
                     "{name}"
                 } else {
-                    "{node.name} ({node.kind})"
+                    "{node.name} ({node.title})"
                 }
             }
             rect {
@@ -927,7 +932,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
             rect { x: "10", y: "{tile_y}", width: "28", height: "28", rx: "5", fill: family.soft() }
             svg { x: "16", y: "{tile_y + 6.0}", width: "16", height: "16", style: "color: {family.color()}", {icon(family)} }
             text { x: "46", y: "{height / 2.0 - 3.0}", "font-size": "12", "font-weight": "600", fill: "var(--color-ink)", {short(&node.name, 19)} }
-            text { x: "46", y: "{height / 2.0 + 12.0}", "font-size": "10", fill: "var(--color-slate)", {short(&node.kind, 22)} }
+            text { x: "46", y: "{height / 2.0 + 12.0}", "font-size": "10", fill: "var(--color-slate)", {short(&node.title, 22)} }
             }
             if let Some(status) = status {
                 if let Some(fill) = status.fill {
@@ -1060,16 +1065,33 @@ fn InjectButton(mut cx: Cx, id: String, disabled: bool, y: f64) -> Element {
 fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
     let mut open = use_signal(|| false);
     let mut filter = use_signal(String::new);
-    let mut add = move |def: NodeDef| {
-        if !cx.can_close_all() {
+    let ghost = use_signal(|| None::<Ghost>);
+    // `drop`: the point of the screen where the user drops the item.
+    let mut add = move |def: NodeDef, drop: Option<(f64, f64)>| {
+        let Some(rect) = canvas_rect() else { return };
+        let point = match drop {
+            Some(p) => (p.0 - rect.0, p.1 - rect.1),
+            // The middle of the visible part of the canvas.
+            None => (rect.2 / 2.0, rect.3 / 2.0),
+        };
+        if !(0.0..=rect.2).contains(&point.0) || !(0.0..=rect.3).contains(&point.1) || !cx.can_close_all() {
             return;
         }
-        // The middle of the visible part of the canvas.
-        let (Some(rect), Some(id)) = (canvas_rect(), new_id()) else { return };
-        let at = flow::to_graph((rect.2 / 2.0, rect.3 / 2.0), (cx.pan)(), (cx.zoom)());
-        let nodes = flow::nodes(&cx.flows.peek(), &flow.peek(), &[]);
-        let at = flow::free_place(&nodes, at);
-        cx.flows.with_mut(|f| flow::add_node(f, &def, id.clone(), &flow.peek(), at));
+        let Some(id) = new_id() else { return };
+        let mut at = flow::to_graph(point, (cx.pan)(), (cx.zoom)());
+        if drop.is_some() {
+            at = (flow::snap(at.0), flow::snap(at.1));
+        } else {
+            at = flow::free_place(&flow::nodes(&cx.flows.peek(), &flow.peek(), &[]), at);
+        }
+        cx.flows.with_mut(|f| {
+            flow::add_node(f, &def, id.clone(), &flow.peek(), at);
+            if drop.is_some()
+                && let Some(group) = flow::group_to_join(f, &flow.peek(), &id)
+            {
+                flow::join_group(f, &id, &group);
+            }
+        });
         cx.select(&id);
         open.set(false);
     };
@@ -1077,9 +1099,9 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
     let mut groups: Vec<(String, Vec<NodeDef>)> = Vec::new();
     let subflows = flow::subflow_defs(&cx.flows.read(), &flow.read());
     for def in subflows.iter().chain(cx.defs.read().iter()) {
-        let name = if def.label.is_empty() { &def.kind } else { &def.label };
+        let found = [def.title(), &def.kind].iter().any(|name| name.to_lowercase().contains(&needle));
         // `config` nodes have no place on a flow, and `unknown` stands for a missing type.
-        if ["", "config", "unknown"].contains(&def.category.as_str()) || !name.to_lowercase().contains(&needle) {
+        if ["", "config", "unknown"].contains(&def.category.as_str()) || !found {
             continue;
         }
         match groups.iter_mut().find(|(c, _)| *c == def.category) {
@@ -1100,6 +1122,8 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
             if open() {
                 div {
                     class: "{ui::PANEL} absolute left-0 top-14 flex max-h-[70vh] w-72 flex-col shadow-xl",
+                    // It is over the canvas, so it goes away during a drag. The item in it still gets the events.
+                    class: if ghost.read().is_some() { "opacity-0" },
                     onkeydown: move |e| {
                         if e.key() == Key::Named(NamedKey::Escape) {
                             open.set(false);
@@ -1121,29 +1145,125 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
                             div { key: "{category}", class: "mb-2",
                                 p { class: "px-2 py-1 text-xs font-medium text-slate", "{category}" }
                                 for def in defs {
-                                    PaletteItem { key: "{def.kind}", def: def.clone(), on_add: move |def| add(def) }
+                                    PaletteItem {
+                                        key: "{def.kind}",
+                                        def: def.clone(),
+                                        ghost,
+                                        on_add: move |(def, drop)| add(def, drop),
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
+            if let Some(ghost) = &*ghost.read() {
+                div {
+                    class: "{ui::PANEL} pointer-events-none fixed z-20 truncate px-3 py-2 text-sm font-medium shadow-xl",
+                    style: "left: {ghost.at.0}px; top: {ghost.at.1}px; width: {flow::NODE_W * (cx.zoom)()}px; transform: translate(-50%, -50%)",
+                    "{ghost.name}"
+                }
+            }
         }
     }
 }
 
+/// The item of the palette that the user drags, at a point of the screen.
+#[derive(Clone, PartialEq)]
+struct Ghost {
+    name: String,
+    at: (f64, f64),
+}
+
+/// The element under the pointer gets all the events of the pointer until its end.
+fn capture(_e: &PointerEvent) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use dioxus::web::WebEventExt;
+        use web_sys::wasm_bindgen::JsCast;
+        let e = _e.as_web_event();
+        if let Some(target) = e.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
+            let _ = target.set_pointer_capture(e.pointer_id());
+        }
+    }
+}
+
+/// A click adds the node in the middle, a drag adds it where the user drops it.
 #[component]
-fn PaletteItem(def: NodeDef, on_add: EventHandler<NodeDef>) -> Element {
+fn PaletteItem(
+    def: NodeDef,
+    mut ghost: Signal<Option<Ghost>>,
+    on_add: EventHandler<(NodeDef, Option<(f64, f64)>)>,
+) -> Element {
+    /// The pixels that make a drag of a click.
+    const START: f64 = 8.0;
+    let mut from = use_signal(|| None::<(f64, f64)>);
+    // The browser sends a click after a drag too.
+    let mut dragged = use_signal(|| false);
     let family = family(def.inputs > 0, def.outputs, &def.category);
-    let name = if def.label.is_empty() { def.kind.clone() } else { def.label.clone() };
+    let name = def.title().to_owned();
+    let point = |e: &PointerEvent| (e.client_coordinates().x, e.client_coordinates().y);
     rsx! {
         button {
-            class: "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
-            onclick: move |_| on_add.call(def.clone()),
+            // On a touch screen, a vertical move scrolls the list.
+            class: "flex w-full touch-pan-y select-none items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-signal",
+            title: "{def.kind}",
+            onpointerdown: move |e| {
+                dragged.set(false);
+                if e.trigger_button() == Some(dioxus::html::input_data::MouseButton::Primary) {
+                    capture(&e);
+                    from.set(Some(point(&e)));
+                }
+            },
+            onpointermove: {
+                let name = name.clone();
+                move |e| {
+                    let (Some(from), at) = (*from.peek(), point(&e)) else { return };
+                    if ghost.peek().is_some() || (at.0 - from.0).hypot(at.1 - from.1) > START {
+                        ghost.set(Some(Ghost { name: name.clone(), at }));
+                    }
+                }
+            },
+            onpointerup: {
+                let def = def.clone();
+                move |e| {
+                    from.set(None);
+                    if ghost.take().is_some() {
+                        dragged.set(true);
+                        on_add.call((def.clone(), Some(point(&e))));
+                    }
+                }
+            },
+            onpointercancel: move |_| {
+                from.set(None);
+                ghost.set(None);
+            },
+            onclick: move |_| {
+                if !dragged.replace(false) {
+                    on_add.call((def.clone(), None));
+                }
+            },
             span { class: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md {family.tile_class()}", {icon(family)} }
             "{name}"
         }
     }
+}
+
+/// The name of a type for the user.
+fn type_title(defs: &[NodeDef], kind: &str) -> String {
+    match defs.iter().find(|d| d.kind == kind) {
+        Some(NodeDef { connector: Some(c), .. }) if c.is_account() => {
+            t!("editor-connector-account-of", name : c.name.clone())
+        }
+        Some(def) => def.title().to_owned(),
+        None => kind.to_owned(),
+    }
+}
+
+/// The name of a configuration node. An Account without a name has the name of its service, as in the Editor.
+fn config_name(defs: &[NodeDef], node: &ConfigNode) -> String {
+    let connector = defs.iter().find(|d| d.kind == node.kind).and_then(|d| d.connector.clone());
+    connector.filter(|_| node.name == node.id).map_or_else(|| node.name.clone(), |c| c.name.clone())
 }
 
 /// The button and the list of all configuration nodes, also those that no node uses.
@@ -1201,8 +1321,8 @@ fn ConfigList(mut cx: Cx) -> Element {
                                 }
                             },
                             span { class: "min-w-0 flex-1",
-                                span { class: "block truncate", "{n.name}" }
-                                span { class: "block text-xs text-slate", "{n.kind}" }
+                                span { class: "block truncate", {config_name(&cx.defs.read(), &n)} }
+                                span { class: "block text-xs text-slate", {type_title(&cx.defs.read(), &n.kind)} }
                             }
                             span { class: "shrink-0 text-xs text-slate", {t!("editor-config-users", count : n.users)} }
                         }
@@ -1221,6 +1341,9 @@ fn CredentialFields(
     kind: ReadSignal<String>,
     locked: bool,
     mut new: Signal<Map<String, Value>>,
+    /// The credentials to show, with their labels. `None`: all.
+    #[props(default)]
+    only: Option<Vec<(String, String)>>,
 ) -> Element {
     // A deploy changes the revision, and the answer with it.
     let saved = use_resource(move || async move {
@@ -1228,6 +1351,14 @@ fn CredentialFields(
         api::credentials(&kind(), &id()).await
     });
     let fields = flow::credential_fields(cx.defs.read().iter().find(|d| d.kind == *kind.read()));
+    let fields: Vec<_> = match only {
+        None => fields.into_iter().map(|f| (f, None)).collect(),
+        Some(only) => {
+            let own =
+                |(key, label): (String, String)| Some((fields.iter().find(|f| f.key == key)?.clone(), Some(label)));
+            only.into_iter().filter_map(own).collect()
+        }
+    };
     if fields.is_empty() {
         return rsx! {};
     }
@@ -1244,12 +1375,14 @@ fn CredentialFields(
     let pending = flow::credentials(&cx.flows.read(), &id.read());
     rsx! {
         h3 { class: "border-t border-line pt-4 text-sm font-semibold", {t!("editor-credentials")} }
-        for field in fields {
+        for (field, label) in fields {
             PropertyField {
                 cx,
                 key: "{field.key}",
                 node: id(),
                 name: field.key.clone(),
+                of: kind(),
+                label,
                 kind: field.kind.clone(),
                 value: {
                     // As in the Editor, this mark stands for a saved password.
@@ -1276,6 +1409,9 @@ fn PropertyField(
     /// The type of the node, for the words of its form.
     #[props(default)]
     of: String,
+    /// The label, when it is not the one of the form of the Editor.
+    #[props(default)]
+    label: Option<String>,
     kind: FieldKind,
     value: Value,
     locked: bool,
@@ -1289,7 +1425,19 @@ fn PropertyField(
     let mut bad = use_signal(|| None::<String>);
     let id = format!("{node}-{name}");
     let text = value.as_str().map_or_else(|| value.to_string(), str::to_owned);
-    let label = cx.defs.read().iter().find(|d| d.kind == of).and_then(|d| d.labels.get(&name)).cloned();
+    let (label, placeholder) = {
+        let defs = cx.defs.read();
+        let def = defs.iter().find(|d| d.kind == of);
+        let label_of = |key: &str| def.and_then(|d| d.labels.get(key)).cloned();
+        // The form of the Editor has the type and the value in one field, with one label.
+        let typed = || {
+            let value = name.strip_suffix("Type").or(name.strip_suffix("type"))?;
+            Some(t!("editor-typed", label : label_of(value)?))
+        };
+        let tools = || matches!(kind, FieldKind::Nodes(_)).then(|| t!("editor-tools"));
+        let label = label.or_else(|| label_of(&name)).or_else(typed).or_else(tools);
+        (label, def.and_then(|d| d.placeholders.get(&name)).cloned())
+    };
     let control = match kind {
         FieldKind::Bool => rsx! {
             input {
@@ -1314,7 +1462,7 @@ fn PropertyField(
             }
         },
         FieldKind::Text => rsx! {
-            input { id: "{id}", class: ui::INPUT, r#type: "text", readonly: locked, value: "{text}", oninput: move |e| on_change.call(e.value().into()) }
+            input { id: "{id}", class: ui::INPUT, r#type: "text", placeholder, readonly: locked, value: "{text}", oninput: move |e| on_change.call(e.value().into()) }
         },
         FieldKind::Password => rsx! {
             input {
@@ -1322,6 +1470,7 @@ fn PropertyField(
                 class: ui::INPUT,
                 r#type: "password",
                 autocomplete: "new-password",
+                placeholder,
                 readonly: locked,
                 value: "{text}",
                 oninput: move |e| on_change.call(e.value().into()),
@@ -1332,6 +1481,7 @@ fn PropertyField(
                 id: "{id}",
                 class: "{ui::INPUT} h-40 resize-y font-mono text-xs",
                 spellcheck: "false",
+                placeholder,
                 readonly: locked,
                 value: "{text}",
                 oninput: move |e| on_change.call(e.value().into()),
@@ -1350,7 +1500,7 @@ fn PropertyField(
                             option { value: "{current}", selected: true, {t!("editor-config-missing", id : current.clone())} }
                         }
                         for n in nodes {
-                            option { key: "{n.id}", value: "{n.id}", selected: n.id == current, "{n.name}" }
+                            option { key: "{n.id}", value: "{n.id}", selected: n.id == current, {config_name(&cx.defs.read(), &n)} }
                         }
                     }
                     if known {
@@ -1388,6 +1538,36 @@ fn PropertyField(
                     }
                     for (choice, label) in choices {
                         option { key: "{choice}", value: "{choice}", selected: choice == text, "{label}" }
+                    }
+                }
+            }
+        }
+        FieldKind::Nodes(nodes) => {
+            let ids: Vec<String> = serde_json::from_value(value.clone()).unwrap_or_default();
+            rsx! {
+                div { id: "{id}", class: "flex flex-col gap-2", role: "group", aria_label: label.clone(),
+                    if nodes.is_empty() {
+                        p { class: "text-sm text-slate", {t!("editor-tools-empty")} }
+                    }
+                    for (node, name) in nodes.clone() {
+                        label { key: "{node}", class: "flex items-center gap-2 text-sm",
+                            input {
+                                r#type: "checkbox",
+                                class: "h-4 w-4 accent-signal",
+                                disabled: locked,
+                                checked: ids.contains(&node),
+                                onchange: {
+                                    let (ids, nodes) = (ids.clone(), nodes.clone());
+                                    // The ids in the order of the list, as in the Editor.
+                                    move |e: FormEvent| {
+                                        let on = |id: &str| if id == node { e.checked() } else { ids.iter().any(|i| i == id) };
+                                        let new: Vec<_> = nodes.iter().map(|(id, _)| id.clone()).filter(|id| on(id)).collect();
+                                        on_change.call(new.into());
+                                    }
+                                },
+                            }
+                            "{name}"
+                        }
                     }
                 }
             }
@@ -1765,10 +1945,26 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         .and_then(|v| v["type"].as_str().map(str::to_owned))
         .unwrap_or_default();
     let is_switch = title == "switch";
+    let connector: Option<Rc<_>> = cx.defs.read().iter().find(|d| d.kind == title).and_then(|d| d.connector.clone());
+    // The form of a Connector makes its properties at its end, as in the Editor.
+    let finish = use_callback({
+        let connector = connector.clone();
+        move |()| {
+            let draft = serde_json::from_str::<Map<String, Value>>(&text.peek());
+            if let (Some(connector), Ok(mut draft)) = (&connector, draft)
+                && !*as_json.peek()
+                && *changed.peek()
+            {
+                connector.finish(&mut draft);
+                text.set(serde_json::to_string_pretty(&draft).unwrap_or_default());
+            }
+        }
+    });
+    let shown = type_title(&cx.defs.read(), &title);
     rsx! {
         aside {
             class: "absolute inset-y-0 right-0 flex w-full flex-col border-l border-line bg-surface shadow-xl sm:w-96",
-            aria_label: "{title}",
+            aria_label: "{shown}",
             onkeydown: move |e| {
                 if e.key() == Key::Named(NamedKey::Escape) {
                     close();
@@ -1776,7 +1972,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
             },
             div { class: "flex items-center gap-2 border-b border-line px-4 py-3",
                 div { class: "min-w-0 flex-1",
-                    h2 { class: "truncate text-base font-semibold", "{title}" }
+                    h2 { class: "truncate text-base font-semibold", title: "{title}", "{shown}" }
                     code { class: "font-mono text-xs text-slate", "{id}" }
                 }
                 if let Some(group) = group.filter(|_| !locked) {
@@ -1816,14 +2012,29 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         aria_selected: as_json() == json,
                         // The wrong text is only in its field.
                         disabled: !bad_fields.read().is_empty(),
-                        onclick: move |_| as_json.set(json),
+                        onclick: move |_| {
+                            finish(());
+                            as_json.set(json);
+                        },
                         "{label}"
                     }
                 }
             }
             if !as_json() {
                 div { class: "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4",
-                    if let Some(fields) = fields {
+                    if let (Some(fields), Some(connector)) = (&fields, connector.clone()) {
+                        connector::ConnectorForm {
+                            cx,
+                            id,
+                            kind: title.clone(),
+                            connector,
+                            fields: fields.clone(),
+                            text,
+                            changed,
+                            credentials: new_credentials,
+                            locked,
+                        }
+                    } else if let Some(fields) = fields {
                         for (value, field) in fields {
                             PropertyField {
                                 cx,
@@ -1863,7 +2074,9 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                     } else {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-form-bad")} }
                     }
-                    CredentialFields { cx, id, kind: title.clone(), locked, new: new_credentials }
+                    if connector.is_none() {
+                        CredentialFields { cx, id, kind: title.clone(), locked, new: new_credentials }
+                    }
                     if let Some(detail) = error() {
                         p { class: ui::FIELD_ERROR, role: "alert", {t!("editor-properties-bad", detail : detail)} }
                     }
@@ -1924,6 +2137,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         class: ui::BTN_PRIMARY_SM,
                         disabled: !changed() || !bad_fields.read().is_empty(),
                         onclick: move |_| {
+                            finish(());
                             let saved = match &*saved_secrets.peek() {
                                 Some(Ok(saved)) => saved.clone(),
                                 // Without the saved names, a deploy can delete a secret.

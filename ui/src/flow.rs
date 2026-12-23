@@ -2,9 +2,11 @@
 //! so a deploy never loses a property that the App does not know. As in
 //! Node-RED, `x` and `y` are the centre of a node.
 
+use crate::connector::Connector;
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
+use std::rc::Rc;
 
 pub const NODE_W: f64 = 184.0;
 /// The width of a port of a subflow.
@@ -32,11 +34,11 @@ fn canvas_keys(kind: &str) -> impl Iterator<Item = &'static str> + Clone + use<>
 }
 
 /// A node type, from the `registerType` call of its editor file.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub struct NodeDef {
     #[serde(rename = "type")]
     pub kind: String,
-    /// The name of a subflow. The other types show their type.
+    /// The name in the palette. Without it, the App shows the type.
     #[serde(default)]
     pub label: String,
     #[serde(default)]
@@ -53,15 +55,34 @@ pub struct NodeDef {
     /// The credentials with their type, `text` or `password`.
     #[serde(default)]
     pub credentials: Map<String, Value>,
+    /// The properties in the order of the form of the Editor.
+    #[serde(default)]
+    pub order: Vec<String>,
     /// The labels of the properties, from the form of the Editor in the language of the user.
     #[serde(default)]
     pub labels: HashMap<String, String>,
     /// The properties with a fixed list of values: each value with its label.
     #[serde(default)]
     pub choices: HashMap<String, Vec<(String, String)>>,
+    /// The example or the default value that the form shows in an empty field.
+    #[serde(default)]
+    pub placeholders: HashMap<String, String>,
+    /// The properties with a field of several lines in the form.
+    #[serde(default)]
+    pub long: Vec<String>,
     /// The words of the rules of `switch` and `change`.
     #[serde(default)]
     pub words: HashMap<String, String>,
+    /// The data of the form of a Connector.
+    #[serde(default)]
+    pub connector: Option<Rc<Connector>>,
+}
+
+impl NodeDef {
+    /// The name of the type for the user.
+    pub fn title(&self) -> &str {
+        if self.label.is_empty() { &self.kind } else { &self.label }
+    }
 }
 
 /// How the form shows a property. It follows the value, so the form never changes its JSON type.
@@ -80,6 +101,8 @@ pub enum FieldKind {
     },
     /// One of a fixed list of values, each with its label.
     Choice(Vec<(String, String)>),
+    /// The ids of flow nodes of one type: each node that the user can select, with its name.
+    Nodes(Vec<(String, String)>),
     /// A list with an object for each row.
     Rows(Rows),
     /// A list, an object or `null`.
@@ -146,6 +169,13 @@ fn type_values(kind: &str, key: &str) -> Option<&'static [&'static str]> {
             &["flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env"]
         }
         ("file" | "file in", "filenameType") => &["str", "msg", "jsonata", "env"],
+        ("ai chat" | "ai agent", "promptType" | "systemType") | ("ai agent", "sessionType") => {
+            &["msg", "flow", "global", "str", "env", "jsonata"]
+        }
+        ("ai chat", "imagesType") => &["msg", "flow", "global", "jsonata"],
+        ("ai embedding", "inputType") | ("postgres" | "mysql" | "redis" | "mongodb", "paramsType") => {
+            &["msg", "flow", "global", "json", "jsonata"]
+        }
         ("http request", "authType") => &["", "basic", "digest", "bearer"],
         _ => return None,
     })
@@ -548,6 +578,9 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
     if has_env(node_kind) {
         all.entry("env").or_insert(json!([]));
     }
+    let place = |key: &str| def.and_then(|d| d.order.iter().position(|k| k == key)).unwrap_or(usize::MAX);
+    let mut all: Vec<_> = all.into_iter().collect();
+    all.sort_by_key(|(key, _)| place(key));
     all.into_iter()
         .filter(|(key, value)| !hidden.clone().any(|k| k == key) && !is_internal(node_kind, key, value))
         .map(|(key, value)| {
@@ -557,11 +590,20 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
                     let nodes = config_nodes(flows).into_iter().filter(|n| n.kind == kind).collect();
                     FieldKind::Config { kind: kind.to_owned(), nodes }
                 }
+                (Value::Array(_), Some(kind)) if flow_nodes_type(kind).is_some() => {
+                    FieldKind::Nodes(flow_nodes(flows, id, flow_nodes_type(kind).unwrap_or_default()))
+                }
                 (Value::String(_), _) if type_values(node_kind, &key).is_some() => {
                     let values = type_values(node_kind, &key).unwrap_or_default();
                     FieldKind::Choice(values.iter().map(|v| ((*v).to_owned(), (*v).to_owned())).collect())
                 }
-                (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
+                (Value::String(s), _)
+                    if s.contains('\n')
+                        || LONG_TEXT.contains(&key.as_str())
+                        || def.is_some_and(|d| d.long.contains(&key)) =>
+                {
+                    FieldKind::LongText
+                }
                 (Value::String(_), _) => match def.and_then(|d| d.choices.get(&key)) {
                     Some(choices) => FieldKind::Choice(choices.clone()),
                     None => FieldKind::Text,
@@ -573,6 +615,22 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
             Field { key, kind }
         })
         .collect()
+}
+
+/// The type of the nodes in a property such as `ai tool[]`. The wires of the `link` nodes go in two
+/// directions, and `*[]` is all nodes: they stay JSON.
+fn flow_nodes_type(kind: &str) -> Option<&str> {
+    kind.strip_suffix("[]").filter(|kind| *kind != "*" && !kind.starts_with("link "))
+}
+
+/// The nodes of the type `kind` that the node `id` can use: not those in another subflow.
+fn flow_nodes(flows: &[Value], id: &str, kind: &str) -> Vec<(String, String)> {
+    let z = find(flows, id).map_or("", |v| text(v, "z"));
+    let near = |v: &&Value| text(v, "z") == z || find(flows, text(v, "z")).is_some_and(|f| text(f, "type") == "tab");
+    let nodes = flows.iter().filter(|v| text(v, "type") == kind).filter(near);
+    let name =
+        |v: &Value| ["name", "tool", "id"].into_iter().map(|k| text(v, k)).find(|n| !n.is_empty()).map(str::to_owned);
+    nodes.map(|v| (text(v, "id").to_owned(), name(v).unwrap_or_default())).collect()
 }
 
 /// The configuration nodes, by type then name.
@@ -650,6 +708,8 @@ pub fn port_of(id: &str) -> Option<(&str, Port)> {
 pub struct NodeView {
     pub id: String,
     pub kind: String,
+    /// The name of the type.
+    pub title: String,
     pub name: String,
     pub x: f64,
     pub y: f64,
@@ -718,18 +778,23 @@ pub fn nodes(flows: &[Value], z: &str, defs: &[NodeDef]) -> Vec<NodeView> {
         .filter_map(|v| {
             let kind = text(v, "type");
             let subflow = kind.strip_prefix("subflow:").and_then(|id| find(flows, id));
+            let def = defs.iter().find(|d| d.kind == kind);
             let has_input = match subflow {
                 Some(s) => s.get("in").and_then(Value::as_array).is_some_and(|p| !p.is_empty()),
                 // A type without a definition can have an input: do not refuse the wire.
-                None => defs.iter().find(|d| d.kind == kind).is_none_or(|d| d.inputs > 0),
+                None => def.is_none_or(|d| d.inputs > 0),
             };
-            let name = [text(v, "name"), subflow.map_or("", |s| text(s, "name")), kind]
+            let connector = def.and_then(|d| d.connector.as_ref()).zip(v.as_object());
+            let connector = connector.map(|(c, node)| c.label(node)).unwrap_or_default();
+            let title = def.map_or(kind, NodeDef::title);
+            let name = [text(v, "name"), subflow.map_or("", |s| text(s, "name")), &connector, title]
                 .into_iter()
                 .find(|n| !n.is_empty())
                 .unwrap_or_default();
             Some(NodeView {
                 id: text(v, "id").to_owned(),
                 kind: if subflow.is_some() { "subflow".to_owned() } else { kind.to_owned() },
+                title: if subflow.is_some() { "subflow".to_owned() } else { title.to_owned() },
                 name: name.to_owned(),
                 x: v.get("x")?.as_f64()?,
                 y: v.get("y")?.as_f64()?,
@@ -753,6 +818,7 @@ pub fn nodes(flows: &[Value], z: &str, defs: &[NodeDef]) -> Vec<NodeView> {
         views.push(NodeView {
             id: port_id(z, *port),
             kind: String::new(),
+            title: String::new(),
             name: String::new(),
             x: value.get("x").and_then(Value::as_f64).unwrap_or_default(),
             y: value.get("y").and_then(Value::as_f64).unwrap_or_default(),
@@ -837,17 +903,13 @@ pub fn subflow_defs(flows: &[Value], z: &str) -> Vec<NodeDef> {
         .iter()
         .filter(|v| text(v, "type") == "subflow" && !holds(text(v, "id")))
         .map(|v| NodeDef {
-            labels: HashMap::new(),
-            choices: HashMap::new(),
-            words: HashMap::new(),
             kind: format!("subflow:{}", text(v, "id")),
             label: tab(flows, text(v, "id")).map(|t| t.0).unwrap_or_default(),
             category: "subflows".to_owned(),
             inputs: list(v, "in").len(),
             outputs: list(v, "out").len(),
             defaults: Map::from_iter([("name".to_owned(), json!(""))]),
-            config: Map::new(),
-            credentials: Map::new(),
+            ..NodeDef::default()
         })
         .collect()
 }
@@ -1911,6 +1973,48 @@ mod tests {
         f[4]["tls"] = json!("new");
         let users: Vec<_> = config_nodes(&f).into_iter().map(|n| (n.id, n.users)).collect();
         assert_eq!(users, [("m".to_owned(), 0), ("new".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn a_connector_shows_its_name() {
+        let mut table = def("connector-table", 1, 1, json!({}));
+        table.label = "Table".into();
+        let form =
+            json!({"name": "Table", "select": "operation", "items": [{"id": "row.list", "name": "List the rows"}]});
+        table.connector = serde_json::from_value(form).unwrap();
+        let mut f = flows();
+        for (id, name, operation) in [("c", "", "row.list"), ("d", "Mine", "row.list"), ("e", "", "gone")] {
+            f.push(json!({"id": id, "type": "connector-table", "z": "t", "x": 1, "y": 1, "name": name, "operation": operation}));
+        }
+        let names: Vec<_> = nodes(&f, "t", &[table]).into_iter().skip(2).map(|n| (n.name, n.title)).collect();
+        let expected = [("Table: List the rows", "Table"), ("Mine", "Table"), ("Table", "Table")];
+        assert_eq!(names, expected.map(|(name, title)| (name.to_owned(), title.to_owned())));
+    }
+
+    #[test]
+    fn the_form_of_an_agent_has_its_tools_and_long_texts() {
+        let mut agent = def("ai agent", 1, 1, json!({"links": [], "promptType": "msg", "query": ""}));
+        agent.config = Map::from_iter([("links".into(), json!("ai tool[]"))]);
+        agent.long = vec!["query".into()];
+        let mut f = subflows();
+        f.push(json!({"id": "t", "type": "tab"}));
+        f.push(json!({"id": "agent", "type": "ai agent", "z": "t"}));
+        for (id, z, name) in [("t1", "t", "weather"), ("t2", "s", "hidden"), ("t3", "t", "")] {
+            f.push(json!({"id": id, "type": "ai tool", "z": z, "tool": name}));
+        }
+        let kinds: Vec<_> = fields(&f, "agent", Some(&agent)).into_iter().map(|f| f.kind).collect();
+        let tools = [("t1", "weather"), ("t3", "t3")].map(|(id, name)| (id.to_owned(), name.to_owned()));
+        assert_eq!(kinds[0], FieldKind::Nodes(tools.to_vec()));
+        assert!(matches!(&kinds[1], FieldKind::Choice(types) if types.len() == 6));
+        assert_eq!(kinds[2], FieldKind::LongText);
+        // The order is the one of the Editor. A property that is not in its form comes last.
+        agent.order = vec!["query".into(), "promptType".into()];
+        let keys: Vec<_> = fields(&f, "agent", Some(&agent)).into_iter().map(|f| f.key).collect();
+        assert_eq!(keys, ["query", "promptType", "links"]);
+        agent.order.clear();
+        // The `link` nodes keep their JSON text.
+        agent.config = Map::from_iter([("links".into(), json!("link in[]"))]);
+        assert_eq!(fields(&f, "agent", Some(&agent))[0].kind, FieldKind::Json);
     }
 
     #[test]

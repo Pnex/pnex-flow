@@ -9,6 +9,7 @@ mod app;
 mod auth;
 mod comms;
 mod components;
+mod connector;
 mod flow;
 mod i18n;
 mod pages;
