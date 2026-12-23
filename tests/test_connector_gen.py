@@ -132,6 +132,17 @@ def test_swagger_2_and_google_discovery_are_read():
     assert spec.body(spec.find("POST", "/upload/x/v3/events")[2])[0] == "*/*"
     assert "summary" in spec.properties(spec.body(operation)[1])[0]
 
+    # `{+name}` is the same path for two methods.
+    methods = {
+        kind: {"id": f"{kind}.get", "path": "v1/{+name}", "flatPath": f"v1/{kind}/{{{kind}Id}}", "httpMethod": "GET",
+            "parameters": {"name": {"type": "string", "location": "path", "required": True}, kind: {"type": "string", "location": "query"}}}
+        for kind in ("shops", "people")
+    }  # fmt: skip
+    spec = gen.Spec({**discovery, "servicePath": "", "resources": {"all": {"methods": methods}}})
+    for kind in methods:
+        _, item, operation = spec.find("GET", f"/v1/{kind}/{{{kind}Id}}")
+        assert set(spec.parameters(item, operation)) == {("path", f"{kind}Id"), ("query", kind)}
+
 
 GRAPHQL = """
 type Query { items(first: Int, after: String, filter: Filter): Items }

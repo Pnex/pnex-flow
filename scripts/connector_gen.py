@@ -90,6 +90,13 @@ def from_discovery(doc):
                 **({"requestBody": {"content": body}} if body else {}),
                 "responses": {"200": {"content": reply}},
             }
+            # Two methods can have the same `{+name}`. Their `flatPath` is not the same.
+            flat = "/" + doc["servicePath"] + method.get("flatPath", method["path"])
+            ids = [{"name": n, "in": "path", "schema": {"type": "string"}} for n in re.findall(r"\{(\w+)\}", flat)]
+            others = [p for p in parameters if p["in"] != "path"]
+            paths.setdefault(flat, {}).setdefault(
+                method["httpMethod"].lower(), {**paths[path][method["httpMethod"].lower()], "parameters": ids + others}
+            )
             upload = method.get("mediaUpload", {}).get("protocols", {}).get("simple")
             if upload:
                 file = {"*/*": {"schema": {"type": "string", "format": "binary"}}}
