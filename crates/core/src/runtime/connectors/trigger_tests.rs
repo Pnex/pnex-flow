@@ -983,8 +983,47 @@ async fn catalog_service(
     service
 }
 
+/// The headers and the body of a delivery, signed with `secret`.
+fn delivery(webhook: &super::manifest::Webhook, secret: &str, id: &str) -> (Vec<(&'static str, String)>, String) {
+    let (mut headers, mut body) = (Vec::new(), Map::new());
+    place(&webhook.id, id, &mut headers, &mut body);
+    webhook.topic.iter().for_each(|topic| place(topic, "topic", &mut headers, &mut body));
+    let body = Value::Object(body).to_string();
+    headers.push(match &webhook.verify {
+        super::manifest::Verify::Hmac(hmac) => {
+            (hmac.header.to_lowercase(), format!("{}{}", hmac.prefix, sign(secret, &body)))
+        }
+        super::manifest::Verify::Token { header } => (header.to_lowercase(), secret.to_owned()),
+    });
+    let headers = headers.into_iter().map(|(n, v)| (&*Box::leak(n.into_boxed_str()), v)).collect();
+    (headers, body)
+}
+
+/// A webhook that the user makes: the secret of the form signs the deliveries.
+async fn check_user_webhook(what: &str, text: &str, webhook: &super::manifest::Webhook, mut flow: Value) {
+    let answer = |_: &str, _: &Value| std::future::ready((200, String::new(), Value::Null));
+    let service = catalog_service(text, &mut flow, answer).await;
+    let engine = service.engine(flow);
+    start(&engine).await;
+    let send = async |secret: &str, id: &str| {
+        let (headers, body) = delivery(webhook, secret, id);
+        post(&engine, &headers, &body).await.0
+    };
+    assert_eq!(send("other", "D1").await, 401, "{what}");
+    let (msgs, _) = tokio::join!(take(&engine, 2), async {
+        for id in ["D1", "D1", "D2"] {
+            assert_eq!(send("SIGN", id).await, 200, "{what}");
+        }
+    });
+    assert_eq!(ids(&msgs), ["D1", "D2"], "{what}");
+    assert!(service.calls.lock().unwrap().is_empty(), "{what}");
+    engine.stop().await.unwrap();
+}
+
 async fn check_webhook(what: &str, text: &str, webhook: &super::manifest::Webhook, mut flow: Value) {
-    let register = webhook.register.clone().unwrap_or_else(|| panic!("{what}: add a test for a webhook of the user"));
+    let Some(register) = webhook.register.clone() else {
+        return check_user_webhook(what, text, webhook, flow).await;
+    };
     let hooks = Arc::new(Mutex::new(Vec::<Value>::new()));
     let (list, find) = (hooks.clone(), register.clone());
     let service = catalog_service(text, &mut flow, move |call, _| {
@@ -1020,22 +1059,8 @@ async fn check_webhook(what: &str, text: &str, webhook: &super::manifest::Webhoo
     let secret = made.split('"').find(|t| t.len() == 64 && t.chars().all(|c| c.is_ascii_hexdigit()));
     let secret = secret.unwrap_or_else(|| panic!("{what}: no secret in {made}"));
 
-    let delivery = |secret: &str, id: &str| {
-        let (mut headers, mut body) = (Vec::new(), Map::new());
-        place(&webhook.id, id, &mut headers, &mut body);
-        webhook.topic.iter().for_each(|topic| place(topic, "topic", &mut headers, &mut body));
-        let body = Value::Object(body).to_string();
-        headers.push(match &webhook.verify {
-            super::manifest::Verify::Hmac(hmac) => {
-                (hmac.header.to_lowercase(), format!("{}{}", hmac.prefix, sign(secret, &body)))
-            }
-            super::manifest::Verify::Token { header } => (header.to_lowercase(), secret.to_owned()),
-        });
-        let headers: Vec<_> = headers.into_iter().map(|(n, v)| (&*Box::leak(n.into_boxed_str()), v)).collect();
-        (headers, body)
-    };
     let send = async |secret: &str, id: &str| {
-        let (headers, body) = delivery(secret, id);
+        let (headers, body) = delivery(webhook, secret, id);
         post(&engine, &headers, &body).await.0
     };
     assert_eq!(send("other", "D1").await, 401, "{what}");
