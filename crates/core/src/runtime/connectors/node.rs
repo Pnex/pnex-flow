@@ -10,7 +10,7 @@ use tokio_util::sync::CancellationToken;
 use super::account::AccountNode;
 use super::error;
 use super::executor::Executor;
-use super::manifest::{Field, Kind, Manifest, Operation};
+use super::manifest::{Field, Kind, Manifest, Operation, ResponseType};
 use crate::PnexFlowError;
 use crate::runtime::context::Context;
 use crate::runtime::engine::Engine;
@@ -119,7 +119,8 @@ flow_element!(ConnectorNode);
 /// The value of a field for the request, or `None` for no value.
 pub(super) fn convert(field: &Field, value: Variant) -> crate::Result<Option<Value>> {
     let bad = |wanted: &str| Err(error(format!("field `{}`: the value must be {wanted}", field.name)));
-    if field.base64 {
+    // JSON has no bytes: the Executor decodes the Base64 of a file.
+    if field.base64 || field.kind == Kind::File {
         return match value {
             Variant::Null => Ok(None),
             Variant::Bytes(_) | Variant::String(_) => {
@@ -131,7 +132,7 @@ pub(super) fn convert(field: &Field, value: Variant) -> crate::Result<Option<Val
     }
     let value = serde_json::to_value(value)?;
     let value = match (field.kind, value) {
-        (Kind::Json, value) => value,
+        (Kind::Json | Kind::File, value) => value,
         (_, Value::Null) => return Ok(None),
         (Kind::String, value @ Value::String(_)) => value,
         (Kind::String, value @ (Value::Number(_) | Value::Bool(_))) => value.to_string().into(),
@@ -250,7 +251,7 @@ impl ConnectorNode {
         self.report_status(status, stop.clone()).await;
     }
 
-    async fn execute(&self, msg: &Msg, stop: &CancellationToken) -> crate::Result<Value> {
+    async fn execute(&self, msg: &Msg, stop: &CancellationToken) -> crate::Result<Variant> {
         let values = self.values(msg).await?;
         let engine = self.engine().ok_or(PnexFlowError::TaskCancelled)?;
         let node = engine.find_global_node_by_id(&self.account).ok_or_else(|| error("the Account is not here"))?;
@@ -259,7 +260,13 @@ impl ConnectorNode {
             Box::pin(self.status(StatusFill::Yellow, format!("rate limit, wait {seconds} s"), stop))
         };
         let operation = &self.manifest.operations[self.operation];
-        Executor { account, operation, stop, on_wait: &on_wait }.run(&values, self.limit).await
+        let result = Executor { account, operation, stop, on_wait: &on_wait }.run(&values, self.limit).await?;
+        Ok(match (operation.response, &result) {
+            (ResponseType::Binary, Value::String(text)) => {
+                Variant::Bytes(base64::engine::general_purpose::STANDARD.decode(text)?)
+            }
+            _ => result.into(),
+        })
     }
 }
 
@@ -312,7 +319,7 @@ impl FlowNodeBehavior for ConnectorNode {
                 match node.execute(&copy, &stop).await {
                     Ok(payload) => {
                         node.report_status(StatusObject::default(), stop.clone()).await;
-                        msg.write().await.set("payload".into(), payload.into());
+                        msg.write().await.set("payload".into(), payload);
                         node.fan_out_one(Envelope { port: 0, msg }, stop).await
                     }
                     Err(e) => {

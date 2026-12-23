@@ -1,0 +1,517 @@
+//! The parts of the Manifest format that the catalog needs: settings, logins, bodies, pages.
+
+use std::time::Duration;
+
+use serde_json::{Value, json};
+
+use super::Manifest;
+use super::tests::{Mock, engine_with, flows, msg, run};
+
+/// A Manifest of one operation `x` on `https://api.example.com`, with `more` at its top.
+fn manifest(operation: Value, more: Value) -> Value {
+    let mut item = json!({"id": "x", "name": "X", "method": "GET", "path": "/items"});
+    item.as_object_mut().unwrap().extend(operation.as_object().cloned().unwrap());
+    let mut manifest = json!({
+        "format": 1, "id": "example", "name": "Example", "source": [{"url": "https://example.com/docs", "license": "MIT"}],
+        "hosts": ["api.example.com"], "baseUrl": "https://api.example.com/v1",
+        "logins": [{"type": "bearer", "label": "Token"}], "operations": [item]
+    });
+    manifest.as_object_mut().unwrap().extend(more.as_object().cloned().unwrap());
+    manifest
+}
+
+/// A flow with the operation `x`, its fields, and the parts of the Account.
+struct Case {
+    manifest: Value,
+    fields: Value,
+    settings: Value,
+    auth: &'static str,
+    credentials: Value,
+}
+
+impl Case {
+    fn new(operation: Value, more: Value) -> Self {
+        let credentials = json!({"token": "SECRET-1", "user": "ann@example.com"});
+        Case { manifest: manifest(operation, more), fields: json!({}), settings: json!({}), auth: "", credentials }
+    }
+
+    fn engine(&self, mock: &Mock) -> crate::Result<crate::runtime::engine::Engine> {
+        let mut nodes = flows("example", "x", self.fields.clone(), json!({}));
+        nodes[1]["settings"] = self.settings.clone();
+        nodes[1]["auth"] = json!(self.auth);
+        engine_with(mock.redirect(&self.manifest.to_string()), nodes, self.credentials.clone())
+    }
+
+    async fn run(&self, mock: &Mock) -> Result<Value, String> {
+        mock.calls().clear();
+        run(&self.engine(mock).unwrap(), json!({"payload": 0})).await
+    }
+}
+
+/// Read the first call. Two `mock.calls()` in one expression would wait for each other.
+fn first<T>(mock: &Mock, read: impl FnOnce(&super::tests::Call) -> T) -> T {
+    read(&mock.calls()[0])
+}
+
+fn refused(manifest: Value) -> String {
+    Manifest::parse(&manifest.to_string()).map(drop).unwrap_err()
+}
+
+// ---- A host of the Account
+
+fn site(host: &str, base: &str) -> Value {
+    manifest(json!({}), json!({"hosts": [host], "baseUrl": base, "settings": [{"name": "site", "label": "Site"}]}))
+}
+
+fn resolve(manifest: &Value, settings: Value) -> Result<Manifest, String> {
+    Manifest::parse(&manifest.to_string()).unwrap().resolve(settings.as_object().unwrap())
+}
+
+#[test]
+fn a_setting_gives_one_label_of_a_host_of_the_manifest() {
+    let good = site("{site}.example.com", "https://{site}.example.com/v1");
+    let resolved = resolve(&good, json!({"site": " acme-1 "})).unwrap();
+    assert_eq!(resolved.base_url, "https://acme-1.example.com/v1");
+    let allows = |url: &str| resolved.allows(&url::Url::parse(url).unwrap());
+    assert!(allows("https://acme-1.example.com/x"));
+    // Not the site of another customer, not the domain, not another port, not HTTP.
+    for url in [
+        "https://other.example.com/",
+        "https://example.com/",
+        "https://a.acme-1.example.com/",
+        "https://acme-1.example.com:8443/",
+        "http://acme-1.example.com/",
+        "https://acme-1.example.com.evil.example/",
+    ] {
+        assert!(!allows(url), "{url}");
+    }
+    let long = "a".repeat(64);
+    for value in
+        ["evil.com/", "evil.com#", "a.b", "a:1", "a@b", "a/b", "a?b", "a\\b", "{token}", "é", "..", &long, "", " "]
+    {
+        let error = resolve(&good, json!({"site": value})).unwrap_err();
+        assert!(error.contains("setting `site`"), "{value}: {error}");
+    }
+    assert!(resolve(&good, json!({})).unwrap_err().contains("no value"));
+    assert!(resolve(&good, json!({"site": "a", "sites": "b"})).unwrap_err().contains("unknown setting"));
+
+    // The domain of the service must be in the Manifest.
+    for host in [
+        "{site}",
+        "{site}.com",
+        "api.{site}",
+        "{site}{site}.example.com",
+        "{site}.{site}.example.com",
+        "{other}.example.com",
+        "{site.example.com",
+    ] {
+        assert!(refused(site(host, "https://api.example.com")).contains("host"), "{host}");
+    }
+    assert!(refused(site("{site}.example.com", "https://{site}.evil.example/v1")).contains("hosts"));
+    assert!(refused(site("{site}.example.com", "http://{site}.example.com/v1")).contains("HTTPS"));
+}
+
+#[test]
+fn an_option_can_be_a_domain_and_each_one_is_checked() {
+    let with = |settings: Value| {
+        manifest(json!({}), json!({"hosts": ["api.{site}"], "baseUrl": "https://api.{site}/v1", "settings": settings}))
+    };
+    let good = with(
+        json!([{"name": "site", "label": "Site", "options": ["example.com", "example.eu"], "default": "example.eu"}]),
+    );
+    assert_eq!(resolve(&good, json!({})).unwrap().base_url, "https://api.example.eu/v1");
+    assert_eq!(resolve(&good, json!({"site": "example.com"})).unwrap().base_url, "https://api.example.com/v1");
+    assert!(resolve(&good, json!({"site": "example.org"})).is_err());
+    assert!(
+        refused(with(json!([{"name": "site", "label": "Site", "options": ["example.com", "a b"]}])))
+            .contains("baseUrl")
+    );
+    let other = json!([{"name": "site", "label": "Site", "options": ["example.com"], "default": "example.org"}]);
+    assert!(refused(with(other)).contains("not permitted"));
+    // A value of the path only.
+    let path = manifest(
+        json!({}),
+        json!({"baseUrl": "https://api.example.com/{org}", "settings": [{"name": "org", "label": "Org"}]}),
+    );
+    assert_eq!(resolve(&path, json!({"org": "a.b_c"})).unwrap().base_url, "https://api.example.com/a.b_c");
+    for value in ["..", ".", "a/b", "a%2Fb"] {
+        assert!(resolve(&path, json!({"org": value})).is_err(), "{value}");
+    }
+}
+
+fn own_server() -> Value {
+    let server = json!([{"name": "server", "label": "Server", "server": true}]);
+    manifest(json!({}), json!({"hosts": ["{server}"], "baseUrl": "{server}/api", "settings": server}))
+}
+
+#[test]
+fn a_server_of_the_account_is_one_host() {
+    let good = own_server();
+    let resolved = resolve(&good, json!({"server": "https://Git.example.org:8443/sub/"})).unwrap();
+    assert_eq!(resolved.base_url, "https://git.example.org:8443/sub/api");
+    let allows = |url: &str| resolved.allows(&url::Url::parse(url).unwrap());
+    assert!(allows("https://git.example.org:8443/"));
+    assert!(
+        !allows("https://git.example.org/")
+            && !allows("https://example.org:8443/")
+            && !allows("http://git.example.org:8443/")
+    );
+    // This machine is the only one without HTTPS.
+    assert!(resolve(&good, json!({"server": "http://127.0.0.1:3000"})).is_ok());
+    for value in [
+        "http://git.example.org",
+        "git.example.org",
+        "https://u:p@git.example.org",
+        "https://git.example.org/?a=1",
+        "https://git.example.org/#a",
+        "ftp://git.example.org",
+        "https://git.example.org/{token}",
+        "file:///etc",
+    ] {
+        assert!(resolve(&good, json!({"server": value})).is_err(), "{value}");
+    }
+    let mut both = good.clone();
+    both["settings"][0]["options"] = json!(["https://a.example.com"]);
+    assert!(refused(both).contains("no `options`"));
+    for name in ["token", "user", "a-b", ""] {
+        let mut wrong = good.clone();
+        wrong["settings"][0]["name"] = json!(name);
+        assert!(refused(wrong).contains("name"), "{name}");
+    }
+}
+
+#[tokio::test]
+async fn the_credentials_stay_on_the_server_of_the_account() {
+    let (mock, other) = (Mock::start().await, Mock::start().await);
+    let mut case = Case { manifest: own_server(), ..Case::new(json!({}), json!({})) };
+    case.settings = json!({"server": mock.url("")});
+    assert_eq!(case.run(&mock).await.unwrap(), json!({}));
+    assert_eq!(
+        first(&mock, |call| (call.target.clone(), call.auth().to_owned())),
+        ("/api/items".into(), "Bearer SECRET-1".into())
+    );
+    mock.reply(302, vec![("location", other.url("/steal"))], json!({}));
+    assert!(case.run(&mock).await.unwrap_err().contains("not in the Manifest"));
+    case.manifest["operations"][0]["pagination"] = json!({"next": {"url": "next"}});
+    case.manifest["operations"][0]["result"] = json!("items");
+    mock.reply(200, vec![], json!({"items": [1], "next": other.url("/steal")}));
+    assert!(case.run(&mock).await.unwrap_err().contains("not in the Manifest"));
+    assert_eq!(other.calls().len(), 0);
+
+    // The deploy refuses an Account without its setting.
+    case.settings = json!({});
+    assert!(format!("{:#}", case.engine(&mock).unwrap_err()).contains("setting `server`"));
+}
+
+// ---- Logins
+
+#[tokio::test]
+async fn each_login_puts_the_credentials_at_its_place() {
+    let mock = Mock::start().await;
+    let logins = json!([
+        {"type": "header", "label": "Key", "values": {"X-Api-Key": "{token}", "Authorization": "Key {token}"}},
+        {"type": "query", "label": "Key", "values": {"key": "{token}"}},
+        {"type": "basic", "label": "Email and token", "userLabel": "Email", "user": "{user}/token"},
+    ]);
+    let mut case = Case::new(json!({}), json!({"logins": logins}));
+    case.run(&mock).await.unwrap();
+    assert_eq!(first(&mock, |call| call.auth().to_owned()), "Key SECRET-1");
+    assert_eq!(first(&mock, |call| call.headers["x-api-key"].clone()), "SECRET-1");
+    case.auth = "query";
+    // The service can repeat the key in the URL of the next page, or not.
+    case.manifest["operations"][0]["pagination"] = json!({"next": {"link": true}});
+    let next = |path: &str| vec![("link", format!("<{}>; rel=\"next\"", mock.url(path)))];
+    mock.reply(200, next("/v1/items?page=2"), json!([1])).reply(200, next("/v1/items?key=SECRET-1&page=3"), json!([2]));
+    mock.reply(200, vec![], json!([3]));
+    assert_eq!(case.run(&mock).await.unwrap(), json!([1, 2, 3]));
+    let targets: Vec<String> = mock.calls().iter().map(|c| c.target.clone()).collect();
+    assert_eq!(targets, ["/v1/items?key=SECRET-1", "/v1/items?page=2&key=SECRET-1", "/v1/items?key=SECRET-1&page=3"]);
+    assert_eq!(mock.calls()[0].auth(), "");
+
+    case.auth = "basic";
+    case.manifest["operations"][0]["pagination"] = Value::Null;
+    // `ann@example.com/token:SECRET-1`. The error of the service repeats all its forms.
+    let basic = "YW5uQGV4YW1wbGUuY29tL3Rva2VuOlNFQ1JFVC0x";
+    mock.reply(401, vec![], json!({"m": format!("bad SECRET-1 {basic}")}));
+    let error = case.run(&mock).await.unwrap_err();
+    assert_eq!(error, "Example: HTTP 401: {\"m\":\"bad *** ***\"}");
+    assert_eq!(mock.calls()[0].auth(), format!("Basic {basic}"));
+    case.credentials["user"] = json!("a:b");
+    assert!(case.run(&mock).await.unwrap_err().contains("`:`"));
+    case.credentials["user"] = json!("");
+    assert!(case.run(&mock).await.unwrap_err().contains("no value for `Email`"));
+    assert_eq!(mock.calls().len(), 0);
+
+    let refused = |login: Value| refused(manifest(json!({}), json!({"logins": login})));
+    assert!(
+        refused(json!([{"type": "header", "label": "K", "values": {"X-Key": "abc"}}])).contains("`{token}` is missing")
+    );
+    assert!(refused(json!([{"type": "header", "label": "K", "values": {"Host": "{token}"}}])).contains("`Host`"));
+    assert!(refused(json!([{"type": "header", "label": "K", "values": {"A": "{token}{user}"}}])).contains("userLabel"));
+    assert!(refused(json!([{"type": "basic", "label": "K"}])).contains("userLabel"));
+    assert!(
+        refused(json!([{"type": "client", "label": "K", "tokenUrl": "https://evil.example/t", "scopes": []}]))
+            .contains("tokenUrl")
+    );
+    assert!(
+        refused(json!([{"type": "oauth2", "label": "K", "tokenUrl": "https://api.example.com/t", "scopes": []}]))
+            .contains("authorizeUrl")
+    );
+}
+
+#[tokio::test]
+async fn a_client_login_gets_one_token_and_a_new_one_after_a_401() {
+    let mock = Mock::start().await;
+    let login = json!([{"type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": ["a", "b"], "clientAuth": "basic"}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.auth = "client";
+    case.credentials = json!({"clientId": "ID", "clientSecret": "SECRET-2"});
+    let engine = case.engine(&mock).unwrap();
+    let token = |name: &str, seconds: u64| json!({"access_token": name, "expires_in": seconds});
+    // The first token ends soon, so the second message gets a new one. The fourth request is refused.
+    mock.reply(200, vec![], token("T1", 10)).reply(200, vec![], json!({})).reply(200, vec![], token("T2", 3600));
+    mock.reply(200, vec![], json!({})).reply(200, vec![], json!({})).reply(401, vec![], json!({}));
+    mock.reply(200, vec![], token("T3", 3600));
+    let messages = (0..4).map(|_| msg(json!({"payload": 0}))).collect();
+    let out = engine.run_once_with_inject(4, Duration::from_secs(10), messages).await.unwrap();
+    assert!(out.iter().all(|msg| serde_json::to_value(msg).unwrap().get("error").is_none()));
+    let calls: Vec<String> = mock.calls().iter().map(|c| format!("{} {}", c.target, c.auth())).collect();
+    let basic = "/token Basic SUQ6U0VDUkVULTI=";
+    let item = |token: &str| format!("/v1/items Bearer {token}");
+    assert_eq!(calls, [basic, &item("T1"), basic, &item("T2"), &item("T2"), &item("T2"), basic, &item("T3")]);
+    assert_eq!(first(&mock, |call| call.body.clone()), "grant_type=client_credentials&scope=a+b");
+    // The token is in memory only.
+    assert!(!engine.node_credentials("a1").unwrap().to_string().contains("T3"));
+    case.credentials = json!({"clientId": "ID"});
+    assert!(case.run(&mock).await.unwrap_err().contains("no client id or no client secret"));
+}
+
+// ---- Bodies and responses
+
+fn text(value: &str) -> Value {
+    json!({"type": "str", "value": value})
+}
+
+fn typed(kind: &str, value: &str) -> Value {
+    json!({"type": kind, "value": value})
+}
+
+#[tokio::test]
+async fn a_form_a_file_and_a_header_carry_their_values() {
+    let mock = Mock::start().await;
+    let fields = json!([
+        {"name": "amount", "label": "A", "in": "body", "type": "number"},
+        {"name": "meta", "label": "M", "in": "body", "type": "json"},
+        {"name": "card", "label": "C", "in": "body", "key": "card.name"},
+    ]);
+    let mut case =
+        Case::new(json!({"method": "POST", "fields": fields, "bodyType": "form", "body": {"live": false}}), json!({}));
+    case.fields =
+        json!({"amount": typed("num", "5"), "meta": typed("json", r#"{"a":[{"b":"x&y"},2]}"#), "card": text("é")});
+    case.run(&mock).await.unwrap();
+    assert_eq!(
+        mock.calls()[0].body,
+        "live=false&amount=5&meta%5Ba%5D%5B0%5D%5Bb%5D=x%26y&meta%5Ba%5D%5B1%5D=2&card%5Bname%5D=%C3%A9"
+    );
+
+    // The bytes of a buffer go out without a change, in a part and as the whole body.
+    let fields = json!([
+        {"name": "file", "label": "F", "in": "body", "type": "file"},
+        {"name": "name", "label": "N", "in": "filename"},
+        {"name": "note", "label": "N", "in": "body"},
+    ]);
+    let mut case = Case::new(json!({"method": "POST", "fields": fields, "bodyType": "multipart"}), json!({}));
+    case.fields =
+        json!({"file": typed("jsonata", "$formatBase($length('abc'))"), "name": text("a b.txt"), "note": text("hi")});
+    case.run(&mock).await.unwrap();
+    {
+        let calls = mock.calls();
+        assert!(calls[0].headers["content-type"].to_str().unwrap().starts_with("multipart/form-data; boundary="));
+        let body = &calls[0].body;
+        assert!(
+            body.contains("name=\"file\"; filename=\"a b.txt\"\r\nContent-Type: text/plain\r\n\r\n3\r\n"),
+            "{body}"
+        );
+        assert!(body.contains("name=\"note\"\r\n\r\nhi\r\n"), "{body}");
+    }
+    for name in ["a\"; name=\"x", "a\r\nX: 1"] {
+        case.fields["name"] = text(name);
+        assert!(case.run(&mock).await.unwrap_err().contains("not permitted"), "{name}");
+    }
+
+    let fields = json!([
+        {"name": "data", "label": "D", "in": "content", "type": "file", "required": true},
+        {"name": "path", "label": "P", "in": "headers", "key": "X-Arg.path"},
+        {"name": "tag", "label": "T", "in": "headers", "key": "X-Tag"},
+    ]);
+    let mut case = Case::new(
+        json!({"method": "POST", "fields": fields, "response": "binary", "query": {"alt": "media"}}),
+        json!({}),
+    );
+    case.fields = json!({"data": typed("msg", "file"), "path": text("/é😀"), "tag": text("t")});
+    let engine = case.engine(&mock).unwrap();
+    mock.reply(200, vec![], json!("raw"));
+    let file = json!({"type": "Buffer", "data": [104, 105]});
+    mock.calls().clear();
+    let reply = run(&engine, json!({"file": file})).await.unwrap();
+    // The reply `"raw"` with its quotes, as bytes.
+    assert_eq!(reply, json!([34, 114, 97, 119, 34]));
+    let calls = mock.calls();
+    assert_eq!((calls[0].body.as_str(), calls[0].target.as_str()), ("hi", "/v1/items?alt=media"));
+    assert_eq!(calls[0].headers["x-arg"], r#"{"path":"/\u00e9\ud83d\ude00"}"#);
+    assert_eq!(
+        (&calls[0].headers["x-tag"], &calls[0].headers["content-type"]),
+        (&"t".parse().unwrap(), &"application/octet-stream".parse().unwrap())
+    );
+}
+
+#[tokio::test]
+async fn a_header_value_cannot_add_a_header() {
+    let mock = Mock::start().await;
+    let fields = json!([{"name": "tag", "label": "T", "in": "headers", "key": "X-Tag"}]);
+    let mut case = Case::new(json!({"fields": fields}), json!({}));
+    for value in ["a\r\nX-Evil: 1", "a\nb", "é"] {
+        case.fields = json!({"tag": text(value)});
+        assert!(case.run(&mock).await.unwrap_err().contains("not permitted"), "{value:?}");
+    }
+    assert_eq!(mock.calls().len(), 0);
+}
+
+#[tokio::test]
+async fn a_delete_without_values_has_no_body_and_a_text_is_a_text() {
+    let mock = Mock::start().await;
+    let case = Case::new(json!({"method": "DELETE", "response": "text"}), json!({}));
+    mock.reply(200, vec![], json!("ok"));
+    assert_eq!(case.run(&mock).await.unwrap(), json!("\"ok\""));
+    assert!(first(&mock, |call| !call.headers.contains_key("content-type") && call.body.is_empty()));
+}
+
+#[tokio::test]
+async fn a_list_of_errors_is_an_error_with_http_200() {
+    let mock = Mock::start().await;
+    let operation = json!({"method": "POST", "errorList": "data.make.userErrors", "result": "data.make.id", "body": {"query": "q"}});
+    let case = Case::new(operation, json!({"errors": {"list": "errors"}}));
+    mock.reply(200, vec![], json!({"errors": [{"message": "no field `x`"}]}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 200: no field `x`");
+    mock.reply(200, vec![], json!({"data": {"make": {"id": null, "userErrors": [{"code": 5}]}}}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 200: {\"code\":5}");
+    mock.reply(200, vec![], json!({"errors": [], "data": {"make": {"id": 7, "userErrors": []}}}));
+    assert_eq!(case.run(&mock).await.unwrap(), json!(7));
+    // A page for a browser is not a message.
+    mock.reply(502, vec![], json!(null));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 502: null");
+}
+
+#[test]
+fn a_bad_request_shape_is_refused() {
+    let field = |place: &str, kind: &str| json!({"name": "f", "label": "F", "in": place, "type": kind});
+    let post = |fields: Value, more: Value| {
+        let mut operation = json!({"method": "POST", "fields": fields});
+        operation.as_object_mut().unwrap().extend(more.as_object().cloned().unwrap());
+        refused(manifest(operation, json!({})))
+    };
+    assert!(post(json!([field("body", "file")]), json!({})).contains("one file"));
+    assert!(post(json!([field("filename", "string")]), json!({})).contains("one file"));
+    assert!(post(json!([field("content", "json")]), json!({"body": {"a": 1}})).contains("whole body"));
+    assert!(post(json!([field("content", "string")]), json!({})).contains("`json` or a `file`"));
+    assert!(post(json!([field("query", "file")]), json!({})).contains("in the body"));
+    let mut host = field("headers", "string");
+    host["key"] = json!("Host");
+    assert!(post(json!([host]), json!({})).contains("not permitted"));
+    assert!(post(json!([]), json!({"headers": {"Authorization": "x"}})).contains("not permitted"));
+    assert!(post(json!([]), json!({"response": "text", "result": "a"})).contains("JSON response"));
+    assert!(post(json!([]), json!({"baseUrl": "https://evil.example"})).contains("hosts"));
+    assert!(refused(manifest(json!({"fields": [field("content", "json")]}), json!({}))).contains("no body"));
+    assert!(refused(manifest(json!({"body": {"a": 1}}), json!({}))).contains("no body"));
+    let page = |page: Value| refused(manifest(json!({"pagination": page}), json!({})));
+    assert!(page(json!({"next": {"link": true}, "sizeParam": "n"})).contains("bad pagination"));
+    assert!(page(json!({"next": {"link": true}, "maxSize": 5})).contains("bad pagination"));
+    assert!(page(json!({"next": {"book": true}})).contains("unknown variant"));
+}
+
+// ---- Pages
+
+async fn pages(pagination: Value, replies: Vec<Value>) -> (Result<Value, String>, Vec<String>) {
+    let mock = Mock::start().await;
+    let case = Case::new(json!({"result": "items", "pagination": pagination}), json!({}));
+    for reply in replies {
+        mock.reply(200, vec![], reply);
+    }
+    let result = tokio::time::timeout(Duration::from_secs(10), case.run(&mock)).await.unwrap();
+    let calls = mock.calls().iter().map(|c| c.target.trim_start_matches("/v1/items").to_owned()).collect();
+    (result, calls)
+}
+
+#[tokio::test]
+async fn each_kind_of_page_gives_the_whole_list() {
+    let items = |items: Value| json!({"items": items});
+    // A short page is not the end: a service can give less than the size.
+    let page = json!({"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "size", "maxSize": 2});
+    let (result, calls) = pages(page.clone(), vec![items(json!([1, 2])), items(json!([3])), items(json!([]))]).await;
+    assert_eq!(
+        (result.unwrap(), calls),
+        (json!([1, 2, 3]), vec!["?size=2&page=1".into(), "?size=2&page=2".into(), "?size=2&page=3".into()])
+    );
+    // A service that ignores the parameter must not give copies.
+    let (result, _) = pages(page, vec![items(json!([1, 2])), items(json!([1, 2]))]).await;
+    assert!(result.unwrap_err().contains("same page"));
+
+    let offset = json!({"next": {"offset": {"param": "skip"}}, "sizeParam": "size", "maxSize": 2, "more": "more"});
+    let more = |list: Value, more: bool| json!({"items": list, "more": more});
+    let (result, calls) = pages(offset, vec![more(json!([1, 2]), true), more(json!([3]), false)]).await;
+    assert_eq!((result.unwrap(), calls), (json!([1, 2, 3]), vec!["?size=2".into(), "?size=2&skip=2".into()]));
+
+    let last = json!({"next": {"last": {"param": "after", "path": "user.id"}}, "sizeParam": "size", "maxSize": 2});
+    let user = |id: u64| json!({"user": {"id": id}});
+    let (result, calls) = pages(last, vec![items(json!([user(1), user(2)])), items(json!([]))]).await;
+    assert_eq!((result.unwrap(), calls), (json!([user(1), user(2)]), vec!["?size=2".into(), "?size=2&after=2".into()]));
+
+    // The URL of the next page: without a host, and at a key with dots.
+    let url = json!({"next": {"url": "@odata.next"}});
+    let (result, calls) = pages(
+        url,
+        vec![json!({"items": [1], "@odata.next": "/v1/items?p=2"}), json!({"items": [2], "@odata.next": null})],
+    )
+    .await;
+    assert_eq!((result.unwrap(), calls), (json!([1, 2]), vec!["".into(), "?p=2".into()]));
+
+    // A cursor that the service gives on its last page too.
+    let cursor = json!({"next": {"cursor": {"param": "c", "path": "page.end"}}, "more": "page.has"});
+    let end = |list: Value, has: bool| json!({"items": list, "page": {"end": 5, "has": has}});
+    let (result, calls) = pages(cursor, vec![end(json!([1]), true), end(json!([2]), false)]).await;
+    assert_eq!((result.unwrap(), calls), (json!([1, 2]), vec!["".into(), "?c=5".into()]));
+}
+
+#[tokio::test]
+async fn the_cursor_of_a_graphql_list_is_in_the_variables() {
+    let mock = Mock::start().await;
+    let pagination = json!({"next": {"cursor": {"param": "variables.after", "path": "end"}}, "sizeParam": "variables.first", "maxSize": 50});
+    let operation = json!({"method": "POST", "body": {"query": "q", "variables": {"team": "t"}}, "result": "items", "pagination": pagination});
+    let case = Case::new(operation, json!({}));
+    mock.reply(200, vec![], json!({"items": [1], "end": "e1"})).reply(200, vec![], json!({"items": [2]}));
+    assert_eq!(case.run(&mock).await.unwrap(), json!([1, 2]));
+    assert_eq!(mock.calls()[1].json(), json!({"query": "q", "variables": {"team": "t", "first": 50, "after": "e1"}}));
+}
+
+#[test]
+fn the_editor_gets_the_settings_and_the_logins() {
+    let login =
+        |kind: &str| json!([{"type": kind, "label": "L", "userLabel": "Second key", "values": {"a": "{token}{user}"}}]);
+    let mut own = own_server();
+    own["logins"] = login("query");
+    let html = super::editor_html(&Manifest::parse(&own.to_string()).unwrap());
+    assert!(html.contains(r#""settings":[{"name":"server","label":"Server""#), "settings");
+    // A second secret is a password. The user of a `basic` login is not.
+    assert!(
+        html.contains(r#"<input type="password" id="node-config-input-user">"#)
+            && html.contains(r#""user":"Second key""#)
+    );
+    let basic = json!([{"type": "basic", "label": "L", "userLabel": "Email"}]);
+    let fields = |logins: Value| {
+        let manifest = Manifest::parse(&manifest(json!({}), json!({"logins": logins})).to_string()).unwrap();
+        super::credential_fields(&manifest)["user"].clone()
+    };
+    assert_eq!((fields(basic), fields(login("header"))), (json!({"type": "text"}), json!({"type": "password"})));
+    let places = ["__TYPE__", "__ACCOUNT__", "__USER_INPUT__", "__DATA__", "__TRIGGER__"];
+    assert!(places.iter().all(|place| !html.contains(place)));
+}

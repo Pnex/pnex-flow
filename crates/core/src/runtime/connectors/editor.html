@@ -29,11 +29,16 @@
         <label for="node-config-input-auth"><i class="fa fa-lock"></i> Login</label>
         <select id="node-config-input-auth" style="width:70%"></select>
     </div>
+    <div class="connector-settings"></div>
+    <div class="form-row connector-user">
+        <label for="node-config-input-user"></label>
+        <input type="__USER_INPUT__" id="node-config-input-user">
+    </div>
     <div class="form-row connector-token">
         <label for="node-config-input-token"><i class="fa fa-key"></i> Token</label>
         <input type="password" id="node-config-input-token">
     </div>
-    <div class="connector-oauth2">
+    <div class="connector-client">
         <div class="form-row">
             <label for="node-config-input-clientId">Client id</label>
             <input type="text" id="node-config-input-clientId">
@@ -42,6 +47,8 @@
             <label for="node-config-input-clientSecret">Client secret</label>
             <input type="password" id="node-config-input-clientSecret">
         </div>
+    </div>
+    <div class="connector-oauth2">
         <div class="form-row">
             <label for="connector-redirect">Redirect URL</label>
             <input type="text" id="connector-redirect" readonly>
@@ -60,7 +67,7 @@ __TRIGGER__<script type="text/javascript">
     const M = __DATA__;
     const operation = id => M.operations.find(o => o.id === id);
     const trigger = id => M.triggers.find(t => t.id === id);
-    const CONSTANTS = { string: 'str', number: 'num', boolean: 'bool', json: 'json' };
+    const CONSTANTS = { string: 'str', number: 'num', boolean: 'bool', json: 'json', file: 'str' };
     const choice = (type, values) => ({
         value: type, label: 'choice', icon: 'fa fa-list',
         options: [{ value: '', label: '-' }].concat(values.map(v => ({ value: v, label: v })))
@@ -205,10 +212,12 @@ __TRIGGER__<script type="text/javascript">
         category: 'config',
         defaults: {
             name: { value: '' },
-            auth: { value: M.logins[0].kind, required: true }
+            auth: { value: M.logins[0].kind, required: true },
+            settings: { value: {}, validate: v => M.settings.every(s => s.default || (v || {})[s.name]) }
         },
         credentials: {
             token: { type: 'password' },
+            user: { type: M.userType },
             clientId: { type: 'text' },
             clientSecret: { type: 'password' }
         },
@@ -219,9 +228,22 @@ __TRIGGER__<script type="text/javascript">
             M.logins.forEach(l => $('<option>').val(l.kind).text(l.label).appendTo(auth));
             auth.val(this.auth || M.logins[0].kind);
             auth.on('change', () => {
-                $('.connector-token').toggle(auth.val() !== 'oauth2');
-                $('.connector-oauth2').toggle(auth.val() === 'oauth2');
+                const login = M.logins.find(l => l.kind === auth.val()) || {};
+                const client = login.kind === 'oauth2' || login.kind === 'client';
+                $('.connector-token').toggle(!client);
+                $('.connector-client').toggle(client);
+                $('.connector-oauth2').toggle(login.kind === 'oauth2');
+                $('.connector-user').toggle(!!login.user).find('label').text(login.user || '');
             }).trigger('change');
+            M.settings.forEach(s => {
+                const id = 'connector-setting-' + s.name;
+                const row = $('<div class="form-row">').appendTo('.connector-settings');
+                $('<label>').attr('for', id).text(s.label + (s.default ? '' : ' *')).appendTo(row);
+                const input = $(s.options ? '<select style="width:70%">' : '<input type="text">').attr('id', id).appendTo(row);
+                (s.options || []).forEach(o => $('<option>').val(o).text(o).appendTo(input));
+                input.attr('placeholder', s.default || s.placeholder || '');
+                input.val((this.settings || {})[s.name] || (s.options ? s.default || s.options[0] : ''));
+            });
             const redirect = new URL('connectors/oauth2/callback', new URL(RED.settings.apiRootUrl || '', location.href)).href;
             $('#connector-redirect').val(redirect);
             const state = $('.connector-state');
@@ -245,7 +267,16 @@ __TRIGGER__<script type="text/javascript">
                 });
             });
         },
-        oneditsave: function() { $(window).off('focus.connector'); },
+        oneditsave: function() {
+            $(window).off('focus.connector');
+            // A new object: the editor compares it with the old one to see a change.
+            const settings = {};
+            M.settings.forEach(s => {
+                const value = $('#connector-setting-' + s.name).val().trim();
+                if (value) { settings[s.name] = value; }
+            });
+            this.settings = settings;
+        },
         oneditcancel: function() { $(window).off('focus.connector'); }
     });
 })();

@@ -28,6 +28,8 @@ use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
 pub use client::Response;
 use client::{HttpError, Proxy};
+#[cfg(feature = "nodes_connectors")]
+pub(crate) use form_data::build as multipart;
 use pnex_flow_macro::*;
 
 /// One HTTP exchange on a new connection: no proxy, no cookies, no redirect, no second try.

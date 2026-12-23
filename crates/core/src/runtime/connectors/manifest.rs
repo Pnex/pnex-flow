@@ -1,4 +1,4 @@
-//! The Manifest: the JSON file that describes one Connector (`docs/architecture/connectors.md` §3.3).
+//! The Manifest: the JSON file that describes one Connector (`docs/architecture/connectors.md` §3.4).
 //! It is data without code. An unknown property or a bad value refuses the whole Manifest.
 
 use std::collections::HashSet;
@@ -32,10 +32,17 @@ pub struct Manifest {
     pub info: String,
     /// Where the content comes from, with its license or its terms.
     source: Vec<Source>,
-    /// The hosts that can get the credentials: `host`, or `host:port` for another port.
+    /// The hosts that can get the credentials: `host`, or `host:port` for another port. `{name}` is
+    /// a setting of the Account: see [`Manifest::resolve`].
     hosts: Vec<String>,
-    /// `{token}` is the place of the token of a `path` login.
+    /// `{token}` is the place of the token of a `path` login, `{user}` the user of a `basic` one.
     pub base_url: String,
+    /// The values that each Account gives, for example the name of its site.
+    #[serde(default)]
+    pub settings: Vec<Setting>,
+    /// How the requests carry their `body` fields.
+    #[serde(default)]
+    pub body_type: BodyType,
     #[serde(default)]
     pub headers: IndexMap<String, String>,
     #[serde(default = "default_color")]
@@ -66,6 +73,35 @@ struct Source {
     license: String,
 }
 
+/// A value of the Account that is not a secret. Its place is `{name}` in `hosts` and in the URLs.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Setting {
+    pub name: String,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub placeholder: String,
+    /// The value of an empty setting. Without it, the setting is required.
+    #[serde(default)]
+    pub default: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub options: Vec<String>,
+    /// The value is the address of a server of the user: `https://host:port/path`.
+    #[serde(default)]
+    pub server: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BodyType {
+    #[default]
+    Json,
+    /// `application/x-www-form-urlencoded`. An object in an object is `a[b]`, a list is `a[0]`.
+    Form,
+    /// `multipart/form-data`, for a `file` field.
+    Multipart,
+}
+
 /// A way to log in. An Account selects one with its `auth` property.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", deny_unknown_fields, rename_all = "lowercase", rename_all_fields = "camelCase")]
@@ -74,14 +110,53 @@ pub enum Login {
     Bearer { label: String },
     /// The token is in the path of `baseUrl`.
     Path { label: String },
+    /// Headers with the credentials: `{token}` and `{user}` are their places.
+    Header(Placed),
+    /// Query parameters with the credentials.
+    Query(Placed),
+    /// `Authorization: Basic` (RFC 7617).
+    Basic(Basic),
     /// The authorization code grant (RFC 6749 §4.1).
     Oauth2(OAuth2),
+    /// The client credentials grant (RFC 6749 §4.4): no login in the browser.
+    Client(OAuth2),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Placed {
+    pub label: String,
+    pub values: IndexMap<String, String>,
+    /// The label of the second secret, for a service with two.
+    pub user_label: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Basic {
+    pub label: String,
+    /// Without it, the user name does not come from the Account.
+    pub user_label: Option<String>,
+    #[serde(default = "default_user")]
+    pub user: String,
+    #[serde(default = "default_password")]
+    pub password: String,
+}
+
+fn default_user() -> String {
+    "{user}".to_owned()
+}
+
+fn default_password() -> String {
+    "{token}".to_owned()
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct OAuth2 {
     pub label: String,
+    /// Only for the authorization code grant.
+    #[serde(default)]
     pub authorize_url: String,
     pub token_url: String,
     pub scopes: Vec<String>,
@@ -126,13 +201,38 @@ impl Login {
         match self {
             Login::Bearer { .. } => "bearer",
             Login::Path { .. } => "path",
+            Login::Header(_) => "header",
+            Login::Query(_) => "query",
+            Login::Basic(_) => "basic",
             Login::Oauth2(_) => "oauth2",
+            Login::Client(_) => "client",
+        }
+    }
+
+    /// The label of the second value of the Account, when the login has one.
+    pub fn user_label(&self) -> Option<&str> {
+        match self {
+            Login::Header(placed) | Login::Query(placed) => placed.user_label.as_deref(),
+            Login::Basic(basic) => basic.user_label.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// The texts with the places of the credentials.
+    fn templates(&self) -> Vec<&String> {
+        match self {
+            Login::Header(placed) | Login::Query(placed) => placed.values.values().collect(),
+            Login::Basic(basic) => vec![&basic.user, &basic.password],
+            _ => Vec::new(),
         }
     }
 
     pub fn label(&self) -> &str {
         match self {
-            Login::Bearer { label } | Login::Path { label } | Login::Oauth2(OAuth2 { label, .. }) => label,
+            Login::Bearer { label } | Login::Path { label } => label,
+            Login::Header(placed) | Login::Query(placed) => &placed.label,
+            Login::Basic(basic) => &basic.label,
+            Login::Oauth2(oauth2) | Login::Client(oauth2) => &oauth2.label,
         }
     }
 }
@@ -144,6 +244,8 @@ pub struct Errors {
     /// A boolean of the response: `false` is an error, also with HTTP 200.
     pub flag: Option<String>,
     pub message: Option<String>,
+    /// A list of errors: an element is an error, also with HTTP 200 (GraphQL). Its `message` is the text.
+    pub list: Option<String>,
     /// The seconds to wait after HTTP 429, for a service without the `Retry-After` header.
     pub retry_after: Option<String>,
 }
@@ -158,11 +260,36 @@ pub struct Operation {
     pub method: String,
     /// `{name}` is the place of a `path` field.
     pub path: String,
+    /// Another place of the API than the one of the Manifest.
+    pub base_url: Option<String>,
     #[serde(default)]
     pub fields: Vec<Field>,
+    /// The constant parts of the request.
+    #[serde(default)]
+    pub query: IndexMap<String, String>,
+    #[serde(default)]
+    pub headers: IndexMap<String, String>,
+    #[serde(default)]
+    pub body: Map<String, Value>,
+    pub body_type: Option<BodyType>,
+    #[serde(default)]
+    pub response: ResponseType,
+    /// One more list of errors, as `errors.list`.
+    pub error_list: Option<String>,
     /// The path of `msg.payload` in the response. Without it, the payload is the whole response.
     pub result: Option<String>,
     pub pagination: Option<Pagination>,
+}
+
+/// What the service sends back, and the type of `msg.payload`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ResponseType {
+    #[default]
+    Json,
+    Text,
+    /// A file: the payload is a buffer.
+    Binary,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -173,7 +300,8 @@ pub struct Field {
     /// Required in an Operation. A trigger names its fields in the templates of its requests.
     #[serde(rename = "in", default)]
     pub place: Place,
-    /// The name in the request, when it is not `name`. In a body, dots make objects: `a.b`.
+    /// The name in the request, when it is not `name`. In a body and in a header, dots make objects:
+    /// `a.b`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
     #[serde(rename = "type", default)]
@@ -204,6 +332,13 @@ pub enum Place {
     Path,
     Query,
     Body,
+    /// The value is the whole body: any JSON, or the bytes of a file.
+    Content,
+    /// A header of the request, with the name `headers` in the file.
+    #[serde(rename = "headers")]
+    Header,
+    /// The name of the file of a `multipart` body.
+    Filename,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
@@ -215,15 +350,21 @@ pub enum Kind {
     Boolean,
     /// Any JSON value, in a body only.
     Json,
+    /// The bytes of a buffer or a text, for `content` or a `multipart` body.
+    File,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Pagination {
     pub next: Next,
-    /// The parameter for the number of elements of one page, and its maximum.
-    pub size_param: String,
+    /// The parameter for the number of elements of one page, and its maximum. A service without
+    /// this parameter has none of the two.
+    pub size_param: Option<String>,
+    #[serde(default)]
     pub max_size: usize,
+    /// A boolean of the response: the list ends when it is not `true`.
+    pub more: Option<String>,
 }
 
 /// Where the next page is.
@@ -235,6 +376,26 @@ pub enum Next {
     Cursor { param: String, path: String },
     /// The `rel="next"` URL of the `Link` header (RFC 8288). The value must be `true`.
     Link(bool),
+    /// The URL at this path of the response. It can be relative.
+    Url(String),
+    /// `param` is the number of the page, from `start`. The list ends at an empty page.
+    Page { param: String, start: u64 },
+    /// `param` is the number of the elements before the page. The list ends at an empty page.
+    Offset { param: String },
+    /// `param` is the text at `path` of the last element. The list ends at an empty page.
+    Last { param: String, path: String },
+}
+
+impl Next {
+    pub fn param(&self) -> Option<&String> {
+        match self {
+            Next::Cursor { param, .. }
+            | Next::Page { param, .. }
+            | Next::Offset { param }
+            | Next::Last { param, .. } => Some(param),
+            Next::Link(_) | Next::Url(_) => None,
+        }
+    }
 }
 
 /// Something that happens in the service and starts a flow: a `webhook` or a `poll`, not both.
@@ -427,9 +588,14 @@ impl Operation {
     }
 }
 
-/// `value.a.b` for the path `a.b`.
+/// `value.a[0].b` for the path `a.0.b`. A key that is the whole path comes first: `@odata.nextLink`.
 pub fn lookup<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
-    path.split('.').try_fold(value, |value, key| value.get(key))
+    value.get(path).or_else(|| {
+        path.split('.').try_fold(value, |value, key| match value {
+            Value::Array(items) => items.get(key.parse::<usize>().ok()?),
+            value => value.get(key),
+        })
+    })
 }
 
 /// Set `body.a.b` for the path `a.b`.
@@ -453,6 +619,15 @@ fn is_name(text: &str, more: &str) -> bool {
 /// The names between braces in `path`.
 fn placeholders(path: &str) -> Vec<&str> {
     path.split('{').skip(1).filter_map(|part| part.split_once('}').map(|(name, _)| name)).collect()
+}
+
+/// Whether a Manifest can set this header: not one that the Executor makes.
+fn check_header(name: &str, value: &str) -> Result<(), String> {
+    let reserved = ["authorization", "host", "cookie", "content-length", "content-type", "connection"];
+    if !is_name(name, "-_") || value.contains(['\r', '\n']) || reserved.contains(&&*name.to_ascii_lowercase()) {
+        return Err(format!("header `{name}` is not permitted"));
+    }
+    Ok(())
 }
 
 pub fn is_loopback(url: &url::Url) -> bool {
@@ -500,6 +675,114 @@ impl Manifest {
         self.hosts.iter().any(|allowed| allowed.eq_ignore_ascii_case(&host))
     }
 
+    /// The Manifest of one Account: `settings` are its values. Each `{name}` of `hosts` and of the
+    /// URLs gets its value, then the URLs pass the same check as in a Manifest without settings. So
+    /// the credentials go to a fixed list of hosts here too: a host of the Manifest where the
+    /// Account gives one label or an option, or the one server of the Account.
+    ///
+    /// The Operations are not in the result: they are the same for all the Accounts.
+    pub fn resolve(&self, settings: &Map<String, Value>) -> Result<Self, String> {
+        if let Some(name) = settings.keys().find(|name| !self.settings.iter().any(|s| s.name == **name)) {
+            return Err(format!("unknown setting `{name}`"));
+        }
+        let mut manifest = Manifest { operations: Vec::new(), triggers: Vec::new(), ..self.clone() };
+        for setting in &self.settings {
+            let value = settings.get(&setting.name).and_then(Value::as_str).unwrap_or_default().trim();
+            let value = if value.is_empty() { &setting.default } else { value };
+            let error = |text: String| format!("setting `{}`: {text}", setting.name);
+            if value.is_empty() {
+                return Err(error("it has no value".to_owned()));
+            }
+            let place = format!("{{{}}}", setting.name);
+            let (host, value) = if setting.server {
+                server(value).map_err(error)?
+            } else {
+                // A value of a host is one label, so it cannot add a domain, a port or a path.
+                let in_host = self.hosts.iter().any(|host| host.contains(&place));
+                let listed = setting.options.iter().any(|option| option == value);
+                let label = value.len() <= 63 && is_name(value, if in_host { "-" } else { "-_." });
+                if !listed && (!setting.options.is_empty() || !label || value.trim_matches('.').is_empty()) {
+                    return Err(error(format!("`{value}` is not permitted")));
+                }
+                (value.to_owned(), value.to_owned())
+            };
+            let fill = |text: &mut String, value: &str| *text = text.replace(&place, value);
+            manifest.hosts.iter_mut().for_each(|text| fill(text, &host));
+            fill(&mut manifest.base_url, &value);
+            for login in &mut manifest.logins {
+                if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
+                    fill(&mut oauth2.authorize_url, &value);
+                    fill(&mut oauth2.token_url, &value);
+                }
+            }
+        }
+        manifest.check_urls()?;
+        Ok(manifest)
+    }
+
+    fn check_urls(&self) -> Result<(), String> {
+        self.check_url("baseUrl", &self.base_url.replace("{token}", "token").replace("{user}", "user"))?;
+        for login in &self.logins {
+            if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
+                self.check_url("tokenUrl", &oauth2.token_url)?;
+                if matches!(login, Login::Oauth2(_)) {
+                    self.check_url("authorizeUrl", &oauth2.authorize_url)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The settings, and the URLs with an example of each value.
+    fn check_settings(&self) -> Result<(), String> {
+        let mut names = HashSet::new();
+        for setting in &self.settings {
+            let error = |text: &str| Err(format!("setting `{}`: {text}", setting.name));
+            if !is_name(&setting.name, "_")
+                || ["token", "user"].contains(&&*setting.name)
+                || !names.insert(&setting.name)
+            {
+                return error("bad or double name");
+            }
+            if setting.server && !setting.options.is_empty() {
+                return error("a server has no `options`");
+            }
+        }
+        for host in &self.hosts {
+            let used = placeholders(host);
+            let Some(setting) = used.first().map(|name| self.settings.iter().find(|s| s.name == *name)) else {
+                if host.contains(['{', '}']) {
+                    return Err(format!("host `{host}`: bad `{{name}}`"));
+                }
+                continue;
+            };
+            let setting = setting.ok_or_else(|| format!("host `{host}`: `{{{}}}` is not a setting", used[0]))?;
+            let place = format!("{{{}}}", setting.name);
+            // `{name}.example.com`: the domain of the service is in the Manifest.
+            let fixed =
+                host.strip_prefix(&format!("{place}.")).is_some_and(|rest| is_name(rest, "-.") && rest.contains('.'));
+            let whole = setting.server && *host == place;
+            if used.len() > 1 || !(whole || (!setting.server && (fixed || !setting.options.is_empty()))) {
+                return Err(format!(
+                    "host `{host}`: a setting is the first label before a domain, an option, or a server"
+                ));
+            }
+        }
+        // Each option and each default is a part of the Manifest, so each one must be good.
+        let count = self.settings.iter().map(|s| s.options.len()).max().unwrap_or(0).max(1);
+        for i in 0..=count {
+            let example = |s: &Setting| match s.options.get(i % s.options.len().max(1)) {
+                _ if i == count && !s.default.is_empty() => String::new(),
+                Some(option) => option.clone(),
+                None if s.server => "https://example.com".to_owned(),
+                None => "x".to_owned(),
+            };
+            let values = self.settings.iter().map(|s| (s.name.clone(), Value::String(example(s))));
+            self.resolve(&values.collect())?;
+        }
+        Ok(())
+    }
+
     fn check_url(&self, what: &str, text: &str) -> Result<(), String> {
         let url = url::Url::parse(text).map_err(|e| format!("{what}: {e}"))?;
         if !self.allows(&url) {
@@ -524,13 +807,8 @@ impl Manifest {
         if !is_name(&self.icon, "-_./") || !is_name(&self.color, "#") {
             return Err("bad `icon` or `color`".to_owned());
         }
-        self.check_url("baseUrl", &self.base_url.replace("{token}", "token"))?;
-        for (name, value) in &self.headers {
-            let reserved = ["authorization", "host", "cookie", "content-length", "content-type", "connection"];
-            if !is_name(name, "-") || value.contains(['\r', '\n']) || reserved.contains(&&*name.to_ascii_lowercase()) {
-                return Err(format!("header `{name}` is not permitted"));
-            }
-        }
+        self.check_settings()?;
+        self.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
         self.check_logins()?;
         if self.operations.is_empty() {
             return Err("no operation".to_owned());
@@ -540,7 +818,11 @@ impl Manifest {
             if !is_name(&operation.id, "-_.") || !ids.insert(&operation.id) {
                 return Err(format!("operation `{}`: bad or double id", operation.id));
             }
-            operation.check().map_err(|e| format!("operation `{}`: {e}", operation.id))?;
+            let error = |e| format!("operation `{}`: {e}", operation.id);
+            operation.check(self.body_type).map_err(error)?;
+            if let Some(base_url) = &operation.base_url {
+                self.check_url("baseUrl", base_url).map_err(error)?;
+            }
         }
         let mut ids = HashSet::new();
         for trigger in &self.triggers {
@@ -558,10 +840,36 @@ impl Manifest {
             if !kinds.insert(std::mem::discriminant(login)) {
                 return Err("two logins have the same type".to_owned());
             }
-            if let Login::Oauth2(oauth2) = login {
-                self.check_url("authorizeUrl", &oauth2.authorize_url)?;
-                self.check_url("tokenUrl", &oauth2.token_url)?;
+            let used = |place: &str| {
+                login.templates().iter().any(|t| t.contains(place))
+                    || (matches!(login, Login::Basic(_)) && self.base_url.contains(place))
+            };
+            if used("{user}") != login.user_label().is_some() {
+                return Err(format!("login `{}`: `userLabel` and `{{user}}` do not agree", login.kind()));
             }
+            match login {
+                Login::Header(_) | Login::Query(_) | Login::Basic(_) if !used("{token}") => {
+                    return Err(format!("login `{}`: `{{token}}` is missing", login.kind()));
+                }
+                // The Executor sets the other ones of the request.
+                Login::Header(placed) => {
+                    let names = placed.values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
+                    names.into_iter().try_for_each(|(name, value)| check_header(name, value))?;
+                }
+                Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
+                    return Err("a `client` login has no `authorizeUrl` and no `pkce`".to_owned());
+                }
+                _ => {}
+            }
+        }
+        // The Account has one place for `{user}`: a name that the editor shows, or a secret.
+        let user =
+            |basic| self.logins.iter().any(|l| l.user_label().is_some() && matches!(l, Login::Basic(_)) == basic);
+        if user(true) && user(false) {
+            return Err("a `basic` login and another login cannot both have a `userLabel`".to_owned());
+        }
+        if self.base_url.contains("{user}") && !matches!(self.logins.as_slice(), [Login::Basic(_)]) {
+            return Err("`{user}` in `baseUrl` needs a `basic` login only".to_owned());
         }
         // A token in the path is in each URL, so the other logins cannot share `baseUrl` with it.
         let in_path = self.logins.iter().any(|l| matches!(l, Login::Path { .. }));
@@ -581,14 +889,34 @@ impl Operation {
         if !self.path.starts_with('/') || self.path.contains(['?', '#']) {
             return Err("`path` must start with `/`, without a query".to_owned());
         }
-        if self.pagination.as_ref().is_some_and(|p| p.max_size == 0 || matches!(p.next, Next::Link(false))) {
+        if self
+            .pagination
+            .as_ref()
+            .is_some_and(|p| p.size_param.is_some() != (p.max_size > 0) || matches!(p.next, Next::Link(false)))
+        {
             return Err("bad pagination".to_owned());
         }
         Ok(())
     }
 
-    fn check(&self) -> Result<(), String> {
+    fn check(&self, body_type: BodyType) -> Result<(), String> {
         self.check_request()?;
+        self.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
+        let multipart = self.body_type.unwrap_or(body_type) == BodyType::Multipart;
+        let count = |place| self.fields.iter().filter(|f| f.place == place).count();
+        let files = self.fields.iter().filter(|f| f.place == Place::Body && f.kind == Kind::File).count();
+        if (count(Place::Body) > 0 || !self.body.is_empty() || self.body_type.is_some()) && count(Place::Content) > 0 {
+            return Err("a `content` field is the whole body".to_owned());
+        }
+        if count(Place::Content) > 1 || files > 1 || count(Place::Filename) > files || (files == 1 && !multipart) {
+            return Err("a request has one file, in a `content` field or in a `multipart` body".to_owned());
+        }
+        if !self.has_body() && !self.body.is_empty() {
+            return Err("a GET request has no body".to_owned());
+        }
+        if self.response != ResponseType::Json && (self.result.is_some() || self.pagination.is_some()) {
+            return Err("only a JSON response has a `result` or a `pagination`".to_owned());
+        }
         let mut names = HashSet::new();
         for field in &self.fields {
             let error = |text: &str| Err(format!("field `{}`: {text}", field.name));
@@ -598,11 +926,21 @@ impl Operation {
             if field.place == Place::Unset {
                 return error("`in` is missing");
             }
-            if field.place == Place::Body && !self.has_body() {
+            if matches!(field.place, Place::Body | Place::Content) && !self.has_body() {
                 return error("a GET request has no body");
             }
-            if field.kind == Kind::Json && field.place != Place::Body {
+            if field.kind == Kind::Json && !matches!(field.place, Place::Body | Place::Content) {
                 return error("a JSON value must be in the body");
+            }
+            if field.kind == Kind::File && !matches!(field.place, Place::Body | Place::Content) {
+                return error("a file must be in the body");
+            }
+            if field.place == Place::Content && !matches!(field.kind, Kind::Json | Kind::File) {
+                return error("a `content` is a `json` or a `file`");
+            }
+            if field.place == Place::Header {
+                check_header(field.key().split('.').next().unwrap_or_default(), "")
+                    .map_err(|e| format!("field `{}`: {e}", field.name))?;
             }
             if field.kind != Kind::String && (field.base64 || !field.options.is_empty()) {
                 return error("only a string can have `options` or `base64`");
@@ -620,17 +958,25 @@ impl Operation {
             return Err("the `path` fields and the names in `path` are not the same".to_owned());
         }
         if let Some(pagination) = &self.pagination {
-            let cursor = match &pagination.next {
-                Next::Cursor { param, .. } => Some(param),
-                Next::Link(_) => None,
-            };
-            let own = [Some(&pagination.size_param), cursor];
+            let own = [pagination.size_param.as_ref(), pagination.next.param()];
             if self.fields.iter().any(|f| own.contains(&Some(&f.key().to_owned()))) {
                 return Err("a field has the name of a pagination parameter".to_owned());
             }
         }
         Ok(())
     }
+}
+
+/// The host and the address of a server of the user, without the last `/`.
+fn server(text: &str) -> Result<(String, String), String> {
+    let url = url::Url::parse(text).map_err(|e| format!("`{text}`: {e}"))?;
+    let host = url.host_str().ok_or("it has no host")?;
+    let host = url.port().map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"));
+    // A `{` in the path would be a place for a credential.
+    if text.contains(['{', '}']) || url.path().contains("//") {
+        return Err("its path is not permitted".to_owned());
+    }
+    Ok((host, url.as_str().trim_end_matches('/').to_owned()))
 }
 
 /// The names of the `{name}` texts of a template.
@@ -667,7 +1013,14 @@ impl Request {
             info: String::new(),
             method: self.method.clone(),
             path: self.path.clone(),
+            base_url: None,
             fields: Vec::new(),
+            query: Default::default(),
+            headers: Default::default(),
+            body: Map::new(),
+            body_type: None,
+            response: ResponseType::Json,
+            error_list: None,
             result: self.result.clone(),
             pagination: self.pagination.clone(),
         }
