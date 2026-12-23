@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "id": "adyen",
+  "name": "Adyen",
+  "info": "Makes payment links and changes payments with the Adyen Checkout API.\n\nAn amount is in minor units: `{\"currency\":\"EUR\",\"value\":1000}` is 10 EUR. In the live environment, enter the address of your endpoint, for example `https://1797a841fbb37ca7-AdyenDemo-checkout-live.adyenpayments.com/checkout`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/965853cf45cf708edab9147fd3b94d12ee73c88f/json/CheckoutService-v71.json",
+      "license": "MIT, https://github.com/Adyen/adyen-openapi"
+    },
+    {
+      "url": "https://docs.adyen.com/development-resources/live-endpoints/",
+      "license": "Adyen terms, https://www.adyen.com/legal/terms-and-conditions"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/v71",
+  "settings": [
+    {
+      "name": "server",
+      "label": "Address of the Checkout API",
+      "default": "https://checkout-test.adyen.com",
+      "placeholder": "https://checkout-test.adyen.com",
+      "server": true
+    }
+  ],
+  "color": "#c8e6c0",
+  "icon": "hash.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-API-Key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "link.create",
+      "name": "Create a payment link",
+      "method": "POST",
+      "path": "/paymentLinks",
+      "info": "`payload.url` is the address of the page to pay.",
+      "fields": [
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {
+          "name": "amount",
+          "label": "Amount",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"currency\":\"EUR\",\"value\":1000}"
+        },
+        {"name": "reference", "label": "Your reference", "in": "body", "required": true},
+        {"name": "description", "label": "Text for the shopper", "in": "body"},
+        {"name": "countryCode", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "shopperEmail", "label": "Email of the shopper", "in": "body"},
+        {"name": "shopperReference", "label": "Your id of the shopper", "in": "body"},
+        {"name": "shopperLocale", "label": "Language", "in": "body", "placeholder": "fr-FR"},
+        {"name": "expiresAt", "label": "Ends at", "in": "body", "placeholder": "2026-02-01T10:15:30+01:00"},
+        {"name": "returnUrl", "label": "Address after the payment", "in": "body"},
+        {
+          "name": "lineItems",
+          "label": "Lines",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"description\":\"Shoes\",\"quantity\":1,\"amountIncludingTax\":1000}]"
+        },
+        {"name": "metadata", "label": "Your own values", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"},
+        {"name": "idempotency_key", "label": "Key against a double effect", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "link.get",
+      "name": "Get a payment link",
+      "method": "GET",
+      "path": "/paymentLinks/{linkId}",
+      "fields": [{"name": "linkId", "label": "Link id", "in": "path", "required": true}]
+    },
+    {
+      "id": "link.expire",
+      "name": "Make a payment link expire",
+      "method": "PATCH",
+      "path": "/paymentLinks/{linkId}",
+      "fields": [{"name": "linkId", "label": "Link id", "in": "path", "required": true}],
+      "body": {"status": "expired"}
+    },
+    {
+      "id": "payment.capture",
+      "name": "Capture a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/captures",
+      "info": "Adyen answers `received`. The result comes later in a webhook.",
+      "fields": [
+        {"name": "payment", "label": "PSP reference of the payment", "in": "path", "required": true},
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {
+          "name": "amount",
+          "label": "Amount",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"currency\":\"EUR\",\"value\":1000}"
+        },
+        {"name": "reference", "label": "Your reference", "in": "body"},
+        {"name": "idempotency_key", "label": "Key against a double effect", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "payment.refund",
+      "name": "Refund a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/refunds",
+      "info": "Adyen answers `received`. The result comes later in a webhook.",
+      "fields": [
+        {"name": "payment", "label": "PSP reference of the payment", "in": "path", "required": true},
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {
+          "name": "amount",
+          "label": "Amount",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"currency\":\"EUR\",\"value\":1000}"
+        },
+        {
+          "name": "merchantRefundReason",
+          "label": "Reason",
+          "in": "body",
+          "options": ["FRAUD", "CUSTOMER REQUEST", "RETURN", "DUPLICATE", "OTHER"]
+        },
+        {"name": "reference", "label": "Your reference", "in": "body"},
+        {"name": "idempotency_key", "label": "Key against a double effect", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "payment.cancel",
+      "name": "Cancel a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/cancels",
+      "info": "Adyen answers `received`. The result comes later in a webhook.",
+      "fields": [
+        {"name": "payment", "label": "PSP reference of the payment", "in": "path", "required": true},
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {"name": "reference", "label": "Your reference", "in": "body"},
+        {"name": "idempotency_key", "label": "Key against a double effect", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "payment.reverse",
+      "name": "Refund or cancel a payment",
+      "method": "POST",
+      "path": "/payments/{payment}/reversals",
+      "info": "Use it when you do not know if the payment is captured.",
+      "fields": [
+        {"name": "payment", "label": "PSP reference of the payment", "in": "path", "required": true},
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {"name": "reference", "label": "Your reference", "in": "body"},
+        {"name": "idempotency_key", "label": "Key against a double effect", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "method.list",
+      "name": "List the payment methods",
+      "method": "POST",
+      "path": "/paymentMethods",
+      "fields": [
+        {"name": "merchantAccount", "label": "Merchant account", "in": "body", "required": true},
+        {"name": "countryCode", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "json", "placeholder": "{\"currency\":\"EUR\",\"value\":1000}"},
+        {"name": "channel", "label": "Channel", "in": "body", "options": ["iOS", "Android", "Web"]},
+        {"name": "shopperLocale", "label": "Language", "in": "body", "placeholder": "fr-FR"}
+      ]
+    }
+  ]
+}

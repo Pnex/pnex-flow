@@ -1,0 +1,168 @@
+{
+  "format": 1,
+  "id": "sumup",
+  "name": "SumUp",
+  "info": "Works with the checkouts, the customers and the transactions of SumUp.\n\nMake the API key in the settings of the account. The merchant code is in the profile.",
+  "hosts": ["api.sumup.com"],
+  "baseUrl": "https://api.sumup.com",
+  "color": "#a9c8f5",
+  "icon": "hash.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/sumup/sumup-openapi/6dd79ee268dd0bb9bbdd4055012c63afa26a1ef2/openapi.json",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "checkout.create",
+      "name": "Create a checkout",
+      "method": "POST",
+      "path": "/v0.1/checkouts",
+      "info": "With a hosted page, `payload.hosted_checkout_url` is the address of the page to pay.",
+      "fields": [
+        {"name": "merchant_code", "label": "Merchant code", "in": "body", "required": true},
+        {"name": "checkout_reference", "label": "Your reference", "in": "body", "required": true},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number", "required": true, "placeholder": "10.1"},
+        {
+          "name": "currency",
+          "label": "Currency",
+          "in": "body",
+          "required": true,
+          "options": ["BRL", "CHF", "CLP", "COP", "CZK", "DKK", "EUR", "GBP", "HRK", "HUF", "NOK", "PLN", "RON", "SEK", "USD"],
+          "placeholder": "EUR"
+        },
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "hosted_checkout", "label": "Hosted page", "in": "body", "type": "json", "placeholder": "{\"enabled\":true}"},
+        {"name": "customer_id", "label": "Customer id", "in": "body"},
+        {"name": "redirect_url", "label": "Address after the payment", "in": "body"},
+        {"name": "return_url", "label": "Address for the change of state", "in": "body"},
+        {"name": "valid_until", "label": "Ends at", "in": "body", "placeholder": "2026-02-01T10:00:00Z"}
+      ]
+    },
+    {
+      "id": "checkout.get",
+      "name": "Get a checkout",
+      "method": "GET",
+      "path": "/v0.1/checkouts/{checkout_id}",
+      "fields": [{"name": "checkout_id", "label": "Checkout id", "in": "path", "required": true}]
+    },
+    {
+      "id": "checkout.list",
+      "name": "List the checkouts",
+      "method": "GET",
+      "path": "/v0.1/checkouts",
+      "fields": [{"name": "checkout_reference", "label": "Your reference", "in": "query"}]
+    },
+    {
+      "id": "checkout.deactivate",
+      "name": "Deactivate a checkout",
+      "method": "DELETE",
+      "path": "/v0.1/checkouts/{checkout_id}",
+      "fields": [{"name": "checkout_id", "label": "Checkout id", "in": "path", "required": true}]
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/v0.1/customers",
+      "fields": [
+        {"name": "customer_id", "label": "Your customer id", "in": "body", "required": true},
+        {
+          "name": "personal_details",
+          "label": "Details",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"first_name\":\"Ann\",\"last_name\":\"Doe\",\"email\":\"ann@example.com\"}"
+        }
+      ]
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/v0.1/customers/{customer_id}",
+      "fields": [{"name": "customer_id", "label": "Customer id", "in": "path", "required": true}]
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "PUT",
+      "path": "/v0.1/customers/{customer_id}",
+      "fields": [
+        {"name": "customer_id", "label": "Customer id", "in": "path", "required": true},
+        {
+          "name": "personal_details",
+          "label": "Details",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"first_name\":\"Ann\",\"last_name\":\"Doe\",\"email\":\"ann@example.com\"}"
+        }
+      ]
+    },
+    {
+      "id": "transaction.list",
+      "name": "List the transactions",
+      "method": "GET",
+      "path": "/v2.1/merchants/{merchant_code}/transactions/history",
+      "info": "One page. For the next one, give the id of the last transaction in \"Before the transaction\".",
+      "fields": [
+        {"name": "merchant_code", "label": "Merchant code", "in": "path", "required": true},
+        {"name": "limit", "label": "Maximum number of transactions", "in": "query", "type": "number", "placeholder": "100"},
+        {"name": "order", "label": "Direction", "in": "query", "options": ["ascending", "descending"]},
+        {"name": "oldest_time", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "newest_time", "label": "To", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "key": "statuses[]"},
+        {"name": "newest_ref", "label": "Before the transaction", "in": "query"}
+      ],
+      "result": "items"
+    },
+    {
+      "id": "transaction.get",
+      "name": "Get a transaction",
+      "method": "GET",
+      "path": "/v2.1/merchants/{merchant_code}/transactions",
+      "fields": [
+        {"name": "merchant_code", "label": "Merchant code", "in": "path", "required": true},
+        {"name": "id", "label": "Transaction id", "in": "query"},
+        {"name": "transaction_code", "label": "Transaction code", "in": "query"}
+      ]
+    },
+    {
+      "id": "transaction.refund",
+      "name": "Refund a transaction",
+      "method": "POST",
+      "path": "/v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds",
+      "info": "Without an amount, SumUp refunds the full transaction.",
+      "fields": [
+        {"name": "merchant_code", "label": "Merchant code", "in": "path", "required": true},
+        {"name": "transaction_id", "label": "Transaction id", "in": "path", "required": true},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number", "placeholder": "5"}
+      ]
+    },
+    {
+      "id": "payout.list",
+      "name": "List the payouts",
+      "method": "GET",
+      "path": "/v1.0/merchants/{merchant_code}/payouts",
+      "fields": [
+        {"name": "merchant_code", "label": "Merchant code", "in": "path", "required": true},
+        {"name": "start_date", "label": "From", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "end_date", "label": "To", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "order", "label": "Direction", "in": "query", "options": ["asc", "desc"]},
+        {"name": "limit", "label": "Maximum number of payouts", "in": "query", "type": "number"}
+      ],
+      "query": {"format": "json"}
+    },
+    {
+      "id": "reader.list",
+      "name": "List the card readers",
+      "method": "GET",
+      "path": "/v0.1/merchants/{merchant_code}/readers",
+      "fields": [{"name": "merchant_code", "label": "Merchant code", "in": "path", "required": true}],
+      "result": "items"
+    }
+  ]
+}

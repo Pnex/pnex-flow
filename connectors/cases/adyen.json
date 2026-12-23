@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "link.create",
+    "fields": {
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "amount": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "countryCode": {"type": "str", "value": "countryCode é&1"},
+      "shopperEmail": {"type": "str", "value": "shopperEmail é&1"},
+      "shopperReference": {"type": "str", "value": "shopperReference é&1"},
+      "shopperLocale": {"type": "str", "value": "shopperLocale é&1"},
+      "expiresAt": {"type": "str", "value": "expiresAt é&1"},
+      "returnUrl": {"type": "str", "value": "returnUrl é&1"},
+      "lineItems": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v71/paymentLinks",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {
+      "merchantAccount": "merchantAccount é&1",
+      "amount": {"a": ["é", 1]},
+      "reference": "reference é&1",
+      "description": "description é&1",
+      "countryCode": "countryCode é&1",
+      "shopperEmail": "shopperEmail é&1",
+      "shopperReference": "shopperReference é&1",
+      "shopperLocale": "shopperLocale é&1",
+      "expiresAt": "expiresAt é&1",
+      "returnUrl": "returnUrl é&1",
+      "lineItems": ["é", {"a": 1}],
+      "metadata": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "link.get",
+    "fields": {"linkId": {"type": "str", "value": "linkId é&1"}},
+    "method": "GET",
+    "path": "/v71/paymentLinks/linkId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "link.expire",
+    "fields": {"linkId": {"type": "str", "value": "linkId é&1"}},
+    "method": "PATCH",
+    "path": "/v71/paymentLinks/linkId%20%C3%A9%261",
+    "query": [],
+    "body": {"status": "expired"}
+  },
+  {
+    "operation": "payment.capture",
+    "fields": {
+      "payment": {"type": "str", "value": "payment é&1"},
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "amount": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v71/payments/payment%20%C3%A9%261/captures",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {"merchantAccount": "merchantAccount é&1", "amount": {"a": ["é", 1]}, "reference": "reference é&1"}
+  },
+  {
+    "operation": "payment.refund",
+    "fields": {
+      "payment": {"type": "str", "value": "payment é&1"},
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "amount": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "merchantRefundReason": {"type": "str", "value": "FRAUD"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v71/payments/payment%20%C3%A9%261/refunds",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {"merchantAccount": "merchantAccount é&1", "amount": {"a": ["é", 1]}, "merchantRefundReason": "FRAUD", "reference": "reference é&1"}
+  },
+  {
+    "operation": "payment.cancel",
+    "fields": {
+      "payment": {"type": "str", "value": "payment é&1"},
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v71/payments/payment%20%C3%A9%261/cancels",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {"merchantAccount": "merchantAccount é&1", "reference": "reference é&1"}
+  },
+  {
+    "operation": "payment.reverse",
+    "fields": {
+      "payment": {"type": "str", "value": "payment é&1"},
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/v71/payments/payment%20%C3%A9%261/reversals",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {"merchantAccount": "merchantAccount é&1", "reference": "reference é&1"}
+  },
+  {
+    "operation": "method.list",
+    "fields": {
+      "merchantAccount": {"type": "str", "value": "merchantAccount é&1"},
+      "countryCode": {"type": "str", "value": "countryCode é&1"},
+      "amount": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "channel": {"type": "str", "value": "iOS"},
+      "shopperLocale": {"type": "str", "value": "shopperLocale é&1"}
+    },
+    "method": "POST",
+    "path": "/v71/paymentMethods",
+    "query": [],
+    "body": {
+      "merchantAccount": "merchantAccount é&1",
+      "countryCode": "countryCode é&1",
+      "amount": {"a": ["é", 1]},
+      "channel": "iOS",
+      "shopperLocale": "shopperLocale é&1"
+    }
+  }
+]

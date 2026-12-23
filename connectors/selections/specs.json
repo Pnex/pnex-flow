@@ -1,4 +1,12 @@
 {
+ "adyen": [
+  {
+   "date": "2026-12-23",
+   "sha256": "11e1a814a47851fd09c9bff7f5fd5fd28eb636182155872c3e7343e5b5e06378",
+   "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/965853cf45cf708edab9147fd3b94d12ee73c88f/json/CheckoutService-v71.json",
+   "version": "71"
+  }
+ ],
  "airtable": [
   {
    "date": "2026-12-23",
@@ -905,6 +913,14 @@
    "sha256": "7f66515eac9a601c2f225668e855618191ee680aee6a711c33dfeed5e5b62777",
    "url": "https://raw.githubusercontent.com/stripe/openapi/d2e3de5075ea5357c890bfacd10ad45899997eef/latest/openapi.spec3.json",
    "version": "2026-12-16.endive"
+  }
+ ],
+ "sumup": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8bdd3eed04b338540a88ed47ee55e3730b78458dc039db436ced59e0d793270f",
+   "url": "https://raw.githubusercontent.com/sumup/sumup-openapi/6dd79ee268dd0bb9bbdd4055012c63afa26a1ef2/openapi.json",
+   "version": "1.0.0"
   }
  ],
  "todoist": [

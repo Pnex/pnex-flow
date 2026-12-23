@@ -1,0 +1,52 @@
+id: adyen
+name: Adyen
+info: |-
+  Makes payment links and changes payments with the Adyen Checkout API.
+
+  An amount is in minor units: `{"currency":"EUR","value":1000}` is 10 EUR. In the live environment, enter the address of your endpoint, for example `https://1797a841fbb37ca7-AdyenDemo-checkout-live.adyenpayments.com/checkout`.
+spec:
+  url: https://raw.githubusercontent.com/Adyen/adyen-openapi/965853cf45cf708edab9147fd3b94d12ee73c88f/json/CheckoutService-v71.json
+  license: "MIT, https://github.com/Adyen/adyen-openapi"
+  server: /v71
+source:
+  - {url: "https://docs.adyen.com/development-resources/live-endpoints/", license: "Adyen terms, https://www.adyen.com/legal/terms-and-conditions"}
+settings:
+  - {name: server, label: Address of the Checkout API, default: "https://checkout-test.adyen.com", placeholder: "https://checkout-test.adyen.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/v71"
+color: "#c8e6c0"
+icon: hash.svg
+logins:
+  - {type: header, label: API key, values: {X-API-Key: "{token}"}}
+errors: {message: message}
+operations:
+  - link.create: POST /paymentLinks
+    name: Create a payment link
+    info: "`payload.url` is the address of the page to pay."
+    fields: {merchantAccount: Merchant account*, amount: 'Amount* ({"currency":"EUR","value":1000})', reference: Your reference*, description: Text for the shopper, countryCode: Country (FR), shopperEmail: Email of the shopper, shopperReference: Your id of the shopper, shopperLocale: Language (fr-FR), expiresAt: "Ends at (2026-02-01T10:15:30+01:00)", returnUrl: Address after the payment, lineItems: 'Lines ([{"description":"Shoes","quantity":1,"amountIncludingTax":1000}])', metadata: 'Your own values ({"order":"12"})', Idempotency-Key: &k {label: Key against a double effect, name: idempotency_key}}
+  - link.get: GET /paymentLinks/{linkId}
+    name: Get a payment link
+    fields: {linkId: Link id}
+  - link.expire: PATCH /paymentLinks/{linkId}
+    name: Make a payment link expire
+    fields: {linkId: Link id}
+    body: {status: expired}
+  - payment.capture: POST /payments/{paymentPspReference}/captures
+    name: Capture a payment
+    info: "Adyen answers `received`. The result comes later in a webhook."
+    fields: {paymentPspReference: &p {label: PSP reference of the payment, name: payment}, merchantAccount: Merchant account, amount: 'Amount ({"currency":"EUR","value":1000})', reference: Your reference, Idempotency-Key: *k}
+  - payment.refund: POST /payments/{paymentPspReference}/refunds
+    name: Refund a payment
+    info: "Adyen answers `received`. The result comes later in a webhook."
+    fields: {paymentPspReference: *p, merchantAccount: Merchant account, amount: 'Amount ({"currency":"EUR","value":1000})', merchantRefundReason: Reason, reference: Your reference, Idempotency-Key: *k}
+  - payment.cancel: POST /payments/{paymentPspReference}/cancels
+    name: Cancel a payment
+    info: "Adyen answers `received`. The result comes later in a webhook."
+    fields: {paymentPspReference: *p, merchantAccount: Merchant account, reference: Your reference, Idempotency-Key: *k}
+  - payment.reverse: POST /payments/{paymentPspReference}/reversals
+    name: Refund or cancel a payment
+    info: Use it when you do not know if the payment is captured.
+    fields: {paymentPspReference: *p, merchantAccount: Merchant account, reference: Your reference, Idempotency-Key: *k}
+  - method.list: POST /paymentMethods
+    name: List the payment methods
+    fields: {merchantAccount: Merchant account, countryCode: Country (FR), amount: 'Amount ({"currency":"EUR","value":1000})', channel: Channel, shopperLocale: Language (fr-FR)}

@@ -19,10 +19,11 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-138 services, 1453 Operations.
+140 services, 1473 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
+| Adyen | `adyen` | key | `link.create`, `link.get`, `link.expire`, `payment.capture`, `payment.refund`, `payment.cancel`, `payment.reverse`, `method.list` | - | specification, 2026-12-23 |
 | Airtable | `airtable` | token | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `attachment.add`, `base.list`, `base.schema` | - | specification, 2026-12-23 |
 | Algolia | `algolia` | key | `record.search`, `record.browse`, `record.add`, `record.put`, `record.update`, `record.get`, `record.delete`, `index.list` | - | specification, 2026-12-23 |
 | Appwrite | `appwrite` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `table.list`, `user.create`, `user.list`, `user.get`, `user.delete`, `function.run`, `email.send`, `file.upload`, `file.list`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
@@ -141,6 +142,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |
 | Statuspage | `statuspage` | key | `incident.create`, `incident.update`, `incident.get`, `incident.list`, `incident.unresolved`, `incident.delete`, `component.list`, `component.create`, `component.update`, `subscriber.create`, `subscriber.delete`, `page.list` | - | specification, 2026-12-23 |
 | Stripe | `stripe` | token | `customer.create`, `customer.get`, `customer.update`, `customer.list`, `payment.create`, `payment.list`, `payment_link.create`, `refund.create`, `product.create`, `product.list`, `price.list`, `invoice_item.create`, `invoice.create`, `invoice.finalize`, `invoice.send`, `invoice.list`, `subscription.create`, `subscription.cancel`, `subscription.list`, `event.list`, `balance.get` | - | specification, 2026-12-23 |
+| SumUp | `sumup` | token | `checkout.create`, `checkout.get`, `checkout.list`, `checkout.deactivate`, `customer.create`, `customer.get`, `customer.update`, `transaction.list`, `transaction.get`, `transaction.refund`, `payout.list`, `reader.list` | - | specification, 2026-12-23 |
 | Supabase | `supabase` | key | `row.list`, `row.create`, `row.upsert`, `row.update`, `row.delete`, `function.call`, `file.upload`, `file.download`, `file.list`, `file.delete` | - | documentation |
 | Todoist | `todoist` | token | `task.create`, `task.quick_add`, `task.get`, `task.update`, `task.close`, `task.reopen`, `task.delete`, `task.list`, `task.filter`, `project.list`, `project.create`, `comment.create` | - | specification, 2026-12-23 |
 | Trello | `trello` | key | `card.create`, `card.get`, `card.update`, `card.delete`, `card.comment`, `card.attach`, `board.list`, `board.lists`, `board.cards`, `list.create`, `list.cards`, `search.query` | - | specification, 2026-12-23 |
