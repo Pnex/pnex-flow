@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "calendly",
+  "name": "Calendly",
+  "info": "Reads the events and the invitees of Calendly.\n\nMake a personal access token in the settings `Integrations`. `Get the user of the token` gives the address of the user and of the organization, which the other operations need.",
+  "source": [
+    {
+      "url": "https://calendly.stoplight.io/api/v1/projects/calendly/api-docs/nodes/reference/calendly-api/openapi.yaml",
+      "license": "Calendly Developer Terms, https://calendly.com/legal/developer-terms"
+    },
+    {
+      "url": "https://developer.calendly.com/how-to-authenticate-with-personal-access-tokens",
+      "license": "Calendly Developer Terms, https://calendly.com/legal/developer-terms"
+    }
+  ],
+  "hosts": ["api.calendly.com"],
+  "baseUrl": "https://api.calendly.com",
+  "color": "#a9c8f5",
+  "icon": "timer.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {"id": "user.me", "name": "Get the user of the token", "method": "GET", "path": "/users/me", "fields": [], "result": "resource"},
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/scheduled_events",
+      "fields": [
+        {"name": "user", "label": "User", "in": "query", "placeholder": "https://api.calendly.com/users/AAAA"},
+        {"name": "organization", "label": "Organization", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "options": ["active", "canceled"]},
+        {"name": "invitee_email", "label": "Email of the invitee", "in": "query"},
+        {"name": "min_start_time", "label": "Start after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "max_start_time", "label": "Start before", "in": "query", "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "start_time:asc"}
+      ],
+      "result": "collection",
+      "pagination": {"next": {"cursor": {"param": "page_token", "path": "pagination.next_page_token"}}, "sizeParam": "count", "maxSize": 100}
+    },
+    {
+      "id": "event.get",
+      "name": "Get an event",
+      "method": "GET",
+      "path": "/scheduled_events/{uuid}",
+      "fields": [{"name": "uuid", "label": "Event id", "in": "path", "required": true}],
+      "result": "resource"
+    },
+    {
+      "id": "event.invitees",
+      "name": "List the invitees of an event",
+      "method": "GET",
+      "path": "/scheduled_events/{uuid}/invitees",
+      "fields": [
+        {"name": "uuid", "label": "Event id", "in": "path", "required": true},
+        {"name": "status", "label": "State", "in": "query", "options": ["active", "canceled"]}
+      ],
+      "result": "collection",
+      "pagination": {"next": {"cursor": {"param": "page_token", "path": "pagination.next_page_token"}}, "sizeParam": "count", "maxSize": 100}
+    },
+    {
+      "id": "event.cancel",
+      "name": "Cancel an event",
+      "method": "POST",
+      "path": "/scheduled_events/{uuid}/cancellation",
+      "fields": [{"name": "uuid", "label": "Event id", "in": "path", "required": true}, {"name": "reason", "label": "Reason", "in": "body"}]
+    },
+    {
+      "id": "event_type.list",
+      "name": "List the event types",
+      "method": "GET",
+      "path": "/event_types",
+      "fields": [
+        {"name": "user", "label": "User", "in": "query", "placeholder": "https://api.calendly.com/users/AAAA"},
+        {"name": "organization", "label": "Organization", "in": "query"},
+        {"name": "active", "label": "Only the active ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "collection",
+      "pagination": {"next": {"cursor": {"param": "page_token", "path": "pagination.next_page_token"}}, "sizeParam": "count", "maxSize": 100}
+    },
+    {
+      "id": "link.create",
+      "name": "Create a link for one event",
+      "method": "POST",
+      "path": "/scheduling_links",
+      "fields": [{"name": "owner", "label": "Event type", "in": "body", "required": true, "placeholder": "https://api.calendly.com/event_types/AAAA"}],
+      "body": {"max_event_count": 1, "owner_type": "EventType"},
+      "result": "resource"
+    }
+  ]
+}

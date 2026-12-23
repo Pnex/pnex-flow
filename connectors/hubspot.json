@@ -1,0 +1,410 @@
+{
+  "format": 1,
+  "id": "hubspot",
+  "name": "HubSpot",
+  "info": "Works with the contacts, the companies, the deals, the tickets and the notes of the HubSpot CRM.\n\nMake a private app or a service key with the scopes of the objects that you use. The properties have the internal names of HubSpot, for example `firstname`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Contacts/Rollouts/424/2026-03/contacts.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Companies/Rollouts/424/2026-03/companies.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Deals/Rollouts/424/2026-03/deals.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Tickets/Rollouts/424/2026-03/tickets.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Notes/Rollouts/424/2026-03/notes.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Associations/Rollouts/130902/2026-03/associations.json",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    },
+    {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview",
+      "license": "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"
+    }
+  ],
+  "hosts": ["api.hubapi.com"],
+  "baseUrl": "https://api.hubapi.com",
+  "color": "#f3c0a5",
+  "icon": "hash.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/contacts",
+      "fields": [
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"ann@example.com\",\"firstname\":\"Ann\"}"
+        },
+        {
+          "name": "associations",
+          "label": "Associations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"to\":{\"id\":\"1\"},\"types\":[{\"associationCategory\":\"HUBSPOT_DEFINED\",\"associationTypeId\":1}]}]"
+        }
+      ],
+      "body": {"associations": []}
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/crm/objects/2026-03/contacts/{contactId}",
+      "fields": [
+        {"name": "contactId", "label": "Contact id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "query", "placeholder": "email,firstname"},
+        {"name": "associations", "label": "Associations", "in": "query", "placeholder": "companies"},
+        {"name": "idProperty", "label": "Property of the id", "in": "query", "placeholder": "email"}
+      ]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PATCH",
+      "path": "/crm/objects/2026-03/contacts/{contactId}",
+      "fields": [
+        {"name": "contactId", "label": "Contact id", "in": "path", "required": true},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"ann@example.com\",\"firstname\":\"Ann\"}"
+        },
+        {"name": "idProperty", "label": "Property of the id", "in": "query", "placeholder": "email"}
+      ]
+    },
+    {
+      "id": "contact.search",
+      "name": "Search contacts",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/contacts/search",
+      "info": "HubSpot gives the first 10000 results only.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body"},
+        {
+          "name": "filterGroups",
+          "label": "Filters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filters\":[{\"propertyName\":\"createdate\",\"operator\":\"GTE\",\"value\":\"2026-01-01\"}]}]"
+        },
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "[\"email\"]"},
+        {
+          "name": "sorts",
+          "label": "Sort by",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"propertyName\":\"createdate\",\"direction\":\"DESCENDING\"}]"
+        }
+      ],
+      "body": {"filterGroups": [], "sorts": [], "properties": []},
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.next.after"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "company.create",
+      "name": "Create a company",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/companies",
+      "fields": [
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Acme\",\"domain\":\"acme.example\"}"
+        },
+        {
+          "name": "associations",
+          "label": "Associations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"to\":{\"id\":\"1\"},\"types\":[{\"associationCategory\":\"HUBSPOT_DEFINED\",\"associationTypeId\":1}]}]"
+        }
+      ],
+      "body": {"associations": []}
+    },
+    {
+      "id": "company.get",
+      "name": "Get a company",
+      "method": "GET",
+      "path": "/crm/objects/2026-03/companies/{companyId}",
+      "fields": [
+        {"name": "companyId", "label": "Company id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "query", "placeholder": "name,domain"},
+        {"name": "associations", "label": "Associations", "in": "query", "placeholder": "contacts"}
+      ]
+    },
+    {
+      "id": "company.update",
+      "name": "Update a company",
+      "method": "PATCH",
+      "path": "/crm/objects/2026-03/companies/{companyId}",
+      "fields": [
+        {"name": "companyId", "label": "Company id", "in": "path", "required": true},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Acme\",\"domain\":\"acme.example\"}"
+        }
+      ]
+    },
+    {
+      "id": "company.search",
+      "name": "Search companies",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/companies/search",
+      "info": "HubSpot gives the first 10000 results only.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body"},
+        {
+          "name": "filterGroups",
+          "label": "Filters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filters\":[{\"propertyName\":\"createdate\",\"operator\":\"GTE\",\"value\":\"2026-01-01\"}]}]"
+        },
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "[\"name\"]"},
+        {
+          "name": "sorts",
+          "label": "Sort by",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"propertyName\":\"createdate\",\"direction\":\"DESCENDING\"}]"
+        }
+      ],
+      "body": {"filterGroups": [], "sorts": [], "properties": []},
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.next.after"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "deal.create",
+      "name": "Create a deal",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/0-3",
+      "fields": [
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"dealname\":\"Order 12\",\"amount\":\"100\"}"
+        },
+        {
+          "name": "associations",
+          "label": "Associations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"to\":{\"id\":\"1\"},\"types\":[{\"associationCategory\":\"HUBSPOT_DEFINED\",\"associationTypeId\":1}]}]"
+        }
+      ],
+      "body": {"associations": []}
+    },
+    {
+      "id": "deal.get",
+      "name": "Get a deal",
+      "method": "GET",
+      "path": "/crm/objects/2026-03/0-3/{dealId}",
+      "fields": [
+        {"name": "dealId", "label": "Deal id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "query", "placeholder": "dealname,amount"},
+        {"name": "associations", "label": "Associations", "in": "query", "placeholder": "contacts"}
+      ]
+    },
+    {
+      "id": "deal.update",
+      "name": "Update a deal",
+      "method": "PATCH",
+      "path": "/crm/objects/2026-03/0-3/{dealId}",
+      "fields": [
+        {"name": "dealId", "label": "Deal id", "in": "path", "required": true},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"dealname\":\"Order 12\",\"amount\":\"100\"}"
+        }
+      ]
+    },
+    {
+      "id": "deal.search",
+      "name": "Search deals",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/0-3/search",
+      "info": "HubSpot gives the first 10000 results only.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body"},
+        {
+          "name": "filterGroups",
+          "label": "Filters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filters\":[{\"propertyName\":\"createdate\",\"operator\":\"GTE\",\"value\":\"2026-01-01\"}]}]"
+        },
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "[\"dealname\"]"},
+        {
+          "name": "sorts",
+          "label": "Sort by",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"propertyName\":\"createdate\",\"direction\":\"DESCENDING\"}]"
+        }
+      ],
+      "body": {"filterGroups": [], "sorts": [], "properties": []},
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.next.after"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "ticket.create",
+      "name": "Create a ticket",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/tickets",
+      "fields": [
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"subject\":\"Help\",\"hs_pipeline_stage\":\"1\"}"
+        },
+        {
+          "name": "associations",
+          "label": "Associations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"to\":{\"id\":\"1\"},\"types\":[{\"associationCategory\":\"HUBSPOT_DEFINED\",\"associationTypeId\":1}]}]"
+        }
+      ],
+      "body": {"associations": []}
+    },
+    {
+      "id": "ticket.get",
+      "name": "Get a ticket",
+      "method": "GET",
+      "path": "/crm/objects/2026-03/tickets/{ticketId}",
+      "fields": [
+        {"name": "ticketId", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "query", "placeholder": "subject,content"},
+        {"name": "associations", "label": "Associations", "in": "query", "placeholder": "contacts"}
+      ]
+    },
+    {
+      "id": "ticket.update",
+      "name": "Update a ticket",
+      "method": "PATCH",
+      "path": "/crm/objects/2026-03/tickets/{ticketId}",
+      "fields": [
+        {"name": "ticketId", "label": "Ticket id", "in": "path", "required": true},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"subject\":\"Help\",\"hs_pipeline_stage\":\"1\"}"
+        }
+      ]
+    },
+    {
+      "id": "ticket.search",
+      "name": "Search tickets",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/tickets/search",
+      "info": "HubSpot gives the first 10000 results only.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body"},
+        {
+          "name": "filterGroups",
+          "label": "Filters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filters\":[{\"propertyName\":\"createdate\",\"operator\":\"GTE\",\"value\":\"2026-01-01\"}]}]"
+        },
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "[\"subject\"]"},
+        {
+          "name": "sorts",
+          "label": "Sort by",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"propertyName\":\"createdate\",\"direction\":\"DESCENDING\"}]"
+        }
+      ],
+      "body": {"filterGroups": [], "sorts": [], "properties": []},
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.next.after"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "contact.delete",
+      "name": "Archive a contact",
+      "method": "DELETE",
+      "path": "/crm/objects/2026-03/contacts/{contactId}",
+      "fields": [{"name": "contactId", "label": "Contact id", "in": "path", "required": true}]
+    },
+    {
+      "id": "note.create",
+      "name": "Create a note",
+      "method": "POST",
+      "path": "/crm/objects/2026-03/notes",
+      "fields": [
+        {"name": "properties_hs_note_body", "label": "Text", "in": "body", "key": "properties.hs_note_body", "required": true},
+        {
+          "name": "properties_hs_timestamp",
+          "label": "Time",
+          "in": "body",
+          "key": "properties.hs_timestamp",
+          "required": true,
+          "placeholder": "2026-01-31T12:00:00Z"
+        },
+        {
+          "name": "associations",
+          "label": "Associations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"to\":{\"id\":\"1\"},\"types\":[{\"associationCategory\":\"HUBSPOT_DEFINED\",\"associationTypeId\":202}]}]"
+        }
+      ],
+      "body": {"associations": []}
+    },
+    {
+      "id": "association.create",
+      "name": "Associate two objects",
+      "method": "PUT",
+      "path": "/crm/objects/2026-03/{fromObjectType}/{fromObjectId}/associations/default/{toObjectType}/{toObjectId}",
+      "fields": [
+        {"name": "fromObjectType", "label": "From type", "in": "path", "required": true, "placeholder": "contacts"},
+        {"name": "fromObjectId", "label": "From id", "in": "path", "required": true},
+        {"name": "toObjectType", "label": "To type", "in": "path", "required": true, "placeholder": "companies"},
+        {"name": "toObjectId", "label": "To id", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

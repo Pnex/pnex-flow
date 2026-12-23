@@ -1,4 +1,20 @@
 {
+ "airtable": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ab0c80d89e5febbf698d1a66f55e7149df955d146ae01846f4a4e5eb5c2b872c",
+   "url": "https://airtable.com/developers/web/api/list-records",
+   "version": "0"
+  }
+ ],
+ "asana": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7cb6df72f2261dc74a5d8b73ac0ccccfff04bad01c507cce996539eff6cb0824",
+   "url": "https://raw.githubusercontent.com/Asana/openapi/4c5fab5b75fad0790d8eb7ac0770b912253b9bb5/defs/asana_oas.yaml",
+   "version": "1.0"
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
@@ -15,12 +31,28 @@
    "version": "3.0.0"
   }
  ],
+ "calendly": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b6966d711e9090547dd3588e21f3a222954f1c7fb1662fd0918699a8b7208766",
+   "url": "https://calendly.stoplight.io/api/v1/projects/calendly/api-docs/nodes/reference/calendly-api/openapi.yaml",
+   "version": "2.0.0"
+  }
+ ],
  "circleci": [
   {
    "date": "2026-12-23",
    "sha256": "39027b2fbc3b7245063c534d53cd254d05ed82c01e11963c23e4babf1e997354",
    "url": "https://circleci.com/api/v2/openapi.json",
    "version": "v2"
+  }
+ ],
+ "clickup": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1719294ea0236399bad79c8f102ea9a65e88b00c7851fe999bd901e6d63684de",
+   "url": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+   "version": "2.0"
   }
  ],
  "cloudflare": [
@@ -119,6 +151,52 @@
    "version": "2.1.0"
   }
  ],
+ "hubspot": [
+  {
+   "date": "2026-12-23",
+   "sha256": "383bc1e346cd5b2e361b156e030255c8d4767fdb6e05680580e59728a565cf93",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Contacts/Rollouts/424/2026-03/contacts.json",
+   "version": "2026-03"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "62a6162793b69b585a5df8aea585341bb68e6235b8187fa98c56b840cf48521e",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Companies/Rollouts/424/2026-03/companies.json",
+   "version": "2026-03"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "1c66932b1b7440718db785781821cde0def4680245765ca3bc3317d31e30af42",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Deals/Rollouts/424/2026-03/deals.json",
+   "version": "2026-03"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "a8d2af9f908389024a9e7467a9d66501e884b14ee7f7162227703775a40af83d",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Tickets/Rollouts/424/2026-03/tickets.json",
+   "version": "2026-03"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "d126387268d62aa1698241f36bffa23284eb11d20ade81f3594878f546945dca",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Notes/Rollouts/424/2026-03/notes.json",
+   "version": "2026-03"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "822118007b052b382b5de2781a6e3fb9800007c192924a4a664209f875b3ecbe",
+   "url": "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Associations/Rollouts/130902/2026-03/associations.json",
+   "version": "2026-03"
+  }
+ ],
+ "intercom": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d75cc4fcb4a8a860fe82acd6476d52855ed0a96362cac26ad2225e1cca55b5ae",
+   "url": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/5b910908fe227659f32c6c986b3944c04043e3a8/descriptions/2.14/api.intercom.io.yaml",
+   "version": "2.14"
+  }
+ ],
  "jira": [
   {
    "date": "2026-12-23",
@@ -199,6 +277,20 @@
    "version": "v1.0"
   }
  ],
+ "pipedrive": [
+  {
+   "date": "2026-12-23",
+   "sha256": "63a534d1a6decb485a654ca9f6ad26e8afa0c43ff87067a123fc9c175b3ca860",
+   "url": "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml",
+   "version": "2.0.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "1f80078650601a8b939f3123a39652e0e5c4687a36b1bb5bb45c67f5193722bc",
+   "url": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "postmark": [
   {
    "date": "2026-12-23",
@@ -231,12 +323,44 @@
    "version": "v0"
   }
  ],
+ "todoist": [
+  {
+   "date": "2026-12-23",
+   "sha256": "405108a4ff162ec2f516dce9c2c01ae5f6c88d8352a6e2ce3f5b75cda03c5399",
+   "url": "https://developer.todoist.com/openapi.json",
+   "version": "1"
+  }
+ ],
+ "trello": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b07c97d06e93f7caff661a307e86f2b58c1f97591614ac8179f8e31bda27334b",
+   "url": "https://developer.atlassian.com/cloud/trello/swagger.v3.json",
+   "version": "0.0.1"
+  }
+ ],
  "twilio": [
   {
    "date": "2026-12-23",
    "sha256": "8f8e40c6f0e3c9bda98cacb0610316ac2f86ceb5ef4cb68486bb2f6c99e37f3b",
    "url": "https://raw.githubusercontent.com/twilio/twilio-oai/a3e114330c3a24cf88118553ce9d4c69b7c0b67c/spec/json/twilio_api_v2010.json",
    "version": "1.0.0"
+  }
+ ],
+ "typeform": [
+  {
+   "date": "2026-12-23",
+   "sha256": "9f153be487e0b728667cc8a80a1efda320be91f38c5872e1ff36a8e0ca1c451d",
+   "url": "https://www.typeform.com/developers/openapi.json",
+   "version": "3.26.20"
+  }
+ ],
+ "zendesk": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7bea5ecf0a62caf7d6bb67e283de68b1bcfddb701d05d5f567acca7ecc80b99d",
+   "url": "https://developer.zendesk.com/zendesk/oas.yaml",
+   "version": "2.0.0"
   }
  ]
 }

@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "id": "asana",
+  "name": "Asana",
+  "info": "Works with the tasks, the projects and the sections of Asana.\n\nMake a personal access token in the developer console of Asana. The ids are in the addresses.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/Asana/openapi/4c5fab5b75fad0790d8eb7ac0770b912253b9bb5/defs/asana_oas.yaml",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://developers.asana.com/docs/personal-access-token", "license": "Asana API Terms, https://asana.com/terms/api-terms"}
+  ],
+  "hosts": ["app.asana.com"],
+  "baseUrl": "https://app.asana.com/api/1.0",
+  "color": "#f3b5bb",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/tasks",
+      "info": "Give a project, a parent task or a workspace.",
+      "fields": [
+        {"name": "data_name", "label": "Name", "in": "body", "key": "data.name", "required": true},
+        {"name": "data_notes", "label": "Text", "in": "body", "key": "data.notes"},
+        {"name": "data_projects", "label": "Project ids", "in": "body", "key": "data.projects", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "data_workspace", "label": "Workspace id", "in": "body", "key": "data.workspace"},
+        {"name": "data_assignee", "label": "Assignee", "in": "body", "key": "data.assignee", "placeholder": "me"},
+        {"name": "data_due_on", "label": "Due date", "in": "body", "key": "data.due_on", "placeholder": "2026-01-31"},
+        {"name": "data_parent", "label": "Parent task id", "in": "body", "key": "data.parent"},
+        {
+          "name": "data_custom_fields",
+          "label": "Your own fields",
+          "in": "body",
+          "key": "data.custom_fields",
+          "type": "json",
+          "placeholder": "{\"123\":\"a\"}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/tasks/{task_id}",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "opt_fields", "label": "Properties", "in": "query", "placeholder": "name,due_on"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PUT",
+      "path": "/tasks/{task_id}",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "data_name", "label": "Name", "in": "body", "key": "data.name"},
+        {"name": "data_notes", "label": "Text", "in": "body", "key": "data.notes"},
+        {"name": "data_completed", "label": "Done", "in": "body", "key": "data.completed", "type": "boolean"},
+        {"name": "data_assignee", "label": "Assignee", "in": "body", "key": "data.assignee", "placeholder": "me"},
+        {"name": "data_due_on", "label": "Due date", "in": "body", "key": "data.due_on", "placeholder": "2026-01-31"},
+        {
+          "name": "data_custom_fields",
+          "label": "Your own fields",
+          "in": "body",
+          "key": "data.custom_fields",
+          "type": "json",
+          "placeholder": "{\"123\":\"a\"}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/tasks/{task_id}",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.comment",
+      "name": "Comment on a task",
+      "method": "POST",
+      "path": "/tasks/{task_id}/stories",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "data_text", "label": "Text", "in": "body", "key": "data.text", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "task.subtask",
+      "name": "Create a subtask",
+      "method": "POST",
+      "path": "/tasks/{task_id}/subtasks",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "data_name", "label": "Name", "in": "body", "key": "data.name", "required": true},
+        {"name": "data_notes", "label": "Text", "in": "body", "key": "data.notes"},
+        {"name": "data_assignee", "label": "Assignee", "in": "body", "key": "data.assignee", "placeholder": "me"},
+        {"name": "data_due_on", "label": "Due date", "in": "body", "key": "data.due_on", "placeholder": "2026-01-31"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "project.tasks",
+      "name": "List the tasks of a project",
+      "method": "GET",
+      "path": "/projects/{project_id}/tasks",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "completed_since", "label": "Without the tasks done before", "in": "query", "placeholder": "now"},
+        {"name": "opt_fields", "label": "Properties", "in": "query", "placeholder": "name,due_on"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_page.offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "project.sections",
+      "name": "List the sections of a project",
+      "method": "GET",
+      "path": "/projects/{project_id}/sections",
+      "fields": [{"name": "project_id", "label": "Project id", "in": "path", "required": true}],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_page.offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "section.add_task",
+      "name": "Move a task to a section",
+      "method": "POST",
+      "path": "/sections/{section_id}/addTask",
+      "fields": [
+        {"name": "section_id", "label": "Section id", "in": "path", "required": true},
+        {"name": "data_task", "label": "Task id", "in": "body", "key": "data.task", "required": true}
+      ]
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "query"},
+        {"name": "archived", "label": "Archived", "in": "query", "type": "boolean"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_page.offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "workspace.list",
+      "name": "List the workspaces",
+      "method": "GET",
+      "path": "/workspaces",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "next_page.offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

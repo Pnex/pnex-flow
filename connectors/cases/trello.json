@@ -1,0 +1,135 @@
+[
+  {
+    "operation": "card.create",
+    "fields": {
+      "idList": {"type": "str", "value": "idList é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "desc": {"type": "str", "value": "desc é&1"},
+      "due": {"type": "str", "value": "due é&1"},
+      "idLabels": {"type": "str", "value": "idLabels é&1"},
+      "idMembers": {"type": "str", "value": "idMembers é&1"},
+      "pos": {"type": "str", "value": "top"},
+      "urlSource": {"type": "str", "value": "urlSource é&1"}
+    },
+    "method": "POST",
+    "path": "/1/cards",
+    "query": [
+      ["idList", "idList é&1"],
+      ["name", "name é&1"],
+      ["desc", "desc é&1"],
+      ["due", "due é&1"],
+      ["idLabels", "idLabels é&1"],
+      ["idMembers", "idMembers é&1"],
+      ["pos", "top"],
+      ["urlSource", "urlSource é&1"]
+    ],
+    "body": {}
+  },
+  {
+    "operation": "card.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/1/cards/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "card.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "desc": {"type": "str", "value": "desc é&1"},
+      "idList": {"type": "str", "value": "idList é&1"},
+      "due": {"type": "str", "value": "due é&1"},
+      "dueComplete": {"type": "bool", "value": "true"},
+      "closed": {"type": "bool", "value": "true"},
+      "idLabels": {"type": "str", "value": "idLabels é&1"}
+    },
+    "method": "PUT",
+    "path": "/1/cards/id%20%C3%A9%261",
+    "query": [
+      ["name", "name é&1"],
+      ["desc", "desc é&1"],
+      ["idList", "idList é&1"],
+      ["due", "due é&1"],
+      ["dueComplete", "true"],
+      ["closed", "true"],
+      ["idLabels", "idLabels é&1"]
+    ],
+    "body": {}
+  },
+  {
+    "operation": "card.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/1/cards/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "card.comment",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "text": {"type": "str", "value": "text é&1"}},
+    "method": "POST",
+    "path": "/1/cards/id%20%C3%A9%261/actions/comments",
+    "query": [["text", "text é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "card.attach",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "url": {"type": "str", "value": "url é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/1/cards/id%20%C3%A9%261/attachments",
+    "query": [["url", "url é&1"], ["name", "name é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "board.list",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "filter": {"type": "str", "value": "all"}},
+    "method": "GET",
+    "path": "/1/members/id%20%C3%A9%261/boards",
+    "query": [["filter", "all"]]
+  },
+  {
+    "operation": "board.lists",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "filter": {"type": "str", "value": "all"}},
+    "method": "GET",
+    "path": "/1/boards/id%20%C3%A9%261/lists",
+    "query": [["filter", "all"]]
+  },
+  {
+    "operation": "board.cards",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/1/boards/id%20%C3%A9%261/cards",
+    "query": []
+  },
+  {
+    "operation": "list.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "idBoard": {"type": "str", "value": "idBoard é&1"},
+      "pos": {"type": "str", "value": "top"}
+    },
+    "method": "POST",
+    "path": "/1/lists",
+    "query": [["name", "name é&1"], ["idBoard", "idBoard é&1"], ["pos", "top"]],
+    "body": {}
+  },
+  {
+    "operation": "list.cards",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/1/lists/id%20%C3%A9%261/cards",
+    "query": []
+  },
+  {
+    "operation": "search.query",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "idBoards": {"type": "str", "value": "idBoards é&1"},
+      "modelTypes": {"type": "str", "value": "modelTypes é&1"},
+      "cards_limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/1/search",
+    "query": [["query", "query é&1"], ["idBoards", "idBoards é&1"], ["modelTypes", "modelTypes é&1"], ["cards_limit", "7"]]
+  }
+]

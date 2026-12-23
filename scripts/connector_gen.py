@@ -221,7 +221,9 @@ class Spec:
         known, required, free = {}, set(), True
         for part, choice in self.parts(schema):
             for name, value in (part.get("properties") or {}).items():
-                known.setdefault(name, value)
+                # Each alternative can have its own schema for the same name.
+                same = name not in known or known[name] == value
+                known[name] = value if same else {"anyOf": [known[name], value]}
             required |= set() if choice or not isinstance(part.get("required"), list) else set(part["required"])
         if known:
             free = any(part.get("additionalProperties") not in (None, False) for part, _ in self.parts(schema))
@@ -242,11 +244,13 @@ class Spec:
         return {"number" if k == "integer" else k for k in kinds}
 
     def options(self, schema):
+        """The texts of the `enum`, or of all the ones of a choice."""
+        found = []
         for part, _ in self.parts(schema):
             values = [v for v in part.get("enum") or [] if v is not None]
-            if values and all(isinstance(v, str) for v in values):
-                return [v for v in values if v]
-        return []
+            if all(isinstance(v, str) for v in values):
+                found += [v for v in values if v and v not in found]
+        return found
 
     def descend(self, schema, path):
         """The schema at `a.b`, None for a place that the specification leaves open."""
@@ -363,8 +367,24 @@ class GraphQl:
                 raise Problem(f"`{path}` is not in the query")
 
 
+def embedded(text):
+    """The OpenAPI document in the data of a page of the documentation."""
+    end = text.find('"openapi":"3')
+    start = end
+    while (start := text.rfind("{", 0, max(start, 0))) >= 0:
+        try:
+            doc, _ = json.JSONDecoder().raw_decode(text, start)
+        except ValueError:
+            continue
+        if "openapi" in doc and "paths" in doc:
+            return doc
+    raise Problem("no OpenAPI document in the page")
+
+
 def read_document(path):
     text = path.read_text(encoding="utf-8")
+    if text.lstrip()[:9].lower() in ("<!doctype", "<html"):
+        return embedded(text)
     try:
         return json.loads(text)
     except ValueError:
@@ -486,6 +506,8 @@ def make_field(spec, found, method, path, key, text, body_type):
                 if not match:
                     raise Problem(f"field `{key}`: give a type, the specification has {sorted(kinds)}")
                 kind = "file" if kinds == {"binary"} else match[0]
+            elif kind == "string" and place in ("path", "query") and kinds == {"number"}:
+                pass  # The same text in a URL, and the id of some services is not only digits.
             elif kinds and not kinds & wanted[kind] and not ((place != "body" or is_form) and kinds & {"array"}):
                 raise Problem(f"field `{key}`: `{kind}`, but the specification has {sorted(kinds)}")
             if kind == "string":
@@ -618,7 +640,7 @@ def server_path(spec, base_url, manifest):
     raise Problem(f"the specification has the servers {hosts}, not `{host}`: give `server` in the `spec`")
 
 
-def check_names(spec, found, operation, manifest):
+def check_names(spec, found, operation, manifest, documented):
     """The constant parts, the pages and the required values of an operation."""
     _, item, raw = found
     parameters = spec.parameters(item, raw)
@@ -639,6 +661,8 @@ def check_names(spec, found, operation, manifest):
         for name in filter(None, names):
             given.add(name)
             if operation["method"] == "GET":
+                # `page[size]` is a part of the object `page`.
+                name = name if name in in_query else name.split("[")[0]
                 if name not in in_query:
                     raise Problem(f"no query parameter `{name}` for the pages. Known here: {sorted(in_query)}")
                 limit = [p.get("maximum") for p, _ in spec.parts(parameters[("query", name)][0]) if p.get("maximum")]
@@ -656,9 +680,13 @@ def check_names(spec, found, operation, manifest):
     paths = [p for p in (operation.get("result"), pagination and pagination.get("more")) if p]
     if pagination and pagination["next"].get("cursor"):
         paths.append(pagination["next"]["cursor"]["path"])
+    if pagination and isinstance(pagination["next"].get("url"), str):
+        paths.append(pagination["next"]["url"])
     if reply:
         for path in paths:
-            spec.descend(reply, path)
+            # Some specifications omit the pages. The author gives these paths, from the documentation.
+            if path not in documented:
+                spec.descend(reply, path)
         result = spec.descend(reply, operation.get("result", ""))[0]
         if pagination and result and spec.kinds(result) and "array" not in spec.kinds(result):
             raise Problem(f"the result `{operation.get('result', '')}` is not a list")
@@ -721,7 +749,7 @@ def make_operation(selection, specs, manifest, given):
         operation |= {key: given[key] for key in OPERATION if key in given}
         operation["fields"] = fields
         if found:
-            check_names(spec, found, operation, manifest)
+            check_names(spec, found, operation, manifest, selection.get("documented", []))
         for schema in schemas:
             schema.check(operation)
         # The order of the keys in the files: the fields before the constant parts.
@@ -760,7 +788,7 @@ def check_trigger(specs, manifest, trigger):
 
 def make(selection, specs):
     """The Manifest and the test cases of a selection."""
-    unknown = set(selection) - set(TOP) - {"spec", "pagination", "operations", "triggers", "checked"}
+    unknown = set(selection) - set(TOP) - {"spec", "documented", "pagination", "operations", "triggers"}
     if unknown:
         raise Problem(f"unknown {', '.join(sorted(unknown))}")
     entries = selection.get("spec", [])

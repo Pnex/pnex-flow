@@ -92,6 +92,11 @@ def test_a_document_that_is_not_a_specification_is_refused(tmp_path):
         path.write_text(text)
         with pytest.raises(gen.Problem):
             gen.Spec(gen.read_document(path))
+    path.write_text('<!DOCTYPE html><script>x = {"a": {"info": {"b": 1}, "paths": {}, "openapi":"3.1.0"}}</script>')
+    assert gen.read_document(path) == {"info": {"b": 1}, "paths": {}, "openapi": "3.1.0"}
+    path.write_text("<!DOCTYPE html><p>{}</p>")
+    with pytest.raises(gen.Problem, match="no OpenAPI document"):
+        gen.read_document(path)
     loop = {"paths": {}, "a": {"$ref": "#/a"}}
     with pytest.raises(gen.Problem, match="too many references"):
         gen.resolve(loop, loop["a"])

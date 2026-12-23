@@ -22,7 +22,7 @@
     "operation": "record.create",
     "fields": {
       "zone_id": {"type": "str", "value": "zone_id é&1"},
-      "type": {"type": "str", "value": "A"},
+      "type": {"type": "str", "value": "LOC"},
       "name": {"type": "str", "value": "name é&1"},
       "content": {"type": "str", "value": "content é&1"},
       "ttl": {"type": "num", "value": "7"},
@@ -33,14 +33,14 @@
     "method": "POST",
     "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records",
     "query": [],
-    "body": {"type": "A", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "priority": 7, "comment": "comment é&1"}
+    "body": {"type": "LOC", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "priority": 7, "comment": "comment é&1"}
   },
   {
     "operation": "record.update",
     "fields": {
       "zone_id": {"type": "str", "value": "zone_id é&1"},
       "dns_record_id": {"type": "str", "value": "dns_record_id é&1"},
-      "type": {"type": "str", "value": "A"},
+      "type": {"type": "str", "value": "LOC"},
       "name": {"type": "str", "value": "name é&1"},
       "content": {"type": "str", "value": "content é&1"},
       "ttl": {"type": "num", "value": "7"},
@@ -50,7 +50,7 @@
     "method": "PATCH",
     "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records/dns_record_id%20%C3%A9%261",
     "query": [],
-    "body": {"type": "A", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "comment": "comment é&1"}
+    "body": {"type": "LOC", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "comment": "comment é&1"}
   },
   {
     "operation": "record.delete",

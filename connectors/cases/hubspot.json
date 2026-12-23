@@ -1,0 +1,202 @@
+[
+  {
+    "operation": "contact.create",
+    "fields": {"properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "associations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/crm/objects/2026-03/contacts",
+    "query": [],
+    "body": {"associations": ["é", {"a": 1}], "properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "contact.get",
+    "fields": {
+      "contactId": {"type": "str", "value": "contactId é&1"},
+      "properties": {"type": "str", "value": "properties é&1"},
+      "associations": {"type": "str", "value": "associations é&1"},
+      "idProperty": {"type": "str", "value": "idProperty é&1"}
+    },
+    "method": "GET",
+    "path": "/crm/objects/2026-03/contacts/contactId%20%C3%A9%261",
+    "query": [["properties", "properties é&1"], ["associations", "associations é&1"], ["idProperty", "idProperty é&1"]]
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contactId": {"type": "str", "value": "contactId é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "idProperty": {"type": "str", "value": "idProperty é&1"}
+    },
+    "method": "PATCH",
+    "path": "/crm/objects/2026-03/contacts/contactId%20%C3%A9%261",
+    "query": [["idProperty", "idProperty é&1"]],
+    "body": {"properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "contact.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "filterGroups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sorts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/objects/2026-03/contacts/search",
+    "query": [],
+    "body": {"filterGroups": ["é", {"a": 1}], "sorts": ["é", {"a": 1}], "properties": ["é", {"a": 1}], "query": "query é&1", "limit": 1}
+  },
+  {
+    "operation": "company.create",
+    "fields": {"properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "associations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/crm/objects/2026-03/companies",
+    "query": [],
+    "body": {"associations": ["é", {"a": 1}], "properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "company.get",
+    "fields": {
+      "companyId": {"type": "str", "value": "companyId é&1"},
+      "properties": {"type": "str", "value": "properties é&1"},
+      "associations": {"type": "str", "value": "associations é&1"}
+    },
+    "method": "GET",
+    "path": "/crm/objects/2026-03/companies/companyId%20%C3%A9%261",
+    "query": [["properties", "properties é&1"], ["associations", "associations é&1"]]
+  },
+  {
+    "operation": "company.update",
+    "fields": {"companyId": {"type": "str", "value": "companyId é&1"}, "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PATCH",
+    "path": "/crm/objects/2026-03/companies/companyId%20%C3%A9%261",
+    "query": [],
+    "body": {"properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "company.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "filterGroups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sorts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/objects/2026-03/companies/search",
+    "query": [],
+    "body": {"filterGroups": ["é", {"a": 1}], "sorts": ["é", {"a": 1}], "properties": ["é", {"a": 1}], "query": "query é&1", "limit": 1}
+  },
+  {
+    "operation": "deal.create",
+    "fields": {"properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "associations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/crm/objects/2026-03/0-3",
+    "query": [],
+    "body": {"associations": ["é", {"a": 1}], "properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "deal.get",
+    "fields": {
+      "dealId": {"type": "str", "value": "dealId é&1"},
+      "properties": {"type": "str", "value": "properties é&1"},
+      "associations": {"type": "str", "value": "associations é&1"}
+    },
+    "method": "GET",
+    "path": "/crm/objects/2026-03/0-3/dealId%20%C3%A9%261",
+    "query": [["properties", "properties é&1"], ["associations", "associations é&1"]]
+  },
+  {
+    "operation": "deal.update",
+    "fields": {"dealId": {"type": "str", "value": "dealId é&1"}, "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PATCH",
+    "path": "/crm/objects/2026-03/0-3/dealId%20%C3%A9%261",
+    "query": [],
+    "body": {"properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "deal.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "filterGroups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sorts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/objects/2026-03/0-3/search",
+    "query": [],
+    "body": {"filterGroups": ["é", {"a": 1}], "sorts": ["é", {"a": 1}], "properties": ["é", {"a": 1}], "query": "query é&1", "limit": 1}
+  },
+  {
+    "operation": "ticket.create",
+    "fields": {"properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "associations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/crm/objects/2026-03/tickets",
+    "query": [],
+    "body": {"associations": ["é", {"a": 1}], "properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "ticket.get",
+    "fields": {
+      "ticketId": {"type": "str", "value": "ticketId é&1"},
+      "properties": {"type": "str", "value": "properties é&1"},
+      "associations": {"type": "str", "value": "associations é&1"}
+    },
+    "method": "GET",
+    "path": "/crm/objects/2026-03/tickets/ticketId%20%C3%A9%261",
+    "query": [["properties", "properties é&1"], ["associations", "associations é&1"]]
+  },
+  {
+    "operation": "ticket.update",
+    "fields": {"ticketId": {"type": "str", "value": "ticketId é&1"}, "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PATCH",
+    "path": "/crm/objects/2026-03/tickets/ticketId%20%C3%A9%261",
+    "query": [],
+    "body": {"properties": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "ticket.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "filterGroups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sorts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/objects/2026-03/tickets/search",
+    "query": [],
+    "body": {"filterGroups": ["é", {"a": 1}], "sorts": ["é", {"a": 1}], "properties": ["é", {"a": 1}], "query": "query é&1", "limit": 1}
+  },
+  {
+    "operation": "contact.delete",
+    "fields": {"contactId": {"type": "str", "value": "contactId é&1"}},
+    "method": "DELETE",
+    "path": "/crm/objects/2026-03/contacts/contactId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "note.create",
+    "fields": {
+      "properties_hs_note_body": {"type": "str", "value": "properties_hs_note_body é&1"},
+      "properties_hs_timestamp": {"type": "str", "value": "properties_hs_timestamp é&1"},
+      "associations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/crm/objects/2026-03/notes",
+    "query": [],
+    "body": {
+      "associations": ["é", {"a": 1}],
+      "properties": {"hs_note_body": "properties_hs_note_body é&1", "hs_timestamp": "properties_hs_timestamp é&1"}
+    }
+  },
+  {
+    "operation": "association.create",
+    "fields": {
+      "fromObjectType": {"type": "str", "value": "fromObjectType é&1"},
+      "fromObjectId": {"type": "str", "value": "fromObjectId é&1"},
+      "toObjectType": {"type": "str", "value": "toObjectType é&1"},
+      "toObjectId": {"type": "str", "value": "toObjectId é&1"}
+    },
+    "method": "PUT",
+    "path": "/crm/objects/2026-03/fromObjectType%20%C3%A9%261/fromObjectId%20%C3%A9%261/associations/default/toObjectType%20%C3%A9%261/toObjectId%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  }
+]

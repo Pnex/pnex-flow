@@ -52,7 +52,8 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
         }
         Login::Query(placed) => {
             for (name, value) in &placed.values {
-                assert_eq!(query.pop_if(|q| q.0 == *name).map(|q| q.1), Some(fill(value)), "{what}");
+                let at = query.iter().rposition(|q| q.0 == *name);
+                assert_eq!(at.map(|at| query.remove(at).1), Some(fill(value)), "{what}");
             }
         }
         Login::Basic(basic) => {

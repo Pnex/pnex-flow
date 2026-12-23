@@ -1,0 +1,125 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "data_name": {"type": "str", "value": "data_name é&1"},
+      "data_notes": {"type": "str", "value": "data_notes é&1"},
+      "data_projects": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "data_workspace": {"type": "str", "value": "data_workspace é&1"},
+      "data_assignee": {"type": "str", "value": "data_assignee é&1"},
+      "data_due_on": {"type": "str", "value": "data_due_on é&1"},
+      "data_parent": {"type": "str", "value": "data_parent é&1"},
+      "data_custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/1.0/tasks",
+    "query": [],
+    "body": {
+      "data": {
+        "name": "data_name é&1",
+        "notes": "data_notes é&1",
+        "projects": ["é", {"a": 1}],
+        "workspace": "data_workspace é&1",
+        "assignee": "data_assignee é&1",
+        "due_on": "data_due_on é&1",
+        "parent": "data_parent é&1",
+        "custom_fields": {"a": ["é", 1]}
+      }
+    }
+  },
+  {
+    "operation": "task.get",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}, "opt_fields": {"type": "str", "value": "opt_fields é&1"}},
+    "method": "GET",
+    "path": "/api/1.0/tasks/task_id%20%C3%A9%261",
+    "query": [["opt_fields", "opt_fields é&1"]]
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "data_name": {"type": "str", "value": "data_name é&1"},
+      "data_notes": {"type": "str", "value": "data_notes é&1"},
+      "data_completed": {"type": "bool", "value": "true"},
+      "data_assignee": {"type": "str", "value": "data_assignee é&1"},
+      "data_due_on": {"type": "str", "value": "data_due_on é&1"},
+      "data_custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/api/1.0/tasks/task_id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "data": {
+        "name": "data_name é&1",
+        "notes": "data_notes é&1",
+        "completed": true,
+        "assignee": "data_assignee é&1",
+        "due_on": "data_due_on é&1",
+        "custom_fields": {"a": ["é", 1]}
+      }
+    }
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/1.0/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.comment",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}, "data_text": {"type": "str", "value": "data_text é&1"}},
+    "method": "POST",
+    "path": "/api/1.0/tasks/task_id%20%C3%A9%261/stories",
+    "query": [],
+    "body": {"data": {"text": "data_text é&1"}}
+  },
+  {
+    "operation": "task.subtask",
+    "fields": {
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "data_name": {"type": "str", "value": "data_name é&1"},
+      "data_notes": {"type": "str", "value": "data_notes é&1"},
+      "data_assignee": {"type": "str", "value": "data_assignee é&1"},
+      "data_due_on": {"type": "str", "value": "data_due_on é&1"}
+    },
+    "method": "POST",
+    "path": "/api/1.0/tasks/task_id%20%C3%A9%261/subtasks",
+    "query": [],
+    "body": {"data": {"name": "data_name é&1", "notes": "data_notes é&1", "assignee": "data_assignee é&1", "due_on": "data_due_on é&1"}}
+  },
+  {
+    "operation": "project.tasks",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "completed_since": {"type": "str", "value": "completed_since é&1"},
+      "opt_fields": {"type": "str", "value": "opt_fields é&1"}
+    },
+    "method": "GET",
+    "path": "/api/1.0/projects/project_id%20%C3%A9%261/tasks",
+    "query": [["completed_since", "completed_since é&1"], ["opt_fields", "opt_fields é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "project.sections",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}},
+    "method": "GET",
+    "path": "/api/1.0/projects/project_id%20%C3%A9%261/sections",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "section.add_task",
+    "fields": {"section_id": {"type": "str", "value": "section_id é&1"}, "data_task": {"type": "str", "value": "data_task é&1"}},
+    "method": "POST",
+    "path": "/api/1.0/sections/section_id%20%C3%A9%261/addTask",
+    "query": [],
+    "body": {"data": {"task": "data_task é&1"}}
+  },
+  {
+    "operation": "project.list",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "archived": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/1.0/projects",
+    "query": [["workspace", "workspace é&1"], ["archived", "true"], ["limit", "1"]]
+  },
+  {"operation": "workspace.list", "fields": {}, "method": "GET", "path": "/api/1.0/workspaces", "query": [["limit", "1"]]}
+]

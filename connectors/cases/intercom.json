@@ -1,0 +1,127 @@
+[
+  {
+    "operation": "contact.create",
+    "fields": {
+      "role": {"type": "str", "value": "user"},
+      "email": {"type": "str", "value": "email é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "external_id": {"type": "str", "value": "external_id é&1"},
+      "custom_attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/contacts",
+    "query": [],
+    "body": {
+      "role": "user",
+      "email": "email é&1",
+      "name": "name é&1",
+      "phone": "phone é&1",
+      "external_id": "external_id é&1",
+      "custom_attributes": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"contact_id": {"type": "str", "value": "contact_id é&1"}},
+    "method": "GET",
+    "path": "/contacts/contact_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contact_id": {"type": "str", "value": "contact_id é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "custom_attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/contacts/contact_id%20%C3%A9%261",
+    "query": [],
+    "body": {"email": "email é&1", "name": "name é&1", "phone": "phone é&1", "custom_attributes": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "contact.search",
+    "fields": {"query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/contacts/search",
+    "query": [],
+    "body": {"query": {"a": ["é", 1]}, "pagination": {"per_page": 1}}
+  },
+  {
+    "operation": "contact.note",
+    "fields": {
+      "contact_id": {"type": "str", "value": "contact_id é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "admin_id": {"type": "str", "value": "admin_id é&1"}
+    },
+    "method": "POST",
+    "path": "/contacts/contact_id%20%C3%A9%261/notes",
+    "query": [],
+    "body": {"body": "body é&1", "admin_id": "admin_id é&1"}
+  },
+  {
+    "operation": "contact.tag",
+    "fields": {"contact_id": {"type": "str", "value": "contact_id é&1"}, "tag_id": {"type": "str", "value": "tag_id é&1"}},
+    "method": "POST",
+    "path": "/contacts/contact_id%20%C3%A9%261/tags",
+    "query": [],
+    "body": {"id": "tag_id é&1"}
+  },
+  {
+    "operation": "conversation.get",
+    "fields": {"conversation_id": {"type": "str", "value": "conversation_id é&1"}, "display_as": {"type": "str", "value": "plaintext"}},
+    "method": "GET",
+    "path": "/conversations/conversation_id%20%C3%A9%261",
+    "query": [["display_as", "plaintext"]]
+  },
+  {
+    "operation": "conversation.search",
+    "fields": {"query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/conversations/search",
+    "query": [],
+    "body": {"query": {"a": ["é", 1]}, "pagination": {"per_page": 1}}
+  },
+  {
+    "operation": "conversation.reply",
+    "fields": {
+      "conversation_id": {"type": "str", "value": "conversation_id é&1"},
+      "admin_id": {"type": "str", "value": "admin_id é&1"},
+      "message_type": {"type": "str", "value": "comment"},
+      "body": {"type": "str", "value": "body é&1"}
+    },
+    "method": "POST",
+    "path": "/conversations/conversation_id%20%C3%A9%261/reply",
+    "query": [],
+    "body": {"type": "admin", "admin_id": "admin_id é&1", "message_type": "comment", "body": "body é&1"}
+  },
+  {
+    "operation": "conversation.close",
+    "fields": {
+      "conversation_id": {"type": "str", "value": "conversation_id é&1"},
+      "admin_id": {"type": "str", "value": "admin_id é&1"},
+      "body": {"type": "str", "value": "body é&1"}
+    },
+    "method": "POST",
+    "path": "/conversations/conversation_id%20%C3%A9%261/parts",
+    "query": [],
+    "body": {"type": "admin", "message_type": "close", "admin_id": "admin_id é&1", "body": "body é&1"}
+  },
+  {
+    "operation": "ticket.create",
+    "fields": {
+      "ticket_type_id": {"type": "str", "value": "ticket_type_id é&1"},
+      "contacts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "ticket_attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/tickets",
+    "query": [],
+    "body": {"ticket_type_id": "ticket_type_id é&1", "contacts": ["é", {"a": 1}], "ticket_attributes": {"a": ["é", 1]}}
+  },
+  {"operation": "tag.list", "fields": {}, "method": "GET", "path": "/tags", "query": []},
+  {"operation": "admin.list", "fields": {}, "method": "GET", "path": "/admins", "query": []}
+]

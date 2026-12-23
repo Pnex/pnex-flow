@@ -1,0 +1,52 @@
+id: airtable
+name: Airtable
+info: |-
+  Works with the records of Airtable.
+
+  The base id is in the address of the base: `airtable.com/<base id>/...`. Make a personal access token with the scopes `data.records:read`, `data.records:write` and `schema.bases:read`.
+spec:
+  url: https://airtable.com/developers/web/api/list-records
+  license: "Airtable Terms of Service, https://www.airtable.com/company/tos"
+source:
+  - {url: "https://airtable.com/developers/web/api/authentication", license: "Airtable Terms of Service, https://www.airtable.com/company/tos"}
+hosts: [api.airtable.com]
+baseUrl: https://api.airtable.com/v0
+color: "#f7e39d"
+icon: db.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: offset, path: offset}}, sizeParam: pageSize, maxSize: 100}
+operations:
+  - record.list: GET /v0/{baseId}/{tableIdOrName}
+    name: List the records
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, filterByFormula: "Formula ({State}='Open')", view: View, cellFormat: Format of the values, timeZone: {label: Time zone, options: []}, userLocale: Language}
+    list: records
+  - record.get: GET /v0/{baseId}/{tableIdOrName}/{recordId}
+    name: Get a record
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, recordId: Record id}
+  - record.create: POST /v0/{baseId}/{tableIdOrName}
+    name: Create a record
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, fields: 'Values* ({"Name":"Ann"})', typecast: Convert the texts}
+  - record.update: PATCH /v0/{baseId}/{tableIdOrName}/{recordId}
+    name: Update a record
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, recordId: Record id, fields: 'Values ({"Name":"Ann"})', typecast: Convert the texts}
+  - record.upsert: PATCH /v0/{baseId}/{tableIdOrName}
+    name: Create or update records
+    info: 10 records maximum. The key fields say if a record exists.
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, records: 'Records ([{"fields":{"Name":"Ann"}}])', performUpsert.fieldsToMergeOn: 'Key fields* (["Name"])', typecast: Convert the texts}
+  - record.delete: DELETE /v0/{baseId}/{tableIdOrName}/{recordId}
+    name: Delete a record
+    fields: {baseId: Base id, tableIdOrName: {label: Table, name: table}, recordId: Record id}
+  - attachment.add: POST /v0/{baseId}/{recordId}/{attachmentFieldIdOrName}/uploadAttachment
+    name: Attach a file
+    info: 5 MB maximum. Only for a file with a text.
+    fields: {baseId: Base id, recordId: Record id, attachmentFieldIdOrName: {label: Field, name: field}, file: {label: Text of the file, base64: true}, filename: File name (a.txt), contentType: Type (text/plain)}
+  - base.list: GET /v0/meta/bases
+    name: List the bases
+    list: bases
+    pagination: {next: {cursor: {param: offset, path: offset}}}
+  - base.schema: GET /v0/meta/bases/{baseId}/tables
+    name: List the tables of a base
+    fields: {baseId: Base id}
+    result: tables

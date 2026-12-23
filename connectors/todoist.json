@@ -1,0 +1,141 @@
+{
+  "format": 1,
+  "id": "todoist",
+  "name": "Todoist",
+  "info": "Works with the tasks and the projects of Todoist.\n\nThe API token is in the settings `Integrations`, `Developer`.",
+  "source": [
+    {"url": "https://developer.todoist.com/openapi.json", "license": "Doist Terms of Service, https://doist.com/terms-of-service"},
+    {"url": "https://developer.todoist.com/api/v1/", "license": "Doist Terms of Service, https://doist.com/terms-of-service"}
+  ],
+  "hosts": ["api.todoist.com"],
+  "baseUrl": "https://api.todoist.com/api/v1",
+  "color": "#f3b5bb",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/tasks",
+      "info": "The priority is 1 (normal) to 4 (urgent).",
+      "fields": [
+        {"name": "content", "label": "Title", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "project_id", "label": "Project id", "in": "body"},
+        {"name": "section_id", "label": "Section id", "in": "body"},
+        {"name": "parent_id", "label": "Parent task id", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"},
+        {"name": "due_string", "label": "Due", "in": "body", "placeholder": "tomorrow at 12"},
+        {"name": "due_date", "label": "Due date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "due_datetime", "label": "Due time", "in": "body", "placeholder": "2026-01-31T12:00:00Z"}
+      ]
+    },
+    {
+      "id": "task.quick_add",
+      "name": "Create a task from a sentence",
+      "method": "POST",
+      "path": "/tasks/quick",
+      "fields": [
+        {"name": "text", "label": "Sentence", "in": "body", "required": true, "placeholder": "Call Ann tomorrow #Work p1"},
+        {"name": "note", "label": "Comment", "in": "body"}
+      ]
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/tasks/{task_id}",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "POST",
+      "path": "/tasks/{task_id}",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "content", "label": "Title", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"},
+        {"name": "due_string", "label": "Due", "in": "body", "placeholder": "tomorrow at 12"}
+      ]
+    },
+    {
+      "id": "task.close",
+      "name": "Complete a task",
+      "method": "POST",
+      "path": "/tasks/{task_id}/close",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.reopen",
+      "name": "Open a task again",
+      "method": "POST",
+      "path": "/tasks/{task_id}/reopen",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/tasks/{task_id}",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.list",
+      "name": "List the active tasks",
+      "method": "GET",
+      "path": "/tasks",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "query"},
+        {"name": "section_id", "label": "Section id", "in": "query"},
+        {"name": "label", "label": "Label", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "task.filter",
+      "name": "Find tasks with a filter",
+      "method": "GET",
+      "path": "/tasks/filter",
+      "fields": [{"name": "query", "label": "Filter", "in": "query", "required": true, "placeholder": "today | overdue"}],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "project.create",
+      "name": "Create a project",
+      "method": "POST",
+      "path": "/projects",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "parent_id", "label": "Parent project id", "in": "body"}
+      ]
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a task",
+      "method": "POST",
+      "path": "/comments",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "body", "required": true},
+        {"name": "content", "label": "Text", "in": "body", "required": true}
+      ]
+    }
+  ]
+}

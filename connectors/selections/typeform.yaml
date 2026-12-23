@@ -1,0 +1,54 @@
+id: typeform
+name: Typeform
+info: |-
+  Reads the forms and the responses of Typeform.
+
+  Make a personal token in the account settings. The form id is in the address of the form.
+spec:
+  url: https://www.typeform.com/developers/openapi.json
+  license: "Typeform Terms, https://www.typeform.com/terms-service"
+  server: /
+source:
+  - {url: "https://www.typeform.com/developers/get-started/personal-access-token/", license: "Typeform Terms, https://www.typeform.com/terms-service"}
+settings:
+  - {name: region, label: Region, options: [api.typeform.com, api.eu.typeform.com, api.typeform.eu], default: api.typeform.com}
+hosts: ["{region}"]
+baseUrl: https://{region}
+color: "#d5d8dc"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Personal token}
+errors: {message: description}
+operations:
+  - form.list: GET /forms
+    name: List the forms
+    fields: {search: Search text, workspace_id: Workspace id}
+    list: items
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: page_size, maxSize: 200}
+  - form.get: GET /forms/{form_id}
+    name: Get a form
+    fields: {form_id: Form id <string>}
+  - response.list: GET /forms/{form_id}/responses
+    name: List the responses of a form
+    info: The newest response comes first.
+    fields: {form_id: Form id <string>, since: "From (2026-01-01T00:00:00Z)", until: "To (2026-02-01T00:00:00Z)", query: Search text}
+    list: items
+    pagination: {next: {last: {param: before, path: token}}, sizeParam: page_size, maxSize: 1000}
+  - response.delete: DELETE /forms/{form_id}/responses
+    name: Delete responses
+    fields: {form_id: Form id <string>, included_response_ids: "Response ids* (a1,b2)"}
+  - form.delete: DELETE /forms/{form_id}
+    name: Delete a form
+    fields: {form_id: Form id <string>}
+triggers:
+  - id: response.new
+    name: New response of a form (polling)
+    fields: [{name: form_id, label: Form id, required: true}]
+    poll:
+      request:
+        method: GET
+        path: /forms/{form_id}/responses
+        query: {since: "{cursor}", sort: "submitted_at,asc", page_size: "1000"}
+        result: items
+      interval: 60
+      cursor: {time: {path: submitted_at, id: [token], overlap: 120, seconds: true}}

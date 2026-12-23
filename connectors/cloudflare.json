@@ -78,7 +78,14 @@
       "path": "/zones/{zone_id}/dns_records",
       "fields": [
         {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
-        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["A"], "placeholder": "A"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"],
+          "placeholder": "A"
+        },
         {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www.example.com"},
         {"name": "content", "label": "Value", "in": "body", "required": true, "placeholder": "203.0.113.7"},
         {"name": "ttl", "label": "TTL in seconds", "in": "body", "type": "number", "placeholder": "1 is automatic"},
@@ -96,7 +103,14 @@
       "fields": [
         {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
         {"name": "dns_record_id", "label": "Record id", "in": "path", "required": true},
-        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["A"], "placeholder": "A"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"],
+          "placeholder": "A"
+        },
         {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www.example.com"},
         {"name": "content", "label": "Value", "in": "body", "placeholder": "203.0.113.7"},
         {"name": "ttl", "label": "TTL in seconds", "in": "body", "type": "number", "placeholder": "1 is automatic"},

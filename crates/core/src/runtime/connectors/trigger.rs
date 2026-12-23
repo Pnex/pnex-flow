@@ -840,7 +840,8 @@ impl TriggerNode {
             let time = value.and_then(Value::as_str).and_then(|t| DateTime::parse_from_rfc3339(t).ok());
             time.map(|t| t.with_timezone(&Utc))
         };
-        let text = |time: DateTime<Utc>| time.to_rfc3339_opts(SecondsFormat::Millis, true);
+        let format = if time.seconds { SecondsFormat::Secs } else { SecondsFormat::Millis };
+        let text = |time: DateTime<Utc>| time.to_rfc3339_opts(format, true);
         let bad = |path: &str| error(format!("{}: an event without `{path}`", self.manifest.name));
         let now = Utc::now();
         let mut cursor = parse(Some(&new.cursor)).unwrap_or(now);

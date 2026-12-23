@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "id": "intercom",
+  "name": "Intercom",
+  "info": "Works with the contacts, the conversations and the tickets of Intercom.\n\nMake an app in the Intercom Developer Hub and copy its access token.",
+  "hosts": ["{region}"],
+  "baseUrl": "https://{region}",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "options": ["api.intercom.io", "api.eu.intercom.io", "api.au.intercom.io"],
+      "default": "api.intercom.io"
+    }
+  ],
+  "headers": {"Intercom-Version": "2.14"},
+  "color": "#a9c8f5",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "errors.0.message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/5b910908fe227659f32c6c986b3944c04043e3a8/descriptions/2.14/api.intercom.io.yaml",
+      "license": "MIT"
+    }
+  ],
+  "operations": [
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {"name": "role", "label": "Role", "in": "body", "options": ["user", "lead"]},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "external_id", "label": "Your id", "in": "body"},
+        {"name": "custom_attributes", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"plan\":\"pro\"}"}
+      ]
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/contacts/{contact_id}",
+      "fields": [{"name": "contact_id", "label": "Contact id", "in": "path", "required": true}]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/contacts/{contact_id}",
+      "fields": [
+        {"name": "contact_id", "label": "Contact id", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "custom_attributes", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"plan\":\"pro\"}"}
+      ]
+    },
+    {
+      "id": "contact.search",
+      "name": "Search contacts",
+      "method": "POST",
+      "path": "/contacts/search",
+      "fields": [
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"field\":\"email\",\"operator\":\"=\",\"value\":\"ann@example.com\"}"
+        }
+      ],
+      "result": "data",
+      "pagination": {
+        "next": {"cursor": {"param": "pagination.starting_after", "path": "pages.next.starting_after"}},
+        "sizeParam": "pagination.per_page",
+        "maxSize": 150
+      }
+    },
+    {
+      "id": "contact.note",
+      "name": "Add a note to a contact",
+      "method": "POST",
+      "path": "/contacts/{contact_id}/notes",
+      "fields": [
+        {"name": "contact_id", "label": "Contact id", "in": "path", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true},
+        {"name": "admin_id", "label": "Author id", "in": "body"}
+      ]
+    },
+    {
+      "id": "contact.tag",
+      "name": "Add a tag to a contact",
+      "method": "POST",
+      "path": "/contacts/{contact_id}/tags",
+      "fields": [
+        {"name": "contact_id", "label": "Contact id", "in": "path", "required": true},
+        {"name": "tag_id", "label": "Tag id", "in": "body", "key": "id", "required": true}
+      ]
+    },
+    {
+      "id": "conversation.get",
+      "name": "Get a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation_id}",
+      "fields": [
+        {"name": "conversation_id", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "display_as", "label": "Format of the text", "in": "query", "options": ["plaintext"]}
+      ]
+    },
+    {
+      "id": "conversation.search",
+      "name": "Search conversations",
+      "method": "POST",
+      "path": "/conversations/search",
+      "fields": [
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"field\":\"created_at\",\"operator\":\">\",\"value\":\"1767225600\"}"
+        }
+      ],
+      "result": "conversations",
+      "pagination": {
+        "next": {"cursor": {"param": "pagination.starting_after", "path": "pages.next.starting_after"}},
+        "sizeParam": "pagination.per_page",
+        "maxSize": 150
+      }
+    },
+    {
+      "id": "conversation.reply",
+      "name": "Answer a conversation",
+      "method": "POST",
+      "path": "/conversations/{conversation_id}/reply",
+      "fields": [
+        {"name": "conversation_id", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "admin_id", "label": "Author id", "in": "body", "required": true},
+        {"name": "message_type", "label": "Type", "in": "body", "required": true, "options": ["comment", "note"]},
+        {"name": "body", "label": "Text", "in": "body", "required": true}
+      ],
+      "body": {"type": "admin"}
+    },
+    {
+      "id": "conversation.close",
+      "name": "Close a conversation",
+      "method": "POST",
+      "path": "/conversations/{conversation_id}/parts",
+      "fields": [
+        {"name": "conversation_id", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "admin_id", "label": "Author id", "in": "body", "required": true},
+        {"name": "body", "label": "Last message", "in": "body"}
+      ],
+      "body": {"type": "admin", "message_type": "close"}
+    },
+    {
+      "id": "ticket.create",
+      "name": "Create a ticket",
+      "method": "POST",
+      "path": "/tickets",
+      "fields": [
+        {"name": "ticket_type_id", "label": "Type id", "in": "body", "required": true},
+        {"name": "contacts", "label": "Contacts", "in": "body", "type": "json", "required": true, "placeholder": "[{\"id\":\"65a1\"}]"},
+        {
+          "name": "ticket_attributes",
+          "label": "Values",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"_default_title_\":\"Help\",\"_default_description_\":\"Text\"}"
+        }
+      ]
+    },
+    {"id": "tag.list", "name": "List the tags", "method": "GET", "path": "/tags", "fields": [], "result": "data"},
+    {"id": "admin.list", "name": "List the teammates", "method": "GET", "path": "/admins", "fields": [], "result": "admins"}
+  ]
+}

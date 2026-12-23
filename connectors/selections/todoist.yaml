@@ -1,0 +1,59 @@
+id: todoist
+name: Todoist
+info: |-
+  Works with the tasks and the projects of Todoist.
+
+  The API token is in the settings `Integrations`, `Developer`.
+spec:
+  url: https://developer.todoist.com/openapi.json
+  license: "Doist Terms of Service, https://doist.com/terms-of-service"
+source:
+  - {url: "https://developer.todoist.com/api/v1/", license: "Doist Terms of Service, https://doist.com/terms-of-service"}
+hosts: [api.todoist.com]
+baseUrl: https://api.todoist.com/api/v1
+color: "#f3b5bb"
+icon: status.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: error}
+pagination: {next: {cursor: {param: cursor, path: next_cursor}}, sizeParam: limit, maxSize: 200}
+operations:
+  - task.create: POST /api/v1/tasks
+    name: Create a task
+    info: "The priority is 1 (normal) to 4 (urgent)."
+    fields: {content: Title, description: Text, project_id: Project id, section_id: Section id, parent_id: Parent task id, labels: 'Labels (["shop"])', priority: Priority, due_string: Due (tomorrow at 12), due_date: Due date (2026-01-31), due_datetime: "Due time (2026-01-31T12:00:00Z)"}
+  - task.quick_add: POST /api/v1/tasks/quick
+    name: Create a task from a sentence
+    fields: {text: "Sentence (Call Ann tomorrow #Work p1)", note: Comment}
+  - task.get: GET /api/v1/tasks/{task_id}
+    name: Get a task
+    fields: {task_id: Task id}
+  - task.update: POST /api/v1/tasks/{task_id}
+    name: Update a task
+    fields: {task_id: Task id, content: Title, description: Text, labels: 'Labels (["shop"])', priority: Priority, due_string: Due (tomorrow at 12)}
+  - task.close: POST /api/v1/tasks/{task_id}/close
+    name: Complete a task
+    fields: {task_id: Task id}
+  - task.reopen: POST /api/v1/tasks/{task_id}/reopen
+    name: Open a task again
+    fields: {task_id: Task id}
+  - task.delete: DELETE /api/v1/tasks/{task_id}
+    name: Delete a task
+    fields: {task_id: Task id}
+  - task.list: GET /api/v1/tasks
+    name: List the active tasks
+    fields: {project_id: Project id, section_id: Section id, label: Label}
+    list: results
+  - task.filter: GET /api/v1/tasks/filter
+    name: Find tasks with a filter
+    fields: {query: "Filter (today | overdue)"}
+    list: results
+  - project.list: GET /api/v1/projects
+    name: List the projects
+    list: results
+  - project.create: POST /api/v1/projects
+    name: Create a project
+    fields: {name: Name, description: Text, parent_id: Parent project id}
+  - comment.create: POST /api/v1/comments
+    name: Comment on a task
+    fields: {task_id: Task id*, content: Text}

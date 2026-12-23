@@ -1,0 +1,74 @@
+id: pipedrive
+name: Pipedrive
+info: |-
+  Works with the deals, the persons, the organizations and the activities of Pipedrive.
+
+  The API token is in the personal preferences of Pipedrive.
+spec:
+  - {url: "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml", license: "Pipedrive Developer Terms, https://www.pipedrive.com/en/marketplace-vendor-agreement"}
+  - {url: "https://developers.pipedrive.com/docs/api/v1/openapi.yaml", license: "Pipedrive Developer Terms, https://www.pipedrive.com/en/marketplace-vendor-agreement"}
+hosts: [api.pipedrive.com]
+baseUrl: https://api.pipedrive.com/api/v2
+color: "#b7d7c4"
+icon: hash.svg
+logins:
+  - {type: header, label: API token, values: {x-api-token: "{token}"}}
+errors: {flag: success, message: error}
+pagination: {next: {cursor: {param: cursor, path: additional_data.next_cursor}}, sizeParam: limit, maxSize: 500}
+operations:
+  - deal.create: POST /deals
+    name: Create a deal
+    fields: {title: Title, value: Value, currency: Currency (EUR), person_id: Person id, org_id: Organization id, stage_id: Stage id, owner_id: Owner id, expected_close_date: Expected end (2026-01-31), custom_fields: Your own fields}
+    result: data
+  - deal.get: GET /deals/{id}
+    name: Get a deal
+    fields: {id: Deal id}
+    result: data
+  - deal.update: PATCH /deals/{id}
+    name: Update a deal
+    fields: {id: Deal id, title: Title, value: Value, status: {label: State, options: [open, won, lost]}, stage_id: Stage id, lost_reason: Reason of the loss, custom_fields: Your own fields}
+    result: data
+  - deal.list: GET /deals
+    name: List the deals
+    fields: {status: "State (open,won)", person_id: Person id, org_id: Organization id, stage_id: Stage id, updated_since: "Changed after (2026-01-01T00:00:00Z)"}
+    list: data
+  - deal.search: GET /deals/search
+    name: Search deals
+    fields: {term: Search text, status: State, exact_match: Exact text}
+    list: data.items
+    pagination: {next: {cursor: {param: cursor, path: additional_data.next_cursor}}, sizeParam: limit, maxSize: 100}
+  - person.create: POST /persons
+    name: Create a person
+    fields: {name: Name*, emails: 'Emails ([{"value":"ann@example.com","primary":true}])', phones: 'Phones ([{"value":"+15551234567","primary":true}])', org_id: Organization id, owner_id: Owner id, custom_fields: Your own fields}
+    result: data
+  - person.get: GET /persons/{id}
+    name: Get a person
+    fields: {id: Person id}
+    result: data
+  - person.update: PATCH /persons/{id}
+    name: Update a person
+    fields: {id: Person id, name: Name, emails: 'Emails ([{"value":"ann@example.com","primary":true}])', phones: 'Phones ([{"value":"+15551234567","primary":true}])', org_id: Organization id, custom_fields: Your own fields}
+    result: data
+  - person.search: GET /persons/search
+    name: Search persons
+    fields: {term: Search text, exact_match: Exact text}
+    list: data.items
+    pagination: {next: {cursor: {param: cursor, path: additional_data.next_cursor}}, sizeParam: limit, maxSize: 100}
+  - organization.create: POST /organizations
+    name: Create an organization
+    fields: {name: Name, owner_id: Owner id, address: 'Address ({"value":"1 Main Street"})', website: Website, custom_fields: Your own fields}
+    result: data
+  - organization.search: GET /organizations/search
+    name: Search organizations
+    fields: {term: Search text, exact_match: Exact text}
+    list: data.items
+    pagination: {next: {cursor: {param: cursor, path: additional_data.next_cursor}}, sizeParam: limit, maxSize: 100}
+  - activity.create: POST /activities
+    name: Create an activity
+    fields: {subject: Subject*, type: Type (call), due_date: Date (2026-01-31), due_time: "Time (14:00)", duration: "Duration (00:30)", deal_id: Deal id, org_id: Organization id, note: Note, done: Done}
+    result: data
+  - note.create: 1:POST /notes
+    name: Create a note
+    baseUrl: https://api.pipedrive.com/v1
+    fields: {content: Text, deal_id: Deal id, person_id: Person id, org_id: Organization id, lead_id: Lead id}
+    result: data

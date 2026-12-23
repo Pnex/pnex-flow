@@ -571,6 +571,9 @@ pub struct TimeCursor {
     pub id: Vec<String>,
     /// The seconds that each request reads again: the service can show an event late.
     pub overlap: u64,
+    /// `{cursor}` has no milliseconds, for a service that does not read them.
+    #[serde(default)]
+    pub seconds: bool,
     /// The age of an event in seconds before the flow gets it, for a time that is not exact.
     #[serde(default)]
     pub delay: u64,

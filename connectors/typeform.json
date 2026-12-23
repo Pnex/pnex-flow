@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": "typeform",
+  "name": "Typeform",
+  "info": "Reads the forms and the responses of Typeform.\n\nMake a personal token in the account settings. The form id is in the address of the form.",
+  "source": [
+    {"url": "https://www.typeform.com/developers/openapi.json", "license": "Typeform Terms, https://www.typeform.com/terms-service"},
+    {
+      "url": "https://www.typeform.com/developers/get-started/personal-access-token/",
+      "license": "Typeform Terms, https://www.typeform.com/terms-service"
+    }
+  ],
+  "hosts": ["{region}"],
+  "baseUrl": "https://{region}",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "options": ["api.typeform.com", "api.eu.typeform.com", "api.typeform.eu"],
+      "default": "api.typeform.com"
+    }
+  ],
+  "color": "#d5d8dc",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Personal token"}],
+  "errors": {"message": "description"},
+  "operations": [
+    {
+      "id": "form.list",
+      "name": "List the forms",
+      "method": "GET",
+      "path": "/forms",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}, {"name": "workspace_id", "label": "Workspace id", "in": "query"}],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "page_size", "maxSize": 200}
+    },
+    {
+      "id": "form.get",
+      "name": "Get a form",
+      "method": "GET",
+      "path": "/forms/{form_id}",
+      "fields": [{"name": "form_id", "label": "Form id", "in": "path", "required": true}]
+    },
+    {
+      "id": "response.list",
+      "name": "List the responses of a form",
+      "method": "GET",
+      "path": "/forms/{form_id}/responses",
+      "info": "The newest response comes first.",
+      "fields": [
+        {"name": "form_id", "label": "Form id", "in": "path", "required": true},
+        {"name": "since", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "until", "label": "To", "in": "query", "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "query", "label": "Search text", "in": "query"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"last": {"param": "before", "path": "token"}}, "sizeParam": "page_size", "maxSize": 1000}
+    },
+    {
+      "id": "response.delete",
+      "name": "Delete responses",
+      "method": "DELETE",
+      "path": "/forms/{form_id}/responses",
+      "fields": [
+        {"name": "form_id", "label": "Form id", "in": "path", "required": true},
+        {"name": "included_response_ids", "label": "Response ids", "in": "query", "required": true, "placeholder": "a1,b2"}
+      ]
+    },
+    {
+      "id": "form.delete",
+      "name": "Delete a form",
+      "method": "DELETE",
+      "path": "/forms/{form_id}",
+      "fields": [{"name": "form_id", "label": "Form id", "in": "path", "required": true}]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "response.new",
+      "name": "New response of a form (polling)",
+      "fields": [{"name": "form_id", "label": "Form id", "required": true}],
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/forms/{form_id}/responses",
+          "query": {"since": "{cursor}", "sort": "submitted_at,asc", "page_size": "1000"},
+          "result": "items"
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "submitted_at", "id": ["token"], "overlap": 120, "seconds": true}}
+      }
+    }
+  ]
+}
