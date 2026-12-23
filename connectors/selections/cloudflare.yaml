@@ -1,0 +1,55 @@
+id: cloudflare
+name: Cloudflare
+info: |-
+  Works with the zones, the DNS records, the cache and the Workers KV of Cloudflare.
+
+  Make an API token with only the permissions that you need, for example `DNS Write` for one zone.
+spec:
+  url: https://raw.githubusercontent.com/cloudflare/api-schemas/194ec6f335455631b89ae8d33a1ceb991831076b/openapi.json
+  license: BSD-3-Clause
+source:
+  - {url: "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/", license: CC BY 4.0}
+hosts: [api.cloudflare.com]
+baseUrl: https://api.cloudflare.com/client/v4
+color: "#f7cf9d"
+icon: white-globe.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {flag: success, message: errors.0.message}
+operations:
+  - zone.list: GET /zones
+    name: List the zones
+    fields: {name: Name (example.com), status: State}
+    list: result
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 50}
+  - record.list: GET /zones/{zone_id}/dns_records
+    name: List the DNS records
+    fields: {zone_id: Zone id, name.exact: "Name (www.example.com)", type: Type <string> (A), content.contains: Part of the value}
+    list: result
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+  - record.create: POST /zones/{zone_id}/dns_records
+    name: Create a DNS record
+    fields: {zone_id: Zone id, type: Type* <string> (A), name: Name* (www.example.com), content: "Value* (203.0.113.7)", ttl: "TTL in seconds (1 is automatic)", proxied: Use the proxy, priority: Priority, comment: Comment}
+    result: result
+  - record.update: PATCH /zones/{zone_id}/dns_records/{dns_record_id}
+    name: Update a DNS record
+    fields: {zone_id: Zone id, dns_record_id: Record id, type: Type* <string> (A), name: Name* (www.example.com), content: "Value (203.0.113.7)", ttl: "TTL in seconds (1 is automatic)", proxied: Use the proxy, comment: Comment}
+    result: result
+  - record.delete: DELETE /zones/{zone_id}/dns_records/{dns_record_id}
+    name: Delete a DNS record
+    fields: {zone_id: Zone id, dns_record_id: Record id}
+  - cache.purge: POST /zones/{zone_id}/purge_cache
+    name: Purge the cache
+    info: Give the files, the hosts or the tags, or purge everything.
+    fields: {zone_id: Zone id, files: 'Files <json> (["https://example.com/a.css"])', hosts: 'Hosts (["www.example.com"])', tags: 'Tags (["a"])', purge_everything: Everything}
+  - kv.get: GET /accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}
+    name: Read a value of Workers KV
+    fields: {account_id: Account id, namespace_id: Namespace id, key_name: Key}
+    response: text
+  - kv.put: PUT /accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}
+    name: Write a value of Workers KV
+    bodyType: multipart
+    fields: {account_id: Account id, namespace_id: Namespace id, key_name: Key, value: Value <string>, expiration_ttl: Life in seconds}
+  - kv.delete: DELETE /accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}
+    name: Delete a value of Workers KV
+    fields: {account_id: Account id, namespace_id: Namespace id, key_name: Key}

@@ -1,0 +1,59 @@
+id: klaviyo
+name: Klaviyo
+info: |-
+  Works with the profiles, the events and the lists of Klaviyo.
+
+  Make a private API key in the settings of the account.
+spec:
+  url: https://raw.githubusercontent.com/klaviyo/openapi/57c06ee5c17155f05fd70f24c40290f058f2a29a/openapi/stable.json
+  license: MIT
+source:
+  - {url: "https://developers.klaviyo.com/en/docs/authenticate_", license: "Klaviyo API Terms of Use, https://www.klaviyo.com/legal/api-terms"}
+hosts: [a.klaviyo.com]
+baseUrl: https://a.klaviyo.com
+headers: {revision: "2026-10-15"}
+color: "#f0c9a8"
+icon: envelope.svg
+logins:
+  - {type: header, label: Private API key, values: {Authorization: "Klaviyo-API-Key {token}"}}
+errors: {message: errors.0.detail}
+operations:
+  - profile.create: POST /api/profiles
+    name: Create a profile
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: profile}}
+    fields: {data.attributes.email: Email, data.attributes.phone_number: Phone (+15551234567), data.attributes.first_name: First name, data.attributes.last_name: Last name, data.attributes.external_id: Your id, data.attributes.properties: 'Properties ({"size":"M"})'}
+    result: data
+  - profile.get: GET /api/profiles/{id}
+    name: Get a profile
+    fields: {id: Profile id}
+    result: data
+  - profile.update: PATCH /api/profiles/{id}
+    name: Update a profile
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: profile}}
+    fields: {id: Profile id, data.id: Profile id again*, data.attributes.email: Email, data.attributes.first_name: First name, data.attributes.last_name: Last name, data.attributes.properties: 'Properties ({"size":"M"})'}
+    result: data
+  - profile.list: GET /api/profiles
+    name: List the profiles
+    fields: {filter: 'Filter (equals(email,"ann@example.com"))'}
+    list: data
+    pagination: {next: {url: links.next}, sizeParam: "page[size]", maxSize: 100}
+  - event.create: POST /api/events
+    name: Record an event
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: event, attributes: {metric: {data: {type: metric}}, profile: {data: {type: profile}}}}}
+    fields: {data.attributes.metric.data.attributes.name: Name of the event* (Placed Order), data.attributes.profile.data.attributes.email: Email*, data.attributes.properties: 'Properties* ({"item":"A1"})', data.attributes.value: Value, data.attributes.time: "Time (2026-01-31T12:00:00Z)", data.attributes.unique_id: Your id of the event}
+  - event.list: GET /api/events
+    name: List the events
+    fields: {filter: "Filter (greater-than(datetime,2026-01-01T00:00:00Z))", sort: Sort by}
+    list: data
+    pagination: {next: {url: links.next}, sizeParam: "page[size]", maxSize: 200}
+  - list.list: GET /api/lists
+    name: List the lists
+    list: data
+    pagination: {next: {url: links.next}, sizeParam: "page[size]", maxSize: 10}
+  - list.add: POST /api/lists/{id}/relationships/profiles
+    name: Add profiles to a list
+    headers: {Content-Type: application/vnd.api+json}
+    fields: {id: List id, data: 'Profiles ([{"type":"profile","id":"01ABC"}])'}

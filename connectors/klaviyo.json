@@ -1,0 +1,178 @@
+{
+  "format": 1,
+  "id": "klaviyo",
+  "name": "Klaviyo",
+  "info": "Works with the profiles, the events and the lists of Klaviyo.\n\nMake a private API key in the settings of the account.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/klaviyo/openapi/57c06ee5c17155f05fd70f24c40290f058f2a29a/openapi/stable.json",
+      "license": "MIT"
+    },
+    {
+      "url": "https://developers.klaviyo.com/en/docs/authenticate_",
+      "license": "Klaviyo API Terms of Use, https://www.klaviyo.com/legal/api-terms"
+    }
+  ],
+  "hosts": ["a.klaviyo.com"],
+  "baseUrl": "https://a.klaviyo.com",
+  "headers": {"revision": "2026-10-15"},
+  "color": "#f0c9a8",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "Private API key", "values": {"Authorization": "Klaviyo-API-Key {token}"}}],
+  "errors": {"message": "errors.0.detail"},
+  "operations": [
+    {
+      "id": "profile.create",
+      "name": "Create a profile",
+      "method": "POST",
+      "path": "/api/profiles",
+      "fields": [
+        {"name": "data_attributes_email", "label": "Email", "in": "body", "key": "data.attributes.email"},
+        {
+          "name": "data_attributes_phone_number",
+          "label": "Phone",
+          "in": "body",
+          "key": "data.attributes.phone_number",
+          "placeholder": "+15551234567"
+        },
+        {"name": "data_attributes_first_name", "label": "First name", "in": "body", "key": "data.attributes.first_name"},
+        {"name": "data_attributes_last_name", "label": "Last name", "in": "body", "key": "data.attributes.last_name"},
+        {"name": "data_attributes_external_id", "label": "Your id", "in": "body", "key": "data.attributes.external_id"},
+        {
+          "name": "data_attributes_properties",
+          "label": "Properties",
+          "in": "body",
+          "key": "data.attributes.properties",
+          "type": "json",
+          "placeholder": "{\"size\":\"M\"}"
+        }
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "profile"}},
+      "result": "data"
+    },
+    {
+      "id": "profile.get",
+      "name": "Get a profile",
+      "method": "GET",
+      "path": "/api/profiles/{id}",
+      "fields": [{"name": "id", "label": "Profile id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "profile.update",
+      "name": "Update a profile",
+      "method": "PATCH",
+      "path": "/api/profiles/{id}",
+      "fields": [
+        {"name": "id", "label": "Profile id", "in": "path", "required": true},
+        {"name": "data_id", "label": "Profile id again", "in": "body", "key": "data.id", "required": true},
+        {"name": "data_attributes_email", "label": "Email", "in": "body", "key": "data.attributes.email"},
+        {"name": "data_attributes_first_name", "label": "First name", "in": "body", "key": "data.attributes.first_name"},
+        {"name": "data_attributes_last_name", "label": "Last name", "in": "body", "key": "data.attributes.last_name"},
+        {
+          "name": "data_attributes_properties",
+          "label": "Properties",
+          "in": "body",
+          "key": "data.attributes.properties",
+          "type": "json",
+          "placeholder": "{\"size\":\"M\"}"
+        }
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "profile"}},
+      "result": "data"
+    },
+    {
+      "id": "profile.list",
+      "name": "List the profiles",
+      "method": "GET",
+      "path": "/api/profiles",
+      "fields": [{"name": "filter", "label": "Filter", "in": "query", "placeholder": "equals(email,\"ann@example.com\")"}],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "event.create",
+      "name": "Record an event",
+      "method": "POST",
+      "path": "/api/events",
+      "fields": [
+        {
+          "name": "data_attributes_metric_data_attributes_name",
+          "label": "Name of the event",
+          "in": "body",
+          "key": "data.attributes.metric.data.attributes.name",
+          "required": true,
+          "placeholder": "Placed Order"
+        },
+        {
+          "name": "data_attributes_profile_data_attributes_email",
+          "label": "Email",
+          "in": "body",
+          "key": "data.attributes.profile.data.attributes.email",
+          "required": true
+        },
+        {
+          "name": "data_attributes_properties",
+          "label": "Properties",
+          "in": "body",
+          "key": "data.attributes.properties",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"item\":\"A1\"}"
+        },
+        {"name": "data_attributes_value", "label": "Value", "in": "body", "key": "data.attributes.value", "type": "number"},
+        {
+          "name": "data_attributes_time",
+          "label": "Time",
+          "in": "body",
+          "key": "data.attributes.time",
+          "placeholder": "2026-01-31T12:00:00Z"
+        },
+        {"name": "data_attributes_unique_id", "label": "Your id of the event", "in": "body", "key": "data.attributes.unique_id"}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "event", "attributes": {"metric": {"data": {"type": "metric"}}, "profile": {"data": {"type": "profile"}}}}}
+    },
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/api/events",
+      "fields": [
+        {"name": "filter", "label": "Filter", "in": "query", "placeholder": "greater-than(datetime,2026-01-01T00:00:00Z)"},
+        {"name": "sort", "label": "Sort by", "in": "query", "options": ["datetime", "-datetime", "timestamp", "-timestamp"]}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 200}
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists",
+      "method": "GET",
+      "path": "/api/lists",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 10}
+    },
+    {
+      "id": "list.add",
+      "name": "Add profiles to a list",
+      "method": "POST",
+      "path": "/api/lists/{id}/relationships/profiles",
+      "fields": [
+        {"name": "id", "label": "List id", "in": "path", "required": true},
+        {
+          "name": "data",
+          "label": "Profiles",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"profile\",\"id\":\"01ABC\"}]"
+        }
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"}
+    }
+  ]
+}

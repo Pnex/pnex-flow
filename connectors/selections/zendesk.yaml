@@ -1,0 +1,82 @@
+id: zendesk
+name: Zendesk
+info: |-
+  Works with the tickets and the users of Zendesk Support.
+
+  The subdomain is the first part of the address: `acme` for `acme.zendesk.com`. An administrator makes the API token.
+spec:
+  url: https://developer.zendesk.com/zendesk/oas.yaml
+  license: "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+  server: /
+source:
+  - {url: "https://developer.zendesk.com/api-reference/introduction/security-and-auth/", license: "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"}
+  - {url: "https://developer.zendesk.com/api-reference/introduction/pagination/", license: "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"}
+settings:
+  - {name: subdomain, label: Subdomain, placeholder: acme}
+hosts: ["{subdomain}.zendesk.com"]
+baseUrl: https://{subdomain}.zendesk.com/api/v2
+color: "#b7d7c4"
+icon: comment.svg
+logins:
+  - {type: basic, label: Email and API token, userLabel: Email, user: "{user}/token"}
+  - {type: bearer, label: OAuth access token}
+errors: {message: description}
+# The documentation of the pages has them, the specification does not.
+documented: [meta.has_more, links.next, next_page]
+pagination: {next: {url: links.next}, sizeParam: "page[size]", maxSize: 100, more: meta.has_more}
+operations:
+  - ticket.create: POST /api/v2/tickets
+    name: Create a ticket
+    fields:
+      ticket.subject: Subject
+      ticket.comment.body: Text*
+      ticket.requester: 'Requester <json> ({"name":"Ann","email":"ann@example.com"})'
+      ticket.priority: Priority
+      ticket.type: Type
+      ticket.tags: 'Tags <json> (["shop"])'
+      ticket.group_id: Group id
+      ticket.assignee_id: Assignee id
+      ticket.custom_fields: 'Your own fields ([{"id":1,"value":"a"}])'
+    result: ticket
+  - ticket.get: GET /api/v2/tickets/{ticket_id}
+    name: Get a ticket
+    fields: {ticket_id: Ticket id}
+    result: ticket
+  - ticket.update: PUT /api/v2/tickets/{ticket_id}
+    name: Update a ticket
+    fields:
+      ticket_id: Ticket id
+      ticket.status: State
+      ticket.priority: Priority
+      ticket.assignee_id: Assignee id
+      ticket.group_id: Group id
+      ticket.tags: 'Tags <json> (["shop"])'
+      ticket.custom_fields: 'Your own fields ([{"id":1,"value":"a"}])'
+    result: ticket
+  - ticket.comment: PUT /api/v2/tickets/{ticket_id}
+    name: Comment on a ticket
+    fields: {ticket_id: Ticket id, ticket.comment.body: Text*, ticket.comment.public: The requester can read it, ticket.status: State}
+    result: ticket
+  - ticket.list: GET /api/v2/tickets
+    name: List the tickets
+    fields: {sort: Sort by (-updated_at)}
+    list: tickets
+  - ticket.comments: GET /api/v2/tickets/{ticket_id}/comments
+    name: List the comments of a ticket
+    fields: {ticket_id: Ticket id}
+    list: comments
+  - search.query: GET /api/v2/search
+    name: Search
+    info: Zendesk gives the first 1000 results only.
+    fields: {query: "Search text (type:ticket status:open)", sort_by: Sort by (created_at), sort_order: {label: Direction, options: [asc, desc]}}
+    list: results
+    pagination: {next: {url: next_page}}
+  - user.put: POST /api/v2/users/create_or_update
+    name: Create or update a user
+    fields: {user.name: Name*, user.email: Email, user.external_id: Your id, user.phone: Phone, user.tags: 'Tags <json> (["shop"])'}
+    result: user
+  - user.search: GET /api/v2/users/search
+    name: Search users
+    fields: {query: "Search text (email:ann@example.com)", external_id: Your id}
+    list: users
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}

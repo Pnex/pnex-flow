@@ -1,0 +1,47 @@
+id: calendly
+name: Calendly
+info: |-
+  Reads the events and the invitees of Calendly.
+
+  Make a personal access token in the settings `Integrations`. `Get the user of the token` gives the address of the user and of the organization, which the other operations need.
+spec:
+  url: https://calendly.stoplight.io/api/v1/projects/calendly/api-docs/nodes/reference/calendly-api/openapi.yaml
+  license: "Calendly Developer Terms, https://calendly.com/legal/developer-terms"
+source:
+  - {url: "https://developer.calendly.com/how-to-authenticate-with-personal-access-tokens", license: "Calendly Developer Terms, https://calendly.com/legal/developer-terms"}
+hosts: [api.calendly.com]
+baseUrl: https://api.calendly.com
+color: "#a9c8f5"
+icon: timer.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: message}
+pagination: {next: {cursor: {param: page_token, path: pagination.next_page_token}}, sizeParam: count, maxSize: 100}
+operations:
+  - user.me: GET /users/me
+    name: Get the user of the token
+    result: resource
+  - event.list: GET /scheduled_events
+    name: List the events
+    fields: {user: "User (https://api.calendly.com/users/AAAA)", organization: Organization, status: State, invitee_email: Email of the invitee, min_start_time: "Start after (2026-01-01T00:00:00Z)", max_start_time: "Start before (2026-02-01T00:00:00Z)", sort: "Sort by (start_time:asc)"}
+    list: collection
+  - event.get: GET /scheduled_events/{uuid}
+    name: Get an event
+    fields: {uuid: Event id}
+    result: resource
+  - event.invitees: GET /scheduled_events/{uuid}/invitees
+    name: List the invitees of an event
+    fields: {uuid: Event id, status: State}
+    list: collection
+  - event.cancel: POST /scheduled_events/{uuid}/cancellation
+    name: Cancel an event
+    fields: {uuid: Event id, reason: Reason}
+  - event_type.list: GET /event_types
+    name: List the event types
+    fields: {user: "User (https://api.calendly.com/users/AAAA)", organization: Organization, active: Only the active ones}
+    list: collection
+  - link.create: POST /scheduling_links
+    name: Create a link for one event
+    body: {max_event_count: 1, owner_type: EventType}
+    fields: {owner: "Event type (https://api.calendly.com/event_types/AAAA)"}
+    result: resource

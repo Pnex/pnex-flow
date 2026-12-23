@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "id": "vercel",
+  "name": "Vercel",
+  "info": "Works with the projects and the deployments of Vercel.\n\nMake a token in the account settings. A project of a team needs the team id.",
+  "source": [
+    {"url": "https://openapi.vercel.sh", "license": "Vercel Terms, https://vercel.com/legal/terms"},
+    {"url": "https://vercel.com/docs/rest-api", "license": "Vercel Terms, https://vercel.com/legal/terms"}
+  ],
+  "hosts": ["api.vercel.com"],
+  "baseUrl": "https://api.vercel.com",
+  "color": "#d5d8dc",
+  "icon": "arrow-in.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "deployment.list",
+      "name": "List the newest deployments",
+      "method": "GET",
+      "path": "/v7/deployments",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "query"},
+        {"name": "target", "label": "Environment", "in": "query", "placeholder": "production"},
+        {"name": "state", "label": "State", "in": "query", "placeholder": "READY,ERROR"},
+        {"name": "limit", "label": "Maximum number of deployments", "in": "query", "type": "number"},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ],
+      "result": "deployments"
+    },
+    {
+      "id": "deployment.get",
+      "name": "Get a deployment",
+      "method": "GET",
+      "path": "/v13/deployments/{deployment}",
+      "fields": [
+        {"name": "deployment", "label": "Deployment id or URL", "in": "path", "required": true},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    },
+    {
+      "id": "deployment.redeploy",
+      "name": "Deploy again",
+      "method": "POST",
+      "path": "/v13/deployments",
+      "fields": [
+        {"name": "name", "label": "Project name", "in": "body", "required": true},
+        {"name": "deploymentId", "label": "Deployment id", "in": "body", "required": true},
+        {"name": "target", "label": "Environment", "in": "body", "placeholder": "production"},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    },
+    {
+      "id": "deployment.cancel",
+      "name": "Cancel a deployment",
+      "method": "PATCH",
+      "path": "/v12/deployments/{id}/cancel",
+      "fields": [
+        {"name": "id", "label": "Deployment id", "in": "path", "required": true},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/v10/projects",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "limit", "label": "Maximum number of projects", "in": "query"},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ],
+      "result": "projects"
+    },
+    {
+      "id": "project.get",
+      "name": "Get a project",
+      "method": "GET",
+      "path": "/v9/projects/{project}",
+      "fields": [
+        {"name": "project", "label": "Project id or name", "in": "path", "required": true},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    },
+    {
+      "id": "variable.list",
+      "name": "List the environment variables of a project",
+      "method": "GET",
+      "path": "/v10/projects/{project}/env",
+      "fields": [
+        {"name": "project", "label": "Project id or name", "in": "path", "required": true},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    },
+    {
+      "id": "variable.create",
+      "name": "Create an environment variable",
+      "method": "POST",
+      "path": "/v10/projects/{project}/env",
+      "fields": [
+        {"name": "project", "label": "Project id or name", "in": "path", "required": true},
+        {"name": "key", "label": "Name", "in": "body", "required": true},
+        {"name": "value", "label": "Value", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["system", "encrypted", "plain", "sensitive"]},
+        {"name": "target", "label": "Environments", "in": "body", "type": "json", "required": true, "placeholder": "[\"production\"]"},
+        {"name": "upsert", "label": "Replace it", "in": "query", "placeholder": "true"},
+        {"name": "team_id", "label": "Team id", "in": "query", "key": "teamId"}
+      ]
+    }
+  ]
+}

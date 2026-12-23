@@ -1,0 +1,74 @@
+id: jira
+name: Jira
+info: |-
+  Works with the issues and the projects of Jira Cloud.
+
+  Make an API token in the security settings of your Atlassian account. The site is the first part of the address: `acme` for `acme.atlassian.net`.
+spec:
+  url: https://developer.atlassian.com/cloud/jira/platform/swagger.v3.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+settings:
+  - {name: site, label: Site, placeholder: acme}
+hosts: ["{site}.atlassian.net"]
+baseUrl: https://{site}.atlassian.net/rest/api/2
+color: "#a9c8f5"
+icon: bridge.svg
+logins:
+  - {type: basic, label: Email and API token, userLabel: Email}
+errors: {message: errorMessages.0}
+operations:
+  - issue.create: POST /rest/api/2/issue
+    name: Create an issue
+    info: '"Other fields" needs the names of the Jira fields, for example `customfield_10010`.'
+    fields: {fields.project.key: "Project key* (ABC)", fields.issuetype.name: "Issue type* (Task)", fields.summary: Summary*, fields.description: Text, fields.labels: 'Labels <json> (["bug"])', fields.priority.name: Priority (High), fields.assignee.id: Assignee account id, fields.parent.key: Parent issue (ABC-1), fields.duedate: Due date (2026-01-31)}
+  - issue.get: GET /rest/api/2/issue/{issueIdOrKey}
+    name: Get an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, fields: "Fields (summary,status)", expand: Expand (changelog)}
+  - issue.update: PUT /rest/api/2/issue/{issueIdOrKey}
+    name: Update an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, fields: 'Fields* <json> @body ({"summary":"New"})', notifyUsers: Send emails}
+  - issue.delete: DELETE /rest/api/2/issue/{issueIdOrKey}
+    name: Delete an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, deleteSubtasks: Delete the subtasks}
+  - issue.search: POST /rest/api/2/search/jql
+    name: Search issues
+    info: The JQL text must have a limit, for example `project = ABC`.
+    fields: {jql: "JQL* (project = ABC ORDER BY created)", fields: 'Fields (["summary","status"])', expand: Expand}
+    list: issues
+    pagination: {next: {cursor: {param: nextPageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 100}
+  - issue.assign: PUT /rest/api/2/issue/{issueIdOrKey}/assignee
+    name: Assign an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, accountId: Account id*}
+  - transition.list: GET /rest/api/2/issue/{issueIdOrKey}/transitions
+    name: List the transitions of an issue
+    result: transitions
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}}
+  - issue.transition: POST /rest/api/2/issue/{issueIdOrKey}/transitions
+    name: Change the status of an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, transition.id: Transition id*}
+  - comment.create: POST /rest/api/2/issue/{issueIdOrKey}/comment
+    name: Comment on an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, body: Text*}
+  - comment.list: GET /rest/api/2/issue/{issueIdOrKey}/comment
+    name: List the comments of an issue
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, orderBy: {label: Sort by, options: [created, "-created"]}}
+    list: comments
+    pagination: {next: {offset: {param: startAt}}, sizeParam: maxResults, maxSize: 100}
+  - attachment.add: POST /rest/api/2/issue/{issueIdOrKey}/attachments
+    name: Attach a file
+    headers: {X-Atlassian-Token: no-check}
+    bodyType: multipart
+    fields: {issueIdOrKey: {label: Issue, name: issue, placeholder: ABC-1}, file: File* <file> @body, filename: File name @filename (report.pdf)}
+  - project.list: GET /rest/api/2/project/search
+    name: List the projects
+    fields: {query: Search text}
+    list: values
+    pagination: {next: {offset: {param: startAt}}, sizeParam: maxResults, maxSize: 50}
+  - user.search: GET /rest/api/2/user/search
+    name: Find users
+    fields: {query: Name or email*}
+    list: true
+    pagination: {next: {offset: {param: startAt}}, sizeParam: maxResults, maxSize: 50}

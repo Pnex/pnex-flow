@@ -1,0 +1,124 @@
+[
+  {
+    "operation": "ticket.create",
+    "fields": {
+      "ticket_subject": {"type": "str", "value": "ticket_subject é&1"},
+      "ticket_comment_body": {"type": "str", "value": "ticket_comment_body é&1"},
+      "ticket_requester": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ticket_priority": {"type": "str", "value": "urgent"},
+      "ticket_type": {"type": "str", "value": "problem"},
+      "ticket_tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "ticket_group_id": {"type": "num", "value": "7"},
+      "ticket_assignee_id": {"type": "num", "value": "7"},
+      "ticket_custom_fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v2/tickets",
+    "query": [],
+    "body": {
+      "ticket": {
+        "subject": "ticket_subject é&1",
+        "comment": {"body": "ticket_comment_body é&1"},
+        "requester": {"a": ["é", 1]},
+        "priority": "urgent",
+        "type": "problem",
+        "tags": ["é", {"a": 1}],
+        "group_id": 7,
+        "assignee_id": 7,
+        "custom_fields": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "ticket.get",
+    "fields": {"ticket_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/tickets/7",
+    "query": []
+  },
+  {
+    "operation": "ticket.update",
+    "fields": {
+      "ticket_id": {"type": "num", "value": "7"},
+      "ticket_status": {"type": "str", "value": "new"},
+      "ticket_priority": {"type": "str", "value": "urgent"},
+      "ticket_assignee_id": {"type": "num", "value": "7"},
+      "ticket_group_id": {"type": "num", "value": "7"},
+      "ticket_tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "ticket_custom_fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/api/v2/tickets/7",
+    "query": [],
+    "body": {
+      "ticket": {"status": "new", "priority": "urgent", "assignee_id": 7, "group_id": 7, "tags": ["é", {"a": 1}], "custom_fields": ["é", {"a": 1}]}
+    }
+  },
+  {
+    "operation": "ticket.comment",
+    "fields": {
+      "ticket_id": {"type": "num", "value": "7"},
+      "ticket_comment_body": {"type": "str", "value": "ticket_comment_body é&1"},
+      "ticket_comment_public": {"type": "bool", "value": "true"},
+      "ticket_status": {"type": "str", "value": "new"}
+    },
+    "method": "PUT",
+    "path": "/api/v2/tickets/7",
+    "query": [],
+    "body": {"ticket": {"comment": {"body": "ticket_comment_body é&1", "public": true}, "status": "new"}}
+  },
+  {
+    "operation": "ticket.list",
+    "fields": {"sort": {"type": "str", "value": "sort é&1"}},
+    "method": "GET",
+    "path": "/api/v2/tickets",
+    "query": [["sort", "sort é&1"], ["page[size]", "1"]]
+  },
+  {
+    "operation": "ticket.comments",
+    "fields": {"ticket_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/tickets/7/comments",
+    "query": [["page[size]", "1"]]
+  },
+  {
+    "operation": "search.query",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "sort_order": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/api/v2/search",
+    "query": [["query", "query é&1"], ["sort_by", "sort_by é&1"], ["sort_order", "asc"]]
+  },
+  {
+    "operation": "user.put",
+    "fields": {
+      "user_name": {"type": "str", "value": "user_name é&1"},
+      "user_email": {"type": "str", "value": "user_email é&1"},
+      "user_external_id": {"type": "str", "value": "user_external_id é&1"},
+      "user_phone": {"type": "str", "value": "user_phone é&1"},
+      "user_tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v2/users/create_or_update",
+    "query": [],
+    "body": {
+      "user": {
+        "name": "user_name é&1",
+        "email": "user_email é&1",
+        "external_id": "user_external_id é&1",
+        "phone": "user_phone é&1",
+        "tags": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "user.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "external_id": {"type": "str", "value": "external_id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/users/search",
+    "query": [["query", "query é&1"], ["external_id", "external_id é&1"], ["per_page", "1"], ["page", "1"]]
+  }
+]

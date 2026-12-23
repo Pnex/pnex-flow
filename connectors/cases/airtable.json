@@ -1,0 +1,110 @@
+[
+  {
+    "operation": "record.list",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "filterByFormula": {"type": "str", "value": "filterByFormula é&1"},
+      "view": {"type": "str", "value": "view é&1"},
+      "cellFormat": {"type": "str", "value": "json"},
+      "timeZone": {"type": "str", "value": "timeZone é&1"},
+      "userLocale": {"type": "str", "value": "userLocale é&1"}
+    },
+    "method": "GET",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261",
+    "query": [
+      ["filterByFormula", "filterByFormula é&1"],
+      ["view", "view é&1"],
+      ["cellFormat", "json"],
+      ["timeZone", "timeZone é&1"],
+      ["userLocale", "userLocale é&1"],
+      ["pageSize", "1"]
+    ]
+  },
+  {
+    "operation": "record.get",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "recordId": {"type": "str", "value": "recordId é&1"}
+    },
+    "method": "GET",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261/recordId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "typecast": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261",
+    "query": [],
+    "body": {"fields": {"a": ["é", 1]}, "typecast": true}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "recordId": {"type": "str", "value": "recordId é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "typecast": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261/recordId%20%C3%A9%261",
+    "query": [],
+    "body": {"fields": {"a": ["é", 1]}, "typecast": true}
+  },
+  {
+    "operation": "record.upsert",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "performUpsert_fieldsToMergeOn": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "typecast": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261",
+    "query": [],
+    "body": {"records": ["é", {"a": 1}], "performUpsert": {"fieldsToMergeOn": ["é", {"a": 1}]}, "typecast": true}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "recordId": {"type": "str", "value": "recordId é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v0/baseId%20%C3%A9%261/table%20%C3%A9%261/recordId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "attachment.add",
+    "fields": {
+      "baseId": {"type": "str", "value": "baseId é&1"},
+      "recordId": {"type": "str", "value": "recordId é&1"},
+      "field": {"type": "str", "value": "field é&1"},
+      "file": {"type": "str", "value": "file é&1"},
+      "filename": {"type": "str", "value": "filename é&1"},
+      "contentType": {"type": "str", "value": "contentType é&1"}
+    },
+    "method": "POST",
+    "path": "/v0/baseId%20%C3%A9%261/recordId%20%C3%A9%261/field%20%C3%A9%261/uploadAttachment",
+    "query": [],
+    "body": {"file": "ZmlsZSDDqSYx", "filename": "filename é&1", "contentType": "contentType é&1"}
+  },
+  {"operation": "base.list", "fields": {}, "method": "GET", "path": "/v0/meta/bases", "query": []},
+  {
+    "operation": "base.schema",
+    "fields": {"baseId": {"type": "str", "value": "baseId é&1"}},
+    "method": "GET",
+    "path": "/v0/meta/bases/baseId%20%C3%A9%261/tables",
+    "query": []
+  }
+]

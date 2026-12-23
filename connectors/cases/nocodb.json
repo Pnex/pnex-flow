@@ -1,0 +1,64 @@
+[
+  {
+    "operation": "record.list",
+    "fields": {
+      "tableId": {"type": "str", "value": "tableId é&1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "fields": {"type": "str", "value": "fields é&1"},
+      "viewId": {"type": "str", "value": "viewId é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records",
+    "query": [["where", "where é&1"], ["sort", "sort é&1"], ["fields", "fields é&1"], ["viewId", "viewId é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "record.get",
+    "fields": {
+      "tableId": {"type": "str", "value": "tableId é&1"},
+      "recordId": {"type": "str", "value": "recordId é&1"},
+      "fields": {"type": "str", "value": "fields é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records/recordId%20%C3%A9%261",
+    "query": [["fields", "fields é&1"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {"tableId": {"type": "str", "value": "tableId é&1"}, "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "record.update",
+    "fields": {"tableId": {"type": "str", "value": "tableId é&1"}, "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "PATCH",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"tableId": {"type": "str", "value": "tableId é&1"}, "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "DELETE",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "record.count",
+    "fields": {"tableId": {"type": "str", "value": "tableId é&1"}, "where": {"type": "str", "value": "where é&1"}},
+    "method": "GET",
+    "path": "/api/v2/tables/tableId%20%C3%A9%261/records/count",
+    "query": [["where", "where é&1"]]
+  },
+  {
+    "operation": "table.list",
+    "fields": {"baseId": {"type": "str", "value": "baseId é&1"}},
+    "method": "GET",
+    "path": "/api/v2/meta/bases/baseId%20%C3%A9%261/tables",
+    "query": []
+  }
+]

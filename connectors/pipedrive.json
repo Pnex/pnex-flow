@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "id": "pipedrive",
+  "name": "Pipedrive",
+  "info": "Works with the deals, the persons, the organizations and the activities of Pipedrive.\n\nThe API token is in the personal preferences of Pipedrive.",
+  "hosts": ["api.pipedrive.com"],
+  "baseUrl": "https://api.pipedrive.com/api/v2",
+  "color": "#b7d7c4",
+  "icon": "hash.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"x-api-token": "{token}"}}],
+  "errors": {"flag": "success", "message": "error"},
+  "source": [
+    {
+      "url": "https://developers.pipedrive.com/docs/api/v1/openapi-v2.yaml",
+      "license": "Pipedrive Developer Terms, https://www.pipedrive.com/en/marketplace-vendor-agreement"
+    },
+    {
+      "url": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+      "license": "Pipedrive Developer Terms, https://www.pipedrive.com/en/marketplace-vendor-agreement"
+    }
+  ],
+  "operations": [
+    {
+      "id": "deal.create",
+      "name": "Create a deal",
+      "method": "POST",
+      "path": "/deals",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "value", "label": "Value", "in": "body", "type": "number"},
+        {"name": "currency", "label": "Currency", "in": "body", "placeholder": "EUR"},
+        {"name": "person_id", "label": "Person id", "in": "body", "type": "number"},
+        {"name": "org_id", "label": "Organization id", "in": "body", "type": "number"},
+        {"name": "stage_id", "label": "Stage id", "in": "body", "type": "number"},
+        {"name": "owner_id", "label": "Owner id", "in": "body", "type": "number"},
+        {"name": "expected_close_date", "label": "Expected end", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "deal.get",
+      "name": "Get a deal",
+      "method": "GET",
+      "path": "/deals/{id}",
+      "fields": [{"name": "id", "label": "Deal id", "in": "path", "type": "number", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "deal.update",
+      "name": "Update a deal",
+      "method": "PATCH",
+      "path": "/deals/{id}",
+      "fields": [
+        {"name": "id", "label": "Deal id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "value", "label": "Value", "in": "body", "type": "number"},
+        {"name": "status", "label": "State", "in": "body", "options": ["open", "won", "lost"]},
+        {"name": "stage_id", "label": "Stage id", "in": "body", "type": "number"},
+        {"name": "lost_reason", "label": "Reason of the loss", "in": "body"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "deal.list",
+      "name": "List the deals",
+      "method": "GET",
+      "path": "/deals",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "placeholder": "open,won"},
+        {"name": "person_id", "label": "Person id", "in": "query", "type": "number"},
+        {"name": "org_id", "label": "Organization id", "in": "query", "type": "number"},
+        {"name": "stage_id", "label": "Stage id", "in": "query", "type": "number"},
+        {"name": "updated_since", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "additional_data.next_cursor"}}, "sizeParam": "limit", "maxSize": 500}
+    },
+    {
+      "id": "deal.search",
+      "name": "Search deals",
+      "method": "GET",
+      "path": "/deals/search",
+      "fields": [
+        {"name": "term", "label": "Search text", "in": "query", "required": true},
+        {"name": "status", "label": "State", "in": "query", "options": ["open", "won", "lost"]},
+        {"name": "exact_match", "label": "Exact text", "in": "query", "type": "boolean"}
+      ],
+      "result": "data.items",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "additional_data.next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "person.create",
+      "name": "Create a person",
+      "method": "POST",
+      "path": "/persons",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"value\":\"ann@example.com\",\"primary\":true}]"
+        },
+        {
+          "name": "phones",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"value\":\"+15551234567\",\"primary\":true}]"
+        },
+        {"name": "org_id", "label": "Organization id", "in": "body", "type": "number"},
+        {"name": "owner_id", "label": "Owner id", "in": "body", "type": "number"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "person.get",
+      "name": "Get a person",
+      "method": "GET",
+      "path": "/persons/{id}",
+      "fields": [{"name": "id", "label": "Person id", "in": "path", "type": "number", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "person.update",
+      "name": "Update a person",
+      "method": "PATCH",
+      "path": "/persons/{id}",
+      "fields": [
+        {"name": "id", "label": "Person id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"value\":\"ann@example.com\",\"primary\":true}]"
+        },
+        {
+          "name": "phones",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"value\":\"+15551234567\",\"primary\":true}]"
+        },
+        {"name": "org_id", "label": "Organization id", "in": "body", "type": "number"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "person.search",
+      "name": "Search persons",
+      "method": "GET",
+      "path": "/persons/search",
+      "fields": [
+        {"name": "term", "label": "Search text", "in": "query", "required": true},
+        {"name": "exact_match", "label": "Exact text", "in": "query", "type": "boolean"}
+      ],
+      "result": "data.items",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "additional_data.next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "organization.create",
+      "name": "Create an organization",
+      "method": "POST",
+      "path": "/organizations",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "owner_id", "label": "Owner id", "in": "body", "type": "number"},
+        {"name": "address", "label": "Address", "in": "body", "type": "json", "placeholder": "{\"value\":\"1 Main Street\"}"},
+        {"name": "website", "label": "Website", "in": "body"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "organization.search",
+      "name": "Search organizations",
+      "method": "GET",
+      "path": "/organizations/search",
+      "fields": [
+        {"name": "term", "label": "Search text", "in": "query", "required": true},
+        {"name": "exact_match", "label": "Exact text", "in": "query", "type": "boolean"}
+      ],
+      "result": "data.items",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "additional_data.next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "activity.create",
+      "name": "Create an activity",
+      "method": "POST",
+      "path": "/activities",
+      "fields": [
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "placeholder": "call"},
+        {"name": "due_date", "label": "Date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "due_time", "label": "Time", "in": "body", "placeholder": "14:00"},
+        {"name": "duration", "label": "Duration", "in": "body", "placeholder": "00:30"},
+        {"name": "deal_id", "label": "Deal id", "in": "body", "type": "number"},
+        {"name": "org_id", "label": "Organization id", "in": "body", "type": "number"},
+        {"name": "note", "label": "Note", "in": "body"},
+        {"name": "done", "label": "Done", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "note.create",
+      "name": "Create a note",
+      "method": "POST",
+      "path": "/notes",
+      "baseUrl": "https://api.pipedrive.com/v1",
+      "fields": [
+        {"name": "content", "label": "Text", "in": "body", "required": true},
+        {"name": "deal_id", "label": "Deal id", "in": "body", "type": "number"},
+        {"name": "person_id", "label": "Person id", "in": "body", "type": "number"},
+        {"name": "org_id", "label": "Organization id", "in": "body", "type": "number"},
+        {"name": "lead_id", "label": "Lead id", "in": "body"}
+      ],
+      "result": "data"
+    }
+  ]
+}

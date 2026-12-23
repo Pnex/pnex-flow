@@ -1,0 +1,102 @@
+id: hubspot
+name: HubSpot
+info: |-
+  Works with the contacts, the companies, the deals, the tickets and the notes of the HubSpot CRM.
+
+  Make a private app or a service key with the scopes of the objects that you use. The properties have the internal names of HubSpot, for example `firstname`.
+spec:
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Contacts/Rollouts/424/2026-03/contacts.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Companies/Rollouts/424/2026-03/companies.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Deals/Rollouts/424/2026-03/deals.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Tickets/Rollouts/424/2026-03/tickets.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Notes/Rollouts/424/2026-03/notes.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+  - {url: "https://raw.githubusercontent.com/HubSpot/HubSpot-public-api-spec-collection/93455bc0131abe179e1c28d58963567406887e6e/PublicApiSpecs/CRM/Associations/Rollouts/130902/2026-03/associations.json", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+source:
+  - {url: "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/overview", license: "HubSpot Developer Terms, https://legal.hubspot.com/developer-terms"}
+hosts: [api.hubapi.com]
+baseUrl: https://api.hubapi.com
+color: "#f3c0a5"
+icon: hash.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: message}
+pagination: {next: {cursor: {param: after, path: paging.next.after}}, sizeParam: limit, maxSize: 100}
+operations:
+  - contact.create: POST /crm/objects/2026-03/contacts
+    name: Create a contact
+    body: {associations: []}
+    fields: {properties: 'Properties ({"email":"ann@example.com","firstname":"Ann"})', associations: {label: Associations, required: false, placeholder: '[{"to":{"id":"1"},"types":[{"associationCategory":"HUBSPOT_DEFINED","associationTypeId":1}]}]'}}
+  - contact.get: GET /crm/objects/2026-03/contacts/{contactId}
+    name: Get a contact
+    fields: {contactId: Contact id, properties: "Properties (email,firstname)", associations: "Associations (companies)", idProperty: "Property of the id (email)"}
+  - contact.update: PATCH /crm/objects/2026-03/contacts/{contactId}
+    name: Update a contact
+    fields: {contactId: Contact id, properties: 'Properties ({"email":"ann@example.com","firstname":"Ann"})', idProperty: "Property of the id (email)"}
+  - contact.search: POST /crm/objects/2026-03/contacts/search
+    name: Search contacts
+    info: HubSpot gives the first 10000 results only.
+    body: {filterGroups: [], sorts: [], properties: []}
+    fields: {query: Search text, filterGroups: {label: Filters, required: false, placeholder: '[{"filters":[{"propertyName":"createdate","operator":"GTE","value":"2026-01-01"}]}]'}, properties: {label: Properties, required: false, placeholder: '["email"]'}, sorts: {label: Sort by, required: false, placeholder: '[{"propertyName":"createdate","direction":"DESCENDING"}]'}}
+    list: results
+    pagination: {next: {cursor: {param: after, path: paging.next.after}}, sizeParam: limit, maxSize: 200}
+  - company.create: POST /crm/objects/2026-03/companies
+    name: Create a company
+    body: {associations: []}
+    fields: {properties: 'Properties ({"name":"Acme","domain":"acme.example"})', associations: {label: Associations, required: false, placeholder: '[{"to":{"id":"1"},"types":[{"associationCategory":"HUBSPOT_DEFINED","associationTypeId":1}]}]'}}
+  - company.get: GET /crm/objects/2026-03/companies/{companyId}
+    name: Get a company
+    fields: {companyId: Company id, properties: "Properties (name,domain)", associations: "Associations (contacts)"}
+  - company.update: PATCH /crm/objects/2026-03/companies/{companyId}
+    name: Update a company
+    fields: {companyId: Company id, properties: 'Properties ({"name":"Acme","domain":"acme.example"})'}
+  - company.search: POST /crm/objects/2026-03/companies/search
+    name: Search companies
+    info: HubSpot gives the first 10000 results only.
+    body: {filterGroups: [], sorts: [], properties: []}
+    fields: {query: Search text, filterGroups: {label: Filters, required: false, placeholder: '[{"filters":[{"propertyName":"createdate","operator":"GTE","value":"2026-01-01"}]}]'}, properties: {label: Properties, required: false, placeholder: '["name"]'}, sorts: {label: Sort by, required: false, placeholder: '[{"propertyName":"createdate","direction":"DESCENDING"}]'}}
+    list: results
+    pagination: {next: {cursor: {param: after, path: paging.next.after}}, sizeParam: limit, maxSize: 200}
+  - deal.create: POST /crm/objects/2026-03/0-3
+    name: Create a deal
+    body: {associations: []}
+    fields: {properties: 'Properties ({"dealname":"Order 12","amount":"100"})', associations: {label: Associations, required: false, placeholder: '[{"to":{"id":"1"},"types":[{"associationCategory":"HUBSPOT_DEFINED","associationTypeId":1}]}]'}}
+  - deal.get: GET /crm/objects/2026-03/0-3/{dealId}
+    name: Get a deal
+    fields: {dealId: Deal id, properties: "Properties (dealname,amount)", associations: "Associations (contacts)"}
+  - deal.update: PATCH /crm/objects/2026-03/0-3/{dealId}
+    name: Update a deal
+    fields: {dealId: Deal id, properties: 'Properties ({"dealname":"Order 12","amount":"100"})'}
+  - deal.search: POST /crm/objects/2026-03/0-3/search
+    name: Search deals
+    info: HubSpot gives the first 10000 results only.
+    body: {filterGroups: [], sorts: [], properties: []}
+    fields: {query: Search text, filterGroups: {label: Filters, required: false, placeholder: '[{"filters":[{"propertyName":"createdate","operator":"GTE","value":"2026-01-01"}]}]'}, properties: {label: Properties, required: false, placeholder: '["dealname"]'}, sorts: {label: Sort by, required: false, placeholder: '[{"propertyName":"createdate","direction":"DESCENDING"}]'}}
+    list: results
+    pagination: {next: {cursor: {param: after, path: paging.next.after}}, sizeParam: limit, maxSize: 200}
+  - ticket.create: POST /crm/objects/2026-03/tickets
+    name: Create a ticket
+    body: {associations: []}
+    fields: {properties: 'Properties ({"subject":"Help","hs_pipeline_stage":"1"})', associations: {label: Associations, required: false, placeholder: '[{"to":{"id":"1"},"types":[{"associationCategory":"HUBSPOT_DEFINED","associationTypeId":1}]}]'}}
+  - ticket.get: GET /crm/objects/2026-03/tickets/{ticketId}
+    name: Get a ticket
+    fields: {ticketId: Ticket id, properties: "Properties (subject,content)", associations: "Associations (contacts)"}
+  - ticket.update: PATCH /crm/objects/2026-03/tickets/{ticketId}
+    name: Update a ticket
+    fields: {ticketId: Ticket id, properties: 'Properties ({"subject":"Help","hs_pipeline_stage":"1"})'}
+  - ticket.search: POST /crm/objects/2026-03/tickets/search
+    name: Search tickets
+    info: HubSpot gives the first 10000 results only.
+    body: {filterGroups: [], sorts: [], properties: []}
+    fields: {query: Search text, filterGroups: {label: Filters, required: false, placeholder: '[{"filters":[{"propertyName":"createdate","operator":"GTE","value":"2026-01-01"}]}]'}, properties: {label: Properties, required: false, placeholder: '["subject"]'}, sorts: {label: Sort by, required: false, placeholder: '[{"propertyName":"createdate","direction":"DESCENDING"}]'}}
+    list: results
+    pagination: {next: {cursor: {param: after, path: paging.next.after}}, sizeParam: limit, maxSize: 200}
+  - contact.delete: DELETE /crm/objects/2026-03/contacts/{contactId}
+    name: Archive a contact
+    fields: {contactId: Contact id}
+  - note.create: POST /crm/objects/2026-03/notes
+    name: Create a note
+    body: {associations: []}
+    fields: {properties.hs_note_body: Text* <string>, properties.hs_timestamp: "Time* <string> (2026-01-31T12:00:00Z)", associations: {label: Associations, required: false, placeholder: '[{"to":{"id":"1"},"types":[{"associationCategory":"HUBSPOT_DEFINED","associationTypeId":202}]}]'}}
+  - association.create: PUT /crm/objects/2026-03/{fromObjectType}/{fromObjectId}/associations/default/{toObjectType}/{toObjectId}
+    name: Associate two objects
+    fields: {fromObjectType: From type (contacts), fromObjectId: From id, toObjectType: To type (companies), toObjectId: To id}

@@ -1,0 +1,60 @@
+id: woocommerce
+name: WooCommerce
+info: |-
+  Works with the orders, the products and the customers of a WooCommerce shop.
+
+  Make a key in `WooCommerce`, `Settings`, `Advanced`, `REST API`. The shop must use HTTPS and permalinks.
+source:
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#introduction", license: Apache-2.0}
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#authentication", license: Apache-2.0}
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#orders", license: Apache-2.0}
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#products", license: Apache-2.0}
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#customers", license: Apache-2.0}
+  - {url: "https://woocommerce.github.io/woocommerce-rest-api-docs/#order-notes", license: Apache-2.0}
+settings:
+  - {name: server, label: Address of the shop, placeholder: "https://shop.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/wp-json/wc/v3"
+color: "#c9b8e8"
+icon: hash.svg
+logins:
+  - {type: basic, label: Consumer key and secret, userLabel: Consumer key}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - order.list: GET /orders
+    name: List the orders
+    fields: {status: {label: State, options: [any, pending, processing, on-hold, completed, cancelled, refunded, failed, trash]}, after: "Created after (2026-01-01T00:00:00)", modified_after: "Changed after (2026-01-01T00:00:00)", customer: Customer id <number>, search: Search text}
+    list: true
+  - order.get: GET /orders/{id}
+    name: Get an order
+    fields: {id: Order id}
+  - order.create: POST /orders
+    name: Create an order
+    fields: {customer_id: Customer id <number>, line_items: 'Items* <json> ([{"product_id":93,"quantity":2}])', billing: 'Billing address <json> ({"first_name":"Ann","email":"ann@example.com"})', shipping: 'Shipping address <json> ({"first_name":"Ann"})', payment_method: Payment method (bacs), set_paid: Paid <boolean>, status: {label: State, options: [pending, processing, on-hold, completed, cancelled, refunded, failed]}, customer_note: Note of the customer}
+  - order.update: PUT /orders/{id}
+    name: Update an order
+    fields: {id: Order id, status: {label: State, options: [pending, processing, on-hold, completed, cancelled, refunded, failed]}, customer_note: Note of the customer, meta_data: 'Your data <json> ([{"key":"a","value":"1"}])'}
+  - order.note: POST /orders/{id}/notes
+    name: Add a note to an order
+    fields: {id: Order id, note: Text*, customer_note: Send it to the customer <boolean>}
+  - product.list: GET /products
+    name: List the products
+    fields: {search: Search text, sku: SKU, status: {label: State, options: [any, draft, pending, private, publish]}, modified_after: "Changed after (2026-01-01T00:00:00)"}
+    list: true
+  - product.get: GET /products/{id}
+    name: Get a product
+    fields: {id: Product id}
+  - product.create: POST /products
+    name: Create a product
+    fields: {name: Name*, type: {label: Type, options: [simple, grouped, external, variable]}, regular_price: Price (21.99), description: Description, short_description: Short description, sku: SKU, manage_stock: Manage the stock <boolean>, stock_quantity: Stock <number>, categories: 'Categories <json> ([{"id":9}])', images: 'Images <json> ([{"src":"https://example.com/a.jpg"}])', status: {label: State, options: [draft, pending, private, publish]}}
+  - product.update: PUT /products/{id}
+    name: Update a product
+    fields: {id: Product id, name: Name, regular_price: Price (21.99), sale_price: Sale price (19.99), stock_quantity: Stock <number>, status: {label: State, options: [draft, pending, private, publish]}, description: Description}
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {email: Email, search: Search text, role: {label: Role, options: [all, administrator, editor, author, contributor, subscriber, customer, shop_manager]}}
+    list: true
+  - customer.create: POST /customers
+    name: Create a customer
+    fields: {email: Email*, first_name: First name, last_name: Last name, billing: 'Billing address <json> ({"phone":"555"})'}

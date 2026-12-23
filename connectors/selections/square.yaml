@@ -1,0 +1,61 @@
+id: square
+name: Square
+info: |-
+  Works with the customers, the payments and the orders of Square.
+
+  Make an application in the Square Developer Console. The host `connect.squareupsandbox.com` is for tests: it does not move money. An amount is in the smallest unit of the currency.
+spec:
+  url: https://raw.githubusercontent.com/square/connect-api-specification/1bf7ef5bb41fd5700809c690f1847e31b4d92437/api.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://developer.squareup.com/docs/build-basics/access-tokens", license: "Square Developer Terms, https://squareup.com/legal/general/developers"}
+settings:
+  - {name: host, label: Host, options: [connect.squareup.com, connect.squareupsandbox.com], default: connect.squareup.com}
+hosts: ["{host}"]
+baseUrl: https://{host}
+color: "#d5d8dc"
+icon: hash.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: errors.0.detail}
+operations:
+  - customer.create: POST /v2/customers
+    name: Create a customer
+    fields: {given_name: First name, family_name: Last name, email_address: Email, phone_number: Phone, company_name: Company, note: Note, reference_id: Your id}
+    result: customer
+  - customer.get: GET /v2/customers/{customer_id}
+    name: Get a customer
+    fields: {customer_id: Customer id}
+    result: customer
+  - customer.search: POST /v2/customers/search
+    name: Search customers
+    fields: {query: 'Query ({"filter":{"email_address":{"exact":"ann@example.com"}}})'}
+    list: customers
+    pagination: {next: {cursor: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 100}
+  - payment.list: GET /v2/payments
+    name: List the payments
+    fields: {begin_time: "From (2026-01-01T00:00:00Z)", end_time: "To (2026-02-01T00:00:00Z)", location_id: Location id}
+    list: payments
+    pagination: {next: {cursor: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 100}
+  - payment.get: GET /v2/payments/{payment_id}
+    name: Get a payment
+    fields: {payment_id: Payment id}
+    result: payment
+  - payment.refund: POST /v2/refunds
+    name: Refund a payment
+    fields: {idempotency_key: Key against double refunds, payment_id: Payment id*, amount_money.amount: Amount* (1000), amount_money.currency: Currency* (EUR), reason: Reason}
+    result: refund
+  - order.search: POST /v2/orders/search
+    name: Search orders
+    fields: {location_ids: 'Location ids* (["L1"])', query: 'Query ({"filter":{"state_filter":{"states":["OPEN"]}}})'}
+    list: orders
+    pagination: {next: {cursor: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 1000}
+  - catalog.list: GET /v2/catalog/list
+    name: List the catalog
+    fields: {types: "Types (ITEM,CATEGORY)"}
+    list: objects
+    pagination: {next: {cursor: {param: cursor, path: cursor}}}
+  - location.list: GET /v2/locations
+    name: List the locations
+    result: locations

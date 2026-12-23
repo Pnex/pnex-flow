@@ -1,0 +1,198 @@
+{
+  "format": 1,
+  "id": "monday",
+  "name": "monday.com",
+  "info": "Works with the boards and the items of monday.com, with its GraphQL API.\n\nThe personal token is in the developer area of your profile. The column values are a JSON text: `{\"status\":{\"label\":\"Done\"}}`.",
+  "source": [
+    {
+      "url": "https://api.monday.com/v2/get_schema?format=sdl&version=2026-10",
+      "license": "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"
+    },
+    {
+      "url": "https://developer.monday.com/api-reference/docs/authentication",
+      "license": "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"
+    },
+    {
+      "url": "https://developer.monday.com/api-reference/docs/api-versioning",
+      "license": "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"
+    }
+  ],
+  "hosts": ["api.monday.com"],
+  "baseUrl": "https://api.monday.com",
+  "headers": {"API-Version": "2026-10"},
+  "color": "#f3b5bb",
+  "icon": "status.svg",
+  "logins": [{"type": "header", "label": "Personal API token", "values": {"Authorization": "{token}"}}],
+  "errors": {"list": "errors", "message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "item.create",
+      "name": "Create an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [
+        {"name": "variables_board_id", "label": "Board id", "in": "body", "key": "variables.board_id", "required": true},
+        {"name": "variables_group_id", "label": "Group id", "in": "body", "key": "variables.group_id"},
+        {"name": "variables_item_name", "label": "Name", "in": "body", "key": "variables.item_name", "required": true},
+        {
+          "name": "variables_column_values",
+          "label": "Column values",
+          "in": "body",
+          "key": "variables.column_values",
+          "placeholder": "{\"status\":{\"label\":\"Done\"}}"
+        },
+        {
+          "name": "variables_create_labels_if_missing",
+          "label": "Create the missing labels",
+          "in": "body",
+          "key": "variables.create_labels_if_missing",
+          "type": "boolean"
+        }
+      ],
+      "body": {
+        "query": "mutation($board_id: ID!, $group_id: String, $item_name: String!, $column_values: JSON, $create_labels_if_missing: Boolean) { create_item(board_id: $board_id, group_id: $group_id, item_name: $item_name, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }"
+      },
+      "result": "data.create_item"
+    },
+    {
+      "id": "item.get",
+      "name": "Get an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [{"name": "variables_id", "label": "Item id", "in": "body", "key": "variables.id", "required": true}],
+      "body": {
+        "query": "query($id: ID!) { items(ids: [$id]) { id name state url created_at updated_at group { id title } column_values { id type text value } board { id name } } }"
+      },
+      "result": "data.items.0"
+    },
+    {
+      "id": "item.update",
+      "name": "Change the columns of an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [
+        {"name": "variables_board_id", "label": "Board id", "in": "body", "key": "variables.board_id", "required": true},
+        {"name": "variables_item_id", "label": "Item id", "in": "body", "key": "variables.item_id", "required": true},
+        {
+          "name": "variables_column_values",
+          "label": "Column values",
+          "in": "body",
+          "key": "variables.column_values",
+          "required": true,
+          "placeholder": "{\"status\":{\"label\":\"Done\"}}"
+        },
+        {
+          "name": "variables_create_labels_if_missing",
+          "label": "Create the missing labels",
+          "in": "body",
+          "key": "variables.create_labels_if_missing",
+          "type": "boolean"
+        }
+      ],
+      "body": {
+        "query": "mutation($board_id: ID!, $item_id: ID!, $column_values: JSON!, $create_labels_if_missing: Boolean) { change_multiple_column_values(board_id: $board_id, item_id: $item_id, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }"
+      },
+      "result": "data.change_multiple_column_values"
+    },
+    {
+      "id": "item.move",
+      "name": "Move an item to a group",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [
+        {"name": "variables_item_id", "label": "Item id", "in": "body", "key": "variables.item_id", "required": true},
+        {"name": "variables_group_id", "label": "Group id", "in": "body", "key": "variables.group_id", "required": true}
+      ],
+      "body": {"query": "mutation($item_id: ID!, $group_id: String!) { move_item_to_group(item_id: $item_id, group_id: $group_id) { id } }"},
+      "result": "data.move_item_to_group"
+    },
+    {
+      "id": "item.archive",
+      "name": "Archive an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [{"name": "variables_item_id", "label": "Item id", "in": "body", "key": "variables.item_id", "required": true}],
+      "body": {"query": "mutation($item_id: ID!) { archive_item(item_id: $item_id) { id } }"},
+      "result": "data.archive_item"
+    },
+    {
+      "id": "item.delete",
+      "name": "Delete an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [{"name": "variables_item_id", "label": "Item id", "in": "body", "key": "variables.item_id", "required": true}],
+      "body": {"query": "mutation($item_id: ID!) { delete_item(item_id: $item_id) { id } }"},
+      "result": "data.delete_item"
+    },
+    {
+      "id": "subitem.create",
+      "name": "Create a subitem",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [
+        {"name": "variables_parent_item_id", "label": "Item id", "in": "body", "key": "variables.parent_item_id", "required": true},
+        {"name": "variables_item_name", "label": "Name", "in": "body", "key": "variables.item_name", "required": true},
+        {
+          "name": "variables_column_values",
+          "label": "Column values",
+          "in": "body",
+          "key": "variables.column_values",
+          "placeholder": "{\"status\":{\"label\":\"Done\"}}"
+        }
+      ],
+      "body": {
+        "query": "mutation($parent_item_id: ID!, $item_name: String!, $column_values: JSON) { create_subitem(parent_item_id: $parent_item_id, item_name: $item_name, column_values: $column_values) { id name url } }"
+      },
+      "result": "data.create_subitem"
+    },
+    {
+      "id": "update.create",
+      "name": "Comment on an item",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [
+        {"name": "variables_item_id", "label": "Item id", "in": "body", "key": "variables.item_id", "required": true},
+        {"name": "variables_body", "label": "Text", "in": "body", "key": "variables.body", "required": true, "placeholder": "HTML"}
+      ],
+      "body": {"query": "mutation($item_id: ID!, $body: String!) { create_update(item_id: $item_id, body: $body) { id body } }"},
+      "result": "data.create_update"
+    },
+    {
+      "id": "board.items",
+      "name": "List the items of a board",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [{"name": "variables_board_id", "label": "Board id", "in": "body", "key": "variables.board_id", "required": true}],
+      "body": {
+        "query": "query($board_id: ID!, $limit: Int!, $cursor: String) { boards(ids: [$board_id]) { items_page(limit: $limit, cursor: $cursor) { cursor items { id name state url created_at updated_at group { id title } column_values { id type text value } } } } }"
+      },
+      "result": "data.boards.0.items_page.items",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.cursor", "path": "data.boards.0.items_page.cursor"}},
+        "sizeParam": "variables.limit",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "board.get",
+      "name": "Get the groups and the columns of a board",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [{"name": "variables_board_id", "label": "Board id", "in": "body", "key": "variables.board_id", "required": true}],
+      "body": {
+        "query": "query($board_id: ID!) { boards(ids: [$board_id]) { id name url description groups { id title } columns { id title type } } }"
+      },
+      "result": "data.boards.0"
+    },
+    {
+      "id": "board.list",
+      "name": "List the boards",
+      "method": "POST",
+      "path": "/v2",
+      "fields": [],
+      "body": {"query": "query($limit: Int, $page: Int) { boards(limit: $limit, page: $page) { id name state url } }"},
+      "result": "data.boards",
+      "pagination": {"next": {"page": {"param": "variables.page", "start": 1}}, "sizeParam": "variables.limit", "maxSize": 100}
+    }
+  ]
+}

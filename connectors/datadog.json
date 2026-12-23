@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "id": "datadog",
+  "name": "Datadog",
+  "info": "Works with the events, the monitors and the metrics of Datadog.\n\nSelect the site of your account. The operations that read need an application key.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/DataDog/datadog-api-client-python/305059ce4bb822964580a3f389ce6a70da420900/.generator/schemas/v1/openapi.yaml",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://docs.datadoghq.com/api/latest/authentication/",
+      "license": "Datadog documentation, https://www.datadoghq.com/legal/terms/"
+    }
+  ],
+  "hosts": ["api.{site}"],
+  "baseUrl": "https://api.{site}",
+  "settings": [
+    {
+      "name": "site",
+      "label": "Site",
+      "options": ["datadoghq.com", "us3.datadoghq.com", "us5.datadoghq.com", "ap1.datadoghq.com", "ap2.datadoghq.com", "datadoghq.eu", "ddog-gov.com"],
+      "default": "datadoghq.com"
+    }
+  ],
+  "color": "#c9b8e8",
+  "icon": "alert.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "API key and application key",
+      "userLabel": "Application key",
+      "values": {"DD-API-KEY": "{token}", "DD-APPLICATION-KEY": "{user}"}
+    }
+  ],
+  "errors": {"message": "errors.0"},
+  "operations": [
+    {
+      "id": "event.create",
+      "name": "Send an event",
+      "method": "POST",
+      "path": "/api/v1/events",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {
+          "name": "alert_type",
+          "label": "Type",
+          "in": "body",
+          "options": ["error", "warning", "info", "success", "user_update", "recommendation", "snapshot"]
+        },
+        {"name": "priority", "label": "Priority", "in": "body", "options": ["normal", "low"]},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"env:prod\"]"},
+        {"name": "host", "label": "Host", "in": "body"},
+        {"name": "aggregation_key", "label": "Aggregation key", "in": "body"}
+      ],
+      "result": "event"
+    },
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/api/v1/events",
+      "fields": [
+        {"name": "start", "label": "From", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"},
+        {"name": "end", "label": "To", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"},
+        {"name": "tags", "label": "Tags", "in": "query", "placeholder": "env:prod"},
+        {"name": "priority", "label": "Priority", "in": "query", "options": ["normal", "low"]}
+      ],
+      "result": "events"
+    },
+    {
+      "id": "monitor.list",
+      "name": "List the monitors",
+      "method": "GET",
+      "path": "/api/v1/monitor",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "monitor_tags", "label": "Tags", "in": "query", "placeholder": "team:web"}
+      ],
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "page_size", "maxSize": 1000}
+    },
+    {
+      "id": "monitor.get",
+      "name": "Get a monitor",
+      "method": "GET",
+      "path": "/api/v1/monitor/{monitor_id}",
+      "fields": [
+        {"name": "monitor_id", "label": "Monitor id", "in": "path", "type": "number", "required": true},
+        {"name": "group_states", "label": "States of the groups", "in": "query", "placeholder": "alert,warn"}
+      ]
+    },
+    {
+      "id": "monitor.create",
+      "name": "Create a monitor",
+      "method": "POST",
+      "path": "/api/v1/monitor",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": [
+            "composite",
+            "event alert",
+            "log alert",
+            "metric alert",
+            "process alert",
+            "query alert",
+            "rum alert",
+            "service check",
+            "synthetics alert",
+            "trace-analytics alert",
+            "slo alert",
+            "event-v2 alert",
+            "audit alert",
+            "ci-pipelines alert",
+            "ci-tests alert",
+            "error-tracking alert",
+            "database-monitoring alert",
+            "network-performance alert",
+            "cost alert",
+            "data-quality alert",
+            "network-path alert",
+            "data-jobs alert",
+            "llm-observability alert"
+          ]
+        },
+        {"name": "query", "label": "Query", "in": "body", "required": true, "placeholder": "avg(last_5m):avg:system.cpu.user{*} > 90"},
+        {"name": "message", "label": "Message", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"team:web\"]"},
+        {"name": "options", "label": "Options", "in": "body", "type": "json", "placeholder": "{\"thresholds\":{\"critical\":90}}"}
+      ]
+    },
+    {
+      "id": "monitor.delete",
+      "name": "Delete a monitor",
+      "method": "DELETE",
+      "path": "/api/v1/monitor/{monitor_id}",
+      "fields": [{"name": "monitor_id", "label": "Monitor id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "metric.query",
+      "name": "Read a metric",
+      "method": "GET",
+      "path": "/api/v1/query",
+      "fields": [
+        {"name": "from", "label": "From", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"},
+        {"name": "to", "label": "To", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"},
+        {"name": "query", "label": "Query", "in": "query", "required": true, "placeholder": "avg:system.cpu.user{*}"}
+      ],
+      "result": "series"
+    },
+    {
+      "id": "host.list",
+      "name": "List the hosts",
+      "method": "GET",
+      "path": "/api/v1/hosts",
+      "fields": [{"name": "filter", "label": "Search text", "in": "query"}],
+      "result": "host_list",
+      "pagination": {"next": {"offset": {"param": "start"}}, "sizeParam": "count", "maxSize": 1000}
+    },
+    {
+      "id": "host.mute",
+      "name": "Mute a host",
+      "method": "POST",
+      "path": "/api/v1/host/{host}/mute",
+      "fields": [
+        {"name": "host", "label": "Host", "in": "path", "required": true},
+        {"name": "end", "label": "End", "in": "body", "type": "number", "placeholder": "Unix time"},
+        {"name": "message", "label": "Message", "in": "body"}
+      ]
+    },
+    {
+      "id": "host.unmute",
+      "name": "Unmute a host",
+      "method": "POST",
+      "path": "/api/v1/host/{host}/unmute",
+      "fields": [{"name": "host", "label": "Host", "in": "path", "required": true}]
+    }
+  ]
+}

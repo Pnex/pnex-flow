@@ -18,6 +18,9 @@ use crate::runtime::nodes::{BaseGlobalNodeState, GlobalNodeBehavior};
 /// An access token is renewed this long before its end, in seconds.
 const MARGIN: u64 = 60;
 
+/// The access token of a `client` login, and its end in Unix seconds.
+type ClientToken = (String, Option<u64>);
+
 /// Without `Debug`: it holds secrets.
 #[derive(Clone)]
 pub(super) struct AccountNode {
@@ -25,13 +28,24 @@ pub(super) struct AccountNode {
     engine: WeakEngine,
     /// The key in the credentials store, `None` without credentials or in a subflow.
     key: Option<String>,
+    /// The one of the registry, or its [`Manifest::resolve`] with the settings of this Account.
     pub manifest: Arc<Manifest>,
     /// The index of the login in the Manifest.
     login: usize,
     /// The credentials of the user, with the `${NAME}` settings replaced.
     token: String,
+    user: String,
     pub client_id: String,
     client_secret: String,
+    /// The token of a `client` login and its end. It is not stored: a new one costs one request.
+    client_token: Arc<tokio::sync::Mutex<Option<ClientToken>>>,
+}
+
+/// The credentials of one request.
+#[derive(Default)]
+pub(super) struct Auth {
+    pub headers: Vec<(String, String)>,
+    pub query: Vec<(String, String)>,
 }
 
 impl FlowsElement for AccountNode {
@@ -96,6 +110,16 @@ impl AccountNode {
                 PnexFlowError::NotSupported(format!("{}: unknown login `{auth}` of an Account", manifest.name))
             })?,
         };
+        let wrong = |e: String| error(format!("{} Account {}: {e}", manifest.name, config.id));
+        let settings = match config.rest.get("settings") {
+            None | Some(Value::Null) => Map::new(),
+            Some(settings) => settings.as_object().cloned().ok_or_else(|| wrong("bad `settings`".to_owned()))?,
+        };
+        let manifest = if settings.is_empty() && manifest.settings.is_empty() {
+            manifest.clone()
+        } else {
+            Arc::new(manifest.resolve(&settings).map_err(wrong)?)
+        };
         let credential = |name: &str| {
             let value = config.rest.get("credentials").and_then(|c| c.get(name)).and_then(Value::as_str);
             value.unwrap_or_default().trim().to_owned()
@@ -113,8 +137,10 @@ impl AccountNode {
             key: engine.credentials_key(&config.id),
             login,
             token: credential("token"),
+            user: credential("user"),
             client_id: credential("clientId"),
             client_secret: credential("clientSecret"),
+            client_token: Default::default(),
             manifest,
         }))
     }
@@ -123,9 +149,13 @@ impl AccountNode {
         &self.manifest.logins[self.login]
     }
 
+    fn is_client(&self) -> bool {
+        matches!(self.login(), Login::Client(_))
+    }
+
     fn oauth2(&self) -> Option<&OAuth2> {
         match self.login() {
-            Login::Oauth2(oauth2) => Some(oauth2),
+            Login::Oauth2(oauth2) | Login::Client(oauth2) => Some(oauth2),
             _ => None,
         }
     }
@@ -148,7 +178,15 @@ impl AccountNode {
             if self.token.is_empty() {
                 return Err(error(format!("{}: the Account has no token", self.manifest.name)));
             }
+            if self.user.is_empty()
+                && let Some(label) = self.login().user_label()
+            {
+                return Err(error(format!("{}: the Account has no value for `{label}`", self.manifest.name)));
+            }
             return Ok(self.token.clone());
+        }
+        if self.is_client() {
+            return self.client_token("").await;
         }
         let Some(token) = self.stored("accessToken")? else {
             return Err(error(format!(
@@ -163,13 +201,38 @@ impl AccountNode {
         Ok(token)
     }
 
+    /// The token of a `client` login: a new one instead of `old`, or when it ends soon. The requests
+    /// that wait at the same time share it.
+    async fn client_token(&self, old: &str) -> crate::Result<String> {
+        if self.client_id.is_empty() || self.client_secret.is_empty() {
+            return Err(error(format!("{}: the Account has no client id or no client secret", self.manifest.name)));
+        }
+        let mut cached = self.client_token.lock().await;
+        if let Some((token, ends)) = cached.as_ref()
+            && token != old
+            && ends.is_none_or(|ends| ends > unix_now() + MARGIN)
+        {
+            return Ok(token.clone());
+        }
+        let oauth2 = self.oauth2().expect("a client login");
+        let scope = oauth2.scopes.join(&oauth2.scope_separator);
+        let mut fields = vec![("grant_type", "client_credentials")];
+        fields.extend((!scope.is_empty()).then_some(("scope", scope.as_str())));
+        let (_, access_token, ends) = self.request_token(&fields).await?;
+        *cached = Some((access_token.clone(), ends));
+        Ok(access_token)
+    }
+
     pub fn can_refresh(&self) -> bool {
-        self.oauth2().is_some() && matches!(self.stored("refreshToken"), Ok(Some(_)))
+        self.is_client() || self.oauth2().is_some() && matches!(self.stored("refreshToken"), Ok(Some(_)))
     }
 
     /// Renew the access token `old`, and give the new one. The requests that wait at the same time
     /// share one refresh: a service can accept a refresh token only once.
     pub async fn refresh(&self, old: &str) -> crate::Result<String> {
+        if self.is_client() {
+            return self.client_token(old).await;
+        }
         let (account, old) = (self.clone(), old.to_owned());
         // A task of its own: a node that stops must not lose the new refresh token.
         let task = tokio::spawn(async move {
@@ -180,7 +243,7 @@ impl AccountNode {
             }
             let refresh_token = account.stored("refreshToken")?.unwrap_or_default();
             let fields = [("grant_type", "refresh_token"), ("refresh_token", refresh_token.as_str())];
-            account.request_token(&fields).await
+            account.save_token(&fields).await
         });
         task.await.map_err(|e| error(e.to_string()))?
     }
@@ -191,11 +254,11 @@ impl AccountNode {
         fields.extend(verifier.map(|v| ("code_verifier", v)));
         let lock = refresh_lock(&self.id());
         let _one_at_a_time = lock.lock().await;
-        self.request_token(&fields).await.map(drop)
+        self.save_token(&fields).await.map(drop)
     }
 
-    /// One request to the token URL (RFC 6749 §3.2). It saves the tokens and gives the access token.
-    async fn request_token(&self, fields: &[(&str, &str)]) -> crate::Result<String> {
+    /// One request to the token URL (RFC 6749 §3.2): the reply, the access token and its end.
+    async fn request_token(&self, fields: &[(&str, &str)]) -> crate::Result<(Value, String, Option<u64>)> {
         let name = &self.manifest.name;
         let oauth2 = self.oauth2().ok_or_else(|| error(format!("{name}: the Account does not use OAuth2")))?;
         let mut fields: Vec<(&str, &str)> = fields.to_vec();
@@ -208,12 +271,10 @@ impl AccountNode {
                 fields.extend([("client_id", self.client_id.as_str()), ("client_secret", self.client_secret.as_str())]);
             }
             ClientAuth::Basic => {
-                use base64::Engine as _;
                 // RFC 6749 §2.3.1: the id and the secret are form-encoded first.
                 let encode = |text: &str| url::form_urlencoded::byte_serialize(text.as_bytes()).collect::<String>();
                 let pair = format!("{}:{}", encode(&self.client_id), encode(&self.client_secret));
-                let basic = base64::engine::general_purpose::STANDARD.encode(pair);
-                headers.push(("Authorization".to_owned(), format!("Basic {basic}")));
+                headers.push(("Authorization".to_owned(), format!("Basic {}", base64(&pair))));
             }
         }
         let (kind, body) = match oauth2.token_body {
@@ -243,16 +304,23 @@ impl AccountNode {
                 response.status
             )));
         };
+        let access_token = access_token.to_owned();
+        let ends = reply.get("expires_in").and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()));
+        Ok((reply, access_token, ends.map(|seconds| unix_now() + seconds)))
+    }
+
+    /// Get the tokens of an `oauth2` login and save them. The result is the access token.
+    async fn save_token(&self, fields: &[(&str, &str)]) -> crate::Result<String> {
+        let name = &self.manifest.name;
+        let (reply, access_token, ends) = self.request_token(fields).await?;
         let mut changes = Map::new();
         changes.insert("accessToken".to_owned(), json!(access_token));
         // A service without rotation does not send the refresh token again.
-        if let Some(refresh_token) = text("refresh_token") {
+        if let Some(refresh_token) = reply.get("refresh_token").and_then(Value::as_str).filter(|v| !v.is_empty()) {
             changes.insert("refreshToken".to_owned(), json!(refresh_token));
         }
-        let ends = reply.get("expires_in").and_then(|v| v.as_u64().or_else(|| v.as_str()?.parse().ok()));
-        changes.insert("expiresAt".to_owned(), json!(ends.map(|s| (unix_now() + s).to_string()).unwrap_or_default()));
-        let (engine, key, access_token) =
-            (self.engine()?, self.key.clone().unwrap_or_default(), access_token.to_owned());
+        changes.insert("expiresAt".to_owned(), json!(ends.map(|ends| ends.to_string()).unwrap_or_default()));
+        let (engine, key) = (self.engine()?, self.key.clone().unwrap_or_default());
         let saved = tokio::task::spawn_blocking(move || engine.update_node_credentials(&key, changes)).await?;
         if let Err(e) = saved {
             // The token is in memory, so the flow continues.
@@ -272,11 +340,70 @@ impl AccountNode {
         Ok(hex::encode(aws_lc_rs::hmac::sign(&key, format!("pnex-flow webhook {node}").as_bytes())))
     }
 
+    /// The headers and the parameters that carry the credentials. A `path` login has none.
+    pub fn auth(&self, token: &str) -> crate::Result<Auth> {
+        let fill = |template: &str| template.replace("{user}", &self.user).replace("{token}", token);
+        let fill_all = |values: &indexmap::IndexMap<String, String>| -> Vec<(String, String)> {
+            values.iter().map(|(name, template)| (name.clone(), fill(template))).collect()
+        };
+        let auth = match self.login() {
+            Login::Path { .. } => Auth::default(),
+            Login::Header(placed) => Auth { headers: fill_all(&placed.values), ..Default::default() },
+            Login::Query(placed) => Auth { query: fill_all(&placed.values), ..Default::default() },
+            Login::Basic(basic) => {
+                let user = fill(&basic.user);
+                // RFC 7617 §2: the first `:` ends the user name.
+                if user.contains(':') {
+                    return Err(error(format!("{}: the user name has a `:`", self.manifest.name)));
+                }
+                let pair = format!("{user}:{}", fill(&basic.password));
+                Auth {
+                    headers: vec![("Authorization".to_owned(), format!("Basic {}", base64(&pair)))],
+                    ..Default::default()
+                }
+            }
+            Login::Client(OAuth2 { token_header: Some(name), .. }) => {
+                Auth { headers: vec![(name.clone(), token.to_owned())], ..Default::default() }
+            }
+            Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
+                Auth { headers: vec![("Authorization".to_owned(), format!("Bearer {token}"))], ..Default::default() }
+            }
+        };
+        if !auth.headers.iter().all(|(_, value)| value.bytes().all(|b| matches!(b, b' '..=b'~'))) {
+            return Err(error(format!("{}: the token has a character that is not permitted", self.manifest.name)));
+        }
+        Ok(auth)
+    }
+
+    /// `baseUrl` with the credentials that it has a place for.
+    pub fn base_url(&self, token: &str) -> String {
+        let encode = |text| super::executor::encode(text, ":");
+        self.manifest.base_url.replace("{token}", &encode(token)).replace("{user}", &encode(&self.user))
+    }
+
     /// `text` without the credentials of the Account: a service can repeat them in an error.
     pub fn redact(&self, text: &str, token: &str) -> String {
-        let secrets = [token, self.token.as_str(), self.client_secret.as_str()];
-        secrets.into_iter().filter(|s| !s.is_empty()).fold(text.to_owned(), |text, s| text.replace(s, "***"))
+        let mut secrets: Vec<String> = [token, &self.token, &self.client_secret].map(str::to_owned).into();
+        // The user name of a `basic` login is not a secret, but the header of the login is.
+        match self.login() {
+            Login::Basic(_) => {
+                let headers = self.auth(token).map(|auth| auth.headers).unwrap_or_default();
+                secrets.extend(headers.iter().filter_map(|(_, value)| value.strip_prefix("Basic ").map(str::to_owned)));
+            }
+            _ => secrets.push(self.user.clone()),
+        }
+        let encoded: Vec<String> = secrets.iter().map(|s| super::executor::encode(s, "")).collect();
+        // The longest one first: one secret can be a part of another one.
+        secrets.extend(encoded);
+        secrets.retain(|s| !s.is_empty());
+        secrets.sort_by_key(|s| std::cmp::Reverse(s.len()));
+        secrets.iter().fold(text.to_owned(), |text, s| text.replace(s.as_str(), "***"))
     }
+}
+
+fn base64(text: &str) -> String {
+    use base64::Engine as _;
+    base64::engine::general_purpose::STANDARD.encode(text)
 }
 
 /// The lock of the token requests of an Account. A deploy makes a new node for the same Account,

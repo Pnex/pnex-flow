@@ -14,8 +14,12 @@ use crate::runtime::engine::Engine;
 use crate::runtime::nodes::{MetaNode, NodeFactory, NodeKind};
 
 mod account;
+#[cfg(test)]
+mod catalog_tests;
 mod editor;
 mod executor;
+#[cfg(test)]
+mod format_tests;
 mod manifest;
 mod node;
 mod oauth2;
@@ -66,10 +70,13 @@ pub(crate) fn meta_nodes(manifest: &Manifest) -> &'static [&'static MetaNode] {
     if manifest.triggers.is_empty() { &metas[..2] } else { metas }
 }
 
-/// The credentials of an Account. The editor sets the first three, the OAuth2 login the others.
-pub(crate) fn credential_fields() -> Map<String, Value> {
+/// The credentials of an Account. The editor sets the first four, the OAuth2 login the others. The
+/// editor shows the user of a `basic` login. For another login it is a second secret.
+pub(crate) fn credential_fields(manifest: &Manifest) -> Map<String, Value> {
+    let is_name = manifest.logins.iter().any(|l| matches!(l, manifest::Login::Basic(_)) && l.user_label().is_some());
     [
         ("token", "password"),
+        ("user", if is_name { "text" } else { "password" }),
         ("clientId", "text"),
         ("clientSecret", "password"),
         ("accessToken", "password"),

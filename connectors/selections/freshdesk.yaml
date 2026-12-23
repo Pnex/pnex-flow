@@ -1,0 +1,51 @@
+id: freshdesk
+name: Freshdesk
+info: |-
+  Works with the tickets and the contacts of Freshdesk.
+
+  The API key is in the profile settings. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).
+source:
+  - {url: "https://developers.freshdesk.com/api/", license: "Freshworks API Terms, https://www.freshworks.com/api-terms/"}
+settings:
+  - {name: domain, label: Name of the account, placeholder: my-company}
+hosts: ["{domain}.freshdesk.com"]
+baseUrl: https://{domain}.freshdesk.com/api/v2
+color: "#c8e6c0"
+icon: comment.svg
+logins:
+  - {type: basic, label: API key, user: "{token}", password: X}
+errors: {message: description}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - ticket.create: POST /tickets
+    name: Create a ticket
+    fields: {email: Email of the requester*, name: Name of the requester, subject: Subject*, description: Text* (HTML), status: Status* <number> (2), priority: Priority* <number> (1), type: Type, tags: 'Tags <json> (["shop"])', cc_emails: 'Copy to <json> (["bob@example.com"])', group_id: Group id <number>, responder_id: Agent id <number>, custom_fields: 'Your own fields <json> ({"cf_a":"1"})'}
+  - ticket.get: GET /tickets/{id}
+    name: Get a ticket
+    fields: {id: Ticket id, include: "Also give (conversations,requester)"}
+  - ticket.update: PUT /tickets/{id}
+    name: Update a ticket
+    fields: {id: Ticket id, status: Status <number> (4), priority: Priority <number> (1), group_id: Group id <number>, responder_id: Agent id <number>, tags: 'Tags <json> (["shop"])', custom_fields: 'Your own fields <json> ({"cf_a":"1"})'}
+  - ticket.reply: POST /tickets/{id}/reply
+    name: Reply to a ticket
+    fields: {id: Ticket id, body: Text* (HTML), cc_emails: 'Copy to <json> (["bob@example.com"])'}
+  - ticket.note: POST /tickets/{id}/notes
+    name: Add a note to a ticket
+    fields: {id: Ticket id, body: Text* (HTML), private: Private <boolean>}
+  - ticket.list: GET /tickets
+    name: List the tickets
+    info: Without a date, Freshdesk gives the tickets of the last 30 days.
+    fields: {updated_since: "Changed after (2026-01-01T00:00:00Z)", email: Email of the requester, order_by: {label: Sort by, options: [created_at, due_by, updated_at, status]}, order_type: {label: Order, options: [asc, desc]}, include: "Also give (requester,description)"}
+    list: true
+  - ticket.search: GET /search/tickets
+    name: Search tickets
+    info: 30 tickets for each page, 10 pages maximum. The query is in double quotes.
+    fields: {query: 'Query* ("status:2 AND priority:4")', page: Page <number>}
+    result: results
+  - contact.create: POST /contacts
+    name: Create a contact
+    fields: {name: Name*, email: Email*, phone: Phone, company_id: Company id <number>, description: Description}
+  - contact.list: GET /contacts
+    name: List the contacts
+    fields: {email: Email, phone: Phone, updated_since: "Changed after (2026-01-01T00:00:00Z)"}
+    list: true

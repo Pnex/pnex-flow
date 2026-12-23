@@ -1,0 +1,67 @@
+[
+  {
+    "operation": "row.list",
+    "fields": {
+      "table_id": {"type": "num", "value": "7"},
+      "search": {"type": "str", "value": "search é&1"},
+      "order_by": {"type": "str", "value": "order_by é&1"},
+      "filters": {"type": "str", "value": "filters é&1"},
+      "view_id": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/database/rows/table/7/",
+    "query": [
+      ["user_field_names", "true"],
+      ["search", "search é&1"],
+      ["order_by", "order_by é&1"],
+      ["filters", "filters é&1"],
+      ["view_id", "7"],
+      ["size", "1"]
+    ]
+  },
+  {
+    "operation": "row.get",
+    "fields": {"table_id": {"type": "num", "value": "7"}, "row_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/database/rows/table/7/7/",
+    "query": [["user_field_names", "true"]]
+  },
+  {
+    "operation": "row.create",
+    "fields": {
+      "table_id": {"type": "num", "value": "7"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "before": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/database/rows/table/7/",
+    "query": [["user_field_names", "true"], ["before", "7"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "row.update",
+    "fields": {
+      "table_id": {"type": "num", "value": "7"},
+      "row_id": {"type": "num", "value": "7"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/database/rows/table/7/7/",
+    "query": [["user_field_names", "true"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "row.delete",
+    "fields": {"table_id": {"type": "num", "value": "7"}, "row_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/database/rows/table/7/7/",
+    "query": []
+  },
+  {
+    "operation": "field.list",
+    "fields": {"table_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/database/fields/table/7/",
+    "query": []
+  }
+]

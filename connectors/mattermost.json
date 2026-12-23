@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "id": "mattermost",
+  "name": "Mattermost",
+  "info": "Works with the posts, the channels and the files of your Mattermost server.\n\nMake a personal access token or a bot account in Mattermost.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/mattermost/mattermost/cfff53559be7961acf1ecb3a7dee0c1cbd4a1d7a/api/v4/source/introduction.yaml",
+      "license": "Mattermost license, https://github.com/mattermost/mattermost/blob/master/LICENSE.txt"
+    },
+    {
+      "url": "https://developers.mattermost.com/integrate/reference/personal-access-token/",
+      "license": "Mattermost documentation, https://developers.mattermost.com/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v4",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://mattermost.example.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "post.create",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/posts",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "body", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true},
+        {"name": "root_id", "label": "Answer to the message", "in": "body"},
+        {"name": "file_ids", "label": "File ids", "in": "body", "type": "json", "placeholder": "[\"a1\"]"},
+        {"name": "props", "label": "Properties", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "post.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/posts/{post_id}",
+      "fields": [{"name": "post_id", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.update",
+      "name": "Change a message",
+      "method": "PUT",
+      "path": "/posts/{post_id}/patch",
+      "fields": [
+        {"name": "post_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "post.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/posts/{post_id}",
+      "fields": [{"name": "post_id", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "reaction.add",
+      "name": "Add a reaction",
+      "method": "POST",
+      "path": "/reactions",
+      "fields": [
+        {"name": "user_id", "label": "User id", "in": "body", "required": true},
+        {"name": "post_id", "label": "Message id", "in": "body", "required": true},
+        {"name": "emoji_name", "label": "Emoji", "in": "body", "required": true, "placeholder": "tada"}
+      ]
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/files",
+      "info": "Give the id of the result to `Send a message`.",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "body", "required": true},
+        {"name": "files", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "File name", "in": "filename", "placeholder": "report.pdf"}
+      ],
+      "bodyType": "multipart",
+      "result": "file_infos"
+    },
+    {
+      "id": "channel.create",
+      "name": "Create a channel",
+      "method": "POST",
+      "path": "/channels",
+      "fields": [
+        {"name": "team_id", "label": "Team id", "in": "body", "required": true},
+        {"name": "name", "label": "Name in the address", "in": "body", "required": true},
+        {"name": "display_name", "label": "Name", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["O", "P"]},
+        {"name": "purpose", "label": "Purpose", "in": "body"},
+        {"name": "header", "label": "Header", "in": "body"}
+      ]
+    },
+    {
+      "id": "channel.direct",
+      "name": "Open a direct channel",
+      "method": "POST",
+      "path": "/channels/direct",
+      "fields": [{"name": "users", "label": "The two user ids", "in": "content", "type": "json", "required": true, "placeholder": "[\"a1\",\"b2\"]"}]
+    },
+    {
+      "id": "channel.by_name",
+      "name": "Find a channel",
+      "method": "GET",
+      "path": "/teams/name/{team_name}/channels/name/{channel_name}",
+      "fields": [
+        {"name": "team_name", "label": "Team", "in": "path", "required": true},
+        {"name": "channel_name", "label": "Channel", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "channel.list",
+      "name": "List the public channels",
+      "method": "GET",
+      "path": "/teams/{team_id}/channels",
+      "fields": [{"name": "team_id", "label": "Team id", "in": "path", "required": true}],
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "user.by_name",
+      "name": "Find a user by name",
+      "method": "GET",
+      "path": "/users/username/{username}",
+      "fields": [{"name": "username", "label": "Username", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.by_email",
+      "name": "Find a user by email",
+      "method": "GET",
+      "path": "/users/email/{email}",
+      "fields": [{"name": "email", "label": "Email", "in": "path", "required": true}]
+    }
+  ]
+}

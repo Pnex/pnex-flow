@@ -1,0 +1,41 @@
+id: netlify
+name: Netlify
+info: |-
+  Works with the sites, the deploys and the forms of Netlify.
+
+  Make a personal access token in the user settings.
+spec:
+  url: https://open-api.netlify.com/swagger.json
+  license: MIT
+source:
+  - {url: "https://docs.netlify.com/api/get-started/", license: "Netlify Terms of Use, https://www.netlify.com/legal/terms-of-use/"}
+hosts: [api.netlify.com]
+baseUrl: https://api.netlify.com/api/v1
+color: "#a8dcd9"
+icon: white-globe.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: message}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+operations:
+  - site.list: GET /sites
+    name: List the sites
+    fields: {name: Name, filter: Show}
+    list: true
+  - site.get: GET /sites/{site_id}
+    name: Get a site
+    fields: {site_id: Site id or domain}
+  - deploy.list: GET /sites/{site_id}/deploys
+    name: List the deploys of a site
+    fields: {site_id: Site id or domain, state: State, branch: Branch, production: Only production}
+    list: true
+  - deploy.get: GET /deploys/{deploy_id}
+    name: Get a deploy
+    fields: {deploy_id: Deploy id}
+  - form.list: GET /sites/{site_id}/forms
+    name: List the forms of a site
+    fields: {site_id: Site id or domain}
+  - submission.list: GET /forms/{form_id}/submissions
+    name: List the submissions of a form
+    fields: {form_id: Form id}
+    list: true

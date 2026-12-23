@@ -1,0 +1,55 @@
+id: trello
+name: Trello
+info: |-
+  Works with the boards, the lists and the cards of Trello.
+
+  The API key is at trello.com/power-ups/admin. The link `Token` on the same page gives the token.
+spec:
+  url: https://developer.atlassian.com/cloud/trello/swagger.v3.json
+  license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+source:
+  - {url: "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+hosts: [api.trello.com]
+baseUrl: https://api.trello.com/1
+color: "#a9c8f5"
+icon: batch.svg
+logins:
+  - {type: query, label: API key and token, userLabel: API key, values: {key: "{user}", token: "{token}"}}
+errors: {message: message}
+operations:
+  - card.create: POST /cards
+    name: Create a card
+    fields: {idList: List id, name: Title, desc: Text, due: "Due date (2026-01-31T12:00:00Z)", idLabels: "Label ids (a1,b2)", idMembers: "Member ids (a1,b2)", pos: {label: Place, type: string, options: [top, bottom]}, urlSource: URL to attach}
+  - card.get: GET /cards/{id}
+    name: Get a card
+    fields: {id: Card id}
+  - card.update: PUT /cards/{id}
+    name: Update or move a card
+    fields: {id: Card id, name: Title, desc: Text, idList: List id, due: "Due date (2026-01-31T12:00:00Z)", dueComplete: Done, closed: Archived, idLabels: "Label ids (a1,b2)"}
+  - card.delete: DELETE /cards/{id}
+    name: Delete a card
+    fields: {id: Card id}
+  - card.comment: POST /cards/{id}/actions/comments
+    name: Comment on a card
+    fields: {id: Card id, text: Text}
+  - card.attach: POST /cards/{id}/attachments
+    name: Attach a URL to a card
+    fields: {id: Card id, url: URL* <string>, name: Name}
+  - board.list: GET /members/{id}/boards
+    name: List the boards of a member
+    fields: {id: Member (me), filter: Show}
+  - board.lists: GET /boards/{id}/lists
+    name: List the lists of a board
+    fields: {id: Board id, filter: Show}
+  - board.cards: GET /boards/{id}/cards
+    name: List the cards of a board
+    fields: {id: Board id}
+  - list.create: POST /lists
+    name: Create a list
+    fields: {name: Name, idBoard: Board id, pos: {label: Place, type: string, options: [top, bottom]}}
+  - list.cards: GET /lists/{id}/cards
+    name: List the cards of a list
+    fields: {id: List id}
+  - search.query: GET /search
+    name: Search
+    fields: {query: "Search text (is:open due:week)", idBoards: {label: Board ids, options: [], placeholder: mine}, modelTypes: "Types (cards,boards)", cards_limit: Maximum number of cards}

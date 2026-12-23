@@ -1,0 +1,89 @@
+id: monday
+name: monday.com
+info: |-
+  Works with the boards and the items of monday.com, with its GraphQL API.
+
+  The personal token is in the developer area of your profile. The column values are a JSON text: `{"status":{"label":"Done"}}`.
+spec:
+  url: https://api.monday.com/v2/get_schema?format=sdl&version=2026-10
+  graphql: true
+  license: "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"
+source:
+  - {url: "https://developer.monday.com/api-reference/docs/authentication", license: "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"}
+  - {url: "https://developer.monday.com/api-reference/docs/api-versioning", license: "monday.com Developer Terms, https://monday.com/l/legal/developer-terms/"}
+hosts: [api.monday.com]
+baseUrl: https://api.monday.com
+headers: {API-Version: 2026-10}
+color: "#f3b5bb"
+icon: status.svg
+logins:
+  - {type: header, label: Personal API token, values: {Authorization: "{token}"}}
+errors: {list: errors, message: errors.0.message}
+operations:
+  - item.create: POST /v2
+    name: Create an item
+    body:
+      query: 'mutation($board_id: ID!, $group_id: String, $item_name: String!, $column_values: JSON, $create_labels_if_missing: Boolean) { create_item(board_id: $board_id, group_id: $group_id, item_name: $item_name, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }'
+    fields: {variables.board_id: Board id*, variables.group_id: Group id, variables.item_name: Name*, variables.column_values: 'Column values <string> ({"status":{"label":"Done"}})', variables.create_labels_if_missing: Create the missing labels <boolean>}
+    result: data.create_item
+  - item.get: POST /v2
+    name: Get an item
+    body:
+      query: 'query($id: ID!) { items(ids: [$id]) { id name state url created_at updated_at group { id title } column_values { id type text value } board { id name } } }'
+    fields: {variables.id: 'Item id* <string>'}
+    result: data.items.0
+  - item.update: POST /v2
+    name: Change the columns of an item
+    body:
+      query: 'mutation($board_id: ID!, $item_id: ID!, $column_values: JSON!, $create_labels_if_missing: Boolean) { change_multiple_column_values(board_id: $board_id, item_id: $item_id, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }'
+    fields: {variables.board_id: Board id*, variables.item_id: Item id*, variables.column_values: 'Column values* <string> ({"status":{"label":"Done"}})', variables.create_labels_if_missing: Create the missing labels <boolean>}
+    result: data.change_multiple_column_values
+  - item.move: POST /v2
+    name: Move an item to a group
+    body:
+      query: 'mutation($item_id: ID!, $group_id: String!) { move_item_to_group(item_id: $item_id, group_id: $group_id) { id } }'
+    fields: {variables.item_id: Item id*, variables.group_id: Group id*}
+    result: data.move_item_to_group
+  - item.archive: POST /v2
+    name: Archive an item
+    body:
+      query: 'mutation($item_id: ID!) { archive_item(item_id: $item_id) { id } }'
+    fields: {variables.item_id: Item id*}
+    result: data.archive_item
+  - item.delete: POST /v2
+    name: Delete an item
+    body:
+      query: 'mutation($item_id: ID!) { delete_item(item_id: $item_id) { id } }'
+    fields: {variables.item_id: Item id*}
+    result: data.delete_item
+  - subitem.create: POST /v2
+    name: Create a subitem
+    body:
+      query: 'mutation($parent_item_id: ID!, $item_name: String!, $column_values: JSON) { create_subitem(parent_item_id: $parent_item_id, item_name: $item_name, column_values: $column_values) { id name url } }'
+    fields: {variables.parent_item_id: Item id*, variables.item_name: Name*, variables.column_values: 'Column values <string> ({"status":{"label":"Done"}})'}
+    result: data.create_subitem
+  - update.create: POST /v2
+    name: Comment on an item
+    body:
+      query: 'mutation($item_id: ID!, $body: String!) { create_update(item_id: $item_id, body: $body) { id body } }'
+    fields: {variables.item_id: Item id*, variables.body: Text* (HTML)}
+    result: data.create_update
+  - board.items: POST /v2
+    name: List the items of a board
+    body:
+      query: 'query($board_id: ID!, $limit: Int!, $cursor: String) { boards(ids: [$board_id]) { items_page(limit: $limit, cursor: $cursor) { cursor items { id name state url created_at updated_at group { id title } column_values { id type text value } } } } }'
+    fields: {variables.board_id: 'Board id* <string>'}
+    list: data.boards.0.items_page.items
+    pagination: {next: {cursor: {param: variables.cursor, path: data.boards.0.items_page.cursor}}, sizeParam: variables.limit, maxSize: 100}
+  - board.get: POST /v2
+    name: Get the groups and the columns of a board
+    body:
+      query: 'query($board_id: ID!) { boards(ids: [$board_id]) { id name url description groups { id title } columns { id title type } } }'
+    fields: {variables.board_id: 'Board id* <string>'}
+    result: data.boards.0
+  - board.list: POST /v2
+    name: List the boards
+    body:
+      query: 'query($limit: Int, $page: Int) { boards(limit: $limit, page: $page) { id name state url } }'
+    list: data.boards
+    pagination: {next: {page: {param: variables.page, start: 1}}, sizeParam: variables.limit, maxSize: 100}

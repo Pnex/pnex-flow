@@ -1,0 +1,62 @@
+id: clickup
+name: ClickUp
+info: |-
+  Works with the tasks and the lists of ClickUp.
+
+  The personal API token is in the settings `ClickUp API`. The times are in Unix milliseconds.
+spec:
+  url: https://developer.clickup.com/openapi/clickup-api-v2-reference.json
+  license: "ClickUp API Terms, https://clickup.com/terms"
+source:
+  - {url: "https://developer.clickup.com/docs/authentication", license: "ClickUp API Terms, https://clickup.com/terms"}
+hosts: [api.clickup.com]
+baseUrl: https://api.clickup.com/api/v2
+color: "#c9b8e8"
+icon: status.svg
+logins:
+  - {type: header, label: Personal API token, values: {Authorization: "{token}"}}
+errors: {message: err}
+operations:
+  - task.create: POST /v2/list/{list_id}/task
+    name: Create a task
+    fields: {list_id: List id, name: Name, description: Text, assignees: "Assignee ids ([183])", tags: 'Tags (["shop"])', status: State, priority: "Priority <number> (1 is urgent, 4 is low)", due_date: Due date in milliseconds, parent: Parent task id}
+  - task.get: GET /v2/task/{task_id}
+    name: Get a task
+    fields: {task_id: Task id, include_subtasks: With the subtasks}
+  - task.update: PUT /v2/task/{task_id}
+    name: Update a task
+    fields: {task_id: Task id, name: Name, description: Text, status: State, priority: "Priority (1 is urgent, 4 is low)", due_date: Due date in milliseconds, archived: Archived}
+  - task.delete: DELETE /v2/task/{task_id}
+    name: Delete a task
+    fields: {task_id: Task id}
+  - task.list: GET /v2/list/{list_id}/task
+    name: List the tasks
+    fields: {list_id: List id, include_closed: With the closed tasks, subtasks: With the subtasks, order_by: Sort by (updated), date_updated_gt: Changed after (milliseconds)}
+    list: tasks
+    pagination: {next: {page: {param: page, start: 0}}}
+  - comment.create: POST /v2/task/{task_id}/comment
+    name: Comment on a task
+    fields: {task_id: Task id, comment_text: Text*, notify_all: {label: Send a notification to all, default: "false"}, assignee: Assignee id}
+  - comment.list: GET /v2/task/{task_id}/comment
+    name: List the newest comments of a task
+    fields: {task_id: Task id}
+    result: comments
+  - workspace.list: GET /v2/team
+    name: List the workspaces
+    result: teams
+  - space.list: GET /v2/team/{team_id}/space
+    name: List the spaces
+    fields: {team_id: Workspace id}
+    result: spaces
+  - folder.list: GET /v2/space/{space_id}/folder
+    name: List the folders of a space
+    fields: {space_id: Space id}
+    result: folders
+  - list.in_folder: GET /v2/folder/{folder_id}/list
+    name: List the lists of a folder
+    fields: {folder_id: Folder id}
+    result: lists
+  - list.in_space: GET /v2/space/{space_id}/list
+    name: List the lists of a space without a folder
+    fields: {space_id: Space id}
+    result: lists

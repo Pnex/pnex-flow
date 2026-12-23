@@ -1,0 +1,152 @@
+{
+  "format": 1,
+  "id": "qdrant",
+  "name": "Qdrant",
+  "info": "Works with the points of a Qdrant server.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/qdrant/qdrant/59dc45d1027ff33546093a6448b28a53d719544b/docs/redoc/master/openapi.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://qdrant.tech/documentation/guides/security/", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://xyz.eu-central.aws.cloud.qdrant.io:6333", "server": true}],
+  "color": "#f3b5bb",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"api-key": "{token}"}}],
+  "errors": {"message": "status.error"},
+  "operations": [
+    {
+      "id": "point.query",
+      "name": "Find the nearest points",
+      "method": "POST",
+      "path": "/collections/{collection}/points/query",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "query", "label": "Vector or point id", "in": "body", "type": "json", "placeholder": "[0.1,0.2]"},
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"must\":[{\"key\":\"city\",\"match\":{\"value\":\"Lyon\"}}]}"
+        },
+        {"name": "limit", "label": "Maximum number of points", "in": "body", "type": "number"},
+        {"name": "score_threshold", "label": "Lowest score", "in": "body", "type": "number"},
+        {"name": "with_payload", "label": "With the payload", "in": "body", "type": "boolean"},
+        {"name": "using", "label": "Name of the vector", "in": "body"}
+      ],
+      "result": "result.points"
+    },
+    {
+      "id": "point.upsert",
+      "name": "Create or replace points",
+      "method": "PUT",
+      "path": "/collections/{collection}/points",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {
+          "name": "points",
+          "label": "Points",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":1,\"vector\":[0.1,0.2],\"payload\":{\"city\":\"Lyon\"}}]"
+        },
+        {"name": "wait", "label": "Wait for the end", "in": "query", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "point.get",
+      "name": "Get points",
+      "method": "POST",
+      "path": "/collections/{collection}/points",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "ids", "label": "Point ids", "in": "body", "type": "json", "required": true, "placeholder": "[1,2]"},
+        {"name": "with_payload", "label": "With the payload", "in": "body", "type": "boolean"},
+        {"name": "with_vector", "label": "With the vector", "in": "body", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "point.scroll",
+      "name": "List the points",
+      "method": "POST",
+      "path": "/collections/{collection}/points/scroll",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"must\":[{\"key\":\"city\",\"match\":{\"value\":\"Lyon\"}}]}"
+        },
+        {"name": "with_payload", "label": "With the payload", "in": "body", "type": "boolean"},
+        {"name": "with_vector", "label": "With the vector", "in": "body", "type": "boolean"}
+      ],
+      "result": "result.points",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "result.next_page_offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "point.count",
+      "name": "Count the points",
+      "method": "POST",
+      "path": "/collections/{collection}/points/count",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"must\":[{\"key\":\"city\",\"match\":{\"value\":\"Lyon\"}}]}"
+        },
+        {"name": "exact", "label": "Exact number", "in": "body", "type": "boolean"}
+      ],
+      "result": "result.count"
+    },
+    {
+      "id": "point.delete",
+      "name": "Delete points",
+      "method": "POST",
+      "path": "/collections/{collection}/points/delete",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "points", "label": "Point ids", "in": "body", "type": "json", "required": true, "placeholder": "[1,2]"},
+        {"name": "wait", "label": "Wait for the end", "in": "query", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "collection.create",
+      "name": "Create a collection",
+      "method": "PUT",
+      "path": "/collections/{collection}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "vectors", "label": "Vectors", "in": "body", "type": "json", "placeholder": "{\"size\":768,\"distance\":\"Cosine\"}"}
+      ]
+    },
+    {
+      "id": "collection.get",
+      "name": "Get a collection",
+      "method": "GET",
+      "path": "/collections/{collection}",
+      "fields": [{"name": "collection", "label": "Collection", "in": "path", "required": true}],
+      "result": "result"
+    },
+    {
+      "id": "collection.list",
+      "name": "List the collections",
+      "method": "GET",
+      "path": "/collections",
+      "fields": [],
+      "result": "result.collections"
+    }
+  ]
+}

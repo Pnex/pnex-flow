@@ -1,0 +1,55 @@
+id: qdrant
+name: Qdrant
+info: |-
+  Works with the points of a Qdrant server.
+spec:
+  url: https://raw.githubusercontent.com/qdrant/qdrant/59dc45d1027ff33546093a6448b28a53d719544b/docs/redoc/master/openapi.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://qdrant.tech/documentation/guides/security/", license: Apache-2.0}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://xyz.eu-central.aws.cloud.qdrant.io:6333", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#f3b5bb"
+icon: db.svg
+logins:
+  - {type: header, label: API key, values: {api-key: "{token}"}}
+errors: {message: status.error}
+operations:
+  - point.query: POST /collections/{collection_name}/points/query
+    name: Find the nearest points
+    fields: {collection_name: {label: Collection, name: collection}, query: 'Vector or point id <json> ([0.1,0.2])', filter: 'Filter ({"must":[{"key":"city","match":{"value":"Lyon"}}]})', limit: Maximum number of points, score_threshold: Lowest score, with_payload: With the payload <boolean>, using: Name of the vector}
+    result: result.points
+  - point.upsert: PUT /collections/{collection_name}/points
+    name: Create or replace points
+    fields: {collection_name: {label: Collection, name: collection}, points: 'Points* ([{"id":1,"vector":[0.1,0.2],"payload":{"city":"Lyon"}}])', wait: Wait for the end}
+    result: result
+  - point.get: POST /collections/{collection_name}/points
+    name: Get points
+    fields: {collection_name: {label: Collection, name: collection}, ids: 'Point ids ([1,2])', with_payload: With the payload <boolean>, with_vector: With the vector <boolean>}
+    result: result
+  - point.scroll: POST /collections/{collection_name}/points/scroll
+    name: List the points
+    fields: {collection_name: {label: Collection, name: collection}, filter: 'Filter ({"must":[{"key":"city","match":{"value":"Lyon"}}]})', with_payload: With the payload <boolean>, with_vector: With the vector <boolean>}
+    list: result.points
+    pagination: {next: {cursor: {param: offset, path: result.next_page_offset}}, sizeParam: limit, maxSize: 1000}
+  - point.count: POST /collections/{collection_name}/points/count
+    name: Count the points
+    fields: {collection_name: {label: Collection, name: collection}, filter: 'Filter ({"must":[{"key":"city","match":{"value":"Lyon"}}]})', exact: Exact number}
+    result: result.count
+  - point.delete: POST /collections/{collection_name}/points/delete
+    name: Delete points
+    fields: {collection_name: {label: Collection, name: collection}, points: 'Point ids* ([1,2])', wait: Wait for the end}
+    result: result
+  - collection.create: PUT /collections/{collection_name}
+    name: Create a collection
+    fields: {collection_name: {label: Collection, name: collection}, vectors: 'Vectors ({"size":768,"distance":"Cosine"})'}
+  - collection.get: GET /collections/{collection_name}
+    name: Get a collection
+    fields: {collection_name: {label: Collection, name: collection}}
+    result: result
+  - collection.list: GET /collections
+    name: List the collections
+    result: result.collections

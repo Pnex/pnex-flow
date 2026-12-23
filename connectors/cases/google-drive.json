@@ -1,0 +1,115 @@
+[
+  {
+    "operation": "file.list",
+    "fields": {
+      "q": {"type": "str", "value": "q é&1"},
+      "orderBy": {"type": "str", "value": "orderBy é&1"},
+      "fields": {"type": "str", "value": "fields é&1"}
+    },
+    "method": "GET",
+    "path": "/drive/v3/files",
+    "query": [
+      ["supportsAllDrives", "true"],
+      ["includeItemsFromAllDrives", "true"],
+      ["q", "q é&1"],
+      ["orderBy", "orderBy é&1"],
+      ["fields", "fields é&1"],
+      ["pageSize", "1"]
+    ]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"fileId": {"type": "str", "value": "fileId é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261",
+    "query": [["supportsAllDrives", "true"], ["fields", "fields é&1"]]
+  },
+  {
+    "operation": "file.download",
+    "fields": {"fileId": {"type": "str", "value": "fileId é&1"}},
+    "method": "GET",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261",
+    "query": [["alt", "media"], ["supportsAllDrives", "true"]]
+  },
+  {
+    "operation": "file.export",
+    "fields": {"fileId": {"type": "str", "value": "fileId é&1"}, "mimeType": {"type": "str", "value": "mimeType é&1"}},
+    "method": "GET",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261/export",
+    "query": [["mimeType", "mimeType é&1"]]
+  },
+  {
+    "operation": "file.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "mimeType": {"type": "str", "value": "mimeType é&1"},
+      "parents": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/drive/v3/files",
+    "query": [["supportsAllDrives", "true"]],
+    "body": {"name": "name é&1", "mimeType": "mimeType é&1", "parents": ["é", {"a": 1}], "description": "description é&1"}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "fileId": {"type": "str", "value": "fileId é&1"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"}
+    },
+    "method": "PATCH",
+    "path": "/upload/drive/v3/files/fileId%20%C3%A9%261",
+    "query": [["uploadType", "media"], ["supportsAllDrives", "true"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "file.update",
+    "fields": {
+      "fileId": {"type": "str", "value": "fileId é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "addParents": {"type": "str", "value": "addParents é&1"},
+      "removeParents": {"type": "str", "value": "removeParents é&1"},
+      "trashed": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261",
+    "query": [["supportsAllDrives", "true"], ["addParents", "addParents é&1"], ["removeParents", "removeParents é&1"]],
+    "body": {"name": "name é&1", "trashed": true}
+  },
+  {
+    "operation": "file.copy",
+    "fields": {
+      "fileId": {"type": "str", "value": "fileId é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "parents": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261/copy",
+    "query": [["supportsAllDrives", "true"]],
+    "body": {"name": "name é&1", "parents": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"fileId": {"type": "str", "value": "fileId é&1"}},
+    "method": "DELETE",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261",
+    "query": [["supportsAllDrives", "true"]]
+  },
+  {
+    "operation": "file.share",
+    "fields": {
+      "fileId": {"type": "str", "value": "fileId é&1"},
+      "role": {"type": "str", "value": "reader"},
+      "type": {"type": "str", "value": "user"},
+      "emailAddress": {"type": "str", "value": "emailAddress é&1"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "sendNotificationEmail": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/drive/v3/files/fileId%20%C3%A9%261/permissions",
+    "query": [["supportsAllDrives", "true"], ["sendNotificationEmail", "true"]],
+    "body": {"role": "reader", "type": "user", "emailAddress": "emailAddress é&1", "domain": "domain é&1"}
+  }
+]

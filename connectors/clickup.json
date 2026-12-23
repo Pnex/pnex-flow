@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "clickup",
+  "name": "ClickUp",
+  "info": "Works with the tasks and the lists of ClickUp.\n\nThe personal API token is in the settings `ClickUp API`. The times are in Unix milliseconds.",
+  "source": [
+    {
+      "url": "https://developer.clickup.com/openapi/clickup-api-v2-reference.json",
+      "license": "ClickUp API Terms, https://clickup.com/terms"
+    },
+    {"url": "https://developer.clickup.com/docs/authentication", "license": "ClickUp API Terms, https://clickup.com/terms"}
+  ],
+  "hosts": ["api.clickup.com"],
+  "baseUrl": "https://api.clickup.com/api/v2",
+  "color": "#c9b8e8",
+  "icon": "status.svg",
+  "logins": [{"type": "header", "label": "Personal API token", "values": {"Authorization": "{token}"}}],
+  "errors": {"message": "err"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/list/{list_id}/task",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "assignees", "label": "Assignee ids", "in": "body", "type": "json", "placeholder": "[183]"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "status", "label": "State", "in": "body"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "1 is urgent, 4 is low"},
+        {"name": "due_date", "label": "Due date in milliseconds", "in": "body", "type": "number"},
+        {"name": "parent", "label": "Parent task id", "in": "body"}
+      ]
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/task/{task_id}",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "include_subtasks", "label": "With the subtasks", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PUT",
+      "path": "/task/{task_id}",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "status", "label": "State", "in": "body"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "1 is urgent, 4 is low"},
+        {"name": "due_date", "label": "Due date in milliseconds", "in": "body", "type": "number"},
+        {"name": "archived", "label": "Archived", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/task/{task_id}",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}]
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/list/{list_id}/task",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "type": "number", "required": true},
+        {"name": "include_closed", "label": "With the closed tasks", "in": "query", "type": "boolean"},
+        {"name": "subtasks", "label": "With the subtasks", "in": "query", "type": "boolean"},
+        {"name": "order_by", "label": "Sort by", "in": "query", "placeholder": "updated"},
+        {"name": "date_updated_gt", "label": "Changed after", "in": "query", "type": "number", "placeholder": "milliseconds"}
+      ],
+      "result": "tasks",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a task",
+      "method": "POST",
+      "path": "/task/{task_id}/comment",
+      "fields": [
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "comment_text", "label": "Text", "in": "body", "required": true},
+        {"name": "notify_all", "label": "Send a notification to all", "in": "body", "type": "boolean", "required": true, "default": "false"},
+        {"name": "assignee", "label": "Assignee id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the newest comments of a task",
+      "method": "GET",
+      "path": "/task/{task_id}/comment",
+      "fields": [{"name": "task_id", "label": "Task id", "in": "path", "required": true}],
+      "result": "comments"
+    },
+    {"id": "workspace.list", "name": "List the workspaces", "method": "GET", "path": "/team", "fields": [], "result": "teams"},
+    {
+      "id": "space.list",
+      "name": "List the spaces",
+      "method": "GET",
+      "path": "/team/{team_id}/space",
+      "fields": [{"name": "team_id", "label": "Workspace id", "in": "path", "type": "number", "required": true}],
+      "result": "spaces"
+    },
+    {
+      "id": "folder.list",
+      "name": "List the folders of a space",
+      "method": "GET",
+      "path": "/space/{space_id}/folder",
+      "fields": [{"name": "space_id", "label": "Space id", "in": "path", "type": "number", "required": true}],
+      "result": "folders"
+    },
+    {
+      "id": "list.in_folder",
+      "name": "List the lists of a folder",
+      "method": "GET",
+      "path": "/folder/{folder_id}/list",
+      "fields": [{"name": "folder_id", "label": "Folder id", "in": "path", "type": "number", "required": true}],
+      "result": "lists"
+    },
+    {
+      "id": "list.in_space",
+      "name": "List the lists of a space without a folder",
+      "method": "GET",
+      "path": "/space/{space_id}/list",
+      "fields": [{"name": "space_id", "label": "Space id", "in": "path", "type": "number", "required": true}],
+      "result": "lists"
+    }
+  ]
+}

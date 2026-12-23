@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "supabase",
+  "name": "Supabase",
+  "info": "Works with the tables and the files of a Supabase project.\n\nUse a secret key, which starts with `sb_secret_`. It bypasses the row level security, so keep it on the server. A condition is a list in `( )` with column, operator and value: `(id.eq.1,age.gt.18)`.",
+  "source": [
+    {"url": "https://supabase.com/docs/guides/getting-started/api-keys", "license": "Supabase documentation, https://supabase.com/terms"},
+    {"url": "https://supabase.com/docs/guides/api/creating-routes", "license": "Supabase documentation, https://supabase.com/terms"},
+    {"url": "https://docs.postgrest.org/en/v12/references/api/tables_views.html", "license": "MIT"},
+    {"url": "https://supabase.github.io/storage/api.json", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the project", "placeholder": "https://abcdefgh.supabase.co", "server": true}],
+  "color": "#c8e6c0",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "Secret key", "values": {"apikey": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "row.list",
+      "name": "List the rows",
+      "method": "GET",
+      "path": "/rest/v1/{table}",
+      "info": "The order is necessary for more than one page.",
+      "fields": [
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "select", "label": "Columns", "in": "query", "placeholder": "id,name"},
+        {"name": "and", "label": "Condition", "in": "query", "placeholder": "(id.eq.1,age.gt.18)"},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "id.asc"}
+      ],
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "row.create",
+      "name": "Create rows",
+      "method": "POST",
+      "path": "/rest/v1/{table}",
+      "fields": [
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "rows", "label": "Rows", "in": "content", "type": "json", "required": true, "placeholder": "[{\"name\":\"Ann\"}]"}
+      ],
+      "headers": {"Prefer": "return=representation"}
+    },
+    {
+      "id": "row.upsert",
+      "name": "Create or update rows",
+      "method": "POST",
+      "path": "/rest/v1/{table}",
+      "fields": [
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "rows", "label": "Rows", "in": "content", "type": "json", "required": true, "placeholder": "[{\"id\":1,\"name\":\"Ann\"}]"},
+        {"name": "on_conflict", "label": "Unique columns", "in": "query", "placeholder": "email"}
+      ],
+      "headers": {"Prefer": "return=representation,resolution=merge-duplicates"}
+    },
+    {
+      "id": "row.update",
+      "name": "Update the rows of a condition",
+      "method": "PATCH",
+      "path": "/rest/v1/{table}",
+      "fields": [
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "and", "label": "Condition", "in": "query", "required": true, "placeholder": "(id.eq.1)"},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"name\":\"Ann\"}"}
+      ],
+      "headers": {"Prefer": "return=representation"}
+    },
+    {
+      "id": "row.delete",
+      "name": "Delete the rows of a condition",
+      "method": "DELETE",
+      "path": "/rest/v1/{table}",
+      "fields": [
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "and", "label": "Condition", "in": "query", "required": true, "placeholder": "(id.eq.1)"}
+      ],
+      "headers": {"Prefer": "return=representation"}
+    },
+    {
+      "id": "function.call",
+      "name": "Call a database function",
+      "method": "POST",
+      "path": "/rest/v1/rpc/{function}",
+      "fields": [
+        {"name": "function", "label": "Function", "in": "path", "required": true},
+        {"name": "arguments", "label": "Arguments", "in": "content", "type": "json", "required": true, "placeholder": "{\"a\":1}"}
+      ]
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/storage/v1/object/{bucket}/{path}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "placeholder": "folder/a.png", "slashes": true},
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true},
+        {"name": "Content_Type", "label": "Type of the file", "in": "headers", "key": "Content-Type", "placeholder": "image/png"},
+        {"name": "upsert", "label": "Replace the file", "in": "headers", "options": ["true", "false"]}
+      ]
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/storage/v1/object/authenticated/{bucket}/{path}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "placeholder": "folder/a.png", "slashes": true}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.list",
+      "name": "List the files of a folder",
+      "method": "POST",
+      "path": "/storage/v1/object/list/{bucket}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "prefix", "label": "Folder", "in": "body", "placeholder": "folder"},
+        {"name": "search", "label": "Search text", "in": "body"}
+      ],
+      "body": {"prefix": ""},
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete files",
+      "method": "DELETE",
+      "path": "/storage/v1/object/{bucket}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "prefixes", "label": "Paths", "in": "body", "type": "json", "required": true, "placeholder": "[\"folder/a.png\"]"}
+      ]
+    }
+  ]
+}

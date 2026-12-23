@@ -1,0 +1,66 @@
+[
+  {
+    "operation": "pipeline.run",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1/x"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "parameters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/project/project%20%C3%A9%261/x/pipeline",
+    "query": [],
+    "body": {"branch": "branch é&1", "tag": "tag é&1", "parameters": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "pipeline.get",
+    "fields": {"pipeline_id": {"type": "str", "value": "pipeline_id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/pipeline/pipeline_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "pipeline.list",
+    "fields": {"project": {"type": "str", "value": "project é&1/x"}, "branch": {"type": "str", "value": "branch é&1"}},
+    "method": "GET",
+    "path": "/api/v2/project/project%20%C3%A9%261/x/pipeline",
+    "query": [["branch", "branch é&1"]]
+  },
+  {
+    "operation": "pipeline.workflows",
+    "fields": {"pipeline_id": {"type": "str", "value": "pipeline_id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/pipeline/pipeline_id%20%C3%A9%261/workflow",
+    "query": []
+  },
+  {
+    "operation": "workflow.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/workflow/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "workflow.jobs",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/workflow/id%20%C3%A9%261/job",
+    "query": []
+  },
+  {
+    "operation": "workflow.cancel",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v2/workflow/id%20%C3%A9%261/cancel",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "workflow.rerun",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "from_failed": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/api/v2/workflow/id%20%C3%A9%261/rerun",
+    "query": [],
+    "body": {"from_failed": true}
+  }
+]

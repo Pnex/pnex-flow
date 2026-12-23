@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "id": "box",
+  "name": "Box",
+  "info": "Works with the files and the folders of Box.\n\nMake an app in the Developer Console. The id of the first folder is `0`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/box/box-openapi/048831234d25bc6a096f783db76f394d92d0cdea/openapi.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://developer.box.com/guides/authentication/oauth2/",
+      "license": "Box Developer Agreement, https://www.box.com/legal/termsofservice"
+    },
+    {
+      "url": "https://developer.box.com/guides/authentication/client-credentials/",
+      "license": "Box Developer Agreement, https://www.box.com/legal/termsofservice"
+    }
+  ],
+  "hosts": ["api.box.com", "upload.box.com", "account.box.com", "dl.boxcloud.com"],
+  "baseUrl": "https://api.box.com/2.0",
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "App of Box",
+      "authorizeUrl": "https://account.box.com/api/oauth2/authorize",
+      "tokenUrl": "https://api.box.com/oauth2/token",
+      "scopes": []
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "folder.items",
+      "name": "List a folder",
+      "method": "GET",
+      "path": "/folders/{folder_id}/items",
+      "fields": [{"name": "folder_id", "label": "Folder id", "in": "path", "required": true, "placeholder": "0"}],
+      "result": "entries",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "folder.create",
+      "name": "Create a folder",
+      "method": "POST",
+      "path": "/folders",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "parent_id", "label": "In the folder", "in": "body", "key": "parent.id", "required": true, "placeholder": "0"}
+      ]
+    },
+    {
+      "id": "folder.delete",
+      "name": "Delete a folder",
+      "method": "DELETE",
+      "path": "/folders/{folder_id}",
+      "fields": [
+        {"name": "folder_id", "label": "Folder id", "in": "path", "required": true},
+        {"name": "recursive", "label": "Also when it is not empty", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "file.get",
+      "name": "Get the properties of a file",
+      "method": "GET",
+      "path": "/files/{file_id}",
+      "fields": [{"name": "file_id", "label": "File id", "in": "path", "required": true}]
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/files/{file_id}/content",
+      "fields": [{"name": "file_id", "label": "File id", "in": "path", "required": true}],
+      "response": "binary"
+    },
+    {
+      "id": "file.update",
+      "name": "Rename or move a file",
+      "method": "PUT",
+      "path": "/files/{file_id}",
+      "fields": [
+        {"name": "file_id", "label": "File id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "parent_id", "label": "To the folder", "in": "body", "key": "parent.id"}
+      ]
+    },
+    {
+      "id": "file.copy",
+      "name": "Copy a file",
+      "method": "POST",
+      "path": "/files/{file_id}/copy",
+      "fields": [
+        {"name": "file_id", "label": "File id", "in": "path", "required": true},
+        {"name": "parent_id", "label": "To the folder", "in": "body", "key": "parent.id", "required": true, "placeholder": "0"},
+        {"name": "name", "label": "New name", "in": "body"}
+      ]
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/files/{file_id}",
+      "fields": [{"name": "file_id", "label": "File id", "in": "path", "required": true}]
+    },
+    {
+      "id": "content.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["file", "folder", "web_link"]},
+        {"name": "file_extensions", "label": "File types", "in": "query", "placeholder": "pdf,docx"}
+      ],
+      "result": "entries",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {"id": "user.me", "name": "Get the user of the login", "method": "GET", "path": "/users/me", "fields": []}
+  ]
+}

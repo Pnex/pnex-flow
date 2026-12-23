@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "id": "pagerduty",
+  "name": "PagerDuty",
+  "info": "Works with the incidents of PagerDuty.\n\nMake an API key in `Integrations`, `API Access Keys`. PagerDuty needs the email of a user for each change.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/PagerDuty/api-schema/3606b1991e04a67afa3535ffd21ee7e5780dc5c5/reference/REST/openapiv3.json",
+      "license": "PagerDuty Developer Terms, https://developer.pagerduty.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://developer.pagerduty.com/docs/authentication",
+      "license": "PagerDuty Developer Terms, https://developer.pagerduty.com/docs/terms-of-service"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [{"name": "host", "label": "Region", "options": ["api.pagerduty.com", "api.eu.pagerduty.com"], "default": "api.pagerduty.com"}],
+  "headers": {"Accept": "application/vnd.pagerduty+json;version=2"},
+  "color": "#c8e6c0",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Authorization": "Token token={token}"}}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "incident.create",
+      "name": "Create an incident",
+      "method": "POST",
+      "path": "/incidents",
+      "fields": [
+        {"name": "from", "label": "Email of the user", "in": "headers", "key": "From", "required": true},
+        {"name": "incident_title", "label": "Title", "in": "body", "key": "incident.title", "required": true},
+        {"name": "incident_service_id", "label": "Service id", "in": "body", "key": "incident.service.id", "required": true},
+        {"name": "incident_urgency", "label": "Urgency", "in": "body", "key": "incident.urgency", "options": ["high", "low"]},
+        {"name": "incident_body_details", "label": "Details", "in": "body", "key": "incident.body.details", "type": "json"},
+        {"name": "incident_incident_key", "label": "Key against double incidents", "in": "body", "key": "incident.incident_key"}
+      ],
+      "body": {"incident": {"type": "incident", "service": {"type": "service_reference"}, "body": {"type": "incident_body"}}},
+      "result": "incident"
+    },
+    {
+      "id": "incident.get",
+      "name": "Get an incident",
+      "method": "GET",
+      "path": "/incidents/{id}",
+      "fields": [{"name": "id", "label": "Incident id", "in": "path", "required": true}],
+      "result": "incident"
+    },
+    {
+      "id": "incident.update",
+      "name": "Update an incident",
+      "method": "PUT",
+      "path": "/incidents/{id}",
+      "fields": [
+        {"name": "from", "label": "Email of the user", "in": "headers", "key": "From", "required": true},
+        {"name": "id", "label": "Incident id", "in": "path", "required": true},
+        {
+          "name": "incident_status",
+          "label": "State",
+          "in": "body",
+          "key": "incident.status",
+          "options": ["resolved", "acknowledged", "triggered"]
+        },
+        {"name": "incident_title", "label": "Title", "in": "body", "key": "incident.title"},
+        {"name": "incident_urgency", "label": "Urgency", "in": "body", "key": "incident.urgency", "options": ["high", "low"]},
+        {"name": "incident_resolution", "label": "Resolution", "in": "body", "key": "incident.resolution"}
+      ],
+      "body": {"incident": {"type": "incident"}},
+      "result": "incident"
+    },
+    {
+      "id": "incident.note",
+      "name": "Add a note to an incident",
+      "method": "POST",
+      "path": "/incidents/{id}/notes",
+      "fields": [
+        {"name": "from", "label": "Email of the user", "in": "headers", "key": "From", "required": true},
+        {"name": "id", "label": "Incident id", "in": "path", "required": true},
+        {"name": "note_content", "label": "Text", "in": "body", "key": "note.content", "required": true}
+      ],
+      "result": "note"
+    },
+    {
+      "id": "incident.list",
+      "name": "List the incidents",
+      "method": "GET",
+      "path": "/incidents",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "key": "statuses[]", "options": ["triggered", "acknowledged", "resolved"]},
+        {"name": "urgency", "label": "Urgency", "in": "query", "key": "urgencies[]", "options": ["high", "low"]},
+        {"name": "since", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "until", "label": "To", "in": "query", "placeholder": "2026-02-01T00:00:00Z"}
+      ],
+      "result": "incidents",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100, "more": "more"}
+    },
+    {
+      "id": "service.list",
+      "name": "List the services",
+      "method": "GET",
+      "path": "/services",
+      "fields": [{"name": "query", "label": "Search text", "in": "query"}],
+      "result": "services",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100, "more": "more"}
+    },
+    {
+      "id": "oncall.list",
+      "name": "List who is on call",
+      "method": "GET",
+      "path": "/oncalls",
+      "fields": [
+        {"name": "since", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "until", "label": "To", "in": "query", "placeholder": "2026-02-01T00:00:00Z"}
+      ],
+      "result": "oncalls",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100, "more": "more"}
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [{"name": "query", "label": "Search text", "in": "query"}],
+      "result": "users",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100, "more": "more"}
+    }
+  ],
+  "triggers": [
+    {
+      "id": "incident.new",
+      "name": "New incident (polling)",
+      "fields": [],
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/incidents",
+          "query": {"since": "{cursor}", "sort_by": "created_at:asc", "limit": "100"},
+          "result": "incidents"
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "created_at", "id": ["id"], "overlap": 120, "seconds": true}}
+      }
+    }
+  ]
+}

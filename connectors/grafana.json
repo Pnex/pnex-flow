@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "id": "grafana",
+  "name": "Grafana",
+  "info": "Works with the annotations and the dashboards of a Grafana server.\n\nMake a service account token in the administration of Grafana.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/grafana/grafana/debb9dc0169c136e9eb1a8ed9161e1ff5f78f0df/public/openapi3.json",
+      "license": "AGPL-3.0"
+    },
+    {
+      "url": "https://grafana.com/docs/grafana/latest/developers/http_api/authentication/",
+      "license": "Grafana documentation, https://grafana.com/legal/terms/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://grafana.example.com", "server": true}],
+  "color": "#f7c59f",
+  "icon": "alert.svg",
+  "logins": [{"type": "bearer", "label": "Service account token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "annotation.create",
+      "name": "Create an annotation",
+      "method": "POST",
+      "path": "/annotations",
+      "fields": [
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "dashboardUID", "label": "Dashboard UID", "in": "body"},
+        {"name": "panelId", "label": "Panel id", "in": "body", "type": "number"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"deploy\"]"},
+        {"name": "time", "label": "Time in milliseconds", "in": "body", "type": "number"},
+        {"name": "timeEnd", "label": "End in milliseconds", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "annotation.list",
+      "name": "List the annotations",
+      "method": "GET",
+      "path": "/annotations",
+      "fields": [
+        {"name": "from", "label": "From", "in": "query", "type": "number", "placeholder": "milliseconds"},
+        {"name": "to", "label": "To", "in": "query", "type": "number", "placeholder": "milliseconds"},
+        {"name": "dashboardUID", "label": "Dashboard UID", "in": "query"},
+        {"name": "tags", "label": "Tag", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["alert", "annotation"]},
+        {"name": "limit", "label": "Maximum number of annotations", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "annotation.update",
+      "name": "Update an annotation",
+      "method": "PATCH",
+      "path": "/annotations/{annotation_id}",
+      "fields": [
+        {"name": "annotation_id", "label": "Annotation id", "in": "path", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"deploy\"]"},
+        {"name": "timeEnd", "label": "End in milliseconds", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "annotation.delete",
+      "name": "Delete an annotation",
+      "method": "DELETE",
+      "path": "/annotations/{annotation_id}",
+      "fields": [{"name": "annotation_id", "label": "Annotation id", "in": "path", "required": true}]
+    },
+    {
+      "id": "dashboard.search",
+      "name": "Search dashboards and folders",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query"},
+        {"name": "tag", "label": "Tag", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["dash-folder", "dash-db"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "dashboard.get",
+      "name": "Get a dashboard",
+      "method": "GET",
+      "path": "/dashboards/uid/{uid}",
+      "fields": [{"name": "uid", "label": "Dashboard UID", "in": "path", "required": true}]
+    },
+    {
+      "id": "dashboard.save",
+      "name": "Create or replace a dashboard",
+      "method": "POST",
+      "path": "/dashboards/db",
+      "fields": [
+        {"name": "dashboard", "label": "Dashboard", "in": "body", "type": "json", "placeholder": "{\"title\":\"A\",\"panels\":[]}"},
+        {"name": "folderUid", "label": "Folder UID", "in": "body"},
+        {"name": "message", "label": "Message", "in": "body"},
+        {"name": "overwrite", "label": "Replace a newer version", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "dashboard.delete",
+      "name": "Delete a dashboard",
+      "method": "DELETE",
+      "path": "/dashboards/uid/{uid}",
+      "fields": [{"name": "uid", "label": "Dashboard UID", "in": "path", "required": true}]
+    },
+    {"id": "datasource.list", "name": "List the data sources", "method": "GET", "path": "/datasources", "fields": []},
+    {
+      "id": "folder.list",
+      "name": "List the folders",
+      "method": "GET",
+      "path": "/folders",
+      "fields": [],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 1000}
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+[
+  {
+    "operation": "repository.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "role": {"type": "str", "value": "admin"},
+      "q": {"type": "str", "value": "q é&1"},
+      "sort": {"type": "str", "value": "sort é&1"}
+    },
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261",
+    "query": [["role", "admin"], ["q", "q é&1"], ["sort", "sort é&1"]]
+  },
+  {
+    "operation": "repository.get",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "repository": {"type": "str", "value": "repository é&1"}},
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "pull_request.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "source_branch_name": {"type": "str", "value": "source_branch_name é&1"},
+      "destination_branch_name": {"type": "str", "value": "destination_branch_name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "close_source_branch": {"type": "bool", "value": "true"},
+      "draft": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests",
+    "query": [],
+    "body": {
+      "type": "pullrequest",
+      "title": "title é&1",
+      "source": {"branch": {"name": "source_branch_name é&1"}},
+      "destination": {"branch": {"name": "destination_branch_name é&1"}},
+      "description": "description é&1",
+      "close_source_branch": true,
+      "draft": true
+    }
+  },
+  {
+    "operation": "pull_request.get",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "number": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests/7",
+    "query": []
+  },
+  {
+    "operation": "pull_request.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "state": {"type": "str", "value": "OPEN"}
+    },
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests",
+    "query": [["state", "OPEN"]]
+  },
+  {
+    "operation": "pull_request.merge",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "number": {"type": "num", "value": "7"},
+      "message": {"type": "str", "value": "message é&1"},
+      "merge_strategy": {"type": "str", "value": "merge_commit"},
+      "close_source_branch": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests/7/merge",
+    "query": [],
+    "body": {"type": "pullrequest_merge_parameters", "message": "message é&1", "merge_strategy": "merge_commit", "close_source_branch": true}
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "number": {"type": "num", "value": "7"},
+      "content_raw": {"type": "str", "value": "content_raw é&1"}
+    },
+    "method": "POST",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests/7/comments",
+    "query": [],
+    "body": {"type": "pullrequest_comment", "content": {"raw": "content_raw é&1"}}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "number": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pullrequests/7/comments",
+    "query": []
+  },
+  {
+    "operation": "pipeline.run",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "target_ref_type": {"type": "str", "value": "branch"},
+      "target_ref_name": {"type": "str", "value": "target_ref_name é&1"},
+      "variables": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pipelines",
+    "query": [],
+    "body": {
+      "type": "pipeline",
+      "target": {"type": "pipeline_ref_target", "ref_type": "branch", "ref_name": "target_ref_name é&1"},
+      "variables": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "pipeline.get",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"}
+    },
+    "method": "GET",
+    "path": "/2.0/repositories/workspace%20%C3%A9%261/repository%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261",
+    "query": []
+  }
+]

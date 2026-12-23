@@ -1,0 +1,79 @@
+id: bitbucket
+name: Bitbucket
+info: |-
+  Works with the repositories, the pull requests and the pipelines of Bitbucket Cloud.
+
+  Use the email of your Atlassian account with an API token, or an access token of the repository, the project or the workspace.
+spec:
+  url: https://api.bitbucket.org/swagger.json
+  license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+source:
+  - {url: "https://developer.atlassian.com/cloud/bitbucket/rest/intro/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+  - {url: "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+  - {url: "https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+hosts: [api.bitbucket.org]
+baseUrl: https://api.bitbucket.org/2.0
+color: "#a9c8f5"
+icon: bridge.svg
+logins:
+  - {type: basic, label: Email and API token, userLabel: Email}
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+pagination: {next: {url: next}}
+operations:
+  - repository.list: GET /repositories/{workspace}
+    name: List the repositories
+    fields: {workspace: Workspace, role: Your role, q: 'Filter (name ~ "api")', sort: Sort by (-updated_on)}
+    list: values
+  - repository.get: GET /repositories/{workspace}/{repo_slug}
+    name: Get a repository
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}}
+  - pull_request.create: POST /repositories/{workspace}/{repo_slug}/pullrequests
+    name: Create a pull request
+    body: {type: pullrequest}
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, title: Title*, source.branch.name: Source branch*, destination.branch.name: Target branch, description: Text <string> @body, close_source_branch: Close the source branch, draft: Draft}
+  - pull_request.get: GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}
+    name: Get a pull request
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, pull_request_id: {label: Number, name: number}}
+  - pull_request.list: GET /repositories/{workspace}/{repo_slug}/pullrequests
+    name: List the pull requests
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, state: State}
+    list: values
+  - pull_request.merge: POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/merge
+    name: Merge a pull request
+    body: {type: pullrequest_merge_parameters}
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, pull_request_id: {label: Number, name: number}, message: Message of the commit, merge_strategy: Strategy, close_source_branch: Close the source branch}
+  - comment.create: POST /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments
+    name: Comment on a pull request
+    body: {type: pullrequest_comment}
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, pull_request_id: {label: Number, name: number}, content.raw: Text*}
+  - comment.list: GET /repositories/{workspace}/{repo_slug}/pullrequests/{pull_request_id}/comments
+    name: List the comments of a pull request
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, pull_request_id: {label: Number, name: number}}
+    list: values
+  - pipeline.run: POST /repositories/{workspace}/{repo_slug}/pipelines
+    name: Run a pipeline
+    body: {type: pipeline, target: {type: pipeline_ref_target}}
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, target.ref_type: {label: Type of the reference, type: string, required: true, options: [branch, tag]}, target.ref_name: Branch or tag* <string>, variables: 'Variables ([{"key":"A","value":"1"}])'}
+  - pipeline.get: GET /repositories/{workspace}/{repo_slug}/pipelines/{pipeline_uuid}
+    name: Get a pipeline
+    fields: {workspace: Workspace, repo_slug: {label: Repository, name: repository}, pipeline_uuid: {label: Pipeline UUID, name: pipeline}}
+triggers:
+  - id: repository.event
+    name: Repository event
+    info: "Makes a webhook in the repository. The login needs the administration of webhooks."
+    fields:
+      - {name: workspace, label: Workspace, required: true}
+      - {name: repo_slug, label: Repository, required: true}
+      - {name: events, label: Events, type: json, required: true, default: '["repo:push"]', placeholder: '["repo:push","pullrequest:created"]'}
+    webhook:
+      verify: {hmac: {header: X-Hub-Signature, prefix: "sha256="}}
+      id: {header: X-Request-UUID}
+      topic: {header: X-Event-Key}
+      register:
+        find: {method: GET, path: "/repositories/{workspace}/{repo_slug}/hooks", result: values, pagination: {next: {url: next}, sizeParam: pagelen, maxSize: 100}}
+        url: url
+        id: uuid
+        create: {method: POST, path: "/repositories/{workspace}/{repo_slug}/hooks", body: {description: PNeX Flow, active: true, events: "{events}", url: "{url}", secret: "{secret}"}}
+        update: {method: PUT, path: "/repositories/{workspace}/{repo_slug}/hooks/{hook}", body: {description: PNeX Flow, active: true, events: "{events}", url: "{url}", secret: "{secret}"}}
+        remove: {method: DELETE, path: "/repositories/{workspace}/{repo_slug}/hooks/{hook}"}

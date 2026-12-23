@@ -1,0 +1,59 @@
+id: datadog
+name: Datadog
+info: |-
+  Works with the events, the monitors and the metrics of Datadog.
+
+  Select the site of your account. The operations that read need an application key.
+spec:
+  url: https://raw.githubusercontent.com/DataDog/datadog-api-client-python/305059ce4bb822964580a3f389ce6a70da420900/.generator/schemas/v1/openapi.yaml
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://docs.datadoghq.com/api/latest/authentication/", license: "Datadog documentation, https://www.datadoghq.com/legal/terms/"}
+settings:
+  - {name: site, label: Site, options: [datadoghq.com, us3.datadoghq.com, us5.datadoghq.com, ap1.datadoghq.com, ap2.datadoghq.com, datadoghq.eu, ddog-gov.com], default: datadoghq.com}
+hosts: ["api.{site}"]
+baseUrl: https://api.{site}
+color: "#c9b8e8"
+icon: alert.svg
+logins:
+  - {type: header, label: API key and application key, userLabel: Application key, values: {DD-API-KEY: "{token}", DD-APPLICATION-KEY: "{user}"}}
+errors: {message: errors.0}
+operations:
+  - event.create: POST /api/v1/events
+    name: Send an event
+    fields: {title: Title, text: Text, alert_type: Type, priority: Priority, tags: 'Tags (["env:prod"])', host: Host, aggregation_key: Aggregation key}
+    result: event
+  - event.list: GET /api/v1/events
+    name: List the events
+    fields: {start: From (Unix time), end: To (Unix time), tags: "Tags (env:prod)", priority: Priority}
+    result: events
+  - monitor.list: GET /api/v1/monitor
+    name: List the monitors
+    fields: {name: Name, monitor_tags: "Tags (team:web)"}
+    list: true
+    pagination: {next: {page: {param: page, start: 0}}, sizeParam: page_size, maxSize: 1000}
+  - monitor.get: GET /api/v1/monitor/{monitor_id}
+    name: Get a monitor
+    fields: {monitor_id: Monitor id, group_states: "States of the groups (alert,warn)"}
+  - monitor.create: POST /api/v1/monitor
+    name: Create a monitor
+    fields: {name: Name, type: Type, query: "Query (avg(last_5m):avg:system.cpu.user{*} > 90)", message: Message, tags: 'Tags (["team:web"])', options: 'Options ({"thresholds":{"critical":90}})'}
+  - monitor.delete: DELETE /api/v1/monitor/{monitor_id}
+    name: Delete a monitor
+    fields: {monitor_id: Monitor id}
+  - metric.query: GET /api/v1/query
+    name: Read a metric
+    fields: {from: From (Unix time), to: To (Unix time), query: "Query (avg:system.cpu.user{*})"}
+    result: series
+  - host.list: GET /api/v1/hosts
+    name: List the hosts
+    fields: {filter: Search text}
+    list: host_list
+    pagination: {next: {offset: {param: start}}, sizeParam: count, maxSize: 1000}
+  - host.mute: POST /api/v1/host/{host_name}/mute
+    name: Mute a host
+    fields: {host_name: {label: Host, name: host}, end: End (Unix time), message: Message}
+  - host.unmute: POST /api/v1/host/{host_name}/unmute
+    name: Unmute a host
+    fields: {host_name: {label: Host, name: host}}

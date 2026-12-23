@@ -1,0 +1,86 @@
+[
+  {
+    "operation": "order.create",
+    "fields": {
+      "intent": {"type": "str", "value": "CAPTURE"},
+      "purchase_units": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "payment_source": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "request_id": {"type": "str", "value": "request_id 1"}
+    },
+    "method": "POST",
+    "path": "/v2/checkout/orders",
+    "query": [],
+    "headers": {"PayPal-Request-Id": "request_id 1"},
+    "body": {"intent": "CAPTURE", "purchase_units": ["é", {"a": 1}], "payment_source": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "order.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v2/checkout/orders/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "order.capture",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "request_id": {"type": "str", "value": "request_id 1"}},
+    "method": "POST",
+    "path": "/v2/checkout/orders/id%20%C3%A9%261/capture",
+    "query": [],
+    "headers": {"PayPal-Request-Id": "request_id 1"},
+    "body": {}
+  },
+  {
+    "operation": "capture.get",
+    "fields": {"capture_id": {"type": "str", "value": "capture_id é&1"}},
+    "method": "GET",
+    "path": "/v2/payments/captures/capture_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "capture.refund",
+    "fields": {
+      "capture_id": {"type": "str", "value": "capture_id é&1"},
+      "amount_value": {"type": "str", "value": "amount_value é&1"},
+      "amount_currency_code": {"type": "str", "value": "amount_currency_code é&1"},
+      "note_to_payer": {"type": "str", "value": "note_to_payer é&1"},
+      "request_id": {"type": "str", "value": "request_id 1"}
+    },
+    "method": "POST",
+    "path": "/v2/payments/captures/capture_id%20%C3%A9%261/refund",
+    "query": [],
+    "headers": {"PayPal-Request-Id": "request_id 1"},
+    "body": {"amount": {"value": "amount_value é&1", "currency_code": "amount_currency_code é&1"}, "note_to_payer": "note_to_payer é&1"}
+  },
+  {
+    "operation": "invoice.create",
+    "fields": {
+      "detail_currency_code": {"type": "str", "value": "detail_currency_code é&1"},
+      "detail_note": {"type": "str", "value": "detail_note é&1"},
+      "primary_recipients": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v2/invoicing/invoices",
+    "query": [],
+    "body": {
+      "detail": {"currency_code": "detail_currency_code é&1", "note": "detail_note é&1"},
+      "primary_recipients": ["é", {"a": 1}],
+      "items": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "invoice.send",
+    "fields": {"invoice_id": {"type": "str", "value": "invoice_id é&1"}, "send_to_recipient": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/v2/invoicing/invoices/invoice_id%20%C3%A9%261/send",
+    "query": [],
+    "body": {"send_to_recipient": true}
+  },
+  {
+    "operation": "invoice.get",
+    "fields": {"invoice_id": {"type": "str", "value": "invoice_id é&1"}},
+    "method": "GET",
+    "path": "/v2/invoicing/invoices/invoice_id%20%C3%A9%261",
+    "query": []
+  }
+]

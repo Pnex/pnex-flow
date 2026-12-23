@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "id": "cloudflare",
+  "name": "Cloudflare",
+  "info": "Works with the zones, the DNS records, the cache and the Workers KV of Cloudflare.\n\nMake an API token with only the permissions that you need, for example `DNS Write` for one zone.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/cloudflare/api-schemas/194ec6f335455631b89ae8d33a1ceb991831076b/openapi.json",
+      "license": "BSD-3-Clause"
+    },
+    {"url": "https://developers.cloudflare.com/fundamentals/api/get-started/create-token/", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["api.cloudflare.com"],
+  "baseUrl": "https://api.cloudflare.com/client/v4",
+  "color": "#f7cf9d",
+  "icon": "white-globe.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"flag": "success", "message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "zone.list",
+      "name": "List the zones",
+      "method": "GET",
+      "path": "/zones",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query", "placeholder": "example.com"},
+        {"name": "status", "label": "State", "in": "query", "options": ["initializing", "pending", "active", "moved"]}
+      ],
+      "result": "result",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "record.list",
+      "name": "List the DNS records",
+      "method": "GET",
+      "path": "/zones/{zone_id}/dns_records",
+      "fields": [
+        {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
+        {"name": "name_exact", "label": "Name", "in": "query", "key": "name.exact", "placeholder": "www.example.com"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "options": [
+            "A",
+            "AAAA",
+            "CAA",
+            "CERT",
+            "CNAME",
+            "DNSKEY",
+            "DS",
+            "HTTPS",
+            "LOC",
+            "MX",
+            "NAPTR",
+            "NS",
+            "OPENPGPKEY",
+            "PTR",
+            "SMIMEA",
+            "SRV",
+            "SSHFP",
+            "SVCB",
+            "TLSA",
+            "TXT",
+            "URI"
+          ],
+          "placeholder": "A"
+        },
+        {"name": "content_contains", "label": "Part of the value", "in": "query", "key": "content.contains"}
+      ],
+      "result": "result",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "record.create",
+      "name": "Create a DNS record",
+      "method": "POST",
+      "path": "/zones/{zone_id}/dns_records",
+      "fields": [
+        {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"],
+          "placeholder": "A"
+        },
+        {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www.example.com"},
+        {"name": "content", "label": "Value", "in": "body", "required": true, "placeholder": "203.0.113.7"},
+        {"name": "ttl", "label": "TTL in seconds", "in": "body", "type": "number", "placeholder": "1 is automatic"},
+        {"name": "proxied", "label": "Use the proxy", "in": "body", "type": "boolean"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"},
+        {"name": "comment", "label": "Comment", "in": "body"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "record.update",
+      "name": "Update a DNS record",
+      "method": "PATCH",
+      "path": "/zones/{zone_id}/dns_records/{dns_record_id}",
+      "fields": [
+        {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
+        {"name": "dns_record_id", "label": "Record id", "in": "path", "required": true},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"],
+          "placeholder": "A"
+        },
+        {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www.example.com"},
+        {"name": "content", "label": "Value", "in": "body", "placeholder": "203.0.113.7"},
+        {"name": "ttl", "label": "TTL in seconds", "in": "body", "type": "number", "placeholder": "1 is automatic"},
+        {"name": "proxied", "label": "Use the proxy", "in": "body", "type": "boolean"},
+        {"name": "comment", "label": "Comment", "in": "body"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a DNS record",
+      "method": "DELETE",
+      "path": "/zones/{zone_id}/dns_records/{dns_record_id}",
+      "fields": [
+        {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
+        {"name": "dns_record_id", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "cache.purge",
+      "name": "Purge the cache",
+      "method": "POST",
+      "path": "/zones/{zone_id}/purge_cache",
+      "info": "Give the files, the hosts or the tags, or purge everything.",
+      "fields": [
+        {"name": "zone_id", "label": "Zone id", "in": "path", "required": true},
+        {"name": "files", "label": "Files", "in": "body", "type": "json", "placeholder": "[\"https://example.com/a.css\"]"},
+        {"name": "hosts", "label": "Hosts", "in": "body", "type": "json", "placeholder": "[\"www.example.com\"]"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"a\"]"},
+        {"name": "purge_everything", "label": "Everything", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "kv.get",
+      "name": "Read a value of Workers KV",
+      "method": "GET",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}",
+      "fields": [
+        {"name": "account_id", "label": "Account id", "in": "path", "required": true},
+        {"name": "namespace_id", "label": "Namespace id", "in": "path", "required": true},
+        {"name": "key_name", "label": "Key", "in": "path", "required": true}
+      ],
+      "response": "text"
+    },
+    {
+      "id": "kv.put",
+      "name": "Write a value of Workers KV",
+      "method": "PUT",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}",
+      "fields": [
+        {"name": "account_id", "label": "Account id", "in": "path", "required": true},
+        {"name": "namespace_id", "label": "Namespace id", "in": "path", "required": true},
+        {"name": "key_name", "label": "Key", "in": "path", "required": true},
+        {"name": "value", "label": "Value", "in": "body", "required": true},
+        {"name": "expiration_ttl", "label": "Life in seconds", "in": "query", "type": "number"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "kv.delete",
+      "name": "Delete a value of Workers KV",
+      "method": "DELETE",
+      "path": "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}",
+      "fields": [
+        {"name": "account_id", "label": "Account id", "in": "path", "required": true},
+        {"name": "namespace_id", "label": "Namespace id", "in": "path", "required": true},
+        {"name": "key_name", "label": "Key", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

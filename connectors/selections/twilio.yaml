@@ -1,0 +1,51 @@
+id: twilio
+name: Twilio
+info: |-
+  Sends text messages and WhatsApp messages, and makes calls with Twilio. Each one costs money.
+
+  The Account SID and the auth token are in the Twilio Console.
+spec:
+  url: https://raw.githubusercontent.com/twilio/twilio-oai/a3e114330c3a24cf88118553ce9d4c69b7c0b67c/spec/json/twilio_api_v2010.json
+  license: MIT
+source:
+  - {url: "https://www.twilio.com/docs/usage/requests-to-twilio", license: "Twilio Terms of Service, https://www.twilio.com/en-us/legal/tos"}
+hosts: [api.twilio.com]
+baseUrl: https://api.twilio.com/2010-04-01/Accounts/{user}
+bodyType: form
+color: "#f3b5bb"
+icon: comment.svg
+logins:
+  - {type: basic, label: Account SID and auth token, userLabel: Account SID}
+errors: {message: message}
+pagination: {next: {url: next_page_uri}, sizeParam: PageSize, maxSize: 1000}
+operations:
+  - message.send: POST /2010-04-01/Accounts/{AccountSid}/Messages.json
+    name: Send a message
+    info: For WhatsApp, put `whatsapp:` before the two numbers. Give a number or a messaging service as the sender.
+    fields: {To: "To (+15551234567)", From: "From (+15557654321)", MessagingServiceSid: Messaging service, Body: Text, MediaUrl: "URL of a picture <string>", ContentSid: Template, ContentVariables: 'Values of the template ({"1":"Ann"})', StatusCallback: Callback URL}
+  - message.get: GET /2010-04-01/Accounts/{AccountSid}/Messages/{Sid}.json
+    name: Get a message
+    fields: {Sid: Message SID}
+  - message.list: GET /2010-04-01/Accounts/{AccountSid}/Messages.json
+    name: List the messages
+    fields: {To: To, From: From, DateSent: Date (2026-01-31)}
+    list: messages
+  - call.create: POST /2010-04-01/Accounts/{AccountSid}/Calls.json
+    name: Make a call
+    info: Give the TwiML, or the URL of a TwiML document.
+    fields: {To: "To (+15551234567)", From: "From (+15557654321)", Twiml: "TwiML <string> (<Response><Say>Hello</Say></Response>)", Url: URL of the TwiML, Record: Record, Timeout: Ring time in seconds, StatusCallback: Callback URL}
+  - call.get: GET /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json
+    name: Get a call
+    fields: {Sid: Call SID}
+  - call.end: POST /2010-04-01/Accounts/{AccountSid}/Calls/{Sid}.json
+    name: End a call
+    body: {Status: completed}
+    fields: {Sid: Call SID}
+  - call.list: GET /2010-04-01/Accounts/{AccountSid}/Calls.json
+    name: List the calls
+    fields: {To: To, From: From, Status: State}
+    list: calls
+  - number.list: GET /2010-04-01/Accounts/{AccountSid}/IncomingPhoneNumbers.json
+    name: List your phone numbers
+    fields: {PhoneNumber: Part of the number}
+    list: incoming_phone_numbers

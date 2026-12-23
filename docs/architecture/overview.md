@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `ai.md`, `executions.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `connectors-catalog.md`, `ai.md`, `executions.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -392,13 +392,17 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D46 A Tool is a Flow that ends at a `link out` Node**: an Agent calls it as a `link call` Node does. Thus all the Nodes and Connectors can be in a Tool without a change (`ai.md`).
 
+- **D47 The Catalog is files outside the binary, and a tool makes them**: only the five first Connectors are in the binary (D1). The user installs another one with a copy of its Manifest. `scripts/connector_gen.py` makes the Manifest from a Selection and the official API specification, and refuses what is not in the specification (`connectors.md`).
+
+- **D48 A host of the Account is one label, one option or one server**: an Account can give a part of a host. The deploy makes a fixed list of hosts from it, so the Credentials still go only to known hosts (`connectors.md` §3.4).
+
 - **D49 An Execution follows the delivery token, never a property of a Msg**: a Flow sees no difference, and the Recorder belongs to one Engine. A Msg that a Node makes outside its unit of work starts another Execution (`executions.md`).
 
 - **D50 The History is an append-only file, off by default, with the start Msg only**: two files of JSON lines that rotate. The cargo feature `executions` is not in the default build (D1). See `executions.md`.
 
 - **D51 Connectors with code of our own**: new Rust code under the Apache License 2.0. The source is the public documentation of each service. No copy and no translation of code that is not under an open source license (`connectors.md`).
 
-D47 and D48 are for the lot C4 of `connectors.md`. Next free number: **D52**.
+Next free number: **D52**.
 
 ## 6. Remaining work
 

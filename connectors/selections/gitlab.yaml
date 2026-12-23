@@ -1,0 +1,114 @@
+id: gitlab
+name: GitLab
+info: |-
+  Works with the projects, the issues, the merge requests and the pipelines of GitLab.com or of your own GitLab server.
+
+  A project is its number, or its full path, for example `group/project`.
+spec:
+  url: https://gitlab.com/gitlab-org/gitlab/-/raw/d2a866305776325dabfd96c6622853f61cea0f09/doc/api/openapi/openapi_v3.yaml
+  license: CC BY-SA 4.0
+  server: /
+source:
+  - {url: "https://docs.gitlab.com/api/rest/authentication/", license: CC BY-SA 4.0}
+  - {url: "https://docs.gitlab.com/api/rest/", license: CC BY-SA 4.0}
+  - {url: "https://docs.gitlab.com/user/project/integrations/webhooks/", license: CC BY-SA 4.0}
+settings:
+  - {name: server, label: Server, default: "https://gitlab.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v4"
+color: "#f7c6a3"
+icon: bridge.svg
+logins:
+  - {type: header, label: Access token, values: {PRIVATE-TOKEN: "{token}"}}
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "{server}/oauth/authorize", tokenUrl: "{server}/oauth/token", scopes: [api], pkce: true}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - issue.create: POST /api/v4/projects/{id}/issues
+    name: Create an issue
+    fields: {id: {label: Project, name: project}, title: Title, description: Text, labels: 'Labels (["bug"])', assignee_ids: "Assignee ids ([42])", due_date: Due date (2026-01-31), confidential: Confidential}
+  - issue.get: GET /api/v4/projects/{id}/issues/{issue_iid}
+    name: Get an issue
+    fields: {id: {label: Project, name: project}, issue_iid: Issue number}
+  - issue.update: PUT /api/v4/projects/{id}/issues/{issue_iid}
+    name: Update an issue
+    info: "`labels` and `assignee_ids` replace the lists of the issue."
+    fields: {id: {label: Project, name: project}, issue_iid: Issue number, title: Title, description: Text, state_event: {label: Change the state, options: [close, reopen]}, labels: 'Labels (["bug"])', assignee_ids: "Assignee ids ([42])", due_date: Due date (2026-01-31)}
+  - issue.list: GET /api/v4/projects/{id}/issues
+    name: List the issues
+    fields: {id: {label: Project, name: project}, state: State, labels: "Labels (bug,urgent)", search: Search text, assignee_username: {label: Assignee, type: string}, updated_after: Updated after (2026-01-31T00:00:00Z), order_by: Sort by, sort: Direction}
+    list: true
+  - note.create: POST /api/v4/projects/{id}/issues/{noteable_id}/notes
+    name: Comment on an issue
+    fields: {id: {label: Project, name: project}, noteable_id: {label: Issue number, name: issue_iid}, body: Text, internal: Internal}
+  - note.list: GET /api/v4/projects/{id}/issues/{noteable_id}/notes
+    name: List the comments of an issue
+    fields: {id: {label: Project, name: project}, noteable_id: {label: Issue number, name: issue_iid}, activity_filter: Show, sort: Direction}
+    list: true
+  - merge_request.create: POST /api/v4/projects/{id}/merge_requests
+    name: Create a merge request
+    fields: {id: {label: Project, name: project}, title: Title, source_branch: Source branch, target_branch: Target branch, description: Text, reviewer_ids: "Reviewer ids ([42])", remove_source_branch: Remove the branch}
+  - merge_request.get: GET /api/v4/projects/{id}/merge_requests/{merge_request_iid}
+    name: Get a merge request
+    fields: {id: {label: Project, name: project}, merge_request_iid: Number}
+  - merge_request.list: GET /api/v4/projects/{id}/merge_requests
+    name: List the merge requests
+    fields: {id: {label: Project, name: project}, state: State, target_branch: Target branch, labels: "Labels (bug,urgent)", search: Search text, updated_after: Updated after (2026-01-31T00:00:00Z)}
+    list: true
+  - merge_request.merge: PUT /api/v4/projects/{id}/merge_requests/{merge_request_iid}/merge
+    name: Merge a merge request
+    fields: {id: {label: Project, name: project}, merge_request_iid: Number, squash: Squash, should_remove_source_branch: Remove the branch, auto_merge: Merge when the checks pass, sha: SHA of the head}
+  - project.get: GET /api/v4/projects/{id}
+    name: Get a project
+    fields: {id: {label: Project, name: project}}
+  - project.list: GET /api/v4/projects
+    name: List the projects
+    fields: {membership: Only my projects, search: Search text, order_by: Sort by, sort: Direction}
+    list: true
+  - pipeline.run: POST /api/v4/projects/{id}/pipeline
+    name: Run a pipeline
+    fields: {id: {label: Project, name: project}, ref: Branch or tag, variables: 'Variables ([{"key":"A","value":"1"}])'}
+  - pipeline.get: GET /api/v4/projects/{id}/pipelines/{pipeline_id}
+    name: Get a pipeline
+    fields: {id: {label: Project, name: project}, pipeline_id: Pipeline id}
+  - pipeline.list: GET /api/v4/projects/{id}/pipelines
+    name: List the pipelines
+    fields: {id: {label: Project, name: project}, status: Status, ref: Branch or tag}
+    list: true
+  - file.get: GET /api/v4/projects/{id}/repository/files/{file_path}
+    name: Get a file
+    info: "`payload.content` is the content in Base64."
+    fields: {id: {label: Project, name: project}, file_path: Path (src/main.rs), ref: Branch or tag}
+  - file.create: POST /api/v4/projects/{id}/repository/files/{file_path}
+    name: Create a file
+    fields: {id: {label: Project, name: project}, file_path: Path (src/main.rs), branch: Branch, commit_message: Commit message, content: Content}
+  - file.update: PUT /api/v4/projects/{id}/repository/files/{file_path}
+    name: Update a file
+    fields: {id: {label: Project, name: project}, file_path: Path (src/main.rs), branch: Branch, commit_message: Commit message, content: Content}
+  - release.create: POST /api/v4/projects/{id}/releases
+    name: Create a release
+    fields: {id: {label: Project, name: project}, tag_name: Tag (v1.0.0), name: Title, description: Text, ref: Branch or commit of a new tag}
+triggers:
+  - id: project.event
+    name: Project event
+    info: "Makes a webhook in the project. The token must have the role Maintainer or Owner in the project."
+    fields:
+      - {name: project, label: Project, required: true, placeholder: group/project}
+      - {name: push_events, label: Push, type: boolean, default: true}
+      - {name: issues_events, label: Issues, type: boolean}
+      - {name: merge_requests_events, label: Merge requests, type: boolean}
+      - {name: note_events, label: Comments, type: boolean}
+      - {name: tag_push_events, label: Tags, type: boolean}
+      - {name: pipeline_events, label: Pipelines, type: boolean}
+      - {name: releases_events, label: Releases, type: boolean}
+    webhook:
+      verify: {token: {header: X-Gitlab-Token}}
+      id: {header: Idempotency-Key}
+      topic: {header: X-Gitlab-Event}
+      register:
+        find: {method: GET, path: "/projects/{project}/hooks", pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}}
+        url: url
+        id: id
+        create: {method: POST, path: "/projects/{project}/hooks", body: &hook {url: "{url}", token: "{secret}", push_events: "{push_events}", issues_events: "{issues_events}", merge_requests_events: "{merge_requests_events}", note_events: "{note_events}", tag_push_events: "{tag_push_events}", pipeline_events: "{pipeline_events}", releases_events: "{releases_events}"}}
+        update: {method: PUT, path: "/projects/{project}/hooks/{hook}", body: *hook}
+        remove: {method: DELETE, path: "/projects/{project}/hooks/{hook}"}

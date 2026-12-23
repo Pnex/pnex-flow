@@ -1,0 +1,66 @@
+id: intercom
+name: Intercom
+info: |-
+  Works with the contacts, the conversations and the tickets of Intercom.
+
+  Make an app in the Intercom Developer Hub and copy its access token.
+spec:
+  url: https://raw.githubusercontent.com/intercom/Intercom-OpenAPI/5b910908fe227659f32c6c986b3944c04043e3a8/descriptions/2.14/api.intercom.io.yaml
+  license: MIT
+  server: /
+settings:
+  - {name: region, label: Region, options: [api.intercom.io, api.eu.intercom.io, api.au.intercom.io], default: api.intercom.io}
+hosts: ["{region}"]
+baseUrl: https://{region}
+headers: {Intercom-Version: "2.14"}
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: errors.0.message}
+operations:
+  - contact.create: POST /contacts
+    name: Create a contact
+    fields: {role: {label: Role, options: [user, lead]}, email: Email, name: Name, phone: Phone, external_id: Your id, custom_attributes: 'Your own fields ({"plan":"pro"})'}
+  - contact.get: GET /contacts/{contact_id}
+    name: Get a contact
+    fields: {contact_id: Contact id}
+  - contact.update: PUT /contacts/{contact_id}
+    name: Update a contact
+    fields: {contact_id: Contact id, email: Email, name: Name, phone: Phone, custom_attributes: 'Your own fields ({"plan":"pro"})'}
+  - contact.search: POST /contacts/search
+    name: Search contacts
+    fields: {query: 'Query ({"field":"email","operator":"=","value":"ann@example.com"})'}
+    list: data
+    pagination: {next: {cursor: {param: pagination.starting_after, path: pages.next.starting_after}}, sizeParam: pagination.per_page, maxSize: 150}
+  - contact.note: POST /contacts/{contact_id}/notes
+    name: Add a note to a contact
+    fields: {contact_id: {label: Contact id, type: string}, body: Text, admin_id: Author id}
+  - contact.tag: POST /contacts/{contact_id}/tags
+    name: Add a tag to a contact
+    fields: {contact_id: Contact id, id: {label: Tag id, name: tag_id}}
+  - conversation.get: GET /conversations/{conversation_id}
+    name: Get a conversation
+    fields: {conversation_id: {label: Conversation id, type: string}, display_as: {label: Format of the text, options: [plaintext]}}
+  - conversation.search: POST /conversations/search
+    name: Search conversations
+    fields: {query: 'Query ({"field":"created_at","operator":">","value":"1767225600"})'}
+    list: conversations
+    pagination: {next: {cursor: {param: pagination.starting_after, path: pages.next.starting_after}}, sizeParam: pagination.per_page, maxSize: 150}
+  - conversation.reply: POST /conversations/{conversation_id}/reply
+    name: Answer a conversation
+    body: {type: admin}
+    fields: {conversation_id: Conversation id, admin_id: Author id*, message_type: {label: Type, required: true, options: [comment, note]}, body: Text*}
+  - conversation.close: POST /conversations/{conversation_id}/parts
+    name: Close a conversation
+    body: {type: admin, message_type: close}
+    fields: {conversation_id: Conversation id, admin_id: Author id*, body: Last message}
+  - ticket.create: POST /tickets
+    name: Create a ticket
+    fields: {ticket_type_id: Type id, contacts: 'Contacts ([{"id":"65a1"}])', ticket_attributes: 'Values ({"_default_title_":"Help","_default_description_":"Text"})'}
+  - tag.list: GET /tags
+    name: List the tags
+    result: data
+  - admin.list: GET /admins
+    name: List the teammates
+    result: admins

@@ -70,6 +70,13 @@ tasks:
     cmds:
       - PNEX_FLOW_FILE_ENCODINGS_LEGACY=1 uv run python scripts/specs_diff.py "{{.ROOT_DIR}}/3rd-party/node-red" -o tests/REDNODES-SPECS-DIFF.md --no-fail
 
+  connectors:
+    desc: Make the Manifests of the Connector catalog (task connectors -- <id> ...). Needs the network
+    deps: [venv]
+    cmds:
+      - uv run python scripts/connector_gen.py generate {{.CLI_ARGS}}
+      - uv run python scripts/connector_gen.py table
+
   docs:lint:
     desc: Lint the docs (ASD-STE100, Vale)
     cmds:

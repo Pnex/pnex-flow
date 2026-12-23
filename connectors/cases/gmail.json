@@ -1,0 +1,61 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {"email": {"type": "str", "value": "file é"}},
+    "method": "POST",
+    "path": "/upload/gmail/v1/users/me/messages/send",
+    "query": [["uploadType", "media"]],
+    "headers": {"Content-Type": "message/rfc822"},
+    "content": "file é"
+  },
+  {
+    "operation": "message.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}, "includeSpamTrash": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages",
+    "query": [["q", "q é&1"], ["includeSpamTrash", "true"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "format": {"type": "str", "value": "minimal"}},
+    "method": "GET",
+    "path": "/gmail/v1/users/me/messages/id%20%C3%A9%261",
+    "query": [["format", "minimal"]]
+  },
+  {
+    "operation": "message.labels",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "addLabelIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "removeLabelIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/gmail/v1/users/me/messages/id%20%C3%A9%261/modify",
+    "query": [],
+    "body": {"addLabelIds": ["é", {"a": 1}], "removeLabelIds": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "message.trash",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/gmail/v1/users/me/messages/id%20%C3%A9%261/trash",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "thread.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "format": {"type": "str", "value": "full"}},
+    "method": "GET",
+    "path": "/gmail/v1/users/me/threads/id%20%C3%A9%261",
+    "query": [["format", "full"]]
+  },
+  {"operation": "label.list", "fields": {}, "method": "GET", "path": "/gmail/v1/users/me/labels", "query": []},
+  {
+    "operation": "label.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/gmail/v1/users/me/labels",
+    "query": [],
+    "body": {"name": "name é&1"}
+  }
+]

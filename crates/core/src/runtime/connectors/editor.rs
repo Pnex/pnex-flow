@@ -12,13 +12,19 @@ pub(super) fn escape_html(text: &str) -> String {
 pub(crate) fn editor_html(manifest: &Manifest) -> String {
     let secret = super::trigger_credential_fields(manifest);
     let secret = secret["secret"]["type"].as_str().unwrap_or_default();
+    let user = super::credential_fields(manifest);
+    let user = user["user"]["type"].as_str().unwrap_or_default();
     let data = json!({
         "type": manifest.node_type(),
         "accountType": manifest.account_type(),
         "name": manifest.name,
         "color": manifest.color,
         "icon": manifest.icon,
-        "logins": manifest.logins.iter().map(|l| json!({"kind": l.kind(), "label": l.label()})).collect::<Vec<_>>(),
+        "logins": manifest.logins.iter().map(|l| json!({
+            "kind": l.kind(), "label": l.label(), "user": l.user_label(),
+        })).collect::<Vec<_>>(),
+        "settings": manifest.settings,
+        "userType": user,
         "operations": manifest.operations.iter().map(|o| json!({
             "id": o.id, "name": o.name, "info": o.info, "list": o.pagination.is_some(), "fields": o.fields,
         })).collect::<Vec<_>>(),
@@ -50,6 +56,7 @@ pub(crate) fn editor_html(manifest: &Manifest) -> String {
         .replace("__TRIGGER_HELP__", &escape_html(&trigger_help))
         .replace("__TRIGGER_TYPE__", &manifest.trigger_type())
         .replace("__SECRET_INPUT__", secret)
+        .replace("__USER_INPUT__", user)
         .replace("__HELP__", &escape_html(&help))
         .replace("__ACCOUNT__", &manifest.account_type())
         .replace("__TYPE__", &manifest.node_type())

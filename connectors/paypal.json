@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "id": "paypal",
+  "name": "PayPal",
+  "info": "Works with the orders, the refunds and the invoices of PayPal.\n\nMake an app in the PayPal Developer Dashboard. The host `api-m.sandbox.paypal.com` is for tests: it does not move money.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/checkout_orders_v2.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/payments_payment_v2.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/invoicing_v2.json",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://developer.paypal.com/api/rest/authentication/",
+      "license": "PayPal Developer Agreement, https://www.paypal.com/us/legalhub/paypal/xdeveloper-full"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [{"name": "host", "label": "Host", "options": ["api-m.paypal.com", "api-m.sandbox.paypal.com"], "default": "api-m.paypal.com"}],
+  "color": "#a9c8f5",
+  "icon": "hash.svg",
+  "logins": [{"type": "client", "label": "Client id and secret", "tokenUrl": "https://{host}/v1/oauth2/token", "scopes": [], "clientAuth": "basic"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "order.create",
+      "name": "Create an order",
+      "method": "POST",
+      "path": "/v2/checkout/orders",
+      "info": "The customer pays at the link `approve` or `payer-action` of the result.",
+      "fields": [
+        {"name": "intent", "label": "Intent", "in": "body", "required": true, "options": ["CAPTURE", "AUTHORIZE"]},
+        {
+          "name": "purchase_units",
+          "label": "Purchase",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"amount\":{\"currency_code\":\"EUR\",\"value\":\"10.00\"}}]"
+        },
+        {
+          "name": "payment_source",
+          "label": "Payment source",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"paypal\":{\"experience_context\":{\"return_url\":\"https://example.com/ok\"}}}"
+        },
+        {"name": "request_id", "label": "Key against double orders", "in": "headers", "key": "PayPal-Request-Id"}
+      ]
+    },
+    {
+      "id": "order.get",
+      "name": "Get an order",
+      "method": "GET",
+      "path": "/v2/checkout/orders/{id}",
+      "fields": [{"name": "id", "label": "Order id", "in": "path", "required": true}]
+    },
+    {
+      "id": "order.capture",
+      "name": "Capture the payment of an order",
+      "method": "POST",
+      "path": "/v2/checkout/orders/{id}/capture",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "required": true},
+        {"name": "request_id", "label": "Key against double payments", "in": "headers", "key": "PayPal-Request-Id"}
+      ]
+    },
+    {
+      "id": "capture.get",
+      "name": "Get a payment",
+      "method": "GET",
+      "path": "/v2/payments/captures/{capture_id}",
+      "fields": [{"name": "capture_id", "label": "Payment id", "in": "path", "required": true}]
+    },
+    {
+      "id": "capture.refund",
+      "name": "Refund a payment",
+      "method": "POST",
+      "path": "/v2/payments/captures/{capture_id}/refund",
+      "info": "Without an amount, PayPal refunds the full payment.",
+      "fields": [
+        {"name": "capture_id", "label": "Payment id", "in": "path", "required": true},
+        {"name": "amount_value", "label": "Amount", "in": "body", "key": "amount.value", "placeholder": "10.00"},
+        {"name": "amount_currency_code", "label": "Currency", "in": "body", "key": "amount.currency_code", "placeholder": "EUR"},
+        {"name": "note_to_payer", "label": "Text for the customer", "in": "body"},
+        {"name": "request_id", "label": "Key against double refunds", "in": "headers", "key": "PayPal-Request-Id"}
+      ]
+    },
+    {
+      "id": "invoice.create",
+      "name": "Create an invoice",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices",
+      "fields": [
+        {
+          "name": "detail_currency_code",
+          "label": "Currency",
+          "in": "body",
+          "key": "detail.currency_code",
+          "required": true,
+          "placeholder": "EUR"
+        },
+        {"name": "detail_note", "label": "Text", "in": "body", "key": "detail.note"},
+        {
+          "name": "primary_recipients",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"billing_info\":{\"email_address\":\"ann@example.com\"}}]"
+        },
+        {
+          "name": "items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"name\":\"Lamp\",\"quantity\":\"1\",\"unit_amount\":{\"currency_code\":\"EUR\",\"value\":\"10.00\"}}]"
+        }
+      ]
+    },
+    {
+      "id": "invoice.send",
+      "name": "Send an invoice",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/send",
+      "fields": [
+        {"name": "invoice_id", "label": "Invoice id", "in": "path", "required": true},
+        {"name": "send_to_recipient", "label": "Send an email to the customer", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "invoice.get",
+      "name": "Get an invoice",
+      "method": "GET",
+      "path": "/v2/invoicing/invoices/{invoice_id}",
+      "fields": [{"name": "invoice_id", "label": "Invoice id", "in": "path", "required": true}]
+    }
+  ]
+}

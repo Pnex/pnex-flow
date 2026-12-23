@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "zendesk",
+  "name": "Zendesk",
+  "info": "Works with the tickets and the users of Zendesk Support.\n\nThe subdomain is the first part of the address: `acme` for `acme.zendesk.com`. An administrator makes the API token.",
+  "source": [
+    {
+      "url": "https://developer.zendesk.com/zendesk/oas.yaml",
+      "license": "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+    },
+    {
+      "url": "https://developer.zendesk.com/api-reference/introduction/security-and-auth/",
+      "license": "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+    },
+    {
+      "url": "https://developer.zendesk.com/api-reference/introduction/pagination/",
+      "license": "Zendesk API Terms, https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/"
+    }
+  ],
+  "hosts": ["{subdomain}.zendesk.com"],
+  "baseUrl": "https://{subdomain}.zendesk.com/api/v2",
+  "settings": [{"name": "subdomain", "label": "Subdomain", "placeholder": "acme"}],
+  "color": "#b7d7c4",
+  "icon": "comment.svg",
+  "logins": [
+    {"type": "basic", "label": "Email and API token", "userLabel": "Email", "user": "{user}/token"},
+    {"type": "bearer", "label": "OAuth access token"}
+  ],
+  "errors": {"message": "description"},
+  "operations": [
+    {
+      "id": "ticket.create",
+      "name": "Create a ticket",
+      "method": "POST",
+      "path": "/tickets",
+      "fields": [
+        {"name": "ticket_subject", "label": "Subject", "in": "body", "key": "ticket.subject"},
+        {"name": "ticket_comment_body", "label": "Text", "in": "body", "key": "ticket.comment.body", "required": true},
+        {
+          "name": "ticket_requester",
+          "label": "Requester",
+          "in": "body",
+          "key": "ticket.requester",
+          "type": "json",
+          "placeholder": "{\"name\":\"Ann\",\"email\":\"ann@example.com\"}"
+        },
+        {
+          "name": "ticket_priority",
+          "label": "Priority",
+          "in": "body",
+          "key": "ticket.priority",
+          "options": ["urgent", "high", "normal", "low"]
+        },
+        {"name": "ticket_type", "label": "Type", "in": "body", "key": "ticket.type", "options": ["problem", "incident", "question", "task"]},
+        {"name": "ticket_tags", "label": "Tags", "in": "body", "key": "ticket.tags", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "ticket_group_id", "label": "Group id", "in": "body", "key": "ticket.group_id", "type": "number"},
+        {"name": "ticket_assignee_id", "label": "Assignee id", "in": "body", "key": "ticket.assignee_id", "type": "number"},
+        {
+          "name": "ticket_custom_fields",
+          "label": "Your own fields",
+          "in": "body",
+          "key": "ticket.custom_fields",
+          "type": "json",
+          "placeholder": "[{\"id\":1,\"value\":\"a\"}]"
+        }
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.get",
+      "name": "Get a ticket",
+      "method": "GET",
+      "path": "/tickets/{ticket_id}",
+      "fields": [{"name": "ticket_id", "label": "Ticket id", "in": "path", "type": "number", "required": true}],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.update",
+      "name": "Update a ticket",
+      "method": "PUT",
+      "path": "/tickets/{ticket_id}",
+      "fields": [
+        {"name": "ticket_id", "label": "Ticket id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "ticket_status",
+          "label": "State",
+          "in": "body",
+          "key": "ticket.status",
+          "options": ["new", "open", "pending", "hold", "solved", "closed"]
+        },
+        {
+          "name": "ticket_priority",
+          "label": "Priority",
+          "in": "body",
+          "key": "ticket.priority",
+          "options": ["urgent", "high", "normal", "low"]
+        },
+        {"name": "ticket_assignee_id", "label": "Assignee id", "in": "body", "key": "ticket.assignee_id", "type": "number"},
+        {"name": "ticket_group_id", "label": "Group id", "in": "body", "key": "ticket.group_id", "type": "number"},
+        {"name": "ticket_tags", "label": "Tags", "in": "body", "key": "ticket.tags", "type": "json", "placeholder": "[\"shop\"]"},
+        {
+          "name": "ticket_custom_fields",
+          "label": "Your own fields",
+          "in": "body",
+          "key": "ticket.custom_fields",
+          "type": "json",
+          "placeholder": "[{\"id\":1,\"value\":\"a\"}]"
+        }
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.comment",
+      "name": "Comment on a ticket",
+      "method": "PUT",
+      "path": "/tickets/{ticket_id}",
+      "fields": [
+        {"name": "ticket_id", "label": "Ticket id", "in": "path", "type": "number", "required": true},
+        {"name": "ticket_comment_body", "label": "Text", "in": "body", "key": "ticket.comment.body", "required": true},
+        {
+          "name": "ticket_comment_public",
+          "label": "The requester can read it",
+          "in": "body",
+          "key": "ticket.comment.public",
+          "type": "boolean"
+        },
+        {
+          "name": "ticket_status",
+          "label": "State",
+          "in": "body",
+          "key": "ticket.status",
+          "options": ["new", "open", "pending", "hold", "solved", "closed"]
+        }
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.list",
+      "name": "List the tickets",
+      "method": "GET",
+      "path": "/tickets",
+      "fields": [{"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-updated_at"}],
+      "result": "tickets",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100, "more": "meta.has_more"}
+    },
+    {
+      "id": "ticket.comments",
+      "name": "List the comments of a ticket",
+      "method": "GET",
+      "path": "/tickets/{ticket_id}/comments",
+      "fields": [{"name": "ticket_id", "label": "Ticket id", "in": "path", "type": "number", "required": true}],
+      "result": "comments",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100, "more": "meta.has_more"}
+    },
+    {
+      "id": "search.query",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "info": "Zendesk gives the first 1000 results only.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true, "placeholder": "type:ticket status:open"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "placeholder": "created_at"},
+        {"name": "sort_order", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next_page"}}
+    },
+    {
+      "id": "user.put",
+      "name": "Create or update a user",
+      "method": "POST",
+      "path": "/users/create_or_update",
+      "fields": [
+        {"name": "user_name", "label": "Name", "in": "body", "key": "user.name", "required": true},
+        {"name": "user_email", "label": "Email", "in": "body", "key": "user.email"},
+        {"name": "user_external_id", "label": "Your id", "in": "body", "key": "user.external_id"},
+        {"name": "user_phone", "label": "Phone", "in": "body", "key": "user.phone"},
+        {"name": "user_tags", "label": "Tags", "in": "body", "key": "user.tags", "type": "json", "placeholder": "[\"shop\"]"}
+      ],
+      "result": "user"
+    },
+    {
+      "id": "user.search",
+      "name": "Search users",
+      "method": "GET",
+      "path": "/users/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "placeholder": "email:ann@example.com"},
+        {"name": "external_id", "label": "Your id", "in": "query"}
+      ],
+      "result": "users",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

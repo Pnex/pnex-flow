@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": "line",
+  "name": "LINE",
+  "info": "Sends messages with a LINE Official Account.\n\nMake a Messaging API channel and its long-lived channel access token in the LINE Developers Console.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/line/line-openapi/fcbb27aa1064a193bb48ac72acaf09629d6251db/messaging-api.yml",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://developers.line.biz/en/reference/messaging-api/",
+      "license": "LINE Developers Agreement, https://terms2.line.me/LINE_Developers_Agreement"
+    }
+  ],
+  "hosts": ["api.line.me"],
+  "baseUrl": "https://api.line.me",
+  "color": "#b5e0b5",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Channel access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "message.push",
+      "name": "Send messages",
+      "method": "POST",
+      "path": "/v2/bot/message/push",
+      "fields": [
+        {"name": "to", "label": "User, group or room id", "in": "body", "required": true},
+        {
+          "name": "messages",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"text\",\"text\":\"Hello\"}]"
+        },
+        {"name": "notificationDisabled", "label": "Silent", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "message.reply",
+      "name": "Answer with messages",
+      "method": "POST",
+      "path": "/v2/bot/message/reply",
+      "fields": [
+        {"name": "replyToken", "label": "Reply token", "in": "body", "required": true},
+        {
+          "name": "messages",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"text\",\"text\":\"Hello\"}]"
+        },
+        {"name": "notificationDisabled", "label": "Silent", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "message.multicast",
+      "name": "Send messages to many users",
+      "method": "POST",
+      "path": "/v2/bot/message/multicast",
+      "fields": [
+        {"name": "to", "label": "User ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"U1\",\"U2\"]"},
+        {
+          "name": "messages",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"text\",\"text\":\"Hello\"}]"
+        },
+        {"name": "notificationDisabled", "label": "Silent", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "message.broadcast",
+      "name": "Send messages to all the friends",
+      "method": "POST",
+      "path": "/v2/bot/message/broadcast",
+      "fields": [
+        {
+          "name": "messages",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"text\",\"text\":\"Hello\"}]"
+        },
+        {"name": "notificationDisabled", "label": "Silent", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "profile.get",
+      "name": "Get the profile of a user",
+      "method": "GET",
+      "path": "/v2/bot/profile/{userId}",
+      "fields": [{"name": "userId", "label": "User id", "in": "path", "required": true}]
+    },
+    {"id": "quota.get", "name": "Get the message limit of the month", "method": "GET", "path": "/v2/bot/message/quota", "fields": []}
+  ]
+}

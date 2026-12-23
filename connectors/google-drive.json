@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "id": "google-drive",
+  "name": "Google Drive",
+  "info": "Works with the files and the folders of Google Drive.\n\nEnable the Google Drive API in the Google Cloud project of the client id.",
+  "source": [
+    {"url": "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["www.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://www.googleapis.com/drive/v3",
+  "color": "#b5d8b0",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/drive"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "file.list",
+      "name": "Find files",
+      "method": "GET",
+      "path": "/files",
+      "fields": [
+        {"name": "q", "label": "Filter", "in": "query", "placeholder": "'root' in parents and trashed = false"},
+        {"name": "orderBy", "label": "Sort by", "in": "query", "placeholder": "modifiedTime desc"},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "nextPageToken,files(id,name,webViewLink)"}
+      ],
+      "query": {"supportsAllDrives": "true", "includeItemsFromAllDrives": "true"},
+      "result": "files",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "file.get",
+      "name": "Get the data of a file",
+      "method": "GET",
+      "path": "/files/{fileId}",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,name,mimeType,size"}
+      ],
+      "query": {"supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/files/{fileId}",
+      "info": "For a Google document, use `Export a Google document`.",
+      "fields": [{"name": "fileId", "label": "File id", "in": "path", "required": true}],
+      "query": {"alt": "media", "supportsAllDrives": "true"},
+      "response": "binary"
+    },
+    {
+      "id": "file.export",
+      "name": "Export a Google document",
+      "method": "GET",
+      "path": "/files/{fileId}/export",
+      "info": "10 MB maximum.",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "mimeType", "label": "Type of the result", "in": "query", "required": true, "placeholder": "application/pdf"}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.create",
+      "name": "Create an empty file or a folder",
+      "method": "POST",
+      "path": "/files",
+      "info": "For a folder, the type is `application/vnd.google-apps.folder`. To put a content in the file, give the id of the result to `Replace the content of a file`.",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "mimeType", "label": "Type", "in": "body", "placeholder": "application/vnd.google-apps.folder"},
+        {"name": "parents", "label": "Folder ids", "in": "body", "type": "json", "placeholder": "[\"1AbC\"]"},
+        {"name": "description", "label": "Description", "in": "body"}
+      ],
+      "query": {"supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.upload",
+      "name": "Replace the content of a file",
+      "method": "PATCH",
+      "path": "/files/{fileId}",
+      "baseUrl": "https://www.googleapis.com/upload/drive/v3",
+      "info": "5 MB maximum.",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true},
+        {"name": "Content_Type", "label": "Type of the file", "in": "headers", "key": "Content-Type", "placeholder": "text/plain"}
+      ],
+      "query": {"uploadType": "media", "supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.update",
+      "name": "Rename or move a file",
+      "method": "PATCH",
+      "path": "/files/{fileId}",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "name", "label": "New name", "in": "body"},
+        {"name": "addParents", "label": "Folder to add", "in": "query"},
+        {"name": "removeParents", "label": "Folder to remove", "in": "query"},
+        {"name": "trashed", "label": "In the trash", "in": "body", "type": "boolean"}
+      ],
+      "query": {"supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.copy",
+      "name": "Copy a file",
+      "method": "POST",
+      "path": "/files/{fileId}/copy",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "parents", "label": "Folder ids", "in": "body", "type": "json", "placeholder": "[\"1AbC\"]"}
+      ],
+      "query": {"supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/files/{fileId}",
+      "info": "The file does not go to the trash.",
+      "fields": [{"name": "fileId", "label": "File id", "in": "path", "required": true}],
+      "query": {"supportsAllDrives": "true"}
+    },
+    {
+      "id": "file.share",
+      "name": "Share a file",
+      "method": "POST",
+      "path": "/files/{fileId}/permissions",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "path", "required": true},
+        {"name": "role", "label": "Role", "in": "body", "required": true, "options": ["reader", "commenter", "writer"]},
+        {"name": "type", "label": "With", "in": "body", "required": true, "options": ["user", "group", "domain", "anyone"]},
+        {"name": "emailAddress", "label": "Email address", "in": "body"},
+        {"name": "domain", "label": "Domain", "in": "body"},
+        {"name": "sendNotificationEmail", "label": "Send an email", "in": "query", "type": "boolean"}
+      ],
+      "query": {"supportsAllDrives": "true"}
+    }
+  ]
+}

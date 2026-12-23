@@ -1,0 +1,256 @@
+{
+  "format": 1,
+  "id": "gitea",
+  "name": "Gitea",
+  "info": "Works with the repositories and the issues of a Gitea server. Forgejo has the same API.",
+  "source": [
+    {"url": "https://gitea.com/swagger.v1.json", "license": "MIT"},
+    {"url": "https://docs.gitea.com/development/api-usage", "license": "Apache-2.0"},
+    {"url": "https://docs.gitea.com/usage/repository/webhooks", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v1",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://git.example.com", "server": true}],
+  "color": "#bfe0a8",
+  "icon": "bridge.svg",
+  "logins": [{"type": "header", "label": "Access token", "values": {"Authorization": "token {token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "assignees", "label": "Assignees", "in": "body", "type": "json", "placeholder": "[\"ann\"]"},
+        {"name": "labels", "label": "Label ids", "in": "body", "type": "json", "placeholder": "[1]"},
+        {"name": "due_date", "label": "Due date", "in": "body", "placeholder": "2026-01-31T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{index}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "index", "label": "Issue number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "PATCH",
+      "path": "/repos/{owner}/{repo}/issues/{index}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "index", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "state", "label": "State", "in": "body", "options": ["open", "closed"]},
+        {"name": "assignees", "label": "Assignees", "in": "body", "type": "json", "placeholder": "[\"ann\"]"}
+      ]
+    },
+    {
+      "id": "issue.list",
+      "name": "List the issues",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["closed", "open", "all"]},
+        {"name": "labels", "label": "Labels", "in": "query", "placeholder": "bug,urgent"},
+        {"name": "q", "label": "Search text", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["issues", "pulls"]},
+        {"name": "since", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on an issue",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{index}/comments",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "index", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of an issue",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{index}/comments",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "index", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "since", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "pull.create",
+      "name": "Create a pull request",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "head", "label": "Source branch", "in": "body", "required": true},
+        {"name": "base", "label": "Target branch", "in": "body", "required": true},
+        {"name": "body", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "pull.list",
+      "name": "List the pull requests",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["open", "closed", "all"]},
+        {
+          "name": "sort",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["oldest", "recentupdate", "recentclose", "leastupdate", "mostcomment", "leastcomment", "priority"]
+        }
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "repo.get",
+      "name": "Get a repository",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "repo.list",
+      "name": "List my repositories",
+      "method": "GET",
+      "path": "/user/repos",
+      "fields": [],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "file.get",
+      "name": "Get a file",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/contents/{filepath}",
+      "info": "`payload.content` is the content in Base64. The path of a directory gives its list.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "filepath", "label": "Path", "in": "path", "required": true, "placeholder": "src/main.rs", "slashes": true},
+        {"name": "ref", "label": "Branch or tag", "in": "query"}
+      ]
+    },
+    {
+      "id": "file.put",
+      "name": "Write a file",
+      "method": "PUT",
+      "path": "/repos/{owner}/{repo}/contents/{filepath}",
+      "info": "To replace a file, give its SHA from \"Get a file\". Without a SHA, the file must be new.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "filepath", "label": "Path", "in": "path", "required": true, "placeholder": "src/main.rs", "slashes": true},
+        {"name": "content", "label": "Content", "in": "body", "required": true, "base64": true},
+        {"name": "message", "label": "Commit message", "in": "body"},
+        {"name": "branch", "label": "Branch", "in": "body"},
+        {"name": "sha", "label": "SHA of the old file", "in": "body"}
+      ]
+    },
+    {
+      "id": "release.create",
+      "name": "Create a release",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/releases",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "tag_name", "label": "Tag", "in": "body", "required": true, "placeholder": "v1.0.0"},
+        {"name": "name", "label": "Title", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "target_commitish", "label": "Branch or commit", "in": "body"},
+        {"name": "draft", "label": "Draft", "in": "body", "type": "boolean"},
+        {"name": "prerelease", "label": "Pre-release", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "release.list",
+      "name": "List the releases",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 50}
+    }
+  ],
+  "triggers": [
+    {
+      "id": "repository.event",
+      "name": "Repository event",
+      "info": "Makes a webhook in the repository. The user of the token must be an administrator of the repository.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "required": true},
+        {"name": "repo", "label": "Repository", "required": true},
+        {
+          "name": "events",
+          "label": "Events",
+          "type": "json",
+          "required": true,
+          "default": "[\"push\"]",
+          "placeholder": "[\"push\",\"issues\"]"
+        }
+      ],
+      "webhook": {
+        "verify": {"hmac": {"header": "X-Gitea-Signature"}},
+        "id": {"header": "X-Gitea-Delivery"},
+        "topic": {"header": "X-Gitea-Event"},
+        "register": {
+          "find": {
+            "method": "GET",
+            "path": "/repos/{owner}/{repo}/hooks",
+            "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 50}
+          },
+          "url": "config.url",
+          "id": "id",
+          "create": {
+            "method": "POST",
+            "path": "/repos/{owner}/{repo}/hooks",
+            "body": {
+              "type": "gitea",
+              "active": true,
+              "events": "{events}",
+              "config": {"url": "{url}", "content_type": "json", "secret": "{secret}"}
+            }
+          },
+          "update": {
+            "method": "PATCH",
+            "path": "/repos/{owner}/{repo}/hooks/{hook}",
+            "body": {"active": true, "events": "{events}", "config": {"url": "{url}", "content_type": "json", "secret": "{secret}"}}
+          },
+          "remove": {"method": "DELETE", "path": "/repos/{owner}/{repo}/hooks/{hook}"}
+        }
+      }
+    }
+  ]
+}

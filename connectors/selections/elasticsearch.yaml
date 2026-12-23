@@ -1,0 +1,59 @@
+id: elasticsearch
+name: Elasticsearch
+info: |-
+  Works with the documents and the indexes of an Elasticsearch server.
+
+  The API key is the `encoded` value of Kibana.
+spec:
+  url: https://raw.githubusercontent.com/elastic/elasticsearch-specification/667599f291f22a57ec9920a1fa1a5e014bda4ab7/output/openapi/elasticsearch-openapi.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://www.elastic.co/docs/api/doc/elasticsearch/authentication", license: Apache-2.0}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://my-server.es.eu-west-1.aws.elastic.cloud", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#f7e39d"
+icon: db.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "ApiKey {token}"}}
+  - {type: basic, label: User and password, userLabel: User}
+errors: {message: error.reason}
+operations:
+  - document.create: POST /{index}/_doc
+    name: Create a document
+    fields: {index: Index, document: 'Document* <json> @content ({"name":"Ann"})', pipeline: Pipeline, refresh: Wait for the search}
+  - document.put: PUT /{index}/_doc/{id}
+    name: Create or replace a document
+    fields: {index: Index, id: Document id, document: 'Document* <json> @content ({"name":"Ann"})', pipeline: Pipeline, refresh: Wait for the search}
+  - document.get: GET /{index}/_doc/{id}
+    name: Get a document
+    fields: {index: Index, id: Document id}
+  - document.update: POST /{index}/_update/{id}
+    name: Change a document
+    fields: {index: Index, id: Document id, doc: 'Changes ({"name":"Ann"})', doc_as_upsert: Create it if it is missing, refresh: Wait for the search}
+  - document.delete: DELETE /{index}/_doc/{id}
+    name: Delete a document
+    fields: {index: Index, id: Document id, refresh: Wait for the search}
+  - document.search: POST /{index}/_search
+    name: Search documents
+    fields: {index: "Index <string>", query: 'Query ({"match":{"name":"Ann"}})', size: Maximum number of documents, from: Start at, sort: 'Sort <json> @body ([{"date":"desc"}])', aggregations: 'Aggregations ({"n":{"terms":{"field":"tag"}}})', _source: 'Fields <json> @body (["name"])'}
+  - document.count: POST /{index}/_count
+    name: Count documents
+    fields: {index: "Index <string>", query: 'Query ({"match":{"name":"Ann"}})'}
+    result: count
+  - document.delete_query: POST /{index}/_delete_by_query
+    name: Delete the documents of a query
+    fields: {index: "Index <string>", query: {label: Query, required: true, placeholder: '{"term":{"tag":"old"}}'}, conflicts: At a conflict}
+  - index.create: PUT /{index}
+    name: Create an index
+    fields: {index: Index, mappings: 'Mappings ({"properties":{"name":{"type":"text"}}})', settings: 'Settings ({"number_of_shards":1})'}
+  - index.delete: DELETE /{index}
+    name: Delete an index
+    fields: {index: "Index <string>"}
+  - index.list: GET /_cat/indices
+    name: List the indexes
+    query: {format: json}
+  - cluster.health: GET /_cluster/health
+    name: Get the health of the cluster

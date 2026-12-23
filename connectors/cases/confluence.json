@@ -1,0 +1,118 @@
+[
+  {
+    "operation": "page.create",
+    "fields": {
+      "spaceId": {"type": "str", "value": "spaceId é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "body_value": {"type": "str", "value": "body_value é&1"},
+      "parentId": {"type": "str", "value": "parentId é&1"},
+      "status": {"type": "str", "value": "current"}
+    },
+    "method": "POST",
+    "path": "/wiki/api/v2/pages",
+    "query": [],
+    "body": {
+      "body": {"representation": "storage", "value": "body_value é&1"},
+      "spaceId": "spaceId é&1",
+      "title": "title é&1",
+      "parentId": "parentId é&1",
+      "status": "current"
+    }
+  },
+  {
+    "operation": "page.get",
+    "fields": {"id": {"type": "num", "value": "7"}, "body_format": {"type": "str", "value": "storage"}, "version": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/wiki/api/v2/pages/7",
+    "query": [["body-format", "storage"], ["version", "7"]]
+  },
+  {
+    "operation": "page.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "body_value": {"type": "str", "value": "body_value é&1"},
+      "version_number": {"type": "num", "value": "7"},
+      "version_message": {"type": "str", "value": "version_message é&1"},
+      "status": {"type": "str", "value": "current"}
+    },
+    "method": "PUT",
+    "path": "/wiki/api/v2/pages/7",
+    "query": [],
+    "body": {
+      "body": {"representation": "storage", "value": "body_value é&1"},
+      "title": "title é&1",
+      "version": {"number": 7, "message": "version_message é&1"},
+      "status": "current"
+    }
+  },
+  {
+    "operation": "page.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/wiki/api/v2/pages/7",
+    "query": []
+  },
+  {
+    "operation": "page.list",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "space_id": {"type": "str", "value": "space_id é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "body_format": {"type": "str", "value": "storage"},
+      "sort": {"type": "str", "value": "id"}
+    },
+    "method": "GET",
+    "path": "/wiki/api/v2/pages",
+    "query": [
+      ["title", "title é&1"],
+      ["space-id", "space_id é&1"],
+      ["status", "status é&1"],
+      ["body-format", "storage"],
+      ["sort", "id"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "space.list",
+    "fields": {
+      "keys": {"type": "str", "value": "keys é&1"},
+      "type": {"type": "str", "value": "global"},
+      "status": {"type": "str", "value": "current"}
+    },
+    "method": "GET",
+    "path": "/wiki/api/v2/spaces",
+    "query": [["keys", "keys é&1"], ["type", "global"], ["status", "current"], ["limit", "1"]]
+  },
+  {
+    "operation": "space.pages",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "depth": {"type": "str", "value": "all"},
+      "body_format": {"type": "str", "value": "storage"}
+    },
+    "method": "GET",
+    "path": "/wiki/api/v2/spaces/7/pages",
+    "query": [["title", "title é&1"], ["depth", "all"], ["body-format", "storage"], ["limit", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "pageId": {"type": "str", "value": "pageId é&1"},
+      "body_value": {"type": "str", "value": "body_value é&1"},
+      "parentCommentId": {"type": "str", "value": "parentCommentId é&1"}
+    },
+    "method": "POST",
+    "path": "/wiki/api/v2/footer-comments",
+    "query": [],
+    "body": {"body": {"representation": "storage", "value": "body_value é&1"}, "pageId": "pageId é&1", "parentCommentId": "parentCommentId é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"id": {"type": "num", "value": "7"}, "body_format": {"type": "str", "value": "storage"}},
+    "method": "GET",
+    "path": "/wiki/api/v2/pages/7/footer-comments",
+    "query": [["body-format", "storage"], ["limit", "1"]]
+  }
+]

@@ -1,0 +1,175 @@
+[
+  {
+    "operation": "issue.create",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "assignees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "due_date": {"type": "str", "value": "due_date é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues",
+    "query": [],
+    "body": {"title": "title é&1", "body": "body é&1", "assignees": ["é", {"a": 1}], "labels": ["é", {"a": 1}], "due_date": "due_date é&1"}
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"owner": {"type": "str", "value": "owner é&1"}, "repo": {"type": "str", "value": "repo é&1"}, "index": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues/7",
+    "query": []
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "index": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "state": {"type": "str", "value": "open"},
+      "assignees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues/7",
+    "query": [],
+    "body": {"title": "title é&1", "body": "body é&1", "state": "open", "assignees": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "issue.list",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "state": {"type": "str", "value": "closed"},
+      "labels": {"type": "str", "value": "labels é&1"},
+      "q": {"type": "str", "value": "q é&1"},
+      "type": {"type": "str", "value": "issues"},
+      "since": {"type": "str", "value": "since é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues",
+    "query": [["state", "closed"], ["labels", "labels é&1"], ["q", "q é&1"], ["type", "issues"], ["since", "since é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "index": {"type": "num", "value": "7"},
+      "body": {"type": "str", "value": "body é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues/7/comments",
+    "query": [],
+    "body": {"body": "body é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "index": {"type": "num", "value": "7"},
+      "since": {"type": "str", "value": "since é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/issues/7/comments",
+    "query": [["since", "since é&1"]]
+  },
+  {
+    "operation": "pull.create",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "head": {"type": "str", "value": "head é&1"},
+      "base": {"type": "str", "value": "base é&1"},
+      "body": {"type": "str", "value": "body é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/pulls",
+    "query": [],
+    "body": {"title": "title é&1", "head": "head é&1", "base": "base é&1", "body": "body é&1"}
+  },
+  {
+    "operation": "pull.list",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "state": {"type": "str", "value": "open"},
+      "sort": {"type": "str", "value": "oldest"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/pulls",
+    "query": [["state", "open"], ["sort", "oldest"], ["limit", "1"]]
+  },
+  {
+    "operation": "repo.get",
+    "fields": {"owner": {"type": "str", "value": "owner é&1"}, "repo": {"type": "str", "value": "repo é&1"}},
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "repo.list", "fields": {}, "method": "GET", "path": "/api/v1/user/repos", "query": [["limit", "1"]]},
+  {
+    "operation": "file.get",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "filepath": {"type": "str", "value": "filepath é&1/x"},
+      "ref": {"type": "str", "value": "ref é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/contents/filepath%20%C3%A9%261/x",
+    "query": [["ref", "ref é&1"]]
+  },
+  {
+    "operation": "file.put",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "filepath": {"type": "str", "value": "filepath é&1/x"},
+      "content": {"type": "str", "value": "content é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "sha": {"type": "str", "value": "sha é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/contents/filepath%20%C3%A9%261/x",
+    "query": [],
+    "body": {"content": "Y29udGVudCDDqSYx", "message": "message é&1", "branch": "branch é&1", "sha": "sha é&1"}
+  },
+  {
+    "operation": "release.create",
+    "fields": {
+      "owner": {"type": "str", "value": "owner é&1"},
+      "repo": {"type": "str", "value": "repo é&1"},
+      "tag_name": {"type": "str", "value": "tag_name é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "target_commitish": {"type": "str", "value": "target_commitish é&1"},
+      "draft": {"type": "bool", "value": "true"},
+      "prerelease": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/releases",
+    "query": [],
+    "body": {
+      "tag_name": "tag_name é&1",
+      "name": "name é&1",
+      "body": "body é&1",
+      "target_commitish": "target_commitish é&1",
+      "draft": true,
+      "prerelease": true
+    }
+  },
+  {
+    "operation": "release.list",
+    "fields": {"owner": {"type": "str", "value": "owner é&1"}, "repo": {"type": "str", "value": "repo é&1"}},
+    "method": "GET",
+    "path": "/api/v1/repos/owner%20%C3%A9%261/repo%20%C3%A9%261/releases",
+    "query": [["limit", "1"]]
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "operation": "book.list",
+    "fields": {
+      "shelf_id": {"type": "str", "value": "shelf_id é&1"},
+      "state": {"type": "str", "value": "new"},
+      "tags": {"type": "str", "value": "tags é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/shelves/shelf_id%20%C3%A9%261/books",
+    "query": [["state", "new"], ["tags", "tags é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "book.create",
+    "fields": {
+      "shelf_id": {"type": "str", "value": "shelf_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "author_name": {"type": "str", "value": "author_name é&1"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "copies": {"type": "num", "value": "7"},
+      "lent": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/shelves/shelf_id%20%C3%A9%261/books",
+    "query": [],
+    "body": {"title": "title é&1", "author": {"name": "author_name é&1"}, "labels": ["é", {"a": 1}], "copies": 7, "lent": true}
+  },
+  {
+    "operation": "cover.put",
+    "fields": {"image": {"type": "str", "value": "file é"}, "filename": {"type": "str", "value": "filename 1"}, "size": {"type": "num", "value": "7"}},
+    "method": "PUT",
+    "path": "/v1/covers",
+    "query": [],
+    "parts": [["image", "filename 1", "file é"], ["size", null, "7"]]
+  }
+]

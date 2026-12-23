@@ -156,6 +156,11 @@ def main():
             shared_dir.mkdir()
             (shared_dir / ".keep-me").write_text("placeholder for future docs/help\n", encoding="utf-8")
 
+            # The Connector catalog: the user copies a Manifest to `<userDir>/connectors`.
+            (shared_dir / "connectors").mkdir()
+            for manifest in sorted((ROOT / "connectors").glob("*.json")):
+                shutil.copy(manifest, shared_dir / "connectors" / manifest.name)
+
             # 7. Packaging
             outdir = Path(args.outdir)
             outdir.mkdir(parents=True, exist_ok=True)

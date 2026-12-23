@@ -1,0 +1,124 @@
+[
+  {
+    "operation": "event.create",
+    "fields": {
+      "calendarId": {"type": "str", "value": "calendarId é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "start_dateTime": {"type": "str", "value": "start_dateTime é&1"},
+      "end_dateTime": {"type": "str", "value": "end_dateTime é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "start_timeZone": {"type": "str", "value": "start_timeZone é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "attendees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "recurrence": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sendUpdates": {"type": "str", "value": "all"}
+    },
+    "method": "POST",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events",
+    "query": [["sendUpdates", "all"]],
+    "body": {
+      "summary": "summary é&1",
+      "start": {"dateTime": "start_dateTime é&1", "date": "start_date é&1", "timeZone": "start_timeZone é&1"},
+      "end": {"dateTime": "end_dateTime é&1", "date": "end_date é&1"},
+      "description": "description é&1",
+      "location": "location é&1",
+      "attendees": ["é", {"a": 1}],
+      "recurrence": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "event.get",
+    "fields": {"calendarId": {"type": "str", "value": "calendarId é&1"}, "eventId": {"type": "str", "value": "eventId é&1"}},
+    "method": "GET",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events/eventId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "event.update",
+    "fields": {
+      "calendarId": {"type": "str", "value": "calendarId é&1"},
+      "eventId": {"type": "str", "value": "eventId é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "start_dateTime": {"type": "str", "value": "start_dateTime é&1"},
+      "end_dateTime": {"type": "str", "value": "end_dateTime é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "attendees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sendUpdates": {"type": "str", "value": "all"}
+    },
+    "method": "PATCH",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events/eventId%20%C3%A9%261",
+    "query": [["sendUpdates", "all"]],
+    "body": {
+      "summary": "summary é&1",
+      "start": {"dateTime": "start_dateTime é&1"},
+      "end": {"dateTime": "end_dateTime é&1"},
+      "description": "description é&1",
+      "location": "location é&1",
+      "attendees": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "event.delete",
+    "fields": {
+      "calendarId": {"type": "str", "value": "calendarId é&1"},
+      "eventId": {"type": "str", "value": "eventId é&1"},
+      "sendUpdates": {"type": "str", "value": "all"}
+    },
+    "method": "DELETE",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events/eventId%20%C3%A9%261",
+    "query": [["sendUpdates", "all"]]
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "calendarId": {"type": "str", "value": "calendarId é&1"},
+      "timeMin": {"type": "str", "value": "timeMin é&1"},
+      "timeMax": {"type": "str", "value": "timeMax é&1"},
+      "q": {"type": "str", "value": "q é&1"}
+    },
+    "method": "GET",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events",
+    "query": [
+      ["singleEvents", "true"],
+      ["orderBy", "startTime"],
+      ["timeMin", "timeMin é&1"],
+      ["timeMax", "timeMax é&1"],
+      ["q", "q é&1"],
+      ["maxResults", "1"]
+    ]
+  },
+  {
+    "operation": "event.quick_add",
+    "fields": {
+      "calendarId": {"type": "str", "value": "calendarId é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "sendUpdates": {"type": "str", "value": "all"}
+    },
+    "method": "POST",
+    "path": "/calendar/v3/calendars/calendarId%20%C3%A9%261/events/quickAdd",
+    "query": [["text", "text é&1"], ["sendUpdates", "all"]],
+    "body": {}
+  },
+  {
+    "operation": "calendar.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/calendar/v3/users/me/calendarList",
+    "query": [["maxResults", "1"]]
+  },
+  {
+    "operation": "free_busy.query",
+    "fields": {
+      "timeMin": {"type": "str", "value": "timeMin é&1"},
+      "timeMax": {"type": "str", "value": "timeMax é&1"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/calendar/v3/freeBusy",
+    "query": [],
+    "body": {"timeMin": "timeMin é&1", "timeMax": "timeMax é&1", "items": ["é", {"a": 1}]}
+  }
+]

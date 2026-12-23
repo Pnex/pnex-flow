@@ -1,0 +1,59 @@
+id: confluence
+name: Confluence
+info: |-
+  Works with the pages, the spaces and the comments of Confluence Cloud.
+
+  Make an API token in the security settings of your Atlassian account. The site is the first part of the address: `acme` for `acme.atlassian.net`.
+spec:
+  url: https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json
+  license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+  server: /wiki/api/v2
+source:
+  - {url: "https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+settings:
+  - {name: site, label: Site, placeholder: acme}
+hosts: ["{site}.atlassian.net"]
+baseUrl: https://{site}.atlassian.net/wiki/api/v2
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: basic, label: Email and API token, userLabel: Email}
+errors: {message: errors.0.title}
+pagination: {next: {url: _links.next}, sizeParam: limit, maxSize: 100}
+operations:
+  - page.create: POST /pages
+    name: Create a page
+    info: The text is in the Confluence storage format, which is a form of HTML.
+    body: {body: {representation: storage}}
+    fields: {spaceId: Space id, title: Title*, body.value: 'Text* <string> (<p>Hello</p>)', parentId: Parent page id, status: State}
+  - page.get: GET /pages/{id}
+    name: Get a page
+    fields: {id: Page id, body-format: Format of the text, version: Version}
+  - page.update: PUT /pages/{id}
+    name: Update a page
+    info: The version is the current version of the page plus one.
+    body: {body: {representation: storage}}
+    fields: {id: {label: Page id, name: id}, title: Title, body.value: 'Text* <string> (<p>Hello</p>)', version.number: 'Version* <number> (2)', version.message: Message about the change, status: State}
+  - page.delete: DELETE /pages/{id}
+    name: Delete a page
+    fields: {id: Page id}
+  - page.list: GET /pages
+    name: List the pages
+    fields: {title: Title, space-id: "Space ids (1,2)", status: "States (current,archived)", body-format: Format of the text, sort: Sort by}
+    list: results
+  - space.list: GET /spaces
+    name: List the spaces
+    fields: {keys: "Keys (ABC,DEF)", type: Type, status: State}
+    list: results
+  - space.pages: GET /spaces/{id}/pages
+    name: List the pages of a space
+    fields: {id: Space id, title: Title, depth: Depth, body-format: Format of the text}
+    list: results
+  - comment.create: POST /footer-comments
+    name: Comment on a page
+    body: {body: {representation: storage}}
+    fields: {pageId: Page id*, body.value: 'Text* <string> (<p>Hello</p>)', parentCommentId: Answer to the comment}
+  - comment.list: GET /pages/{id}/footer-comments
+    name: List the comments of a page
+    fields: {id: Page id, body-format: Format of the text}
+    list: results

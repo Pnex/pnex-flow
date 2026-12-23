@@ -1,0 +1,112 @@
+[
+  {
+    "operation": "zone.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "status": {"type": "str", "value": "initializing"}},
+    "method": "GET",
+    "path": "/client/v4/zones",
+    "query": [["name", "name é&1"], ["status", "initializing"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.list",
+    "fields": {
+      "zone_id": {"type": "str", "value": "zone_id é&1"},
+      "name_exact": {"type": "str", "value": "name_exact é&1"},
+      "type": {"type": "str", "value": "A"},
+      "content_contains": {"type": "str", "value": "content_contains é&1"}
+    },
+    "method": "GET",
+    "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records",
+    "query": [["name.exact", "name_exact é&1"], ["type", "A"], ["content.contains", "content_contains é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "zone_id": {"type": "str", "value": "zone_id é&1"},
+      "type": {"type": "str", "value": "LOC"},
+      "name": {"type": "str", "value": "name é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "ttl": {"type": "num", "value": "7"},
+      "proxied": {"type": "bool", "value": "true"},
+      "priority": {"type": "num", "value": "7"},
+      "comment": {"type": "str", "value": "comment é&1"}
+    },
+    "method": "POST",
+    "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records",
+    "query": [],
+    "body": {"type": "LOC", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "priority": 7, "comment": "comment é&1"}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "zone_id": {"type": "str", "value": "zone_id é&1"},
+      "dns_record_id": {"type": "str", "value": "dns_record_id é&1"},
+      "type": {"type": "str", "value": "LOC"},
+      "name": {"type": "str", "value": "name é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "ttl": {"type": "num", "value": "7"},
+      "proxied": {"type": "bool", "value": "true"},
+      "comment": {"type": "str", "value": "comment é&1"}
+    },
+    "method": "PATCH",
+    "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records/dns_record_id%20%C3%A9%261",
+    "query": [],
+    "body": {"type": "LOC", "name": "name é&1", "content": "content é&1", "ttl": 7, "proxied": true, "comment": "comment é&1"}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"zone_id": {"type": "str", "value": "zone_id é&1"}, "dns_record_id": {"type": "str", "value": "dns_record_id é&1"}},
+    "method": "DELETE",
+    "path": "/client/v4/zones/zone_id%20%C3%A9%261/dns_records/dns_record_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "cache.purge",
+    "fields": {
+      "zone_id": {"type": "str", "value": "zone_id é&1"},
+      "files": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "hosts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "purge_everything": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/client/v4/zones/zone_id%20%C3%A9%261/purge_cache",
+    "query": [],
+    "body": {"files": ["é", {"a": 1}], "hosts": ["é", {"a": 1}], "tags": ["é", {"a": 1}], "purge_everything": true}
+  },
+  {
+    "operation": "kv.get",
+    "fields": {
+      "account_id": {"type": "str", "value": "account_id é&1"},
+      "namespace_id": {"type": "str", "value": "namespace_id é&1"},
+      "key_name": {"type": "str", "value": "key_name é&1"}
+    },
+    "method": "GET",
+    "path": "/client/v4/accounts/account_id%20%C3%A9%261/storage/kv/namespaces/namespace_id%20%C3%A9%261/values/key_name%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "kv.put",
+    "fields": {
+      "account_id": {"type": "str", "value": "account_id é&1"},
+      "namespace_id": {"type": "str", "value": "namespace_id é&1"},
+      "key_name": {"type": "str", "value": "key_name é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "expiration_ttl": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/client/v4/accounts/account_id%20%C3%A9%261/storage/kv/namespaces/namespace_id%20%C3%A9%261/values/key_name%20%C3%A9%261",
+    "query": [["expiration_ttl", "7"]],
+    "parts": [["value", null, "value é&1"]]
+  },
+  {
+    "operation": "kv.delete",
+    "fields": {
+      "account_id": {"type": "str", "value": "account_id é&1"},
+      "namespace_id": {"type": "str", "value": "namespace_id é&1"},
+      "key_name": {"type": "str", "value": "key_name é&1"}
+    },
+    "method": "DELETE",
+    "path": "/client/v4/accounts/account_id%20%C3%A9%261/storage/kv/namespaces/namespace_id%20%C3%A9%261/values/key_name%20%C3%A9%261",
+    "query": []
+  }
+]

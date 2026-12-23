@@ -1,0 +1,141 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "sender": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "htmlContent": {"type": "str", "value": "htmlContent é&1"},
+      "textContent": {"type": "str", "value": "textContent é&1"},
+      "templateId": {"type": "num", "value": "7"},
+      "params": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "cc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "bcc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "replyTo": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "attachment": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "scheduledAt": {"type": "str", "value": "scheduledAt é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/smtp/email",
+    "query": [],
+    "body": {
+      "sender": {"a": ["é", 1]},
+      "to": ["é", {"a": 1}],
+      "subject": "subject é&1",
+      "htmlContent": "htmlContent é&1",
+      "textContent": "textContent é&1",
+      "templateId": 7,
+      "params": {"a": ["é", 1]},
+      "cc": ["é", {"a": 1}],
+      "bcc": ["é", {"a": 1}],
+      "replyTo": {"a": ["é", 1]},
+      "attachment": ["é", {"a": 1}],
+      "tags": ["é", {"a": 1}],
+      "scheduledAt": "scheduledAt é&1"
+    }
+  },
+  {
+    "operation": "email.events",
+    "fields": {
+      "event": {"type": "str", "value": "bounces"},
+      "email": {"type": "str", "value": "email é&1"},
+      "startDate": {"type": "str", "value": "startDate é&1"},
+      "endDate": {"type": "str", "value": "endDate é&1"},
+      "messageId": {"type": "str", "value": "messageId é&1"},
+      "tags": {"type": "str", "value": "tags é&1"}
+    },
+    "method": "GET",
+    "path": "/v3/smtp/statistics/events",
+    "query": [
+      ["event", "bounces"],
+      ["email", "email é&1"],
+      ["startDate", "startDate é&1"],
+      ["endDate", "endDate é&1"],
+      ["messageId", "messageId é&1"],
+      ["tags", "tags é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "listIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "updateEnabled": {"type": "bool", "value": "true"},
+      "ext_id": {"type": "str", "value": "ext_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/contacts",
+    "query": [],
+    "body": {"email": "email é&1", "attributes": {"a": ["é", 1]}, "listIds": ["é", {"a": 1}], "updateEnabled": true, "ext_id": "ext_id é&1"}
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"identifier": {"type": "str", "value": "identifier é&1"}, "identifierType": {"type": "str", "value": "email_id"}},
+    "method": "GET",
+    "path": "/v3/contacts/identifier%20%C3%A9%261",
+    "query": [["identifierType", "email_id"]]
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "identifier": {"type": "str", "value": "identifier é&1"},
+      "identifierType": {"type": "str", "value": "email_id"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "listIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "unlinkListIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "emailBlacklisted": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/v3/contacts/identifier%20%C3%A9%261",
+    "query": [["identifierType", "email_id"]],
+    "body": {"attributes": {"a": ["é", 1]}, "listIds": ["é", {"a": 1}], "unlinkListIds": ["é", {"a": 1}], "emailBlacklisted": true}
+  },
+  {
+    "operation": "contact.delete",
+    "fields": {"identifier": {"type": "str", "value": "identifier é&1"}, "identifierType": {"type": "str", "value": "email_id"}},
+    "method": "DELETE",
+    "path": "/v3/contacts/identifier%20%C3%A9%261",
+    "query": [["identifierType", "email_id"]]
+  },
+  {
+    "operation": "contact.list",
+    "fields": {"modifiedSince": {"type": "str", "value": "modifiedSince é&1"}, "createdSince": {"type": "str", "value": "createdSince é&1"}},
+    "method": "GET",
+    "path": "/v3/contacts",
+    "query": [["modifiedSince", "modifiedSince é&1"], ["createdSince", "createdSince é&1"], ["limit", "1"]]
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/v3/contacts/lists", "query": [["limit", "1"]]},
+  {
+    "operation": "list.add",
+    "fields": {"listId": {"type": "num", "value": "7"}, "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v3/contacts/lists/7/contacts/add",
+    "query": [],
+    "body": {"emails": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "list.remove",
+    "fields": {"listId": {"type": "num", "value": "7"}, "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v3/contacts/lists/7/contacts/remove",
+    "query": [],
+    "body": {"emails": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "sms.send",
+    "fields": {
+      "recipient": {"type": "str", "value": "recipient é&1"},
+      "sender": {"type": "str", "value": "sender é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "type": {"type": "str", "value": "transactional"},
+      "tag": {"type": "str", "value": "tag é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/transactionalSMS/send",
+    "query": [],
+    "body": {"recipient": "recipient é&1", "sender": "sender é&1", "content": "content é&1", "type": "transactional", "tag": "tag é&1"}
+  }
+]

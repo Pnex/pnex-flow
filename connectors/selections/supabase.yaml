@@ -1,0 +1,62 @@
+id: supabase
+name: Supabase
+info: |-
+  Works with the tables and the files of a Supabase project.
+
+  Use a secret key, which starts with `sb_secret_`. It bypasses the row level security, so keep it on the server. A condition is a list in `( )` with column, operator and value: `(id.eq.1,age.gt.18)`.
+source:
+  - {url: "https://supabase.com/docs/guides/getting-started/api-keys", license: "Supabase documentation, https://supabase.com/terms"}
+  - {url: "https://supabase.com/docs/guides/api/creating-routes", license: "Supabase documentation, https://supabase.com/terms"}
+  - {url: "https://docs.postgrest.org/en/v12/references/api/tables_views.html", license: MIT}
+  - {url: "https://supabase.github.io/storage/api.json", license: Apache-2.0}
+settings:
+  - {name: server, label: Address of the project, placeholder: "https://abcdefgh.supabase.co", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#c8e6c0"
+icon: db.svg
+logins:
+  - {type: header, label: Secret key, values: {apikey: "{token}"}}
+errors: {message: message}
+operations:
+  - row.list: GET /rest/v1/{table}
+    name: List the rows
+    info: The order is necessary for more than one page.
+    fields: {table: Table, select: "Columns (id,name)", and: {label: Condition, placeholder: "(id.eq.1,age.gt.18)"}, order: Sort by (id.asc)}
+    list: true
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+  - row.create: POST /rest/v1/{table}
+    name: Create rows
+    headers: {Prefer: return=representation}
+    fields: {table: Table, rows: 'Rows* <json> @content ([{"name":"Ann"}])'}
+  - row.upsert: POST /rest/v1/{table}
+    name: Create or update rows
+    headers: {Prefer: "return=representation,resolution=merge-duplicates"}
+    fields: {table: Table, rows: 'Rows* <json> @content ([{"id":1,"name":"Ann"}])', on_conflict: "Unique columns @query (email)"}
+  - row.update: PATCH /rest/v1/{table}
+    name: Update the rows of a condition
+    headers: {Prefer: return=representation}
+    fields: {table: Table, and: {label: Condition, required: true, in: query, placeholder: "(id.eq.1)"}, values: 'Values* <json> @content ({"name":"Ann"})'}
+  - row.delete: DELETE /rest/v1/{table}
+    name: Delete the rows of a condition
+    headers: {Prefer: return=representation}
+    fields: {table: Table, and: {label: Condition, required: true, placeholder: "(id.eq.1)"}}
+  - function.call: POST /rest/v1/rpc/{function}
+    name: Call a database function
+    fields: {function: Function, arguments: 'Arguments* <json> @content ({"a":1})'}
+  - file.upload: POST /storage/v1/object/{bucket}/{path}
+    name: Upload a file
+    fields: {bucket: Bucket, path: {label: Path, slashes: true, placeholder: folder/a.png}, content: File* <file> @content, Content-Type: "Type of the file @header (image/png)", x-upsert: {label: Replace the file, in: headers, name: upsert, options: ["true", "false"]}}
+  - file.download: GET /storage/v1/object/authenticated/{bucket}/{path}
+    name: Download a file
+    fields: {bucket: Bucket, path: {label: Path, slashes: true, placeholder: folder/a.png}}
+    response: binary
+  - file.list: POST /storage/v1/object/list/{bucket}
+    name: List the files of a folder
+    body: {prefix: ""}
+    fields: {bucket: Bucket, prefix: Folder (folder), search: Search text}
+    list: true
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+  - file.delete: DELETE /storage/v1/object/{bucket}
+    name: Delete files
+    fields: {bucket: Bucket, prefixes: 'Paths* <json> @body (["folder/a.png"])'}

@@ -1,0 +1,174 @@
+{
+  "format": 1,
+  "id": "mailchimp",
+  "name": "Mailchimp",
+  "info": "Works with the audiences and the campaigns of Mailchimp Marketing.\n\nThe data center is the end of the API key: `us6` for a key that ends with `-us6`. The member id is the MD5 of the email in lowercase, or the email.",
+  "source": [
+    {
+      "url": "https://api.mailchimp.com/schema/3.0/Swagger.json?expand",
+      "license": "Mailchimp API Use Policy, https://mailchimp.com/legal/api-use/"
+    },
+    {
+      "url": "https://mailchimp.com/developer/marketing/docs/fundamentals/",
+      "license": "Mailchimp API Use Policy, https://mailchimp.com/legal/api-use/"
+    }
+  ],
+  "hosts": ["{dc}.api.mailchimp.com"],
+  "baseUrl": "https://{dc}.api.mailchimp.com/3.0",
+  "settings": [{"name": "dc", "label": "Data center", "placeholder": "us6"}],
+  "color": "#f7e39d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "member.add",
+      "name": "Add a member to an audience",
+      "method": "POST",
+      "path": "/lists/{list_id}/members",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "body",
+          "required": true,
+          "options": ["subscribed", "pending", "unsubscribed", "cleaned", "transactional"]
+        },
+        {"name": "merge_fields", "label": "Fields", "in": "body", "type": "json", "placeholder": "{\"FNAME\":\"Ann\"}"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "language", "label": "Language", "in": "body"}
+      ]
+    },
+    {
+      "id": "member.put",
+      "name": "Add or update a member",
+      "method": "PUT",
+      "path": "/lists/{list_id}/members/{member}",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {"name": "member", "label": "Member id or email", "in": "path", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true},
+        {
+          "name": "status_if_new",
+          "label": "State of a new member",
+          "in": "body",
+          "required": true,
+          "options": ["subscribed", "pending", "unsubscribed", "cleaned", "transactional"]
+        },
+        {"name": "status", "label": "State", "in": "body", "options": ["subscribed", "pending", "unsubscribed", "cleaned"]},
+        {"name": "merge_fields", "label": "Fields", "in": "body", "type": "json", "placeholder": "{\"FNAME\":\"Ann\"}"}
+      ]
+    },
+    {
+      "id": "member.get",
+      "name": "Get a member",
+      "method": "GET",
+      "path": "/lists/{list_id}/members/{member}",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {"name": "member", "label": "Member id or email", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "member.archive",
+      "name": "Archive a member",
+      "method": "DELETE",
+      "path": "/lists/{list_id}/members/{member}",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {"name": "member", "label": "Member id or email", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "member.list",
+      "name": "List the members of an audience",
+      "method": "GET",
+      "path": "/lists/{list_id}/members",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "query",
+          "options": ["subscribed", "unsubscribed", "cleaned", "pending", "transactional", "archived"]
+        },
+        {"name": "since_last_changed", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"}
+      ],
+      "result": "members",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 1000}
+    },
+    {
+      "id": "member.tags",
+      "name": "Change the tags of a member",
+      "method": "POST",
+      "path": "/lists/{list_id}/members/{member}/tags",
+      "fields": [
+        {"name": "list_id", "label": "Audience id", "in": "path", "required": true},
+        {"name": "member", "label": "Member id or email", "in": "path", "required": true},
+        {
+          "name": "tags",
+          "label": "Tags",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"shop\",\"status\":\"active\"}]"
+        }
+      ]
+    },
+    {
+      "id": "audience.list",
+      "name": "List the audiences",
+      "method": "GET",
+      "path": "/lists",
+      "fields": [],
+      "result": "lists",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 1000}
+    },
+    {
+      "id": "campaign.create",
+      "name": "Create a campaign",
+      "method": "POST",
+      "path": "/campaigns",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["regular", "plaintext"]},
+        {"name": "recipients_list_id", "label": "Audience id", "in": "body", "key": "recipients.list_id"},
+        {"name": "settings_subject_line", "label": "Subject", "in": "body", "key": "settings.subject_line"},
+        {"name": "settings_from_name", "label": "Name of the sender", "in": "body", "key": "settings.from_name"},
+        {"name": "settings_reply_to", "label": "Address for the answers", "in": "body", "key": "settings.reply_to"},
+        {"name": "settings_title", "label": "Title", "in": "body", "key": "settings.title"}
+      ]
+    },
+    {
+      "id": "campaign.content",
+      "name": "Write the content of a campaign",
+      "method": "PUT",
+      "path": "/campaigns/{campaign_id}/content",
+      "fields": [
+        {"name": "campaign_id", "label": "Campaign id", "in": "path", "required": true},
+        {"name": "html", "label": "HTML", "in": "body"},
+        {"name": "plain_text", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "campaign.send",
+      "name": "Send a campaign",
+      "method": "POST",
+      "path": "/campaigns/{campaign_id}/actions/send",
+      "fields": [{"name": "campaign_id", "label": "Campaign id", "in": "path", "required": true}]
+    },
+    {
+      "id": "campaign.list",
+      "name": "List the campaigns",
+      "method": "GET",
+      "path": "/campaigns",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "options": ["save", "paused", "schedule", "sending", "sent"]},
+        {"name": "list_id", "label": "Audience id", "in": "query"}
+      ],
+      "result": "campaigns",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 1000}
+    }
+  ]
+}

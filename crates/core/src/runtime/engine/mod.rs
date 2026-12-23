@@ -198,7 +198,7 @@ impl Engine {
             .with_node_type_check(move |node_type| types.get(node_type).is_some());
         #[cfg(feature = "nodes_connectors")]
         for manifest in reg.connectors() {
-            credentials.register(&manifest.account_type(), super::connectors::credential_fields());
+            credentials.register(&manifest.account_type(), super::connectors::credential_fields(manifest));
             credentials.register(&manifest.trigger_type(), super::connectors::trigger_credential_fields(manifest));
         }
         credentials.set_project_key(project_key);

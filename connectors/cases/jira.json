@@ -1,0 +1,139 @@
+[
+  {
+    "operation": "issue.create",
+    "fields": {
+      "fields_project_key": {"type": "str", "value": "fields_project_key é&1"},
+      "fields_issuetype_name": {"type": "str", "value": "fields_issuetype_name é&1"},
+      "fields_summary": {"type": "str", "value": "fields_summary é&1"},
+      "fields_description": {"type": "str", "value": "fields_description é&1"},
+      "fields_labels": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "fields_priority_name": {"type": "str", "value": "fields_priority_name é&1"},
+      "fields_assignee_id": {"type": "str", "value": "fields_assignee_id é&1"},
+      "fields_parent_key": {"type": "str", "value": "fields_parent_key é&1"},
+      "fields_duedate": {"type": "str", "value": "fields_duedate é&1"}
+    },
+    "method": "POST",
+    "path": "/rest/api/2/issue",
+    "query": [],
+    "body": {
+      "fields": {
+        "project": {"key": "fields_project_key é&1"},
+        "issuetype": {"name": "fields_issuetype_name é&1"},
+        "summary": "fields_summary é&1",
+        "description": "fields_description é&1",
+        "labels": {"a": ["é", 1]},
+        "priority": {"name": "fields_priority_name é&1"},
+        "assignee": {"id": "fields_assignee_id é&1"},
+        "parent": {"key": "fields_parent_key é&1"},
+        "duedate": "fields_duedate é&1"
+      }
+    }
+  },
+  {
+    "operation": "issue.get",
+    "fields": {
+      "issue": {"type": "str", "value": "issue é&1"},
+      "fields": {"type": "str", "value": "fields é&1"},
+      "expand": {"type": "str", "value": "expand é&1"}
+    },
+    "method": "GET",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261",
+    "query": [["fields", "fields é&1"], ["expand", "expand é&1"]]
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "issue": {"type": "str", "value": "issue é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "notifyUsers": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261",
+    "query": [["notifyUsers", "true"]],
+    "body": {"fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "issue.delete",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "deleteSubtasks": {"type": "str", "value": "true"}},
+    "method": "DELETE",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261",
+    "query": [["deleteSubtasks", "true"]]
+  },
+  {
+    "operation": "issue.search",
+    "fields": {
+      "jql": {"type": "str", "value": "jql é&1"},
+      "fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "expand": {"type": "str", "value": "expand é&1"}
+    },
+    "method": "POST",
+    "path": "/rest/api/2/search/jql",
+    "query": [],
+    "body": {"jql": "jql é&1", "fields": ["é", {"a": 1}], "expand": "expand é&1", "maxResults": 1}
+  },
+  {
+    "operation": "issue.assign",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "accountId": {"type": "str", "value": "accountId é&1"}},
+    "method": "PUT",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/assignee",
+    "query": [],
+    "body": {"accountId": "accountId é&1"}
+  },
+  {
+    "operation": "transition.list",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}},
+    "method": "GET",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/transitions",
+    "query": []
+  },
+  {
+    "operation": "issue.transition",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "transition_id": {"type": "str", "value": "transition_id é&1"}},
+    "method": "POST",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/transitions",
+    "query": [],
+    "body": {"transition": {"id": "transition_id é&1"}}
+  },
+  {
+    "operation": "comment.create",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "body": {"type": "str", "value": "body é&1"}},
+    "method": "POST",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/comment",
+    "query": [],
+    "body": {"body": "body é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "orderBy": {"type": "str", "value": "created"}},
+    "method": "GET",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/comment",
+    "query": [["orderBy", "created"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "attachment.add",
+    "fields": {
+      "issue": {"type": "str", "value": "issue é&1"},
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"}
+    },
+    "method": "POST",
+    "path": "/rest/api/2/issue/issue%20%C3%A9%261/attachments",
+    "query": [],
+    "headers": {"X-Atlassian-Token": "no-check"},
+    "parts": [["file", "filename 1", "file é"]]
+  },
+  {
+    "operation": "project.list",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/rest/api/2/project/search",
+    "query": [["query", "query é&1"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "user.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/rest/api/2/user/search",
+    "query": [["query", "query é&1"], ["maxResults", "1"]]
+  }
+]

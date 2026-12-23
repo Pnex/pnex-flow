@@ -1,0 +1,99 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "To": {"type": "str", "value": "To é&1"},
+      "From": {"type": "str", "value": "From é&1"},
+      "MessagingServiceSid": {"type": "str", "value": "MessagingServiceSid é&1"},
+      "Body": {"type": "str", "value": "Body é&1"},
+      "MediaUrl": {"type": "str", "value": "MediaUrl é&1"},
+      "ContentSid": {"type": "str", "value": "ContentSid é&1"},
+      "ContentVariables": {"type": "str", "value": "ContentVariables é&1"},
+      "StatusCallback": {"type": "str", "value": "StatusCallback é&1"}
+    },
+    "method": "POST",
+    "path": "/2010-04-01/Accounts/USER-1/Messages.json",
+    "query": [],
+    "form": [
+      ["To", "To é&1"],
+      ["From", "From é&1"],
+      ["MessagingServiceSid", "MessagingServiceSid é&1"],
+      ["Body", "Body é&1"],
+      ["MediaUrl", "MediaUrl é&1"],
+      ["ContentSid", "ContentSid é&1"],
+      ["ContentVariables", "ContentVariables é&1"],
+      ["StatusCallback", "StatusCallback é&1"]
+    ]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"Sid": {"type": "str", "value": "Sid é&1"}},
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/USER-1/Messages/Sid%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "To": {"type": "str", "value": "To é&1"},
+      "From": {"type": "str", "value": "From é&1"},
+      "DateSent": {"type": "str", "value": "DateSent é&1"}
+    },
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/USER-1/Messages.json",
+    "query": [["To", "To é&1"], ["From", "From é&1"], ["DateSent", "DateSent é&1"], ["PageSize", "1"]]
+  },
+  {
+    "operation": "call.create",
+    "fields": {
+      "To": {"type": "str", "value": "To é&1"},
+      "From": {"type": "str", "value": "From é&1"},
+      "Twiml": {"type": "str", "value": "Twiml é&1"},
+      "Url": {"type": "str", "value": "Url é&1"},
+      "Record": {"type": "bool", "value": "true"},
+      "Timeout": {"type": "num", "value": "7"},
+      "StatusCallback": {"type": "str", "value": "StatusCallback é&1"}
+    },
+    "method": "POST",
+    "path": "/2010-04-01/Accounts/USER-1/Calls.json",
+    "query": [],
+    "form": [
+      ["To", "To é&1"],
+      ["From", "From é&1"],
+      ["Twiml", "Twiml é&1"],
+      ["Url", "Url é&1"],
+      ["Record", "true"],
+      ["Timeout", "7"],
+      ["StatusCallback", "StatusCallback é&1"]
+    ]
+  },
+  {
+    "operation": "call.get",
+    "fields": {"Sid": {"type": "str", "value": "Sid é&1"}},
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/USER-1/Calls/Sid%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "call.end",
+    "fields": {"Sid": {"type": "str", "value": "Sid é&1"}},
+    "method": "POST",
+    "path": "/2010-04-01/Accounts/USER-1/Calls/Sid%20%C3%A9%261.json",
+    "query": [],
+    "form": [["Status", "completed"]]
+  },
+  {
+    "operation": "call.list",
+    "fields": {"To": {"type": "str", "value": "To é&1"}, "From": {"type": "str", "value": "From é&1"}, "Status": {"type": "str", "value": "queued"}},
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/USER-1/Calls.json",
+    "query": [["To", "To é&1"], ["From", "From é&1"], ["Status", "queued"], ["PageSize", "1"]]
+  },
+  {
+    "operation": "number.list",
+    "fields": {"PhoneNumber": {"type": "str", "value": "PhoneNumber é&1"}},
+    "method": "GET",
+    "path": "/2010-04-01/Accounts/USER-1/IncomingPhoneNumbers.json",
+    "query": [["PhoneNumber", "PhoneNumber é&1"], ["PageSize", "1"]]
+  }
+]

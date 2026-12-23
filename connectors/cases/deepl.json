@@ -1,0 +1,39 @@
+[
+  {
+    "operation": "text.translate",
+    "fields": {
+      "text": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "target_lang": {"type": "str", "value": "target_lang é&1"},
+      "source_lang": {"type": "str", "value": "source_lang é&1"},
+      "formality": {"type": "str", "value": "default"},
+      "context": {"type": "str", "value": "context é&1"},
+      "glossary_id": {"type": "str", "value": "glossary_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/translate",
+    "query": [],
+    "body": {
+      "text": ["é", {"a": 1}],
+      "target_lang": "target_lang é&1",
+      "source_lang": "source_lang é&1",
+      "formality": "default",
+      "context": "context é&1",
+      "glossary_id": "glossary_id é&1"
+    }
+  },
+  {
+    "operation": "text.improve",
+    "fields": {
+      "text": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "target_lang": {"type": "str", "value": "de"},
+      "writing_style": {"type": "str", "value": "academic"},
+      "tone": {"type": "str", "value": "confident"}
+    },
+    "method": "POST",
+    "path": "/v2/write/rephrase",
+    "query": [],
+    "body": {"text": ["é", {"a": 1}], "target_lang": "de", "writing_style": "academic", "tone": "confident"}
+  },
+  {"operation": "glossary.list", "fields": {}, "method": "GET", "path": "/v3/glossaries", "query": []},
+  {"operation": "usage.get", "fields": {}, "method": "GET", "path": "/v2/usage", "query": []}
+]

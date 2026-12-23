@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "id": "postmark",
+  "name": "Postmark",
+  "info": "Sends emails with Postmark and reads their state.\n\nThe sender must be a verified signature or domain. The server API token is in the settings of the Postmark server.",
+  "source": [
+    {"url": "https://postmarkapp.com/swagger/server.yml", "license": "Postmark Terms of Service, https://postmarkapp.com/terms-of-service"},
+    {
+      "url": "https://postmarkapp.com/developer/api/overview",
+      "license": "Postmark Terms of Service, https://postmarkapp.com/terms-of-service"
+    }
+  ],
+  "hosts": ["api.postmarkapp.com"],
+  "baseUrl": "https://api.postmarkapp.com",
+  "color": "#f7e39d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "Server API token", "values": {"X-Postmark-Server-Token": "{token}"}}],
+  "errors": {"message": "Message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/email",
+      "fields": [
+        {"name": "From", "label": "Sender", "in": "body", "required": true, "placeholder": "shop@example.com"},
+        {"name": "To", "label": "To", "in": "body", "required": true, "placeholder": "ann@example.com,bob@example.com"},
+        {"name": "Subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "TextBody", "label": "Text", "in": "body"},
+        {"name": "HtmlBody", "label": "HTML", "in": "body"},
+        {"name": "Cc", "label": "Copy to", "in": "body"},
+        {"name": "Bcc", "label": "Hidden copy to", "in": "body"},
+        {"name": "ReplyTo", "label": "Address for the answers", "in": "body"},
+        {"name": "Tag", "label": "Tag", "in": "body"},
+        {"name": "TrackOpens", "label": "Track the opens", "in": "body", "type": "boolean"},
+        {
+          "name": "Attachments",
+          "label": "Attachments",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"Name\":\"a.txt\",\"Content\":\"SGk=\",\"ContentType\":\"text/plain\"}]"
+        }
+      ]
+    },
+    {
+      "id": "email.template",
+      "name": "Send an email from a template",
+      "method": "POST",
+      "path": "/email/withTemplate",
+      "info": "Give the id or the alias of the template.",
+      "fields": [
+        {"name": "From", "label": "Sender", "in": "body", "required": true, "placeholder": "shop@example.com"},
+        {"name": "To", "label": "To", "in": "body", "required": true, "placeholder": "ann@example.com"},
+        {"name": "TemplateId", "label": "Template id", "in": "body", "type": "number"},
+        {"name": "TemplateAlias", "label": "Alias of the template", "in": "body"},
+        {"name": "TemplateModel", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "Cc", "label": "Copy to", "in": "body"},
+        {"name": "Bcc", "label": "Hidden copy to", "in": "body"},
+        {"name": "ReplyTo", "label": "Address for the answers", "in": "body"},
+        {"name": "Tag", "label": "Tag", "in": "body"}
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the sent emails",
+      "method": "GET",
+      "path": "/messages/outbound",
+      "info": "Postmark gives the first 10000 emails only.",
+      "fields": [
+        {"name": "recipient", "label": "Recipient", "in": "query"},
+        {"name": "tag", "label": "Tag", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "options": ["queued", "sent"]},
+        {"name": "fromdate", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "todate", "label": "To", "in": "query", "placeholder": "2026-01-31"}
+      ],
+      "result": "Messages",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 500}
+    },
+    {
+      "id": "bounce.list",
+      "name": "List the bounces",
+      "method": "GET",
+      "path": "/bounces",
+      "fields": [
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "options": [
+            "HardBounce",
+            "Transient",
+            "Unsubscribe",
+            "Subscribe",
+            "AutoResponder",
+            "AddressChange",
+            "DnsError",
+            "SpamNotification",
+            "OpenRelayTest",
+            "Unknown",
+            "SoftBounce",
+            "VirusNotification",
+            "MailFrontier Matador.",
+            "BadEmailAddress",
+            "SpamComplaint",
+            "ManuallyDeactivated",
+            "Unconfirmed",
+            "Blocked",
+            "SMTPApiError",
+            "InboundError",
+            "DMARCPolicy",
+            "TemplateRenderingFailed"
+          ]
+        },
+        {"name": "inactive", "label": "Only the inactive addresses", "in": "query", "type": "boolean"},
+        {"name": "emailFilter", "label": "Email", "in": "query"},
+        {"name": "fromdate", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "todate", "label": "To", "in": "query", "placeholder": "2026-01-31"}
+      ],
+      "result": "Bounces",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 500}
+    },
+    {
+      "id": "stats.get",
+      "name": "Get the statistics",
+      "method": "GET",
+      "path": "/stats/outbound",
+      "fields": [
+        {"name": "tag", "label": "Tag", "in": "query"},
+        {"name": "fromdate", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "todate", "label": "To", "in": "query", "placeholder": "2026-01-31"}
+      ]
+    }
+  ]
+}

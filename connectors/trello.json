@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "id": "trello",
+  "name": "Trello",
+  "info": "Works with the boards, the lists and the cards of Trello.\n\nThe API key is at trello.com/power-ups/admin. The link `Token` on the same page gives the token.",
+  "source": [
+    {
+      "url": "https://developer.atlassian.com/cloud/trello/swagger.v3.json",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/trello/guides/rest-api/authorization/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    }
+  ],
+  "hosts": ["api.trello.com"],
+  "baseUrl": "https://api.trello.com/1",
+  "color": "#a9c8f5",
+  "icon": "batch.svg",
+  "logins": [{"type": "query", "label": "API key and token", "userLabel": "API key", "values": {"key": "{user}", "token": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "card.create",
+      "name": "Create a card",
+      "method": "POST",
+      "path": "/cards",
+      "fields": [
+        {"name": "idList", "label": "List id", "in": "query", "required": true},
+        {"name": "name", "label": "Title", "in": "query"},
+        {"name": "desc", "label": "Text", "in": "query"},
+        {"name": "due", "label": "Due date", "in": "query", "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "idLabels", "label": "Label ids", "in": "query", "placeholder": "a1,b2"},
+        {"name": "idMembers", "label": "Member ids", "in": "query", "placeholder": "a1,b2"},
+        {"name": "pos", "label": "Place", "in": "query", "options": ["top", "bottom"]},
+        {"name": "urlSource", "label": "URL to attach", "in": "query"}
+      ]
+    },
+    {
+      "id": "card.get",
+      "name": "Get a card",
+      "method": "GET",
+      "path": "/cards/{id}",
+      "fields": [{"name": "id", "label": "Card id", "in": "path", "required": true}]
+    },
+    {
+      "id": "card.update",
+      "name": "Update or move a card",
+      "method": "PUT",
+      "path": "/cards/{id}",
+      "fields": [
+        {"name": "id", "label": "Card id", "in": "path", "required": true},
+        {"name": "name", "label": "Title", "in": "query"},
+        {"name": "desc", "label": "Text", "in": "query"},
+        {"name": "idList", "label": "List id", "in": "query"},
+        {"name": "due", "label": "Due date", "in": "query", "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "dueComplete", "label": "Done", "in": "query", "type": "boolean"},
+        {"name": "closed", "label": "Archived", "in": "query", "type": "boolean"},
+        {"name": "idLabels", "label": "Label ids", "in": "query", "placeholder": "a1,b2"}
+      ]
+    },
+    {
+      "id": "card.delete",
+      "name": "Delete a card",
+      "method": "DELETE",
+      "path": "/cards/{id}",
+      "fields": [{"name": "id", "label": "Card id", "in": "path", "required": true}]
+    },
+    {
+      "id": "card.comment",
+      "name": "Comment on a card",
+      "method": "POST",
+      "path": "/cards/{id}/actions/comments",
+      "fields": [
+        {"name": "id", "label": "Card id", "in": "path", "required": true},
+        {"name": "text", "label": "Text", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "card.attach",
+      "name": "Attach a URL to a card",
+      "method": "POST",
+      "path": "/cards/{id}/attachments",
+      "fields": [
+        {"name": "id", "label": "Card id", "in": "path", "required": true},
+        {"name": "url", "label": "URL", "in": "query", "required": true},
+        {"name": "name", "label": "Name", "in": "query"}
+      ]
+    },
+    {
+      "id": "board.list",
+      "name": "List the boards of a member",
+      "method": "GET",
+      "path": "/members/{id}/boards",
+      "fields": [
+        {"name": "id", "label": "Member", "in": "path", "required": true, "placeholder": "me"},
+        {
+          "name": "filter",
+          "label": "Show",
+          "in": "query",
+          "options": ["all", "closed", "members", "open", "organization", "public", "starred"]
+        }
+      ]
+    },
+    {
+      "id": "board.lists",
+      "name": "List the lists of a board",
+      "method": "GET",
+      "path": "/boards/{id}/lists",
+      "fields": [
+        {"name": "id", "label": "Board id", "in": "path", "required": true},
+        {"name": "filter", "label": "Show", "in": "query", "options": ["all", "closed", "none", "open"]}
+      ]
+    },
+    {
+      "id": "board.cards",
+      "name": "List the cards of a board",
+      "method": "GET",
+      "path": "/boards/{id}/cards",
+      "fields": [{"name": "id", "label": "Board id", "in": "path", "required": true}]
+    },
+    {
+      "id": "list.create",
+      "name": "Create a list",
+      "method": "POST",
+      "path": "/lists",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query", "required": true},
+        {"name": "idBoard", "label": "Board id", "in": "query", "required": true},
+        {"name": "pos", "label": "Place", "in": "query", "options": ["top", "bottom"]}
+      ]
+    },
+    {
+      "id": "list.cards",
+      "name": "List the cards of a list",
+      "method": "GET",
+      "path": "/lists/{id}/cards",
+      "fields": [{"name": "id", "label": "List id", "in": "path", "required": true}]
+    },
+    {
+      "id": "search.query",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true, "placeholder": "is:open due:week"},
+        {"name": "idBoards", "label": "Board ids", "in": "query", "placeholder": "mine"},
+        {"name": "modelTypes", "label": "Types", "in": "query", "placeholder": "cards,boards"},
+        {"name": "cards_limit", "label": "Maximum number of cards", "in": "query", "type": "number"}
+      ]
+    }
+  ]
+}

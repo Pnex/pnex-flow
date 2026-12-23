@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "gotify",
+  "name": "Gotify",
+  "info": "Sends push messages with your Gotify server.\n\nGotify has two types of token. An application token sends messages. A client token does the other operations.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://gotify.example.com", "server": true}],
+  "color": "#a8dcd9",
+  "icon": "feed.svg",
+  "logins": [{"type": "header", "label": "Application or client token", "values": {"X-Gotify-Key": "{token}"}}],
+  "errors": {"message": "errorDescription"},
+  "source": [{"url": "https://raw.githubusercontent.com/gotify/server/7a747e80e8a82144920aa732bd947f799b39b17f/docs/spec.json", "license": "MIT"}],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/message",
+      "fields": [
+        {"name": "message", "label": "Text", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "5"},
+        {
+          "name": "extras",
+          "label": "Extras",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"client::display\":{\"contentType\":\"text/markdown\"}}"
+        }
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages",
+      "method": "GET",
+      "path": "/message",
+      "fields": [],
+      "result": "messages",
+      "pagination": {"next": {"cursor": {"param": "since", "path": "paging.since"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/message/{id}",
+      "fields": [{"name": "id", "label": "Message id", "in": "path", "type": "number", "required": true}]
+    },
+    {"id": "application.list", "name": "List the applications", "method": "GET", "path": "/application", "fields": []}
+  ]
+}

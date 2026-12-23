@@ -1,0 +1,68 @@
+id: google-drive
+name: Google Drive
+info: |-
+  Works with the files and the folders of Google Drive.
+
+  Enable the Google Drive API in the Google Cloud project of the client id.
+spec:
+  url: https://www.googleapis.com/discovery/v1/apis/drive/v3/rest
+  license: CC BY 4.0
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [www.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://www.googleapis.com/drive/v3
+color: "#b5d8b0"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/drive"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - file.list: GET /drive/v3/files
+    name: Find files
+    query: {supportsAllDrives: "true", includeItemsFromAllDrives: "true"}
+    fields: {q: "Filter ('root' in parents and trashed = false)", orderBy: Sort by (modifiedTime desc), fields: "Properties (nextPageToken,files(id,name,webViewLink))"}
+    list: files
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 1000}
+  - file.get: GET /drive/v3/files/{fileId}
+    name: Get the data of a file
+    query: {supportsAllDrives: "true"}
+    fields: {fileId: File id, fields: "Properties (id,name,mimeType,size)"}
+  - file.download: GET /drive/v3/files/{fileId}
+    name: Download a file
+    info: "For a Google document, use `Export a Google document`."
+    query: {alt: media, supportsAllDrives: "true"}
+    fields: {fileId: File id}
+    response: binary
+  - file.export: GET /drive/v3/files/{fileId}/export
+    name: Export a Google document
+    info: 10 MB maximum.
+    fields: {fileId: File id, mimeType: Type of the result (application/pdf)}
+    response: binary
+  - file.create: POST /drive/v3/files
+    name: Create an empty file or a folder
+    info: "For a folder, the type is `application/vnd.google-apps.folder`. To put a content in the file, give the id of the result to `Replace the content of a file`."
+    query: {supportsAllDrives: "true"}
+    fields: {name: Name*, mimeType: Type (application/vnd.google-apps.folder), parents: 'Folder ids (["1AbC"])', description: Description}
+  - file.upload: PATCH /upload/drive/v3/files/{fileId}
+    name: Replace the content of a file
+    info: 5 MB maximum.
+    baseUrl: https://www.googleapis.com/upload/drive/v3
+    query: {uploadType: media, supportsAllDrives: "true"}
+    fields: {fileId: File id, content: File* <file> @content, Content-Type: "Type of the file @header (text/plain)"}
+  - file.update: PATCH /drive/v3/files/{fileId}
+    name: Rename or move a file
+    query: {supportsAllDrives: "true"}
+    fields: {fileId: File id, name: New name, addParents: Folder to add, removeParents: Folder to remove, trashed: In the trash}
+  - file.copy: POST /drive/v3/files/{fileId}/copy
+    name: Copy a file
+    query: {supportsAllDrives: "true"}
+    fields: {fileId: File id, name: Name, parents: 'Folder ids (["1AbC"])'}
+  - file.delete: DELETE /drive/v3/files/{fileId}
+    name: Delete a file
+    info: The file does not go to the trash.
+    query: {supportsAllDrives: "true"}
+    fields: {fileId: File id}
+  - file.share: POST /drive/v3/files/{fileId}/permissions
+    name: Share a file
+    query: {supportsAllDrives: "true"}
+    fields: {fileId: File id, role: {label: Role, required: true, options: [reader, commenter, writer]}, type: {label: With, required: true, options: [user, group, domain, anyone]}, emailAddress: Email address, domain: Domain, sendNotificationEmail: Send an email}

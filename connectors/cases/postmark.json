@@ -1,0 +1,113 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "From": {"type": "str", "value": "From é&1"},
+      "To": {"type": "str", "value": "To é&1"},
+      "Subject": {"type": "str", "value": "Subject é&1"},
+      "TextBody": {"type": "str", "value": "TextBody é&1"},
+      "HtmlBody": {"type": "str", "value": "HtmlBody é&1"},
+      "Cc": {"type": "str", "value": "Cc é&1"},
+      "Bcc": {"type": "str", "value": "Bcc é&1"},
+      "ReplyTo": {"type": "str", "value": "ReplyTo é&1"},
+      "Tag": {"type": "str", "value": "Tag é&1"},
+      "TrackOpens": {"type": "bool", "value": "true"},
+      "Attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/email",
+    "query": [],
+    "body": {
+      "From": "From é&1",
+      "To": "To é&1",
+      "Subject": "Subject é&1",
+      "TextBody": "TextBody é&1",
+      "HtmlBody": "HtmlBody é&1",
+      "Cc": "Cc é&1",
+      "Bcc": "Bcc é&1",
+      "ReplyTo": "ReplyTo é&1",
+      "Tag": "Tag é&1",
+      "TrackOpens": true,
+      "Attachments": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "email.template",
+    "fields": {
+      "From": {"type": "str", "value": "From é&1"},
+      "To": {"type": "str", "value": "To é&1"},
+      "TemplateId": {"type": "num", "value": "7"},
+      "TemplateAlias": {"type": "str", "value": "TemplateAlias é&1"},
+      "TemplateModel": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Cc": {"type": "str", "value": "Cc é&1"},
+      "Bcc": {"type": "str", "value": "Bcc é&1"},
+      "ReplyTo": {"type": "str", "value": "ReplyTo é&1"},
+      "Tag": {"type": "str", "value": "Tag é&1"}
+    },
+    "method": "POST",
+    "path": "/email/withTemplate",
+    "query": [],
+    "body": {
+      "From": "From é&1",
+      "To": "To é&1",
+      "TemplateId": 7,
+      "TemplateAlias": "TemplateAlias é&1",
+      "TemplateModel": {"a": ["é", 1]},
+      "Cc": "Cc é&1",
+      "Bcc": "Bcc é&1",
+      "ReplyTo": "ReplyTo é&1",
+      "Tag": "Tag é&1"
+    }
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "recipient": {"type": "str", "value": "recipient é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "status": {"type": "str", "value": "queued"},
+      "fromdate": {"type": "str", "value": "fromdate é&1"},
+      "todate": {"type": "str", "value": "todate é&1"}
+    },
+    "method": "GET",
+    "path": "/messages/outbound",
+    "query": [
+      ["recipient", "recipient é&1"],
+      ["tag", "tag é&1"],
+      ["status", "queued"],
+      ["fromdate", "fromdate é&1"],
+      ["todate", "todate é&1"],
+      ["count", "1"]
+    ]
+  },
+  {
+    "operation": "bounce.list",
+    "fields": {
+      "type": {"type": "str", "value": "HardBounce"},
+      "inactive": {"type": "bool", "value": "true"},
+      "emailFilter": {"type": "str", "value": "emailFilter é&1"},
+      "fromdate": {"type": "str", "value": "fromdate é&1"},
+      "todate": {"type": "str", "value": "todate é&1"}
+    },
+    "method": "GET",
+    "path": "/bounces",
+    "query": [
+      ["type", "HardBounce"],
+      ["inactive", "true"],
+      ["emailFilter", "emailFilter é&1"],
+      ["fromdate", "fromdate é&1"],
+      ["todate", "todate é&1"],
+      ["count", "1"]
+    ]
+  },
+  {
+    "operation": "stats.get",
+    "fields": {
+      "tag": {"type": "str", "value": "tag é&1"},
+      "fromdate": {"type": "str", "value": "fromdate é&1"},
+      "todate": {"type": "str", "value": "todate é&1"}
+    },
+    "method": "GET",
+    "path": "/stats/outbound",
+    "query": [["tag", "tag é&1"], ["fromdate", "fromdate é&1"], ["todate", "todate é&1"]]
+  }
+]

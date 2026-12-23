@@ -1,0 +1,306 @@
+{
+  "format": 1,
+  "id": "shopify",
+  "name": "Shopify",
+  "info": "Works with the products, the orders and the customers of a Shopify shop, with the GraphQL Admin API.\n\nMake an app in the Dev Dashboard of Shopify, select its scopes and install it on the shop. Then use its client id and its client secret. The app and the shop must be in the same organization. An older app of the shop has an Admin API access token.",
+  "source": [
+    {
+      "url": "https://shopify.dev/admin-graphql-direct-proxy/2026-10",
+      "license": "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"
+    },
+    {
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant",
+      "license": "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"
+    },
+    {
+      "url": "https://shopify.dev/docs/api/admin-graphql",
+      "license": "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"
+    }
+  ],
+  "hosts": ["{shop}.myshopify.com"],
+  "baseUrl": "https://{shop}.myshopify.com/admin/api/2026-10",
+  "settings": [{"name": "shop", "label": "Name of the shop", "placeholder": "my-shop"}],
+  "color": "#c8e6c0",
+  "icon": "hash.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "Client id and secret",
+      "tokenUrl": "https://{shop}.myshopify.com/admin/oauth/access_token",
+      "scopes": [],
+      "tokenHeader": "X-Shopify-Access-Token"
+    },
+    {"type": "header", "label": "Admin API access token", "values": {"X-Shopify-Access-Token": "{token}"}}
+  ],
+  "errors": {"list": "errors", "message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [{"name": "variables_query", "label": "Search text", "in": "body", "key": "variables.query", "placeholder": "status:active"}],
+      "body": {
+        "query": "query($first: Int, $after: String, $query: String) { products(first: $first, after: $after, query: $query) { nodes { id title handle status vendor productType tags totalInventory createdAt updatedAt } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.products.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.products.pageInfo.endCursor"}},
+        "more": "data.products.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "product.get",
+      "name": "Get a product",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {
+          "name": "variables_id",
+          "label": "Product id",
+          "in": "body",
+          "key": "variables.id",
+          "required": true,
+          "placeholder": "gid://shopify/Product/123"
+        }
+      ],
+      "body": {
+        "query": "query($id: ID!) { product(id: $id) { id title handle status vendor productType tags totalInventory createdAt updatedAt descriptionHtml variants(first: 100) { nodes { id title sku price inventoryQuantity inventoryItem { id } } } } }"
+      },
+      "result": "data.product"
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {"name": "variables_product_title", "label": "Title", "in": "body", "key": "variables.product.title", "required": true},
+        {
+          "name": "variables_product_descriptionHtml",
+          "label": "Description",
+          "in": "body",
+          "key": "variables.product.descriptionHtml",
+          "placeholder": "HTML"
+        },
+        {"name": "variables_product_vendor", "label": "Vendor", "in": "body", "key": "variables.product.vendor"},
+        {"name": "variables_product_productType", "label": "Type", "in": "body", "key": "variables.product.productType"},
+        {
+          "name": "variables_product_tags",
+          "label": "Tags",
+          "in": "body",
+          "key": "variables.product.tags",
+          "type": "json",
+          "placeholder": "[\"new\"]"
+        },
+        {"name": "variables_product_status", "label": "State", "in": "body", "key": "variables.product.status"}
+      ],
+      "body": {
+        "query": "mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }"
+      },
+      "result": "data.productCreate.product",
+      "errorList": "data.productCreate.userErrors"
+    },
+    {
+      "id": "product.update",
+      "name": "Update a product",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {
+          "name": "variables_product_id",
+          "label": "Product id",
+          "in": "body",
+          "key": "variables.product.id",
+          "required": true,
+          "placeholder": "gid://shopify/Product/123"
+        },
+        {"name": "variables_product_title", "label": "Title", "in": "body", "key": "variables.product.title"},
+        {
+          "name": "variables_product_descriptionHtml",
+          "label": "Description",
+          "in": "body",
+          "key": "variables.product.descriptionHtml",
+          "placeholder": "HTML"
+        },
+        {
+          "name": "variables_product_tags",
+          "label": "Tags",
+          "in": "body",
+          "key": "variables.product.tags",
+          "type": "json",
+          "placeholder": "[\"new\"]"
+        },
+        {"name": "variables_product_status", "label": "State", "in": "body", "key": "variables.product.status"}
+      ],
+      "body": {
+        "query": "mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }"
+      },
+      "result": "data.productUpdate.product",
+      "errorList": "data.productUpdate.userErrors"
+    },
+    {
+      "id": "order.list",
+      "name": "List the orders",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [{"name": "variables_query", "label": "Search text", "in": "body", "key": "variables.query", "placeholder": "financial_status:paid"}],
+      "body": {
+        "query": "query($first: Int, $after: String, $query: String) { orders(first: $first, after: $after, query: $query) { nodes { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.orders.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.orders.pageInfo.endCursor"}},
+        "more": "data.orders.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "order.get",
+      "name": "Get an order",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {
+          "name": "variables_id",
+          "label": "Order id",
+          "in": "body",
+          "key": "variables.id",
+          "required": true,
+          "placeholder": "gid://shopify/Order/123"
+        }
+      ],
+      "body": {
+        "query": "query($id: ID!) { order(id: $id) { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } lineItems(first: 100) { nodes { id title sku quantity } } shippingAddress { name address1 address2 zip city countryCodeV2 phone } } }"
+      },
+      "result": "data.order"
+    },
+    {
+      "id": "order.update",
+      "name": "Update an order",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {
+          "name": "variables_input_id",
+          "label": "Order id",
+          "in": "body",
+          "key": "variables.input.id",
+          "required": true,
+          "placeholder": "gid://shopify/Order/123"
+        },
+        {"name": "variables_input_note", "label": "Note", "in": "body", "key": "variables.input.note"},
+        {"name": "variables_input_email", "label": "Email", "in": "body", "key": "variables.input.email"},
+        {
+          "name": "variables_input_tags",
+          "label": "Tags",
+          "in": "body",
+          "key": "variables.input.tags",
+          "type": "json",
+          "placeholder": "[\"vip\"]"
+        }
+      ],
+      "body": {
+        "query": "mutation($input: OrderInput!) { orderUpdate(input: $input) { order { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } userErrors { field message } } }"
+      },
+      "result": "data.orderUpdate.order",
+      "errorList": "data.orderUpdate.userErrors"
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [{"name": "variables_query", "label": "Search text", "in": "body", "key": "variables.query", "placeholder": "email:ann@example.com"}],
+      "body": {
+        "query": "query($first: Int, $after: String, $query: String) { customers(first: $first, after: $after, query: $query) { nodes { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.customers.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.customers.pageInfo.endCursor"}},
+        "more": "data.customers.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {"name": "variables_input_email", "label": "Email", "in": "body", "key": "variables.input.email"},
+        {"name": "variables_input_firstName", "label": "First name", "in": "body", "key": "variables.input.firstName"},
+        {"name": "variables_input_lastName", "label": "Last name", "in": "body", "key": "variables.input.lastName"},
+        {"name": "variables_input_phone", "label": "Phone", "in": "body", "key": "variables.input.phone", "placeholder": "+33612345678"},
+        {"name": "variables_input_note", "label": "Note", "in": "body", "key": "variables.input.note"},
+        {
+          "name": "variables_input_tags",
+          "label": "Tags",
+          "in": "body",
+          "key": "variables.input.tags",
+          "type": "json",
+          "placeholder": "[\"vip\"]"
+        }
+      ],
+      "body": {
+        "query": "mutation($input: CustomerInput!) { customerCreate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }"
+      },
+      "result": "data.customerCreate.customer",
+      "errorList": "data.customerCreate.userErrors"
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [
+        {
+          "name": "variables_input_id",
+          "label": "Customer id",
+          "in": "body",
+          "key": "variables.input.id",
+          "required": true,
+          "placeholder": "gid://shopify/Customer/123"
+        },
+        {"name": "variables_input_email", "label": "Email", "in": "body", "key": "variables.input.email"},
+        {"name": "variables_input_firstName", "label": "First name", "in": "body", "key": "variables.input.firstName"},
+        {"name": "variables_input_lastName", "label": "Last name", "in": "body", "key": "variables.input.lastName"},
+        {"name": "variables_input_note", "label": "Note", "in": "body", "key": "variables.input.note"},
+        {
+          "name": "variables_input_tags",
+          "label": "Tags",
+          "in": "body",
+          "key": "variables.input.tags",
+          "type": "json",
+          "placeholder": "[\"vip\"]"
+        }
+      ],
+      "body": {
+        "query": "mutation($input: CustomerInput!) { customerUpdate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }"
+      },
+      "result": "data.customerUpdate.customer",
+      "errorList": "data.customerUpdate.userErrors"
+    },
+    {
+      "id": "location.list",
+      "name": "List the locations",
+      "method": "POST",
+      "path": "/graphql.json",
+      "fields": [],
+      "body": {
+        "query": "query($first: Int, $after: String) { locations(first: $first, after: $after) { nodes { id name isActive } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.locations.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.locations.pageInfo.endCursor"}},
+        "more": "data.locations.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    }
+  ]
+}

@@ -242,6 +242,75 @@ fn a_connector_runs_from_the_admin_api() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// The unmodified files of the Catalog. The services with a server of the user can use the mock.
+#[test]
+fn the_installed_catalog_runs() {
+    let (mock_port, calls) = mock();
+    let dir = std::env::temp_dir().join(format!("pnex-flow-catalog-e2e-{}-{mock_port}", std::process::id()));
+    std::fs::create_dir_all(dir.join("connectors")).unwrap();
+    let catalog = Path::new(env!("CARGO_MANIFEST_DIR")).join("connectors");
+    let files = std::fs::read_dir(catalog).unwrap().map(|entry| entry.unwrap().path());
+    let files: Vec<_> = files.filter(|path| path.extension().is_some_and(|e| e == "json")).collect();
+    files.iter().for_each(|path| drop(std::fs::copy(path, dir.join("connectors").join(path.file_name().unwrap()))));
+
+    // The Connector, the login, the Operation, its fields, and what the service must get.
+    let cases = [
+        (
+            "home-assistant",
+            "bearer",
+            "state.set",
+            json!({"entity_id": "sensor.a", "state": "on"}),
+            "POST /api/states/sensor.a ",
+            r#"{"state":"on"}"#,
+        ),
+        ("woocommerce", "basic", "order.get", json!({"id": "12"}), "GET /wp-json/wc/v3/orders/12 ", ""),
+        (
+            "grafana",
+            "bearer",
+            "annotation.create",
+            json!({"text": "deploy"}),
+            "POST /api/annotations ",
+            r#"{"text":"deploy"}"#,
+        ),
+        ("supabase", "header", "row.delete", json!({"table": "t", "and": "(id.eq.1)"}), "DELETE /rest/v1/t?and=", ""),
+    ]; // fmt: skip
+    let server = format!("http://127.0.0.1:{mock_port}");
+    let mut flows = vec![json!({"id": "f1f1f1f1f1f1f1f1", "type": "tab", "label": "t"})];
+    for (n, (id, auth, operation, fields, _, _)) in cases.iter().enumerate() {
+        let (account, inject, node) = (format!("a{n:015}"), format!("b{n:015}"), format!("c{n:015}"));
+        let fields: serde_json::Map<_, _> =
+            fields.as_object().unwrap().iter().map(|(k, v)| (k.clone(), json!({"type": "str", "value": v}))).collect();
+        flows.extend([
+            json!({"id": account, "type": format!("connector-{id}-account"), "auth": auth, "settings": {"server": server},
+                   "credentials": {"token": "TOKEN", "user": "USER"}}),
+            json!({"id": inject, "type": "inject", "z": "f1f1f1f1f1f1f1f1", "props": [], "wires": [[node]]}),
+            json!({"id": node, "type": format!("connector-{id}"), "z": "f1f1f1f1f1f1f1f1", "account": account,
+                   "operation": operation, "fields": fields, "wires": [[]]}),
+        ]);
+    }
+    std::fs::write(dir.join("flows.json"), "[]").unwrap();
+    let server = Server::start(&dir);
+    assert!(!server.log().contains("not loaded"), "{}", server.log());
+    let (_, html) = server.request("GET", "/nodes", "", "text/html", &Value::Null);
+    assert_eq!(html.matches("[red-module:pnex-flow-connectors/").count(), files.len() + 5);
+    let (status, text) = server.request("POST", "/flows", "", "application/json", &json!(flows));
+    assert_eq!(status, 204, "{text}");
+    for (n, (id, _, _, _, call, sent)) in cases.iter().enumerate() {
+        assert_eq!(server.request("POST", &format!("/inject/b{n:015}"), "", "*/*", &Value::Null).0, 200);
+        let (head, body) = wait_for(&calls, call);
+        let head = head.to_ascii_lowercase();
+        assert!(
+            ["authorization: bearer token", "authorization: basic vvnfujput0tftg==", "apikey: token"]
+                .iter()
+                .any(|h| head.contains(h)),
+            "{id}: {head}"
+        );
+        assert_eq!(body, *sent, "{id}");
+    }
+    drop(server);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 /// A bot of Telegram: `updates` is what the service did not see confirmed yet.
 #[cfg(unix)]
 fn mock_bot(updates: Arc<Mutex<Vec<i64>>>) -> (u16, Calls) {

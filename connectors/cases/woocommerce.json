@@ -1,0 +1,178 @@
+[
+  {
+    "operation": "order.list",
+    "fields": {
+      "status": {"type": "str", "value": "any"},
+      "after": {"type": "str", "value": "after é&1"},
+      "modified_after": {"type": "str", "value": "modified_after é&1"},
+      "customer": {"type": "num", "value": "7"},
+      "search": {"type": "str", "value": "search é&1"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wc/v3/orders",
+    "query": [
+      ["status", "any"],
+      ["after", "after é&1"],
+      ["modified_after", "modified_after é&1"],
+      ["customer", "7"],
+      ["search", "search é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "order.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/wp-json/wc/v3/orders/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "order.create",
+    "fields": {
+      "customer_id": {"type": "num", "value": "7"},
+      "line_items": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "billing": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "shipping": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "payment_method": {"type": "str", "value": "payment_method é&1"},
+      "set_paid": {"type": "bool", "value": "true"},
+      "status": {"type": "str", "value": "pending"},
+      "customer_note": {"type": "str", "value": "customer_note é&1"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wc/v3/orders",
+    "query": [],
+    "body": {
+      "customer_id": 7,
+      "line_items": {"a": ["é", 1]},
+      "billing": {"a": ["é", 1]},
+      "shipping": {"a": ["é", 1]},
+      "payment_method": "payment_method é&1",
+      "set_paid": true,
+      "status": "pending",
+      "customer_note": "customer_note é&1"
+    }
+  },
+  {
+    "operation": "order.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "status": {"type": "str", "value": "pending"},
+      "customer_note": {"type": "str", "value": "customer_note é&1"},
+      "meta_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/wp-json/wc/v3/orders/id%20%C3%A9%261",
+    "query": [],
+    "body": {"status": "pending", "customer_note": "customer_note é&1", "meta_data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "order.note",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "customer_note": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wc/v3/orders/id%20%C3%A9%261/notes",
+    "query": [],
+    "body": {"note": "note é&1", "customer_note": true}
+  },
+  {
+    "operation": "product.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "sku": {"type": "str", "value": "sku é&1"},
+      "status": {"type": "str", "value": "any"},
+      "modified_after": {"type": "str", "value": "modified_after é&1"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wc/v3/products",
+    "query": [["search", "search é&1"], ["sku", "sku é&1"], ["status", "any"], ["modified_after", "modified_after é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "product.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/wp-json/wc/v3/products/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "product.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "simple"},
+      "regular_price": {"type": "str", "value": "regular_price é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "short_description": {"type": "str", "value": "short_description é&1"},
+      "sku": {"type": "str", "value": "sku é&1"},
+      "manage_stock": {"type": "bool", "value": "true"},
+      "stock_quantity": {"type": "num", "value": "7"},
+      "categories": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "images": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "draft"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wc/v3/products",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "type": "simple",
+      "regular_price": "regular_price é&1",
+      "description": "description é&1",
+      "short_description": "short_description é&1",
+      "sku": "sku é&1",
+      "manage_stock": true,
+      "stock_quantity": 7,
+      "categories": {"a": ["é", 1]},
+      "images": {"a": ["é", 1]},
+      "status": "draft"
+    }
+  },
+  {
+    "operation": "product.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "regular_price": {"type": "str", "value": "regular_price é&1"},
+      "sale_price": {"type": "str", "value": "sale_price é&1"},
+      "stock_quantity": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "draft"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "PUT",
+    "path": "/wp-json/wc/v3/products/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "regular_price": "regular_price é&1",
+      "sale_price": "sale_price é&1",
+      "stock_quantity": 7,
+      "status": "draft",
+      "description": "description é&1"
+    }
+  },
+  {
+    "operation": "customer.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "role": {"type": "str", "value": "all"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wc/v3/customers",
+    "query": [["email", "email é&1"], ["search", "search é&1"], ["role", "all"], ["per_page", "1"]]
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "billing": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wc/v3/customers",
+    "query": [],
+    "body": {"email": "email é&1", "first_name": "first_name é&1", "last_name": "last_name é&1", "billing": {"a": ["é", 1]}}
+  }
+]

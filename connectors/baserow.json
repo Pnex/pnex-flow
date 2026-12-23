@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "baserow",
+  "name": "Baserow",
+  "info": "Works with the rows of the tables of Baserow.\n\nMake a database token in the settings. The names of the properties are the names of the fields of the table.",
+  "source": [
+    {"url": "https://api.baserow.io/api/schema.json", "license": "MIT, https://gitlab.com/baserow/baserow/-/blob/master/LICENSE"},
+    {"url": "https://baserow.io/user-docs/personal-api-tokens", "license": "Baserow Terms, https://baserow.io/terms-and-conditions"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "default": "https://api.baserow.io", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "Database token", "values": {"Authorization": "Token {token}"}}],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "row.list",
+      "name": "List the rows",
+      "method": "GET",
+      "path": "/api/database/rows/table/{table_id}/",
+      "fields": [
+        {"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "order_by", "label": "Sort by", "in": "query", "placeholder": "-Name"},
+        {
+          "name": "filters",
+          "label": "Filter",
+          "in": "query",
+          "placeholder": "{\"filter_type\":\"AND\",\"filters\":[{\"field\":\"Name\",\"type\":\"equal\",\"value\":\"Ann\"}]}"
+        },
+        {"name": "view_id", "label": "View id", "in": "query", "type": "number"}
+      ],
+      "query": {"user_field_names": "true"},
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "size", "maxSize": 200}
+    },
+    {
+      "id": "row.get",
+      "name": "Get a row",
+      "method": "GET",
+      "path": "/api/database/rows/table/{table_id}/{row_id}/",
+      "fields": [
+        {"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true},
+        {"name": "row_id", "label": "Row id", "in": "path", "type": "number", "required": true}
+      ],
+      "query": {"user_field_names": "true"}
+    },
+    {
+      "id": "row.create",
+      "name": "Create a row",
+      "method": "POST",
+      "path": "/api/database/rows/table/{table_id}/",
+      "fields": [
+        {"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"Name\":\"Ann\"}"},
+        {"name": "before", "label": "Before the row", "in": "query", "type": "number"}
+      ],
+      "query": {"user_field_names": "true"}
+    },
+    {
+      "id": "row.update",
+      "name": "Update a row",
+      "method": "PATCH",
+      "path": "/api/database/rows/table/{table_id}/{row_id}/",
+      "fields": [
+        {"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true},
+        {"name": "row_id", "label": "Row id", "in": "path", "type": "number", "required": true},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"Name\":\"Ann\"}"}
+      ],
+      "query": {"user_field_names": "true"}
+    },
+    {
+      "id": "row.delete",
+      "name": "Delete a row",
+      "method": "DELETE",
+      "path": "/api/database/rows/table/{table_id}/{row_id}/",
+      "fields": [
+        {"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true},
+        {"name": "row_id", "label": "Row id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "field.list",
+      "name": "List the fields of a table",
+      "method": "GET",
+      "path": "/api/database/fields/table/{table_id}/",
+      "fields": [{"name": "table_id", "label": "Table id", "in": "path", "type": "number", "required": true}]
+    }
+  ]
+}

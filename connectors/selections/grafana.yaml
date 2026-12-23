@@ -1,0 +1,53 @@
+id: grafana
+name: Grafana
+info: |-
+  Works with the annotations and the dashboards of a Grafana server.
+
+  Make a service account token in the administration of Grafana.
+spec:
+  url: https://raw.githubusercontent.com/grafana/grafana/debb9dc0169c136e9eb1a8ed9161e1ff5f78f0df/public/openapi3.json
+  license: AGPL-3.0
+source:
+  - {url: "https://grafana.com/docs/grafana/latest/developers/http_api/authentication/", license: "Grafana documentation, https://grafana.com/legal/terms/"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://grafana.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#f7c59f"
+icon: alert.svg
+logins:
+  - {type: bearer, label: Service account token}
+errors: {message: message}
+operations:
+  - annotation.create: POST /annotations
+    name: Create an annotation
+    fields: {text: Text, dashboardUID: Dashboard UID, panelId: Panel id, tags: 'Tags (["deploy"])', time: Time in milliseconds, timeEnd: End in milliseconds}
+  - annotation.list: GET /annotations
+    name: List the annotations
+    fields: {from: From (milliseconds), to: To (milliseconds), dashboardUID: Dashboard UID, tags: {label: Tag, type: string}, type: Type, limit: Maximum number of annotations}
+  - annotation.update: PATCH /annotations/{annotation_id}
+    name: Update an annotation
+    fields: {annotation_id: Annotation id, text: Text, tags: 'Tags (["deploy"])', timeEnd: End in milliseconds}
+  - annotation.delete: DELETE /annotations/{annotation_id}
+    name: Delete an annotation
+    fields: {annotation_id: Annotation id}
+  - dashboard.search: GET /search
+    name: Search dashboards and folders
+    fields: {query: Search text, tag: {label: Tag, type: string}, type: Type}
+    list: true
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 1000}
+  - dashboard.get: GET /dashboards/uid/{uid}
+    name: Get a dashboard
+    fields: {uid: Dashboard UID}
+  - dashboard.save: POST /dashboards/db
+    name: Create or replace a dashboard
+    fields: {dashboard: 'Dashboard ({"title":"A","panels":[]})', folderUid: Folder UID, message: Message, overwrite: Replace a newer version}
+  - dashboard.delete: DELETE /dashboards/uid/{uid}
+    name: Delete a dashboard
+    fields: {uid: Dashboard UID}
+  - datasource.list: GET /datasources
+    name: List the data sources
+  - folder.list: GET /folders
+    name: List the folders
+    list: true
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 1000}

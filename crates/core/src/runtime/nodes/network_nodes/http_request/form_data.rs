@@ -9,7 +9,7 @@ use crate::runtime::model::Variant;
 const LINE_BREAK: &str = "\r\n";
 
 /// The body and its `content-type` for `msg.payload` (`typeof payload === "object"`).
-pub(super) fn build(payload: &Variant) -> Result<(Vec<u8>, String), String> {
+pub(crate) fn build(payload: &Variant) -> Result<(Vec<u8>, String), String> {
     let mut rng = rand::rng();
     let boundary: String = std::iter::repeat_with(|| char::from(b'0' + rng.random_range(0..10u8))).take(24).collect();
     let boundary = format!("--------------------------{boundary}");

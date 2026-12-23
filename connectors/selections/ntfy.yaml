@@ -1,0 +1,22 @@
+id: ntfy
+name: ntfy
+info: |-
+  Sends push messages with ntfy.sh or with your ntfy server.
+
+  A topic is like a password: a person who knows its name can read it, if the server does not protect it.
+source:
+  - {url: "https://docs.ntfy.sh/publish/", license: Apache-2.0}
+settings:
+  - {name: server, label: Server, default: "https://ntfy.sh", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a8dcd9"
+icon: feed.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error}
+operations:
+  - message.send: POST /
+    name: Send a message
+    info: The priority is 1 (low) to 5 (urgent).
+    fields: {topic: Topic*, message: Text, title: Title, priority: Priority <number> (4), tags: 'Tags <json> (["warning"])', click: URL of the click, attach: URL of an attachment, markdown: Markdown <boolean>, delay: Delay (30min), email: Email address, actions: Buttons <json>}

@@ -1,0 +1,32 @@
+id: gotify
+name: Gotify
+info: |-
+  Sends push messages with your Gotify server.
+
+  Gotify has two types of token. An application token sends messages. A client token does the other operations.
+spec:
+  url: https://raw.githubusercontent.com/gotify/server/7a747e80e8a82144920aa732bd947f799b39b17f/docs/spec.json
+  license: MIT
+  server: /
+settings:
+  - {name: server, label: Server, placeholder: "https://gotify.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a8dcd9"
+icon: feed.svg
+logins:
+  - {type: header, label: Application or client token, values: {X-Gotify-Key: "{token}"}}
+errors: {message: errorDescription}
+operations:
+  - message.send: POST /message
+    name: Send a message
+    fields: {message: Text, title: Title, priority: Priority (5), extras: 'Extras ({"client::display":{"contentType":"text/markdown"}})'}
+  - message.list: GET /message
+    name: List the messages
+    list: messages
+    pagination: {next: {cursor: {param: since, path: paging.since}}, sizeParam: limit, maxSize: 200}
+  - message.delete: DELETE /message/{id}
+    name: Delete a message
+    fields: {id: Message id}
+  - application.list: GET /application
+    name: List the applications

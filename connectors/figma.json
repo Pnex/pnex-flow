@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "id": "figma",
+  "name": "Figma",
+  "info": "Reads the files, the images and the comments of Figma.\n\nThe file key is in the address of the file: `figma.com/design/<key>/...`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/figma/rest-api-spec/af027cd20aca8326a41115e4d15bbdf875158e81/openapi/openapi.yaml",
+      "license": "MIT"
+    },
+    {
+      "url": "https://developers.figma.com/docs/rest-api/authentication/",
+      "license": "Figma Developer Terms, https://www.figma.com/legal/developer-terms/"
+    }
+  ],
+  "hosts": ["api.figma.com"],
+  "baseUrl": "https://api.figma.com",
+  "color": "#e3c6f1",
+  "icon": "template.svg",
+  "logins": [{"type": "header", "label": "Personal access token", "values": {"X-Figma-Token": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "file.get",
+      "name": "Get a file",
+      "method": "GET",
+      "path": "/v1/files/{file_key}",
+      "info": "A large file is a large message. Give the ids or the depth to get a part of it.",
+      "fields": [
+        {"name": "file_key", "label": "File key", "in": "path", "required": true},
+        {"name": "ids", "label": "Node ids", "in": "query", "placeholder": "1:5,1:6"},
+        {"name": "depth", "label": "Depth", "in": "query", "type": "number"},
+        {"name": "version", "label": "Version id", "in": "query"}
+      ]
+    },
+    {
+      "id": "file.nodes",
+      "name": "Get nodes of a file",
+      "method": "GET",
+      "path": "/v1/files/{file_key}/nodes",
+      "fields": [
+        {"name": "file_key", "label": "File key", "in": "path", "required": true},
+        {"name": "ids", "label": "Node ids", "in": "query", "required": true, "placeholder": "1:5,1:6"},
+        {"name": "depth", "label": "Depth", "in": "query", "type": "number"}
+      ],
+      "result": "nodes"
+    },
+    {
+      "id": "image.render",
+      "name": "Make images of nodes",
+      "method": "GET",
+      "path": "/v1/images/{file_key}",
+      "info": "The result has a temporary URL for each node.",
+      "fields": [
+        {"name": "file_key", "label": "File key", "in": "path", "required": true},
+        {"name": "ids", "label": "Node ids", "in": "query", "required": true, "placeholder": "1:5,1:6"},
+        {"name": "format", "label": "Format", "in": "query", "options": ["jpg", "png", "svg", "pdf"]},
+        {"name": "scale", "label": "Scale", "in": "query", "type": "number"}
+      ],
+      "result": "images"
+    },
+    {
+      "id": "version.list",
+      "name": "List the versions of a file",
+      "method": "GET",
+      "path": "/v1/files/{file_key}/versions",
+      "fields": [{"name": "file_key", "label": "File key", "in": "path", "required": true}],
+      "result": "versions",
+      "pagination": {"next": {"url": "pagination.next_page"}, "sizeParam": "page_size", "maxSize": 50}
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a file",
+      "method": "GET",
+      "path": "/v1/files/{file_key}/comments",
+      "fields": [
+        {"name": "file_key", "label": "File key", "in": "path", "required": true},
+        {"name": "as_md", "label": "As Markdown", "in": "query", "type": "boolean"}
+      ],
+      "result": "comments"
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a file",
+      "method": "POST",
+      "path": "/v1/files/{file_key}/comments",
+      "fields": [
+        {"name": "file_key", "label": "File key", "in": "path", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true},
+        {"name": "comment_id", "label": "Answer to the comment", "in": "body"},
+        {"name": "client_meta", "label": "Position", "in": "body", "type": "json", "placeholder": "{\"x\":10,\"y\":20}"}
+      ]
+    },
+    {"id": "user.me", "name": "Get the user of the token", "method": "GET", "path": "/v1/me", "fields": []}
+  ]
+}

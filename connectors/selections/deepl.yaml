@@ -1,0 +1,35 @@
+id: deepl
+name: DeepL
+info: |-
+  Translates and improves texts with DeepL.
+
+  A key of the free plan ends with `:fx` and uses the host `api-free.deepl.com`.
+spec:
+  url: https://raw.githubusercontent.com/DeepL/openapi/2b5e50f83888960923bf7c842e75ef2dbf309e96/openapi.yaml
+  license: MIT
+  server: /
+source:
+  - {url: "https://developers.deepl.com/docs/getting-started/auth", license: "DeepL API Terms, https://www.deepl.com/en/pro-license"}
+settings:
+  - {name: host, label: Plan, options: [api-free.deepl.com, api.deepl.com], default: api-free.deepl.com}
+hosts: ["{host}"]
+baseUrl: https://{host}
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "DeepL-Auth-Key {token}"}}
+errors: {message: message}
+operations:
+  - text.translate: POST /v2/translate
+    name: Translate texts
+    fields: {text: 'Texts (["Hello"])', target_lang: "Language (FR)", source_lang: "Language of the texts (EN)", formality: Formality, context: Context, glossary_id: Glossary id}
+    result: translations
+  - text.improve: POST /v2/write/rephrase
+    name: Improve texts
+    fields: {text: 'Texts (["Hello"])', target_lang: "Language (en-US)", writing_style: Style, tone: Tone}
+    result: improvements
+  - glossary.list: GET /v3/glossaries
+    name: List the glossaries
+    result: glossaries
+  - usage.get: GET /v2/usage
+    name: Get the usage of the key

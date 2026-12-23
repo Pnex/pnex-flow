@@ -1,0 +1,92 @@
+[
+  {
+    "operation": "action.call",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "service": {"type": "str", "value": "service é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/services/domain%20%C3%A9%261/service%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "action.ask",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "service": {"type": "str", "value": "service é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/services/domain%20%C3%A9%261/service%20%C3%A9%261",
+    "query": [["return_response", "true"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "state.get",
+    "fields": {"entity_id": {"type": "str", "value": "entity_id é&1"}},
+    "method": "GET",
+    "path": "/api/states/entity_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "state.list", "fields": {}, "method": "GET", "path": "/api/states", "query": []},
+  {
+    "operation": "state.set",
+    "fields": {
+      "entity_id": {"type": "str", "value": "entity_id é&1"},
+      "state": {"type": "str", "value": "state é&1"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/states/entity_id%20%C3%A9%261",
+    "query": [],
+    "body": {"state": "state é&1", "attributes": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "event.fire",
+    "fields": {"event_type": {"type": "str", "value": "event_type é&1"}, "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/events/event_type%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "template.render",
+    "fields": {"template": {"type": "str", "value": "template é&1"}},
+    "method": "POST",
+    "path": "/api/template",
+    "query": [],
+    "body": {"template": "template é&1"}
+  },
+  {
+    "operation": "history.get",
+    "fields": {
+      "timestamp": {"type": "str", "value": "timestamp é&1"},
+      "filter_entity_id": {"type": "str", "value": "filter_entity_id é&1"},
+      "end_time": {"type": "str", "value": "end_time é&1"}
+    },
+    "method": "GET",
+    "path": "/api/history/period/timestamp%20%C3%A9%261",
+    "query": [["filter_entity_id", "filter_entity_id é&1"], ["end_time", "end_time é&1"]]
+  },
+  {
+    "operation": "calendar.events",
+    "fields": {
+      "entity_id": {"type": "str", "value": "entity_id é&1"},
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"}
+    },
+    "method": "GET",
+    "path": "/api/calendars/entity_id%20%C3%A9%261",
+    "query": [["start", "start é&1"], ["end", "end é&1"]]
+  },
+  {
+    "operation": "camera.image",
+    "fields": {"entity_id": {"type": "str", "value": "entity_id é&1"}},
+    "method": "GET",
+    "path": "/api/camera_proxy/entity_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "config.get", "fields": {}, "method": "GET", "path": "/api/config", "query": []}
+]

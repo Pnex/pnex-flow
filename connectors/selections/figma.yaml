@@ -1,0 +1,46 @@
+id: figma
+name: Figma
+info: |-
+  Reads the files, the images and the comments of Figma.
+
+  The file key is in the address of the file: `figma.com/design/<key>/...`.
+spec:
+  url: https://raw.githubusercontent.com/figma/rest-api-spec/af027cd20aca8326a41115e4d15bbdf875158e81/openapi/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://developers.figma.com/docs/rest-api/authentication/", license: "Figma Developer Terms, https://www.figma.com/legal/developer-terms/"}
+hosts: [api.figma.com]
+baseUrl: https://api.figma.com
+color: "#e3c6f1"
+icon: template.svg
+logins:
+  - {type: header, label: Personal access token, values: {X-Figma-Token: "{token}"}}
+errors: {message: message}
+operations:
+  - file.get: GET /v1/files/{file_key}
+    name: Get a file
+    info: A large file is a large message. Give the ids or the depth to get a part of it.
+    fields: {file_key: File key, ids: "Node ids (1:5,1:6)", depth: Depth, version: Version id}
+  - file.nodes: GET /v1/files/{file_key}/nodes
+    name: Get nodes of a file
+    fields: {file_key: File key, ids: "Node ids (1:5,1:6)", depth: Depth}
+    result: nodes
+  - image.render: GET /v1/images/{file_key}
+    name: Make images of nodes
+    info: The result has a temporary URL for each node.
+    fields: {file_key: File key, ids: "Node ids (1:5,1:6)", format: Format, scale: Scale}
+    result: images
+  - version.list: GET /v1/files/{file_key}/versions
+    name: List the versions of a file
+    fields: {file_key: File key}
+    list: versions
+    pagination: {next: {url: pagination.next_page}, sizeParam: page_size, maxSize: 50}
+  - comment.list: GET /v1/files/{file_key}/comments
+    name: List the comments of a file
+    fields: {file_key: File key, as_md: As Markdown}
+    result: comments
+  - comment.create: POST /v1/files/{file_key}/comments
+    name: Comment on a file
+    fields: {file_key: File key, message: Text, comment_id: Answer to the comment, client_meta: 'Position <json> ({"x":10,"y":20})'}
+  - user.me: GET /v1/me
+    name: Get the user of the token

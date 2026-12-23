@@ -13,24 +13,24 @@ use crate::runtime::engine::Engine;
 use crate::runtime::model::{ElementId, Msg};
 use crate::runtime::registry::RegistryBuilder;
 
-struct Call {
-    method: String,
-    target: String,
-    headers: HeaderMap,
-    body: String,
+pub(super) struct Call {
+    pub method: String,
+    pub target: String,
+    pub headers: HeaderMap,
+    pub body: String,
 }
 
 impl Call {
-    fn json(&self) -> Value {
+    pub fn json(&self) -> Value {
         serde_json::from_str(&self.body).unwrap_or_default()
     }
 
-    fn auth(&self) -> &str {
+    pub fn auth(&self) -> &str {
         self.headers.get("authorization").map_or("", |v| v.to_str().unwrap())
     }
 }
 
-struct Reply(u16, Vec<(&'static str, String)>, Value);
+pub(super) struct Reply(u16, Vec<(&'static str, String)>, Value);
 
 /// A server that keeps the requests and gives the replies in order, then `{}`.
 #[derive(Clone, Default)]
@@ -46,7 +46,7 @@ impl Mock {
         Mock { port, ..Default::default() }
     }
 
-    async fn start() -> Self {
+    pub async fn start() -> Self {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let mock = Mock { port: listener.local_addr().unwrap().port(), ..Default::default() };
         let (calls, replies) = (mock.calls.clone(), mock.replies.clone());
@@ -66,29 +66,33 @@ impl Mock {
         mock
     }
 
-    fn url(&self, path: &str) -> String {
+    pub fn url(&self, path: &str) -> String {
         format!("http://127.0.0.1:{}{path}", self.port)
     }
 
-    fn reply(&self, status: u16, headers: Vec<(&'static str, String)>, body: Value) -> &Self {
+    pub fn reply(&self, status: u16, headers: Vec<(&'static str, String)>, body: Value) -> &Self {
         self.replies.lock().unwrap().push_back(Reply(status, headers, body));
         self
     }
 
-    fn calls(&self) -> std::sync::MutexGuard<'_, Vec<Call>> {
+    pub fn calls(&self) -> std::sync::MutexGuard<'_, Vec<Call>> {
         self.calls.lock().unwrap()
     }
 
     /// The Manifest of the binary, with all its hosts replaced by this server.
     pub fn manifest(&self, id: &str) -> Manifest {
-        let mut json: Value = serde_json::from_str(match id {
+        self.redirect(match id {
             "github" => include_str!("../../../connectors/github.json"),
             "google-sheets" => include_str!("../../../connectors/google-sheets.json"),
             "notion" => include_str!("../../../connectors/notion.json"),
             "slack" => include_str!("../../../connectors/slack.json"),
             _ => include_str!("../../../connectors/telegram.json"),
         })
-        .unwrap();
+    }
+
+    /// The Manifest `text`, with all its hosts replaced by this server.
+    pub fn redirect(&self, text: &str) -> Manifest {
+        let mut json: Value = serde_json::from_str(text).unwrap();
         let hosts = std::mem::replace(&mut json["hosts"], json!([]));
         let mut text = json.to_string();
         for host in hosts.as_array().unwrap() {
@@ -97,12 +101,18 @@ impl Mock {
         let mut json: Value = serde_json::from_str(&text).unwrap();
         // The sources are links to the real docs.
         json["hosts"] = json!([format!("127.0.0.1:{}", self.port)]);
+        for setting in json["settings"].as_array().cloned().unwrap_or_default() {
+            if setting["server"] == true {
+                let place = format!("{{{}}}", setting["name"].as_str().unwrap());
+                json["hosts"].as_array_mut().unwrap().push(json!(place));
+            }
+        }
         Manifest::parse(&json.to_string()).unwrap()
     }
 }
 
 /// One flow: `inject -> connector -> test-once`, and a `catch` node to the same end.
-fn flows(connector: &str, operation: &str, fields: Value, extra: Value) -> Value {
+pub(super) fn flows(connector: &str, operation: &str, fields: Value, extra: Value) -> Value {
     let mut node = json!({
         "id": "1", "z": "100", "type": format!("connector-{connector}"), "account": "a1",
         "operation": operation, "fields": fields, "wires": [["2"]]
@@ -117,20 +127,21 @@ fn flows(connector: &str, operation: &str, fields: Value, extra: Value) -> Value
     ])
 }
 
-fn engine_with(manifest: Manifest, mut flows: Value, credentials: Value) -> crate::Result<Engine> {
-    if credentials.get("accessToken").is_some() || credentials.get("clientId").is_some() {
+pub(super) fn engine_with(manifest: Manifest, mut flows: Value, credentials: Value) -> crate::Result<Engine> {
+    let is_client = credentials.get("accessToken").is_some() || credentials.get("clientId").is_some();
+    if is_client && flows[1]["auth"] == "" {
         flows[1]["auth"] = json!("oauth2");
     }
     let registry = RegistryBuilder::default().with_connector(manifest).build()?;
     Engine::with_json_and_credentials(&registry, flows, json!({"a1": credentials}), None)
 }
 
-fn msg(value: Value) -> (ElementId, Msg) {
+pub(super) fn msg(value: Value) -> (ElementId, Msg) {
     ("1".parse().unwrap(), serde_json::from_value(value).unwrap())
 }
 
 /// Run a flow with one message: the payload, or the text of the error.
-async fn run(engine: &Engine, message: Value) -> Result<Value, String> {
+pub(super) async fn run(engine: &Engine, message: Value) -> Result<Value, String> {
     let out = engine.run_once_with_inject(1, Duration::from_secs(10), vec![msg(message)]).await.unwrap();
     let out = serde_json::to_value(&out[0]).unwrap();
     match out.get("error") {

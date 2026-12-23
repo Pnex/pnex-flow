@@ -1,0 +1,103 @@
+[
+  {
+    "operation": "issue.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "statsPeriod": {"type": "str", "value": "statsPeriod é&1"},
+      "sort": {"type": "str", "value": "date"}
+    },
+    "method": "GET",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/issues/",
+    "query": [["query", "query é&1"], ["statsPeriod", "statsPeriod é&1"], ["sort", "date"], ["limit", "1"]]
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "issue_id": {"type": "str", "value": "issue_id é&1"}},
+    "method": "GET",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/issues/issue_id%20%C3%A9%261/",
+    "query": []
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "issue_id": {"type": "str", "value": "issue_id é&1"},
+      "status": {"type": "str", "value": "resolved"},
+      "assignedTo": {"type": "str", "value": "assignedTo é&1"},
+      "priority": {"type": "str", "value": "low"},
+      "isBookmarked": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/issues/issue_id%20%C3%A9%261/",
+    "query": [],
+    "body": {"status": "resolved", "assignedTo": "assignedTo é&1", "priority": "low", "isBookmarked": true}
+  },
+  {
+    "operation": "issue.events",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "issue_id": {"type": "str", "value": "issue_id é&1"},
+      "statsPeriod": {"type": "str", "value": "statsPeriod é&1"},
+      "full": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/issues/issue_id%20%C3%A9%261/events/",
+    "query": [["statsPeriod", "statsPeriod é&1"], ["full", "true"]]
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "project": {"type": "str", "value": "project é&1"},
+      "statsPeriod": {"type": "str", "value": "statsPeriod é&1"},
+      "full": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/0/projects/organization%20%C3%A9%261/project%20%C3%A9%261/events/",
+    "query": [["statsPeriod", "statsPeriod é&1"], ["full", "true"]]
+  },
+  {
+    "operation": "project.list",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}},
+    "method": "GET",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/projects/",
+    "query": []
+  },
+  {
+    "operation": "release.create",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "version": {"type": "str", "value": "version é&1"},
+      "projects": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "ref": {"type": "str", "value": "ref é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "dateReleased": {"type": "str", "value": "dateReleased é&1"}
+    },
+    "method": "POST",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/releases/",
+    "query": [],
+    "body": {"version": "version é&1", "projects": ["é", {"a": 1}], "ref": "ref é&1", "url": "url é&1", "dateReleased": "dateReleased é&1"}
+  },
+  {
+    "operation": "release.list",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/releases/",
+    "query": [["query", "query é&1"]]
+  },
+  {
+    "operation": "deploy.create",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "version": {"type": "str", "value": "version é&1"},
+      "environment": {"type": "str", "value": "environment é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "url": {"type": "str", "value": "url é&1"}
+    },
+    "method": "POST",
+    "path": "/api/0/organizations/organization%20%C3%A9%261/releases/version%20%C3%A9%261/deploys/",
+    "query": [],
+    "body": {"environment": "environment é&1", "name": "name é&1", "url": "url é&1"}
+  }
+]

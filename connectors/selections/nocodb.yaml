@@ -1,0 +1,47 @@
+id: nocodb
+name: NocoDB
+info: |-
+  Works with the records of the tables of NocoDB, with the version 2 of its API.
+
+  Make an API token in the settings of the account. The table id starts with `m`.
+spec:
+  url: https://raw.githubusercontent.com/nocodb/nocodb/bdf95372eccb04f77fcba61dc44765f5aa53dec2/packages/nocodb/src/schema/swagger-v2.json
+  license: "Sustainable Use License, https://github.com/nocodb/nocodb/blob/develop/LICENSE.md"
+  server: /
+source:
+  - {url: "https://nocodb.com/docs/product-docs/account-settings/api-tokens", license: "NocoDB Terms, https://nocodb.com/terms-of-service"}
+settings:
+  - {name: server, label: Address of the server, default: "https://app.nocodb.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: header, label: API token, values: {xc-token: "{token}"}}
+errors: {message: msg}
+operations:
+  - record.list: GET /api/v2/tables/{tableId}/records
+    name: List the records
+    fields: {tableId: Table id, where: "Condition ((Name,eq,Ann))", sort: "Sort by (-Name)", fields: "Fields (Name,Email)", viewId: View id}
+    list: list
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100, more: "!pageInfo.isLastPage"}
+  - record.get: GET /api/v2/tables/{tableId}/records/{recordId}
+    name: Get a record
+    fields: {tableId: Table id, recordId: Record id, fields: "Fields (Name,Email)"}
+  - record.create: POST /api/v2/tables/{tableId}/records
+    name: Create records
+    fields: {tableId: Table id, records: 'Records* <json> @content ([{"Name":"Ann"}])'}
+  - record.update: PATCH /api/v2/tables/{tableId}/records
+    name: Update records
+    fields: {tableId: Table id, records: 'Records with their id* <json> @content ([{"Id":1,"Name":"Ann"}])'}
+  - record.delete: DELETE /api/v2/tables/{tableId}/records
+    name: Delete records
+    fields: {tableId: Table id, records: 'Record ids* <json> @content ([{"Id":1}])'}
+  - record.count: GET /api/v2/tables/{tableId}/records/count
+    name: Count the records
+    fields: {tableId: Table id, where: "Condition ((Name,eq,Ann))"}
+    result: count
+  - table.list: GET /api/v2/meta/bases/{baseId}/tables
+    name: List the tables of a base
+    fields: {baseId: Base id}
+    result: list

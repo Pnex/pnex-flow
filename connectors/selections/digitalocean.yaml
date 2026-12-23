@@ -1,0 +1,57 @@
+id: digitalocean
+name: DigitalOcean
+info: |-
+  Works with the Droplets, the domains and the apps of DigitalOcean.
+
+  Some of these operations cost money or delete data. Make a personal access token with only the scopes that you need.
+spec:
+  url: https://api-engineering.nyc3.cdn.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml
+  license: Apache-2.0
+source:
+  - {url: "https://docs.digitalocean.com/reference/api/", license: "DigitalOcean Terms of Service, https://www.digitalocean.com/legal/terms-of-service-agreement"}
+hosts: [api.digitalocean.com]
+baseUrl: https://api.digitalocean.com
+color: "#a9c8f5"
+icon: white-globe.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: message}
+pagination: {next: {url: links.pages.next}, sizeParam: per_page, maxSize: 200}
+operations:
+  - droplet.list: GET /v2/droplets
+    name: List the Droplets
+    fields: {tag_name: Tag, name: Name}
+    list: droplets
+  - droplet.get: GET /v2/droplets/{droplet_id}
+    name: Get a Droplet
+    fields: {droplet_id: Droplet id}
+    result: droplet
+  - droplet.create: POST /v2/droplets
+    name: Create a Droplet
+    fields: {name: Name* <string>, region: Region (fra1), size: Size* (s-1vcpu-1gb), image: Image* <string> (ubuntu-24-04-x64), ssh_keys: 'SSH keys ([289794])', tags: 'Tags (["web"])', user_data: User data, monitoring: Monitoring, backups: Backups, ipv6: IPv6}
+    result: droplet
+  - droplet.delete: DELETE /v2/droplets/{droplet_id}
+    name: Delete a Droplet
+    fields: {droplet_id: Droplet id}
+  - droplet.action: POST /v2/droplets/{droplet_id}/actions
+    name: Start, stop or restart a Droplet
+    fields: {droplet_id: Droplet id, type: {label: Action, required: true, options: [power_on, shutdown, power_off, reboot, power_cycle]}}
+    result: action
+  - record.list: GET /v2/domains/{domain_name}/records
+    name: List the records of a domain
+    fields: {domain_name: Domain, name: "Full name (www.example.com)", type: Type}
+    list: domain_records
+  - record.create: POST /v2/domains/{domain_name}/records
+    name: Create a record of a domain
+    fields: {domain_name: Domain, type: Type* (A), name: "Name* (www)", data: "Value* (203.0.113.7)", ttl: TTL in seconds, priority: Priority}
+    result: domain_record
+  - record.delete: DELETE /v2/domains/{domain_name}/records/{domain_record_id}
+    name: Delete a record of a domain
+    fields: {domain_name: Domain, domain_record_id: Record id}
+  - app.list: GET /v2/apps
+    name: List the apps
+    list: apps
+  - app.deploy: POST /v2/apps/{app_id}/deployments
+    name: Deploy an app
+    fields: {app_id: App id, force_build: Build again}
+    result: deployment

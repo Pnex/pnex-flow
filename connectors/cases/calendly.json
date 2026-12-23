@@ -1,0 +1,68 @@
+[
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/users/me", "query": []},
+  {
+    "operation": "event.list",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "organization": {"type": "str", "value": "organization é&1"},
+      "status": {"type": "str", "value": "active"},
+      "invitee_email": {"type": "str", "value": "invitee_email é&1"},
+      "min_start_time": {"type": "str", "value": "min_start_time é&1"},
+      "max_start_time": {"type": "str", "value": "max_start_time é&1"},
+      "sort": {"type": "str", "value": "sort é&1"}
+    },
+    "method": "GET",
+    "path": "/scheduled_events",
+    "query": [
+      ["user", "user é&1"],
+      ["organization", "organization é&1"],
+      ["status", "active"],
+      ["invitee_email", "invitee_email é&1"],
+      ["min_start_time", "min_start_time é&1"],
+      ["max_start_time", "max_start_time é&1"],
+      ["sort", "sort é&1"],
+      ["count", "1"]
+    ]
+  },
+  {
+    "operation": "event.get",
+    "fields": {"uuid": {"type": "str", "value": "uuid é&1"}},
+    "method": "GET",
+    "path": "/scheduled_events/uuid%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "event.invitees",
+    "fields": {"uuid": {"type": "str", "value": "uuid é&1"}, "status": {"type": "str", "value": "active"}},
+    "method": "GET",
+    "path": "/scheduled_events/uuid%20%C3%A9%261/invitees",
+    "query": [["status", "active"], ["count", "1"]]
+  },
+  {
+    "operation": "event.cancel",
+    "fields": {"uuid": {"type": "str", "value": "uuid é&1"}, "reason": {"type": "str", "value": "reason é&1"}},
+    "method": "POST",
+    "path": "/scheduled_events/uuid%20%C3%A9%261/cancellation",
+    "query": [],
+    "body": {"reason": "reason é&1"}
+  },
+  {
+    "operation": "event_type.list",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "organization": {"type": "str", "value": "organization é&1"},
+      "active": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/event_types",
+    "query": [["user", "user é&1"], ["organization", "organization é&1"], ["active", "true"], ["count", "1"]]
+  },
+  {
+    "operation": "link.create",
+    "fields": {"owner": {"type": "str", "value": "owner é&1"}},
+    "method": "POST",
+    "path": "/scheduling_links",
+    "query": [],
+    "body": {"max_event_count": 1, "owner_type": "EventType", "owner": "owner é&1"}
+  }
+]

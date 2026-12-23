@@ -1,0 +1,64 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "cc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "bcc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "reply_to": {"type": "str", "value": "reply_to é&1"},
+      "scheduled_at": {"type": "str", "value": "scheduled_at é&1"},
+      "attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "idempotency_key": {"type": "str", "value": "idempotency_key 1"}
+    },
+    "method": "POST",
+    "path": "/emails",
+    "query": [],
+    "headers": {"Idempotency-Key": "idempotency_key 1"},
+    "body": {
+      "from": "from é&1",
+      "to": ["é", {"a": 1}],
+      "subject": "subject é&1",
+      "html": "html é&1",
+      "text": "text é&1",
+      "cc": ["é", {"a": 1}],
+      "bcc": ["é", {"a": 1}],
+      "reply_to": "reply_to é&1",
+      "scheduled_at": "scheduled_at é&1",
+      "attachments": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "email.get",
+    "fields": {"email_id": {"type": "str", "value": "email_id é&1"}},
+    "method": "GET",
+    "path": "/emails/email_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "email.list", "fields": {}, "method": "GET", "path": "/emails", "query": [["limit", "1"]]},
+  {
+    "operation": "contact.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "unsubscribed": {"type": "bool", "value": "true"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/contacts",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "unsubscribed": true,
+      "properties": {"a": ["é", 1]}
+    }
+  },
+  {"operation": "contact.list", "fields": {}, "method": "GET", "path": "/contacts", "query": [["limit", "1"]]},
+  {"operation": "domain.list", "fields": {}, "method": "GET", "path": "/domains", "query": [["limit", "1"]]}
+]

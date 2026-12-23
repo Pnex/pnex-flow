@@ -1,0 +1,87 @@
+id: gitea
+name: Gitea
+info: Works with the repositories and the issues of a Gitea server. Forgejo has the same API.
+spec:
+  url: https://gitea.com/swagger.v1.json
+  license: MIT
+  server: /api/v1
+source:
+  - {url: "https://docs.gitea.com/development/api-usage", license: Apache-2.0}
+  - {url: "https://docs.gitea.com/usage/repository/webhooks", license: Apache-2.0}
+settings:
+  - {name: server, label: Server, placeholder: "https://git.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v1"
+color: "#bfe0a8"
+icon: bridge.svg
+logins:
+  - {type: header, label: Access token, values: {Authorization: "token {token}"}}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: limit, maxSize: 50}
+operations:
+  - issue.create: POST /repos/{owner}/{repo}/issues
+    name: Create an issue
+    fields: {owner: Owner, repo: Repository, title: Title, body: Text, assignees: 'Assignees (["ann"])', labels: "Label ids ([1])", due_date: Due date (2026-01-31T00:00:00Z)}
+  - issue.get: GET /repos/{owner}/{repo}/issues/{index}
+    name: Get an issue
+    fields: {owner: Owner, repo: Repository, index: Issue number}
+  - issue.update: PATCH /repos/{owner}/{repo}/issues/{index}
+    name: Update an issue
+    fields: {owner: Owner, repo: Repository, index: Issue number, title: Title, body: Text, state: {label: State, options: [open, closed]}, assignees: 'Assignees (["ann"])'}
+  - issue.list: GET /repos/{owner}/{repo}/issues
+    name: List the issues
+    fields: {owner: Owner, repo: Repository, state: State, labels: "Labels (bug,urgent)", q: Search text, type: Type, since: Updated after (2026-01-31T00:00:00Z)}
+    list: true
+  - comment.create: POST /repos/{owner}/{repo}/issues/{index}/comments
+    name: Comment on an issue
+    fields: {owner: Owner, repo: Repository, index: Issue number, body: Text}
+  - comment.list: GET /repos/{owner}/{repo}/issues/{index}/comments
+    name: List the comments of an issue
+    fields: {owner: Owner, repo: Repository, index: Issue number, since: Updated after (2026-01-31T00:00:00Z)}
+  - pull.create: POST /repos/{owner}/{repo}/pulls
+    name: Create a pull request
+    fields: {owner: Owner, repo: Repository, title: Title*, head: Source branch*, base: Target branch*, body: Text}
+  - pull.list: GET /repos/{owner}/{repo}/pulls
+    name: List the pull requests
+    fields: {owner: Owner, repo: Repository, state: State, sort: Sort by}
+    list: true
+  - repo.get: GET /repos/{owner}/{repo}
+    name: Get a repository
+    fields: {owner: Owner, repo: Repository}
+  - repo.list: GET /user/repos
+    name: List my repositories
+    list: true
+  - file.get: GET /repos/{owner}/{repo}/contents/{filepath}
+    name: Get a file
+    info: "`payload.content` is the content in Base64. The path of a directory gives its list."
+    fields: {owner: Owner, repo: Repository, filepath: {label: Path, slashes: true, placeholder: src/main.rs}, ref: Branch or tag}
+  - file.put: PUT /repos/{owner}/{repo}/contents/{filepath}
+    name: Write a file
+    info: To replace a file, give its SHA from "Get a file". Without a SHA, the file must be new.
+    fields: {owner: Owner, repo: Repository, filepath: {label: Path, slashes: true, placeholder: src/main.rs}, content: {label: Content, base64: true}, message: Commit message, branch: Branch, sha: SHA of the old file}
+  - release.create: POST /repos/{owner}/{repo}/releases
+    name: Create a release
+    fields: {owner: Owner, repo: Repository, tag_name: Tag (v1.0.0), name: Title, body: Text, target_commitish: Branch or commit, draft: Draft, prerelease: Pre-release}
+  - release.list: GET /repos/{owner}/{repo}/releases
+    name: List the releases
+    fields: {owner: Owner, repo: Repository}
+    list: true
+triggers:
+  - id: repository.event
+    name: Repository event
+    info: "Makes a webhook in the repository. The user of the token must be an administrator of the repository."
+    fields:
+      - {name: owner, label: Owner, required: true}
+      - {name: repo, label: Repository, required: true}
+      - {name: events, label: Events, type: json, required: true, default: '["push"]', placeholder: '["push","issues"]'}
+    webhook:
+      verify: {hmac: {header: X-Gitea-Signature}}
+      id: {header: X-Gitea-Delivery}
+      topic: {header: X-Gitea-Event}
+      register:
+        find: {method: GET, path: "/repos/{owner}/{repo}/hooks", pagination: {next: {link: true}, sizeParam: limit, maxSize: 50}}
+        url: config.url
+        id: id
+        create: {method: POST, path: "/repos/{owner}/{repo}/hooks", body: {type: gitea, active: true, events: "{events}", config: {url: "{url}", content_type: json, secret: "{secret}"}}}
+        update: {method: PATCH, path: "/repos/{owner}/{repo}/hooks/{hook}", body: {active: true, events: "{events}", config: {url: "{url}", content_type: json, secret: "{secret}"}}}
+        remove: {method: DELETE, path: "/repos/{owner}/{repo}/hooks/{hook}"}

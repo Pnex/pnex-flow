@@ -1,0 +1,43 @@
+id: google-tasks
+name: Google Tasks
+info: |-
+  Works with the lists and the tasks of Google Tasks. The list `@default` is the first list of the user.
+
+  Enable the Google Tasks API in the Google Cloud project of the client id.
+spec:
+  url: https://tasks.googleapis.com/$discovery/rest?version=v1
+  license: CC BY 4.0
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [tasks.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://tasks.googleapis.com/tasks/v1
+color: "#a9c8f5"
+icon: status.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/tasks"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - task.create: POST /tasks/v1/lists/{tasklist}/tasks
+    name: Create a task
+    fields: {tasklist: {label: List id, name: list_id, placeholder: "@default"}, title: Title*, notes: Text, due: "Due date (2026-01-31T00:00:00Z)"}
+  - task.get: GET /tasks/v1/lists/{tasklist}/tasks/{task}
+    name: Get a task
+    fields: {tasklist: {label: List id, name: list_id, placeholder: "@default"}, task: {label: Task id, name: task_id}}
+  - task.update: PATCH /tasks/v1/lists/{tasklist}/tasks/{task}
+    name: Update a task
+    fields: {tasklist: {label: List id, name: list_id, placeholder: "@default"}, task: {label: Task id, name: task_id}, title: Title, notes: Text, due: "Due date (2026-01-31T00:00:00Z)", status: {label: State, options: [needsAction, completed]}}
+  - task.delete: DELETE /tasks/v1/lists/{tasklist}/tasks/{task}
+    name: Delete a task
+    fields: {tasklist: {label: List id, name: list_id, placeholder: "@default"}, task: {label: Task id, name: task_id}}
+  - task.list: GET /tasks/v1/lists/{tasklist}/tasks
+    name: List the tasks
+    fields: {tasklist: {label: List id, name: list_id, placeholder: "@default"}, showCompleted: With the completed tasks, showHidden: With the hidden tasks, dueMax: "Due before (2026-01-31T00:00:00Z)", updatedMin: "Changed after (2026-01-01T00:00:00Z)"}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 100}
+  - list.list: GET /tasks/v1/users/@me/lists
+    name: List the lists
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 1000}
+  - list.create: POST /tasks/v1/users/@me/lists
+    name: Create a list
+    fields: {title: Name*}

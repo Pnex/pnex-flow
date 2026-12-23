@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "woocommerce",
+  "name": "WooCommerce",
+  "info": "Works with the orders, the products and the customers of a WooCommerce shop.\n\nMake a key in `WooCommerce`, `Settings`, `Advanced`, `REST API`. The shop must use HTTPS and permalinks.",
+  "source": [
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#introduction", "license": "Apache-2.0"},
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#authentication", "license": "Apache-2.0"},
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#orders", "license": "Apache-2.0"},
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#products", "license": "Apache-2.0"},
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#customers", "license": "Apache-2.0"},
+    {"url": "https://woocommerce.github.io/woocommerce-rest-api-docs/#order-notes", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/wp-json/wc/v3",
+  "settings": [{"name": "server", "label": "Address of the shop", "placeholder": "https://shop.example.com", "server": true}],
+  "color": "#c9b8e8",
+  "icon": "hash.svg",
+  "logins": [{"type": "basic", "label": "Consumer key and secret", "userLabel": "Consumer key"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "order.list",
+      "name": "List the orders",
+      "method": "GET",
+      "path": "/orders",
+      "fields": [
+        {
+          "name": "status",
+          "label": "State",
+          "in": "query",
+          "options": ["any", "pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed", "trash"]
+        },
+        {"name": "after", "label": "Created after", "in": "query", "placeholder": "2026-01-01T00:00:00"},
+        {"name": "modified_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00"},
+        {"name": "customer", "label": "Customer id", "in": "query", "type": "number"},
+        {"name": "search", "label": "Search text", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "order.get",
+      "name": "Get an order",
+      "method": "GET",
+      "path": "/orders/{id}",
+      "fields": [{"name": "id", "label": "Order id", "in": "path", "required": true}]
+    },
+    {
+      "id": "order.create",
+      "name": "Create an order",
+      "method": "POST",
+      "path": "/orders",
+      "fields": [
+        {"name": "customer_id", "label": "Customer id", "in": "body", "type": "number"},
+        {
+          "name": "line_items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"product_id\":93,\"quantity\":2}]"
+        },
+        {
+          "name": "billing",
+          "label": "Billing address",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"first_name\":\"Ann\",\"email\":\"ann@example.com\"}"
+        },
+        {"name": "shipping", "label": "Shipping address", "in": "body", "type": "json", "placeholder": "{\"first_name\":\"Ann\"}"},
+        {"name": "payment_method", "label": "Payment method", "in": "body", "placeholder": "bacs"},
+        {"name": "set_paid", "label": "Paid", "in": "body", "type": "boolean"},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "body",
+          "options": ["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"]
+        },
+        {"name": "customer_note", "label": "Note of the customer", "in": "body"}
+      ]
+    },
+    {
+      "id": "order.update",
+      "name": "Update an order",
+      "method": "PUT",
+      "path": "/orders/{id}",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "body",
+          "options": ["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"]
+        },
+        {"name": "customer_note", "label": "Note of the customer", "in": "body"},
+        {"name": "meta_data", "label": "Your data", "in": "body", "type": "json", "placeholder": "[{\"key\":\"a\",\"value\":\"1\"}]"}
+      ]
+    },
+    {
+      "id": "order.note",
+      "name": "Add a note to an order",
+      "method": "POST",
+      "path": "/orders/{id}/notes",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "required": true},
+        {"name": "note", "label": "Text", "in": "body", "required": true},
+        {"name": "customer_note", "label": "Send it to the customer", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "GET",
+      "path": "/products",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "sku", "label": "SKU", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "options": ["any", "draft", "pending", "private", "publish"]},
+        {"name": "modified_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "product.get",
+      "name": "Get a product",
+      "method": "GET",
+      "path": "/products/{id}",
+      "fields": [{"name": "id", "label": "Product id", "in": "path", "required": true}]
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/products",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "options": ["simple", "grouped", "external", "variable"]},
+        {"name": "regular_price", "label": "Price", "in": "body", "placeholder": "21.99"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "short_description", "label": "Short description", "in": "body"},
+        {"name": "sku", "label": "SKU", "in": "body"},
+        {"name": "manage_stock", "label": "Manage the stock", "in": "body", "type": "boolean"},
+        {"name": "stock_quantity", "label": "Stock", "in": "body", "type": "number"},
+        {"name": "categories", "label": "Categories", "in": "body", "type": "json", "placeholder": "[{\"id\":9}]"},
+        {"name": "images", "label": "Images", "in": "body", "type": "json", "placeholder": "[{\"src\":\"https://example.com/a.jpg\"}]"},
+        {"name": "status", "label": "State", "in": "body", "options": ["draft", "pending", "private", "publish"]}
+      ]
+    },
+    {
+      "id": "product.update",
+      "name": "Update a product",
+      "method": "PUT",
+      "path": "/products/{id}",
+      "fields": [
+        {"name": "id", "label": "Product id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "regular_price", "label": "Price", "in": "body", "placeholder": "21.99"},
+        {"name": "sale_price", "label": "Sale price", "in": "body", "placeholder": "19.99"},
+        {"name": "stock_quantity", "label": "Stock", "in": "body", "type": "number"},
+        {"name": "status", "label": "State", "in": "body", "options": ["draft", "pending", "private", "publish"]},
+        {"name": "description", "label": "Description", "in": "body"}
+      ]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {
+          "name": "role",
+          "label": "Role",
+          "in": "query",
+          "options": ["all", "administrator", "editor", "author", "contributor", "subscriber", "customer", "shop_manager"]
+        }
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "billing", "label": "Billing address", "in": "body", "type": "json", "placeholder": "{\"phone\":\"555\"}"}
+      ]
+    }
+  ]
+}

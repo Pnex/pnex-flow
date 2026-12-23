@@ -1,0 +1,50 @@
+[
+  {
+    "operation": "mail.send",
+    "fields": {
+      "from_email": {"type": "str", "value": "from_email é&1"},
+      "from_name": {"type": "str", "value": "from_name é&1"},
+      "personalizations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "content": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "reply_to_email": {"type": "str", "value": "reply_to_email é&1"},
+      "attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "categories": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "send_at": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v3/mail/send",
+    "query": [],
+    "body": {
+      "from": {"email": "from_email é&1", "name": "from_name é&1"},
+      "personalizations": ["é", {"a": 1}],
+      "subject": "subject é&1",
+      "content": ["é", {"a": 1}],
+      "reply_to": {"email": "reply_to_email é&1"},
+      "attachments": ["é", {"a": 1}],
+      "categories": ["é", {"a": 1}],
+      "send_at": 7
+    }
+  },
+  {
+    "operation": "mail.template",
+    "fields": {
+      "from_email": {"type": "str", "value": "from_email é&1"},
+      "from_name": {"type": "str", "value": "from_name é&1"},
+      "personalizations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "template_id": {"type": "str", "value": "template_id é&1"},
+      "reply_to_email": {"type": "str", "value": "reply_to_email é&1"},
+      "categories": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v3/mail/send",
+    "query": [],
+    "body": {
+      "from": {"email": "from_email é&1", "name": "from_name é&1"},
+      "personalizations": ["é", {"a": 1}],
+      "template_id": "template_id é&1",
+      "reply_to": {"email": "reply_to_email é&1"},
+      "categories": ["é", {"a": 1}]
+    }
+  }
+]

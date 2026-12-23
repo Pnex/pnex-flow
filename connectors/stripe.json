@@ -1,0 +1,296 @@
+{
+  "format": 1,
+  "id": "stripe",
+  "name": "Stripe",
+  "info": "Works with the customers, the payments, the invoices and the subscriptions of Stripe.\n\nAn amount is in the smallest unit of the currency: 1000 is 10.00 EUR. Use a restricted key with only the permissions that you need. A key that starts with `sk_test_` or `rk_test_` does not move money.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/stripe/openapi/d2e3de5075ea5357c890bfacd10ad45899997eef/latest/openapi.spec3.json",
+      "license": "MIT"
+    },
+    {"url": "https://docs.stripe.com/api/authentication", "license": "Stripe Services Agreement, https://stripe.com/legal/ssa"},
+    {"url": "https://docs.stripe.com/api/versioning", "license": "Stripe Services Agreement, https://stripe.com/legal/ssa"}
+  ],
+  "hosts": ["api.stripe.com"],
+  "baseUrl": "https://api.stripe.com/v1",
+  "bodyType": "form",
+  "headers": {"Stripe-Version": "2026-12-16.endive"},
+  "color": "#c9b8e8",
+  "icon": "hash.svg",
+  "logins": [{"type": "bearer", "label": "Secret or restricted key"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "cus_123"}]
+    },
+    {
+      "id": "customer.update",
+      "name": "Update a customer",
+      "method": "POST",
+      "path": "/customers/{customer}",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "cus_123"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"id\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "created_after", "label": "Created after (Unix time)", "in": "query", "key": "created[gte]", "type": "number"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "payment.create",
+      "name": "Create a payment intent",
+      "method": "POST",
+      "path": "/payment_intents",
+      "fields": [
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number", "required": true, "placeholder": "1000"},
+        {"name": "currency", "label": "Currency", "in": "body", "required": true, "placeholder": "eur"},
+        {"name": "customer", "label": "Customer id", "in": "body", "placeholder": "cus_123"},
+        {"name": "payment_method", "label": "Payment method id", "in": "body"},
+        {"name": "confirm", "label": "Pay now", "in": "body", "type": "boolean"},
+        {"name": "off_session", "label": "The customer is absent", "in": "body", "type": "boolean"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "receipt_email", "label": "Email for the receipt", "in": "body"},
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"},
+        {
+          "name": "automatic_payment_methods_enabled",
+          "label": "Automatic payment methods",
+          "in": "body",
+          "key": "automatic_payment_methods.enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "automatic_payment_methods_allow_redirects",
+          "label": "Redirects",
+          "in": "body",
+          "key": "automatic_payment_methods.allow_redirects",
+          "options": ["always", "never"]
+        }
+      ]
+    },
+    {
+      "id": "payment.list",
+      "name": "List the payment intents",
+      "method": "GET",
+      "path": "/payment_intents",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query", "placeholder": "cus_123"},
+        {"name": "created_after", "label": "Created after (Unix time)", "in": "query", "key": "created[gte]", "type": "number"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "payment_link.create",
+      "name": "Create a payment link",
+      "method": "POST",
+      "path": "/payment_links",
+      "fields": [
+        {
+          "name": "line_items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"price\":\"price_123\",\"quantity\":1}]"
+        },
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "refund.create",
+      "name": "Refund a payment",
+      "method": "POST",
+      "path": "/refunds",
+      "fields": [
+        {"name": "payment_intent", "label": "Payment intent id", "in": "body", "required": true, "placeholder": "pi_123"},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number"},
+        {"name": "reason", "label": "Reason", "in": "body", "options": ["duplicate", "fraudulent", "requested_by_customer"]},
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/products",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Description", "in": "body"},
+        {
+          "name": "default_price_data_currency",
+          "label": "Currency",
+          "in": "body",
+          "key": "default_price_data.currency",
+          "placeholder": "eur"
+        },
+        {
+          "name": "default_price_data_unit_amount",
+          "label": "Price",
+          "in": "body",
+          "key": "default_price_data.unit_amount",
+          "type": "number",
+          "placeholder": "1000"
+        },
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"sku\":\"A1\"}"}
+      ]
+    },
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "GET",
+      "path": "/products",
+      "fields": [{"name": "active", "label": "Only the active ones", "in": "query", "type": "boolean"}],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "price.list",
+      "name": "List the prices",
+      "method": "GET",
+      "path": "/prices",
+      "fields": [
+        {"name": "product", "label": "Product id", "in": "query", "placeholder": "prod_123"},
+        {"name": "active", "label": "Only the active ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "invoice_item.create",
+      "name": "Add a line to the next invoice",
+      "method": "POST",
+      "path": "/invoiceitems",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "body", "required": true, "placeholder": "cus_123"},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number", "placeholder": "1000"},
+        {"name": "currency", "label": "Currency", "in": "body", "placeholder": "eur"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "invoice", "label": "Invoice id", "in": "body"}
+      ]
+    },
+    {
+      "id": "invoice.create",
+      "name": "Create an invoice",
+      "method": "POST",
+      "path": "/invoices",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "body", "required": true, "placeholder": "cus_123"},
+        {"name": "collection_method", "label": "How to pay", "in": "body", "options": ["charge_automatically", "send_invoice"]},
+        {"name": "days_until_due", "label": "Days to pay", "in": "body", "type": "number"},
+        {"name": "auto_advance", "label": "Finalize automatically", "in": "body", "type": "boolean"},
+        {"name": "pending_invoice_items_behavior", "label": "Waiting lines", "in": "body", "options": ["exclude", "include"]},
+        {"name": "description", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "invoice.finalize",
+      "name": "Finalize an invoice",
+      "method": "POST",
+      "path": "/invoices/{invoice}/finalize",
+      "fields": [{"name": "invoice", "label": "Invoice id", "in": "path", "required": true, "placeholder": "in_123"}]
+    },
+    {
+      "id": "invoice.send",
+      "name": "Send an invoice",
+      "method": "POST",
+      "path": "/invoices/{invoice}/send",
+      "fields": [{"name": "invoice", "label": "Invoice id", "in": "path", "required": true, "placeholder": "in_123"}]
+    },
+    {
+      "id": "invoice.list",
+      "name": "List the invoices",
+      "method": "GET",
+      "path": "/invoices",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query", "placeholder": "cus_123"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "open", "paid", "uncollectible", "void"]}
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "subscription.create",
+      "name": "Create a subscription",
+      "method": "POST",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "body", "required": true, "placeholder": "cus_123"},
+        {"name": "items", "label": "Prices", "in": "body", "type": "json", "required": true, "placeholder": "[{\"price\":\"price_123\"}]"},
+        {"name": "trial_period_days", "label": "Days of trial", "in": "body", "type": "number"},
+        {"name": "metadata", "label": "Your data", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"}
+      ]
+    },
+    {
+      "id": "subscription.cancel",
+      "name": "Cancel a subscription",
+      "method": "DELETE",
+      "path": "/subscriptions/{subscription}",
+      "fields": [
+        {"name": "subscription", "label": "Subscription id", "in": "path", "required": true, "placeholder": "sub_123"},
+        {"name": "invoice_now", "label": "Make an invoice now", "in": "body", "type": "boolean"},
+        {"name": "prorate", "label": "Refund the rest of the period", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "subscription.list",
+      "name": "List the subscriptions",
+      "method": "GET",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "query", "placeholder": "cus_123"},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "query",
+          "options": ["active", "all", "canceled", "ended", "incomplete", "incomplete_expired", "past_due", "paused", "trialing", "unpaid"]
+        }
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/events",
+      "info": "Stripe keeps the events for 30 days.",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "invoice.paid"},
+        {"name": "created_after", "label": "Created after (Unix time)", "in": "query", "key": "created[gte]", "type": "number"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "starting_after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {"id": "balance.get", "name": "Get the balance", "method": "GET", "path": "/balance", "fields": []}
+  ]
+}

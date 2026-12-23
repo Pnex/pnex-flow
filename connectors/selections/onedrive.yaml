@@ -1,0 +1,48 @@
+id: onedrive
+name: OneDrive
+info: |-
+  Works with the files of OneDrive and of SharePoint drives. `Get your drive` gives the drive id.
+
+  Register an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Files.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+operations:
+  - drive.get: GET /me/drive
+    name: Get your drive
+  - file.list: GET /drives/{drive-id}/items/{driveItem-id}/children
+    name: List a folder
+    info: The folder `root` is the first folder of the drive.
+    fields: {drive-id: Drive id, driveItem-id: {label: Folder id, name: item_id, placeholder: root}}
+    list: value
+  - file.get: GET /drives/{drive-id}/items/{driveItem-id}
+    name: Get the data of a file
+    fields: {drive-id: Drive id, driveItem-id: {label: File id, name: item_id}}
+  - file.download: GET /drives/{drive-id}/items/{driveItem-id}/content
+    name: Download a file
+    fields: {drive-id: Drive id, driveItem-id: {label: File id, name: item_id}}
+    response: binary
+  - file.update: PUT /drives/{drive-id}/items/{driveItem-id}/content
+    name: Replace the content of a file
+    info: 250 MB maximum.
+    fields: {drive-id: Drive id, driveItem-id: {label: File id, name: item_id}, content: File* <file> @content, Content-Type: "Type of the file @header (text/plain)"}
+  - folder.create: POST /drives/{drive-id}/items/{driveItem-id}/children
+    name: Create a folder
+    body: {"@odata.type": "#microsoft.graph.driveItem", folder: {"@odata.type": "#microsoft.graph.folder"}}
+    fields: {drive-id: Drive id, driveItem-id: {label: Parent folder id, name: item_id, placeholder: root}, name: Name*}
+  - file.delete: DELETE /drives/{drive-id}/items/{driveItem-id}
+    name: Delete a file or a folder
+    fields: {drive-id: Drive id, driveItem-id: {label: File id, name: item_id}}

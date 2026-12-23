@@ -1,0 +1,124 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "content": {"type": "str", "value": "content é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "section_id": {"type": "str", "value": "section_id é&1"},
+      "parent_id": {"type": "str", "value": "parent_id é&1"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "priority": {"type": "num", "value": "7"},
+      "due_string": {"type": "str", "value": "due_string é&1"},
+      "due_date": {"type": "str", "value": "due_date é&1"},
+      "due_datetime": {"type": "str", "value": "due_datetime é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/tasks",
+    "query": [],
+    "body": {
+      "content": "content é&1",
+      "description": "description é&1",
+      "project_id": "project_id é&1",
+      "section_id": "section_id é&1",
+      "parent_id": "parent_id é&1",
+      "labels": ["é", {"a": 1}],
+      "priority": 7,
+      "due_string": "due_string é&1",
+      "due_date": "due_date é&1",
+      "due_datetime": "due_datetime é&1"
+    }
+  },
+  {
+    "operation": "task.quick_add",
+    "fields": {"text": {"type": "str", "value": "text é&1"}, "note": {"type": "str", "value": "note é&1"}},
+    "method": "POST",
+    "path": "/api/v1/tasks/quick",
+    "query": [],
+    "body": {"text": "text é&1", "note": "note é&1"}
+  },
+  {
+    "operation": "task.get",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "priority": {"type": "num", "value": "7"},
+      "due_string": {"type": "str", "value": "due_string é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/tasks/task_id%20%C3%A9%261",
+    "query": [],
+    "body": {"content": "content é&1", "description": "description é&1", "labels": ["é", {"a": 1}], "priority": 7, "due_string": "due_string é&1"}
+  },
+  {
+    "operation": "task.close",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/tasks/task_id%20%C3%A9%261/close",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "task.reopen",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/tasks/task_id%20%C3%A9%261/reopen",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.list",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "section_id": {"type": "str", "value": "section_id é&1"},
+      "label": {"type": "str", "value": "label é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/tasks",
+    "query": [["project_id", "project_id é&1"], ["section_id", "section_id é&1"], ["label", "label é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "task.filter",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/api/v1/tasks/filter",
+    "query": [["query", "query é&1"], ["limit", "1"]]
+  },
+  {"operation": "project.list", "fields": {}, "method": "GET", "path": "/api/v1/projects", "query": [["limit", "1"]]},
+  {
+    "operation": "project.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "parent_id": {"type": "str", "value": "parent_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/projects",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "parent_id": "parent_id é&1"}
+  },
+  {
+    "operation": "comment.create",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}, "content": {"type": "str", "value": "content é&1"}},
+    "method": "POST",
+    "path": "/api/v1/comments",
+    "query": [],
+    "body": {"task_id": "task_id é&1", "content": "content é&1"}
+  }
+]

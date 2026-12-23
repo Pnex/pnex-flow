@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "id": "bitbucket",
+  "name": "Bitbucket",
+  "info": "Works with the repositories, the pull requests and the pipelines of Bitbucket Cloud.\n\nUse the email of your Atlassian account with an API token, or an access token of the repository, the project or the workspace.",
+  "source": [
+    {
+      "url": "https://api.bitbucket.org/swagger.json",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/bitbucket/rest/intro/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    }
+  ],
+  "hosts": ["api.bitbucket.org"],
+  "baseUrl": "https://api.bitbucket.org/2.0",
+  "color": "#a9c8f5",
+  "icon": "bridge.svg",
+  "logins": [{"type": "basic", "label": "Email and API token", "userLabel": "Email"}, {"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "repository.list",
+      "name": "List the repositories",
+      "method": "GET",
+      "path": "/repositories/{workspace}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "role", "label": "Your role", "in": "query", "options": ["admin", "contributor", "member", "owner"]},
+        {"name": "q", "label": "Filter", "in": "query", "placeholder": "name ~ \"api\""},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-updated_on"}
+      ],
+      "result": "values",
+      "pagination": {"next": {"url": "next"}}
+    },
+    {
+      "id": "repository.get",
+      "name": "Get a repository",
+      "method": "GET",
+      "path": "/repositories/{workspace}/{repository}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "pull_request.create",
+      "name": "Create a pull request",
+      "method": "POST",
+      "path": "/repositories/{workspace}/{repository}/pullrequests",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "source_branch_name", "label": "Source branch", "in": "body", "key": "source.branch.name", "required": true},
+        {"name": "destination_branch_name", "label": "Target branch", "in": "body", "key": "destination.branch.name"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "close_source_branch", "label": "Close the source branch", "in": "body", "type": "boolean"},
+        {"name": "draft", "label": "Draft", "in": "body", "type": "boolean"}
+      ],
+      "body": {"type": "pullrequest"}
+    },
+    {
+      "id": "pull_request.get",
+      "name": "Get a pull request",
+      "method": "GET",
+      "path": "/repositories/{workspace}/{repository}/pullrequests/{number}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "number", "label": "Number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "pull_request.list",
+      "name": "List the pull requests",
+      "method": "GET",
+      "path": "/repositories/{workspace}/{repository}/pullrequests",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["OPEN", "MERGED", "DECLINED", "SUPERSEDED"]}
+      ],
+      "result": "values",
+      "pagination": {"next": {"url": "next"}}
+    },
+    {
+      "id": "pull_request.merge",
+      "name": "Merge a pull request",
+      "method": "POST",
+      "path": "/repositories/{workspace}/{repository}/pullrequests/{number}/merge",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "number", "label": "Number", "in": "path", "type": "number", "required": true},
+        {"name": "message", "label": "Message of the commit", "in": "body"},
+        {
+          "name": "merge_strategy",
+          "label": "Strategy",
+          "in": "body",
+          "options": ["merge_commit", "squash", "fast_forward", "squash_fast_forward", "rebase_fast_forward", "rebase_merge"]
+        },
+        {"name": "close_source_branch", "label": "Close the source branch", "in": "body", "type": "boolean"}
+      ],
+      "body": {"type": "pullrequest_merge_parameters"}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a pull request",
+      "method": "POST",
+      "path": "/repositories/{workspace}/{repository}/pullrequests/{number}/comments",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "number", "label": "Number", "in": "path", "type": "number", "required": true},
+        {"name": "content_raw", "label": "Text", "in": "body", "key": "content.raw", "required": true}
+      ],
+      "body": {"type": "pullrequest_comment"}
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a pull request",
+      "method": "GET",
+      "path": "/repositories/{workspace}/{repository}/pullrequests/{number}/comments",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "number", "label": "Number", "in": "path", "type": "number", "required": true}
+      ],
+      "result": "values",
+      "pagination": {"next": {"url": "next"}}
+    },
+    {
+      "id": "pipeline.run",
+      "name": "Run a pipeline",
+      "method": "POST",
+      "path": "/repositories/{workspace}/{repository}/pipelines",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {
+          "name": "target_ref_type",
+          "label": "Type of the reference",
+          "in": "body",
+          "key": "target.ref_type",
+          "required": true,
+          "options": ["branch", "tag"]
+        },
+        {"name": "target_ref_name", "label": "Branch or tag", "in": "body", "key": "target.ref_name", "required": true},
+        {"name": "variables", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"key\":\"A\",\"value\":\"1\"}]"}
+      ],
+      "body": {"type": "pipeline", "target": {"type": "pipeline_ref_target"}}
+    },
+    {
+      "id": "pipeline.get",
+      "name": "Get a pipeline",
+      "method": "GET",
+      "path": "/repositories/{workspace}/{repository}/pipelines/{pipeline}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "in": "path", "required": true},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "pipeline", "label": "Pipeline UUID", "in": "path", "required": true}
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "repository.event",
+      "name": "Repository event",
+      "info": "Makes a webhook in the repository. The login needs the administration of webhooks.",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "required": true},
+        {"name": "repo_slug", "label": "Repository", "required": true},
+        {
+          "name": "events",
+          "label": "Events",
+          "type": "json",
+          "required": true,
+          "default": "[\"repo:push\"]",
+          "placeholder": "[\"repo:push\",\"pullrequest:created\"]"
+        }
+      ],
+      "webhook": {
+        "verify": {"hmac": {"header": "X-Hub-Signature", "prefix": "sha256="}},
+        "id": {"header": "X-Request-UUID"},
+        "topic": {"header": "X-Event-Key"},
+        "register": {
+          "find": {
+            "method": "GET",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks",
+            "result": "values",
+            "pagination": {"next": {"url": "next"}, "sizeParam": "pagelen", "maxSize": 100}
+          },
+          "url": "url",
+          "id": "uuid",
+          "create": {
+            "method": "POST",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks",
+            "body": {"description": "PNeX Flow", "active": true, "events": "{events}", "url": "{url}", "secret": "{secret}"}
+          },
+          "update": {
+            "method": "PUT",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks/{hook}",
+            "body": {"description": "PNeX Flow", "active": true, "events": "{events}", "url": "{url}", "secret": "{secret}"}
+          },
+          "remove": {"method": "DELETE", "path": "/repositories/{workspace}/{repo_slug}/hooks/{hook}"}
+        }
+      }
+    }
+  ]
+}

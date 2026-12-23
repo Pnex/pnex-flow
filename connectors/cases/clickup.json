@@ -1,0 +1,121 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "list_id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "assignees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "status": {"type": "str", "value": "status é&1"},
+      "priority": {"type": "num", "value": "7"},
+      "due_date": {"type": "num", "value": "7"},
+      "parent": {"type": "str", "value": "parent é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/list/7/task",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "description": "description é&1",
+      "assignees": ["é", {"a": 1}],
+      "tags": ["é", {"a": 1}],
+      "status": "status é&1",
+      "priority": 7,
+      "due_date": 7,
+      "parent": "parent é&1"
+    }
+  },
+  {
+    "operation": "task.get",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}, "include_subtasks": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v2/task/task_id%20%C3%A9%261",
+    "query": [["include_subtasks", "true"]]
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "priority": {"type": "num", "value": "7"},
+      "due_date": {"type": "num", "value": "7"},
+      "archived": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/v2/task/task_id%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "status": "status é&1", "priority": 7, "due_date": 7, "archived": true}
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/task/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.list",
+    "fields": {
+      "list_id": {"type": "num", "value": "7"},
+      "include_closed": {"type": "bool", "value": "true"},
+      "subtasks": {"type": "bool", "value": "true"},
+      "order_by": {"type": "str", "value": "order_by é&1"},
+      "date_updated_gt": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/v2/list/7/task",
+    "query": [["include_closed", "true"], ["subtasks", "true"], ["order_by", "order_by é&1"], ["date_updated_gt", "7"], ["page", "0"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "comment_text": {"type": "str", "value": "comment_text é&1"},
+      "notify_all": {"type": "bool", "value": "true"},
+      "assignee": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/v2/task/task_id%20%C3%A9%261/comment",
+    "query": [],
+    "body": {"comment_text": "comment_text é&1", "notify_all": true, "assignee": 7}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/task/task_id%20%C3%A9%261/comment",
+    "query": []
+  },
+  {"operation": "workspace.list", "fields": {}, "method": "GET", "path": "/api/v2/team", "query": []},
+  {
+    "operation": "space.list",
+    "fields": {"team_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/team/7/space",
+    "query": []
+  },
+  {
+    "operation": "folder.list",
+    "fields": {"space_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/space/7/folder",
+    "query": []
+  },
+  {
+    "operation": "list.in_folder",
+    "fields": {"folder_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/folder/7/list",
+    "query": []
+  },
+  {
+    "operation": "list.in_space",
+    "fields": {"space_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/space/7/list",
+    "query": []
+  }
+]

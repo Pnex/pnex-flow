@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "profile.create",
+    "fields": {
+      "data_attributes_email": {"type": "str", "value": "data_attributes_email é&1"},
+      "data_attributes_phone_number": {"type": "str", "value": "data_attributes_phone_number é&1"},
+      "data_attributes_first_name": {"type": "str", "value": "data_attributes_first_name é&1"},
+      "data_attributes_last_name": {"type": "str", "value": "data_attributes_last_name é&1"},
+      "data_attributes_external_id": {"type": "str", "value": "data_attributes_external_id é&1"},
+      "data_attributes_properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/profiles",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {
+      "data": {
+        "type": "profile",
+        "attributes": {
+          "email": "data_attributes_email é&1",
+          "phone_number": "data_attributes_phone_number é&1",
+          "first_name": "data_attributes_first_name é&1",
+          "last_name": "data_attributes_last_name é&1",
+          "external_id": "data_attributes_external_id é&1",
+          "properties": {"a": ["é", 1]}
+        }
+      }
+    }
+  },
+  {
+    "operation": "profile.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/profiles/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "profile.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "data_id": {"type": "str", "value": "data_id é&1"},
+      "data_attributes_email": {"type": "str", "value": "data_attributes_email é&1"},
+      "data_attributes_first_name": {"type": "str", "value": "data_attributes_first_name é&1"},
+      "data_attributes_last_name": {"type": "str", "value": "data_attributes_last_name é&1"},
+      "data_attributes_properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/profiles/id%20%C3%A9%261",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {
+      "data": {
+        "type": "profile",
+        "id": "data_id é&1",
+        "attributes": {
+          "email": "data_attributes_email é&1",
+          "first_name": "data_attributes_first_name é&1",
+          "last_name": "data_attributes_last_name é&1",
+          "properties": {"a": ["é", 1]}
+        }
+      }
+    }
+  },
+  {
+    "operation": "profile.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/api/profiles",
+    "query": [["filter", "filter é&1"], ["page[size]", "1"]]
+  },
+  {
+    "operation": "event.create",
+    "fields": {
+      "data_attributes_metric_data_attributes_name": {"type": "str", "value": "data_attributes_metric_data_attributes_name é&1"},
+      "data_attributes_profile_data_attributes_email": {"type": "str", "value": "data_attributes_profile_data_attributes_email é&1"},
+      "data_attributes_properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "data_attributes_value": {"type": "num", "value": "7"},
+      "data_attributes_time": {"type": "str", "value": "data_attributes_time é&1"},
+      "data_attributes_unique_id": {"type": "str", "value": "data_attributes_unique_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/events",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {
+      "data": {
+        "type": "event",
+        "attributes": {
+          "metric": {"data": {"type": "metric", "attributes": {"name": "data_attributes_metric_data_attributes_name é&1"}}},
+          "profile": {"data": {"type": "profile", "attributes": {"email": "data_attributes_profile_data_attributes_email é&1"}}},
+          "properties": {"a": ["é", 1]},
+          "value": 7,
+          "time": "data_attributes_time é&1",
+          "unique_id": "data_attributes_unique_id é&1"
+        }
+      }
+    }
+  },
+  {
+    "operation": "event.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}, "sort": {"type": "str", "value": "datetime"}},
+    "method": "GET",
+    "path": "/api/events",
+    "query": [["filter", "filter é&1"], ["sort", "datetime"], ["page[size]", "1"]]
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/api/lists", "query": [["page[size]", "1"]]},
+  {
+    "operation": "list.add",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "data": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/api/lists/id%20%C3%A9%261/relationships/profiles",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"data": ["é", {"a": 1}]}
+  }
+]

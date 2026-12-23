@@ -840,7 +840,8 @@ impl TriggerNode {
             let time = value.and_then(Value::as_str).and_then(|t| DateTime::parse_from_rfc3339(t).ok());
             time.map(|t| t.with_timezone(&Utc))
         };
-        let text = |time: DateTime<Utc>| time.to_rfc3339_opts(SecondsFormat::Millis, true);
+        let format = if time.seconds { SecondsFormat::Secs } else { SecondsFormat::Millis };
+        let text = |time: DateTime<Utc>| time.to_rfc3339_opts(format, true);
         let bad = |path: &str| error(format!("{}: an event without `{path}`", self.manifest.name));
         let now = Utc::now();
         let mut cursor = parse(Some(&new.cursor)).unwrap_or(now);
@@ -907,7 +908,12 @@ impl TriggerNode {
             Some(Cursor::Time(_) | Cursor::Count(_)) => Some(&self.values),
             _ => None,
         };
-        json!([self.trigger().id, self.account.to_string(), fields]).to_string()
+        let mut source = vec![json!(self.trigger().id), json!(self.account.to_string()), json!(fields)];
+        // Another server or another site has other events.
+        if !self.manifest.settings.is_empty() {
+            source.push(self.with_account(|account| account.manifest.base_url.clone()).unwrap_or_default().into());
+        }
+        Value::Array(source).to_string()
     }
 
     /// The end of the node: keep the state, or forget it when a deploy removes the node.

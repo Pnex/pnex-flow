@@ -1,0 +1,113 @@
+id: linear
+name: Linear
+info: |-
+  Works with the issues of Linear, with its GraphQL API.
+
+  Make a personal API key in the settings `Security & access`. An issue id can be `ENG-123`.
+spec:
+  url: https://raw.githubusercontent.com/linear/linear/aacef3137086c3c57fd854227919e997e58f62dc/packages/sdk/src/schema.graphql
+  graphql: true
+  license: MIT
+source:
+  - {url: "https://linear.app/developers/graphql", license: "Linear Terms, https://linear.app/terms"}
+hosts: [api.linear.app]
+baseUrl: https://api.linear.app
+color: "#d5d8dc"
+icon: status.svg
+logins:
+  - {type: header, label: Personal API key, values: {Authorization: "{token}"}}
+errors: {list: errors, message: errors.0.message}
+operations:
+  - issue.create: POST /graphql
+    name: Create an issue
+    body:
+      query: 'mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }'
+    fields: {variables.input.teamId: Team id*, variables.input.title: Title*, variables.input.description: Text (Markdown), variables.input.assigneeId: Assignee id, variables.input.stateId: State id, variables.input.priority: 'Priority <number> (1 is urgent, 4 is low)', variables.input.labelIds: 'Label ids <json> (["a1"])', variables.input.projectId: Project id, variables.input.dueDate: Due date (2026-01-31)}
+    result: data.issueCreate.issue
+  - issue.get: POST /graphql
+    name: Get an issue
+    body:
+      query: 'query($id: String!) { issue(id: $id) { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } }'
+    fields: {variables.id: Issue id* (ENG-123)}
+    result: data.issue
+  - issue.update: POST /graphql
+    name: Update an issue
+    body:
+      query: 'mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }'
+    fields: {variables.id: Issue id* (ENG-123), variables.input.title: Title, variables.input.description: Text (Markdown), variables.input.assigneeId: Assignee id, variables.input.stateId: State id, variables.input.priority: 'Priority <number> (1 is urgent, 4 is low)', variables.input.labelIds: 'Label ids <json> (["a1"])', variables.input.projectId: Project id, variables.input.dueDate: Due date (2026-01-31)}
+    result: data.issueUpdate.issue
+  - issue.archive: POST /graphql
+    name: Archive an issue
+    body:
+      query: 'mutation($id: String!) { issueArchive(id: $id) { success } }'
+    fields: {variables.id: Issue id* (ENG-123)}
+    result: data.issueArchive
+  - issue.list: POST /graphql
+    name: List the issues
+    body:
+      query: 'query($filter: IssueFilter, $first: Int, $after: String) { issues(filter: $filter, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.filter: 'Filter <json> ({"state":{"type":{"eq":"started"}}})'}
+    list: data.issues.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.issues.pageInfo.endCursor}}
+      more: data.issues.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - issue.search: POST /graphql
+    name: Search issues
+    body:
+      query: 'query($term: String!, $first: Int, $after: String) { searchIssues(term: $term, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.term: Search text*}
+    list: data.searchIssues.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.searchIssues.pageInfo.endCursor}}
+      more: data.searchIssues.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - comment.create: POST /graphql
+    name: Comment on an issue
+    body:
+      query: 'mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id body url } } }'
+    fields: {variables.input.issueId: Issue id*, variables.input.body: Text* (Markdown)}
+    result: data.commentCreate.comment
+  - team.list: POST /graphql
+    name: List the teams
+    body:
+      query: 'query($first: Int, $after: String) { teams(first: $first, after: $after) { nodes { id key name } pageInfo { hasNextPage endCursor } } }'
+    list: data.teams.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.teams.pageInfo.endCursor}}
+      more: data.teams.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - state.list: POST /graphql
+    name: List the states
+    body:
+      query: 'query($filter: WorkflowStateFilter, $first: Int, $after: String) { workflowStates(filter: $filter, first: $first, after: $after) { nodes { id name type team { id key } } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.filter: 'Filter <json> ({"team":{"key":{"eq":"ENG"}}})'}
+    list: data.workflowStates.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.workflowStates.pageInfo.endCursor}}
+      more: data.workflowStates.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - project.list: POST /graphql
+    name: List the projects
+    body:
+      query: 'query($first: Int, $after: String) { projects(first: $first, after: $after) { nodes { id name url createdAt } pageInfo { hasNextPage endCursor } } }'
+    list: data.projects.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.projects.pageInfo.endCursor}}
+      more: data.projects.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - user.list: POST /graphql
+    name: List the users
+    body:
+      query: 'query($first: Int, $after: String) { users(first: $first, after: $after) { nodes { id name email active } pageInfo { hasNextPage endCursor } } }'
+    list: data.users.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.users.pageInfo.endCursor}}
+      more: data.users.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100

@@ -1,0 +1,91 @@
+[
+  {
+    "operation": "annotation.create",
+    "fields": {
+      "text": {"type": "str", "value": "text é&1"},
+      "dashboardUID": {"type": "str", "value": "dashboardUID é&1"},
+      "panelId": {"type": "num", "value": "7"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "time": {"type": "num", "value": "7"},
+      "timeEnd": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/annotations",
+    "query": [],
+    "body": {"text": "text é&1", "dashboardUID": "dashboardUID é&1", "panelId": 7, "tags": ["é", {"a": 1}], "time": 7, "timeEnd": 7}
+  },
+  {
+    "operation": "annotation.list",
+    "fields": {
+      "from": {"type": "num", "value": "7"},
+      "to": {"type": "num", "value": "7"},
+      "dashboardUID": {"type": "str", "value": "dashboardUID é&1"},
+      "tags": {"type": "str", "value": "tags é&1"},
+      "type": {"type": "str", "value": "alert"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/annotations",
+    "query": [["from", "7"], ["to", "7"], ["dashboardUID", "dashboardUID é&1"], ["tags", "tags é&1"], ["type", "alert"], ["limit", "7"]]
+  },
+  {
+    "operation": "annotation.update",
+    "fields": {
+      "annotation_id": {"type": "str", "value": "annotation_id é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "timeEnd": {"type": "num", "value": "7"}
+    },
+    "method": "PATCH",
+    "path": "/api/annotations/annotation_id%20%C3%A9%261",
+    "query": [],
+    "body": {"text": "text é&1", "tags": ["é", {"a": 1}], "timeEnd": 7}
+  },
+  {
+    "operation": "annotation.delete",
+    "fields": {"annotation_id": {"type": "str", "value": "annotation_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/annotations/annotation_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "dashboard.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "type": {"type": "str", "value": "dash-folder"}
+    },
+    "method": "GET",
+    "path": "/api/search",
+    "query": [["query", "query é&1"], ["tag", "tag é&1"], ["type", "dash-folder"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "dashboard.get",
+    "fields": {"uid": {"type": "str", "value": "uid é&1"}},
+    "method": "GET",
+    "path": "/api/dashboards/uid/uid%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "dashboard.save",
+    "fields": {
+      "dashboard": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "folderUid": {"type": "str", "value": "folderUid é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "overwrite": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/dashboards/db",
+    "query": [],
+    "body": {"dashboard": {"a": ["é", 1]}, "folderUid": "folderUid é&1", "message": "message é&1", "overwrite": true}
+  },
+  {
+    "operation": "dashboard.delete",
+    "fields": {"uid": {"type": "str", "value": "uid é&1"}},
+    "method": "DELETE",
+    "path": "/api/dashboards/uid/uid%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "datasource.list", "fields": {}, "method": "GET", "path": "/api/datasources", "query": []},
+  {"operation": "folder.list", "fields": {}, "method": "GET", "path": "/api/folders", "query": [["limit", "1"], ["page", "1"]]}
+]

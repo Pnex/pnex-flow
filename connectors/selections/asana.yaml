@@ -1,0 +1,62 @@
+id: asana
+name: Asana
+info: |-
+  Works with the tasks, the projects and the sections of Asana.
+
+  Make a personal access token in the developer console of Asana. The ids are in the addresses.
+spec:
+  url: https://raw.githubusercontent.com/Asana/openapi/4c5fab5b75fad0790d8eb7ac0770b912253b9bb5/defs/asana_oas.yaml
+  license: Apache-2.0
+source:
+  - {url: "https://developers.asana.com/docs/personal-access-token", license: "Asana API Terms, https://asana.com/terms/api-terms"}
+hosts: [app.asana.com]
+baseUrl: https://app.asana.com/api/1.0
+color: "#f3b5bb"
+icon: status.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: errors.0.message}
+pagination: {next: {cursor: {param: offset, path: next_page.offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - task.create: POST /tasks
+    name: Create a task
+    info: Give a project, a parent task or a workspace.
+    fields: {data.name: Name*, data.notes: Text, data.projects: 'Project ids (["12"])', data.workspace: Workspace id, data.assignee: Assignee (me), data.due_on: Due date (2026-01-31), data.parent: Parent task id, data.custom_fields: 'Your own fields ({"123":"a"})'}
+    result: data
+  - task.get: GET /tasks/{task_gid}
+    name: Get a task
+    fields: {task_gid: {label: Task id, name: task_id}, opt_fields: "Properties (name,due_on)"}
+    result: data
+  - task.update: PUT /tasks/{task_gid}
+    name: Update a task
+    fields: {task_gid: {label: Task id, name: task_id}, data.name: Name, data.notes: Text, data.completed: Done, data.assignee: Assignee (me), data.due_on: Due date (2026-01-31), data.custom_fields: 'Your own fields ({"123":"a"})'}
+    result: data
+  - task.delete: DELETE /tasks/{task_gid}
+    name: Delete a task
+    fields: {task_gid: {label: Task id, name: task_id}}
+  - task.comment: POST /tasks/{task_gid}/stories
+    name: Comment on a task
+    fields: {task_gid: {label: Task id, name: task_id}, data.text: Text*}
+    result: data
+  - task.subtask: POST /tasks/{task_gid}/subtasks
+    name: Create a subtask
+    fields: {task_gid: {label: Task id, name: task_id}, data.name: Name*, data.notes: Text, data.assignee: Assignee (me), data.due_on: Due date (2026-01-31)}
+    result: data
+  - project.tasks: GET /projects/{project_gid}/tasks
+    name: List the tasks of a project
+    fields: {project_gid: {label: Project id, name: project_id}, completed_since: "Without the tasks done before (now)", opt_fields: "Properties (name,due_on)"}
+    list: data
+  - project.sections: GET /projects/{project_gid}/sections
+    name: List the sections of a project
+    fields: {project_gid: {label: Project id, name: project_id}}
+    list: data
+  - section.add_task: POST /sections/{section_gid}/addTask
+    name: Move a task to a section
+    fields: {section_gid: {label: Section id, name: section_id}, data.task: Task id*}
+  - project.list: GET /projects
+    name: List the projects
+    fields: {workspace: Workspace id, archived: Archived}
+    list: data
+  - workspace.list: GET /workspaces
+    name: List the workspaces
+    list: data

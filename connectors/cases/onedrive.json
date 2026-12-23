@@ -1,0 +1,57 @@
+[
+  {"operation": "drive.get", "fields": {}, "method": "GET", "path": "/v1.0/me/drive", "query": []},
+  {
+    "operation": "file.list",
+    "fields": {"drive_id": {"type": "str", "value": "drive_id é&1"}, "item_id": {"type": "str", "value": "item_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261/children",
+    "query": []
+  },
+  {
+    "operation": "file.get",
+    "fields": {"drive_id": {"type": "str", "value": "drive_id é&1"}, "item_id": {"type": "str", "value": "item_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.download",
+    "fields": {"drive_id": {"type": "str", "value": "drive_id é&1"}, "item_id": {"type": "str", "value": "item_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261/content",
+    "query": []
+  },
+  {
+    "operation": "file.update",
+    "fields": {
+      "drive_id": {"type": "str", "value": "drive_id é&1"},
+      "item_id": {"type": "str", "value": "item_id é&1"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"}
+    },
+    "method": "PUT",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261/content",
+    "query": [],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "folder.create",
+    "fields": {
+      "drive_id": {"type": "str", "value": "drive_id é&1"},
+      "item_id": {"type": "str", "value": "item_id é&1"},
+      "name": {"type": "str", "value": "name é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261/children",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.driveItem", "folder": {"@odata.type": "#microsoft.graph.folder"}, "name": "name é&1"}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"drive_id": {"type": "str", "value": "drive_id é&1"}, "item_id": {"type": "str", "value": "item_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/drives/drive_id%20%C3%A9%261/items/item_id%20%C3%A9%261",
+    "query": []
+  }
+]

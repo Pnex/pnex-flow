@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "id": "twilio",
+  "name": "Twilio",
+  "info": "Sends text messages and WhatsApp messages, and makes calls with Twilio. Each one costs money.\n\nThe Account SID and the auth token are in the Twilio Console.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/twilio/twilio-oai/a3e114330c3a24cf88118553ce9d4c69b7c0b67c/spec/json/twilio_api_v2010.json",
+      "license": "MIT"
+    },
+    {
+      "url": "https://www.twilio.com/docs/usage/requests-to-twilio",
+      "license": "Twilio Terms of Service, https://www.twilio.com/en-us/legal/tos"
+    }
+  ],
+  "hosts": ["api.twilio.com"],
+  "baseUrl": "https://api.twilio.com/2010-04-01/Accounts/{user}",
+  "bodyType": "form",
+  "color": "#f3b5bb",
+  "icon": "comment.svg",
+  "logins": [{"type": "basic", "label": "Account SID and auth token", "userLabel": "Account SID"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/Messages.json",
+      "info": "For WhatsApp, put `whatsapp:` before the two numbers. Give a number or a messaging service as the sender.",
+      "fields": [
+        {"name": "To", "label": "To", "in": "body", "required": true, "placeholder": "+15551234567"},
+        {"name": "From", "label": "From", "in": "body", "placeholder": "+15557654321"},
+        {"name": "MessagingServiceSid", "label": "Messaging service", "in": "body"},
+        {"name": "Body", "label": "Text", "in": "body"},
+        {"name": "MediaUrl", "label": "URL of a picture", "in": "body"},
+        {"name": "ContentSid", "label": "Template", "in": "body"},
+        {"name": "ContentVariables", "label": "Values of the template", "in": "body", "placeholder": "{\"1\":\"Ann\"}"},
+        {"name": "StatusCallback", "label": "Callback URL", "in": "body"}
+      ]
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/Messages/{Sid}.json",
+      "fields": [{"name": "Sid", "label": "Message SID", "in": "path", "required": true}]
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages",
+      "method": "GET",
+      "path": "/Messages.json",
+      "fields": [
+        {"name": "To", "label": "To", "in": "query"},
+        {"name": "From", "label": "From", "in": "query"},
+        {"name": "DateSent", "label": "Date", "in": "query", "placeholder": "2026-01-31"}
+      ],
+      "result": "messages",
+      "pagination": {"next": {"url": "next_page_uri"}, "sizeParam": "PageSize", "maxSize": 1000}
+    },
+    {
+      "id": "call.create",
+      "name": "Make a call",
+      "method": "POST",
+      "path": "/Calls.json",
+      "info": "Give the TwiML, or the URL of a TwiML document.",
+      "fields": [
+        {"name": "To", "label": "To", "in": "body", "required": true, "placeholder": "+15551234567"},
+        {"name": "From", "label": "From", "in": "body", "required": true, "placeholder": "+15557654321"},
+        {"name": "Twiml", "label": "TwiML", "in": "body", "placeholder": "<Response><Say>Hello</Say></Response>"},
+        {"name": "Url", "label": "URL of the TwiML", "in": "body"},
+        {"name": "Record", "label": "Record", "in": "body", "type": "boolean"},
+        {"name": "Timeout", "label": "Ring time in seconds", "in": "body", "type": "number"},
+        {"name": "StatusCallback", "label": "Callback URL", "in": "body"}
+      ]
+    },
+    {
+      "id": "call.get",
+      "name": "Get a call",
+      "method": "GET",
+      "path": "/Calls/{Sid}.json",
+      "fields": [{"name": "Sid", "label": "Call SID", "in": "path", "required": true}]
+    },
+    {
+      "id": "call.end",
+      "name": "End a call",
+      "method": "POST",
+      "path": "/Calls/{Sid}.json",
+      "fields": [{"name": "Sid", "label": "Call SID", "in": "path", "required": true}],
+      "body": {"Status": "completed"}
+    },
+    {
+      "id": "call.list",
+      "name": "List the calls",
+      "method": "GET",
+      "path": "/Calls.json",
+      "fields": [
+        {"name": "To", "label": "To", "in": "query"},
+        {"name": "From", "label": "From", "in": "query"},
+        {
+          "name": "Status",
+          "label": "State",
+          "in": "query",
+          "options": ["queued", "ringing", "in-progress", "completed", "busy", "failed", "no-answer", "canceled"]
+        }
+      ],
+      "result": "calls",
+      "pagination": {"next": {"url": "next_page_uri"}, "sizeParam": "PageSize", "maxSize": 1000}
+    },
+    {
+      "id": "number.list",
+      "name": "List your phone numbers",
+      "method": "GET",
+      "path": "/IncomingPhoneNumbers.json",
+      "fields": [{"name": "PhoneNumber", "label": "Part of the number", "in": "query"}],
+      "result": "incoming_phone_numbers",
+      "pagination": {"next": {"url": "next_page_uri"}, "sizeParam": "PageSize", "maxSize": 1000}
+    }
+  ]
+}

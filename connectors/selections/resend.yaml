@@ -1,0 +1,38 @@
+id: resend
+name: Resend
+info: |-
+  Sends emails with Resend and manages its contacts.
+
+  The sender must be in a domain that you verified.
+spec:
+  url: https://raw.githubusercontent.com/resend/resend-openapi/fa5aa80419a9c70e360606152cf97a2f379ba728/resend.yaml
+  license: MIT
+source:
+  - {url: "https://resend.com/docs/api-reference/pagination", license: "Resend Terms of Service, https://resend.com/legal/terms-of-service"}
+hosts: [api.resend.com]
+baseUrl: https://api.resend.com
+color: "#d5d8dc"
+icon: envelope.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: message}
+pagination: {next: {last: {param: after, path: id}}, sizeParam: limit, maxSize: 100, more: has_more}
+operations:
+  - email.send: POST /emails
+    name: Send an email
+    fields: {from: "Sender (Shop <shop@example.com>)", to: 'To <json> (["ann@example.com"])', subject: Subject, html: HTML, text: Text, cc: 'Copy to <json> (["bob@example.com"])', bcc: 'Hidden copy to <json> (["eve@example.com"])', reply_to: "Address for the answers <string>", scheduled_at: "Time (2026-01-31T12:00:00Z)", attachments: 'Attachments ([{"filename":"a.txt","content":"SGk="}])', Idempotency-Key: {label: Key against double sending, name: idempotency_key}}
+  - email.get: GET /emails/{email_id}
+    name: Get an email
+    fields: {email_id: Email id}
+  - email.list: GET /emails
+    name: List the emails
+    list: data
+  - contact.create: POST /contacts
+    name: Create a contact
+    fields: {email: Email, first_name: First name, last_name: Last name, unsubscribed: Unsubscribed, properties: Properties}
+  - contact.list: GET /contacts
+    name: List the contacts
+    list: data
+  - domain.list: GET /domains
+    name: List the domains
+    list: data

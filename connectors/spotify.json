@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "id": "spotify",
+  "name": "Spotify",
+  "info": "Controls the player and the playlists of Spotify.\n\nMake an app in the dashboard for developers. The player needs a Premium account and an open Spotify application.",
+  "source": [
+    {
+      "url": "https://developer.spotify.com/reference/web-api/open-api-schema.yaml",
+      "license": "Spotify Developer Terms, https://developer.spotify.com/terms"
+    },
+    {
+      "url": "https://developer.spotify.com/documentation/web-api/tutorials/code-flow",
+      "license": "Spotify Developer Terms, https://developer.spotify.com/terms"
+    }
+  ],
+  "hosts": ["api.spotify.com", "accounts.spotify.com"],
+  "baseUrl": "https://api.spotify.com/v1",
+  "color": "#c8e6c0",
+  "icon": "arrow-in.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "App of Spotify",
+      "authorizeUrl": "https://accounts.spotify.com/authorize",
+      "tokenUrl": "https://accounts.spotify.com/api/token",
+      "clientAuth": "basic",
+      "scopes": [
+        "user-read-playback-state",
+        "user-modify-playback-state",
+        "user-read-currently-playing",
+        "playlist-read-private",
+        "playlist-modify-private",
+        "playlist-modify-public"
+      ]
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {"id": "player.get", "name": "Get the state of the player", "method": "GET", "path": "/me/player", "fields": []},
+    {
+      "id": "player.play",
+      "name": "Play",
+      "method": "PUT",
+      "path": "/me/player/play",
+      "fields": [
+        {"name": "context_uri", "label": "Album or playlist", "in": "body", "placeholder": "spotify:album:123"},
+        {"name": "uris", "label": "Tracks", "in": "body", "type": "json", "placeholder": "[\"spotify:track:123\"]"},
+        {"name": "device_id", "label": "Device id", "in": "query"}
+      ]
+    },
+    {
+      "id": "player.pause",
+      "name": "Pause",
+      "method": "PUT",
+      "path": "/me/player/pause",
+      "fields": [{"name": "device_id", "label": "Device id", "in": "query"}]
+    },
+    {
+      "id": "player.next",
+      "name": "Play the next track",
+      "method": "POST",
+      "path": "/me/player/next",
+      "fields": [{"name": "device_id", "label": "Device id", "in": "query"}]
+    },
+    {
+      "id": "player.queue",
+      "name": "Add a track to the queue",
+      "method": "POST",
+      "path": "/me/player/queue",
+      "fields": [
+        {"name": "uri", "label": "Track", "in": "query", "required": true, "placeholder": "spotify:track:123"},
+        {"name": "device_id", "label": "Device id", "in": "query"}
+      ]
+    },
+    {"id": "player.devices", "name": "List the devices", "method": "GET", "path": "/me/player/devices", "fields": [], "result": "devices"},
+    {
+      "id": "catalog.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "key": "q", "required": true},
+        {"name": "type", "label": "Types", "in": "query", "required": true, "placeholder": "track,artist"},
+        {"name": "market", "label": "Country", "in": "query", "placeholder": "FR"},
+        {"name": "limit", "label": "Maximum number of results", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "playlist.list",
+      "name": "List your playlists",
+      "method": "GET",
+      "path": "/me/playlists",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "playlist.items",
+      "name": "List the tracks of a playlist",
+      "method": "GET",
+      "path": "/playlists/{playlist_id}/items",
+      "fields": [{"name": "playlist_id", "label": "Playlist id", "in": "path", "required": true}],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "playlist.add",
+      "name": "Add tracks to a playlist",
+      "method": "POST",
+      "path": "/playlists/{playlist_id}/items",
+      "fields": [
+        {"name": "playlist_id", "label": "Playlist id", "in": "path", "required": true},
+        {"name": "uris", "label": "Tracks", "in": "body", "type": "json", "required": true, "placeholder": "[\"spotify:track:123\"]"}
+      ]
+    },
+    {
+      "id": "playlist.create",
+      "name": "Create a playlist",
+      "method": "POST",
+      "path": "/me/playlists",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "public", "label": "Public", "in": "body", "type": "boolean"}
+      ]
+    }
+  ]
+}

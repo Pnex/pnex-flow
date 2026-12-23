@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "id": "sendgrid",
+  "name": "SendGrid",
+  "info": "Sends emails with Twilio SendGrid.\n\nThe sender must be a verified sender or a domain of your account. Make an API key with the permission `Mail Send`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/twilio/sendgrid-oai/51a0dee5a218634f0775cdc589e3d728136674de/spec/json/tsg_mail_v3.json",
+      "license": "MIT"
+    },
+    {
+      "url": "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/authentication",
+      "license": "Twilio Terms of Service, https://www.twilio.com/en-us/legal/tos"
+    }
+  ],
+  "hosts": ["{region}"],
+  "baseUrl": "https://{region}",
+  "settings": [{"name": "region", "label": "Region", "options": ["api.sendgrid.com", "api.eu.sendgrid.com"], "default": "api.sendgrid.com"}],
+  "color": "#a9c8f5",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "mail.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/v3/mail/send",
+      "info": "`content` has the text and the HTML, in this order.",
+      "fields": [
+        {"name": "from_email", "label": "Sender", "in": "body", "key": "from.email", "required": true, "placeholder": "shop@example.com"},
+        {"name": "from_name", "label": "Name of the sender", "in": "body", "key": "from.name"},
+        {
+          "name": "personalizations",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"to\":[{\"email\":\"ann@example.com\"}]}]"
+        },
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {
+          "name": "content",
+          "label": "Content",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"text/plain\",\"value\":\"Hello\"}]"
+        },
+        {"name": "reply_to_email", "label": "Address for the answers", "in": "body", "key": "reply_to.email"},
+        {
+          "name": "attachments",
+          "label": "Attachments",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"content\":\"SGk=\",\"filename\":\"a.txt\",\"type\":\"text/plain\"}]"
+        },
+        {"name": "categories", "label": "Categories", "in": "body", "type": "json", "placeholder": "[\"order\"]"},
+        {"name": "send_at", "label": "Time in Unix seconds", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "mail.template",
+      "name": "Send an email from a template",
+      "method": "POST",
+      "path": "/v3/mail/send",
+      "info": "The values of the template are in `dynamic_template_data` of each recipient.",
+      "fields": [
+        {"name": "from_email", "label": "Sender", "in": "body", "key": "from.email", "required": true, "placeholder": "shop@example.com"},
+        {"name": "from_name", "label": "Name of the sender", "in": "body", "key": "from.name"},
+        {
+          "name": "personalizations",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"to\":[{\"email\":\"ann@example.com\"}],\"dynamic_template_data\":{\"name\":\"Ann\"}}]"
+        },
+        {"name": "template_id", "label": "Template id", "in": "body", "required": true, "placeholder": "d-1234"},
+        {"name": "reply_to_email", "label": "Address for the answers", "in": "body", "key": "reply_to.email"},
+        {"name": "categories", "label": "Categories", "in": "body", "type": "json", "placeholder": "[\"order\"]"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "format": 1,
+  "id": "linear",
+  "name": "Linear",
+  "info": "Works with the issues of Linear, with its GraphQL API.\n\nMake a personal API key in the settings `Security & access`. An issue id can be `ENG-123`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/linear/linear/aacef3137086c3c57fd854227919e997e58f62dc/packages/sdk/src/schema.graphql",
+      "license": "MIT"
+    },
+    {"url": "https://linear.app/developers/graphql", "license": "Linear Terms, https://linear.app/terms"}
+  ],
+  "hosts": ["api.linear.app"],
+  "baseUrl": "https://api.linear.app",
+  "color": "#d5d8dc",
+  "icon": "status.svg",
+  "logins": [{"type": "header", "label": "Personal API key", "values": {"Authorization": "{token}"}}],
+  "errors": {"list": "errors", "message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {"name": "variables_input_teamId", "label": "Team id", "in": "body", "key": "variables.input.teamId", "required": true},
+        {"name": "variables_input_title", "label": "Title", "in": "body", "key": "variables.input.title", "required": true},
+        {
+          "name": "variables_input_description",
+          "label": "Text",
+          "in": "body",
+          "key": "variables.input.description",
+          "placeholder": "Markdown"
+        },
+        {"name": "variables_input_assigneeId", "label": "Assignee id", "in": "body", "key": "variables.input.assigneeId"},
+        {"name": "variables_input_stateId", "label": "State id", "in": "body", "key": "variables.input.stateId"},
+        {
+          "name": "variables_input_priority",
+          "label": "Priority",
+          "in": "body",
+          "key": "variables.input.priority",
+          "type": "number",
+          "placeholder": "1 is urgent, 4 is low"
+        },
+        {
+          "name": "variables_input_labelIds",
+          "label": "Label ids",
+          "in": "body",
+          "key": "variables.input.labelIds",
+          "type": "json",
+          "placeholder": "[\"a1\"]"
+        },
+        {"name": "variables_input_projectId", "label": "Project id", "in": "body", "key": "variables.input.projectId"},
+        {
+          "name": "variables_input_dueDate",
+          "label": "Due date",
+          "in": "body",
+          "key": "variables.input.dueDate",
+          "placeholder": "2026-01-31"
+        }
+      ],
+      "body": {
+        "query": "mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }"
+      },
+      "result": "data.issueCreate.issue"
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [{"name": "variables_id", "label": "Issue id", "in": "body", "key": "variables.id", "required": true, "placeholder": "ENG-123"}],
+      "body": {
+        "query": "query($id: String!) { issue(id: $id) { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } }"
+      },
+      "result": "data.issue"
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {"name": "variables_id", "label": "Issue id", "in": "body", "key": "variables.id", "required": true, "placeholder": "ENG-123"},
+        {"name": "variables_input_title", "label": "Title", "in": "body", "key": "variables.input.title"},
+        {
+          "name": "variables_input_description",
+          "label": "Text",
+          "in": "body",
+          "key": "variables.input.description",
+          "placeholder": "Markdown"
+        },
+        {"name": "variables_input_assigneeId", "label": "Assignee id", "in": "body", "key": "variables.input.assigneeId"},
+        {"name": "variables_input_stateId", "label": "State id", "in": "body", "key": "variables.input.stateId"},
+        {
+          "name": "variables_input_priority",
+          "label": "Priority",
+          "in": "body",
+          "key": "variables.input.priority",
+          "type": "number",
+          "placeholder": "1 is urgent, 4 is low"
+        },
+        {
+          "name": "variables_input_labelIds",
+          "label": "Label ids",
+          "in": "body",
+          "key": "variables.input.labelIds",
+          "type": "json",
+          "placeholder": "[\"a1\"]"
+        },
+        {"name": "variables_input_projectId", "label": "Project id", "in": "body", "key": "variables.input.projectId"},
+        {
+          "name": "variables_input_dueDate",
+          "label": "Due date",
+          "in": "body",
+          "key": "variables.input.dueDate",
+          "placeholder": "2026-01-31"
+        }
+      ],
+      "body": {
+        "query": "mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }"
+      },
+      "result": "data.issueUpdate.issue"
+    },
+    {
+      "id": "issue.archive",
+      "name": "Archive an issue",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [{"name": "variables_id", "label": "Issue id", "in": "body", "key": "variables.id", "required": true, "placeholder": "ENG-123"}],
+      "body": {"query": "mutation($id: String!) { issueArchive(id: $id) { success } }"},
+      "result": "data.issueArchive"
+    },
+    {
+      "id": "issue.list",
+      "name": "List the issues",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {
+          "name": "variables_filter",
+          "label": "Filter",
+          "in": "body",
+          "key": "variables.filter",
+          "type": "json",
+          "placeholder": "{\"state\":{\"type\":{\"eq\":\"started\"}}}"
+        }
+      ],
+      "body": {
+        "query": "query($filter: IssueFilter, $first: Int, $after: String) { issues(filter: $filter, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.issues.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.issues.pageInfo.endCursor"}},
+        "more": "data.issues.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "issue.search",
+      "name": "Search issues",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [{"name": "variables_term", "label": "Search text", "in": "body", "key": "variables.term", "required": true}],
+      "body": {
+        "query": "query($term: String!, $first: Int, $after: String) { searchIssues(term: $term, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.searchIssues.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.searchIssues.pageInfo.endCursor"}},
+        "more": "data.searchIssues.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on an issue",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {"name": "variables_input_issueId", "label": "Issue id", "in": "body", "key": "variables.input.issueId", "required": true},
+        {
+          "name": "variables_input_body",
+          "label": "Text",
+          "in": "body",
+          "key": "variables.input.body",
+          "required": true,
+          "placeholder": "Markdown"
+        }
+      ],
+      "body": {"query": "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id body url } } }"},
+      "result": "data.commentCreate.comment"
+    },
+    {
+      "id": "team.list",
+      "name": "List the teams",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [],
+      "body": {
+        "query": "query($first: Int, $after: String) { teams(first: $first, after: $after) { nodes { id key name } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.teams.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.teams.pageInfo.endCursor"}},
+        "more": "data.teams.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "state.list",
+      "name": "List the states",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {
+          "name": "variables_filter",
+          "label": "Filter",
+          "in": "body",
+          "key": "variables.filter",
+          "type": "json",
+          "placeholder": "{\"team\":{\"key\":{\"eq\":\"ENG\"}}}"
+        }
+      ],
+      "body": {
+        "query": "query($filter: WorkflowStateFilter, $first: Int, $after: String) { workflowStates(filter: $filter, first: $first, after: $after) { nodes { id name type team { id key } } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.workflowStates.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.workflowStates.pageInfo.endCursor"}},
+        "more": "data.workflowStates.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [],
+      "body": {
+        "query": "query($first: Int, $after: String) { projects(first: $first, after: $after) { nodes { id name url createdAt } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.projects.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.projects.pageInfo.endCursor"}},
+        "more": "data.projects.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [],
+      "body": {
+        "query": "query($first: Int, $after: String) { users(first: $first, after: $after) { nodes { id name email active } pageInfo { hasNextPage endCursor } } }"
+      },
+      "result": "data.users.nodes",
+      "pagination": {
+        "next": {"cursor": {"param": "variables.after", "path": "data.users.pageInfo.endCursor"}},
+        "more": "data.users.pageInfo.hasNextPage",
+        "sizeParam": "variables.first",
+        "maxSize": 100
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 
 ## 1. Summary
 
-A Connector gives the Nodes of an online service. The cargo feature `nodes_connectors` adds the Executor and five Connectors: GitHub, Google Sheets, Notion, Slack and Telegram. Each of the five also has a trigger Node, which starts a Flow when something happens in the service (§3.6). The databases and the mail are in `databases.md`. The next lots add more services, AI and the history of executions (§3.8, `executions.md`). The code is new, in Rust, under the Apache License 2.0. The Node-RED contract does not change: same `flows.json`, same Editor, same Admin API routes, same Msg. A Flow that runs today must run in the same way after each lot.
+A Connector gives the Nodes of an online service. The cargo feature `nodes_connectors` adds the Executor and five Connectors: GitHub, Google Sheets, Notion, Slack and Telegram. Each of the five also has a trigger Node, which starts a Flow when something happens in the service (§3.6). The other services are files of the Catalog that the user installs (§3.9). `connectors-catalog.md` gives the list. The databases and the mail are in `databases.md`. The history of executions is in `executions.md`. The next groups of services come later (§3.8). The code is new, in Rust, under the Apache License 2.0. The Node-RED contract does not change: same `flows.json`, same Editor, same Admin API routes, same Msg. A Flow that runs today must run in the same way after each lot.
 
 ## 2. Concepts
 
@@ -16,7 +16,8 @@ A Connector gives the Nodes of an online service. The cargo feature `nodes_conne
 - **Manifest**: the JSON file that describes one Connector: its operations, fields, authentication and pagination. It contains no code.
 - **Operation**: one action of a Connector, for example "send a message".
 - **Executor**: the Rust code that runs the Operations of all the Manifests.
-- **Catalog**: the set of Manifests that the Registry loads.
+- **Catalog**: the Manifests of the directory `connectors/`. The Registry loads those that the user installs.
+- **Selection**: the file that says which parts of an API specification go into a Manifest.
 - **Account**: the configuration Node that holds the Credentials of a service.
 - **Trigger**: one source of events of a Connector, for example "new row".
 - **Event**: one fact that a Trigger gives to the Flow, with an id. One Event is one Msg.
@@ -72,7 +73,7 @@ sequenceDiagram
 ```
 
 1. One Msg makes one Operation. A list of results is an array in `msg.payload`. The `split` Node makes one Msg for each element.
-2. A field of the form accepts the Node-RED property types: text, `msg`, `flow`, `global`, JSONata and environment variable.
+2. A field of the form accepts the Node-RED property types: text, `msg`, `flow`, `global`, JSONata and environment variable. A file is a buffer or a text.
 3. The Executor keeps the other properties of the Msg.
 4. If the service refuses the request, the Msg goes to the `catch` Nodes.
 5. A field without a value is not in the request. A message property that does not exist is a field without a value.
@@ -87,9 +88,11 @@ The Executor sends a request again only when the service refused it (D40):
 
 The wait comes from the `Retry-After` header, then from the body when the Manifest gives its path. Without them, the wait is 1, 2, then 4 seconds. A wait of more than 60 seconds is an error, because the Node processes one Msg at a time.
 
-For an Operation that gives a list, the Executor reads all the pages. The `limit` property of the Node gives the maximum number of elements. The Executor stops with an error after 1000 pages, or when the service gives the same page again.
+For an Operation that gives a list, the Executor reads all the pages. The `limit` property of the Node gives the maximum number of elements. The Executor stops with an error after 1000 pages, or when the service gives the same page again. If the service counts the pages, the list ends at an empty page. Thus a short page does not lose elements.
 
-The Executor checks the host of each URL: the first request, each redirect and each next page. It follows 5 redirects maximum. A request that is not a `GET` follows only HTTP 307 and 308.
+If a response has no body, `msg.payload` is `null`.
+
+The Executor checks the host of each URL (§3.4): the first request, each redirect and each next page. It follows 5 redirects maximum. A request that is not a `GET` follows only HTTP 307 and 308.
 
 ### 3.3 Palette and form
 
@@ -138,20 +141,68 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 |---|---|
 | `format` | version of the format: `1` |
 | `source` | URL and license of each page that the author read |
-| `hosts` | hosts that can get the Credentials: `host`, or `host:port` |
+| `hosts` | hosts that can get the Credentials: `host`, or `host:port`. `{name}` is a setting |
+| `settings` | values of the Account that are not secret: `name`, `label`, `default`, `options`, `placeholder`, `server` |
+| `bodyType` | `json` (default), `form` or `multipart`. An Operation can have another one |
 | `headers`, `info`, `color`, `icon` | fixed request headers, help text, look of the Node |
-| `logins` | `bearer`, `path` (`{token}` in `baseUrl`) or `oauth2` |
-| `errors` | paths in the response: `flag` (`false` is an error), `message`, `retryAfter` |
-| `fields[].in` | `path`, `query` or `body` |
-| `fields[].type` | `string` (default), `number`, `boolean` or `json` (body only) |
+| `logins` | see the next table |
+| `errors` | paths in the response: `flag` (`false` is an error), `list` (an element is an error), `message`, `retryAfter` |
+| `operations[].baseUrl`, `query`, `headers`, `body` | another address, and the constant parts of the request |
+| `operations[].response` | `json` (default), `text`, or `binary`: the payload is then a buffer |
+| `operations[].errorList` | one more path as `errors.list` |
+| `fields[].in` | `path`, `query`, `body`, `headers`, `content` (the value is the full body) or `filename` (of a `multipart` body) |
+| `fields[].type` | `string` (default), `number`, `boolean`, `json` or `file` (the last two in the body only) |
 | `fields[].key` | name in the request. In a body, `a.b` makes an object in an object |
 | `fields[].base64`, `slashes` | send the value as Base64, permit `/` in a path value |
 | `result` | path of `msg.payload` in the response. Without it, the full response |
-| `pagination.next` | `cursor` (parameter and path), or `{"link": true}` for the `Link` header |
+| `pagination.next` | see the table of the pages |
+| `pagination.sizeParam`, `maxSize` | parameter for the size of a page, and its maximum |
+| `pagination.more` | path of a boolean. The list ends when it is not `true`, or not `false` for `!path` |
+
+The header `Content-Type` of a `content` file can be a field or a constant. A body in JSON can have another JSON type as a constant.
+
+A path has dots: `errors.0.message`. A key that has dots itself comes first: `@odata.nextLink`.
+
+| Login | Where the Credentials go |
+|---|---|
+| `bearer` | `Authorization: Bearer <token>` |
+| `path` | `{token}` in `baseUrl` |
+| `header`, `query` | `values`: names of headers or parameters, with `{token}` and `{user}` in their values |
+| `basic` | `Authorization: Basic`, from `user` (`{user}`) and `password` (`{token}`) |
+| `oauth2` | bearer token of a login in the browser (§3.5) |
+| `client` | bearer token of the client id and the client secret, without a browser. It is in memory only |
+
+`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for `header` and `query`.
+
+| Pages | Next page |
+|---|---|
+| `cursor` | `param` gets the value at `path` of the response |
+| `link` | the `Link` header |
+| `url` | the URL at this path of the response. It can be relative |
+| `page` | `param` counts the pages from `start` |
+| `offset` | `param` counts the elements |
+| `last` | `param` gets the value at `path` of the last element |
 
 An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
 
+A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`.
+
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
+
+#### A host that comes from the Account
+
+Some services have one host for each customer. A setting gives this part of `hosts`, `baseUrl`, `authorizeUrl` and `tokenUrl` (D48):
+
+| Setting | Place in `hosts` | Permitted value |
+|---|---|---|
+| a label | `{name}.example.com`: the first label, before a domain of the Manifest | letters, digits and `-`, 63 characters maximum |
+| with `options` | everywhere | one of the options of the Manifest |
+| `server: true` | `{name}`: the full host | the address of one server, with HTTPS |
+| only in a path | not in `hosts` | letters, digits, `-`, `_` and `.` |
+
+The deploy puts the values in the Manifest, then it checks each URL again. The result is a fixed list of hosts for this Account. The rules for the first request, the redirects and the next pages do not change: same host, same port, HTTPS.
+
+**Caution:** The token of an Account goes to the server that its setting gives. A person who can deploy can change this setting, as with the `http request` Node. Give the permission `flows.write` only to persons that you trust.
 
 The property `triggers` is optional. §3.6 describes it.
 
@@ -347,11 +398,97 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C1 (in the code) | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
-| C4 | Generator, then the other services | each Manifest passes its tests |
+| C4 (first part in the code) | Generator, Catalog (§3.9) and the first wave of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 (in the code) | History, retry and replay of an execution (`executions.md`) | a failed execution runs again from the App |
 
 Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughput and latency. When we compare with an engine that does not read `flows.json`, each Scenario needs an equivalent workflow. The two responses must be equal.
+
+### 3.9 Catalog
+
+The binary has the five Connectors of lot C1. The other Manifests are files in `connectors/` of the repository, and in `shared/connectors/` of a release (D47). They cost nothing before the installation.
+
+To install a Connector:
+
+1. Copy `<id>.json` to `<userDir>/connectors/`.
+2. Start PNeX Flow again.
+3. Look for the Node in the category `connectors` of the palette.
+
+If a Flow uses a Connector that is not installed, its Nodes have an unknown type, as in Node-RED.
+
+#### Cost
+
+These are the medians of 7 starts of a release build with the feature `full`, on a desktop computer. PSS is the memory at rest without a Flow. The last row has copies of the Manifests with other ids.
+
+| Installed | PSS | Time to the first connection | HTML of `GET /nodes` |
+|---|---|---|---|
+| none | 19.3 MB | 6 ms | 0.78 MB |
+| 5 | 19.8 MB | 7 ms | 0.88 MB |
+| 68, the full Catalog | 23.3 MB | 14 ms | 2.12 MB |
+| 195 | 30.0 MB | 30 ms | 4.62 MB |
+
+The 68 Manifests are 0.43 MB of text, so the binary (40.4 MB) would grow by this value at most. The larger costs are the memory and the HTML that each Editor reads: about 20 KB for each Connector. Thus only the installed Connectors are loaded.
+
+#### Files
+
+| Path | Content |
+|---|---|
+| `connectors/selections/<id>.yaml` | the Selection: written by hand |
+| `connectors/selections/specs.json` | version, date and SHA-256 of each specification: generated |
+| `connectors/<id>.json` | the Manifest: generated |
+| `connectors/cases/<id>.json` | the request that each Operation must send: generated |
+| `connectors-catalog.md` | the table of the services: generated |
+
+```mermaid
+---
+config:
+  layout: elk
+---
+flowchart LR
+    spec[API specification] --> tool[connector_gen.py]
+    selection[Selection] --> tool
+    tool --> manifest[Manifest]
+    tool --> cases[Test cases]
+    manifest --> test[Test with the mock server]
+    cases --> test
+```
+
+#### Add a service
+
+1. Find the official specification: OpenAPI 3, Swagger 2, a Google discovery document or a GraphQL schema. Read its license and the terms of the API.
+2. Show its operations: `uv run python scripts/connector_gen.py look <file> [text]`.
+3. Write the Selection. Copy the form of a service that has the same type of login.
+4. Make the files: `task connectors -- <id>`.
+5. Run `cargo test -p pnex-flow-core --features nodes_connectors connectors`.
+6. Make the table: `uv run python scripts/connector_gen.py table`.
+
+A Selection has the properties of a Manifest at its top. An Operation is short:
+
+```yaml
+spec: {url: "https://example.com/openapi.yaml", license: MIT}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+operations:
+  - item.list: GET /groups/{group}/items
+    name: List the items
+    fields: {group: Group, state: State, since: Created after (2026-01-31)}
+    list: items
+```
+
+A field is `Label* <type> @place (example)`. The type, the place, the options and `*` (required) come from the specification. `list` gives the path of the list and adds `pagination`.
+
+The tool stops with an error for these cases:
+
+- a path, a parameter or a property of the body that is not in the specification
+- a required value that has no field
+- another type or another option than in the specification
+- a result, a cursor or a page size that the response or the parameter does not permit
+- a GraphQL query, a variable or a result that is not in the schema.
+
+Some specifications do not show the next page. Then the author reads the docs and puts the paths in `documented`.
+
+Without a specification, the Selection has no `spec`. Then the author gives each type, and `source` names each page of the documentation.
+
+`connector_gen.py check` makes the files again and compares them. It needs the network, so it is not in CI. It also says when a specification changed. The tool never runs a part of a specification, and the specifications stay in `target/connector-specs/`.
 
 ## 4. Requirements
 
@@ -360,7 +497,7 @@ Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughpu
 3. A build without the Connector features must not contain the Executor.
 4. An unknown Operation or field must fail at deploy (D8).
 5. A Manifest must not run code.
-6. The Executor must send the Credentials only to the hosts that the Manifest names.
+6. The Executor must send the Credentials only to the hosts that the Manifest names, or to the one server of the Account (§3.4).
 7. The Credentials must be in `flows_cred.json` (D15), and never in a log or a Msg.
 8. Each Operation must have a test against a mock server.
 9. Each Manifest must give its source and the license of its source.
@@ -369,6 +506,7 @@ Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughpu
 12. A Webhook must refuse a request without a valid signature.
 13. The first start of a Trigger must not give old Events.
 14. A restart must not make a Webhook again that is in the service.
+15. A Manifest of the Catalog must not be in the binary, and it must not use memory before the user installs it.
 
 ## 5. Decisions
 
@@ -381,12 +519,17 @@ Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughpu
 - **D43 A Trigger gives an Event at least one time**: the State file has the Event before the service gets its answer. The ids remove the duplicates.
 - **D44 A separate trigger Node for each Connector**: it has no input. If the API permits it, the runtime makes and removes the Webhook.
 
+- **D47 The Catalog is files outside the binary, and a tool makes them**: the user installs a Manifest with a copy. The tool compares each Selection with the official specification.
+- **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it. The rule for the Credentials stays.
+
 ## 6. Interfaces
 
 | Item | Use |
 |---|---|
 | `<userDir>/connectors/*.json` | Manifests of the user, loaded at the start |
 | `crates/core/connectors/*.json` | Manifests in the binary |
+| `connectors/` | the Catalog (§3.9) |
+| `scripts/connector_gen.py` | makes and checks the Catalog. `task connectors` |
 | `<userDir>/connectors-state/<node id>.json` | State file of a trigger Node. It contains Events, so only its owner can read it |
 | `POST <httpNodeRoot>/connectors/webhook/<node id>` | address of a Webhook, also in the headless mode |
 | `web.connectorPublicUrl` | setting: the public address of `httpNodeRoot` |
@@ -400,10 +543,13 @@ Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughpu
 
 - List the `node-red-contrib-*` packages to port first. Check the license of each one before the port.
 - Legal check by a lawyer before the first release with Connectors.
-- Test the five Connectors and their Triggers with real accounts. The tests use a mock server only.
+- Test the Connectors and their Triggers with real accounts. The tests use a mock server only.
 - Use the proxy and the `tls-config` Node in the Executor. It connects directly, with the root certificates of Mozilla.
 - Keep connections open between requests. Each request opens a new connection.
-- Upload a file (`multipart/form-data`), for example a photo to Telegram.
+- Upload a photo or a file to Telegram: the format permits it now.
+- Decide if a server of the local network can use plain HTTP. Now the address must use HTTPS, also for Home Assistant.
+- Install a Connector from the App, without a copy of the file.
+- Make the next waves of services (`connectors-catalog.md` §3).
 - Run the benchmarks of the lots C1 and C3.
 - Decide if the Webhook address must be free of `httpNodeAuth`. Now the deploy refuses the two together.
 - Remove the Webhook of a Node that was deleted while the runtime was stopped.

@@ -1,0 +1,54 @@
+id: home-assistant
+name: Home Assistant
+info: |-
+  Calls the actions and reads the states of a Home Assistant server.
+
+  Make a long-lived access token in your profile, `Security`. The server must have HTTPS.
+source:
+  - {url: "https://github.com/home-assistant/developers.home-assistant/blob/50b518898989b67bb76b69827f227aa6f0acd32a/docs/api/rest.md", license: "CC BY-NC-SA 4.0, https://github.com/home-assistant/developers.home-assistant/blob/master/LICENSE.md"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://homeassistant.example.com:8123", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#a9c8f5"
+icon: light.svg
+logins:
+  - {type: bearer, label: Long-lived access token}
+errors: {message: message}
+operations:
+  - action.call: POST /services/{domain}/{service}
+    name: Call an action
+    fields: {domain: Domain (light), service: Action (turn_on), data: 'Data <json> @content ({"entity_id":"light.kitchen"})'}
+  - action.ask: POST /services/{domain}/{service}
+    name: Call an action that gives a response
+    query: {return_response: "true"}
+    fields: {domain: Domain (weather), service: Action (get_forecasts), data: 'Data* <json> @content ({"entity_id":"weather.home","type":"daily"})'}
+    result: service_response
+  - state.get: GET /states/{entity_id}
+    name: Get the state of an entity
+    fields: {entity_id: Entity (sensor.temperature)}
+  - state.list: GET /states
+    name: List the states
+  - state.set: POST /states/{entity_id}
+    name: Set the state of an entity
+    info: This changes only the value in Home Assistant. Use an action to control a device.
+    fields: {entity_id: Entity (sensor.my_value), state: State*, attributes: 'Attributes <json> ({"unit_of_measurement":"°C"})'}
+  - event.fire: POST /events/{event_type}
+    name: Send an event
+    fields: {event_type: Event (my_event), data: 'Data <json> @content ({"a":1})'}
+  - template.render: POST /template
+    name: Render a template
+    fields: {template: "Template* ({{ states('sun.sun') }})"}
+    response: text
+  - history.get: GET /history/period/{timestamp}
+    name: Get the history of entities
+    fields: {timestamp: "From (2026-01-01T00:00:00+00:00)", filter_entity_id: "Entities* (sensor.a,sensor.b)", end_time: "To (2026-01-02T00:00:00+00:00)"}
+  - calendar.events: GET /calendars/{entity_id}
+    name: List the events of a calendar
+    fields: {entity_id: Calendar (calendar.home), start: "From* (2026-01-01T00:00:00Z)", end: "To* (2026-02-01T00:00:00Z)"}
+  - camera.image: GET /camera_proxy/{entity_id}
+    name: Get the image of a camera
+    fields: {entity_id: Camera (camera.door)}
+    response: binary
+  - config.get: GET /config
+    name: Get the configuration

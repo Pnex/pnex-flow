@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "id": "airtable",
+  "name": "Airtable",
+  "info": "Works with the records of Airtable.\n\nThe base id is in the address of the base: `airtable.com/<base id>/...`. Make a personal access token with the scopes `data.records:read`, `data.records:write` and `schema.bases:read`.",
+  "source": [
+    {
+      "url": "https://airtable.com/developers/web/api/list-records",
+      "license": "Airtable Terms of Service, https://www.airtable.com/company/tos"
+    },
+    {
+      "url": "https://airtable.com/developers/web/api/authentication",
+      "license": "Airtable Terms of Service, https://www.airtable.com/company/tos"
+    }
+  ],
+  "hosts": ["api.airtable.com"],
+  "baseUrl": "https://api.airtable.com/v0",
+  "color": "#f7e39d",
+  "icon": "db.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "record.list",
+      "name": "List the records",
+      "method": "GET",
+      "path": "/{baseId}/{table}",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "filterByFormula", "label": "Formula", "in": "query", "placeholder": "{State}='Open'"},
+        {"name": "view", "label": "View", "in": "query"},
+        {"name": "cellFormat", "label": "Format of the values", "in": "query", "options": ["json", "string"]},
+        {"name": "timeZone", "label": "Time zone", "in": "query"},
+        {"name": "userLocale", "label": "Language", "in": "query"}
+      ],
+      "result": "records",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "offset"}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "record.get",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/{baseId}/{table}/{recordId}",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "recordId", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "record.create",
+      "name": "Create a record",
+      "method": "POST",
+      "path": "/{baseId}/{table}",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "fields", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"Name\":\"Ann\"}"},
+        {"name": "typecast", "label": "Convert the texts", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Update a record",
+      "method": "PATCH",
+      "path": "/{baseId}/{table}/{recordId}",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "recordId", "label": "Record id", "in": "path", "required": true},
+        {"name": "fields", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"Name\":\"Ann\"}"},
+        {"name": "typecast", "label": "Convert the texts", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "record.upsert",
+      "name": "Create or update records",
+      "method": "PATCH",
+      "path": "/{baseId}/{table}",
+      "info": "10 records maximum. The key fields say if a record exists.",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {
+          "name": "records",
+          "label": "Records",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"fields\":{\"Name\":\"Ann\"}}]"
+        },
+        {
+          "name": "performUpsert_fieldsToMergeOn",
+          "label": "Key fields",
+          "in": "body",
+          "key": "performUpsert.fieldsToMergeOn",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"Name\"]"
+        },
+        {"name": "typecast", "label": "Convert the texts", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record",
+      "method": "DELETE",
+      "path": "/{baseId}/{table}/{recordId}",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "recordId", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "attachment.add",
+      "name": "Attach a file",
+      "method": "POST",
+      "path": "/{baseId}/{recordId}/{field}/uploadAttachment",
+      "info": "5 MB maximum. Only for a file with a text.",
+      "fields": [
+        {"name": "baseId", "label": "Base id", "in": "path", "required": true},
+        {"name": "recordId", "label": "Record id", "in": "path", "required": true},
+        {"name": "field", "label": "Field", "in": "path", "required": true},
+        {"name": "file", "label": "Text of the file", "in": "body", "required": true, "base64": true},
+        {"name": "filename", "label": "File name", "in": "body", "required": true, "placeholder": "a.txt"},
+        {"name": "contentType", "label": "Type", "in": "body", "required": true, "placeholder": "text/plain"}
+      ]
+    },
+    {
+      "id": "base.list",
+      "name": "List the bases",
+      "method": "GET",
+      "path": "/meta/bases",
+      "fields": [],
+      "result": "bases",
+      "pagination": {"next": {"cursor": {"param": "offset", "path": "offset"}}}
+    },
+    {
+      "id": "base.schema",
+      "name": "List the tables of a base",
+      "method": "GET",
+      "path": "/meta/bases/{baseId}/tables",
+      "fields": [{"name": "baseId", "label": "Base id", "in": "path", "required": true}],
+      "result": "tables"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+id: outlook
+name: Outlook
+info: |-
+  Works with the mail and the calendar of Microsoft 365 and Outlook.com.
+
+  Register an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+color: "#a9c8f5"
+icon: envelope.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Mail.ReadWrite, Mail.Send, Calendars.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+operations:
+  - mail.send: POST /me/sendMail
+    name: Send an email
+    body: {Message: {"@odata.type": "#microsoft.graph.message"}}
+    fields:
+      Message.subject: Subject*
+      Message.body.contentType: {label: Format of the text, type: string, options: [text, html], default: text}
+      Message.body.content: Text*
+      Message.toRecipients: 'To* ([{"emailAddress":{"address":"ann@example.com"}}])'
+      Message.ccRecipients: 'Copy to ([{"emailAddress":{"address":"bob@example.com"}}])'
+      SaveToSentItems: Keep a copy
+  - mail.list: GET /me/messages
+    name: List the messages
+    info: The filter uses the OData language.
+    fields: {$filter: {label: Filter, name: filter, placeholder: isRead eq false}, $search: {label: Search text, name: search, placeholder: '"from:ann"'}, $select: {label: Properties, name: select, placeholder: "subject,from,receivedDateTime"}}
+    list: value
+    pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 100}
+  - mail.get: GET /me/messages/{message-id}
+    name: Get a message
+    fields: {message-id: Message id, $select: {label: Properties, name: select, placeholder: "subject,body"}}
+  - mail.update: PATCH /me/messages/{message-id}
+    name: Mark a message
+    body: {"@odata.type": "#microsoft.graph.message"}
+    fields: {message-id: Message id, isRead: Read, categories: 'Categories (["Orders"])'}
+  - mail.delete: DELETE /me/messages/{message-id}
+    name: Delete a message
+    fields: {message-id: Message id}
+  - event.create: POST /me/events
+    name: Create an event
+    body: {"@odata.type": "#microsoft.graph.event"}
+    fields:
+      subject: Title*
+      start.dateTime: Start* (2026-01-31T14:00:00)
+      start.timeZone: Time zone of the start* (Europe/Paris)
+      end.dateTime: End* (2026-01-31T15:00:00)
+      end.timeZone: Time zone of the end* (Europe/Paris)
+      body.content: Text
+      location.displayName: Place
+      attendees: 'Guests ([{"emailAddress":{"address":"ann@example.com"},"type":"required"}])'
+      isOnlineMeeting: Online meeting
+  - event.list: GET /me/calendarView
+    name: List the events between two times
+    fields: {startDateTime: "Start (2026-01-01T00:00:00Z)", endDateTime: "End (2026-02-01T00:00:00Z)", $select: {label: Properties, name: select, placeholder: "subject,start,end"}}
+    list: value
+    pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 100}
+  - event.get: GET /me/events/{event-id}
+    name: Get an event
+    fields: {event-id: Event id}
+  - event.delete: DELETE /me/events/{event-id}
+    name: Delete an event
+    fields: {event-id: Event id}

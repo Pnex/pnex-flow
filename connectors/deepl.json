@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "id": "deepl",
+  "name": "DeepL",
+  "info": "Translates and improves texts with DeepL.\n\nA key of the free plan ends with `:fx` and uses the host `api-free.deepl.com`.",
+  "source": [
+    {"url": "https://raw.githubusercontent.com/DeepL/openapi/2b5e50f83888960923bf7c842e75ef2dbf309e96/openapi.yaml", "license": "MIT"},
+    {"url": "https://developers.deepl.com/docs/getting-started/auth", "license": "DeepL API Terms, https://www.deepl.com/en/pro-license"}
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [{"name": "host", "label": "Plan", "options": ["api-free.deepl.com", "api.deepl.com"], "default": "api-free.deepl.com"}],
+  "color": "#a9c8f5",
+  "icon": "comment.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Authorization": "DeepL-Auth-Key {token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "text.translate",
+      "name": "Translate texts",
+      "method": "POST",
+      "path": "/v2/translate",
+      "fields": [
+        {"name": "text", "label": "Texts", "in": "body", "type": "json", "required": true, "placeholder": "[\"Hello\"]"},
+        {"name": "target_lang", "label": "Language", "in": "body", "required": true, "placeholder": "FR"},
+        {"name": "source_lang", "label": "Language of the texts", "in": "body", "placeholder": "EN"},
+        {"name": "formality", "label": "Formality", "in": "body", "options": ["default", "more", "less", "prefer_more", "prefer_less"]},
+        {"name": "context", "label": "Context", "in": "body"},
+        {"name": "glossary_id", "label": "Glossary id", "in": "body"}
+      ],
+      "result": "translations"
+    },
+    {
+      "id": "text.improve",
+      "name": "Improve texts",
+      "method": "POST",
+      "path": "/v2/write/rephrase",
+      "fields": [
+        {"name": "text", "label": "Texts", "in": "body", "type": "json", "required": true, "placeholder": "[\"Hello\"]"},
+        {
+          "name": "target_lang",
+          "label": "Language",
+          "in": "body",
+          "options": ["de", "en", "en-GB", "en-US", "es", "fr", "it", "ja", "ko", "pt", "pt-BR", "pt-PT", "zh", "zh-Hans"],
+          "placeholder": "en-US"
+        },
+        {
+          "name": "writing_style",
+          "label": "Style",
+          "in": "body",
+          "options": ["academic", "business", "casual", "default", "simple", "prefer_academic", "prefer_business", "prefer_casual", "prefer_simple"]
+        },
+        {
+          "name": "tone",
+          "label": "Tone",
+          "in": "body",
+          "options": [
+            "confident",
+            "default",
+            "diplomatic",
+            "enthusiastic",
+            "friendly",
+            "prefer_confident",
+            "prefer_diplomatic",
+            "prefer_enthusiastic",
+            "prefer_friendly"
+          ]
+        }
+      ],
+      "result": "improvements"
+    },
+    {"id": "glossary.list", "name": "List the glossaries", "method": "GET", "path": "/v3/glossaries", "fields": [], "result": "glossaries"},
+    {"id": "usage.get", "name": "Get the usage of the key", "method": "GET", "path": "/v2/usage", "fields": []}
+  ]
+}

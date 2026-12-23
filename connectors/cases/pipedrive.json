@@ -1,0 +1,179 @@
+[
+  {
+    "operation": "deal.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "value": {"type": "num", "value": "7"},
+      "currency": {"type": "str", "value": "currency é&1"},
+      "person_id": {"type": "num", "value": "7"},
+      "org_id": {"type": "num", "value": "7"},
+      "stage_id": {"type": "num", "value": "7"},
+      "owner_id": {"type": "num", "value": "7"},
+      "expected_close_date": {"type": "str", "value": "expected_close_date é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/deals",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "value": 7,
+      "currency": "currency é&1",
+      "person_id": 7,
+      "org_id": 7,
+      "stage_id": 7,
+      "owner_id": 7,
+      "expected_close_date": "expected_close_date é&1",
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {"operation": "deal.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v2/deals/7", "query": []},
+  {
+    "operation": "deal.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "value": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "open"},
+      "stage_id": {"type": "num", "value": "7"},
+      "lost_reason": {"type": "str", "value": "lost_reason é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/deals/7",
+    "query": [],
+    "body": {"title": "title é&1", "value": 7, "status": "open", "stage_id": 7, "lost_reason": "lost_reason é&1", "custom_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "deal.list",
+    "fields": {
+      "status": {"type": "str", "value": "status é&1"},
+      "person_id": {"type": "num", "value": "7"},
+      "org_id": {"type": "num", "value": "7"},
+      "stage_id": {"type": "num", "value": "7"},
+      "updated_since": {"type": "str", "value": "updated_since é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/deals",
+    "query": [
+      ["status", "status é&1"],
+      ["person_id", "7"],
+      ["org_id", "7"],
+      ["stage_id", "7"],
+      ["updated_since", "updated_since é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "deal.search",
+    "fields": {
+      "term": {"type": "str", "value": "term é&1"},
+      "status": {"type": "str", "value": "open"},
+      "exact_match": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v2/deals/search",
+    "query": [["term", "term é&1"], ["status", "open"], ["exact_match", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "person.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "phones": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "org_id": {"type": "num", "value": "7"},
+      "owner_id": {"type": "num", "value": "7"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/persons",
+    "query": [],
+    "body": {"name": "name é&1", "emails": ["é", {"a": 1}], "phones": ["é", {"a": 1}], "org_id": 7, "owner_id": 7, "custom_fields": {"a": ["é", 1]}}
+  },
+  {"operation": "person.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v2/persons/7", "query": []},
+  {
+    "operation": "person.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "phones": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "org_id": {"type": "num", "value": "7"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/persons/7",
+    "query": [],
+    "body": {"name": "name é&1", "emails": ["é", {"a": 1}], "phones": ["é", {"a": 1}], "org_id": 7, "custom_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "person.search",
+    "fields": {"term": {"type": "str", "value": "term é&1"}, "exact_match": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v2/persons/search",
+    "query": [["term", "term é&1"], ["exact_match", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "organization.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "owner_id": {"type": "num", "value": "7"},
+      "address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "website": {"type": "str", "value": "website é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/organizations",
+    "query": [],
+    "body": {"name": "name é&1", "owner_id": 7, "address": {"a": ["é", 1]}, "website": "website é&1", "custom_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "organization.search",
+    "fields": {"term": {"type": "str", "value": "term é&1"}, "exact_match": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v2/organizations/search",
+    "query": [["term", "term é&1"], ["exact_match", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "activity.create",
+    "fields": {
+      "subject": {"type": "str", "value": "subject é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "due_date": {"type": "str", "value": "due_date é&1"},
+      "due_time": {"type": "str", "value": "due_time é&1"},
+      "duration": {"type": "str", "value": "duration é&1"},
+      "deal_id": {"type": "num", "value": "7"},
+      "org_id": {"type": "num", "value": "7"},
+      "note": {"type": "str", "value": "note é&1"},
+      "done": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v2/activities",
+    "query": [],
+    "body": {
+      "subject": "subject é&1",
+      "type": "type é&1",
+      "due_date": "due_date é&1",
+      "due_time": "due_time é&1",
+      "duration": "duration é&1",
+      "deal_id": 7,
+      "org_id": 7,
+      "note": "note é&1",
+      "done": true
+    }
+  },
+  {
+    "operation": "note.create",
+    "fields": {
+      "content": {"type": "str", "value": "content é&1"},
+      "deal_id": {"type": "num", "value": "7"},
+      "person_id": {"type": "num", "value": "7"},
+      "org_id": {"type": "num", "value": "7"},
+      "lead_id": {"type": "str", "value": "lead_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/notes",
+    "query": [],
+    "body": {"content": "content é&1", "deal_id": 7, "person_id": 7, "org_id": 7, "lead_id": "lead_id é&1"}
+  }
+]

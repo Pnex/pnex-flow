@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "id": "microsoft-todo",
+  "name": "Microsoft To Do",
+  "info": "Works with the lists and the tasks of Microsoft To Do.\n\nRegister an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#a9c8f5",
+  "icon": "status.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Tasks.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/me/todo/lists/{list_id}/tasks",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "body_content", "label": "Text", "in": "body", "key": "body.content"},
+        {
+          "name": "dueDateTime_dateTime",
+          "label": "Due date",
+          "in": "body",
+          "key": "dueDateTime.dateTime",
+          "placeholder": "2026-01-31T00:00:00"
+        },
+        {
+          "name": "dueDateTime_timeZone",
+          "label": "Time zone of the due date",
+          "in": "body",
+          "key": "dueDateTime.timeZone",
+          "placeholder": "Europe/Paris"
+        },
+        {"name": "importance", "label": "Importance", "in": "body", "options": ["low", "normal", "high"]}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.todoTask"}
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PATCH",
+      "path": "/me/todo/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "body",
+          "options": ["notStarted", "inProgress", "completed", "waitingOnOthers", "deferred"]
+        },
+        {"name": "importance", "label": "Importance", "in": "body", "options": ["low", "normal", "high"]}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.todoTask"}
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/me/todo/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/me/todo/lists/{list_id}/tasks",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "status ne 'completed'"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/me/todo/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists",
+      "method": "GET",
+      "path": "/me/todo/lists",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "list.create",
+      "name": "Create a list",
+      "method": "POST",
+      "path": "/me/todo/lists",
+      "fields": [{"name": "displayName", "label": "Name", "in": "body", "required": true}],
+      "body": {"@odata.type": "#microsoft.graph.todoTaskList"}
+    }
+  ]
+}

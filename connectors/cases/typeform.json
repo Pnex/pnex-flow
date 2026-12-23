@@ -1,0 +1,42 @@
+[
+  {
+    "operation": "form.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}, "workspace_id": {"type": "str", "value": "workspace_id é&1"}},
+    "method": "GET",
+    "path": "/forms",
+    "query": [["search", "search é&1"], ["workspace_id", "workspace_id é&1"], ["page_size", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "form.get",
+    "fields": {"form_id": {"type": "str", "value": "form_id é&1"}},
+    "method": "GET",
+    "path": "/forms/form_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "response.list",
+    "fields": {
+      "form_id": {"type": "str", "value": "form_id é&1"},
+      "since": {"type": "str", "value": "since é&1"},
+      "until": {"type": "str", "value": "until é&1"},
+      "query": {"type": "str", "value": "query é&1"}
+    },
+    "method": "GET",
+    "path": "/forms/form_id%20%C3%A9%261/responses",
+    "query": [["since", "since é&1"], ["until", "until é&1"], ["query", "query é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "response.delete",
+    "fields": {"form_id": {"type": "str", "value": "form_id é&1"}, "included_response_ids": {"type": "str", "value": "included_response_ids é&1"}},
+    "method": "DELETE",
+    "path": "/forms/form_id%20%C3%A9%261/responses",
+    "query": [["included_response_ids", "included_response_ids é&1"]]
+  },
+  {
+    "operation": "form.delete",
+    "fields": {"form_id": {"type": "str", "value": "form_id é&1"}},
+    "method": "DELETE",
+    "path": "/forms/form_id%20%C3%A9%261",
+    "query": []
+  }
+]
