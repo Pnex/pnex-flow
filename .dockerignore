@@ -1,0 +1,27 @@
+# Only what the build of the image reads.
+*
+!.cargo
+!3rd-party/node-red
+!3rd-party/node-red-nodes
+!Cargo.lock
+!Cargo.toml
+!LICENSE
+!NOTICE
+!build.rs
+!connectors
+!crates
+!node-plugins
+!pnex-flow*.toml
+!rust-toolchain.toml
+!scripts/stage-package.py
+!src
+!ui
+# The image builds these files itself.
+3rd-party/node-red/node_modules
+3rd-party/node-red/packages/node_modules/@node-red/editor-client/public
+ui/dist
+ui/engine
+ui/node_modules
+ui/target
+ui/assets/tailwind.css
+**/.git

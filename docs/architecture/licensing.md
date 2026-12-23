@@ -24,6 +24,11 @@ PNeX Flow is under the Apache License 2.0, as EdgeLinkd and Node-RED are. We kee
 | Encoding tables | iconv-lite | MIT | the MIT notice in the generated tables |
 | Template renderer (`crates/core/src/text/mustache.rs`) | mustache.js | MIT | the MIT notice in the file |
 | Timers and `console` of the scripts (`function/host_globals.rs`) | `rquickjs-extra`, Emile Fugulin | Apache-2.0 | the notice in the file |
+| Desktop application: Dioxus, `tao`, `wry`, `muda` | their authors | MIT or Apache-2.0 | `Cargo.lock` of `ui/` |
+| WebKitGTK, GTK 3 (Linux) | their authors | LGPL | not in the Bundles: the system gives them |
+| WebView2 (Windows) | Microsoft | Microsoft terms | not in the Bundles: the installer gets it |
+| Loader of the AppImage | AppImage project | MIT | not changed |
+| Base of the Docker image | Debian | the license of each package | `/usr/share/doc` in the image |
 
 ## 4. Requirements
 
@@ -40,5 +45,6 @@ PNeX Flow is under the Apache License 2.0, as EdgeLinkd and Node-RED are. We kee
 
 ## 6. Remaining work
 
+- The packages have `LICENSE` and `NOTICE`, but no list of the licenses of the Rust crates in the programs.
 - Legal check by a lawyer, if PNeX sells PNeX Flow, and before the first release with Connectors.
 - A written license from the OpenJS Foundation is the only path to a name with "Node-RED".

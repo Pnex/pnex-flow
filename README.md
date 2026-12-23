@@ -79,7 +79,17 @@ PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by 
 
 ## Quick start
 
-Download a build for Linux (`x86_64`, `aarch64`, `armv7`) or Windows (`x86_64`) from the [releases](https://github.com/Pnex/pnex-flow/releases), or build it from the source:
+**Desktop application**, for Windows, macOS and Linux: install the package from the [releases](https://github.com/Pnex/pnex-flow/releases), then open PNeX Flow. It has its own window and starts the flows. [`packaging.md`](docs/architecture/packaging.md) gives the requirements of each system.
+
+**Docker**, for `amd64` and `arm64`:
+
+```bash
+docker run -d --name pnex-flow -p 127.0.0.1:1888:1888 -v pnex-flow:/data ghcr.io/pnex/pnex-flow:<version>
+```
+
+**Danger:** set `adminAuth` before you open the port to a network. Without it, each person on the network can change the flows.
+
+**Command line**: download a build for Linux (`x86_64`, `aarch64`, `armv7`) or Windows (`x86_64`) from the [releases](https://github.com/Pnex/pnex-flow/releases), or build it from the source:
 
 ```bash
 git clone --recursive git@github.com:Pnex/pnex-flow.git
@@ -98,6 +108,7 @@ Without a command, `pnex-flow` runs with the default options. To set the options
 | `--headless` | no editors and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
 | `--bind <ADDR>` | address of the editor, the admin API and the node routes (default: `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`) |
 | `--threads <N>` | threads that run the flows (default: `runtime.threads` of `pnex-flow.toml`, else 1). More threads give more requests per second and use more CPU and memory |
+| `--stop-with-stdin` | stops when the standard input closes, and uses the user directory alone (for the desktop application) |
 | `-u, --user-dir <DIR>` | user directory (default `~/.pnex-flow`) |
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.
@@ -144,6 +155,7 @@ task pytest    # cargo build --all, then uv run pytest ./tests -v
 | [`compatibility.md`](docs/architecture/compatibility.md) | scope, spec tests, `NotSupported` |
 | [`performance.md`](docs/architecture/performance.md) | benchmarks against Node-RED: method, results, next work |
 | [`ui.md`](docs/architecture/ui.md) | the App and the Node-RED editor |
+| [`packaging.md`](docs/architecture/packaging.md) | desktop application and Docker image |
 | [`licensing.md`](docs/architecture/licensing.md) | license, attribution, trademark |
 | [`roadmap.md`](docs/architecture/roadmap.md) | what comes next |
 | [`docs/journal/`](docs/journal/) | dated records: audits, decisions, tests |

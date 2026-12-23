@@ -3,6 +3,7 @@
 | Topic | Doc |
 |---|---|
 | Lexicon | `overview.md` §2 |
+| The App as a desktop application | `packaging.md` |
 | UI rules of the target style | pnex-rust `CLAUDE.md` (UI, i18n and UI lexicon sections), pnex-rust `docs/architecture/design-system.md` |
 
 ## 1. Summary
@@ -83,6 +84,8 @@ With `adminAuth`, the App shows a login form when the runtime refuses a request 
 
 The Executions page shows the history of `executions.md`. The button **Run again** asks first: the Flow runs as it is deployed now, and its effects happen again. When the Execution cannot run again, the button is disabled and the page gives the reason. The page reads an Execution that runs each second. If the runtime answers HTTP 404, the page says that the history is off and how to enable it.
 
+The Desktop application (`packaging.md`) uses the same components. There, the settings and the token are in a file, the requests and `/comms` come from Rust, and the Editor opens in a second window. The code that differs has `cfg(target_arch = "wasm32")` or the feature `desktop`.
+
 The theme button of the Shell changes between auto, light and dark. Auto follows the setting of the operating system. The browser keeps the choice.
 
 | Route | Page | Admin API |
@@ -95,7 +98,7 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | all | Login form and logout | `GET /auth/login`, `POST /auth/token`, `POST /auth/revoke` |
 | link | Flow editor: opens the Editor at `/?editor`, or at `/?editor#flow/<id>` | none |
 
-The App copies the Primitives of pnex-rust (D13). A change to a Primitive goes into pnex-rust first, then into `ui/`. The texts are in `ui/locales/en-US.ftl` and `fr-FR.ftl`, with the same keys (test `locales_have_the_same_keys`).
+The App copies the Primitives of pnex-rust (D13). A change to a Primitive goes into pnex-rust first, then into `ui/`. The texts are in `ui/locales/en-US.ftl` and `fr-FR.ftl`, with the same keys (test `locales_have_the_same_keys`). The texts of the Desktop application are in `desktop-en-US.ftl` and `desktop-fr-FR.ftl`, out of the web build.
 
 To work on the App:
 
@@ -131,6 +134,7 @@ To work on the App:
 | `ui/src/connector.rs` | Form model of the Connectors |
 | `ui/src/auth.rs` | Session of `adminAuth`: token, login form, logout |
 | `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
+| `ui/src/native.rs`, `desktop.rs`, `engine.rs` | Desktop application (`packaging.md`) |
 | `ui/src/pages/` | Shell, Flows, Nodes, Executions, flow editor |
 | `ui/src/components/` | Primitives copied from pnex-rust |
 

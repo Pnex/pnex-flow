@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `connectors-catalog.md`, `ai.md`, `executions.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `connectors-catalog.md`, `ai.md`, `executions.md`, `packaging.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -37,6 +37,7 @@ This section is the project lexicon. All the docs use these words with these mea
 - **Hook**: a handler that the runtime calls at one point of the Msg path, as Upstream `RED.hooks` (`crates/core/src/runtime/hooks.rs`).
 - **Storage**: the files of the user directory that keep the Flows, the Credentials, the settings, the sessions and the library, as Upstream `localfilesystem` (`crates/core/src/runtime/storage/`).
 - **Project**: a git repository in `<userDir>/projects/<name>` that holds the Flows file and the Credentials file. When a Project is active, the Flows come from it.
+- **Desktop application**: the App as a native program, which starts its own runtime (`packaging.md`).
 - **Node-RED log**: the log of the Nodes and of the Engine, filtered by the `logging` settings, as Upstream `@node-red/util/lib/log.js` (`crates/core/src/runtime/red_log.rs`).
 
 ```mermaid
@@ -67,7 +68,7 @@ flowchart LR
 | `crates/web/` | Admin API and Editor server (axum) |
 | `crates/macro/` | `#[flow_node]` and `#[global_node]`: Node self-registration |
 | `crates/pymod/` | `pnex_flow_pymod`: the Python extension that the Spec tests use |
-| `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
+| `ui/` | the App: Dioxus 0.8, for the web and the desktop, separate workspace (`ui.md`, `packaging.md`) |
 | `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`), databases and mail (`databases.md`), AI (`ai.md`) |
 | `tests/` | the Spec tests (pytest) |
 | `3rd-party/node-red` | Upstream, git submodule, v5.0.12 |
@@ -404,7 +405,15 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D52 A Manifest says when a service omits an empty list**: the property `omitsEmpty` of the pages (`connectors.md`).
 
-Next free number: **D53**.
+- **D60 The Desktop application is the App with Dioxus desktop**: one UI crate serves the web and the desktop. pnex-rust does the same (`packaging.md`).
+
+- **D61 The runtime of the Desktop application is a child process**: the program is the one of the command line. It stops with the Desktop application (`packaging.md`).
+
+- **D62 One writer for a user directory with the Desktop application**: `run --stop-with-stdin` takes the user directory for itself (`packaging.md`).
+
+- **D63 The Docker image is Debian slim with a user that is not root** (`packaging.md`).
+
+Next free number: **D64**.
 
 ## 6. Remaining work
 

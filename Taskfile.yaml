@@ -42,6 +42,20 @@ tasks:
       # Cargo does not watch ui/dist when it was missing in the last build.
       - touch ../build.rs
 
+  desktop:
+    desc: Build the desktop application for this system (ui/dist/desktop)
+    cmds:
+      - task: ui
+      - cargo build --release --features full --bin pnex-flow
+      - python3 scripts/stage-package.py target/release/pnex-flow{{exeExt}} ui/engine
+      - cd ui && $HOME/.cargo/bin/dx bundle --platform desktop --release --no-default-features --features desktop --out-dir dist/desktop {{if eq OS "linux"}}--package-types deb --package-types appimage{{end}}
+      - '{{if eq OS "linux"}}scripts/slim-appimage.sh ui/dist/desktop/*.AppImage{{end}}'
+
+  docker:
+    desc: Build the Docker image pnex-flow for this processor
+    cmds:
+      - docker build --build-arg GIT_HASH=$(git rev-parse --short HEAD) -t pnex-flow .
+
   test:
     desc: Rust tests (full set)
     cmds:
