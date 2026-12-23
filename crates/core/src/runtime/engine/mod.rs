@@ -75,6 +75,9 @@ impl WeakEngine {
     }
 }
 
+/// Writes the content of the credentials file.
+type CredentialsWriter = Arc<dyn Fn(&serde_json::Value) -> crate::Result<()> + Send + Sync>;
+
 struct InnerEngine {
     shutdown: tokio::sync::RwLock<bool>,
     stop_token: tokio::sync::RwLock<CancellationToken>,
@@ -102,6 +105,9 @@ struct InnerEngine {
     flows_hash: tokio::sync::RwLock<Vec<u8>>,
     /// Node credentials (upstream `runtime/lib/nodes/credentials.js`), kept out of the flows.
     credentials: std::sync::Mutex<Credentials>,
+    /// Where the runtime saves the credentials that it changes itself. The lock also keeps the
+    /// writes in order.
+    credentials_writer: std::sync::Mutex<Option<CredentialsWriter>>,
     /// The nodes that the running redeploy removes: Node-RED closes them with `removed = true`.
     removed_nodes: std::sync::Mutex<std::collections::HashSet<ElementId>>,
     /// The parsed configuration of the running flows (upstream `activeFlowConfig`).
@@ -184,9 +190,9 @@ impl Engine {
         project_key: Option<Option<String>>,
         elcfg: Option<&config::Config>,
     ) -> Credentials {
-        let reg = reg.clone();
+        let types = reg.clone();
         let mut credentials = Credentials::new(Arc::new(RuntimeSettings::from_config(elcfg)))
-            .with_node_type_check(move |node_type| reg.get(node_type).is_some());
+            .with_node_type_check(move |node_type| types.get(node_type).is_some());
         credentials.set_project_key(project_key);
         if let Err(e) = credentials.load(stored) {
             log::error!("Error loading credentials: {e}. The credentials are reset: enter them again and deploy.");
@@ -278,6 +284,7 @@ impl Engine {
                 event_bus: EngineEventBus::new(100),
                 flows_hash: tokio::sync::RwLock::new(flows_hash.clone()),
                 credentials: std::sync::Mutex::new(credentials),
+                credentials_writer: Default::default(),
 
                 #[cfg(any(test, feature = "pymod"))]
                 final_msgs_rx: MsgUnboundedReceiverHolder::new(final_msgs_channel.1),
@@ -310,7 +317,36 @@ impl Engine {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => serde_json::json!({}),
             Err(e) => return Err(e.into()),
         };
-        Self::with_json_and_credentials(reg, json, credentials, elcfg)
+        let engine = Self::with_json_and_credentials(reg, json, credentials, elcfg)?;
+        engine.set_credentials_writer(move |credentials| {
+            let text = serde_json::to_string_pretty(credentials)?;
+            Ok(crate::utils::write_file_atomic(&cred_path, text.as_bytes())?)
+        });
+        Ok(engine)
+    }
+
+    /// Set where the runtime saves the credentials that it changes itself (an OAuth2 token).
+    /// [`Engine::with_flows_file`] sets `flows_cred.json`.
+    pub fn set_credentials_writer(
+        &self,
+        writer: impl Fn(&serde_json::Value) -> crate::Result<()> + Send + Sync + 'static,
+    ) {
+        *self.inner.credentials_writer.lock().expect("credentials writer lock") = Some(Arc::new(writer));
+    }
+
+    /// Write the credentials when they changed, one write at a time. After an error the next
+    /// call writes them again.
+    pub fn write_credentials_if_dirty(
+        &self,
+        write: impl FnOnce(&serde_json::Value) -> crate::Result<()>,
+    ) -> crate::Result<()> {
+        let _in_order = self.inner.credentials_writer.lock().expect("credentials writer lock");
+        self.write_credentials(write)
+    }
+
+    fn write_credentials(&self, write: impl FnOnce(&serde_json::Value) -> crate::Result<()>) -> crate::Result<()> {
+        let Some(credentials) = self.export_credentials_if_dirty()? else { return Ok(()) };
+        write(&credentials).inspect_err(|_| self.inner.credentials.lock().expect("credentials lock").set_dirty())
     }
 
     /// The content to write to the credentials file, when the credentials changed since the last

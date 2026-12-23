@@ -449,6 +449,11 @@ impl Credentials {
         self.cache.insert(id, Value::Object(saved));
     }
 
+    /// The credentials must go to the storage again (a write failed).
+    pub fn set_dirty(&mut self) {
+        self.dirty = true;
+    }
+
     pub fn dirty(&self) -> bool {
         self.dirty
     }

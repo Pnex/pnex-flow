@@ -297,6 +297,13 @@ impl WebServer {
             *eng = Some(std::sync::Arc::new(engine_inner));
         }
 
+        // With Projects, the credentials that the runtime changes go to the active project.
+        if let Some(storage) = self.state.storage.clone().filter(|s| s.projects().is_some())
+            && let Some(engine) = self.state.engine.read().await.as_ref()
+        {
+            engine.set_credentials_writer(move |credentials| Ok(storage.save_credentials(credentials)?));
+        }
+
         // Start event listeners and debug listeners
         self.state.start_event_listeners(cancel_token).await;
 

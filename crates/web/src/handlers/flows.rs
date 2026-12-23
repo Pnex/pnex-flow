@@ -43,16 +43,15 @@ async fn save_flows_to_file(flows: &[Value], file_path: &StdPath) -> anyhow::Res
 
 /// Write `flows_cred.json` beside the flows file when the deploy changed the credentials.
 async fn save_credentials(state: &WebState, flows_path: &StdPath) -> anyhow::Result<()> {
-    let exported = match state.engine.read().await.as_ref() {
-        Some(engine) => engine.export_credentials_if_dirty()?,
-        None => None,
-    };
-    if let Some(credentials) = exported {
-        let path = pnex_flow_core::runtime::credentials::credentials_file_path(flows_path);
-        let text = serde_json::to_string_pretty(&credentials)?;
-        tokio::task::spawn_blocking(move || pnex_flow_core::utils::write_file_atomic(&path, text.as_bytes())).await??;
-    }
-    Ok(())
+    let Some(engine) = state.engine.read().await.clone() else { return Ok(()) };
+    let path = pnex_flow_core::runtime::credentials::credentials_file_path(flows_path);
+    tokio::task::spawn_blocking(move || {
+        engine.write_credentials_if_dirty(|credentials| {
+            let text = serde_json::to_string_pretty(credentials)?;
+            Ok(pnex_flow_core::utils::write_file_atomic(&path, text.as_bytes())?)
+        })
+    })
+    .await?
 }
 
 /// The flows file path, or an error.
@@ -141,15 +140,20 @@ async fn set_project_flows(
         .await
         .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
         .map_err(ApiError::from)?;
-    let exported = match state.engine.read().await.as_ref() {
-        Some(engine) => engine.export_credentials_if_dirty()?,
-        None => None,
-    };
-    if let Some(credentials) = exported {
-        tokio::task::spawn_blocking(move || storage.save_credentials(&credentials))
-            .await
-            .map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))?
-            .map_err(ApiError::from)?;
+    if let Some(engine) = state.engine.read().await.clone() {
+        let mut failed = None;
+        let written = tokio::task::spawn_blocking(move || {
+            engine
+                .write_credentials_if_dirty(|credentials| {
+                    storage.save_credentials(credentials).map_err(|e| {
+                        let text = e.to_string();
+                        failed = Some(e);
+                        anyhow::anyhow!(text)
+                    })
+                })
+                .map_err(|e| failed.map_or_else(|| ApiError::from(e), ApiError::from))
+        });
+        written.await.map_err(|e| ApiError::bad_request("unexpected_error", e.to_string()))??;
     }
     let rev = current_rev(state).await;
     state.comms.send_deploy_notification(true, Some(&rev)).await;
