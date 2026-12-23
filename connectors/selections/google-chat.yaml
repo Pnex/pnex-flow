@@ -1,0 +1,47 @@
+id: google-chat
+name: Google Chat
+info: |-
+  Works with the spaces and the messages of Google Chat.
+
+  Enable the Google Chat API in the Google Cloud project of the client id and configure the Chat app. It needs a Google Workspace account. A space is `spaces/` and its id.
+spec: {url: "https://chat.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [chat.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://chat.googleapis.com/v1
+color: "#c8e6c0"
+icon: comment.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/chat.messages", "https://www.googleapis.com/auth/chat.spaces", "https://www.googleapis.com/auth/chat.memberships"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 1000, omitsEmpty: true}
+operations:
+  - message.send: POST /v1/{parent}/messages
+    name: Send a message
+    info: "For an answer in a thread, give the name of the thread and `REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD`."
+    fields: {parent: {label: Space, name: space, slashes: true, placeholder: spaces/AAAA}, text: Text*, thread.name: {label: Thread, name: thread, placeholder: spaces/AAAA/threads/BBBB}, messageReplyOption: {label: Reply, name: reply}}
+  - message.list: GET /v1/{parent}/messages
+    name: List the messages of a space
+    fields: {parent: {label: Space, name: space, slashes: true, placeholder: spaces/AAAA}, filter: 'Filter (createTime > "2026-01-31T00:00:00Z")', orderBy: Sort by (createTime desc)}
+    list: messages
+  - message.get: GET /v1/{name}
+    name: Get a message
+    fields: {name: {label: Message, name: message, slashes: true, placeholder: spaces/AAAA/messages/BBBB}}
+  - message.delete: DELETE /v1/{name}
+    name: Delete a message
+    fields: {name: {label: Message, name: message, slashes: true, placeholder: spaces/AAAA/messages/BBBB}}
+  - reaction.add: POST /v1/{parent}/reactions
+    name: Add a reaction
+    fields: {parent: {label: Message, name: message, slashes: true, placeholder: spaces/AAAA/messages/BBBB}, emoji.unicode: Emoji*}
+  - space.list: GET /v1/spaces
+    name: List the spaces
+    fields: {filter: 'Filter (spaceType = "SPACE")'}
+    list: spaces
+  - space.create: POST /v1/spaces
+    name: Create a space
+    body: {spaceType: SPACE}
+    fields: {displayName: Name*, spaceDetails.description: Text}
+  - member.list: GET /v1/{parent}/members
+    name: List the members of a space
+    fields: {parent: {label: Space, name: space, slashes: true, placeholder: spaces/AAAA}}
+    list: memberships

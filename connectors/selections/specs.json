@@ -167,12 +167,44 @@
    "version": "v1 20261214"
   }
  ],
+ "google-analytics": [
+  {
+   "date": "2026-12-23",
+   "sha256": "cb2a6f32f76c1e1decb3dd70fa07b7bdc36f9a4a2d26ff52c9aca930e886d816",
+   "url": "https://analyticsdata.googleapis.com/$discovery/rest?version=v1beta",
+   "version": "v1beta 20261216"
+  }
+ ],
+ "google-bigquery": [
+  {
+   "date": "2026-12-23",
+   "sha256": "e93efc633d9098503584dd9f359e8b4510c1b4b59c1ee2add370e2e7ca6fbf68",
+   "url": "https://www.googleapis.com/discovery/v1/apis/bigquery/v2/rest",
+   "version": "v2 20261203"
+  }
+ ],
  "google-calendar": [
   {
    "date": "2026-12-23",
    "sha256": "4dc9a6f7ea062e3a464c8694b2c4b6cf475d3a87d2acace18551f2f13d3e70e3",
    "url": "https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest",
    "version": "v3 20261216"
+  }
+ ],
+ "google-chat": [
+  {
+   "date": "2026-12-23",
+   "sha256": "756cb3c3415b4a21dffbec582230039ef904215100d0bf3fc3e20af9c9a0f546",
+   "url": "https://chat.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261217"
+  }
+ ],
+ "google-cloud-storage": [
+  {
+   "date": "2026-12-23",
+   "sha256": "71c50c2bdcf928c9179242aa13385607c5a11e2dbd4adb61ec737440667821dd",
+   "url": "https://www.googleapis.com/discovery/v1/apis/storage/v1/rest",
+   "version": "v1 20261215"
   }
  ],
  "google-contacts": [
@@ -183,12 +215,36 @@
    "version": "v1 20261220"
   }
  ],
+ "google-docs": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ad9dac0005dc6076f8a621be550347127ac15ae20b6db33634bc596aace58d02",
+   "url": "https://docs.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261217"
+  }
+ ],
  "google-drive": [
   {
    "date": "2026-12-23",
    "sha256": "1b3c9dbc83b7346b06f65eb7de8d113f4dfa8668c14d7d86c1fa9e8e20adac2a",
    "url": "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest",
    "version": "v3 20261215"
+  }
+ ],
+ "google-forms": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f68a9a508dbea709e35e1305996aca74d4719f36809929ce29d06effc12c321e",
+   "url": "https://forms.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261216"
+  }
+ ],
+ "google-slides": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6a6c52db52b25db32ca4d7bd3b314bf0b22c659ba5780709ce99c1da2a28e0df",
+   "url": "https://slides.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261217"
   }
  ],
  "google-tasks": [

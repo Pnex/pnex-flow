@@ -1,0 +1,33 @@
+[
+  {
+    "operation": "document.create",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "POST",
+    "path": "/v1/documents",
+    "query": [],
+    "body": {"title": "title é&1"}
+  },
+  {
+    "operation": "document.get",
+    "fields": {
+      "documentId": {"type": "str", "value": "documentId é&1"},
+      "includeTabsContent": {"type": "bool", "value": "true"},
+      "suggestionsViewMode": {"type": "str", "value": "DEFAULT_FOR_CURRENT_ACCESS"}
+    },
+    "method": "GET",
+    "path": "/v1/documents/documentId%20%C3%A9%261",
+    "query": [["includeTabsContent", "true"], ["suggestionsViewMode", "DEFAULT_FOR_CURRENT_ACCESS"]]
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "documentId": {"type": "str", "value": "documentId é&1"},
+      "requests": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "writeControl_requiredRevisionId": {"type": "str", "value": "writeControl_requiredRevisionId é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/documents/documentId%20%C3%A9%261:batchUpdate",
+    "query": [],
+    "body": {"requests": ["é", {"a": 1}], "writeControl": {"requiredRevisionId": "writeControl_requiredRevisionId é&1"}}
+  }
+]

@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "id": "google-cloud-storage",
+  "name": "Google Cloud Storage",
+  "info": "Works with the buckets and the files of Google Cloud Storage.\n\nEnable the Cloud Storage API in the Google Cloud project of the client id. The user needs a role for the bucket.",
+  "source": [
+    {"url": "https://www.googleapis.com/discovery/v1/apis/storage/v1/rest", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"},
+    {"url": "https://cloud.google.com/storage/docs/json_api/v1/objects/get", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["storage.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://storage.googleapis.com/storage/v1",
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/devstorage.read_write"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "bucket.list",
+      "name": "List the buckets",
+      "method": "GET",
+      "path": "/b",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "required": true},
+        {"name": "prefix", "label": "Start of the name", "in": "query"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 1000, "omitsEmpty": true}
+    },
+    {
+      "id": "bucket.get",
+      "name": "Get a bucket",
+      "method": "GET",
+      "path": "/b/{bucket}",
+      "fields": [{"name": "bucket", "label": "Bucket", "in": "path", "required": true}]
+    },
+    {
+      "id": "object.list",
+      "name": "List the files",
+      "method": "GET",
+      "path": "/b/{bucket}/o",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "prefix", "label": "Start of the name", "in": "query", "placeholder": "folder/"},
+        {"name": "matchGlob", "label": "Pattern", "in": "query", "placeholder": "**.png"},
+        {"name": "versions", "label": "Also the old versions", "in": "query", "type": "boolean"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 1000, "omitsEmpty": true}
+    },
+    {
+      "id": "object.get",
+      "name": "Get the properties of a file",
+      "method": "GET",
+      "path": "/b/{bucket}/o/{object}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "object", "label": "File", "in": "path", "required": true, "placeholder": "folder/a.png"}
+      ]
+    },
+    {
+      "id": "object.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/b/{bucket}/o/{object}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "object", "label": "File", "in": "path", "required": true, "placeholder": "folder/a.png"}
+      ],
+      "query": {"alt": "media"},
+      "response": "binary"
+    },
+    {
+      "id": "object.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/b/{bucket}/o",
+      "baseUrl": "https://storage.googleapis.com/upload/storage/v1",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "name", "label": "File", "in": "query", "required": true, "placeholder": "folder/a.png"},
+        {"name": "content", "label": "Content", "in": "content", "type": "file", "required": true},
+        {"name": "Content_Type", "label": "Type of the file", "in": "headers", "key": "Content-Type", "placeholder": "image/png"}
+      ],
+      "query": {"uploadType": "media"}
+    },
+    {
+      "id": "object.copy",
+      "name": "Copy a file",
+      "method": "POST",
+      "path": "/b/{sourceBucket}/o/{sourceObject}/copyTo/b/{destinationBucket}/o/{destinationObject}",
+      "fields": [
+        {"name": "sourceBucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "sourceObject", "label": "File", "in": "path", "required": true, "placeholder": "folder/a.png"},
+        {"name": "destinationBucket", "label": "Bucket of the copy", "in": "path", "required": true},
+        {"name": "destinationObject", "label": "Name of the copy", "in": "path", "required": true, "placeholder": "folder/b.png"}
+      ]
+    },
+    {
+      "id": "object.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/b/{bucket}/o/{object}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket", "in": "path", "required": true},
+        {"name": "object", "label": "File", "in": "path", "required": true, "placeholder": "folder/a.png"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "operation": "report.run",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1/x"},
+      "dateRanges": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "metrics": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensionFilter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "orderBys": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "limit": {"type": "str", "value": "limit é&1"},
+      "offset": {"type": "str", "value": "offset é&1"}
+    },
+    "method": "POST",
+    "path": "/v1beta/property%20%C3%A9%261/x:runReport",
+    "query": [],
+    "body": {
+      "dateRanges": ["é", {"a": 1}],
+      "metrics": ["é", {"a": 1}],
+      "dimensions": ["é", {"a": 1}],
+      "dimensionFilter": {"a": ["é", 1]},
+      "orderBys": ["é", {"a": 1}],
+      "limit": "limit é&1",
+      "offset": "offset é&1"
+    }
+  },
+  {
+    "operation": "report.realtime",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1/x"},
+      "metrics": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensionFilter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "limit": {"type": "str", "value": "limit é&1"}
+    },
+    "method": "POST",
+    "path": "/v1beta/property%20%C3%A9%261/x:runRealtimeReport",
+    "query": [],
+    "body": {"metrics": ["é", {"a": 1}], "dimensions": ["é", {"a": 1}], "dimensionFilter": {"a": ["é", 1]}, "limit": "limit é&1"}
+  },
+  {
+    "operation": "report.pivot",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1/x"},
+      "dateRanges": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "metrics": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "pivots": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1beta/property%20%C3%A9%261/x:runPivotReport",
+    "query": [],
+    "body": {"dateRanges": ["é", {"a": 1}], "metrics": ["é", {"a": 1}], "dimensions": ["é", {"a": 1}], "pivots": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "metadata.get",
+    "fields": {"name": {"type": "str", "value": "name é&1/x"}},
+    "method": "GET",
+    "path": "/v1beta/name%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "report.check",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1/x"},
+      "metrics": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1beta/property%20%C3%A9%261/x:checkCompatibility",
+    "query": [],
+    "body": {"metrics": ["é", {"a": 1}], "dimensions": ["é", {"a": 1}]}
+  }
+]

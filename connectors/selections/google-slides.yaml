@@ -1,0 +1,34 @@
+id: google-slides
+name: Google Slides
+info: |-
+  Reads, makes and changes the presentations of Google Slides.
+
+  Enable the Google Slides API in the Google Cloud project of the client id. The presentation id is in its address, between `/d/` and `/edit`.
+spec: {url: "https://slides.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [slides.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://slides.googleapis.com/v1
+color: "#f7e39d"
+icon: template.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/presentations"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - presentation.create: POST /v1/presentations
+    name: Create a presentation
+    fields: {title: Title*}
+  - presentation.get: GET /v1/presentations/{presentationId}
+    name: Get a presentation
+    fields: {presentationId: Presentation id}
+  - presentation.update: POST /v1/presentations/{presentationId}:batchUpdate
+    name: Change a presentation
+    info: "One element for each change, for example `createSlide`, `insertText` or `replaceAllText`."
+    fields: {presentationId: Presentation id, requests: 'Changes* ([{"replaceAllText":{"containsText":{"text":"{{name}}"},"replaceText":"Ann"}}])', writeControl.requiredRevisionId: Only if the revision is}
+  - page.get: GET /v1/presentations/{presentationId}/pages/{pageObjectId}
+    name: Get a slide
+    fields: {presentationId: Presentation id, pageObjectId: {label: Slide id, name: page}}
+  - page.thumbnail: GET /v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail
+    name: Get the address of the picture of a slide
+    info: "`payload.contentUrl` is valid for 30 minutes."
+    fields: {presentationId: Presentation id, pageObjectId: {label: Slide id, name: page}, thumbnailProperties.thumbnailSize: {label: Size, name: size}}

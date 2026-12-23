@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": "google-slides",
+  "name": "Google Slides",
+  "info": "Reads, makes and changes the presentations of Google Slides.\n\nEnable the Google Slides API in the Google Cloud project of the client id. The presentation id is in its address, between `/d/` and `/edit`.",
+  "source": [
+    {"url": "https://slides.googleapis.com/$discovery/rest?version=v1", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["slides.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://slides.googleapis.com/v1",
+  "color": "#f7e39d",
+  "icon": "template.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/presentations"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "presentation.create",
+      "name": "Create a presentation",
+      "method": "POST",
+      "path": "/presentations",
+      "fields": [{"name": "title", "label": "Title", "in": "body", "required": true}]
+    },
+    {
+      "id": "presentation.get",
+      "name": "Get a presentation",
+      "method": "GET",
+      "path": "/presentations/{presentationId}",
+      "fields": [{"name": "presentationId", "label": "Presentation id", "in": "path", "required": true}]
+    },
+    {
+      "id": "presentation.update",
+      "name": "Change a presentation",
+      "method": "POST",
+      "path": "/presentations/{presentationId}:batchUpdate",
+      "info": "One element for each change, for example `createSlide`, `insertText` or `replaceAllText`.",
+      "fields": [
+        {"name": "presentationId", "label": "Presentation id", "in": "path", "required": true},
+        {
+          "name": "requests",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"replaceAllText\":{\"containsText\":{\"text\":\"{{name}}\"},\"replaceText\":\"Ann\"}}]"
+        },
+        {
+          "name": "writeControl_requiredRevisionId",
+          "label": "Only if the revision is",
+          "in": "body",
+          "key": "writeControl.requiredRevisionId"
+        }
+      ]
+    },
+    {
+      "id": "page.get",
+      "name": "Get a slide",
+      "method": "GET",
+      "path": "/presentations/{presentationId}/pages/{page}",
+      "fields": [
+        {"name": "presentationId", "label": "Presentation id", "in": "path", "required": true},
+        {"name": "page", "label": "Slide id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "page.thumbnail",
+      "name": "Get the address of the picture of a slide",
+      "method": "GET",
+      "path": "/presentations/{presentationId}/pages/{page}/thumbnail",
+      "info": "`payload.contentUrl` is valid for 30 minutes.",
+      "fields": [
+        {"name": "presentationId", "label": "Presentation id", "in": "path", "required": true},
+        {"name": "page", "label": "Slide id", "in": "path", "required": true},
+        {
+          "name": "size",
+          "label": "Size",
+          "in": "query",
+          "key": "thumbnailProperties.thumbnailSize",
+          "options": ["THUMBNAIL_SIZE_UNSPECIFIED", "LARGE", "MEDIUM", "SMALL", "WIDTH2000_PX"]
+        }
+      ]
+    }
+  ]
+}

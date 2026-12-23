@@ -1,0 +1,97 @@
+[
+  {
+    "operation": "query.run",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "parameterMode": {"type": "str", "value": "NAMED"},
+      "queryParameters": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "location": {"type": "str", "value": "location é&1"},
+      "maxResults": {"type": "num", "value": "7"},
+      "timeoutMs": {"type": "num", "value": "7"},
+      "maximumBytesBilled": {"type": "str", "value": "maximumBytesBilled é&1"},
+      "dryRun": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/queries",
+    "query": [],
+    "body": {
+      "useLegacySql": false,
+      "query": "query é&1",
+      "parameterMode": "NAMED",
+      "queryParameters": ["é", {"a": 1}],
+      "location": "location é&1",
+      "maxResults": 7,
+      "timeoutMs": 7,
+      "maximumBytesBilled": "maximumBytesBilled é&1",
+      "dryRun": true
+    }
+  },
+  {
+    "operation": "query.rows",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "jobId": {"type": "str", "value": "jobId é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "pageToken": {"type": "str", "value": "pageToken é&1"},
+      "maxResults": {"type": "num", "value": "7"},
+      "timeoutMs": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/queries/jobId%20%C3%A9%261",
+    "query": [["location", "location é&1"], ["pageToken", "pageToken é&1"], ["maxResults", "7"], ["timeoutMs", "7"]]
+  },
+  {
+    "operation": "row.insert",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "datasetId": {"type": "str", "value": "datasetId é&1"},
+      "tableId": {"type": "str", "value": "tableId é&1"},
+      "rows": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "skipInvalidRows": {"type": "bool", "value": "true"},
+      "ignoreUnknownValues": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/datasets/datasetId%20%C3%A9%261/tables/tableId%20%C3%A9%261/insertAll",
+    "query": [],
+    "body": {"rows": ["é", {"a": 1}], "skipInvalidRows": true, "ignoreUnknownValues": true}
+  },
+  {
+    "operation": "row.list",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "datasetId": {"type": "str", "value": "datasetId é&1"},
+      "tableId": {"type": "str", "value": "tableId é&1"},
+      "selectedFields": {"type": "str", "value": "selectedFields é&1"}
+    },
+    "method": "GET",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/datasets/datasetId%20%C3%A9%261/tables/tableId%20%C3%A9%261/data",
+    "query": [["selectedFields", "selectedFields é&1"]]
+  },
+  {
+    "operation": "table.list",
+    "fields": {"projectId": {"type": "str", "value": "projectId é&1"}, "datasetId": {"type": "str", "value": "datasetId é&1"}},
+    "method": "GET",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/datasets/datasetId%20%C3%A9%261/tables",
+    "query": []
+  },
+  {
+    "operation": "table.get",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "datasetId": {"type": "str", "value": "datasetId é&1"},
+      "tableId": {"type": "str", "value": "tableId é&1"}
+    },
+    "method": "GET",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/datasets/datasetId%20%C3%A9%261/tables/tableId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "dataset.list",
+    "fields": {"projectId": {"type": "str", "value": "projectId é&1"}},
+    "method": "GET",
+    "path": "/bigquery/v2/projects/projectId%20%C3%A9%261/datasets",
+    "query": []
+  },
+  {"operation": "project.list", "fields": {}, "method": "GET", "path": "/bigquery/v2/projects", "query": []}
+]

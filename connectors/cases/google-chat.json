@@ -1,0 +1,73 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "space": {"type": "str", "value": "space é&1/x"},
+      "text": {"type": "str", "value": "text é&1"},
+      "thread": {"type": "str", "value": "thread é&1"},
+      "reply": {"type": "str", "value": "MESSAGE_REPLY_OPTION_UNSPECIFIED"}
+    },
+    "method": "POST",
+    "path": "/v1/space%20%C3%A9%261/x/messages",
+    "query": [["messageReplyOption", "MESSAGE_REPLY_OPTION_UNSPECIFIED"]],
+    "body": {"text": "text é&1", "thread": {"name": "thread é&1"}}
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "space": {"type": "str", "value": "space é&1/x"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "orderBy": {"type": "str", "value": "orderBy é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/space%20%C3%A9%261/x/messages",
+    "query": [["filter", "filter é&1"], ["orderBy", "orderBy é&1"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"message": {"type": "str", "value": "message é&1/x"}},
+    "method": "GET",
+    "path": "/v1/message%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"message": {"type": "str", "value": "message é&1/x"}},
+    "method": "DELETE",
+    "path": "/v1/message%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "reaction.add",
+    "fields": {"message": {"type": "str", "value": "message é&1/x"}, "emoji_unicode": {"type": "str", "value": "emoji_unicode é&1"}},
+    "method": "POST",
+    "path": "/v1/message%20%C3%A9%261/x/reactions",
+    "query": [],
+    "body": {"emoji": {"unicode": "emoji_unicode é&1"}}
+  },
+  {
+    "operation": "space.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces",
+    "query": [["filter", "filter é&1"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "space.create",
+    "fields": {
+      "displayName": {"type": "str", "value": "displayName é&1"},
+      "spaceDetails_description": {"type": "str", "value": "spaceDetails_description é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/spaces",
+    "query": [],
+    "body": {"spaceType": "SPACE", "displayName": "displayName é&1", "spaceDetails": {"description": "spaceDetails_description é&1"}}
+  },
+  {
+    "operation": "member.list",
+    "fields": {"space": {"type": "str", "value": "space é&1/x"}},
+    "method": "GET",
+    "path": "/v1/space%20%C3%A9%261/x/members",
+    "query": [["pageSize", "1"]]
+  }
+]

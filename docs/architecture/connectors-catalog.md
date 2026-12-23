@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-68 services, 632 Operations.
+75 services, 674 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -46,9 +46,16 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Gitea | `gitea` | key | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `comment.create`, `comment.list`, `pull.create`, `pull.list`, `repo.get`, `repo.list`, `file.get`, `file.put`, `release.create`, `release.list` | `repository.event` | specification, 2026-12-23 |
 | GitLab | `gitlab` | key, OAuth2 | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `note.create`, `note.list`, `merge_request.create`, `merge_request.get`, `merge_request.list`, `merge_request.merge`, `project.get`, `project.list`, `pipeline.run`, `pipeline.get`, `pipeline.list`, `file.get`, `file.create`, `file.update`, `release.create` | `project.event` | specification, 2026-12-23 |
 | Gmail | `gmail` | OAuth2 | `message.send`, `message.list`, `message.get`, `message.labels`, `message.trash`, `thread.get`, `label.list`, `label.create` | - | specification, 2026-12-23 |
+| Google Analytics | `google-analytics` | OAuth2 | `report.run`, `report.realtime`, `report.pivot`, `metadata.get`, `report.check` | - | specification, 2026-12-23 |
+| Google BigQuery | `google-bigquery` | OAuth2 | `query.run`, `query.rows`, `row.insert`, `row.list`, `table.list`, `table.get`, `dataset.list`, `project.list` | - | specification, 2026-12-23 |
 | Google Calendar | `google-calendar` | OAuth2 | `event.create`, `event.get`, `event.update`, `event.delete`, `event.list`, `event.quick_add`, `calendar.list`, `free_busy.query` | `event.changed` | specification, 2026-12-23 |
+| Google Chat | `google-chat` | OAuth2 | `message.send`, `message.list`, `message.get`, `message.delete`, `reaction.add`, `space.list`, `space.create`, `member.list` | - | specification, 2026-12-23 |
+| Google Cloud Storage | `google-cloud-storage` | OAuth2 | `bucket.list`, `bucket.get`, `object.list`, `object.get`, `object.download`, `object.upload`, `object.copy`, `object.delete` | - | specification, 2026-12-23 |
 | Google Contacts | `google-contacts` | OAuth2 | `contact.list`, `contact.search`, `contact.create` | - | specification, 2026-12-23 |
+| Google Docs | `google-docs` | OAuth2 | `document.create`, `document.get`, `document.update` | - | specification, 2026-12-23 |
 | Google Drive | `google-drive` | OAuth2 | `file.list`, `file.get`, `file.download`, `file.export`, `file.create`, `file.upload`, `file.update`, `file.copy`, `file.delete`, `file.share` | - | specification, 2026-12-23 |
+| Google Forms | `google-forms` | OAuth2 | `form.create`, `form.get`, `form.update`, `response.list`, `response.get` | - | specification, 2026-12-23 |
+| Google Slides | `google-slides` | OAuth2 | `presentation.create`, `presentation.get`, `presentation.update`, `page.get`, `page.thumbnail` | - | specification, 2026-12-23 |
 | Google Tasks | `google-tasks` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `list.list`, `list.create` | - | specification, 2026-12-23 |
 | Gotify | `gotify` | key | `message.send`, `message.list`, `message.delete`, `application.list` | - | specification, 2026-12-23 |
 | Grafana | `grafana` | token | `annotation.create`, `annotation.list`, `annotation.update`, `annotation.delete`, `dashboard.search`, `dashboard.get`, `dashboard.save`, `dashboard.delete`, `datasource.list`, `folder.list` | - | specification, 2026-12-23 |

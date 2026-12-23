@@ -1,0 +1,53 @@
+id: google-bigquery
+name: Google BigQuery
+info: |-
+  Runs queries and adds rows in Google BigQuery.
+
+  Enable the BigQuery API in the Google Cloud project of the client id. A query costs money: `maximumBytesBilled` puts a limit on it.
+spec: {url: "https://www.googleapis.com/discovery/v1/apis/bigquery/v2/rest", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [bigquery.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://bigquery.googleapis.com/bigquery/v2
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/bigquery"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - query.run: POST /bigquery/v2/projects/{projectId}/queries
+    name: Run a query
+    info: "If `payload.jobComplete` is `false` or `payload.pageToken` has a value, read the rows with \"Read the rows of a query\" and `payload.jobReference.jobId`."
+    body: {useLegacySql: false}
+    fields: {projectId: Project id, query: Query* (SELECT name FROM `sales.orders` WHERE id = @id), parameterMode: {label: Parameters by, options: [NAMED, POSITIONAL]}, queryParameters: 'Parameters ([{"name":"id","parameterType":{"type":"INT64"},"parameterValue":{"value":"1"}}])', location: Location (EU), maxResults: Rows in the answer, timeoutMs: Time limit in milliseconds, maximumBytesBilled: Maximum of billed bytes, dryRun: Only compute the cost}
+  - query.rows: GET /bigquery/v2/projects/{projectId}/queries/{jobId}
+    name: Read the rows of a query
+    info: "One page. The rows are ready when `payload.jobComplete` is `true`. The next page is at `payload.pageToken`."
+    fields: {projectId: Project id, jobId: Job id, location: Location (EU), pageToken: Page, maxResults: Rows in the answer, timeoutMs: Time limit in milliseconds}
+  - row.insert: POST /bigquery/v2/projects/{projectId}/datasets/{datasetId}/tables/{tableId}/insertAll
+    name: Add rows
+    info: "BigQuery refuses a bad row with HTTP 200: the reasons are in the error."
+    fields: {projectId: Project id, datasetId: Dataset, tableId: Table, rows: 'Rows* ([{"insertId":"1","json":{"name":"Ann"}}])', skipInvalidRows: Add the good rows only, ignoreUnknownValues: Ignore unknown columns}
+    errorList: insertErrors
+  - row.list: GET /bigquery/v2/projects/{projectId}/datasets/{datasetId}/tables/{tableId}/data
+    name: List the rows of a table
+    fields: {projectId: Project id, datasetId: Dataset, tableId: Table, selectedFields: "Columns (id,name)"}
+    list: rows
+    pagination: {next: {cursor: {param: pageToken, path: pageToken}}, omitsEmpty: true}
+  - table.list: GET /bigquery/v2/projects/{projectId}/datasets/{datasetId}/tables
+    name: List the tables
+    fields: {projectId: Project id, datasetId: Dataset}
+    list: tables
+    pagination: &pages {next: {cursor: {param: pageToken, path: nextPageToken}}, omitsEmpty: true}
+  - table.get: GET /bigquery/v2/projects/{projectId}/datasets/{datasetId}/tables/{tableId}
+    name: Get a table
+    fields: {projectId: Project id, datasetId: Dataset, tableId: Table}
+  - dataset.list: GET /bigquery/v2/projects/{projectId}/datasets
+    name: List the datasets
+    fields: {projectId: Project id}
+    list: datasets
+    pagination: *pages
+  - project.list: GET /bigquery/v2/projects
+    name: List the projects
+    list: projects
+    pagination: *pages

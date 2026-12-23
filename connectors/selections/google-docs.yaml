@@ -1,0 +1,27 @@
+id: google-docs
+name: Google Docs
+info: |-
+  Reads, makes and changes the documents of Google Docs.
+
+  Enable the Google Docs API in the Google Cloud project of the client id. The document id is in its address, between `/d/` and `/edit`.
+spec: {url: "https://docs.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [docs.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://docs.googleapis.com/v1
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/documents"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - document.create: POST /v1/documents
+    name: Create a document
+    fields: {title: Title*}
+  - document.get: GET /v1/documents/{documentId}
+    name: Get a document
+    fields: {documentId: Document id, includeTabsContent: Give the content of all the tabs, suggestionsViewMode: Suggestions}
+  - document.update: POST /v1/documents/{documentId}:batchUpdate
+    name: Change a document
+    info: "One element for each change, for example `insertText`, `replaceAllText` or `insertTable`. To write at the end, use `endOfSegmentLocation`."
+    fields: {documentId: Document id, requests: 'Changes* ([{"insertText":{"text":"Hello","endOfSegmentLocation":{}}}])', writeControl.requiredRevisionId: Only if the revision is}

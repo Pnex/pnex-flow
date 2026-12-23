@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "id": "google-analytics",
+  "name": "Google Analytics",
+  "info": "Reads the reports of Google Analytics 4.\n\nEnable the Google Analytics Data API in the Google Cloud project of the client id. A property is `properties/` and its number.",
+  "source": [
+    {"url": "https://analyticsdata.googleapis.com/$discovery/rest?version=v1beta", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["analyticsdata.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://analyticsdata.googleapis.com/v1beta",
+  "color": "#f7cf9d",
+  "icon": "status.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/analytics.readonly"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "report.run",
+      "name": "Run a report",
+      "method": "POST",
+      "path": "/{property}:runReport",
+      "fields": [
+        {"name": "property", "label": "Property", "in": "path", "required": true, "placeholder": "properties/1234", "slashes": true},
+        {
+          "name": "dateRanges",
+          "label": "Dates",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"startDate\":\"7daysAgo\",\"endDate\":\"today\"}]"
+        },
+        {
+          "name": "metrics",
+          "label": "Metrics",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"activeUsers\"}]"
+        },
+        {"name": "dimensions", "label": "Dimensions", "in": "body", "type": "json", "placeholder": "[{\"name\":\"country\"}]"},
+        {
+          "name": "dimensionFilter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"filter\":{\"fieldName\":\"country\",\"stringFilter\":{\"value\":\"France\"}}}"
+        },
+        {
+          "name": "orderBys",
+          "label": "Sort by",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"metric\":{\"metricName\":\"activeUsers\"},\"desc\":true}]"
+        },
+        {"name": "limit", "label": "Maximum number of rows", "in": "body"},
+        {"name": "offset", "label": "First row", "in": "body"}
+      ]
+    },
+    {
+      "id": "report.realtime",
+      "name": "Run a report of the last minutes",
+      "method": "POST",
+      "path": "/{property}:runRealtimeReport",
+      "fields": [
+        {"name": "property", "label": "Property", "in": "path", "required": true, "placeholder": "properties/1234", "slashes": true},
+        {
+          "name": "metrics",
+          "label": "Metrics",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"activeUsers\"}]"
+        },
+        {"name": "dimensions", "label": "Dimensions", "in": "body", "type": "json", "placeholder": "[{\"name\":\"country\"}]"},
+        {
+          "name": "dimensionFilter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"filter\":{\"fieldName\":\"country\",\"stringFilter\":{\"value\":\"France\"}}}"
+        },
+        {"name": "limit", "label": "Maximum number of rows", "in": "body"}
+      ]
+    },
+    {
+      "id": "report.pivot",
+      "name": "Run a pivot report",
+      "method": "POST",
+      "path": "/{property}:runPivotReport",
+      "fields": [
+        {"name": "property", "label": "Property", "in": "path", "required": true, "placeholder": "properties/1234", "slashes": true},
+        {
+          "name": "dateRanges",
+          "label": "Dates",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"startDate\":\"7daysAgo\",\"endDate\":\"today\"}]"
+        },
+        {
+          "name": "metrics",
+          "label": "Metrics",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"activeUsers\"}]"
+        },
+        {
+          "name": "dimensions",
+          "label": "Dimensions",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"country\"}]"
+        },
+        {
+          "name": "pivots",
+          "label": "Pivots",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"fieldNames\":[\"country\"],\"limit\":10}]"
+        }
+      ]
+    },
+    {
+      "id": "metadata.get",
+      "name": "List the dimensions and the metrics",
+      "method": "GET",
+      "path": "/{name}",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Metadata of the property",
+          "in": "path",
+          "required": true,
+          "placeholder": "properties/1234/metadata",
+          "slashes": true
+        }
+      ]
+    },
+    {
+      "id": "report.check",
+      "name": "Check if dimensions and metrics go together",
+      "method": "POST",
+      "path": "/{property}:checkCompatibility",
+      "fields": [
+        {"name": "property", "label": "Property", "in": "path", "required": true, "placeholder": "properties/1234", "slashes": true},
+        {"name": "metrics", "label": "Metrics", "in": "body", "type": "json", "placeholder": "[{\"name\":\"activeUsers\"}]"},
+        {"name": "dimensions", "label": "Dimensions", "in": "body", "type": "json", "placeholder": "[{\"name\":\"country\"}]"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+id: google-cloud-storage
+name: Google Cloud Storage
+info: |-
+  Works with the buckets and the files of Google Cloud Storage.
+
+  Enable the Cloud Storage API in the Google Cloud project of the client id. The user needs a role for the bucket.
+spec: {url: "https://www.googleapis.com/discovery/v1/apis/storage/v1/rest", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+  - {url: "https://cloud.google.com/storage/docs/json_api/v1/objects/get", license: CC BY 4.0}
+hosts: [storage.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://storage.googleapis.com/storage/v1
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/devstorage.read_write"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 1000, omitsEmpty: true}
+operations:
+  - bucket.list: GET /storage/v1/b
+    name: List the buckets
+    fields: {project: Project id, prefix: Start of the name}
+    list: items
+  - bucket.get: GET /storage/v1/b/{bucket}
+    name: Get a bucket
+    fields: {bucket: Bucket}
+  - object.list: GET /storage/v1/b/{bucket}/o
+    name: List the files
+    fields: {bucket: Bucket, prefix: Start of the name (folder/), matchGlob: Pattern (**.png), versions: Also the old versions}
+    list: items
+  - object.get: GET /storage/v1/b/{bucket}/o/{object}
+    name: Get the properties of a file
+    fields: {bucket: Bucket, object: File (folder/a.png)}
+  - object.download: GET /storage/v1/b/{bucket}/o/{object}
+    name: Download a file
+    query: {alt: media}
+    fields: {bucket: Bucket, object: File (folder/a.png)}
+    response: binary
+  - object.upload: POST /upload/storage/v1/b/{bucket}/o
+    name: Upload a file
+    baseUrl: https://storage.googleapis.com/upload/storage/v1
+    query: {uploadType: media}
+    fields: {bucket: Bucket, name: File* (folder/a.png), content: Content* <file> @content, Content-Type: Type of the file @header (image/png)}
+  - object.copy: POST /storage/v1/b/{sourceBucket}/o/{sourceObject}/copyTo/b/{destinationBucket}/o/{destinationObject}
+    name: Copy a file
+    fields: {sourceBucket: Bucket, sourceObject: File (folder/a.png), destinationBucket: Bucket of the copy, destinationObject: Name of the copy (folder/b.png)}
+  - object.delete: DELETE /storage/v1/b/{bucket}/o/{object}
+    name: Delete a file
+    fields: {bucket: Bucket, object: File (folder/a.png)}

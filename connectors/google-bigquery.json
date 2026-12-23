@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "id": "google-bigquery",
+  "name": "Google BigQuery",
+  "info": "Runs queries and adds rows in Google BigQuery.\n\nEnable the BigQuery API in the Google Cloud project of the client id. A query costs money: `maximumBytesBilled` puts a limit on it.",
+  "source": [
+    {"url": "https://www.googleapis.com/discovery/v1/apis/bigquery/v2/rest", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["bigquery.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://bigquery.googleapis.com/bigquery/v2",
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/bigquery"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "query.run",
+      "name": "Run a query",
+      "method": "POST",
+      "path": "/projects/{projectId}/queries",
+      "info": "If `payload.jobComplete` is `false` or `payload.pageToken` has a value, read the rows with \"Read the rows of a query\" and `payload.jobReference.jobId`.",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "query", "label": "Query", "in": "body", "required": true, "placeholder": "SELECT name FROM `sales.orders` WHERE id = @id"},
+        {"name": "parameterMode", "label": "Parameters by", "in": "body", "options": ["NAMED", "POSITIONAL"]},
+        {
+          "name": "queryParameters",
+          "label": "Parameters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"name\":\"id\",\"parameterType\":{\"type\":\"INT64\"},\"parameterValue\":{\"value\":\"1\"}}]"
+        },
+        {"name": "location", "label": "Location", "in": "body", "placeholder": "EU"},
+        {"name": "maxResults", "label": "Rows in the answer", "in": "body", "type": "number"},
+        {"name": "timeoutMs", "label": "Time limit in milliseconds", "in": "body", "type": "number"},
+        {"name": "maximumBytesBilled", "label": "Maximum of billed bytes", "in": "body"},
+        {"name": "dryRun", "label": "Only compute the cost", "in": "body", "type": "boolean"}
+      ],
+      "body": {"useLegacySql": false}
+    },
+    {
+      "id": "query.rows",
+      "name": "Read the rows of a query",
+      "method": "GET",
+      "path": "/projects/{projectId}/queries/{jobId}",
+      "info": "One page. The rows are ready when `payload.jobComplete` is `true`. The next page is at `payload.pageToken`.",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "jobId", "label": "Job id", "in": "path", "required": true},
+        {"name": "location", "label": "Location", "in": "query", "placeholder": "EU"},
+        {"name": "pageToken", "label": "Page", "in": "query"},
+        {"name": "maxResults", "label": "Rows in the answer", "in": "query", "type": "number"},
+        {"name": "timeoutMs", "label": "Time limit in milliseconds", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "row.insert",
+      "name": "Add rows",
+      "method": "POST",
+      "path": "/projects/{projectId}/datasets/{datasetId}/tables/{tableId}/insertAll",
+      "info": "BigQuery refuses a bad row with HTTP 200: the reasons are in the error.",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "datasetId", "label": "Dataset", "in": "path", "required": true},
+        {"name": "tableId", "label": "Table", "in": "path", "required": true},
+        {
+          "name": "rows",
+          "label": "Rows",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"insertId\":\"1\",\"json\":{\"name\":\"Ann\"}}]"
+        },
+        {"name": "skipInvalidRows", "label": "Add the good rows only", "in": "body", "type": "boolean"},
+        {"name": "ignoreUnknownValues", "label": "Ignore unknown columns", "in": "body", "type": "boolean"}
+      ],
+      "errorList": "insertErrors"
+    },
+    {
+      "id": "row.list",
+      "name": "List the rows of a table",
+      "method": "GET",
+      "path": "/projects/{projectId}/datasets/{datasetId}/tables/{tableId}/data",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "datasetId", "label": "Dataset", "in": "path", "required": true},
+        {"name": "tableId", "label": "Table", "in": "path", "required": true},
+        {"name": "selectedFields", "label": "Columns", "in": "query", "placeholder": "id,name"}
+      ],
+      "result": "rows",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "pageToken"}}, "omitsEmpty": true}
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables",
+      "method": "GET",
+      "path": "/projects/{projectId}/datasets/{datasetId}/tables",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "datasetId", "label": "Dataset", "in": "path", "required": true}
+      ],
+      "result": "tables",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "omitsEmpty": true}
+    },
+    {
+      "id": "table.get",
+      "name": "Get a table",
+      "method": "GET",
+      "path": "/projects/{projectId}/datasets/{datasetId}/tables/{tableId}",
+      "fields": [
+        {"name": "projectId", "label": "Project id", "in": "path", "required": true},
+        {"name": "datasetId", "label": "Dataset", "in": "path", "required": true},
+        {"name": "tableId", "label": "Table", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "dataset.list",
+      "name": "List the datasets",
+      "method": "GET",
+      "path": "/projects/{projectId}/datasets",
+      "fields": [{"name": "projectId", "label": "Project id", "in": "path", "required": true}],
+      "result": "datasets",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "omitsEmpty": true}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [],
+      "result": "projects",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "omitsEmpty": true}
+    }
+  ]
+}

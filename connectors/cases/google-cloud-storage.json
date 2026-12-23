@@ -1,0 +1,76 @@
+[
+  {
+    "operation": "bucket.list",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "prefix": {"type": "str", "value": "prefix é&1"}},
+    "method": "GET",
+    "path": "/storage/v1/b",
+    "query": [["project", "project é&1"], ["prefix", "prefix é&1"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "bucket.get",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}},
+    "method": "GET",
+    "path": "/storage/v1/b/bucket%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "object.list",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "prefix": {"type": "str", "value": "prefix é&1"},
+      "matchGlob": {"type": "str", "value": "matchGlob é&1"},
+      "versions": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/storage/v1/b/bucket%20%C3%A9%261/o",
+    "query": [["prefix", "prefix é&1"], ["matchGlob", "matchGlob é&1"], ["versions", "true"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "object.get",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "object": {"type": "str", "value": "object é&1"}},
+    "method": "GET",
+    "path": "/storage/v1/b/bucket%20%C3%A9%261/o/object%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "object.download",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "object": {"type": "str", "value": "object é&1"}},
+    "method": "GET",
+    "path": "/storage/v1/b/bucket%20%C3%A9%261/o/object%20%C3%A9%261",
+    "query": [["alt", "media"]]
+  },
+  {
+    "operation": "object.upload",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"}
+    },
+    "method": "POST",
+    "path": "/upload/storage/v1/b/bucket%20%C3%A9%261/o",
+    "query": [["uploadType", "media"], ["name", "name é&1"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "object.copy",
+    "fields": {
+      "sourceBucket": {"type": "str", "value": "sourceBucket é&1"},
+      "sourceObject": {"type": "str", "value": "sourceObject é&1"},
+      "destinationBucket": {"type": "str", "value": "destinationBucket é&1"},
+      "destinationObject": {"type": "str", "value": "destinationObject é&1"}
+    },
+    "method": "POST",
+    "path": "/storage/v1/b/sourceBucket%20%C3%A9%261/o/sourceObject%20%C3%A9%261/copyTo/b/destinationBucket%20%C3%A9%261/o/destinationObject%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "object.delete",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "object": {"type": "str", "value": "object é&1"}},
+    "method": "DELETE",
+    "path": "/storage/v1/b/bucket%20%C3%A9%261/o/object%20%C3%A9%261",
+    "query": []
+  }
+]

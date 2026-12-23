@@ -1,0 +1,32 @@
+id: google-analytics
+name: Google Analytics
+info: |-
+  Reads the reports of Google Analytics 4.
+
+  Enable the Google Analytics Data API in the Google Cloud project of the client id. A property is `properties/` and its number.
+spec: {url: "https://analyticsdata.googleapis.com/$discovery/rest?version=v1beta", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [analyticsdata.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://analyticsdata.googleapis.com/v1beta
+color: "#f7cf9d"
+icon: status.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/analytics.readonly"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - report.run: POST /v1beta/{property}:runReport
+    name: Run a report
+    fields: &report {property: {label: Property, slashes: true, placeholder: properties/1234}, dateRanges: 'Dates* ([{"startDate":"7daysAgo","endDate":"today"}])', metrics: 'Metrics* ([{"name":"activeUsers"}])', dimensions: 'Dimensions ([{"name":"country"}])', dimensionFilter: 'Filter ({"filter":{"fieldName":"country","stringFilter":{"value":"France"}}})', orderBys: 'Sort by ([{"metric":{"metricName":"activeUsers"},"desc":true}])', limit: Maximum number of rows, offset: First row}
+  - report.realtime: POST /v1beta/{property}:runRealtimeReport
+    name: Run a report of the last minutes
+    fields: {property: {label: Property, slashes: true, placeholder: properties/1234}, metrics: 'Metrics* ([{"name":"activeUsers"}])', dimensions: 'Dimensions ([{"name":"country"}])', dimensionFilter: 'Filter ({"filter":{"fieldName":"country","stringFilter":{"value":"France"}}})', limit: Maximum number of rows}
+  - report.pivot: POST /v1beta/{property}:runPivotReport
+    name: Run a pivot report
+    fields: {property: {label: Property, slashes: true, placeholder: properties/1234}, dateRanges: 'Dates* ([{"startDate":"7daysAgo","endDate":"today"}])', metrics: 'Metrics* ([{"name":"activeUsers"}])', dimensions: 'Dimensions* ([{"name":"country"}])', pivots: 'Pivots* ([{"fieldNames":["country"],"limit":10}])'}
+  - metadata.get: GET /v1beta/{name}
+    name: List the dimensions and the metrics
+    fields: {name: {label: Metadata of the property, slashes: true, placeholder: properties/1234/metadata}}
+  - report.check: POST /v1beta/{property}:checkCompatibility
+    name: Check if dimensions and metrics go together
+    fields: {property: {label: Property, slashes: true, placeholder: properties/1234}, metrics: 'Metrics ([{"name":"activeUsers"}])', dimensions: 'Dimensions ([{"name":"country"}])'}

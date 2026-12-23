@@ -1,0 +1,43 @@
+[
+  {
+    "operation": "form.create",
+    "fields": {"info_title": {"type": "str", "value": "info_title é&1"}, "info_documentTitle": {"type": "str", "value": "info_documentTitle é&1"}},
+    "method": "POST",
+    "path": "/v1/forms",
+    "query": [],
+    "body": {"info": {"title": "info_title é&1", "documentTitle": "info_documentTitle é&1"}}
+  },
+  {
+    "operation": "form.get",
+    "fields": {"formId": {"type": "str", "value": "formId é&1"}},
+    "method": "GET",
+    "path": "/v1/forms/formId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "form.update",
+    "fields": {
+      "formId": {"type": "str", "value": "formId é&1"},
+      "requests": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "includeFormInResponse": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/forms/formId%20%C3%A9%261:batchUpdate",
+    "query": [],
+    "body": {"requests": ["é", {"a": 1}], "includeFormInResponse": true}
+  },
+  {
+    "operation": "response.list",
+    "fields": {"formId": {"type": "str", "value": "formId é&1"}, "filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/v1/forms/formId%20%C3%A9%261/responses",
+    "query": [["filter", "filter é&1"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "response.get",
+    "fields": {"formId": {"type": "str", "value": "formId é&1"}, "responseId": {"type": "str", "value": "responseId é&1"}},
+    "method": "GET",
+    "path": "/v1/forms/formId%20%C3%A9%261/responses/responseId%20%C3%A9%261",
+    "query": []
+  }
+]

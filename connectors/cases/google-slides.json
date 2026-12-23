@@ -1,0 +1,47 @@
+[
+  {
+    "operation": "presentation.create",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "POST",
+    "path": "/v1/presentations",
+    "query": [],
+    "body": {"title": "title é&1"}
+  },
+  {
+    "operation": "presentation.get",
+    "fields": {"presentationId": {"type": "str", "value": "presentationId é&1"}},
+    "method": "GET",
+    "path": "/v1/presentations/presentationId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "presentation.update",
+    "fields": {
+      "presentationId": {"type": "str", "value": "presentationId é&1"},
+      "requests": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "writeControl_requiredRevisionId": {"type": "str", "value": "writeControl_requiredRevisionId é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/presentations/presentationId%20%C3%A9%261:batchUpdate",
+    "query": [],
+    "body": {"requests": ["é", {"a": 1}], "writeControl": {"requiredRevisionId": "writeControl_requiredRevisionId é&1"}}
+  },
+  {
+    "operation": "page.get",
+    "fields": {"presentationId": {"type": "str", "value": "presentationId é&1"}, "page": {"type": "str", "value": "page é&1"}},
+    "method": "GET",
+    "path": "/v1/presentations/presentationId%20%C3%A9%261/pages/page%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "page.thumbnail",
+    "fields": {
+      "presentationId": {"type": "str", "value": "presentationId é&1"},
+      "page": {"type": "str", "value": "page é&1"},
+      "size": {"type": "str", "value": "THUMBNAIL_SIZE_UNSPECIFIED"}
+    },
+    "method": "GET",
+    "path": "/v1/presentations/presentationId%20%C3%A9%261/pages/page%20%C3%A9%261/thumbnail",
+    "query": [["thumbnailProperties.thumbnailSize", "THUMBNAIL_SIZE_UNSPECIFIED"]]
+  }
+]
