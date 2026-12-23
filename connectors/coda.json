@@ -1,0 +1,165 @@
+{
+  "format": 1,
+  "id": "coda",
+  "name": "Coda",
+  "info": "Works with the docs, the tables and the rows of Coda. Its new name is Superhuman Docs.\n\nCoda does a change some seconds later: `payload.requestId` with \"Get the state of a change\" shows when it is done.",
+  "hosts": ["docs.superhuman.com"],
+  "baseUrl": "https://docs.superhuman.com/apis/v1",
+  "color": "#f0c9a8",
+  "icon": "file.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "message"},
+  "source": [{"url": "https://coda.io/apis/v1/openapi.json", "license": "Superhuman Developer Terms, https://docs.superhuman.com/trust/developer"}],
+  "operations": [
+    {
+      "id": "row.list",
+      "name": "List the rows",
+      "method": "GET",
+      "path": "/docs/{doc}/tables/{table}/rows",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "query", "label": "Condition", "in": "query", "placeholder": "\"Name\":\"Ann\""},
+        {"name": "sortBy", "label": "Sort by", "in": "query", "options": ["createdAt", "natural", "updatedAt"]},
+        {"name": "useColumnNames", "label": "Names of the columns", "in": "query", "type": "boolean"},
+        {"name": "valueFormat", "label": "Format of the values", "in": "query", "options": ["simple", "simpleWithArrays", "rich"]}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "row.get",
+      "name": "Get a row",
+      "method": "GET",
+      "path": "/docs/{doc}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true},
+        {"name": "useColumnNames", "label": "Names of the columns", "in": "query", "type": "boolean"},
+        {"name": "valueFormat", "label": "Format of the values", "in": "query", "options": ["simple", "simpleWithArrays", "rich"]}
+      ]
+    },
+    {
+      "id": "row.upsert",
+      "name": "Add or update rows",
+      "method": "POST",
+      "path": "/docs/{doc}/tables/{table}/rows",
+      "info": "With key columns, a row with the same values in these columns is updated.",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {
+          "name": "rows",
+          "label": "Rows",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"cells\":[{\"column\":\"Name\",\"value\":\"Ann\"}]}]"
+        },
+        {"name": "keyColumns", "label": "Key columns", "in": "body", "type": "json", "placeholder": "[\"Name\"]"}
+      ]
+    },
+    {
+      "id": "row.update",
+      "name": "Update a row",
+      "method": "PUT",
+      "path": "/docs/{doc}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true},
+        {
+          "name": "row_cells",
+          "label": "Values",
+          "in": "body",
+          "key": "row.cells",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"column\":\"Name\",\"value\":\"Ann\"}]"
+        }
+      ]
+    },
+    {
+      "id": "row.delete",
+      "name": "Delete a row",
+      "method": "DELETE",
+      "path": "/docs/{doc}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables",
+      "method": "GET",
+      "path": "/docs/{doc}/tables",
+      "fields": [{"name": "doc", "label": "Doc id", "in": "path", "required": true}],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "column.list",
+      "name": "List the columns",
+      "method": "GET",
+      "path": "/docs/{doc}/tables/{table}/columns",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "table", "label": "Table", "in": "path", "required": true}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "doc.list",
+      "name": "List the docs",
+      "method": "GET",
+      "path": "/docs",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query"},
+        {"name": "isOwner", "label": "Only my docs", "in": "query", "type": "boolean"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "doc.create",
+      "name": "Create a doc",
+      "method": "POST",
+      "path": "/docs",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "sourceDoc", "label": "Copy of the doc", "in": "body"},
+        {"name": "folderId", "label": "Folder id", "in": "body"}
+      ]
+    },
+    {
+      "id": "page.create",
+      "name": "Create a page",
+      "method": "POST",
+      "path": "/docs/{doc}/pages",
+      "fields": [
+        {"name": "doc", "label": "Doc id", "in": "path", "required": true},
+        {"name": "name", "label": "Title", "in": "body"},
+        {"name": "subtitle", "label": "Subtitle", "in": "body"},
+        {"name": "parentPageId", "label": "Parent page", "in": "body"},
+        {
+          "name": "pageContent",
+          "label": "Content",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"type\":\"canvas\",\"canvasContent\":{\"format\":\"markdown\",\"content\":\"Hello\"}}"
+        }
+      ]
+    },
+    {
+      "id": "change.get",
+      "name": "Get the state of a change",
+      "method": "GET",
+      "path": "/mutationStatus/{requestId}",
+      "fields": [{"name": "requestId", "label": "Request id", "in": "path", "required": true}]
+    }
+  ]
+}

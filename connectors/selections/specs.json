@@ -15,6 +15,14 @@
    "version": "1.0.0"
   }
  ],
+ "appwrite": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d6acdc08deb17d36dd7c4ea6af190be11445b465da45227d7f73a0f87a353f1d",
+   "url": "https://raw.githubusercontent.com/appwrite/specs/b2704a6534f277bd226d38a22dd437d38d7a2d06/specs/latest/open-api3-latest.json",
+   "version": "2.8.0"
+  }
+ ],
  "asana": [
   {
    "date": "2026-12-23",
@@ -95,6 +103,14 @@
    "version": "4.0.0"
   }
  ],
+ "coda": [
+  {
+   "date": "2026-12-23",
+   "sha256": "41839b451e369528416eb4974e88ddffba7cc7844ef94e94ace8bc1b88e7aca1",
+   "url": "https://coda.io/apis/v1/openapi.json",
+   "version": "1.7.0"
+  }
+ ],
  "confluence": [
   {
    "date": "2026-12-23",
@@ -125,6 +141,14 @@
    "sha256": "98d4ca4258f71c2e961d02f835756e437f4e7f6fe22e92c1b00a982a057eac7a",
    "url": "https://api-engineering.nyc3.cdn.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
    "version": "2.0"
+  }
+ ],
+ "directus": [
+  {
+   "date": "2026-12-23",
+   "sha256": "62082335c4b98c40e20504510666f7c9531e84abbaca5f96b369d19657d0784d",
+   "url": "https://cdn.jsdelivr.net/npm/@directus/openapi@0.5.0/dist/oas.json",
+   "version": "11.17.4"
   }
  ],
  "discord": [
@@ -397,6 +421,14 @@
    "version": "4.0.0"
   }
  ],
+ "meilisearch": [
+  {
+   "date": "2026-12-23",
+   "sha256": "dd5d517d745aff7e49937d06248ca1299639cd517f2c7a7a36661bef1868deea",
+   "url": "https://raw.githubusercontent.com/meilisearch/documentation/fff03885ae5b481708f4160c85062da93a225399/assets/engine-release-assets/meilisearch-openapi.json",
+   "version": "1.60.2"
+  }
+ ],
  "microsoft-excel": [
   {
    "date": "2026-12-23",
@@ -505,6 +537,26 @@
    "version": "2.6"
   }
  ],
+ "pinecone": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3b8105ab00d0ce7732ddd599e6e87c32f9334ef7834c981246636b37ef9c87c7",
+   "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_data_2026-10.oas.yaml",
+   "version": "2026-10"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "12c041ff43dc01b269e62a145ec6fb2496c542280b3ed9492a98dd54d13f966a",
+   "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_control_2026-10.oas.yaml",
+   "version": "2026-10"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "1128a9eebf348b300b67d8484efe8fb2e4787302e790f0398291a95e6a971183",
+   "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/inference_2026-10.oas.yaml",
+   "version": "2026-10"
+  }
+ ],
  "pipedrive": [
   {
    "date": "2026-12-23",
@@ -516,6 +568,14 @@
    "date": "2026-12-23",
    "sha256": "1f80078650601a8b939f3123a39652e0e5c4687a36b1bb5bb45c67f5193722bc",
    "url": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
+ "posthog": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f5ccb01b07ccf7d96f5f2d5e79904bda4a9bf32ba4a6719e171b14fdd25c7b53",
+   "url": "https://us.posthog.com/api/schema/",
    "version": "1.0.0"
   }
  ],
@@ -639,6 +699,14 @@
    "version": "3.26.20"
   }
  ],
+ "typesense": [
+  {
+   "date": "2026-12-23",
+   "sha256": "2bf0d52f99f48d59a985a805346f51cd8996f1b9481595e371a17f97ef2651ef",
+   "url": "https://raw.githubusercontent.com/typesense/typesense-api-spec/c5348a8b79e0fd011959d03d4a333a15d31df769/openapi.yml",
+   "version": "30.2"
+  }
+ ],
  "uptimerobot": [
   {
    "date": "2026-12-23",
@@ -653,6 +721,14 @@
    "sha256": "97be215b388ccd65fbed787d1e0f910e342ad3e25438c7f5c6492fc593dcef4c",
    "url": "https://openapi.vercel.sh",
    "version": "0.0.1"
+  }
+ ],
+ "weaviate": [
+  {
+   "date": "2026-12-23",
+   "sha256": "30f28c7f52e585f652f052bdecc2bd8c3b717820f9830c1505eda8cdc6e882d8",
+   "url": "https://raw.githubusercontent.com/weaviate/weaviate/734db69ad8ba4443d7675790ba2caddfc3531255/openapi-specs/schema.json",
+   "version": "1.42.0-dev"
   }
  ],
  "x": [

@@ -1,0 +1,65 @@
+[
+  {
+    "operation": "record.list",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "expand": {"type": "str", "value": "expand é&1"},
+      "fields": {"type": "str", "value": "fields é&1"}
+    },
+    "method": "GET",
+    "path": "/api/collections/collection%20%C3%A9%261/records",
+    "query": [["filter", "filter é&1"], ["sort", "sort é&1"], ["expand", "expand é&1"], ["fields", "fields é&1"], ["perPage", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.get",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "expand": {"type": "str", "value": "expand é&1"}
+    },
+    "method": "GET",
+    "path": "/api/collections/collection%20%C3%A9%261/records/id%20%C3%A9%261",
+    "query": [["expand", "expand é&1"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/collections/collection%20%C3%A9%261/records",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/collections/collection%20%C3%A9%261/records/id%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/collections/collection%20%C3%A9%261/records/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.download",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "filename": {"type": "str", "value": "filename é&1"},
+      "thumb": {"type": "str", "value": "thumb é&1"}
+    },
+    "method": "GET",
+    "path": "/api/files/collection%20%C3%A9%261/id%20%C3%A9%261/filename%20%C3%A9%261",
+    "query": [["thumb", "thumb é&1"]]
+  }
+]

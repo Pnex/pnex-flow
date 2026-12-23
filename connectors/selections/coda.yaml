@@ -1,0 +1,54 @@
+id: coda
+name: Coda
+info: |-
+  Works with the docs, the tables and the rows of Coda. Its new name is Superhuman Docs.
+
+  Coda does a change some seconds later: `payload.requestId` with "Get the state of a change" shows when it is done.
+spec: {url: "https://coda.io/apis/v1/openapi.json", license: "Superhuman Developer Terms, https://docs.superhuman.com/trust/developer"}
+hosts: [docs.superhuman.com]
+baseUrl: https://docs.superhuman.com/apis/v1
+color: "#f0c9a8"
+icon: file.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: message}
+pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: limit, maxSize: 100}
+operations:
+  - row.list: GET /docs/{docId}/tables/{tableIdOrName}/rows
+    name: List the rows
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}, query: 'Condition ("Name":"Ann")', sortBy: Sort by, useColumnNames: Names of the columns, valueFormat: Format of the values}
+    list: items
+  - row.get: GET /docs/{docId}/tables/{tableIdOrName}/rows/{rowIdOrName}
+    name: Get a row
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}, rowIdOrName: {label: Row id, name: row}, useColumnNames: Names of the columns, valueFormat: Format of the values}
+  - row.upsert: POST /docs/{docId}/tables/{tableIdOrName}/rows
+    name: Add or update rows
+    info: With key columns, a row with the same values in these columns is updated.
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}, rows: 'Rows ([{"cells":[{"column":"Name","value":"Ann"}]}])', keyColumns: 'Key columns (["Name"])'}
+  - row.update: PUT /docs/{docId}/tables/{tableIdOrName}/rows/{rowIdOrName}
+    name: Update a row
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}, rowIdOrName: {label: Row id, name: row}, row.cells: 'Values* ([{"column":"Name","value":"Ann"}])'}
+  - row.delete: DELETE /docs/{docId}/tables/{tableIdOrName}/rows/{rowIdOrName}
+    name: Delete a row
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}, rowIdOrName: {label: Row id, name: row}}
+  - table.list: GET /docs/{docId}/tables
+    name: List the tables
+    fields: {docId: {label: Doc id, name: doc}}
+    list: items
+  - column.list: GET /docs/{docId}/tables/{tableIdOrName}/columns
+    name: List the columns
+    fields: {docId: {label: Doc id, name: doc}, tableIdOrName: {label: Table, name: table}}
+    list: items
+  - doc.list: GET /docs
+    name: List the docs
+    fields: {query: Search text, isOwner: Only my docs}
+    list: items
+  - doc.create: POST /docs
+    name: Create a doc
+    fields: {title: Title, sourceDoc: Copy of the doc, folderId: Folder id}
+  - page.create: POST /docs/{docId}/pages
+    name: Create a page
+    fields: {docId: {label: Doc id, name: doc}, name: Title, subtitle: Subtitle, parentPageId: Parent page, pageContent: 'Content ({"type":"canvas","canvasContent":{"format":"markdown","content":"Hello"}})'}
+  - change.get: GET /mutationStatus/{requestId}
+    name: Get the state of a change
+    fields: {requestId: Request id}

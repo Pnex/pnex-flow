@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "row.list",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "sortBy": {"type": "str", "value": "createdAt"},
+      "useColumnNames": {"type": "bool", "value": "true"},
+      "valueFormat": {"type": "str", "value": "simple"}
+    },
+    "method": "GET",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/rows",
+    "query": [["query", "query é&1"], ["sortBy", "createdAt"], ["useColumnNames", "true"], ["valueFormat", "simple"], ["limit", "1"]]
+  },
+  {
+    "operation": "row.get",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"},
+      "useColumnNames": {"type": "bool", "value": "true"},
+      "valueFormat": {"type": "str", "value": "simple"}
+    },
+    "method": "GET",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": [["useColumnNames", "true"], ["valueFormat", "simple"]]
+  },
+  {
+    "operation": "row.upsert",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "rows": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "keyColumns": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/rows",
+    "query": [],
+    "body": {"rows": ["é", {"a": 1}], "keyColumns": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "row.update",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"},
+      "row_cells": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": [],
+    "body": {"row": {"cells": ["é", {"a": 1}]}}
+  },
+  {
+    "operation": "row.delete",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}, "table": {"type": "str", "value": "table é&1"}, "row": {"type": "str", "value": "row é&1"}},
+    "method": "DELETE",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "table.list",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}},
+    "method": "GET",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "column.list",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}, "table": {"type": "str", "value": "table é&1"}},
+    "method": "GET",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/columns",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "doc.list",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "isOwner": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/apis/v1/docs",
+    "query": [["query", "query é&1"], ["isOwner", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "doc.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "sourceDoc": {"type": "str", "value": "sourceDoc é&1"},
+      "folderId": {"type": "str", "value": "folderId é&1"}
+    },
+    "method": "POST",
+    "path": "/apis/v1/docs",
+    "query": [],
+    "body": {"title": "title é&1", "sourceDoc": "sourceDoc é&1", "folderId": "folderId é&1"}
+  },
+  {
+    "operation": "page.create",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "subtitle": {"type": "str", "value": "subtitle é&1"},
+      "parentPageId": {"type": "str", "value": "parentPageId é&1"},
+      "pageContent": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/apis/v1/docs/doc%20%C3%A9%261/pages",
+    "query": [],
+    "body": {"name": "name é&1", "subtitle": "subtitle é&1", "parentPageId": "parentPageId é&1", "pageContent": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "change.get",
+    "fields": {"requestId": {"type": "str", "value": "requestId é&1"}},
+    "method": "GET",
+    "path": "/apis/v1/mutationStatus/requestId%20%C3%A9%261",
+    "query": []
+  }
+]

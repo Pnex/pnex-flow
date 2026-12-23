@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "id": "pinecone",
+  "name": "Pinecone",
+  "info": "Works with the records of one Pinecone index, and makes vectors with the models of Pinecone.\n\nThe address of the index is in the Pinecone console, or in `host` of \"List the indexes\".",
+  "hosts": ["{server}", "api.pinecone.io"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the index", "placeholder": "https://my-index-abc123.svc.aped-1234.pinecone.io", "server": true}],
+  "headers": {"X-Pinecone-Api-Version": "2026-10"},
+  "color": "#b9bdf5",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Api-Key": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_data_2026-10.oas.yaml",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_control_2026-10.oas.yaml",
+      "license": "Apache-2.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/inference_2026-10.oas.yaml",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "record.query",
+      "name": "Search with a vector",
+      "method": "POST",
+      "path": "/query",
+      "fields": [
+        {"name": "vector", "label": "Vector", "in": "body", "type": "json", "placeholder": "[0.1,0.2]"},
+        {"name": "id", "label": "Or the id of a record", "in": "body"},
+        {"name": "topK", "label": "Number of results", "in": "body", "type": "number", "required": true},
+        {"name": "namespace", "label": "Namespace", "in": "body"},
+        {"name": "filter", "label": "Filter", "in": "body", "type": "json", "placeholder": "{\"genre\":{\"$eq\":\"comedy\"}}"},
+        {"name": "includeMetadata", "label": "Give the metadata", "in": "body", "type": "boolean"},
+        {"name": "includeValues", "label": "Give the vectors", "in": "body", "type": "boolean"}
+      ],
+      "result": "matches"
+    },
+    {
+      "id": "record.upsert",
+      "name": "Create or replace records",
+      "method": "POST",
+      "path": "/vectors/upsert",
+      "fields": [
+        {
+          "name": "vectors",
+          "label": "Records",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":\"1\",\"values\":[0.1,0.2],\"metadata\":{\"genre\":\"comedy\"}}]"
+        },
+        {"name": "namespace", "label": "Namespace", "in": "body"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Update a record",
+      "method": "POST",
+      "path": "/vectors/update",
+      "fields": [
+        {"name": "id", "label": "Record id", "in": "body", "required": true},
+        {"name": "values", "label": "Vector", "in": "body", "type": "json", "placeholder": "[0.1,0.2]"},
+        {"name": "setMetadata", "label": "Metadata to change", "in": "body", "type": "json", "placeholder": "{\"genre\":\"drama\"}"},
+        {"name": "namespace", "label": "Namespace", "in": "body"}
+      ]
+    },
+    {
+      "id": "record.fetch",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/vectors/fetch",
+      "fields": [{"name": "ids", "label": "Record id", "in": "query", "required": true}, {"name": "namespace", "label": "Namespace", "in": "query"}],
+      "result": "vectors"
+    },
+    {
+      "id": "record.list",
+      "name": "List the ids of the records",
+      "method": "GET",
+      "path": "/vectors/list",
+      "fields": [{"name": "prefix", "label": "Start of the id", "in": "query"}, {"name": "namespace", "label": "Namespace", "in": "query"}],
+      "result": "vectors",
+      "pagination": {"next": {"cursor": {"param": "paginationToken", "path": "pagination.next"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete records",
+      "method": "POST",
+      "path": "/vectors/delete",
+      "fields": [
+        {"name": "ids", "label": "Record ids", "in": "body", "type": "json", "placeholder": "[\"1\"]"},
+        {"name": "filter", "label": "Or a filter", "in": "body", "type": "json", "placeholder": "{\"genre\":{\"$eq\":\"comedy\"}}"},
+        {"name": "deleteAll", "label": "Or all the records", "in": "body", "type": "boolean"},
+        {"name": "namespace", "label": "Namespace", "in": "body"}
+      ]
+    },
+    {"id": "index.stats", "name": "Count the records", "method": "POST", "path": "/describe_index_stats", "fields": []},
+    {
+      "id": "index.list",
+      "name": "List the indexes",
+      "method": "GET",
+      "path": "/indexes",
+      "baseUrl": "https://api.pinecone.io",
+      "fields": [],
+      "result": "indexes"
+    },
+    {
+      "id": "index.get",
+      "name": "Get an index",
+      "method": "GET",
+      "path": "/indexes/{index}",
+      "baseUrl": "https://api.pinecone.io",
+      "fields": [{"name": "index", "label": "Index", "in": "path", "required": true}]
+    },
+    {
+      "id": "text.embed",
+      "name": "Make vectors of texts",
+      "method": "POST",
+      "path": "/embed",
+      "baseUrl": "https://api.pinecone.io",
+      "fields": [
+        {"name": "model", "label": "Model", "in": "body", "required": true, "placeholder": "multilingual-e5-large"},
+        {"name": "inputs", "label": "Texts", "in": "body", "type": "json", "required": true, "placeholder": "[{\"text\":\"Hello\"}]"},
+        {
+          "name": "parameters",
+          "label": "Parameters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"input_type\":\"passage\",\"truncate\":\"END\"}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "text.rerank",
+      "name": "Sort texts by a question",
+      "method": "POST",
+      "path": "/rerank",
+      "baseUrl": "https://api.pinecone.io",
+      "fields": [
+        {"name": "model", "label": "Model", "in": "body", "required": true, "placeholder": "bge-reranker-v2-m3"},
+        {"name": "query", "label": "Question", "in": "body", "required": true},
+        {
+          "name": "documents",
+          "label": "Texts",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":\"1\",\"text\":\"Hello\"}]"
+        },
+        {"name": "top_n", "label": "Number of results", "in": "body", "type": "number"}
+      ],
+      "result": "data"
+    }
+  ]
+}

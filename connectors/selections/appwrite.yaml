@@ -1,0 +1,72 @@
+id: appwrite
+name: Appwrite
+info: |-
+  Works with the tables, the users, the files and the functions of Appwrite.
+
+  Use an API key of the project with the scopes of the Operations. The address is for example `https://fra.cloud.appwrite.io` or your server. For a new object, the id `unique()` makes an id.
+spec: {url: "https://raw.githubusercontent.com/appwrite/specs/b2704a6534f277bd226d38a22dd437d38d7a2d06/specs/latest/open-api3-latest.json", license: BSD-3-Clause, server: /v1}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://fra.cloud.appwrite.io", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/v1"
+color: "#f3b5bb"
+icon: db.svg
+logins:
+  - {type: header, label: API key and project, userLabel: Project id, values: {X-Appwrite-Key: "{token}", X-Appwrite-Project: "{user}"}}
+errors: {message: message}
+operations:
+  - row.list: GET /tablesdb/{databaseId}/tables/{tableId}/rows
+    name: List the rows
+    info: "One page of 25 rows. A query can have a larger limit: `{\"method\":\"limit\",\"values\":[100]}`."
+    fields: {databaseId: &d {label: Database id, name: database}, tableId: &t {label: Table id, name: table}, "queries[]": {label: Query, name: query, placeholder: '{"method":"equal","attribute":"city","values":["Paris"]}'}}
+    result: rows
+  - row.get: GET /tablesdb/{databaseId}/tables/{tableId}/rows/{rowId}
+    name: Get a row
+    fields: {databaseId: *d, tableId: *t, rowId: &r {label: Row id, name: row}}
+  - row.create: POST /tablesdb/{databaseId}/tables/{tableId}/rows
+    name: Create a row
+    fields: {databaseId: *d, tableId: *t, rowId: {label: Row id, name: row, default: unique()}, data: 'Values ({"city":"Paris"})', permissions: 'Permissions (["read(\"any\")"])'}
+  - row.update: PATCH /tablesdb/{databaseId}/tables/{tableId}/rows/{rowId}
+    name: Update a row
+    fields: {databaseId: *d, tableId: *t, rowId: *r, data: 'Values ({"city":"Paris"})'}
+  - row.delete: DELETE /tablesdb/{databaseId}/tables/{tableId}/rows/{rowId}
+    name: Delete a row
+    fields: {databaseId: *d, tableId: *t, rowId: *r}
+  - table.list: GET /tablesdb/{databaseId}/tables
+    name: List the tables
+    fields: {databaseId: *d}
+    result: tables
+  - user.create: POST /users
+    name: Create a user
+    fields: {userId: {label: User id, name: user, default: unique()}, email: Email, phone: Phone (+33612345678), password: Password, name: Name}
+  - user.list: GET /users
+    name: List the users
+    fields: {search: Search text}
+    result: users
+  - user.get: GET /users/{userId}
+    name: Get a user
+    fields: {userId: {label: User id, name: user}}
+  - user.delete: DELETE /users/{userId}
+    name: Delete a user
+    fields: {userId: {label: User id, name: user}}
+  - function.run: POST /functions/{functionId}/executions
+    name: Run a function
+    fields: {functionId: {label: Function id, name: function}, body: Body, async: Do not wait for the end, path: Path (/), method: Method}
+  - email.send: POST /messaging/messages/email
+    name: Send an email
+    fields: {messageId: {label: Message id, name: message, default: unique()}, subject: Subject, content: Text, html: The text is HTML, users: 'User ids (["12"])', topics: 'Topic ids (["news"])'}
+  - file.upload: POST /storage/buckets/{bucketId}/files
+    name: Upload a file
+    info: The file must have 5 MB maximum.
+    fields: {bucketId: &b {label: Bucket id, name: bucket}, fileId: {label: File id, name: file_id, default: unique()}, file: File}
+  - file.list: GET /storage/buckets/{bucketId}/files
+    name: List the files
+    fields: {bucketId: *b, search: Search text}
+    result: files
+  - file.download: GET /storage/buckets/{bucketId}/files/{fileId}/download
+    name: Download a file
+    response: binary
+    fields: {bucketId: *b, fileId: &f {label: File id, name: file_id}}
+  - file.delete: DELETE /storage/buckets/{bucketId}/files/{fileId}
+    name: Delete a file
+    fields: {bucketId: *b, fileId: *f}

@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "posthog",
+  "name": "PostHog",
+  "info": "Asks questions to PostHog, and works with its feature flags, persons and annotations.\n\nUse a personal API key with the scopes of the Operations. The project id is in the settings of the project. The endpoint that records events uses the project key, so it is not here.",
+  "source": [
+    {"url": "https://us.posthog.com/api/schema/", "license": "PostHog terms, https://posthog.com/terms"},
+    {"url": "https://posthog.com/docs/api", "license": "PostHog terms, https://posthog.com/terms"}
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/api",
+  "settings": [{"name": "host", "label": "Region", "options": ["us.posthog.com", "eu.posthog.com"], "default": "us.posthog.com"}],
+  "color": "#f7cf9d",
+  "icon": "watch.svg",
+  "logins": [{"type": "bearer", "label": "Personal API key"}],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "query.run",
+      "name": "Run a query",
+      "method": "POST",
+      "path": "/projects/{project_id}/query/",
+      "info": "The rows are in `payload.results`, and their columns in `payload.columns`.",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"kind\":\"HogQLQuery\",\"query\":\"select event, count() from events group by event limit 10\"}"
+        },
+        {"name": "name", "label": "Name of the query", "in": "body"},
+        {
+          "name": "refresh",
+          "label": "Use of the cache",
+          "in": "body",
+          "options": ["async", "async_except_on_cache_miss", "blocking", "force_async", "force_blocking", "force_cache", "lazy_async"]
+        }
+      ]
+    },
+    {
+      "id": "flag.list",
+      "name": "List the feature flags",
+      "method": "GET",
+      "path": "/projects/{project_id}/feature_flags/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "active", "label": "State", "in": "query", "options": ["STALE", "false", "true"]}
+      ],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "flag.get",
+      "name": "Get a feature flag",
+      "method": "GET",
+      "path": "/projects/{project_id}/feature_flags/{id}/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "id", "label": "Flag id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "flag.create",
+      "name": "Create a feature flag",
+      "method": "POST",
+      "path": "/projects/{project_id}/feature_flags/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "key", "label": "Key", "in": "body", "required": true, "placeholder": "new-page"},
+        {"name": "name", "label": "Description", "in": "body"},
+        {
+          "name": "filters",
+          "label": "Conditions",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"groups\":[{\"rollout_percentage\":50}]}"
+        },
+        {"name": "active", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"}
+      ]
+    },
+    {
+      "id": "flag.update",
+      "name": "Update a feature flag",
+      "method": "PATCH",
+      "path": "/projects/{project_id}/feature_flags/{id}/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "id", "label": "Flag id", "in": "path", "type": "number", "required": true},
+        {"name": "active", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "name", "label": "Description", "in": "body"},
+        {
+          "name": "filters",
+          "label": "Conditions",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"groups\":[{\"rollout_percentage\":50}]}"
+        },
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"}
+      ]
+    },
+    {
+      "id": "person.list",
+      "name": "List the persons",
+      "method": "GET",
+      "path": "/projects/{project_id}/persons/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "distinct_id", "label": "Distinct id", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "person.get",
+      "name": "Get a person",
+      "method": "GET",
+      "path": "/projects/{project_id}/persons/{id}/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "id", "label": "Person id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "annotation.create",
+      "name": "Create an annotation",
+      "method": "POST",
+      "path": "/projects/{project_id}/annotations/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "content", "label": "Text", "in": "body"},
+        {"name": "date_marker", "label": "Date", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {
+          "name": "scope",
+          "label": "Scope",
+          "in": "body",
+          "options": ["dashboard_item", "dashboard", "project", "organization", "recording"]
+        }
+      ]
+    },
+    {
+      "id": "annotation.list",
+      "name": "List the annotations",
+      "method": "GET",
+      "path": "/projects/{project_id}/annotations/",
+      "fields": [{"name": "project_id", "label": "Project id", "in": "path", "required": true}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "insight.list",
+      "name": "List the insights",
+      "method": "GET",
+      "path": "/projects/{project_id}/insights/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "search", "label": "Search text", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "insight.get",
+      "name": "Get an insight with its result",
+      "method": "GET",
+      "path": "/projects/{project_id}/insights/{id}/",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "id", "label": "Insight id", "in": "path", "required": true},
+        {
+          "name": "refresh",
+          "label": "Use of the cache",
+          "in": "query",
+          "options": ["async", "async_except_on_cache_miss", "blocking", "force_async", "force_blocking", "force_cache", "lazy_async"]
+        }
+      ]
+    },
+    {
+      "id": "cohort.list",
+      "name": "List the cohorts",
+      "method": "GET",
+      "path": "/projects/{project_id}/cohorts/",
+      "fields": [{"name": "project_id", "label": "Project id", "in": "path", "required": true}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

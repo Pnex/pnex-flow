@@ -1,0 +1,50 @@
+id: typesense
+name: Typesense
+info: |-
+  Works with the collections and the documents of a Typesense server.
+spec:
+  url: "https://raw.githubusercontent.com/typesense/typesense-api-spec/c5348a8b79e0fd011959d03d4a333a15d31df769/openapi.yml"
+  license: GPL-3.0
+  server: /
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://xyz.a1.typesense.net", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#e3c6f1"
+icon: db.svg
+logins:
+  - {type: header, label: API key, values: {X-TYPESENSE-API-KEY: "{token}"}}
+errors: {message: message}
+operations:
+  - document.search: GET /collections/{collectionName}/documents/search
+    name: Search documents
+    info: "`*` in the search text gives all the documents."
+    fields: {collectionName: &c {label: Collection, name: collection}, q: Search text*, query_by: "Fields (title,text)", filter_by: "Filter (price:<100)", sort_by: "Sort by (price:desc)", facet_by: Facets (brand), page: Page, per_page: Documents of a page (250 maximum), include_fields: "Fields in the result (id,title)"}
+  - document.create: POST /collections/{collectionName}/documents
+    name: Create a document
+    fields: {collectionName: *c, document: 'Document* <json> @content ({"id":"1","title":"Hello"})', action: {label: If it exists, options: [create, upsert, update, emplace]}, dirty_values: Values of another type}
+  - document.get: GET /collections/{collectionName}/documents/{documentId}
+    name: Get a document
+    fields: {collectionName: *c, documentId: {label: Document id, name: id}}
+  - document.update: PATCH /collections/{collectionName}/documents/{documentId}
+    name: Update a document
+    fields: {collectionName: *c, documentId: {label: Document id, name: id}, values: 'Values* <json> @content ({"title":"Hello"})'}
+  - document.delete: DELETE /collections/{collectionName}/documents/{documentId}
+    name: Delete a document
+    fields: {collectionName: *c, documentId: {label: Document id, name: id}}
+  - document.delete_filter: DELETE /collections/{collectionName}/documents
+    name: Delete the documents of a filter
+    fields: {collectionName: *c, filter_by: "Filter* (price:<100)", batch_size: Documents in a step}
+  - collection.list: GET /collections
+    name: List the collections
+    list: true
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - collection.get: GET /collections/{collectionName}
+    name: Get a collection
+    fields: {collectionName: *c}
+  - collection.create: POST /collections
+    name: Create a collection
+    fields: {name: Name, fields: 'Fields ([{"name":"title","type":"string"}])', default_sorting_field: Field for the order, enable_nested_fields: Objects in a document}
+  - collection.delete: DELETE /collections/{collectionName}
+    name: Delete a collection
+    fields: {collectionName: *c}

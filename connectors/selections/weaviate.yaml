@@ -1,0 +1,61 @@
+id: weaviate
+name: Weaviate
+info: |-
+  Works with the objects and the collections of a Weaviate database.
+
+  Search with "Run a GraphQL query". The name of a collection starts with a capital letter.
+spec:
+  url: "https://raw.githubusercontent.com/weaviate/weaviate/734db69ad8ba4443d7675790ba2caddfc3531255/openapi-specs/schema.json"
+  license: BSD-3-Clause
+  server: /v1
+source:
+  - {url: "https://docs.weaviate.io/weaviate/configuration/authentication", license: "Weaviate documentation, https://weaviate.io/service"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://my-cluster.weaviate.cloud", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/v1"
+color: "#c8e6c0"
+icon: db.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error.0.message}
+operations:
+  - object.create: POST /objects
+    name: Create an object
+    fields: {class: Collection* (Article), properties: 'Properties* ({"title":"Hello"})', id: Id (UUID), vector: "Vector ([0.1,0.2])", vectors: 'Named vectors ({"title":[0.1,0.2]})', tenant: Tenant}
+  - object.batch: POST /batch/objects
+    name: Create objects
+    info: "Each element of the result has its own state in `result.status`. An object can fail with HTTP 200."
+    fields: {objects: 'Objects* ([{"class":"Article","properties":{"title":"Hello"}}])'}
+  - object.get: GET /objects/{className}/{id}
+    name: Get an object
+    fields: {className: &c {label: Collection, name: collection, placeholder: Article}, id: Object id, include: More values (vector), tenant: Tenant}
+  - object.update: PATCH /objects/{className}/{id}
+    name: Update an object
+    fields: {className: *c, id: Object id, properties: 'Properties ({"title":"Hello"})', vector: "Vector ([0.1,0.2])", tenant: Tenant @body}
+  - object.delete: DELETE /objects/{className}/{id}
+    name: Delete an object
+    fields: {className: *c, id: Object id, tenant: Tenant}
+  - object.list: GET /objects
+    name: List the objects of a collection
+    fields: {class: Collection* (Article), include: More values (vector), tenant: Tenant}
+    list: objects
+    pagination: {next: {last: {param: after, path: id}}, sizeParam: limit, maxSize: 100}
+  - query.run: POST /graphql
+    name: Run a GraphQL query
+    fields: {query: "Query* ({Get{Article(limit:3,nearText:{concepts:[\"cars\"]}){title}}})", variables: 'Variables ({"a":1})'}
+    result: data
+    errorList: errors
+  - collection.list: GET /schema
+    name: List the collections
+    result: classes
+  - collection.get: GET /schema/{className}
+    name: Get a collection
+    fields: {className: *c}
+  - collection.create: POST /schema
+    name: Create a collection
+    fields: {class: Name* (Article), description: Text, properties: 'Properties ([{"name":"title","dataType":["text"]}])', vectorConfig: 'Vectors ({"default":{"vectorizer":{"none":{}},"vectorIndexType":"hnsw"}})', multiTenancyConfig: 'Tenants ({"enabled":true})'}
+  - collection.delete: DELETE /schema/{className}
+    name: Delete a collection
+    info: This deletes all the objects of the collection too.
+    fields: {className: *c}

@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": "pocketbase",
+  "name": "PocketBase",
+  "info": "Works with the records of PocketBase.\n\nA superuser makes a token that does not expire soon with \"Impersonate\" in the dashboard. The rules of the collection do not apply to this token.",
+  "source": [
+    {"url": "https://pocketbase.io/docs/api-records/", "license": "MIT, https://github.com/pocketbase/site"},
+    {"url": "https://pocketbase.io/docs/api-files/", "license": "MIT, https://github.com/pocketbase/site"},
+    {"url": "https://pocketbase.io/docs/authentication/", "license": "MIT, https://github.com/pocketbase/site"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://pb.example.com", "server": true}],
+  "color": "#d5d8dc",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "Token", "values": {"Authorization": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "record.list",
+      "name": "List the records",
+      "method": "GET",
+      "path": "/collections/{collection}/records",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "filter", "label": "Filter", "in": "query", "placeholder": "created > '2026-01-01' && status = true"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-created,id"},
+        {"name": "expand", "label": "Relations to include", "in": "query", "placeholder": "author"},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,title"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "perPage", "maxSize": 100}
+    },
+    {
+      "id": "record.get",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/collections/{collection}/records/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "id", "label": "Record id", "in": "path", "required": true},
+        {"name": "expand", "label": "Relations to include", "in": "query", "placeholder": "author"}
+      ]
+    },
+    {
+      "id": "record.create",
+      "name": "Create a record",
+      "method": "POST",
+      "path": "/collections/{collection}/records",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Update a record",
+      "method": "PATCH",
+      "path": "/collections/{collection}/records/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "id", "label": "Record id", "in": "path", "required": true},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"}
+      ]
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record",
+      "method": "DELETE",
+      "path": "/collections/{collection}/records/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "id", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file of a record",
+      "method": "GET",
+      "path": "/files/{collection}/{id}/{filename}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "posts"},
+        {"name": "id", "label": "Record id", "in": "path", "required": true},
+        {"name": "filename", "label": "File name", "in": "path", "required": true, "placeholder": "a_1x2y3z.png"},
+        {"name": "thumb", "label": "Size of a small image", "in": "query", "placeholder": "100x300"}
+      ],
+      "response": "binary"
+    }
+  ]
+}

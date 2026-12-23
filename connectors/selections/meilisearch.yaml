@@ -1,0 +1,63 @@
+id: meilisearch
+name: Meilisearch
+info: |-
+  Works with the indexes and the documents of a Meilisearch server.
+
+  Meilisearch does a change some time later: `payload.taskUid` with "Get a task" shows the result.
+spec:
+  url: "https://raw.githubusercontent.com/meilisearch/documentation/fff03885ae5b481708f4160c85062da93a225399/assets/engine-release-assets/meilisearch-openapi.json"
+  license: MIT
+  server: /
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://ms-1234.meilisearch.io", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#f3b5bb"
+icon: db.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: message}
+operations:
+  - document.search: POST /indexes/{index_uid}/search
+    name: Search documents
+    fields: {index_uid: &i {label: Index, name: index}, q: Search text, filter: "Filter <string> (genre = comedy AND year > 2000)", sort: 'Sort by (["price:asc"])', limit: Maximum number of documents, offset: First document, attributesToRetrieve: 'Attributes (["title"])', facets: 'Facets (["genre"])', matchingStrategy: Words}
+  - document.list: POST /indexes/{index_uid}/documents/fetch
+    name: List the documents
+    fields: {index_uid: *i, filter: "Filter <string> (genre = comedy)", fields: 'Attributes (["title"])'}
+    list: results
+    pagination: &pages {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+  - document.get: GET /indexes/{index_uid}/documents/{document_id}
+    name: Get a document
+    fields: {index_uid: *i, document_id: {label: Document id, name: id}}
+  - document.put: POST /indexes/{index_uid}/documents
+    name: Add or replace documents
+    fields: {index_uid: *i, documents: 'Documents* <json> @content ([{"id":1,"title":"Hello"}])', primaryKey: Attribute of the id}
+  - document.update: PUT /indexes/{index_uid}/documents
+    name: Add or update documents
+    info: The attributes that you do not give stay.
+    fields: {index_uid: *i, documents: 'Documents* <json> @content ([{"id":1,"title":"Hello"}])', primaryKey: Attribute of the id}
+  - document.delete: DELETE /indexes/{index_uid}/documents/{document_id}
+    name: Delete a document
+    fields: {index_uid: *i, document_id: {label: Document id, name: id}}
+  - document.delete_filter: POST /indexes/{index_uid}/documents/delete
+    name: Delete the documents of a filter
+    fields: {index_uid: *i, filter: "Filter* <string> (genre = comedy)"}
+  - index.list: GET /indexes
+    name: List the indexes
+    list: results
+    pagination: *pages
+  - index.create: POST /indexes
+    name: Create an index
+    fields: {uid: Name, primaryKey: Attribute of the id}
+  - index.delete: DELETE /indexes/{index_uid}
+    name: Delete an index
+    fields: {index_uid: *i}
+  - settings.get: GET /indexes/{index_uid}/settings
+    name: Get the settings of an index
+    fields: {index_uid: *i}
+  - settings.update: PATCH /indexes/{index_uid}/settings
+    name: Change the settings of an index
+    fields: {index_uid: *i, searchableAttributes: 'Attributes to search (["title"])', filterableAttributes: 'Attributes to filter (["genre"])', sortableAttributes: 'Attributes to sort (["price"])', stopWords: 'Words to ignore (["the"])', synonyms: 'Synonyms ({"tv":["television"]})'}
+  - task.get: GET /tasks/{task_id}
+    name: Get a task
+    fields: {task_id: {label: Task id, name: task}}

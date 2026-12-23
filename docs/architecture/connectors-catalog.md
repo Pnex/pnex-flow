@@ -19,12 +19,13 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-86 services, 812 Operations.
+95 services, 914 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
 | Airtable | `airtable` | token | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `attachment.add`, `base.list`, `base.schema` | - | specification, 2026-12-23 |
 | Algolia | `algolia` | key | `record.search`, `record.browse`, `record.add`, `record.put`, `record.update`, `record.get`, `record.delete`, `index.list` | - | specification, 2026-12-23 |
+| Appwrite | `appwrite` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `table.list`, `user.create`, `user.list`, `user.get`, `user.delete`, `function.run`, `email.send`, `file.upload`, `file.list`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
 | Asana | `asana` | token | `task.create`, `task.get`, `task.update`, `task.delete`, `task.comment`, `task.subtask`, `project.tasks`, `project.sections`, `section.add_task`, `project.list`, `workspace.list` | - | specification, 2026-12-23 |
 | Baserow | `baserow` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `field.list` | - | specification, 2026-12-23 |
 | Better Stack | `better-stack` | token | `monitor.list`, `monitor.get`, `monitor.create`, `monitor.update`, `monitor.delete`, `monitor.availability`, `incident.list`, `incident.get`, `incident.create`, `incident.acknowledge`, `incident.resolve`, `incident.comment`, `heartbeat.list`, `heartbeat.create`, `page.list`, `report.create` | - | specification, 2026-12-23 |
@@ -36,10 +37,12 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | CircleCI | `circleci` | key | `pipeline.run`, `pipeline.get`, `pipeline.list`, `pipeline.workflows`, `workflow.get`, `workflow.jobs`, `workflow.cancel`, `workflow.rerun` | - | specification, 2026-12-23 |
 | ClickUp | `clickup` | key | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `comment.create`, `comment.list`, `workspace.list`, `space.list`, `folder.list`, `list.in_folder`, `list.in_space` | - | specification, 2026-12-23 |
 | Cloudflare | `cloudflare` | token | `zone.list`, `record.list`, `record.create`, `record.update`, `record.delete`, `cache.purge`, `kv.get`, `kv.put`, `kv.delete` | - | specification, 2026-12-23 |
+| Coda | `coda` | token | `row.list`, `row.get`, `row.upsert`, `row.update`, `row.delete`, `table.list`, `column.list`, `doc.list`, `doc.create`, `page.create`, `change.get` | - | specification, 2026-12-23 |
 | Confluence | `confluence` | user and password | `page.create`, `page.get`, `page.update`, `page.delete`, `page.list`, `space.list`, `space.pages`, `comment.create`, `comment.list` | - | specification, 2026-12-23 |
 | Datadog | `datadog` | key | `event.create`, `event.list`, `monitor.list`, `monitor.get`, `monitor.create`, `monitor.delete`, `metric.query`, `host.list`, `host.mute`, `host.unmute` | - | specification, 2026-12-23 |
 | DeepL | `deepl` | key | `text.translate`, `text.improve`, `glossary.list`, `usage.get` | - | specification, 2026-12-23 |
 | DigitalOcean | `digitalocean` | token | `droplet.list`, `droplet.get`, `droplet.create`, `droplet.delete`, `droplet.action`, `record.list`, `record.create`, `record.delete`, `app.list`, `app.deploy` | - | specification, 2026-12-23 |
+| Directus | `directus` | token | `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `user.list`, `user.get`, `user.me`, `file.list`, `file.get`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
 | Discord | `discord` | key | `message.send`, `file.send`, `message.get`, `message.list`, `message.update`, `message.delete`, `reaction.add`, `channel.get`, `channel.list`, `channel.create`, `direct.open`, `member.list`, `role.add`, `role.remove` | - | specification, 2026-12-23 |
 | Dropbox | `dropbox` | OAuth2 | `folder.list`, `folder.list_next`, `file.upload`, `file.download`, `folder.create`, `file.metadata`, `file.link`, `file.move`, `file.copy`, `file.delete`, `file.search` | - | documentation |
 | Elasticsearch | `elasticsearch` | key, user and password | `document.create`, `document.put`, `document.get`, `document.update`, `document.delete`, `document.search`, `document.count`, `document.delete_query`, `index.create`, `index.delete`, `index.list`, `cluster.health` | - | specification, 2026-12-23 |
@@ -73,6 +76,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Linode | `linode` | token | `instance.list`, `instance.get`, `instance.create`, `instance.delete`, `instance.boot`, `instance.reboot`, `instance.shutdown`, `domain.list`, `record.list`, `record.create`, `record.update`, `record.delete`, `volume.list`, `type.list`, `region.list` | - | specification, 2026-12-23 |
 | Mailchimp | `mailchimp` | token | `member.add`, `member.put`, `member.get`, `member.archive`, `member.list`, `member.tags`, `audience.list`, `campaign.create`, `campaign.content`, `campaign.send`, `campaign.list` | - | specification, 2026-12-23 |
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
+| Meilisearch | `meilisearch` | token | `document.search`, `document.list`, `document.get`, `document.put`, `document.update`, `document.delete`, `document.delete_filter`, `index.list`, `index.create`, `index.delete`, `settings.get`, `settings.update`, `task.get` | - | specification, 2026-12-23 |
 | Microsoft Excel | `microsoft-excel` | OAuth2 | `sheet.list`, `sheet.create`, `sheet.delete`, `range.get`, `range.used`, `range.clear`, `table.list`, `table.create`, `column.list`, `row.list`, `row.add` | - | specification, 2026-12-23 |
 | Microsoft Planner | `microsoft-planner` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.details`, `task.describe`, `task.list`, `task.mine`, `bucket.list`, `bucket.create`, `plan.list`, `team.list` | - | specification, 2026-12-23 |
 | Microsoft Teams | `microsoft-teams` | OAuth2 | `message.send`, `message.reply`, `message.list`, `chat.send`, `chat.messages`, `chat.list`, `team.list`, `channel.list` | - | specification, 2026-12-23 |
@@ -86,7 +90,10 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Outlook | `outlook` | OAuth2 | `mail.send`, `mail.list`, `mail.get`, `mail.update`, `mail.delete`, `event.create`, `event.list`, `event.get`, `event.delete` | - | specification, 2026-12-23 |
 | PagerDuty | `pagerduty` | key | `incident.create`, `incident.get`, `incident.update`, `incident.note`, `incident.list`, `service.list`, `oncall.list`, `user.list` | `incident.new` | specification, 2026-12-23 |
 | PayPal | `paypal` | OAuth2 client | `order.create`, `order.get`, `order.capture`, `capture.get`, `capture.refund`, `invoice.create`, `invoice.send`, `invoice.get` | - | specification, 2026-12-23 |
+| Pinecone | `pinecone` | key | `record.query`, `record.upsert`, `record.update`, `record.fetch`, `record.list`, `record.delete`, `index.stats`, `index.list`, `index.get`, `text.embed`, `text.rerank` | - | specification, 2026-12-23 |
 | Pipedrive | `pipedrive` | key | `deal.create`, `deal.get`, `deal.update`, `deal.list`, `deal.search`, `person.create`, `person.get`, `person.update`, `person.search`, `organization.create`, `organization.search`, `activity.create`, `note.create` | - | specification, 2026-12-23 |
+| PocketBase | `pocketbase` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `file.download` | - | documentation |
+| PostHog | `posthog` | token | `query.run`, `flag.list`, `flag.get`, `flag.create`, `flag.update`, `person.list`, `person.get`, `annotation.create`, `annotation.list`, `insight.list`, `insight.get`, `cohort.list` | - | specification, 2026-12-23 |
 | Postmark | `postmark` | key | `email.send`, `email.template`, `message.list`, `bounce.list`, `stats.get` | - | specification, 2026-12-23 |
 | Qdrant | `qdrant` | key | `point.query`, `point.upsert`, `point.get`, `point.scroll`, `point.count`, `point.delete`, `collection.create`, `collection.get`, `collection.list` | - | specification, 2026-12-23 |
 | Resend | `resend` | token | `email.send`, `email.get`, `email.list`, `contact.create`, `contact.list`, `domain.list` | - | specification, 2026-12-23 |
@@ -103,8 +110,10 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Trello | `trello` | key | `card.create`, `card.get`, `card.update`, `card.delete`, `card.comment`, `card.attach`, `board.list`, `board.lists`, `board.cards`, `list.create`, `list.cards`, `search.query` | - | specification, 2026-12-23 |
 | Twilio | `twilio` | user and password | `message.send`, `message.get`, `message.list`, `call.create`, `call.get`, `call.end`, `call.list`, `number.list` | - | specification, 2026-12-23 |
 | Typeform | `typeform` | token | `form.list`, `form.get`, `response.list`, `response.delete`, `form.delete` | `response.new` | specification, 2026-12-23 |
+| Typesense | `typesense` | key | `document.search`, `document.create`, `document.get`, `document.update`, `document.delete`, `document.delete_filter`, `collection.list`, `collection.get`, `collection.create`, `collection.delete` | - | specification, 2026-12-23 |
 | UptimeRobot | `uptimerobot` | token | `monitor.list`, `monitor.get`, `monitor.update`, `monitor.pause`, `monitor.start`, `monitor.delete`, `incident.list`, `maintenance.list`, `maintenance.create`, `page.list`, `user.me` | - | specification, 2026-12-23 |
 | Vercel | `vercel` | token | `deployment.list`, `deployment.get`, `deployment.redeploy`, `deployment.cancel`, `project.list`, `project.get`, `variable.list`, `variable.create` | - | specification, 2026-12-23 |
+| Weaviate | `weaviate` | token | `object.create`, `object.batch`, `object.get`, `object.update`, `object.delete`, `object.list`, `query.run`, `collection.list`, `collection.get`, `collection.create`, `collection.delete` | - | specification, 2026-12-23 |
 | WooCommerce | `woocommerce` | user and password | `order.list`, `order.get`, `order.create`, `order.update`, `order.note`, `product.list`, `product.get`, `product.create`, `product.update`, `customer.list`, `customer.create` | - | documentation |
 | X | `x` | OAuth2 | `post.create`, `post.get`, `post.delete`, `post.search`, `user.posts`, `user.get`, `user.me` | - | specification, 2026-12-23 |
 | YouTube | `youtube` | OAuth2 | `video.search`, `video.get`, `channel.get`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create`, `comment.list` | - | specification, 2026-12-23 |

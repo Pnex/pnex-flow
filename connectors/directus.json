@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "directus",
+  "name": "Directus",
+  "info": "Works with the items, the users and the files of Directus.\n\nUse the static token of a user. Its role gives the permissions. The filters of Directus are not here: the list has a search text only.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://example.directus.app", "server": true}],
+  "color": "#c9b8e8",
+  "icon": "db.svg",
+  "logins": [{"type": "bearer", "label": "Static token"}],
+  "errors": {"message": "errors.0.message"},
+  "source": [{"url": "https://cdn.jsdelivr.net/npm/@directus/openapi@0.5.0/dist/oas.json", "license": "MIT"}],
+  "operations": [
+    {
+      "id": "item.list",
+      "name": "List the items",
+      "method": "GET",
+      "path": "/items/{collection}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "search", "label": "Search text", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "item.get",
+      "name": "Get an item",
+      "method": "GET",
+      "path": "/items/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "id", "label": "Item id", "in": "path", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "item.create",
+      "name": "Create an item",
+      "method": "POST",
+      "path": "/items/{collection}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "data", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "item.update",
+      "name": "Update an item",
+      "method": "PATCH",
+      "path": "/items/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "id", "label": "Item id", "in": "path", "required": true},
+        {"name": "data", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "item.delete",
+      "name": "Delete an item",
+      "method": "DELETE",
+      "path": "/items/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "id", "label": "Item id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{id}",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/users/me", "fields": [], "result": "data"},
+    {
+      "id": "file.list",
+      "name": "List the files",
+      "method": "GET",
+      "path": "/files",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "file.get",
+      "name": "Get the data of a file",
+      "method": "GET",
+      "path": "/files/{id}",
+      "fields": [{"name": "id", "label": "File id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/assets/{id}",
+      "fields": [{"name": "id", "label": "File id", "in": "path", "required": true}],
+      "response": "binary"
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/files/{id}",
+      "fields": [{"name": "id", "label": "File id", "in": "path", "required": true}]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+id: posthog
+name: PostHog
+info: |-
+  Asks questions to PostHog, and works with its feature flags, persons and annotations.
+
+  Use a personal API key with the scopes of the Operations. The project id is in the settings of the project. The endpoint that records events uses the project key, so it is not here.
+spec: {url: "https://us.posthog.com/api/schema/", license: "PostHog terms, https://posthog.com/terms", server: /}
+source:
+  - {url: "https://posthog.com/docs/api", license: "PostHog terms, https://posthog.com/terms"}
+settings:
+  - {name: host, label: Region, options: [us.posthog.com, eu.posthog.com], default: us.posthog.com}
+hosts: ["{host}"]
+baseUrl: https://{host}/api
+color: "#f7cf9d"
+icon: watch.svg
+logins:
+  - {type: bearer, label: Personal API key}
+errors: {message: detail}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - query.run: POST /api/projects/{project_id}/query/
+    name: Run a query
+    info: "The rows are in `payload.results`, and their columns in `payload.columns`."
+    fields: {project_id: &p Project id, query: 'Query ({"kind":"HogQLQuery","query":"select event, count() from events group by event limit 10"})', name: Name of the query, refresh: Use of the cache}
+  - flag.list: GET /api/projects/{project_id}/feature_flags/
+    name: List the feature flags
+    fields: {project_id: *p, search: Search text, active: State}
+    list: results
+  - flag.get: GET /api/projects/{project_id}/feature_flags/{id}/
+    name: Get a feature flag
+    fields: {project_id: *p, id: Flag id}
+  - flag.create: POST /api/projects/{project_id}/feature_flags/
+    name: Create a feature flag
+    fields: {project_id: *p, key: Key* (new-page), name: Description, filters: 'Conditions ({"groups":[{"rollout_percentage":50}]})', active: Active, tags: 'Tags (["web"])'}
+  - flag.update: PATCH /api/projects/{project_id}/feature_flags/{id}/
+    name: Update a feature flag
+    fields: {project_id: *p, id: Flag id, active: Active, name: Description, filters: 'Conditions ({"groups":[{"rollout_percentage":50}]})', tags: 'Tags (["web"])'}
+  - person.list: GET /api/projects/{project_id}/persons/
+    name: List the persons
+    fields: {project_id: *p, search: Search text, email: Email, distinct_id: Distinct id}
+    list: results
+  - person.get: GET /api/projects/{project_id}/persons/{id}/
+    name: Get a person
+    fields: {project_id: *p, id: Person id}
+  - annotation.create: POST /api/projects/{project_id}/annotations/
+    name: Create an annotation
+    fields: {project_id: *p, content: Text, date_marker: "Date (2026-01-31T14:00:00Z)", scope: Scope}
+  - annotation.list: GET /api/projects/{project_id}/annotations/
+    name: List the annotations
+    fields: {project_id: *p}
+    list: results
+  - insight.list: GET /api/projects/{project_id}/insights/
+    name: List the insights
+    fields: {project_id: *p, search: Search text}
+    list: results
+  - insight.get: GET /api/projects/{project_id}/insights/{id}/
+    name: Get an insight with its result
+    fields: {project_id: *p, id: Insight id, refresh: Use of the cache}
+  - cohort.list: GET /api/projects/{project_id}/cohorts/
+    name: List the cohorts
+    fields: {project_id: *p}
+    list: results

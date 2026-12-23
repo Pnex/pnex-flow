@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "document.search",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "q": {"type": "str", "value": "q é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "sort": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "limit": {"type": "num", "value": "7"},
+      "offset": {"type": "num", "value": "7"},
+      "attributesToRetrieve": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "facets": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "matchingStrategy": {"type": "str", "value": "last"}
+    },
+    "method": "POST",
+    "path": "/indexes/index%20%C3%A9%261/search",
+    "query": [],
+    "body": {
+      "q": "q é&1",
+      "filter": "filter é&1",
+      "sort": ["é", {"a": 1}],
+      "limit": 7,
+      "offset": 7,
+      "attributesToRetrieve": ["é", {"a": 1}],
+      "facets": ["é", {"a": 1}],
+      "matchingStrategy": "last"
+    }
+  },
+  {
+    "operation": "document.list",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/indexes/index%20%C3%A9%261/documents/fetch",
+    "query": [],
+    "body": {"filter": "filter é&1", "fields": ["é", {"a": 1}], "limit": 1}
+  },
+  {
+    "operation": "document.get",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/indexes/index%20%C3%A9%261/documents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.put",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "documents": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "primaryKey": {"type": "str", "value": "primaryKey é&1"}
+    },
+    "method": "POST",
+    "path": "/indexes/index%20%C3%A9%261/documents",
+    "query": [["primaryKey", "primaryKey é&1"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "documents": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "primaryKey": {"type": "str", "value": "primaryKey é&1"}
+    },
+    "method": "PUT",
+    "path": "/indexes/index%20%C3%A9%261/documents",
+    "query": [["primaryKey", "primaryKey é&1"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.delete",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/indexes/index%20%C3%A9%261/documents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.delete_filter",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "filter": {"type": "str", "value": "filter é&1"}},
+    "method": "POST",
+    "path": "/indexes/index%20%C3%A9%261/documents/delete",
+    "query": [],
+    "body": {"filter": "filter é&1"}
+  },
+  {"operation": "index.list", "fields": {}, "method": "GET", "path": "/indexes", "query": [["limit", "1"]]},
+  {
+    "operation": "index.create",
+    "fields": {"uid": {"type": "str", "value": "uid é&1"}, "primaryKey": {"type": "str", "value": "primaryKey é&1"}},
+    "method": "POST",
+    "path": "/indexes",
+    "query": [],
+    "body": {"uid": "uid é&1", "primaryKey": "primaryKey é&1"}
+  },
+  {
+    "operation": "index.delete",
+    "fields": {"index": {"type": "str", "value": "index é&1"}},
+    "method": "DELETE",
+    "path": "/indexes/index%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "settings.get",
+    "fields": {"index": {"type": "str", "value": "index é&1"}},
+    "method": "GET",
+    "path": "/indexes/index%20%C3%A9%261/settings",
+    "query": []
+  },
+  {
+    "operation": "settings.update",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "searchableAttributes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "filterableAttributes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sortableAttributes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "stopWords": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "synonyms": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/indexes/index%20%C3%A9%261/settings",
+    "query": [],
+    "body": {
+      "searchableAttributes": ["é", {"a": 1}],
+      "filterableAttributes": ["é", {"a": 1}],
+      "sortableAttributes": ["é", {"a": 1}],
+      "stopWords": ["é", {"a": 1}],
+      "synonyms": {"a": ["é", 1]}
+    }
+  },
+  {"operation": "task.get", "fields": {"task": {"type": "num", "value": "7"}}, "method": "GET", "path": "/tasks/7", "query": []}
+]

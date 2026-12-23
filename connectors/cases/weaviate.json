@@ -1,0 +1,123 @@
+[
+  {
+    "operation": "object.create",
+    "fields": {
+      "class": {"type": "str", "value": "class é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "id": {"type": "str", "value": "id é&1"},
+      "vector": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "vectors": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tenant": {"type": "str", "value": "tenant é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/objects",
+    "query": [],
+    "body": {
+      "class": "class é&1",
+      "properties": {"a": ["é", 1]},
+      "id": "id é&1",
+      "vector": ["é", {"a": 1}],
+      "vectors": {"a": ["é", 1]},
+      "tenant": "tenant é&1"
+    }
+  },
+  {
+    "operation": "object.batch",
+    "fields": {"objects": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v1/batch/objects",
+    "query": [],
+    "body": {"objects": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "object.get",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "include": {"type": "str", "value": "include é&1"},
+      "tenant": {"type": "str", "value": "tenant é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/objects/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": [["include", "include é&1"], ["tenant", "tenant é&1"]]
+  },
+  {
+    "operation": "object.update",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "vector": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tenant": {"type": "str", "value": "tenant é&1"}
+    },
+    "method": "PATCH",
+    "path": "/v1/objects/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": [],
+    "body": {"properties": {"a": ["é", 1]}, "vector": ["é", {"a": 1}], "tenant": "tenant é&1"}
+  },
+  {
+    "operation": "object.delete",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "tenant": {"type": "str", "value": "tenant é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v1/objects/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": [["tenant", "tenant é&1"]]
+  },
+  {
+    "operation": "object.list",
+    "fields": {
+      "class": {"type": "str", "value": "class é&1"},
+      "include": {"type": "str", "value": "include é&1"},
+      "tenant": {"type": "str", "value": "tenant é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/objects",
+    "query": [["class", "class é&1"], ["include", "include é&1"], ["tenant", "tenant é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "query.run",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "variables": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v1/graphql",
+    "query": [],
+    "body": {"query": "query é&1", "variables": {"a": ["é", 1]}}
+  },
+  {"operation": "collection.list", "fields": {}, "method": "GET", "path": "/v1/schema", "query": []},
+  {
+    "operation": "collection.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "GET",
+    "path": "/v1/schema/collection%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "collection.create",
+    "fields": {
+      "class": {"type": "str", "value": "class é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "vectorConfig": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "multiTenancyConfig": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/schema",
+    "query": [],
+    "body": {
+      "class": "class é&1",
+      "description": "description é&1",
+      "properties": ["é", {"a": 1}],
+      "vectorConfig": {"a": ["é", 1]},
+      "multiTenancyConfig": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "collection.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "DELETE",
+    "path": "/v1/schema/collection%20%C3%A9%261",
+    "query": []
+  }
+]

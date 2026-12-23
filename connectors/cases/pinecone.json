@@ -1,0 +1,108 @@
+[
+  {
+    "operation": "record.query",
+    "fields": {
+      "vector": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "id": {"type": "str", "value": "id é&1"},
+      "topK": {"type": "num", "value": "7"},
+      "namespace": {"type": "str", "value": "namespace é&1"},
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "includeMetadata": {"type": "bool", "value": "true"},
+      "includeValues": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/query",
+    "query": [],
+    "body": {
+      "vector": ["é", {"a": 1}],
+      "id": "id é&1",
+      "topK": 7,
+      "namespace": "namespace é&1",
+      "filter": {"a": ["é", 1]},
+      "includeMetadata": true,
+      "includeValues": true
+    }
+  },
+  {
+    "operation": "record.upsert",
+    "fields": {"vectors": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}, "namespace": {"type": "str", "value": "namespace é&1"}},
+    "method": "POST",
+    "path": "/vectors/upsert",
+    "query": [],
+    "body": {"vectors": ["é", {"a": 1}], "namespace": "namespace é&1"}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "values": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "setMetadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "namespace": {"type": "str", "value": "namespace é&1"}
+    },
+    "method": "POST",
+    "path": "/vectors/update",
+    "query": [],
+    "body": {"id": "id é&1", "values": ["é", {"a": 1}], "setMetadata": {"a": ["é", 1]}, "namespace": "namespace é&1"}
+  },
+  {
+    "operation": "record.fetch",
+    "fields": {"ids": {"type": "str", "value": "ids é&1"}, "namespace": {"type": "str", "value": "namespace é&1"}},
+    "method": "GET",
+    "path": "/vectors/fetch",
+    "query": [["ids", "ids é&1"], ["namespace", "namespace é&1"]]
+  },
+  {
+    "operation": "record.list",
+    "fields": {"prefix": {"type": "str", "value": "prefix é&1"}, "namespace": {"type": "str", "value": "namespace é&1"}},
+    "method": "GET",
+    "path": "/vectors/list",
+    "query": [["prefix", "prefix é&1"], ["namespace", "namespace é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "record.delete",
+    "fields": {
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "deleteAll": {"type": "bool", "value": "true"},
+      "namespace": {"type": "str", "value": "namespace é&1"}
+    },
+    "method": "POST",
+    "path": "/vectors/delete",
+    "query": [],
+    "body": {"ids": ["é", {"a": 1}], "filter": {"a": ["é", 1]}, "deleteAll": true, "namespace": "namespace é&1"}
+  },
+  {"operation": "index.stats", "fields": {}, "method": "POST", "path": "/describe_index_stats", "query": [], "body": {}},
+  {"operation": "index.list", "fields": {}, "method": "GET", "path": "/indexes", "query": []},
+  {
+    "operation": "index.get",
+    "fields": {"index": {"type": "str", "value": "index é&1"}},
+    "method": "GET",
+    "path": "/indexes/index%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "text.embed",
+    "fields": {
+      "model": {"type": "str", "value": "model é&1"},
+      "inputs": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "parameters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/embed",
+    "query": [],
+    "body": {"model": "model é&1", "inputs": ["é", {"a": 1}], "parameters": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "text.rerank",
+    "fields": {
+      "model": {"type": "str", "value": "model é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "documents": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "top_n": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/rerank",
+    "query": [],
+    "body": {"model": "model é&1", "query": "query é&1", "documents": ["é", {"a": 1}], "top_n": 7}
+  }
+]

@@ -1,0 +1,106 @@
+[
+  {
+    "operation": "document.search",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "q": {"type": "str", "value": "q é&1"},
+      "query_by": {"type": "str", "value": "query_by é&1"},
+      "filter_by": {"type": "str", "value": "filter_by é&1"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "facet_by": {"type": "str", "value": "facet_by é&1"},
+      "page": {"type": "num", "value": "7"},
+      "per_page": {"type": "num", "value": "7"},
+      "include_fields": {"type": "str", "value": "include_fields é&1"}
+    },
+    "method": "GET",
+    "path": "/collections/collection%20%C3%A9%261/documents/search",
+    "query": [
+      ["q", "q é&1"],
+      ["query_by", "query_by é&1"],
+      ["filter_by", "filter_by é&1"],
+      ["sort_by", "sort_by é&1"],
+      ["facet_by", "facet_by é&1"],
+      ["page", "7"],
+      ["per_page", "7"],
+      ["include_fields", "include_fields é&1"]
+    ]
+  },
+  {
+    "operation": "document.create",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "document": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "action": {"type": "str", "value": "create"},
+      "dirty_values": {"type": "str", "value": "coerce_or_reject"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/documents",
+    "query": [["action", "create"], ["dirty_values", "coerce_or_reject"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/collections/collection%20%C3%A9%261/documents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/collections/collection%20%C3%A9%261/documents/id%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/collections/collection%20%C3%A9%261/documents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.delete_filter",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "filter_by": {"type": "str", "value": "filter_by é&1"},
+      "batch_size": {"type": "num", "value": "7"}
+    },
+    "method": "DELETE",
+    "path": "/collections/collection%20%C3%A9%261/documents",
+    "query": [["filter_by", "filter_by é&1"], ["batch_size", "7"]]
+  },
+  {"operation": "collection.list", "fields": {}, "method": "GET", "path": "/collections", "query": [["limit", "1"]]},
+  {
+    "operation": "collection.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "GET",
+    "path": "/collections/collection%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "collection.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "fields": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "default_sorting_field": {"type": "str", "value": "default_sorting_field é&1"},
+      "enable_nested_fields": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/collections",
+    "query": [],
+    "body": {"name": "name é&1", "fields": ["é", {"a": 1}], "default_sorting_field": "default_sorting_field é&1", "enable_nested_fields": true}
+  },
+  {
+    "operation": "collection.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "DELETE",
+    "path": "/collections/collection%20%C3%A9%261",
+    "query": []
+  }
+]

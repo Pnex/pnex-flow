@@ -1,0 +1,41 @@
+id: pocketbase
+name: PocketBase
+info: |-
+  Works with the records of PocketBase.
+
+  A superuser makes a token that does not expire soon with "Impersonate" in the dashboard. The rules of the collection do not apply to this token.
+source:
+  - {url: "https://pocketbase.io/docs/api-records/", license: &l "MIT, https://github.com/pocketbase/site"}
+  - {url: "https://pocketbase.io/docs/api-files/", license: *l}
+  - {url: "https://pocketbase.io/docs/authentication/", license: *l}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://pb.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#d5d8dc"
+icon: db.svg
+logins:
+  - {type: header, label: Token, values: {Authorization: "{token}"}}
+errors: {message: message}
+operations:
+  - record.list: GET /collections/{collection}/records
+    name: List the records
+    fields: {collection: &c Collection (posts), filter: "Filter (created > '2026-01-01' && status = true)", sort: "Sort by (-created,id)", expand: Relations to include (author), fields: "Properties (id,title)"}
+    list: items
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: perPage, maxSize: 100}
+  - record.get: GET /collections/{collection}/records/{id}
+    name: Get a record
+    fields: {collection: *c, id: Record id, expand: Relations to include (author)}
+  - record.create: POST /collections/{collection}/records
+    name: Create a record
+    fields: {collection: *c, values: 'Values* <json> @content ({"title":"Hello"})'}
+  - record.update: PATCH /collections/{collection}/records/{id}
+    name: Update a record
+    fields: {collection: *c, id: Record id, values: 'Values* <json> @content ({"title":"Hello"})'}
+  - record.delete: DELETE /collections/{collection}/records/{id}
+    name: Delete a record
+    fields: {collection: *c, id: Record id}
+  - file.download: GET /files/{collection}/{id}/{filename}
+    name: Download a file of a record
+    response: binary
+    fields: {collection: *c, id: Record id, filename: File name (a_1x2y3z.png), thumb: Size of a small image (100x300)}

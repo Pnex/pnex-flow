@@ -1,0 +1,63 @@
+id: pinecone
+name: Pinecone
+info: |-
+  Works with the records of one Pinecone index, and makes vectors with the models of Pinecone.
+
+  The address of the index is in the Pinecone console, or in `host` of "List the indexes".
+spec:
+  - {url: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_data_2026-10.oas.yaml", license: Apache-2.0, server: /}
+  - {url: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/db_control_2026-10.oas.yaml", license: Apache-2.0}
+  - {url: "https://raw.githubusercontent.com/pinecone-io/pinecone-api/ba55db9f1929c2783009b98280f04586fb63f5a9/2026-10/inference_2026-10.oas.yaml", license: Apache-2.0}
+settings:
+  - {name: server, label: Address of the index, placeholder: "https://my-index-abc123.svc.aped-1234.pinecone.io", server: true}
+hosts: ["{server}", api.pinecone.io]
+baseUrl: "{server}"
+headers: {X-Pinecone-Api-Version: "2026-10"}
+color: "#b9bdf5"
+icon: db.svg
+logins:
+  - {type: header, label: API key, values: {Api-Key: "{token}"}}
+errors: {message: message}
+operations:
+  - record.query: POST /query
+    name: Search with a vector
+    fields: {vector: "Vector ([0.1,0.2])", id: Or the id of a record, topK: Number of results, namespace: Namespace, filter: 'Filter ({"genre":{"$eq":"comedy"}})', includeMetadata: Give the metadata, includeValues: Give the vectors}
+    result: matches
+  - record.upsert: POST /vectors/upsert
+    name: Create or replace records
+    fields: {vectors: 'Records ([{"id":"1","values":[0.1,0.2],"metadata":{"genre":"comedy"}}])', namespace: Namespace}
+  - record.update: POST /vectors/update
+    name: Update a record
+    fields: {id: Record id*, values: "Vector ([0.1,0.2])", setMetadata: 'Metadata to change ({"genre":"drama"})', namespace: Namespace}
+  - record.fetch: GET /vectors/fetch
+    name: Get a record
+    fields: {ids: Record id <string>, namespace: Namespace}
+    result: vectors
+  - record.list: GET /vectors/list
+    name: List the ids of the records
+    fields: {prefix: Start of the id, namespace: Namespace}
+    list: vectors
+    pagination: {next: {cursor: {param: paginationToken, path: pagination.next}}, sizeParam: limit, maxSize: 100}
+  - record.delete: POST /vectors/delete
+    name: Delete records
+    fields: {ids: 'Record ids (["1"])', filter: 'Or a filter ({"genre":{"$eq":"comedy"}})', deleteAll: Or all the records, namespace: Namespace}
+  - index.stats: POST /describe_index_stats
+    name: Count the records
+  - index.list: GET /indexes
+    name: List the indexes
+    baseUrl: https://api.pinecone.io
+    result: indexes
+  - index.get: GET /indexes/{index_name}
+    name: Get an index
+    baseUrl: https://api.pinecone.io
+    fields: {index_name: {label: Index, name: index}}
+  - text.embed: POST /embed
+    name: Make vectors of texts
+    baseUrl: https://api.pinecone.io
+    fields: {model: Model (multilingual-e5-large), inputs: 'Texts ([{"text":"Hello"}])', parameters: 'Parameters ({"input_type":"passage","truncate":"END"})'}
+    result: data
+  - text.rerank: POST /rerank
+    name: Sort texts by a question
+    baseUrl: https://api.pinecone.io
+    fields: {model: Model (bge-reranker-v2-m3), query: Question, documents: 'Texts ([{"id":"1","text":"Hello"}])', top_n: Number of results}
+    result: data

@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "id": "typesense",
+  "name": "Typesense",
+  "info": "Works with the collections and the documents of a Typesense server.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://xyz.a1.typesense.net", "server": true}],
+  "color": "#e3c6f1",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-TYPESENSE-API-KEY": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/typesense/typesense-api-spec/c5348a8b79e0fd011959d03d4a333a15d31df769/openapi.yml",
+      "license": "GPL-3.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "document.search",
+      "name": "Search documents",
+      "method": "GET",
+      "path": "/collections/{collection}/documents/search",
+      "info": "`*` in the search text gives all the documents.",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "q", "label": "Search text", "in": "query", "required": true},
+        {"name": "query_by", "label": "Fields", "in": "query", "placeholder": "title,text"},
+        {"name": "filter_by", "label": "Filter", "in": "query", "placeholder": "price:<100"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "placeholder": "price:desc"},
+        {"name": "facet_by", "label": "Facets", "in": "query", "placeholder": "brand"},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "per_page", "label": "Documents of a page", "in": "query", "type": "number", "placeholder": "250 maximum"},
+        {"name": "include_fields", "label": "Fields in the result", "in": "query", "placeholder": "id,title"}
+      ]
+    },
+    {
+      "id": "document.create",
+      "name": "Create a document",
+      "method": "POST",
+      "path": "/collections/{collection}/documents",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {
+          "name": "document",
+          "label": "Document",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"id\":\"1\",\"title\":\"Hello\"}"
+        },
+        {"name": "action", "label": "If it exists", "in": "query", "options": ["create", "upsert", "update", "emplace"]},
+        {
+          "name": "dirty_values",
+          "label": "Values of another type",
+          "in": "query",
+          "options": ["coerce_or_reject", "coerce_or_drop", "drop", "reject"]
+        }
+      ]
+    },
+    {
+      "id": "document.get",
+      "name": "Get a document",
+      "method": "GET",
+      "path": "/collections/{collection}/documents/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.update",
+      "name": "Update a document",
+      "method": "PATCH",
+      "path": "/collections/{collection}/documents/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true},
+        {"name": "values", "label": "Values", "in": "content", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"}
+      ]
+    },
+    {
+      "id": "document.delete",
+      "name": "Delete a document",
+      "method": "DELETE",
+      "path": "/collections/{collection}/documents/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.delete_filter",
+      "name": "Delete the documents of a filter",
+      "method": "DELETE",
+      "path": "/collections/{collection}/documents",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true},
+        {"name": "filter_by", "label": "Filter", "in": "query", "required": true, "placeholder": "price:<100"},
+        {"name": "batch_size", "label": "Documents in a step", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "collection.list",
+      "name": "List the collections",
+      "method": "GET",
+      "path": "/collections",
+      "fields": [],
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "collection.get",
+      "name": "Get a collection",
+      "method": "GET",
+      "path": "/collections/{collection}",
+      "fields": [{"name": "collection", "label": "Collection", "in": "path", "required": true}]
+    },
+    {
+      "id": "collection.create",
+      "name": "Create a collection",
+      "method": "POST",
+      "path": "/collections",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "fields",
+          "label": "Fields",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"title\",\"type\":\"string\"}]"
+        },
+        {"name": "default_sorting_field", "label": "Field for the order", "in": "body"},
+        {"name": "enable_nested_fields", "label": "Objects in a document", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "collection.delete",
+      "name": "Delete a collection",
+      "method": "DELETE",
+      "path": "/collections/{collection}",
+      "fields": [{"name": "collection", "label": "Collection", "in": "path", "required": true}]
+    }
+  ]
+}

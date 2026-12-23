@@ -1,0 +1,206 @@
+{
+  "format": 1,
+  "id": "appwrite",
+  "name": "Appwrite",
+  "info": "Works with the tables, the users, the files and the functions of Appwrite.\n\nUse an API key of the project with the scopes of the Operations. The address is for example `https://fra.cloud.appwrite.io` or your server. For a new object, the id `unique()` makes an id.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/v1",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://fra.cloud.appwrite.io", "server": true}],
+  "color": "#f3b5bb",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "API key and project",
+      "userLabel": "Project id",
+      "values": {"X-Appwrite-Key": "{token}", "X-Appwrite-Project": "{user}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/appwrite/specs/b2704a6534f277bd226d38a22dd437d38d7a2d06/specs/latest/open-api3-latest.json",
+      "license": "BSD-3-Clause"
+    }
+  ],
+  "operations": [
+    {
+      "id": "row.list",
+      "name": "List the rows",
+      "method": "GET",
+      "path": "/tablesdb/{database}/tables/{table}/rows",
+      "info": "One page of 25 rows. A query can have a larger limit: `{\"method\":\"limit\",\"values\":[100]}`.",
+      "fields": [
+        {"name": "database", "label": "Database id", "in": "path", "required": true},
+        {"name": "table", "label": "Table id", "in": "path", "required": true},
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "query",
+          "key": "queries[]",
+          "placeholder": "{\"method\":\"equal\",\"attribute\":\"city\",\"values\":[\"Paris\"]}"
+        }
+      ],
+      "result": "rows"
+    },
+    {
+      "id": "row.get",
+      "name": "Get a row",
+      "method": "GET",
+      "path": "/tablesdb/{database}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "database", "label": "Database id", "in": "path", "required": true},
+        {"name": "table", "label": "Table id", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "row.create",
+      "name": "Create a row",
+      "method": "POST",
+      "path": "/tablesdb/{database}/tables/{table}/rows",
+      "fields": [
+        {"name": "database", "label": "Database id", "in": "path", "required": true},
+        {"name": "table", "label": "Table id", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "body", "key": "rowId", "required": true, "default": "unique()"},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"city\":\"Paris\"}"},
+        {"name": "permissions", "label": "Permissions", "in": "body", "type": "json", "placeholder": "[\"read(\\\"any\\\")\"]"}
+      ]
+    },
+    {
+      "id": "row.update",
+      "name": "Update a row",
+      "method": "PATCH",
+      "path": "/tablesdb/{database}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "database", "label": "Database id", "in": "path", "required": true},
+        {"name": "table", "label": "Table id", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\"}"}
+      ]
+    },
+    {
+      "id": "row.delete",
+      "name": "Delete a row",
+      "method": "DELETE",
+      "path": "/tablesdb/{database}/tables/{table}/rows/{row}",
+      "fields": [
+        {"name": "database", "label": "Database id", "in": "path", "required": true},
+        {"name": "table", "label": "Table id", "in": "path", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables",
+      "method": "GET",
+      "path": "/tablesdb/{database}/tables",
+      "fields": [{"name": "database", "label": "Database id", "in": "path", "required": true}],
+      "result": "tables"
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "body", "key": "userId", "required": true, "default": "unique()"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "phone", "label": "Phone", "in": "body", "placeholder": "+33612345678"},
+        {"name": "password", "label": "Password", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"}
+      ]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "result": "users"
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.delete",
+      "name": "Delete a user",
+      "method": "DELETE",
+      "path": "/users/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "function.run",
+      "name": "Run a function",
+      "method": "POST",
+      "path": "/functions/{function}/executions",
+      "fields": [
+        {"name": "function", "label": "Function id", "in": "path", "required": true},
+        {"name": "body", "label": "Body", "in": "body"},
+        {"name": "async", "label": "Do not wait for the end", "in": "body", "type": "boolean"},
+        {"name": "path", "label": "Path", "in": "body", "placeholder": "/"},
+        {"name": "method", "label": "Method", "in": "body", "options": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]}
+      ]
+    },
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/messaging/messages/email",
+      "fields": [
+        {"name": "message", "label": "Message id", "in": "body", "key": "messageId", "required": true, "default": "unique()"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "content", "label": "Text", "in": "body", "required": true},
+        {"name": "html", "label": "The text is HTML", "in": "body", "type": "boolean"},
+        {"name": "users", "label": "User ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "topics", "label": "Topic ids", "in": "body", "type": "json", "placeholder": "[\"news\"]"}
+      ]
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/storage/buckets/{bucket}/files",
+      "info": "The file must have 5 MB maximum.",
+      "fields": [
+        {"name": "bucket", "label": "Bucket id", "in": "path", "required": true},
+        {"name": "file_id", "label": "File id", "in": "body", "key": "fileId", "required": true, "default": "unique()"},
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "file.list",
+      "name": "List the files",
+      "method": "GET",
+      "path": "/storage/buckets/{bucket}/files",
+      "fields": [{"name": "bucket", "label": "Bucket id", "in": "path", "required": true}, {"name": "search", "label": "Search text", "in": "query"}],
+      "result": "files"
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/storage/buckets/{bucket}/files/{file_id}/download",
+      "fields": [
+        {"name": "bucket", "label": "Bucket id", "in": "path", "required": true},
+        {"name": "file_id", "label": "File id", "in": "path", "required": true}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/storage/buckets/{bucket}/files/{file_id}",
+      "fields": [
+        {"name": "bucket", "label": "Bucket id", "in": "path", "required": true},
+        {"name": "file_id", "label": "File id", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+[
+  {
+    "operation": "query.run",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "name": {"type": "str", "value": "name é&1"},
+      "refresh": {"type": "str", "value": "async"}
+    },
+    "method": "POST",
+    "path": "/api/projects/project_id%20%C3%A9%261/query/",
+    "query": [],
+    "body": {"query": {"a": ["é", 1]}, "name": "name é&1", "refresh": "async"}
+  },
+  {
+    "operation": "flag.list",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "active": {"type": "str", "value": "STALE"}
+    },
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/feature_flags/",
+    "query": [["search", "search é&1"], ["active", "STALE"], ["limit", "1"]]
+  },
+  {
+    "operation": "flag.get",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}, "id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/feature_flags/7/",
+    "query": []
+  },
+  {
+    "operation": "flag.create",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "key": {"type": "str", "value": "key é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "filters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "active": {"type": "bool", "value": "true"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/projects/project_id%20%C3%A9%261/feature_flags/",
+    "query": [],
+    "body": {"key": "key é&1", "name": "name é&1", "filters": {"a": ["é", 1]}, "active": true, "tags": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "flag.update",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "id": {"type": "num", "value": "7"},
+      "active": {"type": "bool", "value": "true"},
+      "name": {"type": "str", "value": "name é&1"},
+      "filters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/api/projects/project_id%20%C3%A9%261/feature_flags/7/",
+    "query": [],
+    "body": {"active": true, "name": "name é&1", "filters": {"a": ["é", 1]}, "tags": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "person.list",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "distinct_id": {"type": "str", "value": "distinct_id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/persons/",
+    "query": [["search", "search é&1"], ["email", "email é&1"], ["distinct_id", "distinct_id é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "person.get",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/persons/id%20%C3%A9%261/",
+    "query": []
+  },
+  {
+    "operation": "annotation.create",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "date_marker": {"type": "str", "value": "date_marker é&1"},
+      "scope": {"type": "str", "value": "dashboard_item"}
+    },
+    "method": "POST",
+    "path": "/api/projects/project_id%20%C3%A9%261/annotations/",
+    "query": [],
+    "body": {"content": "content é&1", "date_marker": "date_marker é&1", "scope": "dashboard_item"}
+  },
+  {
+    "operation": "annotation.list",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}},
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/annotations/",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "insight.list",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/insights/",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "insight.get",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "refresh": {"type": "str", "value": "async"}
+    },
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/insights/id%20%C3%A9%261/",
+    "query": [["refresh", "async"]]
+  },
+  {
+    "operation": "cohort.list",
+    "fields": {"project_id": {"type": "str", "value": "project_id é&1"}},
+    "method": "GET",
+    "path": "/api/projects/project_id%20%C3%A9%261/cohorts/",
+    "query": [["limit", "1"]]
+  }
+]

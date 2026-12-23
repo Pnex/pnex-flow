@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "id": "meilisearch",
+  "name": "Meilisearch",
+  "info": "Works with the indexes and the documents of a Meilisearch server.\n\nMeilisearch does a change some time later: `payload.taskUid` with \"Get a task\" shows the result.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://ms-1234.meilisearch.io", "server": true}],
+  "color": "#f3b5bb",
+  "icon": "db.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/meilisearch/documentation/fff03885ae5b481708f4160c85062da93a225399/assets/engine-release-assets/meilisearch-openapi.json",
+      "license": "MIT"
+    }
+  ],
+  "operations": [
+    {
+      "id": "document.search",
+      "name": "Search documents",
+      "method": "POST",
+      "path": "/indexes/{index}/search",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "q", "label": "Search text", "in": "body"},
+        {"name": "filter", "label": "Filter", "in": "body", "placeholder": "genre = comedy AND year > 2000"},
+        {"name": "sort", "label": "Sort by", "in": "body", "type": "json", "placeholder": "[\"price:asc\"]"},
+        {"name": "limit", "label": "Maximum number of documents", "in": "body", "type": "number"},
+        {"name": "offset", "label": "First document", "in": "body", "type": "number"},
+        {"name": "attributesToRetrieve", "label": "Attributes", "in": "body", "type": "json", "placeholder": "[\"title\"]"},
+        {"name": "facets", "label": "Facets", "in": "body", "type": "json", "placeholder": "[\"genre\"]"},
+        {"name": "matchingStrategy", "label": "Words", "in": "body", "options": ["last", "all", "frequency"]}
+      ]
+    },
+    {
+      "id": "document.list",
+      "name": "List the documents",
+      "method": "POST",
+      "path": "/indexes/{index}/documents/fetch",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "body", "placeholder": "genre = comedy"},
+        {"name": "fields", "label": "Attributes", "in": "body", "type": "json", "placeholder": "[\"title\"]"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "document.get",
+      "name": "Get a document",
+      "method": "GET",
+      "path": "/indexes/{index}/documents/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.put",
+      "name": "Add or replace documents",
+      "method": "POST",
+      "path": "/indexes/{index}/documents",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {
+          "name": "documents",
+          "label": "Documents",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":1,\"title\":\"Hello\"}]"
+        },
+        {"name": "primaryKey", "label": "Attribute of the id", "in": "query"}
+      ]
+    },
+    {
+      "id": "document.update",
+      "name": "Add or update documents",
+      "method": "PUT",
+      "path": "/indexes/{index}/documents",
+      "info": "The attributes that you do not give stay.",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {
+          "name": "documents",
+          "label": "Documents",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":1,\"title\":\"Hello\"}]"
+        },
+        {"name": "primaryKey", "label": "Attribute of the id", "in": "query"}
+      ]
+    },
+    {
+      "id": "document.delete",
+      "name": "Delete a document",
+      "method": "DELETE",
+      "path": "/indexes/{index}/documents/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.delete_filter",
+      "name": "Delete the documents of a filter",
+      "method": "POST",
+      "path": "/indexes/{index}/documents/delete",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "body", "required": true, "placeholder": "genre = comedy"}
+      ]
+    },
+    {
+      "id": "index.list",
+      "name": "List the indexes",
+      "method": "GET",
+      "path": "/indexes",
+      "fields": [],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "index.create",
+      "name": "Create an index",
+      "method": "POST",
+      "path": "/indexes",
+      "fields": [
+        {"name": "uid", "label": "Name", "in": "body", "required": true},
+        {"name": "primaryKey", "label": "Attribute of the id", "in": "body"}
+      ]
+    },
+    {
+      "id": "index.delete",
+      "name": "Delete an index",
+      "method": "DELETE",
+      "path": "/indexes/{index}",
+      "fields": [{"name": "index", "label": "Index", "in": "path", "required": true}]
+    },
+    {
+      "id": "settings.get",
+      "name": "Get the settings of an index",
+      "method": "GET",
+      "path": "/indexes/{index}/settings",
+      "fields": [{"name": "index", "label": "Index", "in": "path", "required": true}]
+    },
+    {
+      "id": "settings.update",
+      "name": "Change the settings of an index",
+      "method": "PATCH",
+      "path": "/indexes/{index}/settings",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "searchableAttributes", "label": "Attributes to search", "in": "body", "type": "json", "placeholder": "[\"title\"]"},
+        {"name": "filterableAttributes", "label": "Attributes to filter", "in": "body", "type": "json", "placeholder": "[\"genre\"]"},
+        {"name": "sortableAttributes", "label": "Attributes to sort", "in": "body", "type": "json", "placeholder": "[\"price\"]"},
+        {"name": "stopWords", "label": "Words to ignore", "in": "body", "type": "json", "placeholder": "[\"the\"]"},
+        {"name": "synonyms", "label": "Synonyms", "in": "body", "type": "json", "placeholder": "{\"tv\":[\"television\"]}"}
+      ]
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/tasks/{task}",
+      "fields": [{"name": "task", "label": "Task id", "in": "path", "type": "number", "required": true}]
+    }
+  ]
+}

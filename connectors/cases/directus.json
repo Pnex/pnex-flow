@@ -1,0 +1,86 @@
+[
+  {
+    "operation": "item.list",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/items/collection%20%C3%A9%261",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "item.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/items/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "item.create",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/items/collection%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "item.update",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/items/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "item.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/items/collection%20%C3%A9%261/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/users",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "user.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/users/id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/users/me", "query": []},
+  {
+    "operation": "file.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/files",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/files/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.download",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/assets/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/files/id%20%C3%A9%261",
+    "query": []
+  }
+]

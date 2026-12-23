@@ -1,0 +1,173 @@
+[
+  {
+    "operation": "row.list",
+    "fields": {
+      "database": {"type": "str", "value": "database é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "query": {"type": "str", "value": "query é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables/table%20%C3%A9%261/rows",
+    "query": [["queries[]", "query é&1"]]
+  },
+  {
+    "operation": "row.get",
+    "fields": {
+      "database": {"type": "str", "value": "database é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "row.create",
+    "fields": {
+      "database": {"type": "str", "value": "database é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "permissions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables/table%20%C3%A9%261/rows",
+    "query": [],
+    "body": {"rowId": "row é&1", "data": {"a": ["é", 1]}, "permissions": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "row.update",
+    "fields": {
+      "database": {"type": "str", "value": "database é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": [],
+    "body": {"data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "row.delete",
+    "fields": {
+      "database": {"type": "str", "value": "database é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "row": {"type": "str", "value": "row é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables/table%20%C3%A9%261/rows/row%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "table.list",
+    "fields": {"database": {"type": "str", "value": "database é&1"}},
+    "method": "GET",
+    "path": "/v1/tablesdb/database%20%C3%A9%261/tables",
+    "query": []
+  },
+  {
+    "operation": "user.create",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "name": {"type": "str", "value": "name é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/users",
+    "query": [],
+    "body": {"userId": "user é&1", "email": "email é&1", "phone": "phone é&1", "password": "password é&1", "name": "name é&1"}
+  },
+  {
+    "operation": "user.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1/users",
+    "query": [["search", "search é&1"]]
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/v1/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "DELETE",
+    "path": "/v1/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "function.run",
+    "fields": {
+      "function": {"type": "str", "value": "function é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "async": {"type": "bool", "value": "true"},
+      "path": {"type": "str", "value": "path é&1"},
+      "method": {"type": "str", "value": "GET"}
+    },
+    "method": "POST",
+    "path": "/v1/functions/function%20%C3%A9%261/executions",
+    "query": [],
+    "body": {"body": "body é&1", "async": true, "path": "path é&1", "method": "GET"}
+  },
+  {
+    "operation": "email.send",
+    "fields": {
+      "message": {"type": "str", "value": "message é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "html": {"type": "bool", "value": "true"},
+      "users": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "topics": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1/messaging/messages/email",
+    "query": [],
+    "body": {
+      "messageId": "message é&1",
+      "subject": "subject é&1",
+      "content": "content é&1",
+      "html": true,
+      "users": ["é", {"a": 1}],
+      "topics": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "file_id": {"type": "str", "value": "file_id é&1"},
+      "file": {"type": "str", "value": "file é"}
+    },
+    "method": "POST",
+    "path": "/v1/storage/buckets/bucket%20%C3%A9%261/files",
+    "query": [],
+    "parts": [["fileId", null, "file_id é&1"], ["file", "file", "file é"]]
+  },
+  {
+    "operation": "file.list",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1/storage/buckets/bucket%20%C3%A9%261/files",
+    "query": [["search", "search é&1"]]
+  },
+  {
+    "operation": "file.download",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "file_id": {"type": "str", "value": "file_id é&1"}},
+    "method": "GET",
+    "path": "/v1/storage/buckets/bucket%20%C3%A9%261/files/file_id%20%C3%A9%261/download",
+    "query": []
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "file_id": {"type": "str", "value": "file_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1/storage/buckets/bucket%20%C3%A9%261/files/file_id%20%C3%A9%261",
+    "query": []
+  }
+]

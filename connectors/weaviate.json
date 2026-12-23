@@ -1,0 +1,171 @@
+{
+  "format": 1,
+  "id": "weaviate",
+  "name": "Weaviate",
+  "info": "Works with the objects and the collections of a Weaviate database.\n\nSearch with \"Run a GraphQL query\". The name of a collection starts with a capital letter.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/weaviate/weaviate/734db69ad8ba4443d7675790ba2caddfc3531255/openapi-specs/schema.json",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "url": "https://docs.weaviate.io/weaviate/configuration/authentication",
+      "license": "Weaviate documentation, https://weaviate.io/service"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/v1",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://my-cluster.weaviate.cloud", "server": true}],
+  "color": "#c8e6c0",
+  "icon": "db.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "error.0.message"},
+  "operations": [
+    {
+      "id": "object.create",
+      "name": "Create an object",
+      "method": "POST",
+      "path": "/objects",
+      "fields": [
+        {"name": "class", "label": "Collection", "in": "body", "required": true, "placeholder": "Article"},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"title\":\"Hello\"}"
+        },
+        {"name": "id", "label": "Id", "in": "body", "placeholder": "UUID"},
+        {"name": "vector", "label": "Vector", "in": "body", "type": "json", "placeholder": "[0.1,0.2]"},
+        {"name": "vectors", "label": "Named vectors", "in": "body", "type": "json", "placeholder": "{\"title\":[0.1,0.2]}"},
+        {"name": "tenant", "label": "Tenant", "in": "body"}
+      ]
+    },
+    {
+      "id": "object.batch",
+      "name": "Create objects",
+      "method": "POST",
+      "path": "/batch/objects",
+      "info": "Each element of the result has its own state in `result.status`. An object can fail with HTTP 200.",
+      "fields": [
+        {
+          "name": "objects",
+          "label": "Objects",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"class\":\"Article\",\"properties\":{\"title\":\"Hello\"}}]"
+        }
+      ]
+    },
+    {
+      "id": "object.get",
+      "name": "Get an object",
+      "method": "GET",
+      "path": "/objects/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "Article"},
+        {"name": "id", "label": "Object id", "in": "path", "required": true},
+        {"name": "include", "label": "More values", "in": "query", "placeholder": "vector"},
+        {"name": "tenant", "label": "Tenant", "in": "query"}
+      ]
+    },
+    {
+      "id": "object.update",
+      "name": "Update an object",
+      "method": "PATCH",
+      "path": "/objects/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "Article"},
+        {"name": "id", "label": "Object id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "{\"title\":\"Hello\"}"},
+        {"name": "vector", "label": "Vector", "in": "body", "type": "json", "placeholder": "[0.1,0.2]"},
+        {"name": "tenant", "label": "Tenant", "in": "body"}
+      ]
+    },
+    {
+      "id": "object.delete",
+      "name": "Delete an object",
+      "method": "DELETE",
+      "path": "/objects/{collection}/{id}",
+      "fields": [
+        {"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "Article"},
+        {"name": "id", "label": "Object id", "in": "path", "required": true},
+        {"name": "tenant", "label": "Tenant", "in": "query"}
+      ]
+    },
+    {
+      "id": "object.list",
+      "name": "List the objects of a collection",
+      "method": "GET",
+      "path": "/objects",
+      "fields": [
+        {"name": "class", "label": "Collection", "in": "query", "required": true, "placeholder": "Article"},
+        {"name": "include", "label": "More values", "in": "query", "placeholder": "vector"},
+        {"name": "tenant", "label": "Tenant", "in": "query"}
+      ],
+      "result": "objects",
+      "pagination": {"next": {"last": {"param": "after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "query.run",
+      "name": "Run a GraphQL query",
+      "method": "POST",
+      "path": "/graphql",
+      "fields": [
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "body",
+          "required": true,
+          "placeholder": "{Get{Article(limit:3,nearText:{concepts:[\"cars\"]}){title}}}"
+        },
+        {"name": "variables", "label": "Variables", "in": "body", "type": "json", "placeholder": "{\"a\":1}"}
+      ],
+      "result": "data",
+      "errorList": "errors"
+    },
+    {"id": "collection.list", "name": "List the collections", "method": "GET", "path": "/schema", "fields": [], "result": "classes"},
+    {
+      "id": "collection.get",
+      "name": "Get a collection",
+      "method": "GET",
+      "path": "/schema/{collection}",
+      "fields": [{"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "Article"}]
+    },
+    {
+      "id": "collection.create",
+      "name": "Create a collection",
+      "method": "POST",
+      "path": "/schema",
+      "fields": [
+        {"name": "class", "label": "Name", "in": "body", "required": true, "placeholder": "Article"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {
+          "name": "properties",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"name\":\"title\",\"dataType\":[\"text\"]}]"
+        },
+        {
+          "name": "vectorConfig",
+          "label": "Vectors",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"default\":{\"vectorizer\":{\"none\":{}},\"vectorIndexType\":\"hnsw\"}}"
+        },
+        {"name": "multiTenancyConfig", "label": "Tenants", "in": "body", "type": "json", "placeholder": "{\"enabled\":true}"}
+      ]
+    },
+    {
+      "id": "collection.delete",
+      "name": "Delete a collection",
+      "method": "DELETE",
+      "path": "/schema/{collection}",
+      "info": "This deletes all the objects of the collection too.",
+      "fields": [{"name": "collection", "label": "Collection", "in": "path", "required": true, "placeholder": "Article"}]
+    }
+  ]
+}

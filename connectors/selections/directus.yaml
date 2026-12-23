@@ -1,0 +1,63 @@
+id: directus
+name: Directus
+info: |-
+  Works with the items, the users and the files of Directus.
+
+  Use the static token of a user. Its role gives the permissions. The filters of Directus are not here: the list has a search text only.
+spec: {url: "https://cdn.jsdelivr.net/npm/@directus/openapi@0.5.0/dist/oas.json", license: MIT, server: /}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://example.directus.app", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#c9b8e8"
+icon: db.svg
+logins:
+  - {type: bearer, label: Static token}
+errors: {message: errors.0.message}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - item.list: GET /items/{collection}
+    name: List the items
+    fields: {collection: &c Collection (articles), search: Search text}
+    list: data
+  - item.get: GET /items/{collection}/{id}
+    name: Get an item
+    fields: {collection: *c, id: Item id}
+    result: data
+  - item.create: POST /items/{collection}
+    name: Create an item
+    fields: {collection: *c, data: 'Values* <json> @content ({"title":"Hello"})'}
+    result: data
+  - item.update: PATCH /items/{collection}/{id}
+    name: Update an item
+    fields: {collection: *c, id: Item id, data: 'Values* <json> @content ({"title":"Hello"})'}
+    result: data
+  - item.delete: DELETE /items/{collection}/{id}
+    name: Delete an item
+    fields: {collection: *c, id: Item id}
+  - user.list: GET /users
+    name: List the users
+    fields: {search: Search text}
+    list: data
+  - user.get: GET /users/{id}
+    name: Get a user
+    fields: {id: User id}
+    result: data
+  - user.me: GET /users/me
+    name: Get my account
+    result: data
+  - file.list: GET /files
+    name: List the files
+    fields: {search: Search text}
+    list: data
+  - file.get: GET /files/{id}
+    name: Get the data of a file
+    fields: {id: File id}
+    result: data
+  - file.download: GET /assets/{id}
+    name: Download a file
+    response: binary
+    fields: {id: File id}
+  - file.delete: DELETE /files/{id}
+    name: Delete a file
+    fields: {id: File id}
