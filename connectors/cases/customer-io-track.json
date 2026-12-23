@@ -1,0 +1,100 @@
+[
+  {
+    "operation": "person.put",
+    "fields": {"person": {"type": "str", "value": "person é&1"}, "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/api/v1/customers/person%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "person.delete",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/customers/person%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.suppress",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "POST",
+    "path": "/api/v1/customers/person%20%C3%A9%261/suppress",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "person.unsuppress",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "POST",
+    "path": "/api/v1/customers/person%20%C3%A9%261/unsuppress",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "person.merge",
+    "fields": {"primary": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "secondary": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/v1/merge_customers",
+    "query": [],
+    "body": {"primary": {"a": ["é", 1]}, "secondary": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "event.track",
+    "fields": {
+      "person": {"type": "str", "value": "person é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "num", "value": "7"},
+      "id": {"type": "str", "value": "id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/customers/person%20%C3%A9%261/events",
+    "query": [],
+    "body": {"name": "name é&1", "data": {"a": ["é", 1]}, "timestamp": 7, "id": "id é&1"}
+  },
+  {
+    "operation": "event.anonymous",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "anonymous_id": {"type": "str", "value": "anonymous_id é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/v1/events",
+    "query": [],
+    "body": {"name": "name é&1", "anonymous_id": "anonymous_id é&1", "data": {"a": ["é", 1]}, "timestamp": 7}
+  },
+  {
+    "operation": "device.put",
+    "fields": {"person": {"type": "str", "value": "person é&1"}, "device": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/api/v1/customers/person%20%C3%A9%261/devices",
+    "query": [],
+    "body": {"device": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "segment.add",
+    "fields": {
+      "segment": {"type": "num", "value": "7"},
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "id_type": {"type": "str", "value": "id"}
+    },
+    "method": "POST",
+    "path": "/api/v1/segments/7/add_customers",
+    "query": [["id_type", "id"]],
+    "body": {"ids": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "segment.remove",
+    "fields": {
+      "segment": {"type": "num", "value": "7"},
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "id_type": {"type": "str", "value": "id"}
+    },
+    "method": "POST",
+    "path": "/api/v1/segments/7/remove_customers",
+    "query": [["id_type", "id"]],
+    "body": {"ids": ["é", {"a": 1}]}
+  }
+]

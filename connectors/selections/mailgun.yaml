@@ -1,0 +1,87 @@
+id: mailgun
+name: Mailgun
+info: |-
+  Sends emails with Mailgun, and works with the mailing lists and the refused addresses.
+
+  Select the region of your domain. The key is a sending key of the domain, or an API key of the account.
+spec: {url: "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download", license: "Mailgun terms of service, https://www.mailgun.com/legal/terms/", server: /}
+source:
+  - {url: "https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth", license: "Mailgun terms of service, https://www.mailgun.com/legal/terms/"}
+settings:
+  - {name: host, label: Region, options: [api.mailgun.net, api.eu.mailgun.net], default: api.mailgun.net}
+hosts: ["{host}"]
+baseUrl: https://{host}
+color: "#f3b5bb"
+icon: envelope.svg
+logins:
+  - {type: basic, label: API key, user: api}
+errors: {message: message}
+operations:
+  - email.send: POST /v3/{domain_name}/messages
+    name: Send an email
+    info: "Give a text, an HTML text or a template. `payload.id` is the id of the message."
+    fields: &mail
+      domain_name: {label: Domain, name: domain, placeholder: mg.example.com}
+      from: From (Ann <ann@example.com>)
+      to: "To* <string> (bob@example.com, eve@example.com)"
+      cc: Copy to <string>
+      bcc: Hidden copy to <string>
+      subject: Subject
+      text: Text
+      html: HTML text
+      template: Template
+      t:variables: 'Values of the template ({"name":"Bob"})'
+      o:tag: Tag <string>
+      o:deliverytime: "Send at (Fri, 14 Oct 2026 23:10:10 -0000)"
+      o:testmode: {label: Test only, options: ["yes"]}
+  - email.send_file: POST /v3/{domain_name}/messages
+    name: Send an email with a file
+    fields:
+      domain_name: {label: Domain, name: domain, placeholder: mg.example.com}
+      from: From (Ann <ann@example.com>)
+      to: "To* <string> (bob@example.com, eve@example.com)"
+      subject: Subject
+      text: Text
+      html: HTML text
+      attachment: File* <file>
+      filename: Name of the file @filename (invoice.pdf)
+  - event.list: GET /v3/{domain_name}/events
+    name: List the events of the emails
+    info: "One page. An event is `accepted`, `delivered`, `failed`, `opened`, `clicked` or another one."
+    fields: {domain_name: {label: Domain, name: domain, placeholder: mg.example.com}, event: Event (failed), begin: From (Unix time or RFC 2822), end: To, recipient: Recipient, limit: Maximum number of events (300)}
+    result: items
+  - bounce.delete: DELETE /v3/{domain_name}/bounces/{address}
+    name: Permit an address that was refused
+    fields: {domain_name: {label: Domain, name: domain, placeholder: mg.example.com}, address: Address}
+  - unsubscribe.delete: DELETE /v3/{domain_name}/unsubscribes/{address}
+    name: Subscribe an address again
+    fields: {domain_name: {label: Domain, name: domain, placeholder: mg.example.com}, address: Address}
+  - domain.list: GET /v4/domains
+    name: List the domains
+    fields: {state: State (active), search: Search text}
+    list: items
+    pagination: {next: {offset: {param: skip}}, sizeParam: limit, maxSize: 1000}
+  - list.list: GET /v3/lists
+    name: List the mailing lists
+    list: items
+    pagination: &pages {next: {offset: {param: skip}}, sizeParam: limit, maxSize: 100}
+  - list.create: POST /v3/lists
+    name: Create a mailing list
+    fields: {address: Address (news@mg.example.com), name: Name, description: Text}
+    result: list
+  - member.list: GET /v3/lists/{list_address}/members
+    name: List the members of a mailing list
+    fields: {list_address: {label: Mailing list, name: list, placeholder: news@mg.example.com}, subscribed: Subscribed members}
+    list: items
+    pagination: *pages
+  - member.add: POST /v3/lists/{list_address}/members
+    name: Add a member to a mailing list
+    fields: {list_address: {label: Mailing list, name: list, placeholder: news@mg.example.com}, address: Address*, name: Name, vars: 'Values ({"age":30})', subscribed: Subscribed, upsert: Update a known member}
+    result: member
+  - member.update: PUT /v3/lists/{list_address}/members/{member_address}
+    name: Update a member of a mailing list
+    fields: {list_address: {label: Mailing list, name: list, placeholder: news@mg.example.com}, member_address: {label: Member, name: member}, name: Name, vars: 'Values ({"age":30})', subscribed: Subscribed}
+    result: member
+  - member.delete: DELETE /v3/lists/{list_address}/members/{member_address}
+    name: Remove a member from a mailing list
+    fields: {list_address: {label: Mailing list, name: list, placeholder: news@mg.example.com}, member_address: {label: Member, name: member}}

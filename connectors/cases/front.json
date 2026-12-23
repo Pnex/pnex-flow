@@ -1,0 +1,154 @@
+[
+  {
+    "operation": "conversation.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/conversations",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "conversation.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/conversations/search/query%20%C3%A9%261",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "conversation.get",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "GET",
+    "path": "/conversations/conversation%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "conversation.update",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "status": {"type": "str", "value": "archived"},
+      "assignee_id": {"type": "str", "value": "assignee_id é&1"},
+      "inbox_id": {"type": "str", "value": "inbox_id é&1"},
+      "tag_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/conversations/conversation%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "status": "archived",
+      "assignee_id": "assignee_id é&1",
+      "inbox_id": "inbox_id é&1",
+      "tag_ids": ["é", {"a": 1}],
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "conversation.messages",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "GET",
+    "path": "/conversations/conversation%20%C3%A9%261/messages",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "conversation.reply",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "author_id": {"type": "str", "value": "author_id é&1"},
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "options": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/conversations/conversation%20%C3%A9%261/messages",
+    "query": [],
+    "body": {
+      "body": "body é&1",
+      "subject": "subject é&1",
+      "author_id": "author_id é&1",
+      "channel_id": "channel_id é&1",
+      "to": ["é", {"a": 1}],
+      "options": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "conversation.tag",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "tag_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/conversations/conversation%20%C3%A9%261/tags",
+    "query": [],
+    "body": {"tag_ids": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "author_id": {"type": "str", "value": "author_id é&1"}
+    },
+    "method": "POST",
+    "path": "/conversations/conversation%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"body": "body é&1", "author_id": "author_id é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "GET",
+    "path": "/conversations/conversation%20%C3%A9%261/comments",
+    "query": []
+  },
+  {
+    "operation": "message.send",
+    "fields": {
+      "channel": {"type": "str", "value": "channel é&1"},
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "body": {"type": "str", "value": "body é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "author_id": {"type": "str", "value": "author_id é&1"},
+      "cc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/channels/channel%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"to": ["é", {"a": 1}], "body": "body é&1", "subject": "subject é&1", "author_id": "author_id é&1", "cc": ["é", {"a": 1}]}
+  },
+  {"operation": "contact.list", "fields": {}, "method": "GET", "path": "/contacts", "query": [["limit", "1"]]},
+  {
+    "operation": "contact.get",
+    "fields": {"contact": {"type": "str", "value": "contact é&1"}},
+    "method": "GET",
+    "path": "/contacts/contact%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "handles": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/contacts",
+    "query": [],
+    "body": {"handles": ["é", {"a": 1}], "name": "name é&1", "description": "description é&1", "custom_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contact": {"type": "str", "value": "contact é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/contacts/contact%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "custom_fields": {"a": ["é", 1]}}
+  },
+  {"operation": "tag.list", "fields": {}, "method": "GET", "path": "/tags", "query": [["limit", "1"]]},
+  {"operation": "channel.list", "fields": {}, "method": "GET", "path": "/channels", "query": []},
+  {"operation": "inbox.list", "fields": {}, "method": "GET", "path": "/inboxes", "query": []},
+  {"operation": "teammate.list", "fields": {}, "method": "GET", "path": "/teammates", "query": []}
+]

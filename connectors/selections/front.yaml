@@ -1,0 +1,80 @@
+id: front
+name: Front
+info: |-
+  Works with the conversations, the messages and the contacts of Front.
+
+  The company is the first part of your address in the API: the pages of a list have the host `<company>.api.frontapp.com`. "List the tags" shows it in `_links`.
+spec: {url: "https://raw.githubusercontent.com/frontapp/front-api-specs/a118c78704ca65547f8b5d0558d225b2acb732ab/core-api/core-api.json", license: "Front terms of service, https://front.com/legal/terms-of-service"}
+source:
+  - {url: "https://dev.frontapp.com/docs/pagination", license: "Front terms of service, https://front.com/legal/terms-of-service"}
+settings:
+  - {name: company, label: Company, placeholder: my-company}
+hosts: [api2.frontapp.com, "{company}.api.frontapp.com"]
+baseUrl: https://api2.frontapp.com
+color: "#f3b5bb"
+icon: envelope.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: _error.message}
+documented: [_pagination.next]
+pagination: {next: {url: _pagination.next}, sizeParam: limit, maxSize: 100}
+operations:
+  - conversation.list: GET /conversations
+    name: List the conversations
+    fields: {q: 'Filter ({"statuses":["unassigned"]})'}
+    list: _results
+  - conversation.search: GET /conversations/search/{query}
+    name: Search conversations
+    fields: {query: Search (is:open tag:tag_1x)}
+    list: _results
+  - conversation.get: GET /conversations/{conversation_id}
+    name: Get a conversation
+    fields: {conversation_id: &c {label: Conversation id, name: conversation, placeholder: cnv_123}}
+  - conversation.update: PATCH /conversations/{conversation_id}
+    name: Update a conversation
+    fields: {conversation_id: *c, status: State, assignee_id: Teammate id (tea_123), inbox_id: Inbox id, tag_ids: 'Tag ids (["tag_123"])', custom_fields: 'Custom fields ({"city":"Paris"})'}
+  - conversation.messages: GET /conversations/{conversation_id}/messages
+    name: List the messages of a conversation
+    fields: {conversation_id: *c}
+    list: _results
+  - conversation.reply: POST /conversations/{conversation_id}/messages
+    name: Answer in a conversation
+    fields: {conversation_id: *c, body: Text (HTML), subject: Subject, author_id: Teammate id (tea_123), channel_id: Channel id, to: 'To (["ann@example.com"])', options: 'Options ({"archive":true})'}
+  - conversation.tag: POST /conversations/{conversation_id}/tags
+    name: Add tags to a conversation
+    fields: {conversation_id: *c, tag_ids: 'Tag ids (["tag_123"])'}
+  - comment.create: POST /conversations/{conversation_id}/comments
+    name: Add an internal comment
+    fields: {conversation_id: *c, body: Text, author_id: Teammate id (tea_123)}
+  - comment.list: GET /conversations/{conversation_id}/comments
+    name: List the comments of a conversation
+    fields: {conversation_id: *c}
+    result: _results
+  - message.send: POST /channels/{channel_id}/messages
+    name: Send a message
+    fields: {channel_id: {label: Channel id, name: channel, placeholder: cha_123}, to: 'To (["ann@example.com"])', body: Text (HTML), subject: Subject, author_id: Teammate id (tea_123), cc: 'Copy to (["bob@example.com"])'}
+  - contact.list: GET /contacts
+    name: List the contacts
+    list: _results
+  - contact.get: GET /contacts/{contact_id}
+    name: Get a contact
+    info: "`alt:email:ann@example.com` is also an id."
+    fields: {contact_id: &p {label: Contact id, name: contact, placeholder: crd_123}}
+  - contact.create: POST /contacts
+    name: Create a contact
+    fields: {handles: 'Addresses ([{"handle":"ann@example.com","source":"email"}])', name: Name, description: Text, custom_fields: 'Custom fields ({"city":"Paris"})'}
+  - contact.update: PATCH /contacts/{contact_id}
+    name: Update a contact
+    fields: {contact_id: *p, name: Name, description: Text, custom_fields: 'Custom fields ({"city":"Paris"})'}
+  - tag.list: GET /tags
+    name: List the tags
+    list: _results
+  - channel.list: GET /channels
+    name: List the channels
+    result: _results
+  - inbox.list: GET /inboxes
+    name: List the inboxes
+    result: _results
+  - teammate.list: GET /teammates
+    name: List the teammates
+    result: _results

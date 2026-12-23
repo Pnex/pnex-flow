@@ -1,0 +1,191 @@
+[
+  {
+    "operation": "user.get",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/api/users/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.get_id",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}},
+    "method": "GET",
+    "path": "/api/users/byUserId/user_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.update",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "mergeNestedObjects": {"type": "bool", "value": "true"},
+      "preferUserId": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/users/update",
+    "query": [],
+    "body": {"email": "email é&1", "userId": "userId é&1", "dataFields": {"a": ["é", 1]}, "mergeNestedObjects": true, "preferUserId": true}
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "DELETE",
+    "path": "/api/users/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.subscriptions",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "emailListIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "unsubscribedChannelIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "unsubscribedMessageTypeIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/users/updateSubscriptions",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "userId": "userId é&1",
+      "emailListIds": ["é", {"a": 1}],
+      "unsubscribedChannelIds": ["é", {"a": 1}],
+      "unsubscribedMessageTypeIds": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "event.track",
+    "fields": {
+      "eventName": {"type": "str", "value": "eventName é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "createdAt": {"type": "num", "value": "7"},
+      "id": {"type": "str", "value": "id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/events/track",
+    "query": [],
+    "body": {
+      "eventName": "eventName é&1",
+      "email": "email é&1",
+      "userId": "userId é&1",
+      "dataFields": {"a": ["é", 1]},
+      "createdAt": 7,
+      "id": "id é&1"
+    }
+  },
+  {
+    "operation": "event.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/events/email%20%C3%A9%261",
+    "query": [["limit", "7"]]
+  },
+  {
+    "operation": "email.send",
+    "fields": {
+      "campaignId": {"type": "num", "value": "7"},
+      "recipientEmail": {"type": "str", "value": "recipientEmail é&1"},
+      "recipientUserId": {"type": "str", "value": "recipientUserId é&1"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sendAt": {"type": "str", "value": "sendAt é&1"},
+      "allowRepeatMarketingSends": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/email/target",
+    "query": [],
+    "body": {
+      "campaignId": 7,
+      "recipientEmail": "recipientEmail é&1",
+      "recipientUserId": "recipientUserId é&1",
+      "dataFields": {"a": ["é", 1]},
+      "sendAt": "sendAt é&1",
+      "allowRepeatMarketingSends": true
+    }
+  },
+  {
+    "operation": "sms.send",
+    "fields": {
+      "campaignId": {"type": "num", "value": "7"},
+      "recipientEmail": {"type": "str", "value": "recipientEmail é&1"},
+      "recipientUserId": {"type": "str", "value": "recipientUserId é&1"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sendAt": {"type": "str", "value": "sendAt é&1"},
+      "allowRepeatMarketingSends": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/sms/target",
+    "query": [],
+    "body": {
+      "campaignId": 7,
+      "recipientEmail": "recipientEmail é&1",
+      "recipientUserId": "recipientUserId é&1",
+      "dataFields": {"a": ["é", 1]},
+      "sendAt": "sendAt é&1",
+      "allowRepeatMarketingSends": true
+    }
+  },
+  {
+    "operation": "push.send",
+    "fields": {
+      "campaignId": {"type": "num", "value": "7"},
+      "recipientEmail": {"type": "str", "value": "recipientEmail é&1"},
+      "recipientUserId": {"type": "str", "value": "recipientUserId é&1"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sendAt": {"type": "str", "value": "sendAt é&1"},
+      "allowRepeatMarketingSends": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/push/target",
+    "query": [],
+    "body": {
+      "campaignId": 7,
+      "recipientEmail": "recipientEmail é&1",
+      "recipientUserId": "recipientUserId é&1",
+      "dataFields": {"a": ["é", 1]},
+      "sendAt": "sendAt é&1",
+      "allowRepeatMarketingSends": true
+    }
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/api/lists", "query": []},
+  {
+    "operation": "list.subscribe",
+    "fields": {
+      "listId": {"type": "num", "value": "7"},
+      "subscribers": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "updateExistingUsersOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/lists/subscribe",
+    "query": [],
+    "body": {"listId": 7, "subscribers": ["é", {"a": 1}], "updateExistingUsersOnly": true}
+  },
+  {
+    "operation": "list.unsubscribe",
+    "fields": {
+      "listId": {"type": "num", "value": "7"},
+      "subscribers": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "channelUnsubscribe": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/lists/unsubscribe",
+    "query": [],
+    "body": {"listId": 7, "subscribers": ["é", {"a": 1}], "channelUnsubscribe": true}
+  },
+  {"operation": "campaign.list", "fields": {}, "method": "GET", "path": "/api/campaigns", "query": [["pageSize", "1"]]},
+  {
+    "operation": "campaign.trigger",
+    "fields": {
+      "campaignId": {"type": "num", "value": "7"},
+      "listIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "suppressionListIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dataFields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/campaigns/trigger",
+    "query": [],
+    "body": {"campaignId": 7, "listIds": ["é", {"a": 1}], "suppressionListIds": ["é", {"a": 1}], "dataFields": {"a": ["é", 1]}}
+  }
+]

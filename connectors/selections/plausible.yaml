@@ -1,0 +1,39 @@
+id: plausible
+name: Plausible
+info: |-
+  Asks for the statistics of a site in Plausible, and records events.
+
+  Use a key of the type "Stats API". For your own server, give its address.
+source:
+  - {url: "https://plausible.io/docs/stats-api", license: &l "CC BY-SA 4.0, https://github.com/plausible/docs"}
+  - {url: "https://plausible.io/docs/events-api", license: *l}
+  - {url: "https://plausible.io/docs/sites-api", license: *l}
+settings:
+  - {name: server, label: Address of the server, default: "https://plausible.io", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#c9b8e8"
+icon: watch.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error}
+operations:
+  - stats.query: POST /v2/query
+    name: Get statistics
+    info: 'The period is a JSON value: `"7d"`, `"month"` or two dates. The numbers are in `payload.results`.'
+    fields: {site_id: Site* (example.com), metrics: 'Values* <json> (["visitors","pageviews"])', date_range: 'Period* <json> ("7d")', dimensions: 'Group by <json> (["visit:country_name"])', filters: 'Filters <json> ([["is","event:page",["/pricing"]]])', order_by: 'Sort by <json> ([["visitors","desc"]])', pagination: 'Page <json> ({"limit":100,"offset":0})', include: 'More data <json> ({"total_rows":true})'}
+  - event.create: POST /event
+    name: Record an event
+    info: Plausible counts the visitors from the browser and the IP address. It ignores an event that comes from the address of a data center, so give the address of the visitor.
+    fields: {domain: Site* (example.com), name: {label: Event, required: true, default: pageview}, url: "Address of the page* (https://example.com/pricing)", User-Agent: {label: Browser of the visitor, name: user_agent, in: headers, required: true}, X-Forwarded-For: {label: IP address of the visitor, name: address, in: headers}, referrer: Page before, props: 'Properties <json> ({"plan":"pro"})', revenue: 'Revenue <json> ({"currency":"EUR","amount":"10.50"})'}
+  - site.list: GET /v1/sites
+    name: List the sites
+    fields: {limit: Number of sites <number> (100), after: Page after}
+    result: sites
+  - site.get: GET /v1/sites/{site}
+    name: Get a site
+    fields: {site: Site (example.com)}
+  - goal.list: GET /v1/sites/goals
+    name: List the goals of a site
+    fields: {site_id: Site* (example.com), limit: Number of goals <number> (100)}
+    result: goals

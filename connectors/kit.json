@@ -1,0 +1,220 @@
+{
+  "format": 1,
+  "id": "kit",
+  "name": "Kit",
+  "info": "Works with the subscribers, the tags and the broadcasts of Kit (before: ConvertKit).\n\nUse a V4 API key. Kit accepts a purchase with an OAuth login only, so this operation is not here.",
+  "hosts": ["api.kit.com"],
+  "baseUrl": "https://api.kit.com/v4",
+  "color": "#f3b5bb",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-Kit-Api-Key": "{token}"}}],
+  "errors": {"message": "errors.0"},
+  "source": [{"url": "https://developers.kit.com/api-reference/v4.json", "license": "Kit terms, https://kit.com/terms"}],
+  "operations": [
+    {
+      "id": "subscriber.create",
+      "name": "Create or update a subscriber",
+      "method": "POST",
+      "path": "/subscribers",
+      "fields": [
+        {"name": "email_address", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "state", "label": "State", "in": "body", "options": ["active", "cancelled", "bounced", "complained", "inactive"]},
+        {"name": "fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"City\":\"Paris\"}"}
+      ],
+      "result": "subscriber"
+    },
+    {
+      "id": "subscriber.get",
+      "name": "Get a subscriber",
+      "method": "GET",
+      "path": "/subscribers/{id}",
+      "fields": [{"name": "id", "label": "Subscriber id", "in": "path", "type": "number", "required": true}],
+      "result": "subscriber"
+    },
+    {
+      "id": "subscriber.update",
+      "name": "Update a subscriber",
+      "method": "PUT",
+      "path": "/subscribers/{id}",
+      "fields": [
+        {"name": "id", "label": "Subscriber id", "in": "path", "type": "number", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"City\":\"Paris\"}"}
+      ],
+      "result": "subscriber"
+    },
+    {
+      "id": "subscriber.list",
+      "name": "List the subscribers",
+      "method": "GET",
+      "path": "/subscribers",
+      "fields": [
+        {"name": "email_address", "label": "Email", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "options": ["active", "inactive", "bounced", "complained", "cancelled", "all"]},
+        {"name": "created_after", "label": "Created after", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "updated_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-31"},
+        {
+          "name": "sort_field",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "id",
+            "created_at",
+            "updated_at",
+            "cancelled_at",
+            "canceled_at",
+            "engagement__sent",
+            "engagement__opens",
+            "engagement__clicks",
+            "engagement__open_rate",
+            "engagement__click_rate"
+          ]
+        },
+        {"name": "sort_order", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "result": "subscribers",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    },
+    {
+      "id": "subscriber.unsubscribe",
+      "name": "Unsubscribe a subscriber",
+      "method": "POST",
+      "path": "/subscribers/{id}/unsubscribe",
+      "fields": [{"name": "id", "label": "Subscriber id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags",
+      "method": "GET",
+      "path": "/tags",
+      "fields": [],
+      "result": "tags",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    },
+    {
+      "id": "tag.create",
+      "name": "Create a tag",
+      "method": "POST",
+      "path": "/tags",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true}],
+      "result": "tag"
+    },
+    {
+      "id": "tag.add",
+      "name": "Add a tag to a subscriber",
+      "method": "POST",
+      "path": "/tags/{tag}/subscribers",
+      "fields": [
+        {"name": "tag", "label": "Tag id", "in": "path", "type": "number", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true}
+      ],
+      "result": "subscriber"
+    },
+    {
+      "id": "tag.remove",
+      "name": "Remove a tag from a subscriber",
+      "method": "DELETE",
+      "path": "/tags/{tag}/subscribers/{id}",
+      "fields": [
+        {"name": "tag", "label": "Tag id", "in": "path", "type": "number", "required": true},
+        {"name": "id", "label": "Subscriber id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "tag.subscribers",
+      "name": "List the subscribers of a tag",
+      "method": "GET",
+      "path": "/tags/{tag}/subscribers",
+      "fields": [
+        {"name": "tag", "label": "Tag id", "in": "path", "type": "number", "required": true},
+        {"name": "status", "label": "State", "in": "query", "options": ["active", "inactive", "bounced", "complained", "cancelled", "all"]}
+      ],
+      "result": "subscribers",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    },
+    {
+      "id": "form.list",
+      "name": "List the forms",
+      "method": "GET",
+      "path": "/forms",
+      "fields": [],
+      "result": "forms",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    },
+    {
+      "id": "form.add",
+      "name": "Add a subscriber to a form",
+      "method": "POST",
+      "path": "/forms/{form}/subscribers",
+      "info": "The subscriber must exist.",
+      "fields": [
+        {"name": "form", "label": "Form id", "in": "path", "type": "number", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true},
+        {"name": "referrer", "label": "Address of the page", "in": "body"}
+      ],
+      "result": "subscriber"
+    },
+    {
+      "id": "sequence.list",
+      "name": "List the sequences",
+      "method": "GET",
+      "path": "/sequences",
+      "fields": [],
+      "result": "sequences",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    },
+    {
+      "id": "sequence.add",
+      "name": "Add a subscriber to a sequence",
+      "method": "POST",
+      "path": "/sequences/{sequence}/subscribers",
+      "info": "The subscriber must exist.",
+      "fields": [
+        {"name": "sequence", "label": "Sequence id", "in": "path", "type": "number", "required": true},
+        {"name": "email_address", "label": "Email", "in": "body", "required": true}
+      ],
+      "result": "subscriber"
+    },
+    {
+      "id": "broadcast.list",
+      "name": "List the broadcasts",
+      "method": "GET",
+      "path": "/broadcasts",
+      "fields": [{"name": "status", "label": "State", "in": "query", "options": ["draft", "scheduled", "sending", "completed", "aborted"]}],
+      "result": "broadcasts",
+      "pagination": {
+        "next": {"cursor": {"param": "after", "path": "pagination.end_cursor"}},
+        "more": "pagination.has_next_page",
+        "sizeParam": "per_page",
+        "maxSize": 1000
+      }
+    }
+  ]
+}

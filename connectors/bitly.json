@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "id": "bitly",
+  "name": "Bitly",
+  "info": "Makes short links and reads their clicks.\n\nA link is its domain and its end, for example `bit.ly/abc123`.",
+  "hosts": ["api-ssl.bitly.com"],
+  "baseUrl": "https://api-ssl.bitly.com/v4",
+  "color": "#f3c0a5",
+  "icon": "link-out.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "message"},
+  "source": [{"url": "https://dev.bitly.com/v4/v4.json", "license": "Apache-2.0"}],
+  "operations": [
+    {
+      "id": "link.shorten",
+      "name": "Shorten an address",
+      "method": "POST",
+      "path": "/shorten",
+      "fields": [
+        {"name": "long_url", "label": "Address", "in": "body", "required": true, "placeholder": "https://example.com/page"},
+        {"name": "domain", "label": "Domain", "in": "body", "placeholder": "bit.ly"},
+        {"name": "group_guid", "label": "Group", "in": "body"},
+        {"name": "force_new_link", "label": "Always make a new link", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "link.create",
+      "name": "Create a link with a title",
+      "method": "POST",
+      "path": "/bitlinks",
+      "fields": [
+        {"name": "long_url", "label": "Address", "in": "body", "required": true, "placeholder": "https://example.com/page"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"news\"]"},
+        {"name": "domain", "label": "Domain", "in": "body", "placeholder": "bit.ly"},
+        {"name": "keyword", "label": "End of the link", "in": "body"},
+        {"name": "group_guid", "label": "Group", "in": "body"}
+      ]
+    },
+    {
+      "id": "link.get",
+      "name": "Get a link",
+      "method": "GET",
+      "path": "/bitlinks/{link}",
+      "fields": [{"name": "link", "label": "Link", "in": "path", "required": true, "placeholder": "bit.ly/abc123", "slashes": true}]
+    },
+    {
+      "id": "link.update",
+      "name": "Update a link",
+      "method": "PATCH",
+      "path": "/bitlinks/{link}",
+      "fields": [
+        {"name": "link", "label": "Link", "in": "path", "required": true, "placeholder": "bit.ly/abc123", "slashes": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"news\"]"},
+        {"name": "archived", "label": "Hide it in the list", "in": "body", "type": "boolean"},
+        {"name": "long_url", "label": "New address", "in": "body"}
+      ]
+    },
+    {
+      "id": "link.delete",
+      "name": "Delete a link",
+      "method": "DELETE",
+      "path": "/bitlinks/{link}",
+      "info": "Bitly deletes only a link that was not changed.",
+      "fields": [{"name": "link", "label": "Link", "in": "path", "required": true, "placeholder": "bit.ly/abc123", "slashes": true}]
+    },
+    {
+      "id": "link.expand",
+      "name": "Get the address of a link",
+      "method": "POST",
+      "path": "/expand",
+      "fields": [{"name": "bitlink_id", "label": "Link", "in": "body", "required": true, "placeholder": "bit.ly/abc123"}]
+    },
+    {
+      "id": "link.clicks",
+      "name": "Count the clicks of a link",
+      "method": "GET",
+      "path": "/bitlinks/{link}/clicks/summary",
+      "fields": [
+        {"name": "link", "label": "Link", "in": "path", "required": true, "placeholder": "bit.ly/abc123", "slashes": true},
+        {"name": "unit", "label": "Unit", "in": "query", "required": true, "options": ["minute", "hour", "day", "week", "month"]},
+        {"name": "units", "label": "Number of units", "in": "query", "type": "number", "required": true, "placeholder": "-1 for all"}
+      ]
+    },
+    {
+      "id": "link.countries",
+      "name": "Count the clicks by country",
+      "method": "GET",
+      "path": "/bitlinks/{link}/countries",
+      "fields": [
+        {"name": "link", "label": "Link", "in": "path", "required": true, "placeholder": "bit.ly/abc123", "slashes": true},
+        {"name": "unit", "label": "Unit", "in": "query", "required": true, "options": ["minute", "hour", "day", "week", "month"]},
+        {"name": "units", "label": "Number of units", "in": "query", "type": "number", "required": true, "placeholder": "-1 for all"},
+        {"name": "size", "label": "Maximum number of countries", "in": "query", "type": "number"}
+      ],
+      "result": "metrics"
+    },
+    {
+      "id": "link.list",
+      "name": "List the links of a group",
+      "method": "GET",
+      "path": "/groups/{group}/bitlinks",
+      "fields": [
+        {"name": "group", "label": "Group", "in": "path", "required": true},
+        {"name": "query", "label": "Search text", "in": "query"},
+        {"name": "created_after", "label": "Created after", "in": "query", "type": "number", "placeholder": "Unix time"},
+        {"name": "archived", "label": "Hidden links", "in": "query", "options": ["on", "off", "both"]}
+      ],
+      "result": "links",
+      "pagination": {"next": {"cursor": {"param": "search_after", "path": "pagination.search_after"}}, "sizeParam": "size", "maxSize": 50}
+    },
+    {"id": "group.list", "name": "List the groups", "method": "GET", "path": "/groups", "fields": [], "result": "groups"},
+    {
+      "id": "qrcode.create",
+      "name": "Create a QR code",
+      "method": "POST",
+      "path": "/qr-codes",
+      "fields": [
+        {"name": "group_guid", "label": "Group", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {
+          "name": "destination",
+          "label": "Destination",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"bitlink_id\":\"bit.ly/abc123\"}"
+        }
+      ]
+    }
+  ]
+}

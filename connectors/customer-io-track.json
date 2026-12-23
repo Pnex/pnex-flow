@@ -1,0 +1,141 @@
+{
+  "format": 1,
+  "id": "customer-io-track",
+  "name": "Customer.io Track",
+  "info": "Creates and changes people in Customer.io, and records their events.\n\nThe site id and the API key are in the workspace settings, below API credentials. They are not an App API key.",
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/api/v1",
+  "settings": [{"name": "host", "label": "Region", "options": ["track.customer.io", "track-eu.customer.io"], "default": "track.customer.io"}],
+  "color": "#c8e6c0",
+  "icon": "feed.svg",
+  "logins": [{"type": "basic", "label": "Site id and API key", "userLabel": "Site id"}],
+  "errors": {"message": "meta.error"},
+  "source": [
+    {
+      "url": "https://docs.customer.io/files/journeys-track.json",
+      "license": "Customer.io terms, https://customer.io/legal/terms-of-service"
+    }
+  ],
+  "operations": [
+    {
+      "id": "person.put",
+      "name": "Create or update a person",
+      "method": "PUT",
+      "path": "/customers/{person}",
+      "fields": [
+        {"name": "person", "label": "Id or email", "in": "path", "required": true},
+        {
+          "name": "values",
+          "label": "Values",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"ann@example.com\",\"plan\":\"free\"}"
+        }
+      ]
+    },
+    {
+      "id": "person.delete",
+      "name": "Delete a person",
+      "method": "DELETE",
+      "path": "/customers/{person}",
+      "fields": [{"name": "person", "label": "Id or email", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.suppress",
+      "name": "Delete a person and refuse new data",
+      "method": "POST",
+      "path": "/customers/{person}/suppress",
+      "fields": [{"name": "person", "label": "Id or email", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.unsuppress",
+      "name": "Permit data of a person again",
+      "method": "POST",
+      "path": "/customers/{person}/unsuppress",
+      "fields": [{"name": "person", "label": "Id or email", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.merge",
+      "name": "Merge two people",
+      "method": "POST",
+      "path": "/merge_customers",
+      "info": "The second person is deleted. An id has one of `id`, `email` and `cio_id`.",
+      "fields": [
+        {"name": "primary", "label": "Person to keep", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":\"12\"}"},
+        {
+          "name": "secondary",
+          "label": "Person to delete",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"ann@example.com\"}"
+        }
+      ]
+    },
+    {
+      "id": "event.track",
+      "name": "Record an event of a person",
+      "method": "POST",
+      "path": "/customers/{person}/events",
+      "fields": [
+        {"name": "person", "label": "Id or email", "in": "path", "required": true},
+        {"name": "name", "label": "Event", "in": "body", "required": true, "placeholder": "order"},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"total\":10}"},
+        {"name": "timestamp", "label": "Time", "in": "body", "type": "number", "placeholder": "Unix time"},
+        {"name": "id", "label": "Id against double events", "in": "body"}
+      ]
+    },
+    {
+      "id": "event.anonymous",
+      "name": "Record an event without a person",
+      "method": "POST",
+      "path": "/events",
+      "fields": [
+        {"name": "name", "label": "Event", "in": "body", "required": true, "placeholder": "invite"},
+        {"name": "anonymous_id", "label": "Anonymous id", "in": "body"},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"recipient\":\"ann@example.com\"}"},
+        {"name": "timestamp", "label": "Time", "in": "body", "type": "number", "placeholder": "Unix time"}
+      ]
+    },
+    {
+      "id": "device.put",
+      "name": "Add a device to a person",
+      "method": "PUT",
+      "path": "/customers/{person}/devices",
+      "fields": [
+        {"name": "person", "label": "Id or email", "in": "path", "required": true},
+        {
+          "name": "device",
+          "label": "Device",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"id\":\"token\",\"platform\":\"ios\"}"
+        }
+      ]
+    },
+    {
+      "id": "segment.add",
+      "name": "Add people to a segment",
+      "method": "POST",
+      "path": "/segments/{segment}/add_customers",
+      "fields": [
+        {"name": "segment", "label": "Segment id", "in": "path", "type": "number", "required": true},
+        {"name": "ids", "label": "Ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"12\"]"},
+        {"name": "id_type", "label": "Type of the ids", "in": "query", "options": ["id", "email", "cio_id", "phone"]}
+      ]
+    },
+    {
+      "id": "segment.remove",
+      "name": "Remove people from a segment",
+      "method": "POST",
+      "path": "/segments/{segment}/remove_customers",
+      "fields": [
+        {"name": "segment", "label": "Segment id", "in": "path", "type": "number", "required": true},
+        {"name": "ids", "label": "Ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"12\"]"},
+        {"name": "id_type", "label": "Type of the ids", "in": "query", "options": ["id", "email", "cio_id", "phone"]}
+      ]
+    }
+  ]
+}

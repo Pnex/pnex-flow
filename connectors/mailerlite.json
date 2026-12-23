@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "id": "mailerlite",
+  "name": "MailerLite",
+  "info": "Works with the subscribers, the groups and the campaigns of MailerLite.\n\nMake an API token in the integrations of the new MailerLite. The token of MailerLite Classic does not work.",
+  "source": [
+    {
+      "url": "https://developers.mailerlite.com/getting-started",
+      "license": "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.mailerlite.com/api/subscribers",
+      "license": "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.mailerlite.com/api/groups",
+      "license": "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.mailerlite.com/api/campaigns",
+      "license": "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.mailerlite.com/api/fields",
+      "license": "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"
+    }
+  ],
+  "hosts": ["connect.mailerlite.com"],
+  "baseUrl": "https://connect.mailerlite.com/api",
+  "color": "#c8e6c0",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "subscriber.put",
+      "name": "Create or update a subscriber",
+      "method": "POST",
+      "path": "/subscribers",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "fields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "groups", "label": "Group ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "status", "label": "Status", "in": "body", "options": ["active", "unsubscribed", "unconfirmed", "bounced", "junk"]},
+        {"name": "resubscribe", "label": "Activate an unsubscribed person", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "subscriber.get",
+      "name": "Get a subscriber",
+      "method": "GET",
+      "path": "/subscribers/{id}",
+      "fields": [{"name": "id", "label": "Subscriber id or email", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "subscriber.update",
+      "name": "Update a subscriber",
+      "method": "PUT",
+      "path": "/subscribers/{id}",
+      "info": "The groups replace the groups of the subscriber.",
+      "fields": [
+        {"name": "id", "label": "Subscriber id", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "fields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "groups", "label": "Group ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "status", "label": "Status", "in": "body", "options": ["active", "unsubscribed", "unconfirmed", "bounced", "junk"]}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "subscriber.delete",
+      "name": "Delete a subscriber",
+      "method": "DELETE",
+      "path": "/subscribers/{id}",
+      "fields": [{"name": "id", "label": "Subscriber id", "in": "path", "required": true}]
+    },
+    {
+      "id": "subscriber.list",
+      "name": "List the subscribers",
+      "method": "GET",
+      "path": "/subscribers",
+      "fields": [
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "query",
+          "key": "filter[status]",
+          "options": ["active", "unsubscribed", "unconfirmed", "bounced", "junk"]
+        }
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "meta.next_cursor"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "group.list",
+      "name": "List the groups",
+      "method": "GET",
+      "path": "/groups",
+      "fields": [{"name": "name", "label": "Name", "in": "query", "key": "filter[name]"}],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "group.create",
+      "name": "Create a group",
+      "method": "POST",
+      "path": "/groups",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "group.subscribers",
+      "name": "List the subscribers of a group",
+      "method": "GET",
+      "path": "/groups/{group}/subscribers",
+      "fields": [
+        {"name": "group", "label": "Group id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "query",
+          "key": "filter[status]",
+          "options": ["active", "unsubscribed", "unconfirmed", "bounced", "junk"]
+        }
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "meta.next_cursor"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "group.add",
+      "name": "Add a subscriber to a group",
+      "method": "POST",
+      "path": "/subscribers/{id}/groups/{group}",
+      "fields": [
+        {"name": "id", "label": "Subscriber id", "in": "path", "required": true},
+        {"name": "group", "label": "Group id", "in": "path", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "group.remove",
+      "name": "Remove a subscriber from a group",
+      "method": "DELETE",
+      "path": "/subscribers/{id}/groups/{group}",
+      "fields": [
+        {"name": "id", "label": "Subscriber id", "in": "path", "required": true},
+        {"name": "group", "label": "Group id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "campaign.list",
+      "name": "List the campaigns",
+      "method": "GET",
+      "path": "/campaigns",
+      "fields": [{"name": "status", "label": "Status", "in": "query", "key": "filter[status]", "options": ["sent", "draft", "ready"]}],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "campaign.create",
+      "name": "Create a campaign",
+      "method": "POST",
+      "path": "/campaigns",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["regular"], "default": "regular"},
+        {
+          "name": "emails",
+          "label": "Email",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"subject\":\"News\",\"from_name\":\"Ann\",\"from\":\"ann@example.com\",\"content\":\"<p>Hello</p>\"}]"
+        },
+        {"name": "groups", "label": "Group ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "campaign.schedule",
+      "name": "Send a campaign",
+      "method": "POST",
+      "path": "/campaigns/{id}/schedule",
+      "fields": [
+        {"name": "id", "label": "Campaign id", "in": "path", "required": true},
+        {"name": "delivery", "label": "Time", "in": "body", "required": true, "options": ["instant", "scheduled"], "default": "instant"},
+        {
+          "name": "schedule",
+          "label": "Date and time",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"date\":\"2026-01-31\",\"hours\":\"14\",\"minutes\":\"00\"}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "field.list",
+      "name": "List the fields",
+      "method": "GET",
+      "path": "/fields",
+      "fields": [{"name": "limit", "label": "Number of fields", "in": "query", "type": "number", "placeholder": "1000"}],
+      "result": "data"
+    }
+  ]
+}

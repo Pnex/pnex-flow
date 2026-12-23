@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "mailgun",
+  "name": "Mailgun",
+  "info": "Sends emails with Mailgun, and works with the mailing lists and the refused addresses.\n\nSelect the region of your domain. The key is a sending key of the domain, or an API key of the account.",
+  "source": [
+    {
+      "url": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+      "license": "Mailgun terms of service, https://www.mailgun.com/legal/terms/"
+    },
+    {
+      "url": "https://documentation.mailgun.com/docs/mailgun/api-reference/mg-auth",
+      "license": "Mailgun terms of service, https://www.mailgun.com/legal/terms/"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}",
+  "settings": [{"name": "host", "label": "Region", "options": ["api.mailgun.net", "api.eu.mailgun.net"], "default": "api.mailgun.net"}],
+  "color": "#f3b5bb",
+  "icon": "envelope.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "api"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/v3/{domain}/messages",
+      "info": "Give a text, an HTML text or a template. `payload.id` is the id of the message.",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "mg.example.com"},
+        {"name": "from", "label": "From", "in": "body", "required": true, "placeholder": "Ann <ann@example.com>"},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "bob@example.com, eve@example.com"},
+        {"name": "cc", "label": "Copy to", "in": "body"},
+        {"name": "bcc", "label": "Hidden copy to", "in": "body"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "html", "label": "HTML text", "in": "body"},
+        {"name": "template", "label": "Template", "in": "body"},
+        {"name": "t_variables", "label": "Values of the template", "in": "body", "key": "t:variables", "placeholder": "{\"name\":\"Bob\"}"},
+        {"name": "o_tag", "label": "Tag", "in": "body", "key": "o:tag"},
+        {
+          "name": "o_deliverytime",
+          "label": "Send at",
+          "in": "body",
+          "key": "o:deliverytime",
+          "placeholder": "Fri, 14 Oct 2026 23:10:10 -0000"
+        },
+        {"name": "o_testmode", "label": "Test only", "in": "body", "key": "o:testmode", "options": ["yes"]}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "email.send_file",
+      "name": "Send an email with a file",
+      "method": "POST",
+      "path": "/v3/{domain}/messages",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "mg.example.com"},
+        {"name": "from", "label": "From", "in": "body", "required": true, "placeholder": "Ann <ann@example.com>"},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "bob@example.com, eve@example.com"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "html", "label": "HTML text", "in": "body"},
+        {"name": "attachment", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "Name of the file", "in": "filename", "placeholder": "invoice.pdf"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "event.list",
+      "name": "List the events of the emails",
+      "method": "GET",
+      "path": "/v3/{domain}/events",
+      "info": "One page. An event is `accepted`, `delivered`, `failed`, `opened`, `clicked` or another one.",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "mg.example.com"},
+        {"name": "event", "label": "Event", "in": "query", "placeholder": "failed"},
+        {"name": "begin", "label": "From", "in": "query", "placeholder": "Unix time or RFC 2822"},
+        {"name": "end", "label": "To", "in": "query"},
+        {"name": "recipient", "label": "Recipient", "in": "query"},
+        {"name": "limit", "label": "Maximum number of events", "in": "query", "type": "number", "placeholder": "300"}
+      ],
+      "result": "items"
+    },
+    {
+      "id": "bounce.delete",
+      "name": "Permit an address that was refused",
+      "method": "DELETE",
+      "path": "/v3/{domain}/bounces/{address}",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "mg.example.com"},
+        {"name": "address", "label": "Address", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "unsubscribe.delete",
+      "name": "Subscribe an address again",
+      "method": "DELETE",
+      "path": "/v3/{domain}/unsubscribes/{address}",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "mg.example.com"},
+        {"name": "address", "label": "Address", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "domain.list",
+      "name": "List the domains",
+      "method": "GET",
+      "path": "/v4/domains",
+      "fields": [
+        {"name": "state", "label": "State", "in": "query", "placeholder": "active"},
+        {"name": "search", "label": "Search text", "in": "query"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "list.list",
+      "name": "List the mailing lists",
+      "method": "GET",
+      "path": "/v3/lists",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "list.create",
+      "name": "Create a mailing list",
+      "method": "POST",
+      "path": "/v3/lists",
+      "fields": [
+        {"name": "address", "label": "Address", "in": "body", "required": true, "placeholder": "news@mg.example.com"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"}
+      ],
+      "bodyType": "multipart",
+      "result": "list"
+    },
+    {
+      "id": "member.list",
+      "name": "List the members of a mailing list",
+      "method": "GET",
+      "path": "/v3/lists/{list}/members",
+      "fields": [
+        {"name": "list", "label": "Mailing list", "in": "path", "required": true, "placeholder": "news@mg.example.com"},
+        {"name": "subscribed", "label": "Subscribed members", "in": "query", "type": "boolean"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "member.add",
+      "name": "Add a member to a mailing list",
+      "method": "POST",
+      "path": "/v3/lists/{list}/members",
+      "fields": [
+        {"name": "list", "label": "Mailing list", "in": "path", "required": true, "placeholder": "news@mg.example.com"},
+        {"name": "address", "label": "Address", "in": "body", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "vars", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"age\":30}"},
+        {"name": "subscribed", "label": "Subscribed", "in": "body", "type": "boolean"},
+        {"name": "upsert", "label": "Update a known member", "in": "body", "type": "boolean"}
+      ],
+      "bodyType": "multipart",
+      "result": "member"
+    },
+    {
+      "id": "member.update",
+      "name": "Update a member of a mailing list",
+      "method": "PUT",
+      "path": "/v3/lists/{list}/members/{member}",
+      "fields": [
+        {"name": "list", "label": "Mailing list", "in": "path", "required": true, "placeholder": "news@mg.example.com"},
+        {"name": "member", "label": "Member", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "vars", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"age\":30}"},
+        {"name": "subscribed", "label": "Subscribed", "in": "body", "type": "boolean"}
+      ],
+      "bodyType": "multipart",
+      "result": "member"
+    },
+    {
+      "id": "member.delete",
+      "name": "Remove a member from a mailing list",
+      "method": "DELETE",
+      "path": "/v3/lists/{list}/members/{member}",
+      "fields": [
+        {"name": "list", "label": "Mailing list", "in": "path", "required": true, "placeholder": "news@mg.example.com"},
+        {"name": "member", "label": "Member", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

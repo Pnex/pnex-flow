@@ -1,0 +1,69 @@
+id: iterable
+name: Iterable
+info: |-
+  Works with the users, the events, the lists and the campaigns of Iterable.
+
+  Use a server-side API key of the project. Select the host of your data center.
+spec: {url: "https://api.iterable.com/api-docs", license: "Iterable terms, https://iterable.com/terms/", server: /}
+source:
+  - {url: "https://api.eu.iterable.com/api-docs", license: "Iterable terms, https://iterable.com/terms/"}
+settings:
+  - {name: host, label: Data center, options: [api.iterable.com, api.eu.iterable.com], default: api.iterable.com}
+hosts: ["{host}"]
+baseUrl: https://{host}/api
+color: "#e3c6f1"
+icon: envelope.svg
+logins:
+  - {type: header, label: API key, values: {Api-Key: "{token}"}}
+errors: {message: msg}
+operations:
+  - user.get: GET /api/users/{email}
+    name: Get a user by email
+    fields: {email: Email}
+    result: user
+  - user.get_id: GET /api/users/byUserId/{userId}
+    name: Get a user by id
+    fields: {userId: {label: User id, name: user_id}}
+    result: user
+  - user.update: POST /api/users/update
+    name: Create or update a user
+    fields: {email: Email, userId: Or the user id, dataFields: 'Values ({"name":"Ann"})', mergeNestedObjects: Keep the other values of an object, preferUserId: Create the user from the user id}
+  - user.delete: DELETE /api/users/{email}
+    name: Delete a user
+    fields: {email: Email}
+  - user.subscriptions: POST /api/users/updateSubscriptions
+    name: Replace the subscriptions of a user
+    info: Each list replaces the values that the user has.
+    fields: {email: Email, userId: Or the user id, emailListIds: "List ids ([12])", unsubscribedChannelIds: "Channels to stop ([1])", unsubscribedMessageTypeIds: "Message types to stop ([2])"}
+  - event.track: POST /api/events/track
+    name: Record an event
+    fields: {eventName: Event (order), email: Email, userId: Or the user id, dataFields: 'Values ({"total":10})', createdAt: Time (Unix time), id: Id against double events}
+  - event.list: GET /api/events/{email}
+    name: List the last events of a user
+    fields: {email: Email, limit: Maximum number of events (200)}
+    result: events
+  - email.send: POST /api/email/target
+    name: Send the email of a campaign to a user
+    fields: &target {campaignId: Campaign id, recipientEmail: Email, recipientUserId: Or the user id, dataFields: 'Values ({"name":"Ann"})', sendAt: "Send at (2026-01-31 14:00:00)", allowRepeatMarketingSends: Permit a second message}
+  - sms.send: POST /api/sms/target
+    name: Send the SMS of a campaign to a user
+    fields: *target
+  - push.send: POST /api/push/target
+    name: Send the notification of a campaign to a user
+    fields: *target
+  - list.list: GET /api/lists
+    name: List the lists
+    result: lists
+  - list.subscribe: POST /api/lists/subscribe
+    name: Add users to a list
+    fields: {listId: List id, subscribers: 'Users ([{"email":"ann@example.com"}])', updateExistingUsersOnly: Known users only}
+  - list.unsubscribe: POST /api/lists/unsubscribe
+    name: Remove users from a list
+    fields: {listId: List id, subscribers: 'Users ([{"email":"ann@example.com"}])', channelUnsubscribe: Stop the channel too}
+  - campaign.list: GET /api/campaigns
+    name: List the campaigns
+    list: campaigns
+    pagination: {next: {url: nextPageUrl}, sizeParam: pageSize, maxSize: 1000}
+  - campaign.trigger: POST /api/campaigns/trigger
+    name: Send a campaign to lists
+    fields: {campaignId: Campaign id, listIds: "List ids ([12])", suppressionListIds: "Lists to exclude ([13])", dataFields: 'Values ({"name":"Ann"})'}

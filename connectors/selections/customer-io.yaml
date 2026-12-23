@@ -1,0 +1,67 @@
+id: customer-io
+name: Customer.io
+info: |-
+  Sends messages with Customer.io, and reads the people, the segments and the campaigns.
+
+  Use an App API key. "Customer.io Track" has the operations that change the people and record the events: they need another key.
+spec: {url: "https://docs.customer.io/files/journeys-app.json", license: "Customer.io terms, https://customer.io/legal/terms-of-service", server: /}
+settings:
+  - {name: host, label: Region, options: [api.customer.io, api-eu.customer.io], default: api.customer.io}
+hosts: ["{host}"]
+baseUrl: https://{host}/v1
+color: "#c8e6c0"
+icon: envelope.svg
+logins:
+  - {type: bearer, label: App API key}
+errors: {message: meta.error}
+operations:
+  - email.send: POST /v1/send/email
+    name: Send an email
+    info: "Give the id of a transactional message, or a sender, a subject and a text. The person is `id`, `email` or `cio_id`."
+    fields: {to: To (ann@example.com), identifiers: 'Person* ({"id":"12"})', transactional_message_id: Message id <string>, message_data: 'Values of the message ({"name":"Ann"})', from: From, subject: Subject, body: Text (HTML), reply_to: Answer to, send_at: Send at (Unix time)}
+  - sms.send: POST /v1/send/sms
+    name: Send an SMS
+    fields: {to: To (+33612345678), identifiers: 'Person ({"id":"12"})', transactional_message_id: Message id <string>, message_data: 'Values of the message ({"name":"Ann"})'}
+  - push.send: POST /v1/send/push
+    name: Send a notification
+    fields: {identifiers: 'Person ({"id":"12"})', transactional_message_id: Message id <string>, message_data: 'Values of the message ({"name":"Ann"})', title: Title, message: Text}
+  - broadcast.trigger: POST /v1/campaigns/{broadcast_id}/triggers
+    name: Start an API-triggered broadcast
+    info: Customer.io permits one start each 10 seconds.
+    fields: {broadcast_id: {label: Broadcast id, name: broadcast}, data: 'Values ({"title":"Sale"})', recipients: 'People ({"segment":{"id":7}})', ids: 'Or ids (["12"])', emails: 'Or emails (["ann@example.com"])'}
+  - person.find: GET /v1/customers
+    name: Find people by email
+    fields: {email: Email}
+    result: results
+  - person.search: POST /v1/customers
+    name: Search people
+    info: One page. The next page is at `payload.next`.
+    fields: {filter: 'Filter ({"and":[{"segment":{"id":7}}]})', start: Page @query, limit: Number of people @query (1000)}
+  - person.get: GET /v1/customers/{customer_id}/attributes
+    name: Get the values of a person
+    fields: {customer_id: &c {label: Person, name: person}, id_type: Type of the id}
+    result: customer
+  - person.segments: GET /v1/customers/{customer_id}/segments
+    name: List the segments of a person
+    fields: {customer_id: *c, id_type: Type of the id}
+    result: segments
+  - person.messages: GET /v1/customers/{customer_id}/messages
+    name: List the messages of a person
+    info: One page.
+    fields: {customer_id: *c, id_type: Type of the id, limit: Number of messages (1000), start_ts: From (Unix time), end_ts: To (Unix time)}
+    result: messages
+  - segment.list: GET /v1/segments
+    name: List the segments
+    result: segments
+  - segment.people: GET /v1/segments/{segment_id}/membership
+    name: List the people of a segment
+    fields: {segment_id: &s {label: Segment id, name: segment}}
+    list: identifiers
+    pagination: {next: {cursor: {param: start, path: next}}, sizeParam: limit, maxSize: 30000}
+  - segment.count: GET /v1/segments/{segment_id}/customer_count
+    name: Count the people of a segment
+    fields: {segment_id: *s}
+    result: count
+  - campaign.list: GET /v1/campaigns
+    name: List the campaigns
+    result: campaigns

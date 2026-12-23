@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": "plausible",
+  "name": "Plausible",
+  "info": "Asks for the statistics of a site in Plausible, and records events.\n\nUse a key of the type \"Stats API\". For your own server, give its address.",
+  "source": [
+    {"url": "https://plausible.io/docs/stats-api", "license": "CC BY-SA 4.0, https://github.com/plausible/docs"},
+    {"url": "https://plausible.io/docs/events-api", "license": "CC BY-SA 4.0, https://github.com/plausible/docs"},
+    {"url": "https://plausible.io/docs/sites-api", "license": "CC BY-SA 4.0, https://github.com/plausible/docs"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "default": "https://plausible.io", "server": true}],
+  "color": "#c9b8e8",
+  "icon": "watch.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "stats.query",
+      "name": "Get statistics",
+      "method": "POST",
+      "path": "/v2/query",
+      "info": "The period is a JSON value: `\"7d\"`, `\"month\"` or two dates. The numbers are in `payload.results`.",
+      "fields": [
+        {"name": "site_id", "label": "Site", "in": "body", "required": true, "placeholder": "example.com"},
+        {
+          "name": "metrics",
+          "label": "Values",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"visitors\",\"pageviews\"]"
+        },
+        {"name": "date_range", "label": "Period", "in": "body", "type": "json", "required": true, "placeholder": "\"7d\""},
+        {"name": "dimensions", "label": "Group by", "in": "body", "type": "json", "placeholder": "[\"visit:country_name\"]"},
+        {"name": "filters", "label": "Filters", "in": "body", "type": "json", "placeholder": "[[\"is\",\"event:page\",[\"/pricing\"]]]"},
+        {"name": "order_by", "label": "Sort by", "in": "body", "type": "json", "placeholder": "[[\"visitors\",\"desc\"]]"},
+        {"name": "pagination", "label": "Page", "in": "body", "type": "json", "placeholder": "{\"limit\":100,\"offset\":0}"},
+        {"name": "include", "label": "More data", "in": "body", "type": "json", "placeholder": "{\"total_rows\":true}"}
+      ]
+    },
+    {
+      "id": "event.create",
+      "name": "Record an event",
+      "method": "POST",
+      "path": "/event",
+      "info": "Plausible counts the visitors from the browser and the IP address. It ignores an event that comes from the address of a data center, so give the address of the visitor.",
+      "fields": [
+        {"name": "domain", "label": "Site", "in": "body", "required": true, "placeholder": "example.com"},
+        {"name": "name", "label": "Event", "in": "body", "required": true, "default": "pageview"},
+        {"name": "url", "label": "Address of the page", "in": "body", "required": true, "placeholder": "https://example.com/pricing"},
+        {"name": "user_agent", "label": "Browser of the visitor", "in": "headers", "required": true},
+        {"name": "address", "label": "IP address of the visitor", "in": "headers"},
+        {"name": "referrer", "label": "Page before", "in": "body"},
+        {"name": "props", "label": "Properties", "in": "body", "type": "json", "placeholder": "{\"plan\":\"pro\"}"},
+        {"name": "revenue", "label": "Revenue", "in": "body", "type": "json", "placeholder": "{\"currency\":\"EUR\",\"amount\":\"10.50\"}"}
+      ]
+    },
+    {
+      "id": "site.list",
+      "name": "List the sites",
+      "method": "GET",
+      "path": "/v1/sites",
+      "fields": [
+        {"name": "limit", "label": "Number of sites", "in": "query", "type": "number", "placeholder": "100"},
+        {"name": "after", "label": "Page after", "in": "query"}
+      ],
+      "result": "sites"
+    },
+    {
+      "id": "site.get",
+      "name": "Get a site",
+      "method": "GET",
+      "path": "/v1/sites/{site}",
+      "fields": [{"name": "site", "label": "Site", "in": "path", "required": true, "placeholder": "example.com"}]
+    },
+    {
+      "id": "goal.list",
+      "name": "List the goals of a site",
+      "method": "GET",
+      "path": "/v1/sites/goals",
+      "fields": [
+        {"name": "site_id", "label": "Site", "in": "query", "required": true, "placeholder": "example.com"},
+        {"name": "limit", "label": "Number of goals", "in": "query", "type": "number", "placeholder": "100"}
+      ],
+      "result": "goals"
+    }
+  ]
+}

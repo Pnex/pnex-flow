@@ -1,0 +1,74 @@
+[
+  {
+    "operation": "stats.query",
+    "fields": {
+      "site_id": {"type": "str", "value": "site_id é&1"},
+      "metrics": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "date_range": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "dimensions": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "filters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "order_by": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "pagination": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "include": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/query",
+    "query": [],
+    "body": {
+      "site_id": "site_id é&1",
+      "metrics": {"a": ["é", 1]},
+      "date_range": {"a": ["é", 1]},
+      "dimensions": {"a": ["é", 1]},
+      "filters": {"a": ["é", 1]},
+      "order_by": {"a": ["é", 1]},
+      "pagination": {"a": ["é", 1]},
+      "include": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "event.create",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "user_agent": {"type": "str", "value": "user_agent 1"},
+      "address": {"type": "str", "value": "address 1"},
+      "referrer": {"type": "str", "value": "referrer é&1"},
+      "props": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "revenue": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/event",
+    "query": [],
+    "headers": {"user_agent": "user_agent 1", "address": "address 1"},
+    "body": {
+      "domain": "domain é&1",
+      "name": "name é&1",
+      "url": "url é&1",
+      "referrer": "referrer é&1",
+      "props": {"a": ["é", 1]},
+      "revenue": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "site.list",
+    "fields": {"limit": {"type": "num", "value": "7"}, "after": {"type": "str", "value": "after é&1"}},
+    "method": "GET",
+    "path": "/api/v1/sites",
+    "query": [["limit", "7"], ["after", "after é&1"]]
+  },
+  {
+    "operation": "site.get",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/api/v1/sites/site%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "goal.list",
+    "fields": {"site_id": {"type": "str", "value": "site_id é&1"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v1/sites/goals",
+    "query": [["site_id", "site_id é&1"], ["limit", "7"]]
+  }
+]

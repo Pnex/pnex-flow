@@ -1,0 +1,73 @@
+id: kit
+name: Kit
+info: |-
+  Works with the subscribers, the tags and the broadcasts of Kit (before: ConvertKit).
+
+  Use a V4 API key. Kit accepts a purchase with an OAuth login only, so this operation is not here.
+spec: {url: "https://developers.kit.com/api-reference/v4.json", license: "Kit terms, https://kit.com/terms"}
+hosts: [api.kit.com]
+baseUrl: https://api.kit.com/v4
+color: "#f3b5bb"
+icon: envelope.svg
+logins:
+  - {type: header, label: API key, values: {X-Kit-Api-Key: "{token}"}}
+errors: {message: errors.0}
+pagination: {next: {cursor: {param: after, path: pagination.end_cursor}}, more: pagination.has_next_page, sizeParam: per_page, maxSize: 1000}
+operations:
+  - subscriber.create: POST /v4/subscribers
+    name: Create or update a subscriber
+    fields: {email_address: Email, first_name: First name, state: State, fields: 'Custom fields ({"City":"Paris"})'}
+    result: subscriber
+  - subscriber.get: GET /v4/subscribers/{id}
+    name: Get a subscriber
+    fields: {id: Subscriber id}
+    result: subscriber
+  - subscriber.update: PUT /v4/subscribers/{id}
+    name: Update a subscriber
+    fields: {id: Subscriber id, email_address: Email, first_name: First name, fields: 'Custom fields ({"City":"Paris"})'}
+    result: subscriber
+  - subscriber.list: GET /v4/subscribers
+    name: List the subscribers
+    fields: {email_address: Email, status: State, created_after: Created after (2026-01-31), updated_after: Changed after (2026-01-31), sort_field: Sort by, sort_order: Direction}
+    list: subscribers
+  - subscriber.unsubscribe: POST /v4/subscribers/{id}/unsubscribe
+    name: Unsubscribe a subscriber
+    fields: {id: Subscriber id}
+  - tag.list: GET /v4/tags
+    name: List the tags
+    list: tags
+  - tag.create: POST /v4/tags
+    name: Create a tag
+    fields: {name: Name}
+    result: tag
+  - tag.add: POST /v4/tags/{tag_id}/subscribers
+    name: Add a tag to a subscriber
+    fields: {tag_id: &t {label: Tag id, name: tag}, email_address: Email}
+    result: subscriber
+  - tag.remove: DELETE /v4/tags/{tag_id}/subscribers/{id}
+    name: Remove a tag from a subscriber
+    fields: {tag_id: *t, id: Subscriber id}
+  - tag.subscribers: GET /v4/tags/{tag_id}/subscribers
+    name: List the subscribers of a tag
+    fields: {tag_id: *t, status: State}
+    list: subscribers
+  - form.list: GET /v4/forms
+    name: List the forms
+    list: forms
+  - form.add: POST /v4/forms/{form_id}/subscribers
+    name: Add a subscriber to a form
+    info: The subscriber must exist.
+    fields: {form_id: {label: Form id, name: form}, email_address: Email, referrer: Address of the page}
+    result: subscriber
+  - sequence.list: GET /v4/sequences
+    name: List the sequences
+    list: sequences
+  - sequence.add: POST /v4/sequences/{sequence_id}/subscribers
+    name: Add a subscriber to a sequence
+    info: The subscriber must exist.
+    fields: {sequence_id: {label: Sequence id, name: sequence}, email_address: Email}
+    result: subscriber
+  - broadcast.list: GET /v4/broadcasts
+    name: List the broadcasts
+    fields: {status: State}
+    list: broadcasts

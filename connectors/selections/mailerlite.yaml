@@ -1,0 +1,79 @@
+id: mailerlite
+name: MailerLite
+info: |-
+  Works with the subscribers, the groups and the campaigns of MailerLite.
+
+  Make an API token in the integrations of the new MailerLite. The token of MailerLite Classic does not work.
+source:
+  - {url: "https://developers.mailerlite.com/getting-started", license: &l "MailerLite terms, https://www.mailerlite.com/legal/terms-of-service"}
+  - {url: "https://developers.mailerlite.com/api/subscribers", license: *l}
+  - {url: "https://developers.mailerlite.com/api/groups", license: *l}
+  - {url: "https://developers.mailerlite.com/api/campaigns", license: *l}
+  - {url: "https://developers.mailerlite.com/api/fields", license: *l}
+hosts: [connect.mailerlite.com]
+baseUrl: https://connect.mailerlite.com/api
+color: "#c8e6c0"
+icon: envelope.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: message}
+operations:
+  - subscriber.put: POST /subscribers
+    name: Create or update a subscriber
+    fields: {email: Email*, fields: 'Values <json> ({"name":"Ann"})', groups: 'Group ids <json> (["12"])', status: &s {label: Status, options: [active, unsubscribed, unconfirmed, bounced, junk]}, resubscribe: Activate an unsubscribed person <boolean>}
+    result: data
+  - subscriber.get: GET /subscribers/{id}
+    name: Get a subscriber
+    fields: {id: Subscriber id or email}
+    result: data
+  - subscriber.update: PUT /subscribers/{id}
+    name: Update a subscriber
+    info: The groups replace the groups of the subscriber.
+    fields: {id: &i Subscriber id, email: Email, fields: 'Values <json> ({"name":"Ann"})', groups: 'Group ids <json> (["12"])', status: *s}
+    result: data
+  - subscriber.delete: DELETE /subscribers/{id}
+    name: Delete a subscriber
+    fields: {id: *i}
+  - subscriber.list: GET /subscribers
+    name: List the subscribers
+    fields: {"filter[status]": &fs {label: Status, name: status, options: [active, unsubscribed, unconfirmed, bounced, junk]}}
+    list: data
+    pagination: &c {next: {cursor: {param: cursor, path: meta.next_cursor}}, sizeParam: limit, maxSize: 1000}
+  - group.list: GET /groups
+    name: List the groups
+    fields: {"filter[name]": {label: Name, name: name}}
+    list: data
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 1000}
+  - group.create: POST /groups
+    name: Create a group
+    fields: {name: Name*}
+    result: data
+  - group.subscribers: GET /groups/{group}/subscribers
+    name: List the subscribers of a group
+    fields: {group: &g Group id, "filter[status]": *fs}
+    list: data
+    pagination: *c
+  - group.add: POST /subscribers/{id}/groups/{group}
+    name: Add a subscriber to a group
+    fields: {id: *i, group: *g}
+    result: data
+  - group.remove: DELETE /subscribers/{id}/groups/{group}
+    name: Remove a subscriber from a group
+    fields: {id: *i, group: *g}
+  - campaign.list: GET /campaigns
+    name: List the campaigns
+    fields: {"filter[status]": {label: Status, name: status, options: [sent, draft, ready]}}
+    list: data
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 100}
+  - campaign.create: POST /campaigns
+    name: Create a campaign
+    fields: {name: Name*, type: {label: Type, required: true, options: [regular], default: regular}, emails: 'Email* <json> ([{"subject":"News","from_name":"Ann","from":"ann@example.com","content":"<p>Hello</p>"}])', groups: 'Group ids <json> (["12"])'}
+    result: data
+  - campaign.schedule: POST /campaigns/{id}/schedule
+    name: Send a campaign
+    fields: {id: Campaign id, delivery: {label: Time, required: true, options: [instant, scheduled], default: instant}, schedule: 'Date and time <json> ({"date":"2026-01-31","hours":"14","minutes":"00"})'}
+    result: data
+  - field.list: GET /fields
+    name: List the fields
+    fields: {limit: Number of fields <number> (1000)}
+    result: data

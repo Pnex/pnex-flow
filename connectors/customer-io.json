@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "id": "customer-io",
+  "name": "Customer.io",
+  "info": "Sends messages with Customer.io, and reads the people, the segments and the campaigns.\n\nUse an App API key. \"Customer.io Track\" has the operations that change the people and record the events: they need another key.",
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/v1",
+  "settings": [{"name": "host", "label": "Region", "options": ["api.customer.io", "api-eu.customer.io"], "default": "api.customer.io"}],
+  "color": "#c8e6c0",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "App API key"}],
+  "errors": {"message": "meta.error"},
+  "source": [{"url": "https://docs.customer.io/files/journeys-app.json", "license": "Customer.io terms, https://customer.io/legal/terms-of-service"}],
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/send/email",
+      "info": "Give the id of a transactional message, or a sender, a subject and a text. The person is `id`, `email` or `cio_id`.",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "ann@example.com"},
+        {"name": "identifiers", "label": "Person", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":\"12\"}"},
+        {"name": "transactional_message_id", "label": "Message id", "in": "body"},
+        {"name": "message_data", "label": "Values of the message", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "from", "label": "From", "in": "body"},
+        {"name": "subject", "label": "Subject", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {"name": "reply_to", "label": "Answer to", "in": "body"},
+        {"name": "send_at", "label": "Send at", "in": "body", "type": "number", "placeholder": "Unix time"}
+      ]
+    },
+    {
+      "id": "sms.send",
+      "name": "Send an SMS",
+      "method": "POST",
+      "path": "/send/sms",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "identifiers", "label": "Person", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":\"12\"}"},
+        {"name": "transactional_message_id", "label": "Message id", "in": "body", "required": true},
+        {"name": "message_data", "label": "Values of the message", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"}
+      ]
+    },
+    {
+      "id": "push.send",
+      "name": "Send a notification",
+      "method": "POST",
+      "path": "/send/push",
+      "fields": [
+        {"name": "identifiers", "label": "Person", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":\"12\"}"},
+        {"name": "transactional_message_id", "label": "Message id", "in": "body", "required": true},
+        {"name": "message_data", "label": "Values of the message", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "message", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "broadcast.trigger",
+      "name": "Start an API-triggered broadcast",
+      "method": "POST",
+      "path": "/campaigns/{broadcast}/triggers",
+      "info": "Customer.io permits one start each 10 seconds.",
+      "fields": [
+        {"name": "broadcast", "label": "Broadcast id", "in": "path", "type": "number", "required": true},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"title\":\"Sale\"}"},
+        {"name": "recipients", "label": "People", "in": "body", "type": "json", "placeholder": "{\"segment\":{\"id\":7}}"},
+        {"name": "ids", "label": "Or ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "emails", "label": "Or emails", "in": "body", "type": "json", "placeholder": "[\"ann@example.com\"]"}
+      ]
+    },
+    {
+      "id": "person.find",
+      "name": "Find people by email",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [{"name": "email", "label": "Email", "in": "query", "required": true}],
+      "result": "results"
+    },
+    {
+      "id": "person.search",
+      "name": "Search people",
+      "method": "POST",
+      "path": "/customers",
+      "info": "One page. The next page is at `payload.next`.",
+      "fields": [
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"and\":[{\"segment\":{\"id\":7}}]}"
+        },
+        {"name": "start", "label": "Page", "in": "query"},
+        {"name": "limit", "label": "Number of people", "in": "query", "type": "number", "placeholder": "1000"}
+      ]
+    },
+    {
+      "id": "person.get",
+      "name": "Get the values of a person",
+      "method": "GET",
+      "path": "/customers/{person}/attributes",
+      "fields": [
+        {"name": "person", "label": "Person", "in": "path", "required": true},
+        {"name": "id_type", "label": "Type of the id", "in": "query", "options": ["id", "email", "phone", "cio_id"]}
+      ],
+      "result": "customer"
+    },
+    {
+      "id": "person.segments",
+      "name": "List the segments of a person",
+      "method": "GET",
+      "path": "/customers/{person}/segments",
+      "fields": [
+        {"name": "person", "label": "Person", "in": "path", "required": true},
+        {"name": "id_type", "label": "Type of the id", "in": "query", "options": ["id", "email", "phone", "cio_id"]}
+      ],
+      "result": "segments"
+    },
+    {
+      "id": "person.messages",
+      "name": "List the messages of a person",
+      "method": "GET",
+      "path": "/customers/{person}/messages",
+      "info": "One page.",
+      "fields": [
+        {"name": "person", "label": "Person", "in": "path", "required": true},
+        {"name": "id_type", "label": "Type of the id", "in": "query", "options": ["id", "email", "phone", "cio_id"]},
+        {"name": "limit", "label": "Number of messages", "in": "query", "type": "number", "placeholder": "1000"},
+        {"name": "start_ts", "label": "From", "in": "query", "type": "number", "placeholder": "Unix time"},
+        {"name": "end_ts", "label": "To", "in": "query", "type": "number", "placeholder": "Unix time"}
+      ],
+      "result": "messages"
+    },
+    {"id": "segment.list", "name": "List the segments", "method": "GET", "path": "/segments", "fields": [], "result": "segments"},
+    {
+      "id": "segment.people",
+      "name": "List the people of a segment",
+      "method": "GET",
+      "path": "/segments/{segment}/membership",
+      "fields": [{"name": "segment", "label": "Segment id", "in": "path", "type": "number", "required": true}],
+      "result": "identifiers",
+      "pagination": {"next": {"cursor": {"param": "start", "path": "next"}}, "sizeParam": "limit", "maxSize": 30000}
+    },
+    {
+      "id": "segment.count",
+      "name": "Count the people of a segment",
+      "method": "GET",
+      "path": "/segments/{segment}/customer_count",
+      "fields": [{"name": "segment", "label": "Segment id", "in": "path", "type": "number", "required": true}],
+      "result": "count"
+    },
+    {"id": "campaign.list", "name": "List the campaigns", "method": "GET", "path": "/campaigns", "fields": [], "result": "campaigns"}
+  ]
+}

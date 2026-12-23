@@ -1,0 +1,52 @@
+id: bitly
+name: Bitly
+info: |-
+  Makes short links and reads their clicks.
+
+  A link is its domain and its end, for example `bit.ly/abc123`.
+spec: {url: "https://dev.bitly.com/v4/v4.json", license: "Apache-2.0"}
+hosts: [api-ssl.bitly.com]
+baseUrl: https://api-ssl.bitly.com/v4
+color: "#f3c0a5"
+icon: link-out.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: message}
+operations:
+  - link.shorten: POST /shorten
+    name: Shorten an address
+    fields: {long_url: Address (https://example.com/page), domain: Domain (bit.ly), group_guid: Group, force_new_link: Always make a new link}
+  - link.create: POST /bitlinks
+    name: Create a link with a title
+    fields: {long_url: Address* (https://example.com/page), title: Title, tags: 'Tags (["news"])', domain: Domain (bit.ly), keyword: End of the link, group_guid: Group}
+  - link.get: GET /bitlinks/{bitlink}
+    name: Get a link
+    fields: {bitlink: &link {label: Link, name: link, slashes: true, placeholder: bit.ly/abc123}}
+  - link.update: PATCH /bitlinks/{bitlink}
+    name: Update a link
+    fields: {bitlink: *link, title: Title, tags: 'Tags (["news"])', archived: Hide it in the list, long_url: New address}
+  - link.delete: DELETE /bitlinks/{bitlink}
+    name: Delete a link
+    info: Bitly deletes only a link that was not changed.
+    fields: {bitlink: *link}
+  - link.expand: POST /expand
+    name: Get the address of a link
+    fields: {bitlink_id: Link* (bit.ly/abc123)}
+  - link.clicks: GET /bitlinks/{bitlink}/clicks/summary
+    name: Count the clicks of a link
+    fields: {bitlink: *link, unit: Unit, units: Number of units (-1 for all)}
+  - link.countries: GET /bitlinks/{bitlink}/countries
+    name: Count the clicks by country
+    fields: {bitlink: *link, unit: Unit, units: Number of units (-1 for all), size: Maximum number of countries}
+    result: metrics
+  - link.list: GET /groups/{group_guid}/bitlinks
+    name: List the links of a group
+    fields: {group_guid: {label: Group, name: group}, query: Search text, created_after: Created after (Unix time), archived: Hidden links}
+    list: links
+    pagination: {next: {cursor: {param: search_after, path: pagination.search_after}}, sizeParam: size, maxSize: 50}
+  - group.list: GET /groups
+    name: List the groups
+    result: groups
+  - qrcode.create: POST /qr-codes
+    name: Create a QR code
+    fields: {group_guid: Group, title: Title, destination: 'Destination ({"bitlink_id":"bit.ly/abc123"})'}

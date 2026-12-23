@@ -1,0 +1,125 @@
+[
+  {
+    "operation": "subscriber.create",
+    "fields": {
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "state": {"type": "str", "value": "active"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v4/subscribers",
+    "query": [],
+    "body": {"email_address": "email_address é&1", "first_name": "first_name é&1", "state": "active", "fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "subscriber.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/subscribers/7",
+    "query": []
+  },
+  {
+    "operation": "subscriber.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/v4/subscribers/7",
+    "query": [],
+    "body": {"email_address": "email_address é&1", "first_name": "first_name é&1", "fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "subscriber.list",
+    "fields": {
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "status": {"type": "str", "value": "active"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"},
+      "sort_field": {"type": "str", "value": "id"},
+      "sort_order": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/v4/subscribers",
+    "query": [
+      ["email_address", "email_address é&1"],
+      ["status", "active"],
+      ["created_after", "created_after é&1"],
+      ["updated_after", "updated_after é&1"],
+      ["sort_field", "id"],
+      ["sort_order", "asc"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "subscriber.unsubscribe",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v4/subscribers/7/unsubscribe",
+    "query": [],
+    "body": {}
+  },
+  {"operation": "tag.list", "fields": {}, "method": "GET", "path": "/v4/tags", "query": [["per_page", "1"]]},
+  {
+    "operation": "tag.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/v4/tags",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {
+    "operation": "tag.add",
+    "fields": {"tag": {"type": "num", "value": "7"}, "email_address": {"type": "str", "value": "email_address é&1"}},
+    "method": "POST",
+    "path": "/v4/tags/7/subscribers",
+    "query": [],
+    "body": {"email_address": "email_address é&1"}
+  },
+  {
+    "operation": "tag.remove",
+    "fields": {"tag": {"type": "num", "value": "7"}, "id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v4/tags/7/subscribers/7",
+    "query": []
+  },
+  {
+    "operation": "tag.subscribers",
+    "fields": {"tag": {"type": "num", "value": "7"}, "status": {"type": "str", "value": "active"}},
+    "method": "GET",
+    "path": "/v4/tags/7/subscribers",
+    "query": [["status", "active"], ["per_page", "1"]]
+  },
+  {"operation": "form.list", "fields": {}, "method": "GET", "path": "/v4/forms", "query": [["per_page", "1"]]},
+  {
+    "operation": "form.add",
+    "fields": {
+      "form": {"type": "num", "value": "7"},
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "referrer": {"type": "str", "value": "referrer é&1"}
+    },
+    "method": "POST",
+    "path": "/v4/forms/7/subscribers",
+    "query": [],
+    "body": {"email_address": "email_address é&1", "referrer": "referrer é&1"}
+  },
+  {"operation": "sequence.list", "fields": {}, "method": "GET", "path": "/v4/sequences", "query": [["per_page", "1"]]},
+  {
+    "operation": "sequence.add",
+    "fields": {"sequence": {"type": "num", "value": "7"}, "email_address": {"type": "str", "value": "email_address é&1"}},
+    "method": "POST",
+    "path": "/v4/sequences/7/subscribers",
+    "query": [],
+    "body": {"email_address": "email_address é&1"}
+  },
+  {
+    "operation": "broadcast.list",
+    "fields": {"status": {"type": "str", "value": "draft"}},
+    "method": "GET",
+    "path": "/v4/broadcasts",
+    "query": [["status", "draft"], ["per_page", "1"]]
+  }
+]

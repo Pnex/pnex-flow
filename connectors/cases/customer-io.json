@@ -1,0 +1,144 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "to": {"type": "str", "value": "to é&1"},
+      "identifiers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "transactional_message_id": {"type": "str", "value": "transactional_message_id é&1"},
+      "message_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "from": {"type": "str", "value": "from é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "reply_to": {"type": "str", "value": "reply_to é&1"},
+      "send_at": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/send/email",
+    "query": [],
+    "body": {
+      "to": "to é&1",
+      "identifiers": {"a": ["é", 1]},
+      "transactional_message_id": "transactional_message_id é&1",
+      "message_data": {"a": ["é", 1]},
+      "from": "from é&1",
+      "subject": "subject é&1",
+      "body": "body é&1",
+      "reply_to": "reply_to é&1",
+      "send_at": 7
+    }
+  },
+  {
+    "operation": "sms.send",
+    "fields": {
+      "to": {"type": "str", "value": "to é&1"},
+      "identifiers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "transactional_message_id": {"type": "str", "value": "transactional_message_id é&1"},
+      "message_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/send/sms",
+    "query": [],
+    "body": {
+      "to": "to é&1",
+      "identifiers": {"a": ["é", 1]},
+      "transactional_message_id": "transactional_message_id é&1",
+      "message_data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "push.send",
+    "fields": {
+      "identifiers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "transactional_message_id": {"type": "str", "value": "transactional_message_id é&1"},
+      "message_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "title": {"type": "str", "value": "title é&1"},
+      "message": {"type": "str", "value": "message é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/send/push",
+    "query": [],
+    "body": {
+      "identifiers": {"a": ["é", 1]},
+      "transactional_message_id": "transactional_message_id é&1",
+      "message_data": {"a": ["é", 1]},
+      "title": "title é&1",
+      "message": "message é&1"
+    }
+  },
+  {
+    "operation": "broadcast.trigger",
+    "fields": {
+      "broadcast": {"type": "num", "value": "7"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "recipients": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "emails": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1/campaigns/7/triggers",
+    "query": [],
+    "body": {"data": {"a": ["é", 1]}, "recipients": {"a": ["é", 1]}, "ids": ["é", {"a": 1}], "emails": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "person.find",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/v1/customers",
+    "query": [["email", "email é&1"]]
+  },
+  {
+    "operation": "person.search",
+    "fields": {
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "start": {"type": "str", "value": "start é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/customers",
+    "query": [["start", "start é&1"], ["limit", "7"]],
+    "body": {"filter": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "person.get",
+    "fields": {"person": {"type": "str", "value": "person é&1"}, "id_type": {"type": "str", "value": "id"}},
+    "method": "GET",
+    "path": "/v1/customers/person%20%C3%A9%261/attributes",
+    "query": [["id_type", "id"]]
+  },
+  {
+    "operation": "person.segments",
+    "fields": {"person": {"type": "str", "value": "person é&1"}, "id_type": {"type": "str", "value": "id"}},
+    "method": "GET",
+    "path": "/v1/customers/person%20%C3%A9%261/segments",
+    "query": [["id_type", "id"]]
+  },
+  {
+    "operation": "person.messages",
+    "fields": {
+      "person": {"type": "str", "value": "person é&1"},
+      "id_type": {"type": "str", "value": "id"},
+      "limit": {"type": "num", "value": "7"},
+      "start_ts": {"type": "num", "value": "7"},
+      "end_ts": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/customers/person%20%C3%A9%261/messages",
+    "query": [["id_type", "id"], ["limit", "7"], ["start_ts", "7"], ["end_ts", "7"]]
+  },
+  {"operation": "segment.list", "fields": {}, "method": "GET", "path": "/v1/segments", "query": []},
+  {
+    "operation": "segment.people",
+    "fields": {"segment": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v1/segments/7/membership",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "segment.count",
+    "fields": {"segment": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v1/segments/7/customer_count",
+    "query": []
+  },
+  {"operation": "campaign.list", "fields": {}, "method": "GET", "path": "/v1/campaigns", "query": []}
+]

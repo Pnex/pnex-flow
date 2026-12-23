@@ -1,0 +1,158 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "cc": {"type": "str", "value": "cc é&1"},
+      "bcc": {"type": "str", "value": "bcc é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "template": {"type": "str", "value": "template é&1"},
+      "t_variables": {"type": "str", "value": "t_variables é&1"},
+      "o_tag": {"type": "str", "value": "o_tag é&1"},
+      "o_deliverytime": {"type": "str", "value": "o_deliverytime é&1"},
+      "o_testmode": {"type": "str", "value": "yes"}
+    },
+    "method": "POST",
+    "path": "/v3/domain%20%C3%A9%261/messages",
+    "query": [],
+    "parts": [
+      ["from", null, "from é&1"],
+      ["to", null, "to é&1"],
+      ["cc", null, "cc é&1"],
+      ["bcc", null, "bcc é&1"],
+      ["subject", null, "subject é&1"],
+      ["text", null, "text é&1"],
+      ["html", null, "html é&1"],
+      ["template", null, "template é&1"],
+      ["t:variables", null, "t_variables é&1"],
+      ["o:tag", null, "o_tag é&1"],
+      ["o:deliverytime", null, "o_deliverytime é&1"],
+      ["o:testmode", null, "yes"]
+    ]
+  },
+  {
+    "operation": "email.send_file",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "attachment": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"}
+    },
+    "method": "POST",
+    "path": "/v3/domain%20%C3%A9%261/messages",
+    "query": [],
+    "parts": [
+      ["from", null, "from é&1"],
+      ["to", null, "to é&1"],
+      ["subject", null, "subject é&1"],
+      ["text", null, "text é&1"],
+      ["html", null, "html é&1"],
+      ["attachment", "filename 1", "file é"]
+    ]
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "event": {"type": "str", "value": "event é&1"},
+      "begin": {"type": "str", "value": "begin é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "recipient": {"type": "str", "value": "recipient é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v3/domain%20%C3%A9%261/events",
+    "query": [["event", "event é&1"], ["begin", "begin é&1"], ["end", "end é&1"], ["recipient", "recipient é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "bounce.delete",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "address": {"type": "str", "value": "address é&1"}},
+    "method": "DELETE",
+    "path": "/v3/domain%20%C3%A9%261/bounces/address%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "unsubscribe.delete",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "address": {"type": "str", "value": "address é&1"}},
+    "method": "DELETE",
+    "path": "/v3/domain%20%C3%A9%261/unsubscribes/address%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "domain.list",
+    "fields": {"state": {"type": "str", "value": "state é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v4/domains",
+    "query": [["state", "state é&1"], ["search", "search é&1"], ["limit", "1"]]
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/v3/lists", "query": [["limit", "1"]]},
+  {
+    "operation": "list.create",
+    "fields": {
+      "address": {"type": "str", "value": "address é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/lists",
+    "query": [],
+    "parts": [["address", null, "address é&1"], ["name", null, "name é&1"], ["description", null, "description é&1"]]
+  },
+  {
+    "operation": "member.list",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "subscribed": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v3/lists/list%20%C3%A9%261/members",
+    "query": [["subscribed", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "member.add",
+    "fields": {
+      "list": {"type": "str", "value": "list é&1"},
+      "address": {"type": "str", "value": "address é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "vars": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "subscribed": {"type": "bool", "value": "true"},
+      "upsert": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v3/lists/list%20%C3%A9%261/members",
+    "query": [],
+    "parts": [
+      ["address", null, "address é&1"],
+      ["name", null, "name é&1"],
+      ["vars", null, "{\"a\":[\"é\",1]}"],
+      ["subscribed", null, "true"],
+      ["upsert", null, "true"]
+    ]
+  },
+  {
+    "operation": "member.update",
+    "fields": {
+      "list": {"type": "str", "value": "list é&1"},
+      "member": {"type": "str", "value": "member é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "vars": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "subscribed": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/v3/lists/list%20%C3%A9%261/members/member%20%C3%A9%261",
+    "query": [],
+    "parts": [["name", null, "name é&1"], ["vars", null, "{\"a\":[\"é\",1]}"], ["subscribed", null, "true"]]
+  },
+  {
+    "operation": "member.delete",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "member": {"type": "str", "value": "member é&1"}},
+    "method": "DELETE",
+    "path": "/v3/lists/list%20%C3%A9%261/members/member%20%C3%A9%261",
+    "query": []
+  }
+]

@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "iterable",
+  "name": "Iterable",
+  "info": "Works with the users, the events, the lists and the campaigns of Iterable.\n\nUse a server-side API key of the project. Select the host of your data center.",
+  "source": [
+    {"url": "https://api.iterable.com/api-docs", "license": "Iterable terms, https://iterable.com/terms/"},
+    {"url": "https://api.eu.iterable.com/api-docs", "license": "Iterable terms, https://iterable.com/terms/"}
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/api",
+  "settings": [{"name": "host", "label": "Data center", "options": ["api.iterable.com", "api.eu.iterable.com"], "default": "api.iterable.com"}],
+  "color": "#e3c6f1",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Api-Key": "{token}"}}],
+  "errors": {"message": "msg"},
+  "operations": [
+    {
+      "id": "user.get",
+      "name": "Get a user by email",
+      "method": "GET",
+      "path": "/users/{email}",
+      "fields": [{"name": "email", "label": "Email", "in": "path", "required": true}],
+      "result": "user"
+    },
+    {
+      "id": "user.get_id",
+      "name": "Get a user by id",
+      "method": "GET",
+      "path": "/users/byUserId/{user_id}",
+      "fields": [{"name": "user_id", "label": "User id", "in": "path", "required": true}],
+      "result": "user"
+    },
+    {
+      "id": "user.update",
+      "name": "Create or update a user",
+      "method": "POST",
+      "path": "/users/update",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "userId", "label": "Or the user id", "in": "body"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "mergeNestedObjects", "label": "Keep the other values of an object", "in": "body", "type": "boolean"},
+        {"name": "preferUserId", "label": "Create the user from the user id", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "user.delete",
+      "name": "Delete a user",
+      "method": "DELETE",
+      "path": "/users/{email}",
+      "fields": [{"name": "email", "label": "Email", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.subscriptions",
+      "name": "Replace the subscriptions of a user",
+      "method": "POST",
+      "path": "/users/updateSubscriptions",
+      "info": "Each list replaces the values that the user has.",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "userId", "label": "Or the user id", "in": "body"},
+        {"name": "emailListIds", "label": "List ids", "in": "body", "type": "json", "placeholder": "[12]"},
+        {"name": "unsubscribedChannelIds", "label": "Channels to stop", "in": "body", "type": "json", "placeholder": "[1]"},
+        {"name": "unsubscribedMessageTypeIds", "label": "Message types to stop", "in": "body", "type": "json", "placeholder": "[2]"}
+      ]
+    },
+    {
+      "id": "event.track",
+      "name": "Record an event",
+      "method": "POST",
+      "path": "/events/track",
+      "fields": [
+        {"name": "eventName", "label": "Event", "in": "body", "required": true, "placeholder": "order"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "userId", "label": "Or the user id", "in": "body"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"total\":10}"},
+        {"name": "createdAt", "label": "Time", "in": "body", "type": "number", "placeholder": "Unix time"},
+        {"name": "id", "label": "Id against double events", "in": "body"}
+      ]
+    },
+    {
+      "id": "event.list",
+      "name": "List the last events of a user",
+      "method": "GET",
+      "path": "/events/{email}",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "path", "required": true},
+        {"name": "limit", "label": "Maximum number of events", "in": "query", "type": "number", "placeholder": "200"}
+      ],
+      "result": "events"
+    },
+    {
+      "id": "email.send",
+      "name": "Send the email of a campaign to a user",
+      "method": "POST",
+      "path": "/email/target",
+      "fields": [
+        {"name": "campaignId", "label": "Campaign id", "in": "body", "type": "number", "required": true},
+        {"name": "recipientEmail", "label": "Email", "in": "body"},
+        {"name": "recipientUserId", "label": "Or the user id", "in": "body"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "sendAt", "label": "Send at", "in": "body", "placeholder": "2026-01-31 14:00:00"},
+        {"name": "allowRepeatMarketingSends", "label": "Permit a second message", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "sms.send",
+      "name": "Send the SMS of a campaign to a user",
+      "method": "POST",
+      "path": "/sms/target",
+      "fields": [
+        {"name": "campaignId", "label": "Campaign id", "in": "body", "type": "number", "required": true},
+        {"name": "recipientEmail", "label": "Email", "in": "body"},
+        {"name": "recipientUserId", "label": "Or the user id", "in": "body"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "sendAt", "label": "Send at", "in": "body", "placeholder": "2026-01-31 14:00:00"},
+        {"name": "allowRepeatMarketingSends", "label": "Permit a second message", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "push.send",
+      "name": "Send the notification of a campaign to a user",
+      "method": "POST",
+      "path": "/push/target",
+      "fields": [
+        {"name": "campaignId", "label": "Campaign id", "in": "body", "type": "number", "required": true},
+        {"name": "recipientEmail", "label": "Email", "in": "body"},
+        {"name": "recipientUserId", "label": "Or the user id", "in": "body"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "sendAt", "label": "Send at", "in": "body", "placeholder": "2026-01-31 14:00:00"},
+        {"name": "allowRepeatMarketingSends", "label": "Permit a second message", "in": "body", "type": "boolean"}
+      ]
+    },
+    {"id": "list.list", "name": "List the lists", "method": "GET", "path": "/lists", "fields": [], "result": "lists"},
+    {
+      "id": "list.subscribe",
+      "name": "Add users to a list",
+      "method": "POST",
+      "path": "/lists/subscribe",
+      "fields": [
+        {"name": "listId", "label": "List id", "in": "body", "type": "number", "required": true},
+        {
+          "name": "subscribers",
+          "label": "Users",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"email\":\"ann@example.com\"}]"
+        },
+        {"name": "updateExistingUsersOnly", "label": "Known users only", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "list.unsubscribe",
+      "name": "Remove users from a list",
+      "method": "POST",
+      "path": "/lists/unsubscribe",
+      "fields": [
+        {"name": "listId", "label": "List id", "in": "body", "type": "number", "required": true},
+        {
+          "name": "subscribers",
+          "label": "Users",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"email\":\"ann@example.com\"}]"
+        },
+        {"name": "channelUnsubscribe", "label": "Stop the channel too", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "campaign.list",
+      "name": "List the campaigns",
+      "method": "GET",
+      "path": "/campaigns",
+      "fields": [],
+      "result": "campaigns",
+      "pagination": {"next": {"url": "nextPageUrl"}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "campaign.trigger",
+      "name": "Send a campaign to lists",
+      "method": "POST",
+      "path": "/campaigns/trigger",
+      "fields": [
+        {"name": "campaignId", "label": "Campaign id", "in": "body", "type": "number", "required": true},
+        {"name": "listIds", "label": "List ids", "in": "body", "type": "json", "required": true, "placeholder": "[12]"},
+        {"name": "suppressionListIds", "label": "Lists to exclude", "in": "body", "type": "json", "placeholder": "[13]"},
+        {"name": "dataFields", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"}
+      ]
+    }
+  ]
+}

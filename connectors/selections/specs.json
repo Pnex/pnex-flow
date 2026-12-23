@@ -75,6 +75,14 @@
    "version": "2.0"
   }
  ],
+ "bitly": [
+  {
+   "date": "2026-12-23",
+   "sha256": "fed1057b04e415a6c9dcef9c2bff75dd74001fc1f42478328d865431538ac996",
+   "url": "https://dev.bitly.com/v4/v4.json",
+   "version": "4.0.0"
+  }
+ ],
  "box": [
   {
    "date": "2026-12-23",
@@ -155,6 +163,22 @@
    "version": "2.0.0"
   }
  ],
+ "customer-io": [
+  {
+   "date": "2026-12-23",
+   "sha256": "62055b3b922e4350a863d3043c9638fcf56db023c010a8753c544ff667ae681c",
+   "url": "https://docs.customer.io/files/journeys-app.json",
+   "version": "1.0.0"
+  }
+ ],
+ "customer-io-track": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d02879dfe8079ad7a781c827fcb3d4f39e7a450d59ed81c5527a1581d213a9ce",
+   "url": "https://docs.customer.io/files/journeys-track.json",
+   "version": "1.0.0"
+  }
+ ],
  "datadog": [
   {
    "date": "2026-12-23",
@@ -209,6 +233,14 @@
    "sha256": "490cc17e98f72b8e5eff8f3cfcf8df2e059a67d89993c607761c2e9d6234fb7f",
    "url": "https://raw.githubusercontent.com/figma/rest-api-spec/af027cd20aca8326a41115e4d15bbdf875158e81/openapi/openapi.yaml",
    "version": "0.47.0"
+  }
+ ],
+ "front": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ffa36ae3f60e31b699d04039b47a3c80b0a1b339a623799f735198e17c0f18ce",
+   "url": "https://raw.githubusercontent.com/frontapp/front-api-specs/a118c78704ca65547f8b5d0558d225b2acb732ab/core-api/core-api.json",
+   "version": "1.0.0"
   }
  ],
  "gitea": [
@@ -393,12 +425,28 @@
    "version": "2.14"
   }
  ],
+ "iterable": [
+  {
+   "date": "2026-12-23",
+   "sha256": "95f3852a5614c86cd1a21d747b9cd636684b741a75d8a9e60cf1567a08412673",
+   "url": "https://api.iterable.com/api-docs",
+   "version": "1.8"
+  }
+ ],
  "jira": [
   {
    "date": "2026-12-23",
    "sha256": "0d022feb4b87d23bd36eb1bd5684dcfbb341d34a19650886051a0ac9a2d2332e",
    "url": "https://developer.atlassian.com/cloud/jira/platform/swagger.v3.json",
    "version": "1001.0.0-SNAPSHOT-b645a4b125af27868e93be51f0205cb9f3c1026d"
+  }
+ ],
+ "kit": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5eb2ef8cd6c02fedcc59028d5d950be610ea15f724e2221417f6bdaa3f44082d",
+   "url": "https://developers.kit.com/api-reference/v4.json",
+   "version": "4.0"
   }
  ],
  "klaviyo": [
@@ -447,6 +495,14 @@
    "sha256": "679948168fa7261de40c8d78281a32ea8af566a5af7e8a770c7e036d083ce9ed",
    "url": "https://api.mailchimp.com/schema/3.0/Swagger.json?expand",
    "version": "3.0.91"
+  }
+ ],
+ "mailgun": [
+  {
+   "date": "2026-12-23",
+   "sha256": "415dbce5d2e714f4396e224a35645e41654c8a76eba3f8b3c986a9e5b37e1a08",
+   "url": "https://documentation.mailgun.com/_bundle/docs/mailgun/api-reference/send/mailgun.yaml?download",
+   "version": "3.0.0"
   }
  ],
  "mattermost": [

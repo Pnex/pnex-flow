@@ -1,0 +1,48 @@
+id: customer-io-track
+name: Customer.io Track
+info: |-
+  Creates and changes people in Customer.io, and records their events.
+
+  The site id and the API key are in the workspace settings, below API credentials. They are not an App API key.
+spec: {url: "https://docs.customer.io/files/journeys-track.json", license: "Customer.io terms, https://customer.io/legal/terms-of-service", server: /}
+settings:
+  - {name: host, label: Region, options: [track.customer.io, track-eu.customer.io], default: track.customer.io}
+hosts: ["{host}"]
+baseUrl: https://{host}/api/v1
+color: "#c8e6c0"
+icon: feed.svg
+logins:
+  - {type: basic, label: Site id and API key, userLabel: Site id}
+errors: {message: meta.error}
+operations:
+  - person.put: PUT /api/v1/customers/{identifier}
+    name: Create or update a person
+    fields: {identifier: &p {label: Id or email, name: person}, values: 'Values* <json> @content ({"email":"ann@example.com","plan":"free"})'}
+  - person.delete: DELETE /api/v1/customers/{identifier}
+    name: Delete a person
+    fields: {identifier: *p}
+  - person.suppress: POST /api/v1/customers/{identifier}/suppress
+    name: Delete a person and refuse new data
+    fields: {identifier: *p}
+  - person.unsuppress: POST /api/v1/customers/{identifier}/unsuppress
+    name: Permit data of a person again
+    fields: {identifier: *p}
+  - person.merge: POST /api/v1/merge_customers
+    name: Merge two people
+    info: "The second person is deleted. An id has one of `id`, `email` and `cio_id`."
+    fields: {primary: 'Person to keep ({"id":"12"})', secondary: 'Person to delete ({"email":"ann@example.com"})'}
+  - event.track: POST /api/v1/customers/{identifier}/events
+    name: Record an event of a person
+    fields: {identifier: *p, name: Event* (order), data: 'Values ({"total":10})', timestamp: Time (Unix time), id: Id against double events}
+  - event.anonymous: POST /api/v1/events
+    name: Record an event without a person
+    fields: {name: Event* (invite), anonymous_id: Anonymous id, data: 'Values ({"recipient":"ann@example.com"})', timestamp: Time (Unix time)}
+  - device.put: PUT /api/v1/customers/{identifier}/devices
+    name: Add a device to a person
+    fields: {identifier: *p, device: 'Device ({"id":"token","platform":"ios"})'}
+  - segment.add: POST /api/v1/segments/{segment_id}/add_customers
+    name: Add people to a segment
+    fields: {segment_id: {label: Segment id, name: segment}, ids: 'Ids (["12"])', id_type: Type of the ids}
+  - segment.remove: POST /api/v1/segments/{segment_id}/remove_customers
+    name: Remove people from a segment
+    fields: {segment_id: {label: Segment id, name: segment}, ids: 'Ids (["12"])', id_type: Type of the ids}

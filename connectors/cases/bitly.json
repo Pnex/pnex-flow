@@ -1,0 +1,117 @@
+[
+  {
+    "operation": "link.shorten",
+    "fields": {
+      "long_url": {"type": "str", "value": "long_url é&1"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "group_guid": {"type": "str", "value": "group_guid é&1"},
+      "force_new_link": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v4/shorten",
+    "query": [],
+    "body": {"long_url": "long_url é&1", "domain": "domain é&1", "group_guid": "group_guid é&1", "force_new_link": true}
+  },
+  {
+    "operation": "link.create",
+    "fields": {
+      "long_url": {"type": "str", "value": "long_url é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "keyword": {"type": "str", "value": "keyword é&1"},
+      "group_guid": {"type": "str", "value": "group_guid é&1"}
+    },
+    "method": "POST",
+    "path": "/v4/bitlinks",
+    "query": [],
+    "body": {
+      "long_url": "long_url é&1",
+      "title": "title é&1",
+      "tags": ["é", {"a": 1}],
+      "domain": "domain é&1",
+      "keyword": "keyword é&1",
+      "group_guid": "group_guid é&1"
+    }
+  },
+  {
+    "operation": "link.get",
+    "fields": {"link": {"type": "str", "value": "link é&1/x"}},
+    "method": "GET",
+    "path": "/v4/bitlinks/link%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "link.update",
+    "fields": {
+      "link": {"type": "str", "value": "link é&1/x"},
+      "title": {"type": "str", "value": "title é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "archived": {"type": "bool", "value": "true"},
+      "long_url": {"type": "str", "value": "long_url é&1"}
+    },
+    "method": "PATCH",
+    "path": "/v4/bitlinks/link%20%C3%A9%261/x",
+    "query": [],
+    "body": {"title": "title é&1", "tags": ["é", {"a": 1}], "archived": true, "long_url": "long_url é&1"}
+  },
+  {
+    "operation": "link.delete",
+    "fields": {"link": {"type": "str", "value": "link é&1/x"}},
+    "method": "DELETE",
+    "path": "/v4/bitlinks/link%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "link.expand",
+    "fields": {"bitlink_id": {"type": "str", "value": "bitlink_id é&1"}},
+    "method": "POST",
+    "path": "/v4/expand",
+    "query": [],
+    "body": {"bitlink_id": "bitlink_id é&1"}
+  },
+  {
+    "operation": "link.clicks",
+    "fields": {"link": {"type": "str", "value": "link é&1/x"}, "unit": {"type": "str", "value": "minute"}, "units": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/bitlinks/link%20%C3%A9%261/x/clicks/summary",
+    "query": [["unit", "minute"], ["units", "7"]]
+  },
+  {
+    "operation": "link.countries",
+    "fields": {
+      "link": {"type": "str", "value": "link é&1/x"},
+      "unit": {"type": "str", "value": "minute"},
+      "units": {"type": "num", "value": "7"},
+      "size": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v4/bitlinks/link%20%C3%A9%261/x/countries",
+    "query": [["unit", "minute"], ["units", "7"], ["size", "7"]]
+  },
+  {
+    "operation": "link.list",
+    "fields": {
+      "group": {"type": "str", "value": "group é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "created_after": {"type": "num", "value": "7"},
+      "archived": {"type": "str", "value": "on"}
+    },
+    "method": "GET",
+    "path": "/v4/groups/group%20%C3%A9%261/bitlinks",
+    "query": [["query", "query é&1"], ["created_after", "7"], ["archived", "on"], ["size", "1"]]
+  },
+  {"operation": "group.list", "fields": {}, "method": "GET", "path": "/v4/groups", "query": []},
+  {
+    "operation": "qrcode.create",
+    "fields": {
+      "group_guid": {"type": "str", "value": "group_guid é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "destination": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v4/qr-codes",
+    "query": [],
+    "body": {"group_guid": "group_guid é&1", "title": "title é&1", "destination": {"a": ["é", 1]}}
+  }
+]

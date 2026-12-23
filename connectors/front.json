@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "id": "front",
+  "name": "Front",
+  "info": "Works with the conversations, the messages and the contacts of Front.\n\nThe company is the first part of your address in the API: the pages of a list have the host `<company>.api.frontapp.com`. \"List the tags\" shows it in `_links`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/frontapp/front-api-specs/a118c78704ca65547f8b5d0558d225b2acb732ab/core-api/core-api.json",
+      "license": "Front terms of service, https://front.com/legal/terms-of-service"
+    },
+    {"url": "https://dev.frontapp.com/docs/pagination", "license": "Front terms of service, https://front.com/legal/terms-of-service"}
+  ],
+  "hosts": ["api2.frontapp.com", "{company}.api.frontapp.com"],
+  "baseUrl": "https://api2.frontapp.com",
+  "settings": [{"name": "company", "label": "Company", "placeholder": "my-company"}],
+  "color": "#f3b5bb",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "_error.message"},
+  "operations": [
+    {
+      "id": "conversation.list",
+      "name": "List the conversations",
+      "method": "GET",
+      "path": "/conversations",
+      "fields": [{"name": "q", "label": "Filter", "in": "query", "placeholder": "{\"statuses\":[\"unassigned\"]}"}],
+      "result": "_results",
+      "pagination": {"next": {"url": "_pagination.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "conversation.search",
+      "name": "Search conversations",
+      "method": "GET",
+      "path": "/conversations/search/{query}",
+      "fields": [{"name": "query", "label": "Search", "in": "path", "required": true, "placeholder": "is:open tag:tag_1x"}],
+      "result": "_results",
+      "pagination": {"next": {"url": "_pagination.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "conversation.get",
+      "name": "Get a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation}",
+      "fields": [{"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"}]
+    },
+    {
+      "id": "conversation.update",
+      "name": "Update a conversation",
+      "method": "PATCH",
+      "path": "/conversations/{conversation}",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"},
+        {"name": "status", "label": "State", "in": "body", "options": ["archived", "open", "deleted", "spam"]},
+        {"name": "assignee_id", "label": "Teammate id", "in": "body", "placeholder": "tea_123"},
+        {"name": "inbox_id", "label": "Inbox id", "in": "body"},
+        {"name": "tag_ids", "label": "Tag ids", "in": "body", "type": "json", "placeholder": "[\"tag_123\"]"},
+        {"name": "custom_fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\"}"}
+      ]
+    },
+    {
+      "id": "conversation.messages",
+      "name": "List the messages of a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation}/messages",
+      "fields": [{"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"}],
+      "result": "_results",
+      "pagination": {"next": {"url": "_pagination.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "conversation.reply",
+      "name": "Answer in a conversation",
+      "method": "POST",
+      "path": "/conversations/{conversation}/messages",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "subject", "label": "Subject", "in": "body"},
+        {"name": "author_id", "label": "Teammate id", "in": "body", "placeholder": "tea_123"},
+        {"name": "channel_id", "label": "Channel id", "in": "body"},
+        {"name": "to", "label": "To", "in": "body", "type": "json", "placeholder": "[\"ann@example.com\"]"},
+        {"name": "options", "label": "Options", "in": "body", "type": "json", "placeholder": "{\"archive\":true}"}
+      ]
+    },
+    {
+      "id": "conversation.tag",
+      "name": "Add tags to a conversation",
+      "method": "POST",
+      "path": "/conversations/{conversation}/tags",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"},
+        {"name": "tag_ids", "label": "Tag ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"tag_123\"]"}
+      ]
+    },
+    {
+      "id": "comment.create",
+      "name": "Add an internal comment",
+      "method": "POST",
+      "path": "/conversations/{conversation}/comments",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"},
+        {"name": "body", "label": "Text", "in": "body", "required": true},
+        {"name": "author_id", "label": "Teammate id", "in": "body", "placeholder": "tea_123"}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation}/comments",
+      "fields": [{"name": "conversation", "label": "Conversation id", "in": "path", "required": true, "placeholder": "cnv_123"}],
+      "result": "_results"
+    },
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/channels/{channel}/messages",
+      "fields": [
+        {"name": "channel", "label": "Channel id", "in": "path", "required": true, "placeholder": "cha_123"},
+        {"name": "to", "label": "To", "in": "body", "type": "json", "required": true, "placeholder": "[\"ann@example.com\"]"},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "subject", "label": "Subject", "in": "body"},
+        {"name": "author_id", "label": "Teammate id", "in": "body", "placeholder": "tea_123"},
+        {"name": "cc", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"}
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [],
+      "result": "_results",
+      "pagination": {"next": {"url": "_pagination.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/contacts/{contact}",
+      "info": "`alt:email:ann@example.com` is also an id.",
+      "fields": [{"name": "contact", "label": "Contact id", "in": "path", "required": true, "placeholder": "crd_123"}]
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {
+          "name": "handles",
+          "label": "Addresses",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"handle\":\"ann@example.com\",\"source\":\"email\"}]"
+        },
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "custom_fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\"}"}
+      ]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PATCH",
+      "path": "/contacts/{contact}",
+      "fields": [
+        {"name": "contact", "label": "Contact id", "in": "path", "required": true, "placeholder": "crd_123"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "custom_fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\"}"}
+      ]
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags",
+      "method": "GET",
+      "path": "/tags",
+      "fields": [],
+      "result": "_results",
+      "pagination": {"next": {"url": "_pagination.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {"id": "channel.list", "name": "List the channels", "method": "GET", "path": "/channels", "fields": [], "result": "_results"},
+    {"id": "inbox.list", "name": "List the inboxes", "method": "GET", "path": "/inboxes", "fields": [], "result": "_results"},
+    {"id": "teammate.list", "name": "List the teammates", "method": "GET", "path": "/teammates", "fields": [], "result": "_results"}
+  ]
+}

@@ -1,0 +1,127 @@
+[
+  {
+    "operation": "subscriber.put",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "groups": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "active"},
+      "resubscribe": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/subscribers",
+    "query": [],
+    "body": {"email": "email é&1", "fields": {"a": ["é", 1]}, "groups": {"a": ["é", 1]}, "status": "active", "resubscribe": true}
+  },
+  {
+    "operation": "subscriber.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/subscribers/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "subscriber.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "groups": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "active"}
+    },
+    "method": "PUT",
+    "path": "/api/subscribers/id%20%C3%A9%261",
+    "query": [],
+    "body": {"email": "email é&1", "fields": {"a": ["é", 1]}, "groups": {"a": ["é", 1]}, "status": "active"}
+  },
+  {
+    "operation": "subscriber.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/subscribers/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "subscriber.list",
+    "fields": {"status": {"type": "str", "value": "active"}},
+    "method": "GET",
+    "path": "/api/subscribers",
+    "query": [["filter[status]", "active"], ["limit", "1"]]
+  },
+  {
+    "operation": "group.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/api/groups",
+    "query": [["filter[name]", "name é&1"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "group.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/api/groups",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {
+    "operation": "group.subscribers",
+    "fields": {"group": {"type": "str", "value": "group é&1"}, "status": {"type": "str", "value": "active"}},
+    "method": "GET",
+    "path": "/api/groups/group%20%C3%A9%261/subscribers",
+    "query": [["filter[status]", "active"], ["limit", "1"]]
+  },
+  {
+    "operation": "group.add",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "group": {"type": "str", "value": "group é&1"}},
+    "method": "POST",
+    "path": "/api/subscribers/id%20%C3%A9%261/groups/group%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "group.remove",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "group": {"type": "str", "value": "group é&1"}},
+    "method": "DELETE",
+    "path": "/api/subscribers/id%20%C3%A9%261/groups/group%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "campaign.list",
+    "fields": {"status": {"type": "str", "value": "sent"}},
+    "method": "GET",
+    "path": "/api/campaigns",
+    "query": [["filter[status]", "sent"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "campaign.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "regular"},
+      "emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "groups": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/campaigns",
+    "query": [],
+    "body": {"name": "name é&1", "type": "regular", "emails": {"a": ["é", 1]}, "groups": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "campaign.schedule",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "delivery": {"type": "str", "value": "instant"},
+      "schedule": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/campaigns/id%20%C3%A9%261/schedule",
+    "query": [],
+    "body": {"delivery": "instant", "schedule": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "field.list",
+    "fields": {"limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/fields",
+    "query": [["limit", "7"]]
+  }
+]
