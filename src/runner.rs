@@ -54,12 +54,12 @@ const STOP_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 fn use_user_dir(dir: &str, alone: bool) -> pnex_flow_core::Result<Option<std::fs::File>> {
     use std::fs::TryLockError;
     let path = std::path::Path::new(dir).join(".pnex-flow.lock");
-    let lock = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(TryLockError::Error).and_then(
-        |file| {
-            if alone { file.try_lock() } else { file.try_lock_shared() }?;
-            Ok(file)
-        },
-    );
+    // Windows does not lock a file that is open for append only.
+    let file = std::fs::OpenOptions::new().create(true).read(true).append(true).open(&path);
+    let lock = file.map_err(TryLockError::Error).and_then(|file| {
+        if alone { file.try_lock() } else { file.try_lock_shared() }?;
+        Ok(file)
+    });
     match lock {
         Ok(file) => Ok(Some(file)),
         Err(TryLockError::WouldBlock) => {
