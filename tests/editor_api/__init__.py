@@ -55,7 +55,10 @@ def _overlay_static(root: Path, files: dict[str, str]) -> Path:
             current.mkdir()
             for child in real.iterdir():
                 (current / child.name).symlink_to(child, target_is_directory=child.is_dir())
-        (current / Path(rel).name).write_text(content)
+        target = current / Path(rel).name
+        # A write goes through a link to the built file.
+        target.unlink(missing_ok=True)
+        target.write_text(content)
     return root
 
 

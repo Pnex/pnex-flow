@@ -8,7 +8,7 @@ use crate::auth;
 use crate::comms::{self, Comms};
 use crate::components::graph_style::{self, Family};
 use crate::components::{icons, ui};
-use crate::flow::{self, ColumnKind, FieldKind, GroupView, History, NodeDef, NodeView, Port, Rows};
+use crate::flow::{self, ColumnKind, FieldKind, GroupView, History, NodeDef, NodeView, Port, RowMove, Rows};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
 use serde_json::{Map, Value};
@@ -349,7 +349,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                         span { class: "tabular-nums text-slate", "{debug_count}" }
                     }
                 }
-                a { class: ui::BTN_SECONDARY_SM, href: "/#flow/{flow}",
+                a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/#flow/{flow}",
                     icons::ExternalLink { class: "h-4 w-4" }
                     {t!("flows-open")}
                 }
@@ -1032,6 +1032,24 @@ fn ConfigList(mut cx: Cx) -> Element {
             }
             if open() {
                 div { class: "{ui::PANEL} absolute right-0 top-10 z-10 max-h-[70vh] w-80 overflow-y-auto p-2 shadow-xl",
+                    button {
+                        class: "{ui::BTN_SECONDARY_SM} mb-2 w-full",
+                        onclick: move |_| {
+                            let old = flow::config_nodes(&cx.flows.peek()).into_iter().find(|n| n.kind == "global-config");
+                            let id = match old {
+                                Some(node) => node.id,
+                                None => {
+                                    let def = cx.defs.peek().iter().find(|d| d.kind == "global-config").cloned();
+                                    let (Some(def), Some(new)) = (def, new_id()) else { return };
+                                    cx.flows.with_mut(|f| flow::add_config_node(f, &def, &new));
+                                    new
+                                }
+                            };
+                            cx.config.set(Some(id));
+                            open.set(false);
+                        },
+                        {t!("editor-global-env")}
+                    }
                     if nodes.is_empty() {
                         p { class: "p-2 text-sm text-slate", {t!("editor-config-empty")} }
                     }
@@ -1099,7 +1117,7 @@ fn CredentialFields(
                 kind: field.kind.clone(),
                 value: {
                     // As in the Editor, this mark stands for a saved password.
-                    let mark = saved.get(&format!("has_{}", field.key)).filter(|v| **v == true).map(|_| Value::from("__PWRD__"));
+                    let mark = saved.get(&format!("has_{}", field.key)).filter(|v| **v == true).map(|_| Value::from(flow::SAVED_SECRET));
                     let new = new.read().get(&field.key).cloned();
                     new.or(pending.get(&field.key).cloned()).or(mark).or(saved.get(&field.key).cloned()).unwrap_or("".into())
                 },
@@ -1126,7 +1144,8 @@ fn PropertyField(
     value: Value,
     locked: bool,
     on_change: EventHandler<Value>,
-    #[props(default)] on_remove_row: EventHandler<usize>,
+    #[props(default)] on_move_row: EventHandler<RowMove>,
+    #[props(default)] secrets: Option<Secrets>,
 ) -> Element {
     let mut bad = use_signal(|| None::<String>);
     let id = format!("{node}-{name}");
@@ -1235,7 +1254,7 @@ fn PropertyField(
             }
         }
         FieldKind::Rows(rows) => rsx! {
-            RowsField { cx, id: id.clone(), of: of.clone(), rows, value: value.clone(), locked, on_change, on_remove: on_remove_row }
+            RowsField { cx, id: id.clone(), of: of.clone(), rows, value: value.clone(), locked, on_change, on_move: on_move_row, secrets: secrets.clone(), }
         },
         FieldKind::Json => rsx! {
             textarea {
@@ -1269,6 +1288,30 @@ fn PropertyField(
     }
 }
 
+/// The secrets of the environment variables of a node. They are not in the draft, which is text.
+#[derive(Clone, PartialEq)]
+struct Secrets {
+    /// The names of those that the runtime has.
+    saved: Vec<String>,
+    /// Those that wait for a deploy.
+    pending: Map<String, Value>,
+    typed: Signal<Map<String, Value>>,
+}
+
+impl Secrets {
+    fn new_value(&self, name: &str) -> Option<Value> {
+        self.typed.read().get(name).or(self.pending.get(name)).cloned()
+    }
+
+    fn shown(&self, name: &str) -> String {
+        match self.new_value(name) {
+            Some(value) => value.as_str().unwrap_or_default().to_owned(),
+            None if self.saved.iter().any(|n| n == name) => flow::SAVED_SECRET.to_owned(),
+            None => String::new(),
+        }
+    }
+}
+
 /// A list as a table: the rules of `switch` and `change`, or the environment variables.
 #[component]
 fn RowsField(
@@ -1279,7 +1322,8 @@ fn RowsField(
     value: Value,
     locked: bool,
     on_change: EventHandler<Value>,
-    on_remove: EventHandler<usize>,
+    on_move: EventHandler<RowMove>,
+    secrets: Option<Secrets>,
 ) -> Element {
     let all = value.as_array().cloned().unwrap_or_default();
     let words = cx.defs.read().iter().find(|d| d.kind == of).map(|d| d.words.clone()).unwrap_or_default();
@@ -1301,9 +1345,17 @@ fn RowsField(
         (_, other) => other.to_owned(),
     };
     let change = {
-        let all = all.clone();
+        let (all, secrets) = (all.clone(), secrets.clone());
         move |row: usize, key: &'static str, value: Value| {
             let mut all = all.clone();
+            // A new secret follows the name of its variable.
+            if let Some(secrets) = &secrets
+                && let ("name", Some(new)) = (key, value.as_str())
+                && let Some(typed) = secrets.new_value(all[row]["name"].as_str().unwrap_or_default())
+            {
+                let mut all_typed = secrets.typed;
+                all_typed.write().insert(new.to_owned(), typed);
+            }
             rows.set(&mut all[row], key, value);
             on_change.call(all.into());
         }
@@ -1313,7 +1365,16 @@ fn RowsField(
         move |row: usize| {
             let mut all = all.clone();
             all.remove(row);
-            on_remove.call(row);
+            on_move.call(RowMove::Remove(row));
+            on_change.call(all.into());
+        }
+    };
+    let raise = {
+        let all = all.clone();
+        move |row: usize| {
+            let mut all = all.clone();
+            all.swap(row - 1, row);
+            on_move.call(RowMove::Up(row));
             on_change.call(all.into());
         }
     };
@@ -1331,6 +1392,29 @@ fn RowsField(
                 li { key: "{i}", class: "flex items-start gap-2 rounded-md border border-line p-2",
                     span { class: "pt-2 font-mono text-xs text-slate", "{i + 1}" }
                     div { class: "flex min-w-0 flex-1 flex-col gap-2",
+                        if let Some(secrets) = secrets.clone().filter(|_| row["type"] == "cred") {
+                            {
+                                let name = row["name"].as_str().unwrap_or_default().to_owned();
+                                let label = format!("{} {}", i + 1, t!("editor-row-value"));
+                                rsx! {
+                                    input {
+                                        // After the name and the type.
+                                        class: "{ui::INPUT} order-last",
+                                        r#type: "password",
+                                        autocomplete: "new-password",
+                                        aria_label: "{label}",
+                                        placeholder: t!("editor-row-value"),
+                                        // The name is the key of the secret.
+                                        readonly: locked || name.trim().is_empty(),
+                                        value: secrets.shown(&name),
+                                        oninput: move |e| {
+                                            let mut typed = secrets.typed;
+                                            typed.write().insert(name.clone(), e.value().into());
+                                        },
+                                    }
+                                }
+                            }
+                        }
                         for column in rows.columns(row) {
                             {
                                 let change = change.clone();
@@ -1387,6 +1471,19 @@ fn RowsField(
                             }
                         }
                     }
+                    if !locked && i > 0 {
+                        button {
+                            class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
+                            r#type: "button",
+                            title: t!("editor-row-up"),
+                            aria_label: t!("editor-row-up"),
+                            onclick: {
+                                let raise = raise.clone();
+                                move |_| raise(i)
+                            },
+                            icons::ChevronUp { class: "h-4 w-4" }
+                        }
+                    }
                     if !locked {
                         button {
                             class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
@@ -1432,9 +1529,27 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         })
     };
     let mut new_credentials = use_signal(Map::<String, Value>::new);
-    // The rules of a `switch` that the draft lost: their wires go with them.
-    let mut removed = use_signal(Vec::<usize>::new);
-    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read()) || !new_credentials.read().is_empty();
+    // The rows that the draft moved or lost: the wires of a `switch` go with them.
+    let mut moves = use_signal(Vec::<RowMove>::new);
+    let mut typed = use_signal(Map::<String, Value>::new);
+    let saved_secrets = use_resource(move || async move {
+        cx.rev.read();
+        let kind =
+            cx.flows.peek().iter().find(|v| v["id"] == **id.read()).and_then(|v| v["type"].as_str().map(str::to_owned));
+        match kind.filter(|k| flow::has_env(k)) {
+            Some(kind) => api::credentials(&kind, &id()).await.map(|answer| flow::saved_secrets(&kind, &answer)),
+            None => Ok(Vec::new()),
+        }
+    });
+    let secrets = match &*saved_secrets.read() {
+        Some(Ok(saved)) => {
+            Some(Secrets { saved: saved.clone(), pending: flow::env_secrets(&cx.flows.read(), &id.read()), typed })
+        }
+        _ => None,
+    };
+    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read())
+        || !new_credentials.read().is_empty()
+        || !typed.read().is_empty();
     // The runtime refuses a node that refers to a missing configuration node.
     let users = flow::users(&cx.flows.read(), &id.read());
     // Another flow opens when this one goes. The last flow and a locked one stay.
@@ -1528,18 +1643,18 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                                 kind: field.kind.clone(),
                                 value,
                                 locked,
-                                on_remove_row: move |row| removed.write().push(row),
-                                on_change: move |value: Value| {
+                                on_move_row: move |row| moves.write().push(row),
+                                secrets: secrets.clone(),
+                                on_change: {
+                                    let kind = title.clone();
+                                    move |value: Value| {
                                     error.set(None);
                                     let draft = serde_json::from_str::<Map<String, Value>>(&text.peek());
                                     if let Ok(mut draft) = draft {
-                                        if field.kind == FieldKind::Rows(Rows::Switch) {
-                                            // Each rule has its output.
-                                            draft.insert("outputs".into(), value.as_array().map_or(0, Vec::len).into());
-                                        }
-                                        draft.insert(field.key.clone(), value);
+                                        flow::set_field(&mut draft, &kind, &field.key, value);
                                         text.set(serde_json::to_string_pretty(&draft).unwrap_or_default());
                                     }
+                                }
                                 },
                             }
                         }
@@ -1601,18 +1716,30 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         class: ui::BTN_PRIMARY_SM,
                         disabled: !changed,
                         onclick: move |_| {
+                            let saved = match &*saved_secrets.peek() {
+                                Some(Ok(saved)) => saved.clone(),
+                                // Without the saved names, a deploy can delete a secret.
+                                other if flow::has_secret(&cx.flows.peek(), &id.peek(), &text.peek()) => {
+                                    let detail = other.as_ref().and_then(|r| r.as_ref().err()).cloned().unwrap_or_default();
+                                    error.set(Some(t!("editor-credentials-failed", detail : detail)));
+                                    return;
+                                }
+                                _ => Vec::new(),
+                            };
                             let done = cx.flows.with_mut(|f| {
                                 let mut new = f.clone();
-                                for row in removed.peek().iter().filter(|_| is_switch) {
-                                    flow::remove_output(&mut new, &id.peek(), *row);
+                                for row in moves.peek().iter().filter(|_| is_switch) {
+                                    flow::move_output(&mut new, &id.peek(), *row);
                                 }
                                 flow::set_properties(&mut new, &id.peek(), &text.peek())?;
+                                flow::set_env_secrets(&mut new, &id.peek(), &saved, &typed.peek());
                                 *f = new;
                                 Ok::<_, String>(())
                             });
                             match done {
                                 Ok(()) => {
-                                    removed.write().clear();
+                                    moves.write().clear();
+                                    typed.write().clear();
                                     let new = new_credentials.take();
                                     cx.flows.with_mut(|f| flow::set_credentials(f, &id.peek(), new));
                                     text.set(flow::properties(&cx.flows.peek(), &id.peek()));

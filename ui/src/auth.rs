@@ -11,9 +11,11 @@ pub static ASKED: GlobalSignal<bool> = Signal::global(|| false);
 /// Changes at each login. A page that failed to load reads it, to load again.
 pub static SESSION: GlobalSignal<u32> = Signal::global(|| 0);
 
-/// The key of the Editor in localStorage, for an Editor at `/`.
+/// The key of the Editor in localStorage: it has the path of the Editor.
 #[cfg(target_arch = "wasm32")]
-const KEY: &str = "auth-tokens";
+fn key() -> String {
+    format!("auth-tokens{}", api::root().replace('/', "-"))
+}
 
 #[cfg(target_arch = "wasm32")]
 fn storage() -> Option<web_sys::Storage> {
@@ -23,7 +25,7 @@ fn storage() -> Option<web_sys::Storage> {
 pub fn token() -> Option<String> {
     #[cfg(target_arch = "wasm32")]
     {
-        access_token(&storage()?.get_item(KEY).ok()??)
+        access_token(&storage()?.get_item(&key()).ok()??)
     }
     #[cfg(not(target_arch = "wasm32"))]
     None
@@ -41,8 +43,8 @@ fn store(answer: Option<&Value>) {
     #[cfg(target_arch = "wasm32")]
     if let Some(s) = storage() {
         let _ = match answer {
-            Some(answer) => s.set_item(KEY, &answer.to_string()),
-            None => s.remove_item(KEY),
+            Some(answer) => s.set_item(&key(), &answer.to_string()),
+            None => s.remove_item(&key()),
         };
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -156,7 +158,7 @@ pub fn Login() -> Element {
                     button { class: ui::BTN_PRIMARY, r#type: "submit", disabled: sending(), {t!("login-submit")} }
                 } else {
                     p { class: "text-sm text-slate", {t!("login-editor")} }
-                    a { class: ui::BTN_PRIMARY, href: "/", {t!("nav-editor")} }
+                    a { class: ui::BTN_PRIMARY, href: "{api::root()}/", {t!("nav-editor")} }
                 }
             }
         }

@@ -125,6 +125,7 @@ pub fn use_comms() -> Comms {
 
 // The events go to the App in batches: a fast flow must not draw the page for each message.
 const COMMS_JS: &str = r#"
+const root = document.querySelector('meta[name="pnex-admin-root"]')?.content ?? '';
 window.pnexCommsStop?.();
 let socket, retry, flush, connected = null, debug = [], status = {}, seq = 0, stopped = false;
 // The login form opens one time for each lost session, not at each new try.
@@ -137,12 +138,12 @@ const later = () => {
   }, 100);
 };
 const connect = () => {
-  socket = new WebSocket(location.origin.replace(/^http/, 'ws') + '/comms');
+  socket = new WebSocket(location.origin.replace(/^http/, 'ws') + root + '/comms');
   socket.onopen = () => {
     connected = true; status = {};
     later();
     // The runtime reads the messages in order, so the subscriptions come after the token.
-    const token = JSON.parse(localStorage.getItem('auth-tokens'))?.access_token;
+    const token = JSON.parse(localStorage.getItem('auth-tokens' + root.replace(/\//g, '-')))?.access_token;
     if (token) socket.send(JSON.stringify({ auth: token }));
     for (const topic of ['debug', 'status/#']) socket.send(JSON.stringify({ subscribe: topic }));
   };

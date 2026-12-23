@@ -49,13 +49,26 @@ pub struct FlowSummary {
     pub nodes: usize,
 }
 
+/// The `httpAdminRoot` of the runtime without its last `/`: empty for `/`. The runtime writes it in the page.
+pub fn root() -> String {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window()
+            .and_then(|w| w.document()?.query_selector("meta[name='pnex-admin-root']").ok()?)
+            .and_then(|meta| meta.get_attribute("content"))
+            .unwrap_or_default()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    String::new()
+}
+
 /// URL of a path of the runtime, from the page origin. The UI is under
 /// `/app`, the API at the root.
 fn url(path: &str) -> String {
     #[cfg(target_arch = "wasm32")]
     {
         let origin = web_sys::window().and_then(|w| w.location().origin().ok()).unwrap_or_default();
-        format!("{origin}{path}")
+        format!("{origin}{}{path}", root())
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -169,9 +182,10 @@ pub async fn node_defs() -> Result<Vec<NodeDef>, String> {
 }
 
 const NODE_DEFS_JS: &str = r#"
-const token = JSON.parse(localStorage.getItem('auth-tokens'))?.access_token;
+const root = document.querySelector('meta[name="pnex-admin-root"]')?.content ?? '';
+const token = JSON.parse(localStorage.getItem('auth-tokens' + root.replace(/\//g, '-')))?.access_token;
 const headers = { Accept: 'text/html', ...(token && { Authorization: 'Bearer ' + token }) };
-const answer = await fetch('/nodes', { headers });
+const answer = await fetch(root + '/nodes', { headers });
 if (!answer.ok) throw new Error('HTTP ' + answer.status);
 const html = await answer.text();
 const page = new DOMParser().parseFromString(html, 'text/html');
@@ -180,7 +194,7 @@ const lang = /^fr\b/i.test(navigator.language) ? 'fr' : 'en-US';
 const modules = new Set([...html.matchAll(/\[red-module:([^\/\]]+)/g)].map((m) => m[1]));
 const catalogs = await Promise.all([...modules].map(async (name) => {
   try {
-    const answer = await fetch('/locales/' + name + '?lng=' + lang, { headers: { ...headers, Accept: 'application/json' } });
+    const answer = await fetch(root + '/locales/' + name + '?lng=' + lang, { headers: { ...headers, Accept: 'application/json' } });
     return answer.ok ? await answer.json() : {};
   } catch {
     return {};
@@ -208,6 +222,8 @@ const registerType = (type, def) => {
     if (value !== undefined) defaults[key] = value;
     if (typeof property.type === 'string') config[key] = property.type;
   }
+  // The Editor sets it when it opens the form.
+  if (type === 'debug') defaults.targetType ??= 'msg';
   const credentials = {};
   for (const [key, property] of Object.entries(def.credentials || {})) credentials[key] = property.type || 'text';
   defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials, labels: {}, choices: {}, words: {} });
@@ -259,6 +275,7 @@ return JSON.stringify(defs);
 /// The credentials of a deployed node: its text values, and `has_<name>` in place of a password.
 pub async fn credentials(kind: &str, id: &str) -> Result<Map<String, Value>, String> {
     // The Editor sends the type in this form too.
+    let kind = if kind.starts_with("subflow:") { "subflow" } else { kind };
     get(&format!("/credentials/{}/{id}", kind.replace(' ', "-"))).await
 }
 

@@ -60,10 +60,23 @@ fn create_admin_routes(settings: &RedSettings) -> Router {
 fn create_editor_routes(state: &WebState) -> Router {
     // The App (`ui/`): the fallback serves `/app/` and its files, these the pages that the App
     // routes itself. Not all of `/app/*`: an `http in` node can use such a path.
-    let app_page = ServeFile::new(state.static_dir.join("app/index.html"));
+    let root = state.settings.admin_root().unwrap_or_else(|| "/".to_owned());
+    let app = if root == "/" {
+        let page = ServeFile::new(state.static_dir.join("app/index.html"));
+        Router::new().route_service("/app/nodes", page.clone()).route_service("/app/editor", page)
+    } else {
+        let files = ServeDir::new(&state.static_dir);
+        let location = format!("{root}app/");
+        let serve = get(move |request: Request| serve_app_under(root, files, request));
+        Router::new()
+            .route("/app", get(move || async move { axum::response::Redirect::permanent(&location) }))
+            .route("/app/", serve.clone())
+            .route("/app/nodes", serve.clone())
+            .route("/app/editor", serve.clone())
+            .route("/app/assets/{file}", serve)
+    };
     Router::new()
-        .route_service("/app/nodes", app_page.clone())
-        .route_service("/app/editor", app_page)
+        .merge(app)
         .route("/", get(get_editor_index))
         .route("/index.html", get(get_editor_index))
         .route("/icons", get(get_icons))
@@ -83,6 +96,37 @@ fn create_editor_routes(state: &WebState) -> Router {
         .route("/red/about", get(get_about))
         .route("/comms", get(websocket_handler))
         .fallback_service(ServeDir::new(&state.static_dir))
+}
+
+/// A file of the App under a `httpAdminRoot` that is not `/`. The build of the App has `/app/` in its
+/// page and in its JavaScript, so the root goes in front of it. The App reads its root in the page.
+async fn serve_app_under(root: String, files: ServeDir, mut request: Request) -> Response {
+    let is_script = request.uri().path().ends_with(".js");
+    let is_page = !request.uri().path().starts_with("/app/assets/");
+    if is_page {
+        *request.uri_mut() = Uri::from_static("/app/index.html");
+    }
+    let Ok(response) = files.oneshot(request).await;
+    if response.status() != StatusCode::OK || !(is_page || is_script) {
+        return response.into_response();
+    }
+    let (mut parts, body) = response.into_parts();
+    let Ok(body) = axum::body::to_bytes(axum::body::Body::new(body), usize::MAX).await else {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let mut text = String::from_utf8_lossy(&body).into_owned();
+    if is_page {
+        let root = crate::handlers::theme::escape_html(&root);
+        let meta = format!("<head><meta name=\"pnex-admin-root\" content=\"{}\">", root.trim_end_matches('/'));
+        text = text.replace("\"/app/", &format!("\"{root}app/")).replacen("<head>", &meta, 1);
+    } else {
+        let quoted = Value::from(format!("{root}app/")).to_string();
+        text = text.replace("\"/app/", quoted.trim_end_matches('"'));
+    }
+    parts.headers.remove(axum::http::header::CONTENT_LENGTH);
+    // The text also depends on the settings.
+    parts.headers.remove(axum::http::header::LAST_MODIFIED);
+    (parts, text).into_response()
 }
 
 /// The CORS layer of `httpAdminCors` (upstream `cors(settings.httpAdminCors)`).

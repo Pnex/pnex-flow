@@ -23,7 +23,7 @@ pub fn Flows() -> Element {
                 icons::RefreshCw { class: "h-4 w-4" }
                 {t!("action-refresh")}
             }
-            a { class: ui::BTN_SECONDARY_SM, href: "/",
+            a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/",
                 icons::ExternalLink { class: "h-4 w-4" }
                 {t!("nav-editor")}
             }
@@ -121,7 +121,7 @@ pub fn Flows() -> Element {
                                                 }
                                                 a {
                                                     class: ui::BTN_GHOST,
-                                                    href: "/#flow/{f.id}",
+                                                    href: "{api::root()}/#flow/{f.id}",
                                                     {t!("flows-open")}
                                                 }
                                             }
