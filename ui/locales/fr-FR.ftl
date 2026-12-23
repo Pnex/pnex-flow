@@ -66,6 +66,7 @@ editor-reload = Recharger
 editor-leave = Vos modifications ne sont pas déployées.
 editor-discard = Abandonner les modifications
 editor-stay = Continuer l'édition
+editor-unsaved = Appliquez ou abandonnez d'abord les modifications de ce formulaire.
 editor-fit = Ajuster à la vue
 editor-add = Ajouter un nœud
 editor-search = Chercher un type de nœud

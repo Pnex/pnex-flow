@@ -60,6 +60,63 @@ struct Cx {
     zoom: Signal<f64>,
     comms: Comms,
     inject_error: Signal<Option<String>>,
+    /// The nodes with an open form that has changes to apply.
+    unsaved: Signal<Vec<String>>,
+    /// The user tried to leave such a form: it asks what to do.
+    asked: Signal<bool>,
+}
+
+impl Cx {
+    /// Whether the open forms can close. A form with changes stays, as the one of the Editor, and asks.
+    fn can_close(mut self, forms: &[Option<String>]) -> bool {
+        let held = forms.iter().flatten().any(|id| self.unsaved.peek().contains(id));
+        if held {
+            self.asked.set(true);
+        }
+        !held
+    }
+
+    fn can_close_all(self) -> bool {
+        self.can_close(&[self.selected.peek().clone(), self.config.peek().clone()])
+    }
+
+    /// Selects a node or a group. `false`: a form with changes stays open.
+    fn select(mut self, id: &str) -> bool {
+        let same = self.selected.peek().as_deref() == Some(id);
+        let node = self.selected.peek().clone().filter(|_| !same);
+        if !self.can_close(&[node, self.config.peek().clone()]) {
+            return false;
+        }
+        self.config.set(None);
+        self.selected_wire.set(None);
+        self.selected.set(Some(id.to_owned()));
+        true
+    }
+
+    /// Opens a configuration node or a flow over the selected node.
+    fn open_config(mut self, id: String) {
+        if self.config.peek().as_ref() == Some(&id) || self.can_close(&[self.config.peek().clone()]) {
+            self.config.set(Some(id));
+        }
+    }
+}
+
+/// An edit that is not deployed. It stays when the user leaves the page, for example with the
+/// Back button of the browser.
+#[derive(Clone, PartialEq)]
+pub struct Kept {
+    pub flow: String,
+    flows: Vec<Value>,
+    deployed: Vec<Value>,
+    rev: String,
+}
+
+pub static KEPT: GlobalSignal<Option<Kept>> = Signal::global(|| None);
+
+/// Forgets the edit that is not deployed.
+pub fn discard() {
+    *KEPT.write() = None;
+    let _ = document::eval("window.onbeforeunload = null;");
 }
 
 /// Left, top, width and height of the canvas on the screen.
@@ -135,6 +192,8 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         zoom: use_signal(|| 1.0),
         comms: comms::use_comms(),
         inject_error: use_signal(|| None),
+        unsaved: use_signal(Vec::new),
+        asked: use_signal(|| false),
     };
     let mut show_debug = use_signal(|| false);
     let debug_count = cx.comms.debug.read().len();
@@ -152,19 +211,31 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     });
     let nav = use_navigator();
     let mut load = use_resource(move || async move {
-        let answer = api::flows().await?;
+        let kept = KEPT.peek().clone();
+        let (flows, deployed, rev) = match kept {
+            Some(kept) => (kept.flows, kept.deployed, kept.rev),
+            None => {
+                let answer = api::flows().await?;
+                (answer.flows.clone(), answer.flows, answer.rev)
+            }
+        };
         cx.selected.set(None);
         cx.config.set(None);
         cx.selected_wire.set(None);
-        cx.deployed.set(answer.flows.clone());
-        cx.flows.set(answer.flows);
-        cx.rev.set(answer.rev);
+        cx.history.set(History::new(&deployed));
+        cx.deployed.set(deployed);
+        cx.flows.set(flows);
+        cx.rev.set(rev);
+        let edited = *cx.flows.peek() != *cx.deployed.peek();
         if *flow.peek() == flow::NEW_FLOW
             && let Some(id) = add_flow(cx, false)
         {
             nav.replace(Route::Editor { flow: id });
         }
-        cx.history.set(History::new(&cx.flows.peek()));
+        // The new flow is not an edit that `undo` takes back.
+        if !edited {
+            cx.history.set(History::new(&cx.flows.peek()));
+        }
         Ok::<_, String>(())
     });
     // Another flow opens on the same page, so the changes that are not deployed stay.
@@ -183,7 +254,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         }
     });
     let travel = use_callback(move |undo: bool| {
-        if *cx.gesture.peek() != Gesture::Idle {
+        if *cx.gesture.peek() != Gesture::Idle || !cx.can_close_all() {
             return;
         }
         let state = cx.history.with_mut(|h| if undo { h.undo() } else { h.redo() });
@@ -199,18 +270,30 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         }
     });
     let dirty = use_memo(move || *cx.flows.read() != *cx.deployed.read());
-    // Closing or reloading the page asks first while a change is not deployed.
+    // Closing or reloading the page asks first while a change is not applied or not deployed.
     use_effect(move || {
-        let _ = document::eval(&format!("window.onbeforeunload = {} ? (e) => e.preventDefault() : null;", dirty()));
+        let ask = dirty() || !cx.unsaved.read().is_empty();
+        let _ = document::eval(&format!("window.onbeforeunload = {ask} ? (e) => e.preventDefault() : null;"));
+    });
+    use_effect(move || {
+        let kept = dirty().then(|| Kept {
+            flow: flow(),
+            flows: cx.flows.read().clone(),
+            deployed: cx.deployed.read().clone(),
+            rev: cx.rev.read().clone(),
+        });
+        *KEPT.write() = kept;
     });
     use_drop(|| {
-        let _ = document::eval("window.onbeforeunload = null;");
+        if KEPT.peek().is_none() {
+            let _ = document::eval("window.onbeforeunload = null;");
+        }
     });
     let mut deploying = use_signal(|| false);
     let mut deploy_error = use_signal(|| None::<DeployError>);
     let mut leaving = use_signal(|| false);
     let deploy = move |_| async move {
-        if deploying() {
+        if deploying() || !cx.can_close_all() {
             return;
         }
         deploying.set(true);
@@ -225,12 +308,16 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 cx.history.with_mut(|h| h.deployed(&cx.flows.peek()));
                 cx.deployed.set(deployed);
                 cx.rev.set(rev);
+                leaving.set(false);
             }
             Err(e) => deploy_error.set(Some(e)),
         }
         deploying.set(false);
     };
     let back = move |_| {
+        if !cx.can_close_all() {
+            return;
+        }
         if dirty() {
             leaving.set(true);
         } else {
@@ -268,6 +355,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
         .filter(|id| nodes.iter().any(|n| n.id == *id && n.port.is_none()) || groups.iter().any(|g| g.id == *id));
     let (tabs, _) = api::summarize(&cx.flows.read());
     let subflow = tabs.iter().any(|f| f.subflow && f.id == *flow.read());
+    let unsaved = !cx.unsaved.read().is_empty();
 
     rsx! {
         div { class: "flex h-screen flex-col bg-ground text-ink font-sans",
@@ -281,6 +369,8 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                 select {
                     class: "min-w-0 max-w-64 truncate rounded-md border border-line bg-surface px-2 py-1 text-base font-semibold focus-visible:outline-2 focus-visible:outline-signal",
                     aria_label: t!("editor-flow"),
+                    disabled: unsaved,
+                    title: if unsaved { t!("editor-unsaved") },
                     onchange: move |e| {
                         navigator().push(Route::Editor { flow: e.value() });
                     },
@@ -298,7 +388,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     class: ui::BTN_SECONDARY_SM,
                     title: t!("editor-flow-edit"),
                     aria_label: t!("editor-flow-edit"),
-                    onclick: move |_| cx.config.set(Some(flow())),
+                    onclick: move |_| cx.open_config(flow()),
                     icons::Pencil { class: "h-4 w-4" }
                 }
                 for (subflow, label) in [(false, t!("flows-kind-tab")), (true, t!("flows-kind-subflow"))] {
@@ -308,7 +398,9 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                         title: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
                         aria_label: if subflow { t!("editor-new-subflow") } else { t!("editor-new-flow") },
                         onclick: move |_| {
-                            if let Some(id) = add_flow(cx, subflow) {
+                            if cx.can_close_all()
+                                && let Some(id) = add_flow(cx, subflow)
+                            {
                                 nav.push(Route::Editor { flow: id });
                             }
                         },
@@ -364,6 +456,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                     button {
                         class: ui::BTN_DANGER,
                         onclick: move |_| {
+                            discard();
                             navigator().push(Route::Flows {});
                         },
                         {t!("editor-discard")}
@@ -378,6 +471,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                             class: ui::BTN_DANGER,
                             onclick: move |_| {
                                 deploy_error.set(None);
+                                discard();
                                 load.restart();
                             },
                             {t!("editor-reload")}
@@ -480,8 +574,7 @@ fn DebugPanel(mut cx: Cx, flow: ReadSignal<String>) -> Element {
                                         onclick: {
                                             let id = m.id.clone();
                                             move |_| {
-                                                cx.selected_wire.set(None);
-                                                cx.selected.set(Some(id.clone()));
+                                                cx.select(&id);
                                             }
                                         },
                                         "{node.name}"
@@ -604,7 +697,7 @@ fn Canvas(
         cx.zoom.set(new);
     };
     let on_key = move |e: KeyboardEvent| match e.key() {
-        Key::Named(NamedKey::Escape) => {
+        Key::Named(NamedKey::Escape) if cx.can_close_all() => {
             cx.selected.set(None);
             cx.selected_wire.set(None);
         }
@@ -617,7 +710,7 @@ fn Canvas(
             e.prevent_default();
             on_undo.call(undo);
         }
-        Key::Named(NamedKey::Delete) | Key::Named(NamedKey::Backspace) if !locked => {
+        Key::Named(NamedKey::Delete) | Key::Named(NamedKey::Backspace) if !locked && cx.can_close_all() => {
             if let Some((from, port, to)) = cx.selected_wire.take() {
                 cx.flows.with_mut(|f| flow::toggle_wire(f, &from, port, &to));
             } else if let Some(id) = cx.selected.take() {
@@ -638,9 +731,11 @@ fn Canvas(
                 }
             },
             onpointerdown: move |e| {
-                cx.config.set(None);
-                cx.selected.set(None);
-                cx.selected_wire.set(None);
+                if cx.can_close_all() {
+                    cx.config.set(None);
+                    cx.selected.set(None);
+                    cx.selected_wire.set(None);
+                }
                 if let Some(from) = canvas_point(e.client_coordinates()) {
                     cx.gesture.set(Gesture::Pan { from, pan });
                 }
@@ -680,6 +775,17 @@ fn Canvas(
     }
 }
 
+/// The outline of the box that has the keyboard focus.
+const FOCUS_RING: &str = "group-focus-visible:stroke-signal group-focus-visible:[stroke-width:3]";
+
+/// Enter or Space opens the node or the group that has the focus.
+fn on_open_key(e: KeyboardEvent, cx: Cx, id: &str) {
+    if e.key() == Key::Named(NamedKey::Enter) || e.key() == Key::Character(" ".into()) {
+        e.prevent_default();
+        cx.select(id);
+    }
+}
+
 /// The box of a group, under its nodes.
 #[component]
 fn Group(mut cx: Cx, group: GroupView, locked: bool) -> Element {
@@ -689,18 +795,27 @@ fn Group(mut cx: Cx, group: GroupView, locked: bool) -> Element {
     rsx! {
         g {
             transform: "translate({group.at.0} {group.at.1})",
+            class: "group outline-none",
+            role: "button",
+            tabindex: "0",
+            "aria-label": "{group.name} (group)",
             style: if locked { "cursor: pointer" } else { "cursor: grab" },
+            onkeydown: {
+                let id = id.clone();
+                move |e| on_open_key(e, cx, &id)
+            },
             onpointerdown: move |e| {
                 e.stop_propagation();
-                cx.config.set(None);
-                cx.selected_wire.set(None);
-                cx.selected.set(Some(id.clone()));
+                if !cx.select(&id) {
+                    return;
+                }
                 if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
                     let last = flow::to_graph(p, (cx.pan)(), (cx.zoom)());
                     cx.gesture.set(Gesture::DragGroup { id: id.clone(), last });
                 }
             },
             rect {
+                class: FOCUS_RING,
                 width: "{group.size.0}",
                 height: "{group.size.1}",
                 rx: "{graph_style::NODE_RADIUS}",
@@ -728,8 +843,11 @@ fn WirePath(mut cx: Cx, wire: Wire, d: String) -> Element {
             style: "cursor: pointer",
             onpointerdown: move |e| {
                 e.stop_propagation();
-                cx.selected.set(None);
-                cx.selected_wire.set(Some(wire.clone()));
+                if cx.can_close_all() {
+                    cx.config.set(None);
+                    cx.selected.set(None);
+                    cx.selected_wire.set(Some(wire.clone()));
+                }
             },
         }
         path {
@@ -766,12 +884,22 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
         g {
             transform: "translate({node.left()} {node.top()})",
             opacity: if node.disabled { "0.5" } else { "1" },
+            // The start button is not in it: a button has no button inside.
+            g {
+            class: "group outline-none",
+            role: "button",
+            tabindex: "0",
+            "aria-label": if let Some(name) = &port_name { "{name}" } else { "{node.name} ({node.kind})" },
             style: if locked { "cursor: pointer" } else { "cursor: grab" },
+            onkeydown: {
+                let id = id.clone();
+                move |e| on_open_key(e, cx, &id)
+            },
             onpointerdown: move |e| {
                 e.stop_propagation();
-                cx.config.set(None);
-                cx.selected_wire.set(None);
-                cx.selected.set(Some(id.clone()));
+                if !cx.select(&id) {
+                    return;
+                }
                 if let Some(p) = canvas_point(e.client_coordinates()).filter(|_| !locked) {
                     let g = flow::to_graph(p, (cx.pan)(), (cx.zoom)());
                     cx.gesture.set(Gesture::Drag { id: id.clone(), grab: (g.0 - x, g.1 - y), moved: false });
@@ -785,6 +913,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                 }
             }
             rect {
+                class: FOCUS_RING,
                 width: "{node.width()}",
                 height: "{height}",
                 rx: "{graph_style::NODE_RADIUS}",
@@ -792,7 +921,7 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                 stroke: if selected { graph_style::LINK_ACTIVE } else { graph_style::NODE_STROKE },
                 "stroke-width": if selected { "2" } else { "1" },
             }
-            if let Some(name) = port_name {
+            if let Some(name) = &port_name {
                 text { x: "{node.width() / 2.0}", y: "{height / 2.0 + 4.0}", "text-anchor": "middle", "font-size": "12", "font-weight": "600", fill: "var(--color-slate)", "{name}" }
             } else {
             rect { x: "10", y: "{tile_y}", width: "28", height: "28", rx: "5", fill: family.soft() }
@@ -805,10 +934,6 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                     circle { cx: "10", cy: "{height + 11.0}", r: "3.5", fill: if status.ring { "none" } else { fill }, stroke: fill, "stroke-width": "2" }
                 }
                 text { x: if status.fill.is_some() { "20" } else { "6" }, y: "{height + 14.5}", "font-size": "10", fill: "var(--color-slate)", {short(&status.text, 30)} }
-            }
-            // The nodes of a subflow run in the nodes that use it, so this one cannot start.
-            if node.kind == "inject" && !subflow {
-                InjectButton { cx, id: node.id.clone(), disabled: node.disabled, y: (height - 24.0) / 2.0 }
             }
             if node.has_input {
                 circle { cx: "0", cy: "{height / 2.0}", r: "4", fill: graph_style::NODE_FILL, stroke: graph_style::LINK_STROKE, "stroke-width": "1.5" }
@@ -835,6 +960,11 @@ fn Node(mut cx: Cx, node: NodeView, locked: bool, subflow: bool) -> Element {
                         }
                     },
                 }
+            }
+            }
+            // The nodes of a subflow run in the nodes that use it, so this one cannot start.
+            if node.kind == "inject" && !subflow {
+                InjectButton { cx, id: node.id.clone(), disabled: node.disabled, y: (height - 24.0) / 2.0 }
             }
         }
     }
@@ -931,13 +1061,16 @@ fn Palette(mut cx: Cx, flow: ReadSignal<String>) -> Element {
     let mut open = use_signal(|| false);
     let mut filter = use_signal(String::new);
     let mut add = move |def: NodeDef| {
+        if !cx.can_close_all() {
+            return;
+        }
         // The middle of the visible part of the canvas.
         let (Some(rect), Some(id)) = (canvas_rect(), new_id()) else { return };
         let at = flow::to_graph((rect.2 / 2.0, rect.3 / 2.0), (cx.pan)(), (cx.zoom)());
         let nodes = flow::nodes(&cx.flows.peek(), &flow.peek(), &[]);
         let at = flow::free_place(&nodes, at);
         cx.flows.with_mut(|f| flow::add_node(f, &def, id.clone(), &flow.peek(), at));
-        cx.selected.set(Some(id));
+        cx.select(&id);
         open.set(false);
     };
     let needle = filter.read().trim().to_lowercase();
@@ -1035,6 +1168,9 @@ fn ConfigList(mut cx: Cx) -> Element {
                     button {
                         class: "{ui::BTN_SECONDARY_SM} mb-2 w-full",
                         onclick: move |_| {
+                            if !cx.can_close(&[cx.config.peek().clone()]) {
+                                return;
+                            }
                             let old = flow::config_nodes(&cx.flows.peek()).into_iter().find(|n| n.kind == "global-config");
                             let id = match old {
                                 Some(node) => node.id,
@@ -1060,7 +1196,7 @@ fn ConfigList(mut cx: Cx) -> Element {
                             onclick: {
                                 let id = n.id.clone();
                                 move |_| {
-                                    cx.config.set(Some(id.clone()));
+                                    cx.open_config(id.clone());
                                     open.set(false);
                                 }
                             },
@@ -1146,6 +1282,9 @@ fn PropertyField(
     on_change: EventHandler<Value>,
     #[props(default)] on_move_row: EventHandler<RowMove>,
     #[props(default)] secrets: Option<Secrets>,
+    /// The JSON text of the field is wrong, so the draft does not have it.
+    #[props(default)]
+    on_bad: EventHandler<bool>,
 ) -> Element {
     let mut bad = use_signal(|| None::<String>);
     let id = format!("{node}-{name}");
@@ -1266,9 +1405,13 @@ fn PropertyField(
                 onchange: move |e| match serde_json::from_str(&e.value()) {
                     Ok(new) => {
                         bad.set(None);
+                        on_bad.call(false);
                         on_change.call(new);
                     }
-                    Err(e) => bad.set(Some(e.to_string())),
+                    Err(e) => {
+                        bad.set(Some(e.to_string()));
+                        on_bad.call(true);
+                    }
                 },
             }
         },
@@ -1345,19 +1488,24 @@ fn RowsField(
         (_, other) => other.to_owned(),
     };
     let change = {
-        let (all, secrets) = (all.clone(), secrets.clone());
+        let all = all.clone();
         move |row: usize, key: &'static str, value: Value| {
             let mut all = all.clone();
-            // A new secret follows the name of its variable.
-            if let Some(secrets) = &secrets
-                && let ("name", Some(new)) = (key, value.as_str())
-                && let Some(typed) = secrets.new_value(all[row]["name"].as_str().unwrap_or_default())
-            {
-                let mut all_typed = secrets.typed;
-                all_typed.write().insert(new.to_owned(), typed);
-            }
             rows.set(&mut all[row], key, value);
             on_change.call(all.into());
+        }
+    };
+    // The name of the variable when the user starts to change it.
+    let mut old_name = use_signal(String::new);
+    // A new secret follows the name of its variable, once the name is complete.
+    let renamed = {
+        let (all, secrets) = (all.clone(), secrets.clone());
+        move |row: usize, new: String| {
+            let Some(secrets) = &secrets else { return };
+            let others = all.iter().enumerate().filter(|(i, _)| *i != row);
+            let others: Vec<_> = others.filter_map(|(_, r)| r["name"].as_str()).collect();
+            let mut typed = secrets.typed;
+            flow::rename_secret(&mut typed.write(), &secrets.pending, &old_name.peek(), &new, &others);
         }
     };
     let remove = {
@@ -1418,6 +1566,7 @@ fn RowsField(
                         for column in rows.columns(row) {
                             {
                                 let change = change.clone();
+                                let renamed = renamed.clone();
                                 let key = column.key;
                                 let cell = row.get(key).cloned().unwrap_or_default();
                                 let text = cell.as_str().map_or_else(|| if cell.is_null() { String::new() } else { cell.to_string() }, str::to_owned);
@@ -1433,6 +1582,11 @@ fn RowsField(
                                             placeholder: if rows == Rows::Env { word(column.word) },
                                             readonly: locked,
                                             value: "{text}",
+                                            onfocus: {
+                                                let text = text.clone();
+                                                move |_| old_name.set(text.clone())
+                                            },
+                                            onchange: move |e| if key == "name" { renamed(i, e.value()) },
                                             oninput: move |e| change(i, key, e.value().into()),
                                         }
                                     },
@@ -1547,9 +1701,44 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
         }
         _ => None,
     };
-    let changed = *text.read() != flow::properties(&cx.flows.read(), &id.read())
-        || !new_credentials.read().is_empty()
-        || !typed.read().is_empty();
+    // The fields with a wrong JSON text.
+    let mut bad_fields = use_signal(Vec::<String>::new);
+    let changed = use_memo(move || {
+        *text.read() != flow::properties(&cx.flows.read(), &id.read())
+            || !new_credentials.read().is_empty()
+            || !typed.read().is_empty()
+            || !bad_fields.read().is_empty()
+    });
+    let own = use_hook(|| id.peek().clone());
+    use_effect({
+        let own = own.clone();
+        move || {
+            let changed = changed() && !locked;
+            cx.unsaved.with_mut(|all| {
+                all.retain(|id| *id != own);
+                if changed {
+                    all.push(own.clone());
+                }
+            });
+            if cx.unsaved.peek().is_empty() {
+                cx.asked.set(false);
+            }
+        }
+    });
+    // The page can be gone too, and its signals with it.
+    use_drop(move || {
+        if let Ok(mut all) = cx.unsaved.try_write() {
+            all.retain(|id| *id != own);
+        }
+        if let Ok(mut asked) = cx.asked.try_write() {
+            *asked = false;
+        }
+    });
+    let mut close = move || {
+        if cx.can_close(&[Some(id())]) {
+            open.set(None);
+        }
+    };
     // The runtime refuses a node that refers to a missing configuration node.
     let users = flow::users(&cx.flows.read(), &id.read());
     // Another flow opens when this one goes. The last flow and a locked one stay.
@@ -1582,7 +1771,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
             aria_label: "{title}",
             onkeydown: move |e| {
                 if e.key() == Key::Named(NamedKey::Escape) {
-                    open.set(None);
+                    close();
                 }
             },
             div { class: "flex items-center gap-2 border-b border-line px-4 py-3",
@@ -1614,7 +1803,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                     class: "rounded-md p-1.5 text-slate hover:text-ink focus-visible:outline-2 focus-visible:outline-signal",
                     title: t!("editor-close"),
                     aria_label: t!("editor-close"),
-                    onclick: move |_| open.set(None),
+                    onclick: move |_| close(),
                     icons::X { class: "h-4 w-4" }
                 }
             }
@@ -1625,6 +1814,8 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                         class: if as_json() == json { ui::TAB_ACTIVE } else { ui::TAB },
                         role: "tab",
                         aria_selected: as_json() == json,
+                        // The wrong text is only in its field.
+                        disabled: !bad_fields.read().is_empty(),
                         onclick: move |_| as_json.set(json),
                         "{label}"
                     }
@@ -1643,6 +1834,17 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                                 kind: field.kind.clone(),
                                 value,
                                 locked,
+                                on_bad: {
+                                    let key = field.key.clone();
+                                    move |bad| {
+                                        bad_fields.with_mut(|all| {
+                                            all.retain(|k| *k != key);
+                                            if bad {
+                                                all.push(key.clone());
+                                            }
+                                        })
+                                    }
+                                },
                                 on_move_row: move |row| moves.write().push(row),
                                 secrets: secrets.clone(),
                                 on_change: {
@@ -1686,6 +1888,12 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                 p { class: ui::FIELD_HELP, {t!("editor-properties-help")} }
             }
             }
+            if changed() && !locked && (cx.asked)() {
+                div { class: "flex flex-wrap items-center gap-3 border-t border-line px-4 py-3", role: "alert",
+                    ui::StateMark { state: ui::State::Warn, label: t!("editor-unsaved") }
+                    button { class: ui::BTN_SECONDARY_SM, onclick: move |_| open.set(None), {t!("editor-discard")} }
+                }
+            }
             if !locked {
                 div { class: "flex items-center justify-between border-t border-line px-4 py-3",
                     button {
@@ -1714,7 +1922,7 @@ fn Inspector(mut cx: Cx, id: ReadSignal<String>, locked: bool, mut open: Signal<
                     }
                     button {
                         class: ui::BTN_PRIMARY_SM,
-                        disabled: !changed,
+                        disabled: !changed() || !bad_fields.read().is_empty(),
                         onclick: move |_| {
                             let saved = match &*saved_secrets.peek() {
                                 Some(Ok(saved)) => saved.clone(),
