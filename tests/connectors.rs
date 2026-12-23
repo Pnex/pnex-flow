@@ -1,5 +1,6 @@
 //! The Connectors in the real binary: palette, deploy through the Admin API, OAuth2 login and
-//! restart, against a local mock server. No test calls a real service.
+//! restart, and the triggers over a restart and a crash, against a local mock server. No test calls
+//! a real service.
 // CI runs the ARM tests one by one in QEMU, which cannot start a second ARM binary.
 #![cfg(all(
     feature = "nodes_connectors",
@@ -78,11 +79,16 @@ impl Drop for Server {
 
 impl Server {
     fn start(dir: &Path) -> Self {
+        Self::start_with(dir, &[])
+    }
+
+    fn start_with(dir: &Path, more: &[&str]) -> Self {
         let port = TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
         let log = std::fs::File::options().create(true).append(true).open(dir.join("out.log")).unwrap();
         let process = Command::new(env!("CARGO_BIN_EXE_pnex-flow"))
             .args(["run", "--bind", &format!("127.0.0.1:{port}"), "-v", "4", "-u"])
             .arg(dir)
+            .args(more)
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .stdin(Stdio::null())
             .stdout(log.try_clone().unwrap())
@@ -233,5 +239,168 @@ fn a_connector_runs_from_the_admin_api() {
     let server = Server::start(&dir);
     inject(&server, &server.login());
     drop(server);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// A bot of Telegram: `updates` is what the service did not see confirmed yet.
+#[cfg(unix)]
+fn mock_bot(updates: Arc<Mutex<Vec<i64>>>) -> (u16, Calls) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let calls = Calls::default();
+    let seen = calls.clone();
+    std::thread::spawn(move || {
+        let mut hook = String::new();
+        for mut stream in listener.incoming().flatten() {
+            let (head, body) = read_request(&mut stream);
+            let request: Value = serde_json::from_str(&body).unwrap_or_default();
+            let result = if head.contains("/getUpdates") {
+                let mut updates = updates.lock().unwrap();
+                match request["offset"].as_i64() {
+                    Some(-1) => updates.clear(),
+                    Some(offset) => updates.retain(|id| *id >= offset),
+                    None => {}
+                }
+                if updates.is_empty() {
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                updates.iter().map(|id| json!({"update_id": id, "message": {"text": format!("m{id}")}})).collect()
+            } else if head.contains("/getWebhookInfo") {
+                json!({"url": hook})
+            } else {
+                if head.contains("/setWebhook") {
+                    hook = request["url"].as_str().unwrap().to_owned();
+                } else if head.contains("/deleteWebhook") {
+                    hook.clear();
+                }
+                json!(true)
+            };
+            let reply = json!({"ok": true, "result": result}).to_string();
+            // Many polls: keep the other calls only.
+            if !head.contains("/getUpdates") {
+                seen.lock().unwrap().push((head, body));
+            }
+            let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n{reply}", reply.len());
+        }
+    });
+    (port, calls)
+}
+
+/// The events cross a normal stop and a kill of the process. The flow sends the text of each event
+/// back to the mock server.
+#[cfg(unix)]
+#[test]
+fn a_trigger_gives_each_event_one_time_over_a_restart() {
+    let updates = Arc::new(Mutex::new(Vec::new()));
+    let (mock_port, calls) = mock_bot(updates.clone());
+    let dir = std::env::temp_dir().join(format!("pnex-flow-triggers-e2e-{}-{mock_port}", std::process::id()));
+    std::fs::create_dir_all(dir.join("connectors")).unwrap();
+    let manifest = include_str!("../crates/core/connectors/telegram.json")
+        .replace("[\"api.telegram.org\"]", &format!("[\"127.0.0.1:{mock_port}\"]"))
+        .replace("https://api.telegram.org", &format!("http://127.0.0.1:{mock_port}"));
+    std::fs::write(dir.join("connectors/telegram.json"), manifest).unwrap();
+    let write_flows = |trigger: &str| {
+        let flows = json!([
+            {"id": "f1f1f1f1f1f1f1f1", "type": "tab", "label": "t"},
+            {"id": "a1a1a1a1a1a1a1a1", "type": "connector-telegram-account", "auth": ""},
+            {"id": "b1b1b1b1b1b1b1b1", "type": "connector-telegram-trigger", "z": "f1f1f1f1f1f1f1f1",
+             "account": "a1a1a1a1a1a1a1a1", "trigger": trigger, "interval": "",
+             "fields": {"updates": {"type": "json", "value": "[]"}}, "wires": [["c1c1c1c1c1c1c1c1"]]},
+            {"id": "c1c1c1c1c1c1c1c1", "type": "connector-telegram", "z": "f1f1f1f1f1f1f1f1",
+             "account": "a1a1a1a1a1a1a1a1", "operation": "message.send", "limit": "", "wires": [[]],
+             "fields": {"chat_id": {"type": "str", "value": "1"}, "text": {"type": "msg", "value": "payload.message.text"}}}
+        ]);
+        std::fs::write(dir.join("flows.json"), flows.to_string()).unwrap();
+    };
+    write_flows("update.webhook");
+    std::fs::write(dir.join("flows_cred.json"), r#"{"a1a1a1a1a1a1a1a1":{"token":"BOT-TOKEN"}}"#).unwrap();
+    let config = "credentialSecret = false\n[web]\nhttpNodeRoot = \"/api\"\nconnectorPublicUrl = \"https://flows.example.com/api\"\n";
+    std::fs::write(dir.join("pnex-flow.toml"), config).unwrap();
+
+    let start = || Server::start_with(&dir, &["--headless"]);
+    let stop = |mut server: Server, signal: &str| {
+        Command::new("kill").args([signal, &server.process.id().to_string()]).status().unwrap();
+        server.process.wait().unwrap();
+    };
+    let sent = || -> Vec<String> {
+        let calls = calls.lock().unwrap();
+        let sent = calls.iter().filter(|(head, _)| head.contains("/sendMessage"));
+        sent.map(|(_, body)| serde_json::from_str::<Value>(body).unwrap()["text"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let state_file = dir.join("connectors-state/b1b1b1b1b1b1b1b1.json");
+    // The flow took all the events, and the file says so.
+    let settled = |count: usize| {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let is_empty = || std::fs::read_to_string(&state_file).is_ok_and(|text| text.contains("\"pending\":[]"));
+        while sent().len() < count || !is_empty() {
+            assert!(Instant::now() < deadline, "{:?}", sent());
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    let post = |server: &Server, secret: &str, id: i64| {
+        let body = json!({"update_id": id, "message": {"text": format!("m{id}")}}).to_string();
+        let mut stream = TcpStream::connect(("127.0.0.1", server.port)).unwrap();
+        write!(
+            stream,
+            "POST /api/connectors/webhook/b1b1b1b1b1b1b1b1 HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\
+             X-Telegram-Bot-Api-Secret-Token: {secret}\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+        let mut reply = String::new();
+        stream.read_to_string(&mut reply).unwrap();
+        reply[9..12].to_owned()
+    };
+
+    // The runtime gives its address and a secret to the service.
+    let server = start();
+    let set: Value = serde_json::from_str(&wait_for(&calls, "/setWebhook").1).unwrap();
+    assert_eq!(set["url"], "https://flows.example.com/api/connectors/webhook/b1b1b1b1b1b1b1b1");
+    let secret = set["secret_token"].as_str().unwrap().to_owned();
+    assert_eq!(post(&server, "wrong", 1), "401");
+    assert_eq!((post(&server, &secret, 1), post(&server, &secret, 1)), ("200".into(), "200".into()));
+    settled(1);
+
+    // The service repeats an event after a normal stop, then after a kill.
+    let mut server = server;
+    for (signal, id) in [("-TERM", 2), ("-KILL", 3)] {
+        stop(server, signal);
+        server = start();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while post(&server, &secret, id - 1) != "200" {
+            assert!(Instant::now() < deadline, "no route: {}", server.log());
+        }
+        assert_eq!(post(&server, &secret, id), "200");
+        settled(id as usize);
+    }
+    stop(server, "-TERM");
+    assert_eq!(sent(), ["m1", "m2", "m3"]);
+    assert_eq!(calls.lock().unwrap().iter().filter(|(head, _)| head.contains("/setWebhook")).count(), 1);
+
+    // The poll: the runtime removes the webhook, and the events of the stopped time are not lost.
+    write_flows("update.poll");
+    updates.lock().unwrap().push(9);
+    let mut server = start();
+    wait_for(&calls, "/deleteWebhook");
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !updates.lock().unwrap().is_empty() {
+        assert!(Instant::now() < deadline, "no first run: {}", server.log());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    settled(3);
+    for (signal, first) in [("-TERM", 10), ("-KILL", 30)] {
+        stop(server, signal);
+        updates.lock().unwrap().extend(first..first + 20);
+        server = start();
+        settled(first as usize + 13);
+    }
+    stop(server, "-TERM");
+    let wanted: Vec<String> = (1..=3).chain(10..50).map(|id| format!("m{id}")).collect();
+    assert_eq!(sent(), wanted);
+
+    let log = std::fs::read_to_string(dir.join("out.log")).unwrap();
+    let state = std::fs::read_to_string(&state_file).unwrap();
+    assert!([&log, &state].iter().all(|text| !text.contains("BOT-TOKEN") && !text.contains(&secret)));
     std::fs::remove_dir_all(&dir).unwrap();
 }

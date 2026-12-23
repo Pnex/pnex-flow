@@ -69,7 +69,7 @@ The `-`/`+` pairs of the Coverage report show the changed titles.
 | `nodes_cbor` | `cbor` | yes |
 | `nodes_kafka` | `kafka-broker`, `kafka in`, `kafka out` (`streaming.md`). The binary grows by 3.0 MB | in `full` |
 | `nodes_nats` | `nats-server`, `nats in`, `nats out` (`streaming.md`). The binary grows by 1.2 MB | in `full` |
-| `nodes_connectors` | Connectors for GitHub, Google Sheets, Notion, Slack and Telegram, and the Manifests of the user directory (`connectors.md`) | in `full` |
+| `nodes_connectors` | Connectors and trigger Nodes for GitHub, Google Sheets, Notion, Slack and Telegram, and the Manifests of the user directory (`connectors.md`) | in `full` |
 | `nodes_postgres` | `postgres-server`, `postgres` (`databases.md`). The binary grows by 1.0 MB | in `full` |
 | `nodes_mysql` | `mysql-server`, `mysql` (`databases.md`). The binary grows by 0.9 MB | in `full` |
 | `nodes_redis` | `redis-server`, `redis`, `redis in` (`databases.md`). The binary grows by 0.7 MB | in `full` |

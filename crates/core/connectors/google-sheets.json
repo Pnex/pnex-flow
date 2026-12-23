@@ -14,7 +14,8 @@
     {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get", "license": "CC BY 4.0"},
     {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create", "license": "CC BY 4.0"},
     {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption", "license": "CC BY 4.0"},
-    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueRenderOption", "license": "CC BY 4.0"}
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueRenderOption", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/guides/concepts", "license": "CC BY 4.0"}
   ],
   "hosts": ["sheets.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
   "baseUrl": "https://sheets.googleapis.com/v4",
@@ -92,6 +93,22 @@
       "fields": [
         {"name": "title", "label": "Title", "in": "body", "key": "properties.title", "required": true}
       ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "row.added",
+      "name": "New row (polling)",
+      "info": "Gives each row that comes after the last known row of the range. Use a range without a last row, for example `Sheet1!A2:F`.\n\nA row has no id in Google Sheets. The flow gets a row as it is at the time of the poll. It does not see a row that somebody inserts above the last one, and a row that takes the place of a deleted row between two polls.",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet", "required": true},
+        {"name": "range", "label": "Range", "required": true, "placeholder": "Sheet1!A2:F"}
+      ],
+      "poll": {
+        "request": {"method": "GET", "path": "/spreadsheets/{spreadsheet_id}/values/{range}"},
+        "interval": 60,
+        "cursor": {"count": "values"}
+      }
     }
   ]
 }

@@ -8,7 +8,10 @@
     {"url": "https://docs.slack.dev/authentication/using-token-rotation", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
     {"url": "https://docs.slack.dev/apis/web-api/pagination", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
     {"url": "https://docs.slack.dev/apis/web-api/rate-limits", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
-    {"url": "https://docs.slack.dev/reference/methods", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"}
+    {"url": "https://docs.slack.dev/reference/methods", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/apis/events-api/", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/authentication/verifying-requests-from-slack", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/reference/events/url_verification", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"}
   ],
   "hosts": ["slack.com"],
   "baseUrl": "https://slack.com/api",
@@ -125,6 +128,27 @@
         {"name": "email", "label": "Email", "in": "query", "required": true}
       ],
       "result": "user"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "event",
+      "name": "Event of a workspace (webhook)",
+      "info": "Deploy this node, then copy its address to `Event Subscriptions` in the settings of the Slack app and select the events there. A Slack app has one address, so use one node for each app. `msg.topic` is the type of the event.",
+      "webhook": {
+        "verify": {
+          "hmac": {
+            "header": "x-slack-signature",
+            "prefix": "v0=",
+            "timestamp": {"header": "x-slack-request-timestamp", "before": "v0:", "tolerance": 300}
+          }
+        },
+        "secret": "Signing secret",
+        "id": {"body": "event_id"},
+        "topic": {"body": "event.type"},
+        "challenge": {"when": {"path": "type", "is": "url_verification"}, "reply": "challenge"},
+        "result": "event"
+      }
     }
   ]
 }

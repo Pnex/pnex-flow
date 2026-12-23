@@ -13,7 +13,13 @@
     {"url": "https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28", "license": "CC BY 4.0"},
     {"url": "https://docs.github.com/en/rest/repos/contents?apiVersion=2022-11-28", "license": "CC BY 4.0"},
     {"url": "https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28", "license": "CC BY 4.0"},
-    {"url": "https://docs.github.com/en/rest/pulls/pulls?apiVersion=2022-11-28", "license": "CC BY 4.0"}
+    {"url": "https://docs.github.com/en/rest/pulls/pulls?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/repos/webhooks?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/webhooks/webhook-events-and-payloads", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/webhooks/using-webhooks/automatically-redelivering-failed-deliveries-for-a-repository-webhook", "license": "CC BY 4.0"}
   ],
   "hosts": ["api.github.com", "github.com"],
   "baseUrl": "https://api.github.com",
@@ -216,6 +222,56 @@
         {"name": "repo", "label": "Repository", "in": "path", "required": true}
       ],
       "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ],
+  "triggers": [
+    {
+      "id": "repository.event",
+      "name": "Event of a repository (webhook)",
+      "info": "The runtime makes the webhook in the repository, and removes it with this node. The token needs the write access to the webhooks of the repository. `msg.topic` is the name of the event.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "required": true},
+        {"name": "repo", "label": "Repository", "required": true},
+        {"name": "events", "label": "Events", "type": "json", "required": true, "default": "[\"push\"]", "placeholder": "[\"push\", \"issues\"] or [\"*\"]"}
+      ],
+      "webhook": {
+        "verify": {"hmac": {"header": "x-hub-signature-256", "prefix": "sha256="}},
+        "id": {"header": "x-github-delivery"},
+        "topic": {"header": "x-github-event"},
+        "ignore": ["ping"],
+        "register": {
+          "find": {
+            "method": "GET",
+            "path": "/repos/{owner}/{repo}/hooks",
+            "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+          },
+          "url": "config.url",
+          "id": "id",
+          "create": {
+            "method": "POST",
+            "path": "/repos/{owner}/{repo}/hooks",
+            "body": {"name": "web", "active": true, "events": "{events}", "config": {"url": "{url}", "content_type": "json", "secret": "{secret}"}}
+          },
+          "update": {
+            "method": "PATCH",
+            "path": "/repos/{owner}/{repo}/hooks/{hook}",
+            "body": {"active": true, "events": "{events}", "config": {"url": "{url}", "content_type": "json", "secret": "{secret}"}}
+          },
+          "remove": {"method": "DELETE", "path": "/repos/{owner}/{repo}/hooks/{hook}"},
+          "recover": {
+            "list": {
+              "method": "GET",
+              "path": "/repos/{owner}/{repo}/hooks/{hook}/deliveries",
+              "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+            },
+            "event": "guid",
+            "delivery": "id",
+            "success": {"path": "status", "is": "OK"},
+            "again": {"method": "POST", "path": "/repos/{owner}/{repo}/hooks/{hook}/deliveries/{delivery}/attempts"},
+            "delay": 15
+          }
+        }
+      }
     }
   ]
 }

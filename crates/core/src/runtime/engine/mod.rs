@@ -196,6 +196,7 @@ impl Engine {
         #[cfg(feature = "nodes_connectors")]
         for manifest in reg.connectors() {
             credentials.register(&manifest.account_type(), super::connectors::credential_fields());
+            credentials.register(&manifest.trigger_type(), super::connectors::trigger_credential_fields(manifest));
         }
         credentials.set_project_key(project_key);
         if let Err(e) = credentials.load(stored) {
@@ -375,6 +376,13 @@ impl Engine {
         &self.inner.registry
     }
 
+    #[cfg(feature = "nodes_connectors")]
+    fn is_deployed(&self, id: &str) -> bool {
+        let deployed = self.inner.deployed_json.lock().expect("deployed json lock");
+        let nodes = deployed.as_ref().and_then(serde_json::Value::as_array);
+        nodes.is_some_and(|nodes| nodes.iter().any(|n| n.get("id").and_then(|i| i.as_str()) == Some(id)))
+    }
+
     /// The stored credentials of a node.
     #[cfg(feature = "nodes_connectors")]
     pub(crate) fn node_credentials(&self, key: &str) -> Option<serde_json::Value> {
@@ -387,7 +395,7 @@ impl Engine {
         self.inner.credentials.lock().expect("credentials lock").key_of(id)
     }
 
-    /// Change credentials of a node that has some, then save them. Without a writer, they stay in
+    /// Change credentials of a deployed node, then save them. Without a writer, they stay in
     /// memory only and the log says so.
     #[cfg(feature = "nodes_connectors")]
     pub(crate) fn update_node_credentials(
@@ -397,8 +405,10 @@ impl Engine {
     ) -> crate::Result<()> {
         {
             let mut credentials = self.inner.credentials.lock().expect("credentials lock");
-            let Some(serde_json::Value::Object(mut stored)) = credentials.get(key).cloned() else {
-                return Err(PnexFlowError::InvalidOperation(format!("node {key} has no credentials")).into());
+            let mut stored = match credentials.get(key).cloned() {
+                Some(serde_json::Value::Object(stored)) => stored,
+                None if self.is_deployed(key) => Default::default(),
+                _ => return Err(PnexFlowError::InvalidOperation(format!("node {key} has no credentials")).into()),
             };
             stored.extend(changes);
             credentials.add(key, serde_json::Value::Object(stored));
@@ -407,7 +417,7 @@ impl Engine {
         match writer.as_ref() {
             Some(writer) => self.write_credentials(|credentials| writer(credentials)),
             None => {
-                crate::runtime::red_log::warn("No credentials file: a new OAuth2 token is lost at the next start");
+                crate::runtime::red_log::warn("No credentials file: a new token or secret is lost at the next start");
                 Ok(())
             }
         }
@@ -768,6 +778,13 @@ impl Engine {
             .ok_or(PnexFlowError::BadArgument("flow_node_id"))
             .with_context(|| format!("Cannot found the flow node, id='{flow_node_id}'"))?;
         node.inject_msg(msg, cancel).await
+    }
+
+    /// The outputs that wait, without a start, a stop or a loss: for a test over several runs.
+    #[cfg(all(test, feature = "nodes_connectors"))]
+    pub(crate) async fn drain_final_msgs(&self) -> Vec<MsgHandle> {
+        let mut rx = self.inner.final_msgs_rx.rx.lock().await;
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
     }
 
     #[cfg(any(test, feature = "pymod"))]

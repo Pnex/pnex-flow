@@ -261,6 +261,17 @@ impl AccountNode {
         Ok(access_token)
     }
 
+    /// The secret of the webhook of the node `node`, for a service that takes it from the runtime.
+    /// It comes from the credentials with a one-way function, so nothing more is stored.
+    pub fn webhook_secret(&self, node: &str) -> crate::Result<String> {
+        let own = if self.oauth2().is_some() { &self.client_secret } else { &self.token };
+        if own.is_empty() {
+            return Err(error(format!("{}: the Account has no token", self.manifest.name)));
+        }
+        let key = aws_lc_rs::hmac::Key::new(aws_lc_rs::hmac::HMAC_SHA256, own.as_bytes());
+        Ok(hex::encode(aws_lc_rs::hmac::sign(&key, format!("pnex-flow webhook {node}").as_bytes())))
+    }
+
     /// `text` without the credentials of the Account: a service can repeat them in an error.
     pub fn redact(&self, text: &str, token: &str) -> String {
         let secrets = [token, self.token.as_str(), self.client_secret.as_str()];

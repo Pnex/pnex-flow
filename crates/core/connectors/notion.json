@@ -15,7 +15,11 @@
     {"url": "https://developers.notion.com/reference/patch-block-children", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
     {"url": "https://developers.notion.com/reference/query-a-data-source", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
     {"url": "https://developers.notion.com/reference/retrieve-a-data-source", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
-    {"url": "https://developers.notion.com/reference/post-search", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"}
+    {"url": "https://developers.notion.com/reference/post-search", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/webhooks", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/webhooks-events-delivery", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/post-database-query-filter", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/guides/resources/historical-changelog", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"}
   ],
   "hosts": ["api.notion.com"],
   "baseUrl": "https://api.notion.com/v1",
@@ -129,6 +133,68 @@
       ],
       "result": "results",
       "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+    }
+  ],
+  "triggers": [
+    {
+      "id": "page.created",
+      "name": "New page of a data source (polling)",
+      "info": "`Get a database` of the Notion node gives the id of the data source.",
+      "fields": [
+        {"name": "data_source_id", "label": "Data source", "required": true},
+        {"name": "filter", "label": "Filter", "type": "json", "placeholder": "a filter on the properties"}
+      ],
+      "poll": {
+        "request": {
+          "method": "POST",
+          "path": "/data_sources/{data_source_id}/query",
+          "body": {
+            "filter": {"and": [{"timestamp": "created_time", "created_time": {"on_or_after": "{cursor}"}}, "{filter}"]},
+            "sorts": [{"timestamp": "created_time", "direction": "ascending"}],
+            "result_type": "page"
+          },
+          "result": "results",
+          "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "created_time", "id": ["id"], "overlap": 300}}
+      }
+    },
+    {
+      "id": "page.updated",
+      "name": "New or changed page of a data source (polling)",
+      "info": "Notion gives the time of a change in minutes, so the flow gets a page 2 minutes after its change. The changes of one page in the same minute are one event.",
+      "fields": [
+        {"name": "data_source_id", "label": "Data source", "required": true},
+        {"name": "filter", "label": "Filter", "type": "json", "placeholder": "a filter on the properties"}
+      ],
+      "poll": {
+        "request": {
+          "method": "POST",
+          "path": "/data_sources/{data_source_id}/query",
+          "body": {
+            "filter": {"and": [{"timestamp": "last_edited_time", "last_edited_time": {"on_or_after": "{cursor}"}}, "{filter}"]},
+            "sorts": [{"timestamp": "last_edited_time", "direction": "ascending"}],
+            "result_type": "page"
+          },
+          "result": "results",
+          "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "last_edited_time", "id": ["id", "last_edited_time"], "overlap": 300, "delay": 120}}
+      }
+    },
+    {
+      "id": "event",
+      "name": "Event of a connection (webhook)",
+      "info": "1. Deploy this node and copy its address to a new subscription in the `Webhooks` tab of the connection.\n2. Notion sends a verification token: open this node again and copy it to Notion.\n\nUse one node for each subscription. The event has the ids of the changed objects, not their content.",
+      "webhook": {
+        "verify": {"hmac": {"header": "x-notion-signature", "prefix": "sha256="}},
+        "secret": "Verification token",
+        "handshake": "verification_token",
+        "id": {"body": "id"},
+        "topic": {"body": "type"}
+      }
     }
   ]
 }

@@ -13,13 +13,12 @@ use super::executor::Executor;
 use super::manifest::{Field, Kind, Manifest, Operation};
 use crate::PnexFlowError;
 use crate::runtime::context::Context;
+use crate::runtime::engine::Engine;
 use crate::runtime::eval::evaluate_raw_node_property;
 use crate::runtime::flow::Flow;
 use crate::runtime::model::json::RedFlowNodeConfig;
 use crate::runtime::model::{ContextHolder, ElementId, Envelope, FlowsElement, Msg, RedPropertyType, Variant};
-use crate::runtime::nodes::{
-    BaseFlowNodeState, FlowNodeBehavior, GlobalNodeBehavior, StatusFill, StatusObject, StatusShape, with_uow,
-};
+use crate::runtime::nodes::{BaseFlowNodeState, FlowNodeBehavior, StatusFill, StatusObject, StatusShape, with_uow};
 
 #[derive(Deserialize)]
 struct Config {
@@ -37,13 +36,13 @@ struct Config {
 /// A field in the form: the type and the text of a `TypedInput`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Input {
+pub(super) struct Input {
     #[serde(rename = "type")]
     kind: RedPropertyType,
     value: String,
 }
 
-enum Source {
+pub(super) enum Source {
     Constant(Value),
     /// Read for each message.
     Runtime(RedPropertyType, String),
@@ -60,57 +59,65 @@ pub(super) struct ConnectorNode {
     limit: Option<usize>,
 }
 
-impl std::fmt::Debug for ConnectorNode {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ConnectorNode").field("id", &self.base.id).finish_non_exhaustive()
-    }
-}
-
-impl FlowsElement for ConnectorNode {
-    fn id(&self) -> ElementId {
-        self.base.id
-    }
-
-    fn name(&self) -> &str {
-        &self.base.name
-    }
-
-    fn type_str(&self) -> &'static str {
-        self.base.type_str
-    }
-
-    fn ordering(&self) -> usize {
-        self.base.ordering
-    }
-
-    fn is_disabled(&self) -> bool {
-        self.base.disabled
-    }
-
-    fn parent_element(&self) -> Option<ElementId> {
-        self.base.flow.upgrade().map(|flow| flow.id())
-    }
-
-    fn as_any(&self) -> &dyn std::any::Any {
-        self
-    }
-
-    fn get_path(&self) -> String {
-        match self.base.flow.upgrade() {
-            Some(flow) => format!("{}/{}", flow.get_path(), self.id()),
-            None => self.id().to_string(),
+/// What a node type without `#[flow_node]` needs: its name is known at runtime only.
+macro_rules! flow_element {
+    ($node:ident) => {
+        impl std::fmt::Debug for $node {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.debug_struct(stringify!($node)).field("id", &self.base.id).finish_non_exhaustive()
+            }
         }
-    }
-}
 
-impl ContextHolder for ConnectorNode {
-    fn context(&self) -> &Context {
-        &self.base.context
-    }
+        impl FlowsElement for $node {
+            fn id(&self) -> ElementId {
+                self.base.id
+            }
+
+            fn name(&self) -> &str {
+                &self.base.name
+            }
+
+            fn type_str(&self) -> &'static str {
+                self.base.type_str
+            }
+
+            fn ordering(&self) -> usize {
+                self.base.ordering
+            }
+
+            fn is_disabled(&self) -> bool {
+                self.base.disabled
+            }
+
+            fn parent_element(&self) -> Option<ElementId> {
+                self.base.flow.upgrade().map(|flow| flow.id())
+            }
+
+            fn as_any(&self) -> &dyn std::any::Any {
+                self
+            }
+
+            fn get_path(&self) -> String {
+                match self.base.flow.upgrade() {
+                    Some(flow) => format!("{}/{}", flow.get_path(), self.id()),
+                    None => self.id().to_string(),
+                }
+            }
+        }
+
+        impl ContextHolder for $node {
+            fn context(&self) -> &Context {
+                &self.base.context
+            }
+        }
+    };
 }
+pub(super) use flow_element;
+
+flow_element!(ConnectorNode);
 
 /// The value of a field for the request, or `None` for no value.
-fn convert(field: &Field, value: Variant) -> crate::Result<Option<Value>> {
+pub(super) fn convert(field: &Field, value: Variant) -> crate::Result<Option<Value>> {
     let bad = |wanted: &str| Err(error(format!("field `{}`: the value must be {wanted}", field.name)));
     if field.base64 {
         return match value {
@@ -147,7 +154,7 @@ fn convert(field: &Field, value: Variant) -> crate::Result<Option<Value>> {
 
 impl Input {
     /// Check the input at the deploy. `None` is an empty field.
-    fn check(self, field: &Field) -> crate::Result<Option<Source>> {
+    pub fn check(self, field: &Field) -> crate::Result<Option<Source>> {
         use RedPropertyType::*;
         let wrong = |e: &dyn std::fmt::Display| error(format!("field `{}`: {e}", field.name));
         if self.value.is_empty() {
@@ -207,32 +214,9 @@ impl ConnectorNode {
         let index = index.ok_or_else(|| wrong(error(format!("unknown operation `{id}`"))))?;
         let operation = &manifest.operations[index];
 
-        let account = account
-            .parse()
-            .ok()
-            .filter(|id| engine.find_global_node_by_id(id).is_some_and(|n| is_account_of(n.as_ref(), &manifest)));
-        let account = account.ok_or_else(|| wrong(error("no Account of this service")))?;
+        let account = find_account(&engine, &account, &manifest).map_err(wrong)?;
 
-        let mut inputs = Vec::new();
-        for (i, field) in operation.fields.iter().enumerate() {
-            let source = match fields.shift_remove(&field.name) {
-                None => None,
-                Some(input) => Input::deserialize(input)
-                    .map_err(|e| error(format!("field `{}`: {e}", field.name)))
-                    .and_then(|input| input.check(field))
-                    .map_err(wrong)?,
-            };
-            match source {
-                Some(source) => inputs.push((i, source)),
-                None if field.required => {
-                    return Err(wrong(error(format!("the field `{}` is required", field.name))));
-                }
-                None => {}
-            }
-        }
-        if let Some(name) = fields.keys().next() {
-            return Err(wrong(error(format!("unknown field `{name}` of the operation `{id}`"))));
-        }
+        let inputs = check_fields(&operation.fields, &mut fields).map_err(wrong)?;
         let limit = parse_limit(&limit, operation).map_err(wrong)?;
         Ok(Box::new(ConnectorNode { operation: index, account, inputs, limit, base, manifest }))
     }
@@ -279,8 +263,38 @@ impl ConnectorNode {
     }
 }
 
-fn is_account_of(node: &dyn GlobalNodeBehavior, manifest: &Manifest) -> bool {
-    node.as_any().downcast_ref::<AccountNode>().is_some_and(|account| account.manifest.id == manifest.id)
+pub(super) fn find_account(engine: &Engine, id: &str, manifest: &Manifest) -> crate::Result<ElementId> {
+    let is_account = |id: &ElementId| {
+        let node = engine.find_global_node_by_id(id);
+        let account = node.as_ref().and_then(|n| n.as_any().downcast_ref::<AccountNode>());
+        account.is_some_and(|account| account.manifest.id == manifest.id)
+    };
+    id.parse().ok().filter(is_account).ok_or_else(|| error("no Account of this service"))
+}
+
+/// The values of the form for `fields`, by index. An unknown field and a missing one are errors.
+pub(super) fn check_fields(
+    fields: &[Field],
+    values: &mut serde_json::Map<String, Value>,
+) -> crate::Result<Vec<(usize, Source)>> {
+    let mut inputs = Vec::new();
+    for (i, field) in fields.iter().enumerate() {
+        let source = match values.shift_remove(&field.name) {
+            None => None,
+            Some(input) => {
+                Input::deserialize(input).map_err(|e| error(format!("field `{}`: {e}", field.name)))?.check(field)?
+            }
+        };
+        match source {
+            Some(source) => inputs.push((i, source)),
+            None if field.required => return Err(error(format!("the field `{}` is required", field.name))),
+            None => {}
+        }
+    }
+    match values.keys().next() {
+        Some(name) => Err(error(format!("unknown field `{name}`"))),
+        None => Ok(inputs),
+    }
 }
 
 #[async_trait::async_trait]

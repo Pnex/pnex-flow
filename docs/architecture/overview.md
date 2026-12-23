@@ -29,6 +29,7 @@ This section is the project lexicon. All the docs use these words with these mea
 - **Spec test**: one upstream mocha `it()` test, ported to pytest in `tests/`.
 - **Plug-in**: a Node crate in `node-plugins/`, linked at build time.
 - **Connector**: the Nodes of one online service, described by a Manifest (`connectors.md`).
+- **Trigger**: a source of Events in an online service, by Webhook or by Poll (`connectors.md` §3.6).
 - **Node set**: a group of Node types of one module, `<module>/<set>`. The Admin API enables and disables Node sets (`palette.md`).
 - **Module list**: the modules of the Registry with their Node sets, as Upstream `registry.js` (`TypeRegistry`, `palette.md`).
 - **Subflow module**: a package whose Node is a Subflow in a JSON file (`palette.md`).
@@ -239,6 +240,7 @@ The Storage writes each file in the same way: it copies the old file to `.<name>
 | Global settings | `.config.nodes.json`, `.config.users.json`, `.config.projects.json`, `.config.runtime.json` |
 | Sessions | `.sessions.json` |
 | Library | `lib/<type>/` |
+| Position and waiting Events of a trigger Node | `connectors-state/<node id>.json`, without a backup (`connectors.md` §3.6) |
 
 The Storage moves an old `.config.json` to the four settings files. It keeps the old file. Only the setting `storageModule = "localfilesystem"` is valid. A module object needs Node.js.
 
@@ -271,7 +273,7 @@ flowchart LR
 
 ### 3.9 Node routes
 
-The Node routes are the routes of the `http in` Nodes and the paths of the `websocket-listener` Nodes (Upstream `RED.httpNode`). The server of the Editor serves them, on the same address as the Admin API, under `httpNodeRoot` (D25). The Engine keeps the routes (`Engine::http_node_routes`). `crates/core/src/runtime/http_node.rs` holds the Node app: `httpNodeAuth`, `httpNodeCors`, the route match and the websocket upgrade.
+The Node routes are the routes of the `http in` Nodes and the paths of the `websocket-listener` Nodes (Upstream `RED.httpNode`), and the Webhooks of the trigger Nodes (`connectors.md` §3.6). The server of the Editor serves them, on the same address as the Admin API, under `httpNodeRoot` (D25). The Engine keeps the routes (`Engine::http_node_routes`). `crates/core/src/runtime/http_node.rs` holds the Node app: `httpNodeAuth`, `httpNodeCors`, the route match and the websocket upgrade.
 
 ```mermaid
 ---
@@ -380,11 +382,15 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D42 One connection for each Operation Node, and no second attempt**: a slow query of one Node does not stop another Node, and the order of the Msgs stays (D4). A Node does not know if the server did an operation that failed, so only the Flow can decide to send it again (`databases.md`).
 
+- **D43 A Trigger gives an Event at least one time**: the Event is on the disk before the service gets its answer. After a normal restart no Event is lost and none comes two times. After a crash, the last ones can come again (`connectors.md`).
+
+- **D44 A separate trigger Node for each Connector**: it has no input. If the API of the service permits it, the runtime makes the Webhook at the deploy and removes it with the Node (`connectors.md`).
+
 - **D45 AI Nodes of our own, with two wire protocols and no SDK**: the protocols are OpenAI Chat Completions and Anthropic Messages. The Nodes use the HTTP client of the runtime. Many servers have the first one, also local ones. The Nodes are behind the cargo feature `nodes_ai`, not in the default build (D1). `ai.md` is their contract.
 
 - **D46 A Tool is a Flow that ends at a `link out` Node**: an Agent calls it as a `link call` Node does. Thus all the Nodes and Connectors can be in a Tool without a change (`ai.md`).
 
-D43 and D44 are reserved for the lot C3 of the Connectors. Next free number: **D47**.
+Next free number: **D47**.
 
 ## 6. Remaining work
 
