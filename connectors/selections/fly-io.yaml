@@ -1,0 +1,68 @@
+id: fly-io
+name: Fly.io
+info: |-
+  Works with the apps, the Machines, the volumes and the secrets of Fly.io.
+
+  Make a token with `fly tokens create org` or in the dashboard.
+spec:
+  url: https://docs.machines.dev/openapi.json
+  license: Apache-2.0
+  server: /
+hosts: [api.machines.dev]
+baseUrl: https://api.machines.dev/v1
+color: "#e3c6f1"
+icon: batch.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: error}
+operations:
+  - app.create: POST /v1/apps
+    name: Create an app
+    fields: {name: Name*, org_slug: Organization* (personal), network: Private network}
+  - app.get: GET /v1/apps/{app_name}
+    name: Get an app
+    fields: {app_name: &a {label: App, name: app}}
+  - app.delete: DELETE /v1/apps/{app_name}
+    name: Delete an app
+    fields: {app_name: *a}
+  - app.list: GET /v1/apps
+    name: List the apps
+    fields: {org_slug: Organization (personal)}
+    list: apps
+    pagination: {next: {cursor: {param: cursor, path: next_cursor}}, sizeParam: limit, maxSize: 5000}
+  - machine.create: POST /v1/apps/{app_name}/machines
+    name: Create a Machine
+    fields: {app_name: *a, config: 'Configuration* <json> ({"image":"nginx:latest","guest":{"cpu_kind":"shared","cpus":1,"memory_mb":256}})', name: Name, region: Region (cdg), skip_launch: Do not start it}
+  - machine.get: GET /v1/apps/{app_name}/machines/{machine_id}
+    name: Get a Machine
+    fields: {app_name: *a, machine_id: &m {label: Machine id, name: machine}}
+  - machine.list: GET /v1/apps/{app_name}/machines
+    name: List the Machines of an app
+    fields: {app_name: *a, region: Region, state: State, summary: Without the details}
+  - machine.start: POST /v1/apps/{app_name}/machines/{machine_id}/start
+    name: Start a Machine
+    fields: {app_name: *a, machine_id: *m}
+  - machine.stop: POST /v1/apps/{app_name}/machines/{machine_id}/stop
+    name: Stop a Machine
+    body: {}
+    fields: {app_name: *a, machine_id: *m, timeout: Time before the end (10s), signal: Signal}
+  - machine.restart: POST /v1/apps/{app_name}/machines/{machine_id}/restart
+    name: Restart a Machine
+    fields: {app_name: *a, machine_id: *m, timeout: Time before the end (10s)}
+  - machine.wait: GET /v1/apps/{app_name}/machines/{machine_id}/wait
+    name: Wait for a state of a Machine
+    info: 60 seconds maximum.
+    fields: {app_name: *a, machine_id: *m, state: State, timeout: Maximum time in seconds}
+  - machine.exec: POST /v1/apps/{app_name}/machines/{machine_id}/exec
+    name: Run a command in a Machine
+    fields: {app_name: *a, machine_id: *m, command: 'Command* <json> (["ls","-l"])', stdin: Text for the command, timeout: Maximum time in seconds}
+  - machine.delete: DELETE /v1/apps/{app_name}/machines/{machine_id}
+    name: Delete a Machine
+    fields: {app_name: *a, machine_id: *m, force: Stop it first}
+  - volume.list: GET /v1/apps/{app_name}/volumes
+    name: List the volumes of an app
+    fields: {app_name: *a}
+  - secret.set: POST /v1/apps/{app_name}/secrets
+    name: Set the secrets of an app
+    info: '`null` deletes a secret. The other secrets do not change.'
+    fields: {app_name: *a, values: 'Values* ({"API_KEY":"..."})'}

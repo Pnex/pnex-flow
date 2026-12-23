@@ -1,0 +1,153 @@
+[
+  {
+    "operation": "app.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "org_slug": {"type": "str", "value": "org_slug é&1"},
+      "network": {"type": "str", "value": "network é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/apps",
+    "query": [],
+    "body": {"name": "name é&1", "org_slug": "org_slug é&1", "network": "network é&1"}
+  },
+  {
+    "operation": "app.get",
+    "fields": {"app": {"type": "str", "value": "app é&1"}},
+    "method": "GET",
+    "path": "/v1/apps/app%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "app.delete",
+    "fields": {"app": {"type": "str", "value": "app é&1"}},
+    "method": "DELETE",
+    "path": "/v1/apps/app%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "app.list",
+    "fields": {"org_slug": {"type": "str", "value": "org_slug é&1"}},
+    "method": "GET",
+    "path": "/v1/apps",
+    "query": [["org_slug", "org_slug é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "machine.create",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "config": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "name": {"type": "str", "value": "name é&1"},
+      "region": {"type": "str", "value": "region é&1"},
+      "skip_launch": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/machines",
+    "query": [],
+    "body": {"config": {"a": ["é", 1]}, "name": "name é&1", "region": "region é&1", "skip_launch": true}
+  },
+  {
+    "operation": "machine.get",
+    "fields": {"app": {"type": "str", "value": "app é&1"}, "machine": {"type": "str", "value": "machine é&1"}},
+    "method": "GET",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "machine.list",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "region": {"type": "str", "value": "region é&1"},
+      "state": {"type": "str", "value": "state é&1"},
+      "summary": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v1/apps/app%20%C3%A9%261/machines",
+    "query": [["region", "region é&1"], ["state", "state é&1"], ["summary", "true"]]
+  },
+  {
+    "operation": "machine.start",
+    "fields": {"app": {"type": "str", "value": "app é&1"}, "machine": {"type": "str", "value": "machine é&1"}},
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261/start",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "machine.stop",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "machine": {"type": "str", "value": "machine é&1"},
+      "timeout": {"type": "str", "value": "timeout é&1"},
+      "signal": {"type": "str", "value": "SIGHUP"}
+    },
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261/stop",
+    "query": [],
+    "body": {"timeout": "timeout é&1", "signal": "SIGHUP"}
+  },
+  {
+    "operation": "machine.restart",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "machine": {"type": "str", "value": "machine é&1"},
+      "timeout": {"type": "str", "value": "timeout é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261/restart",
+    "query": [["timeout", "timeout é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "machine.wait",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "machine": {"type": "str", "value": "machine é&1"},
+      "state": {"type": "str", "value": "started"},
+      "timeout": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261/wait",
+    "query": [["state", "started"], ["timeout", "7"]]
+  },
+  {
+    "operation": "machine.exec",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "machine": {"type": "str", "value": "machine é&1"},
+      "command": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "stdin": {"type": "str", "value": "stdin é&1"},
+      "timeout": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261/exec",
+    "query": [],
+    "body": {"command": ["é", {"a": 1}], "stdin": "stdin é&1", "timeout": 7}
+  },
+  {
+    "operation": "machine.delete",
+    "fields": {
+      "app": {"type": "str", "value": "app é&1"},
+      "machine": {"type": "str", "value": "machine é&1"},
+      "force": {"type": "bool", "value": "true"}
+    },
+    "method": "DELETE",
+    "path": "/v1/apps/app%20%C3%A9%261/machines/machine%20%C3%A9%261",
+    "query": [["force", "true"]]
+  },
+  {
+    "operation": "volume.list",
+    "fields": {"app": {"type": "str", "value": "app é&1"}},
+    "method": "GET",
+    "path": "/v1/apps/app%20%C3%A9%261/volumes",
+    "query": []
+  },
+  {
+    "operation": "secret.set",
+    "fields": {"app": {"type": "str", "value": "app é&1"}, "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v1/apps/app%20%C3%A9%261/secrets",
+    "query": [],
+    "body": {"values": {"a": ["é", 1]}}
+  }
+]

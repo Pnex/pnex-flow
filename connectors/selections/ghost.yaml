@@ -1,0 +1,89 @@
+id: ghost
+name: Ghost
+info: |-
+  Works with the posts, the pages and the members of a Ghost site.
+
+  Make a custom integration in "Settings > Integrations", then copy the Admin API key and the API URL. The key has the form `id:secret`.
+
+  The values of a post, a page or a member are a list with one object.
+source:
+  - {url: "https://docs.ghost.org/admin-api", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+  - {url: "https://docs.ghost.org/admin-api/posts/overview", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+  - {url: "https://docs.ghost.org/admin-api/pages/overview", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+  - {url: "https://docs.ghost.org/admin-api/members/overview", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+  - {url: "https://docs.ghost.org/admin-api/images/uploading-an-image", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+  - {url: "https://docs.ghost.org/content-api/filtering", license: "Ghost Terms of Service, https://ghost.org/terms/"}
+settings:
+  - {name: server, label: API URL, placeholder: "https://my-site.ghost.io", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/ghost/api/admin"
+headers: {Accept-Version: v5.0}
+color: "#d5d8dc"
+icon: template.svg
+logins:
+  - {type: jwt, label: Admin API key, scheme: Ghost, audience: /admin/}
+errors: {message: errors.0.message}
+pagination: {next: {cursor: {param: page, path: meta.pagination.next}}, sizeParam: limit, maxSize: 100}
+operations:
+  - post.create: POST /posts/
+    name: Create a post
+    info: To give the text in HTML, set the source to `html`.
+    fields: {posts: 'Post* <json> ([{"title":"Hello","html":"<p>Hello</p>","tags":["News"],"status":"draft"}])', source: {label: Source of the text, options: [html], in: query}}
+    result: posts.0
+  - post.get: GET /posts/{id}/
+    name: Get a post
+    fields: {id: Post id, formats: "Formats of the text (html,lexical)"}
+    result: posts.0
+  - post.get_slug: GET /posts/slug/{slug}/
+    name: Get a post with its slug
+    fields: {slug: Slug, formats: "Formats of the text (html,lexical)"}
+    result: posts.0
+  - post.update: PUT /posts/{id}/
+    name: Update a post
+    info: '`updated_at` is the value of "Get a post". Ghost refuses the update if the post changed after it.'
+    fields: {id: Post id, posts: 'Changes* <json> ([{"title":"New title","updated_at":"2026-01-31T14:00:00.000Z"}])', source: {label: Source of the text, options: [html], in: query}}
+    result: posts.0
+  - post.send: PUT /posts/{id}/
+    name: Publish a post and send it by email
+    fields: {id: Post id, newsletter: {label: Slug of the newsletter, in: query, required: true}, email_segment: {label: "Members", placeholder: "status:free", in: query}, posts: 'Changes* <json> ([{"status":"published","updated_at":"2026-01-31T14:00:00.000Z"}])'}
+    result: posts.0
+  - post.delete: DELETE /posts/{id}/
+    name: Delete a post
+    fields: {id: Post id}
+  - post.list: GET /posts/
+    name: List the posts
+    fields: {filter: "Filter (status:published)", order: Order (published_at desc), include: "More data (tags,authors)", formats: "Formats of the text (html,lexical)"}
+    list: posts
+  - page.create: POST /pages/
+    name: Create a page
+    info: To give the text in HTML, set the source to `html`.
+    fields: {pages: 'Page* <json> ([{"title":"About","html":"<p>Hello</p>","status":"published"}])', source: {label: Source of the text, options: [html], in: query}}
+    result: pages.0
+  - page.list: GET /pages/
+    name: List the pages
+    fields: {filter: "Filter (status:published)", order: Order (title asc)}
+    list: pages
+  - member.create: POST /members/
+    name: Create a member
+    fields: {members: 'Member* <json> ([{"email":"ann@example.com","name":"Ann","labels":[{"name":"VIP"}]}])'}
+    result: members.0
+  - member.update: PUT /members/{id}/
+    name: Update a member
+    fields: {id: Member id, members: 'Changes* <json> ([{"name":"Ann Doe"}])'}
+    result: members.0
+  - member.list: GET /members/
+    name: List the members
+    fields: {filter: "Filter (status:paid)", order: Order (created_at desc), include: "More data (newsletters,labels)"}
+    list: members
+  - image.upload: POST /images/upload/
+    name: Upload an image
+    bodyType: multipart
+    fields: {file: Image* <file>, filename: "File name @filename (photo.jpg)", purpose: {label: Use, options: [image, profile_image, icon]}, ref: Reference}
+    result: images.0
+  - newsletter.list: GET /newsletters/
+    name: List the newsletters
+    list: newsletters
+  - tier.list: GET /tiers/
+    name: List the tiers
+    fields: {include: "More data (monthly_price,yearly_price,benefits)", filter: "Filter (type:paid)"}
+    list: tiers

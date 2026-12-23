@@ -1,0 +1,131 @@
+[
+  {
+    "operation": "post.create",
+    "fields": {"posts": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "source": {"type": "str", "value": "html"}},
+    "method": "POST",
+    "path": "/ghost/api/admin/posts/",
+    "query": [["source", "html"]],
+    "body": {"posts": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "post.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "formats": {"type": "str", "value": "formats é&1"}},
+    "method": "GET",
+    "path": "/ghost/api/admin/posts/id%20%C3%A9%261/",
+    "query": [["formats", "formats é&1"]]
+  },
+  {
+    "operation": "post.get_slug",
+    "fields": {"slug": {"type": "str", "value": "slug é&1"}, "formats": {"type": "str", "value": "formats é&1"}},
+    "method": "GET",
+    "path": "/ghost/api/admin/posts/slug/slug%20%C3%A9%261/",
+    "query": [["formats", "formats é&1"]]
+  },
+  {
+    "operation": "post.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "posts": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "source": {"type": "str", "value": "html"}
+    },
+    "method": "PUT",
+    "path": "/ghost/api/admin/posts/id%20%C3%A9%261/",
+    "query": [["source", "html"]],
+    "body": {"posts": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "post.send",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "newsletter": {"type": "str", "value": "newsletter é&1"},
+      "email_segment": {"type": "str", "value": "email_segment é&1"},
+      "posts": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/ghost/api/admin/posts/id%20%C3%A9%261/",
+    "query": [["newsletter", "newsletter é&1"], ["email_segment", "email_segment é&1"]],
+    "body": {"posts": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/ghost/api/admin/posts/id%20%C3%A9%261/",
+    "query": []
+  },
+  {
+    "operation": "post.list",
+    "fields": {
+      "filter": {"type": "str", "value": "filter é&1"},
+      "order": {"type": "str", "value": "order é&1"},
+      "include": {"type": "str", "value": "include é&1"},
+      "formats": {"type": "str", "value": "formats é&1"}
+    },
+    "method": "GET",
+    "path": "/ghost/api/admin/posts/",
+    "query": [["filter", "filter é&1"], ["order", "order é&1"], ["include", "include é&1"], ["formats", "formats é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "page.create",
+    "fields": {"pages": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "source": {"type": "str", "value": "html"}},
+    "method": "POST",
+    "path": "/ghost/api/admin/pages/",
+    "query": [["source", "html"]],
+    "body": {"pages": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "page.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}, "order": {"type": "str", "value": "order é&1"}},
+    "method": "GET",
+    "path": "/ghost/api/admin/pages/",
+    "query": [["filter", "filter é&1"], ["order", "order é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "member.create",
+    "fields": {"members": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/ghost/api/admin/members/",
+    "query": [],
+    "body": {"members": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "member.update",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "members": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/ghost/api/admin/members/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"members": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "member.list",
+    "fields": {
+      "filter": {"type": "str", "value": "filter é&1"},
+      "order": {"type": "str", "value": "order é&1"},
+      "include": {"type": "str", "value": "include é&1"}
+    },
+    "method": "GET",
+    "path": "/ghost/api/admin/members/",
+    "query": [["filter", "filter é&1"], ["order", "order é&1"], ["include", "include é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "image.upload",
+    "fields": {
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"},
+      "purpose": {"type": "str", "value": "image"},
+      "ref": {"type": "str", "value": "ref é&1"}
+    },
+    "method": "POST",
+    "path": "/ghost/api/admin/images/upload/",
+    "query": [],
+    "parts": [["file", "filename 1", "file é"], ["purpose", null, "image"], ["ref", null, "ref é&1"]]
+  },
+  {"operation": "newsletter.list", "fields": {}, "method": "GET", "path": "/ghost/api/admin/newsletters/", "query": [["limit", "1"]]},
+  {
+    "operation": "tier.list",
+    "fields": {"include": {"type": "str", "value": "include é&1"}, "filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/ghost/api/admin/tiers/",
+    "query": [["include", "include é&1"], ["filter", "filter é&1"], ["limit", "1"]]
+  }
+]

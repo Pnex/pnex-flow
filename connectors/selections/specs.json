@@ -291,6 +291,14 @@
    "version": "0.47.0"
   }
  ],
+ "fly-io": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8544a389c50996e77d32ff998d6f7b518c59b3ad40646af01a9d9bb2dbce467f",
+   "url": "https://docs.machines.dev/openapi.json",
+   "version": "1.0"
+  }
+ ],
  "front": [
   {
    "date": "2026-12-23",

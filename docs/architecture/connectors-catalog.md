@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-164 services, 1774 Operations.
+166 services, 1804 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -67,8 +67,10 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Dropbox | `dropbox` | OAuth2 | `folder.list`, `folder.list_next`, `file.upload`, `file.download`, `folder.create`, `file.metadata`, `file.link`, `file.move`, `file.copy`, `file.delete`, `file.search` | - | documentation |
 | Elasticsearch | `elasticsearch` | key, user and password | `document.create`, `document.put`, `document.get`, `document.update`, `document.delete`, `document.search`, `document.count`, `document.delete_query`, `index.create`, `index.delete`, `index.list`, `cluster.health` | - | specification, 2026-12-23 |
 | Figma | `figma` | key | `file.get`, `file.nodes`, `image.render`, `version.list`, `comment.list`, `comment.create`, `user.me` | - | specification, 2026-12-23 |
+| Fly.io | `fly-io` | token | `app.create`, `app.get`, `app.delete`, `app.list`, `machine.create`, `machine.get`, `machine.list`, `machine.start`, `machine.stop`, `machine.restart`, `machine.wait`, `machine.exec`, `machine.delete`, `volume.list`, `secret.set` | - | specification, 2026-12-23 |
 | Freshdesk | `freshdesk` | user and password | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.reply`, `ticket.note`, `ticket.list`, `ticket.search`, `contact.create`, `contact.list` | - | documentation |
 | Front | `front` | token | `conversation.list`, `conversation.search`, `conversation.get`, `conversation.update`, `conversation.messages`, `conversation.reply`, `conversation.tag`, `comment.create`, `comment.list`, `message.send`, `contact.list`, `contact.get`, `contact.create`, `contact.update`, `tag.list`, `channel.list`, `inbox.list`, `teammate.list` | - | specification, 2026-12-23 |
+| Ghost | `ghost` | key | `post.create`, `post.get`, `post.get_slug`, `post.update`, `post.send`, `post.delete`, `post.list`, `page.create`, `page.list`, `member.create`, `member.update`, `member.list`, `image.upload`, `newsletter.list`, `tier.list` | - | documentation |
 | Gitea | `gitea` | key | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `comment.create`, `comment.list`, `pull.create`, `pull.list`, `repo.get`, `repo.list`, `file.get`, `file.put`, `release.create`, `release.list` | `repository.event` | specification, 2026-12-23 |
 | GitLab | `gitlab` | key, OAuth2 | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `note.create`, `note.list`, `merge_request.create`, `merge_request.get`, `merge_request.list`, `merge_request.merge`, `project.get`, `project.list`, `pipeline.run`, `pipeline.get`, `pipeline.list`, `file.get`, `file.create`, `file.update`, `release.create` | `project.event` | specification, 2026-12-23 |
 | Gmail | `gmail` | OAuth2 | `message.send`, `message.list`, `message.get`, `message.labels`, `message.trash`, `thread.get`, `label.list`, `label.create` | - | specification, 2026-12-23 |

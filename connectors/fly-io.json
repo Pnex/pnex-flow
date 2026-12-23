@@ -1,0 +1,190 @@
+{
+  "format": 1,
+  "id": "fly-io",
+  "name": "Fly.io",
+  "info": "Works with the apps, the Machines, the volumes and the secrets of Fly.io.\n\nMake a token with `fly tokens create org` or in the dashboard.",
+  "hosts": ["api.machines.dev"],
+  "baseUrl": "https://api.machines.dev/v1",
+  "color": "#e3c6f1",
+  "icon": "batch.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "error"},
+  "source": [{"url": "https://docs.machines.dev/openapi.json", "license": "Apache-2.0"}],
+  "operations": [
+    {
+      "id": "app.create",
+      "name": "Create an app",
+      "method": "POST",
+      "path": "/apps",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "org_slug", "label": "Organization", "in": "body", "required": true, "placeholder": "personal"},
+        {"name": "network", "label": "Private network", "in": "body"}
+      ]
+    },
+    {
+      "id": "app.get",
+      "name": "Get an app",
+      "method": "GET",
+      "path": "/apps/{app}",
+      "fields": [{"name": "app", "label": "App", "in": "path", "required": true}]
+    },
+    {
+      "id": "app.delete",
+      "name": "Delete an app",
+      "method": "DELETE",
+      "path": "/apps/{app}",
+      "fields": [{"name": "app", "label": "App", "in": "path", "required": true}]
+    },
+    {
+      "id": "app.list",
+      "name": "List the apps",
+      "method": "GET",
+      "path": "/apps",
+      "fields": [{"name": "org_slug", "label": "Organization", "in": "query", "required": true, "placeholder": "personal"}],
+      "result": "apps",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 5000}
+    },
+    {
+      "id": "machine.create",
+      "name": "Create a Machine",
+      "method": "POST",
+      "path": "/apps/{app}/machines",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {
+          "name": "config",
+          "label": "Configuration",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"image\":\"nginx:latest\",\"guest\":{\"cpu_kind\":\"shared\",\"cpus\":1,\"memory_mb\":256}}"
+        },
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "region", "label": "Region", "in": "body", "placeholder": "cdg"},
+        {"name": "skip_launch", "label": "Do not start it", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "machine.get",
+      "name": "Get a Machine",
+      "method": "GET",
+      "path": "/apps/{app}/machines/{machine}",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "machine.list",
+      "name": "List the Machines of an app",
+      "method": "GET",
+      "path": "/apps/{app}/machines",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "region", "label": "Region", "in": "query"},
+        {"name": "state", "label": "State", "in": "query"},
+        {"name": "summary", "label": "Without the details", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "machine.start",
+      "name": "Start a Machine",
+      "method": "POST",
+      "path": "/apps/{app}/machines/{machine}/start",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "machine.stop",
+      "name": "Stop a Machine",
+      "method": "POST",
+      "path": "/apps/{app}/machines/{machine}/stop",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true},
+        {"name": "timeout", "label": "Time before the end", "in": "body", "placeholder": "10s"},
+        {
+          "name": "signal",
+          "label": "Signal",
+          "in": "body",
+          "options": ["SIGHUP", "SIGINT", "SIGQUIT", "SIGKILL", "SIGUSR1", "SIGUSR2", "SIGTERM"]
+        }
+      ],
+      "body": {}
+    },
+    {
+      "id": "machine.restart",
+      "name": "Restart a Machine",
+      "method": "POST",
+      "path": "/apps/{app}/machines/{machine}/restart",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true},
+        {"name": "timeout", "label": "Time before the end", "in": "query", "placeholder": "10s"}
+      ]
+    },
+    {
+      "id": "machine.wait",
+      "name": "Wait for a state of a Machine",
+      "method": "GET",
+      "path": "/apps/{app}/machines/{machine}/wait",
+      "info": "60 seconds maximum.",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true},
+        {
+          "name": "state",
+          "label": "State",
+          "in": "query",
+          "options": ["started", "stopped", "suspended", "destroyed", "failed", "archived", "settled"]
+        },
+        {"name": "timeout", "label": "Maximum time in seconds", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "machine.exec",
+      "name": "Run a command in a Machine",
+      "method": "POST",
+      "path": "/apps/{app}/machines/{machine}/exec",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true},
+        {"name": "command", "label": "Command", "in": "body", "type": "json", "required": true, "placeholder": "[\"ls\",\"-l\"]"},
+        {"name": "stdin", "label": "Text for the command", "in": "body"},
+        {"name": "timeout", "label": "Maximum time in seconds", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "machine.delete",
+      "name": "Delete a Machine",
+      "method": "DELETE",
+      "path": "/apps/{app}/machines/{machine}",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "machine", "label": "Machine id", "in": "path", "required": true},
+        {"name": "force", "label": "Stop it first", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "volume.list",
+      "name": "List the volumes of an app",
+      "method": "GET",
+      "path": "/apps/{app}/volumes",
+      "fields": [{"name": "app", "label": "App", "in": "path", "required": true}]
+    },
+    {
+      "id": "secret.set",
+      "name": "Set the secrets of an app",
+      "method": "POST",
+      "path": "/apps/{app}/secrets",
+      "info": "`null` deletes a secret. The other secrets do not change.",
+      "fields": [
+        {"name": "app", "label": "App", "in": "path", "required": true},
+        {"name": "values", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"API_KEY\":\"...\"}"}
+      ]
+    }
+  ]
+}
