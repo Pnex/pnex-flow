@@ -17,7 +17,7 @@
 
 <p align="center">
   A flow runtime compatible with Node-RED, by <a href="https://pnex.io">PNeX</a>.<br>
-  It includes the Node-RED editor, and runs on edge devices with a fraction of the memory.
+  It includes two flow editors, and runs on edge devices with a fraction of the memory.
 </p>
 
 <p align="center">
@@ -31,19 +31,36 @@
   <a href="https://pnex.io"><b>PNeX</b></a> ·
   <a href="docs/architecture/overview.md"><b>Docs</b></a> ·
   <a href="docs/architecture/roadmap.md"><b>Roadmap</b></a> ·
-  <a href="docs/journal/"><b>Journal</b></a>
+  <a href="docs/journal/"><b>Journal</b></a> ·
+  <a href="https://github.com/Pnex/pnex-flow/releases"><b>Download</b></a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/app-dark.png">
+    <img src="assets/readme/app-light.png" alt="A flow in the PNeX Flow App: two groups of nodes, a live node status and the debug messages" width="880">
+  </picture>
 </p>
 
 ---
 
 ## What it is
 
-PNeX Flow executes Node-RED `flows.json` files with a runtime in Rust. The Node-RED web editor is in the binary: you design a flow in the browser and deploy it to the same process. You can also start it without the editor (`--headless`) on a small device.
+PNeX Flow executes Node-RED `flows.json` files with a runtime in Rust. The editors come with the binary: you design a flow in the browser and deploy it to the same process. You can also start it without the editor (`--headless`) on a small device.
 
 - Native nodes in Rust. Only the `function` node executes JavaScript, in QuickJS.
 - One process, one binary, no Node.js at runtime.
 - Behaviour checked against the Node-RED spec suite, ported to pytest (`tests/`).
 - PNeX Flow is the flow engine of [pnex-rust](https://github.com/Pnex/pnex-rs).
+
+### Two editors, the same flows
+
+| The App, at `/app/` | The Node-RED editor, at `/` |
+|:---:|:---:|
+| <img src="assets/readme/form.png" alt="The form of a switch node in the App, with its rules as a table"> | <img src="assets/readme/editor.png" alt="The same flow in the Node-RED editor"> |
+| Written in Rust. Light and dark themes, in English and French | The editor that you know, from Node-RED 5.0.12 |
+
+The two editors open and deploy the same `flows.json`, and one login is for both. The App has groups, subflows, configuration nodes, credentials, undo and live debug messages. [`ui.md`](docs/architecture/ui.md) lists what it does not have yet.
 
 ### Speed and memory
 
@@ -62,6 +79,8 @@ PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by 
 
 ## Quick start
 
+Download a build for Linux (`x86_64`, `aarch64`, `armv7`) or Windows (`x86_64`) from the [releases](https://github.com/Pnex/pnex-flow/releases), or build it from the source:
+
 ```bash
 git clone --recursive git@github.com:Pnex/pnex-flow.git
 cd pnex-flow
@@ -69,21 +88,21 @@ cargo build --release
 ./target/release/pnex-flow
 ```
 
-Open <http://127.0.0.1:1888> to use the editor. The flows and the settings are in `~/.pnex-flow`.
+Open <http://127.0.0.1:1888/app/> for the App, or <http://127.0.0.1:1888> for the Node-RED editor. The flows and the settings are in `~/.pnex-flow`.
 
 Without a command, `pnex-flow` runs with the default options. To set the options, use the `run` command: `pnex-flow run [FLOWS_PATH] --bind <ADDR>`.
 
 | Option of `run` | Effect |
 |---|---|
 | `[FLOWS_PATH]` | flow file (default `~/.pnex-flow/flows.json`) |
-| `--headless` | no editor and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
+| `--headless` | no editors and no admin API, for production: the `http in` and websocket routes stay on `--bind` |
 | `--bind <ADDR>` | address of the editor, the admin API and the node routes (default: `bind` of `pnex-flow.toml`, else `127.0.0.1:1888`) |
 | `--threads <N>` | threads that run the flows (default: `runtime.threads` of `pnex-flow.toml`, else 1). More threads give more requests per second and use more CPU and memory |
 | `-u, --user-dir <DIR>` | user directory (default `~/.pnex-flow`) |
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.
 
-Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the editor). Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
+Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the Node-RED editor). The App is in the downloads. In a build from the source, run `task ui` before `cargo build` to include it. Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
 
 ## Compatibility
 
@@ -124,7 +143,7 @@ task pytest    # cargo build --all, then uv run pytest ./tests -v
 | [`overview.md`](docs/architecture/overview.md) | lexicon, components, decisions |
 | [`compatibility.md`](docs/architecture/compatibility.md) | scope, spec tests, `NotSupported` |
 | [`performance.md`](docs/architecture/performance.md) | benchmarks against Node-RED: method, results, next work |
-| [`ui.md`](docs/architecture/ui.md) | editor today, Dioxus shell next |
+| [`ui.md`](docs/architecture/ui.md) | the App and the Node-RED editor |
 | [`licensing.md`](docs/architecture/licensing.md) | license, attribution, trademark |
 | [`roadmap.md`](docs/architecture/roadmap.md) | what comes next |
 | [`docs/journal/`](docs/journal/) | dated records: audits, decisions, tests |
