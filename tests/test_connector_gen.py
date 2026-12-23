@@ -173,6 +173,19 @@ def test_a_value_of_the_response_only_is_not_required():
     assert gen.Spec({"openapi": "3.0.0", "paths": {}}).properties(schema)[1] == {"a"}
 
 
+@pytest.mark.parametrize("kind, works", [("query", True), ("header", False)])
+def test_a_value_of_the_login_is_not_a_missing_value(selection, kind, works):
+    doc = gen.read_document(DATA / "spec.yaml")
+    listing = doc["paths"]["/shelves/{shelf-id}/books"]["get"]
+    listing.setdefault("parameters", []).append({"name": "key", "in": "query", "required": True, "schema": {"type": "string"}})
+    selection["logins"] = [{"type": kind, "label": "Key", "values": {"key": "{token}"}}]
+    if works:
+        gen.make(selection, [gen.Spec(doc)])
+    else:
+        with pytest.raises(gen.Problem, match="required: key"):
+            gen.make(selection, [gen.Spec(doc)])
+
+
 def test_a_graphql_query_is_compared_with_the_schema():
     schema = gen.GraphQl(GRAPHQL)
     make_query = "mutation($input: MakeInput!) { make(input: $input) { item { id } errors } }"

@@ -662,6 +662,8 @@ def check_names(spec, found, operation, manifest, documented):
     in_query = {name for where, name in parameters if where == "query"}
     given = {f.get("key", f["name"]).split(".")[0].split("[")[0] for f in operation["fields"]} | set(operation.get("body", {}))
     given |= set(operation.get("query", {})) | set(operation.get("headers", {})) | set(manifest.get("headers", {}))
+    # The login gives these values.
+    given |= {name for login in manifest["logins"] if login["type"] in ("query", "body") for name in login.get("values", {})}
     for name in operation.get("query", {}):
         if name not in in_query:
             raise Problem(f"no query parameter `{name}`")
