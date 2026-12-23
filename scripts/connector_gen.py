@@ -329,7 +329,7 @@ class GraphQl:
         given = {}
         for field in operation["fields"]:
             given[field.get("key", field["name"])] = field
-        pages = [page.get("sizeParam"), page.get("next", {}).get("cursor", {}).get("param")]
+        pages = [page.get("sizeParam"), *(n["param"] for n in page.get("next", {}).values() if isinstance(n, dict))]
         constants = [f"variables.{name}" for name in operation["body"].get("variables", {})]
         for key in [*given, *constants, *filter(None, pages)]:
             head, *path = key.split(".")
@@ -357,10 +357,11 @@ class GraphQl:
             if missing or not any(u[0] == name for u in used):
                 raise Problem(f"these variables have no value: {', '.join(missing) or name}")
         cursor = page.get("next", {}).get("cursor", {}).get("path")
-        for path in filter(None, [operation.get("result"), operation.get("errorList"), cursor, page.get("more")]):
+        for path in filter(None, [operation.get("result"), operation.get("errorList"), cursor, page.get("more", "").lstrip("!")]):
             head, *names = path.split(".")
             node = query if head == "data" else None
-            for name in names:
+            # A number is the place in a list: the schema has only its type.
+            for name in (n for n in names if not n.isdigit()):
                 nodes = node.selection_set.selections if node and node.selection_set else []
                 node = next((n for n in nodes if n.kind == "field" and (n.alias or n.name).value == name), None)
             if node is None:
@@ -677,7 +678,7 @@ def check_names(spec, found, operation, manifest, documented):
     if missing:
         raise Problem(f"these values are required: {', '.join(missing)}")
     reply = spec.response(raw)
-    paths = [p for p in (operation.get("result"), pagination and pagination.get("more")) if p]
+    paths = [p for p in (operation.get("result"), pagination and pagination.get("more", "").lstrip("!")) if p]
     if pagination and pagination["next"].get("cursor"):
         paths.append(pagination["next"]["cursor"]["path"])
     if pagination and isinstance(pagination["next"].get("url"), str):
@@ -940,7 +941,10 @@ def main(argv=None):
     parser.add_argument("args", nargs="*")
     options = parser.parse_args(argv)
     if options.command == "look":
-        return look(options.args[0], options.args[1] if len(options.args) > 1 else None)
+        try:
+            return look(options.args[0], options.args[1] if len(options.args) > 1 else None)
+        except Problem as e:
+            sys.exit(f"error: {e}")
     if options.command == "table":
         return table()
     return generate(options.args, options.command == "generate")

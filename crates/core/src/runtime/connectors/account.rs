@@ -362,6 +362,9 @@ impl AccountNode {
                     ..Default::default()
                 }
             }
+            Login::Client(OAuth2 { token_header: Some(name), .. }) => {
+                Auth { headers: vec![(name.clone(), token.to_owned())], ..Default::default() }
+            }
             Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
                 Auth { headers: vec![("Authorization".to_owned(), format!("Bearer {token}"))], ..Default::default() }
             }

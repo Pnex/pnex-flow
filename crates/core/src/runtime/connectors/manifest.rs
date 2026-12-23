@@ -172,6 +172,9 @@ pub struct OAuth2 {
     pub client_auth: ClientAuth,
     #[serde(default)]
     pub token_body: TokenBody,
+    /// Only for `client`: the header that has the token, in place of `Authorization: Bearer`.
+    #[serde(default)]
+    pub token_header: Option<String>,
 }
 
 fn default_separator() -> String {
@@ -363,7 +366,7 @@ pub struct Pagination {
     pub size_param: Option<String>,
     #[serde(default)]
     pub max_size: usize,
-    /// A boolean of the response: the list ends when it is not `true`.
+    /// A boolean of the response: the list ends when it is not `true`, or not `false` for `!path`.
     pub more: Option<String>,
 }
 
@@ -861,6 +864,10 @@ impl Manifest {
                 }
                 Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
                     return Err("a `client` login has no `authorizeUrl` and no `pkce`".to_owned());
+                }
+                Login::Client(OAuth2 { token_header: Some(name), .. }) => check_header(name, "")?,
+                Login::Oauth2(OAuth2 { token_header: Some(_), .. }) => {
+                    return Err("only a `client` login has a `tokenHeader`".to_owned());
                 }
                 _ => {}
             }

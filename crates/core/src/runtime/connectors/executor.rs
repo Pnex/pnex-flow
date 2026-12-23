@@ -283,7 +283,10 @@ impl Executor<'_> {
         for number in 1..=MAX_PAGES as u64 {
             let target = url.as_deref().map_or(Target::Path(path), Target::Url);
             let reply = self.call(&target, &parts).await?;
-            let more = pagination.more.as_ref().map(|path| lookup(&reply.body, path).and_then(Value::as_bool));
+            let more = pagination.more.as_ref().map(|path| {
+                let (path, wanted) = path.strip_prefix('!').map_or((path.as_str(), true), |path| (path, false));
+                lookup(&reply.body, path).and_then(Value::as_bool).map(|value| value == wanted)
+            });
             let mut next = match &pagination.next {
                 Next::Cursor { path, .. } | Next::Url(path) => lookup(&reply.body, path).cloned().unwrap_or_default(),
                 Next::Link(_) => next_link(&reply.headers).into(),

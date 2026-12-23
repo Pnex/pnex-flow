@@ -89,7 +89,8 @@ impl Service {
 
     fn try_engine(&self, flows: Value, web: Value) -> crate::Result<Engine> {
         // The Connector takes the part of its login.
-        let account = json!({"token": self.token, "accessToken": "AT", "clientId": "ID", "clientSecret": "S"});
+        let account =
+            json!({"token": self.token, "user": "USER", "accessToken": "AT", "clientId": "ID", "clientSecret": "S"});
         let credentials = json!({"a1": account, "a2": {"token": "OTHER"}, "1": {"secret": "SIGN"}});
         let credentials = if web.get("noSecret").is_some() { json!({"a1": account}) } else { credentials };
         Engine::with_json_and_credentials(&self.registry, flows, credentials, Some(self.config(web)))

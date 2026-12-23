@@ -62,6 +62,9 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
             let pair = base64::engine::general_purpose::STANDARD.encode(pair);
             assert_eq!(header("authorization"), format!("Basic {pair}"), "{what}");
         }
+        Login::Client(super::manifest::OAuth2 { token_header: Some(name), .. }) => {
+            assert_eq!((header(name), header("authorization")), ("SECRET-1".to_owned(), String::new()), "{what}");
+        }
         Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
             assert_eq!(header("authorization"), "Bearer SECRET-1", "{what}");
         }

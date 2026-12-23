@@ -157,7 +157,7 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 | `result` | path of `msg.payload` in the response. Without it, the full response |
 | `pagination.next` | see the table of the pages |
 | `pagination.sizeParam`, `maxSize` | parameter for the size of a page, and its maximum |
-| `pagination.more` | path of a boolean. The list ends when it is not `true` |
+| `pagination.more` | path of a boolean. The list ends when it is not `true`, or not `false` for `!path` |
 
 The header `Content-Type` of a `content` file can be a field or a constant. A body in JSON can have another JSON type as a constant.
 
@@ -185,7 +185,7 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 
 An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
 
-A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`.
+A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`.
 
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
 

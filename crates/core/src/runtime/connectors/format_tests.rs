@@ -257,6 +257,21 @@ async fn each_login_puts_the_credentials_at_its_place() {
         refused(json!([{"type": "oauth2", "label": "K", "tokenUrl": "https://api.example.com/t", "scopes": []}]))
             .contains("authorizeUrl")
     );
+    let client = json!([{"type": "client", "label": "K", "tokenUrl": "https://api.example.com/t", "scopes": [], "tokenHeader": "Authorization"}]);
+    assert!(refused(client).contains("`Authorization`"));
+}
+
+#[tokio::test]
+async fn a_client_token_can_be_in_its_own_header() {
+    let mock = Mock::start().await;
+    let login = json!([{"type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [], "tokenHeader": "X-Token"}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.auth = "client";
+    case.credentials = json!({"clientId": "ID", "clientSecret": "SECRET-2"});
+    mock.reply(200, vec![], json!({"access_token": "T1", "expires_in": 3600})).reply(200, vec![], json!({}));
+    case.run(&mock).await.unwrap();
+    let calls = mock.calls();
+    assert_eq!((calls[1].auth(), calls[1].headers["x-token"].to_str().unwrap()), ("", "T1"));
 }
 
 #[tokio::test]
@@ -462,6 +477,12 @@ async fn each_kind_of_page_gives_the_whole_list() {
     let more = |list: Value, more: bool| json!({"items": list, "more": more});
     let (result, calls) = pages(offset, vec![more(json!([1, 2]), true), more(json!([3]), false)]).await;
     assert_eq!((result.unwrap(), calls), (json!([1, 2, 3]), vec!["?size=2".into(), "?size=2&skip=2".into()]));
+
+    // A full page can be the last one.
+    let offset = json!({"next": {"offset": {"param": "skip"}}, "sizeParam": "size", "maxSize": 2, "more": "!last"});
+    let last = |list: Value, last: bool| json!({"items": list, "last": last});
+    let (result, calls) = pages(offset, vec![last(json!([1, 2]), false), last(json!([3, 4]), true)]).await;
+    assert_eq!((result.unwrap(), calls.len()), (json!([1, 2, 3, 4]), 2));
 
     let last = json!({"next": {"last": {"param": "after", "path": "user.id"}}, "sizeParam": "size", "maxSize": 2});
     let user = |id: u64| json!({"user": {"id": id}});
