@@ -260,3 +260,52 @@ def test_each_selection_of_the_catalog_has_its_files():
             manifest, cases = gen.make(selection, [])
             assert gen.dump(manifest) + "\n" == (gen.CATALOG / f"{id_}.json").read_text()
             assert gen.dump(cases) + "\n" == (gen.CATALOG / "cases" / f"{id_}.json").read_text()
+
+
+def test_a_specification_in_many_files_is_one_document():
+    files = {
+        "https://example.com/api/main.json": {
+            "openapi": "3.0.0",
+            "paths": {"/a": {"$ref": "sub/a.json#/item"}, "/b": {"get": {"responses": {"$ref": "#/common"}}}},
+            "common": {"200": {}},
+        },
+        "https://example.com/api/sub/a.json": {
+            "item": {"get": {"parameters": [{"$ref": "#/size"}, {"$ref": "../main.json#/common"}]}},
+            "size": {"name": "size", "in": "query", "schema": {"$ref": "b.json"}},
+        },
+        "https://example.com/api/sub/b.json": {"type": "integer"},
+    }
+    doc = gen.bundle("https://example.com/api/main.json", lambda url: json.dumps(files[url]).encode())
+    spec = gen.Spec(doc)
+    _, item, operation = spec.find("GET", "/a")
+    assert item["get"]["parameters"][1] == {"$ref": "#/common"}
+    operation["parameters"].pop()
+    schema, _ = spec.parameters(item, operation)[("query", "size")]
+    assert spec.kinds(schema) == {"number"}
+    files["https://example.com/api/sub/b.json"] = {"$ref": "https://evil.example/x.json"}
+    with pytest.raises(gen.Problem, match="another server"):
+        gen.bundle("https://example.com/api/main.json", lambda url: json.dumps(files[url]).encode())
+
+
+def test_an_operation_of_the_documentation_does_not_use_the_specification():
+    selection = {
+        "id": "example", "name": "Example", "hosts": ["api.example.com"], "baseUrl": "https://api.example.com",
+        "logins": [{"type": "none", "label": "No login"}], "spec": [{"url": "https://example.com/a.json", "license": "MIT"}],
+        "source": [{"url": "https://example.com/docs", "license": "MIT"}],
+        "operations": [{"item.list": "docs:GET /items", "name": "List", "fields": {"size": "Size <number>"}}],
+    }
+    spec = gen.Spec({"openapi": "3.0.0", "servers": [{"url": "https://api.example.com"}], "paths": {}})
+    manifest, _ = gen.make(json.loads(json.dumps(selection)), [spec])
+    assert manifest["operations"][0]["fields"] == [{"name": "size", "label": "Size", "in": "query", "type": "number"}]
+    selection["operations"][0]["item.list"] = "GET /items"
+    with pytest.raises(gen.Problem):
+        gen.make(selection, [spec])
+
+
+def test_a_query_parameter_that_is_json_is_not_exploded():
+    schema = {"type": "object", "properties": {"start": {"type": "string"}}}
+    spec = gen.Spec({"openapi": "3.0.0", "paths": {}})
+    exploded = {"parameters": [{"name": "dates", "in": "query", "schema": schema}]}
+    assert list(spec.parameters({}, exploded)) == [("query", "start")]
+    text = {"parameters": [{"name": "dates", "in": "query", "content": {"application/json": {"schema": schema}}}]}
+    assert list(spec.parameters({}, text)) == [("query", "dates")]

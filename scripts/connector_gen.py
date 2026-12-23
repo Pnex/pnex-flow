@@ -196,7 +196,9 @@ class Spec:
             required = bool(p.get("required")) or p["in"] == "path"
             known, needed, free = self.properties(schema)
             # The default style: each property of the object is a parameter, and the object has no name.
-            if p["in"] == "query" and known and not free and p.get("style", "form") == "form" and p.get("explode", True):
+            # With `content` in place of `schema`, the value is one JSON text.
+            exploded = "content" not in p and p.get("style", "form") == "form" and p.get("explode", True)
+            if p["in"] == "query" and known and not free and exploded:
                 out.update({("query", name): (value, required and name in needed) for name, value in known.items()})
             else:
                 out[(p["in"], p["name"])] = (schema, required)
@@ -397,8 +399,45 @@ def embedded(text):
     raise Problem("no OpenAPI document in the page")
 
 
+def bundle(url, load):
+    """One document from a specification in many files. `load` gives the text of a URL.
+
+    A file `b.yaml` comes to `#/x-files/b.yaml`, and each `$ref` to it changes with it. The files
+    must be on the server of the first one.
+    """
+    root, files, waiting = urllib.parse.urljoin(url, "."), {}, [url]
+
+    def local(ref, base):
+        file, _, pointer = ref.partition("#")
+        target = urllib.parse.urljoin(base, file) if file else base
+        if urllib.parse.urlsplit(target)[:2] != urllib.parse.urlsplit(url)[:2]:
+            raise Problem(f"the reference `{ref}` is on another server")
+        if target not in files and target not in waiting:
+            waiting.append(target)
+        name = target.removeprefix(root).replace("~", "~0").replace("/", "~1")
+        return "#" + pointer if target == url else f"#/x-files/{name}{pointer}"
+
+    def walk(node, base):
+        if isinstance(node, list):
+            return [walk(item, base) for item in node]
+        if not isinstance(node, dict):
+            return node
+        return {k: local(v, base) if k == "$ref" and isinstance(v, str) else walk(v, base) for k, v in node.items()}
+
+    while waiting:
+        base = waiting[0]
+        files[base] = None
+        files[base] = walk(parse(load(base).decode("utf-8"), base), base)
+        waiting.remove(base)
+    doc = files.pop(url)
+    return {**doc, "x-files": {name.removeprefix(root): files[name] for name in sorted(files)}}
+
+
 def read_document(path):
-    text = path.read_text(encoding="utf-8")
+    return parse(path.read_text(encoding="utf-8"), path.name)
+
+
+def parse(text, name):
     if text.lstrip()[:9].lower() in ("<!doctype", "<html"):
         return embedded(text)
     try:
@@ -410,7 +449,7 @@ def read_document(path):
         # booleans in full stay text.
         return yaml.load(text, Loader=TextLoader)
     except yaml.YAMLError as e:
-        raise Problem(f"{path.name}: {e}") from e
+        raise Problem(f"{name}: {e}") from e
 
 
 class TextLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
@@ -434,7 +473,13 @@ def specs_of(selection, lock=None):
         name = hashlib.sha256("\n".join(urls).encode()).hexdigest()[:16]
         path = CACHE / f"{selection['id']}-{name}"
         if not path.exists():
-            text = introspect(urls[0]) if entry.get("graphql") == "introspect" else b"\n".join(map(download, urls))
+            if entry.get("graphql") == "introspect":
+                text = introspect(urls[0])
+            elif entry.get("files"):
+                # The specification refers to other files.
+                text = json.dumps(bundle(urls[0], download), ensure_ascii=False).encode()
+            else:
+                text = b"\n".join(map(download, urls))
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(text)
         if entry.get("graphql"):
@@ -635,7 +680,7 @@ def make_case(manifest, operation, shapes):
     kind = operation.get("bodyType", manifest.get("bodyType", "json"))
     if content is not None:
         case["content"] = content
-    elif has_body and (body or operation["method"] != "DELETE"):
+    elif has_body and kind != "none" and (body or operation["method"] != "DELETE"):
         if kind == "form":
             case["form"] = [pair for name, value in body.items() for pair in form_pairs(name, value)]
         elif kind == "multipart":
@@ -721,7 +766,7 @@ def make_operation(selection, specs, manifest, given):
     given = dict(given)
     (id_, call), *_ = given.items()
     del given[id_]
-    match = re.match(r"^(?:(\d+):)?([A-Z]+) (/\S*)$", str(call))
+    match = re.match(r"^(?:(\d+|docs):)?([A-Z]+) (/\S*)$", str(call))
     if not match:
         raise Problem(f"operation `{id_}`: `{call}` is not `METHOD /path`")
     method, path = match[2], match[3]
@@ -729,7 +774,8 @@ def make_operation(selection, specs, manifest, given):
     specs = [spec for spec in specs if not isinstance(spec, GraphQl)]
     try:
         found = spec = None
-        candidates = [specs[int(match[1])]] if match[1] else specs
+        # `docs:` is an operation that only the documentation has. The specification has the others.
+        candidates = [] if match[1] == "docs" else [specs[int(match[1])]] if match[1] else specs
         for spec in candidates:
             found = spec.find(method, path)
             if found:
@@ -752,7 +798,9 @@ def make_operation(selection, specs, manifest, given):
         operation = {"id": id_, "name": given.pop("name"), "method": method, "path": full}
         fields, shapes = [], []
         for key, text in (given.pop("fields", None) or {}).items():
-            field, shape = make_field(spec if found else None, found, method, path, key, text, given.get("bodyType"))
+            # As the pages, a header can be in the documentation only.
+            known = None if key in selection.get("documented", []) else found
+            field, shape = make_field(spec if known else None, known, method, path, key, text, given.get("bodyType"))
             if field["in"] == "path" and field["name"] != key:
                 operation["path"] = operation["path"].replace(f"{{{key}}}", f"{{{field['name']}}}")
             fields.append(field)
@@ -929,6 +977,7 @@ def look(source, text):
 
 
 LOGINS = {
+    "none": "-", "session": "password",
     "bearer": "token", "path": "token", "header": "key", "query": "key", "body": "key", "jwt": "key", "aws": "AWS access key", "basic": "user and password",
     "oauth2": "OAuth2", "client": "OAuth2 client",
 }  # fmt: skip
