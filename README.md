@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://github.com/Pnex/pnex-flow/actions/workflows/CICD.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Pnex/pnex-flow/CICD.yml?branch=main"></a>
-  <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.88-orange?logo=rust"></a>
+  <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.89-orange?logo=rust"></a>
   <a href="#compatibility"><img alt="Compatible with Node-RED 5.0.12" src="https://img.shields.io/badge/compatible%20with-Node--RED%205.0.12-blue"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
@@ -113,7 +113,7 @@ Without a command, `pnex-flow` runs with the default options. To set the options
 
 `pnex-flow --help` lists all commands. The configuration file is `pnex-flow.toml`.
 
-Build requirements: Rust 1.88 and Node.js 22.9 or later (to build the Node-RED editor). The App is in the downloads. In a build from the source, run `task ui` before `cargo build` to include it. Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
+Build requirements: Rust 1.89 and Node.js 22.9 or later (to build the Node-RED editor). The App is in the downloads. In a build from the source, run `task ui` before `cargo build` to include it. Targets: `x86_64` Linux and Windows, `aarch64` and `armv7` Linux.
 
 ## Compatibility
 
