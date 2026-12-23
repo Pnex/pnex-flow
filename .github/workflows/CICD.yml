@@ -252,8 +252,17 @@ jobs:
         env:
           PYTHON_SYS_EXECUTABLE: ${{ env.PYTHON_SYS_EXECUTABLE }}
 
+      - name: Start the servers of the database and mail tests
+        run: |
+          node-plugins/pnex-flow-nodes-data/tests/servers.sh up
+          sed 's/^export //' target/pnex-c2/env >> "$GITHUB_ENV"
+
       - name: Run Rust tests
         run: cargo test --workspace --no-fail-fast --features full --target ${{ matrix.target }} --profile ci
+
+      - name: Stop the servers of the tests
+        if: always()
+        run: node-plugins/pnex-flow-nodes-data/tests/servers.sh down
 
       - name: Run Python tests
         env:
