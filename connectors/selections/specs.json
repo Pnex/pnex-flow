@@ -759,6 +759,22 @@
    "version": "master"
   }
  ],
+ "quay": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3a87868699852708047f250cbeec55b2068fd32c83dad7588b6f04a35d0cb05f",
+   "url": "https://quay.io/api/v1/discovery",
+   "version": "v1"
+  }
+ ],
+ "render": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d32aa9a19a04490a39ffb9976e2d6bfc8caf7c486b58300dc684970afcc26c36",
+   "url": "https://api-docs.render.com/openapi/render-public-api-1.json",
+   "version": "1.0.0"
+  }
+ ],
  "resend": [
   {
    "date": "2026-12-23",
@@ -817,6 +833,22 @@
    "sha256": "1b179c4d065507f36b5af75ddf4a3250c83358d1e5b3da9b28fd0f1ae573a33c",
    "url": "https://shopify.dev/admin-graphql-direct-proxy/2026-10",
    "version": "GraphQL"
+  }
+ ],
+ "shortcut": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ea9191f306a11fccc41e86b49c760225b491c612e9deb8c962130433e89cb4dd",
+   "url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json",
+   "version": "3.0"
+  }
+ ],
+ "snyk": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c02a50235cc7a3a2e989e370b4ac7fb4f0210f9850455d5482f654250e23b5a2",
+   "url": "https://api.snyk.io/rest/openapi/2024-10-15",
+   "version": "REST"
   }
  ],
  "spotify": [

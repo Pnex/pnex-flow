@@ -1,0 +1,111 @@
+[
+  {
+    "operation": "org.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "slug": {"type": "str", "value": "slug é&1"}},
+    "method": "GET",
+    "path": "/rest/orgs",
+    "query": [["version", "2024-10-15"], ["limit", "100"], ["name", "name é&1"], ["slug", "slug é&1"]]
+  },
+  {
+    "operation": "issue.list",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "effective_severity_level": {"type": "str", "value": "effective_severity_level é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "type": {"type": "str", "value": "package_vulnerability"},
+      "scan_item_id": {"type": "str", "value": "scan_item_id é&1"},
+      "scan_item_type": {"type": "str", "value": "project"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/issues",
+    "query": [
+      ["version", "2024-10-15"],
+      ["limit", "100"],
+      ["effective_severity_level", "effective_severity_level é&1"],
+      ["status", "status é&1"],
+      ["type", "package_vulnerability"],
+      ["scan_item.id", "scan_item_id é&1"],
+      ["scan_item.type", "project"],
+      ["created_after", "created_after é&1"],
+      ["updated_after", "updated_after é&1"]
+    ]
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"org": {"type": "str", "value": "org é&1"}, "issue_id": {"type": "str", "value": "issue_id é&1"}},
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/issues/issue_id%20%C3%A9%261",
+    "query": [["version", "2024-10-15"]]
+  },
+  {
+    "operation": "project.list",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "names": {"type": "str", "value": "names é&1"},
+      "target_id": {"type": "str", "value": "target_id é&1"},
+      "origins": {"type": "str", "value": "origins é&1"},
+      "types": {"type": "str", "value": "types é&1"},
+      "issue_counts": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/projects",
+    "query": [
+      ["version", "2024-10-15"],
+      ["limit", "100"],
+      ["names", "names é&1"],
+      ["target_id", "target_id é&1"],
+      ["origins", "origins é&1"],
+      ["types", "types é&1"],
+      ["meta.latest_issue_counts", "true"]
+    ]
+  },
+  {
+    "operation": "project.get",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "issue_counts": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/projects/project_id%20%C3%A9%261",
+    "query": [["version", "2024-10-15"], ["meta.latest_issue_counts", "true"]]
+  },
+  {
+    "operation": "target.list",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "display_name": {"type": "str", "value": "display_name é&1"},
+      "url": {"type": "str", "value": "url é&1"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/targets",
+    "query": [["version", "2024-10-15"], ["limit", "100"], ["display_name", "display_name é&1"], ["url", "url é&1"]]
+  },
+  {
+    "operation": "member.list",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "role_name": {"type": "str", "value": "role_name é&1"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/memberships",
+    "query": [["version", "2024-10-15"], ["limit", "100"], ["email", "email é&1"], ["role_name", "role_name é&1"]]
+  },
+  {
+    "operation": "log.search",
+    "fields": {
+      "org": {"type": "str", "value": "org é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "events": {"type": "str", "value": "events é&1"},
+      "sort_order": {"type": "str", "value": "ASC"}
+    },
+    "method": "GET",
+    "path": "/rest/orgs/org%20%C3%A9%261/audit_logs/search",
+    "query": [["version", "2024-10-15"], ["size", "100"], ["from", "from é&1"], ["to", "to é&1"], ["events", "events é&1"], ["sort_order", "ASC"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/rest/self", "query": [["version", "2024-10-15"]]}
+]

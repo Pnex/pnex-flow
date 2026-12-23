@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-131 services, 1364 Operations.
+135 services, 1414 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -122,14 +122,18 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Postmark | `postmark` | key | `email.send`, `email.template`, `message.list`, `bounce.list`, `stats.get` | - | specification, 2026-12-23 |
 | Pushbullet | `pushbullet` | key | `push.note`, `push.link`, `push.list`, `push.dismiss`, `push.delete`, `device.list`, `user.me` | - | documentation |
 | Qdrant | `qdrant` | key | `point.query`, `point.upsert`, `point.get`, `point.scroll`, `point.count`, `point.delete`, `collection.create`, `collection.get`, `collection.list` | - | specification, 2026-12-23 |
+| Quay | `quay` | token | `repository.list`, `repository.get`, `repository.create`, `repository.update`, `repository.delete`, `tag.list`, `tag.update`, `tag.delete`, `image.security`, `build.start`, `build.list`, `user.me` | - | specification, 2026-12-23 |
 | Raindrop.io | `raindrop` | token | `bookmark.create`, `bookmark.get`, `bookmark.update`, `bookmark.delete`, `bookmark.list`, `collection.list`, `collection.nested`, `collection.create`, `collection.delete`, `tag.list` | - | documentation |
 | Readwise | `readwise` | key | `highlight.create`, `highlight.get`, `highlight.update`, `highlight.delete`, `highlight.list`, `highlight.export`, `highlight.tag`, `book.list`, `review.get`, `document.save`, `document.list`, `document.update`, `document.delete` | - | documentation |
+| Render | `render` | token | `service.list`, `service.get`, `service.restart`, `service.suspend`, `service.resume`, `service.scale`, `deploy.create`, `deploy.list`, `deploy.get`, `deploy.cancel`, `variable.list`, `variable.put`, `variable.delete`, `job.create`, `log.list`, `workspace.list` | - | specification, 2026-12-23 |
 | Resend | `resend` | token | `email.send`, `email.get`, `email.list`, `contact.create`, `contact.list`, `domain.list` | - | specification, 2026-12-23 |
 | Rocket.Chat | `rocket-chat` | key | `message.send`, `message.update`, `message.delete`, `message.get`, `message.react`, `message.search`, `channel.list`, `channel.get`, `channel.create`, `channel.invite`, `user.list`, `user.get`, `user.create`, `user.status` | - | specification, 2026-12-23 |
 | SendGrid | `sendgrid` | token | `mail.send`, `mail.template` | - | specification, 2026-12-23 |
 | Sentry | `sentry` | token | `issue.list`, `issue.get`, `issue.update`, `issue.events`, `event.list`, `project.list`, `release.create`, `release.list`, `deploy.create` | - | specification, 2026-12-23 |
 | Microsoft SharePoint | `sharepoint` | OAuth2 | `site.search`, `site.get`, `list.list`, `column.list`, `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `drive.list` | - | specification, 2026-12-23 |
 | Shopify | `shopify` | OAuth2 client, key | `product.list`, `product.get`, `product.create`, `product.update`, `order.list`, `order.get`, `order.update`, `customer.list`, `customer.create`, `customer.update`, `location.list` | - | specification, 2026-12-23 |
+| Shortcut | `shortcut` | key | `story.create`, `story.get`, `story.update`, `story.delete`, `story.search`, `comment.create`, `comment.list`, `epic.create`, `epic.list`, `iteration.create`, `iteration.list`, `workflow.list`, `member.list` | - | specification, 2026-12-23 |
+| Snyk | `snyk` | key | `org.list`, `issue.list`, `issue.get`, `project.list`, `project.get`, `target.list`, `member.list`, `log.search`, `user.me` | - | specification, 2026-12-23 |
 | Spotify | `spotify` | OAuth2 | `player.get`, `player.play`, `player.pause`, `player.next`, `player.queue`, `player.devices`, `catalog.search`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create` | - | specification, 2026-12-23 |
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |
 | Statuspage | `statuspage` | key | `incident.create`, `incident.update`, `incident.get`, `incident.list`, `incident.unresolved`, `incident.delete`, `component.list`, `component.create`, `component.update`, `subscriber.create`, `subscriber.delete`, `page.list` | - | specification, 2026-12-23 |

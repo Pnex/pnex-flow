@@ -1,0 +1,171 @@
+[
+  {
+    "operation": "service.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "region": {"type": "str", "value": "region é&1"},
+      "suspended": {"type": "str", "value": "suspended é&1"},
+      "ownerId": {"type": "str", "value": "ownerId é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/services",
+    "query": [
+      ["name", "name é&1"],
+      ["type", "type é&1"],
+      ["region", "region é&1"],
+      ["suspended", "suspended é&1"],
+      ["ownerId", "ownerId é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "service.get",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}},
+    "method": "GET",
+    "path": "/v1/services/serviceId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "service.restart",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}},
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/restart",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "service.suspend",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}},
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/suspend",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "service.resume",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}},
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/resume",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "service.scale",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}, "numInstances": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/scale",
+    "query": [],
+    "body": {"numInstances": 7}
+  },
+  {
+    "operation": "deploy.create",
+    "fields": {
+      "serviceId": {"type": "str", "value": "serviceId é&1"},
+      "commitId": {"type": "str", "value": "commitId é&1"},
+      "imageUrl": {"type": "str", "value": "imageUrl é&1"},
+      "clearCache": {"type": "str", "value": "clear"},
+      "deployMode": {"type": "str", "value": "deploy_only"}
+    },
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/deploys",
+    "query": [],
+    "body": {"commitId": "commitId é&1", "imageUrl": "imageUrl é&1", "clearCache": "clear", "deployMode": "deploy_only"}
+  },
+  {
+    "operation": "deploy.list",
+    "fields": {
+      "serviceId": {"type": "str", "value": "serviceId é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "createdAfter": {"type": "str", "value": "createdAfter é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/services/serviceId%20%C3%A9%261/deploys",
+    "query": [["status", "status é&1"], ["createdAfter", "createdAfter é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "deploy.get",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}, "deployId": {"type": "str", "value": "deployId é&1"}},
+    "method": "GET",
+    "path": "/v1/services/serviceId%20%C3%A9%261/deploys/deployId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "deploy.cancel",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}, "deployId": {"type": "str", "value": "deployId é&1"}},
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/deploys/deployId%20%C3%A9%261/cancel",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "variable.list",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}},
+    "method": "GET",
+    "path": "/v1/services/serviceId%20%C3%A9%261/env-vars",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "variable.put",
+    "fields": {
+      "serviceId": {"type": "str", "value": "serviceId é&1"},
+      "envVarKey": {"type": "str", "value": "envVarKey é&1"},
+      "value": {"type": "str", "value": "value é&1"}
+    },
+    "method": "PUT",
+    "path": "/v1/services/serviceId%20%C3%A9%261/env-vars/envVarKey%20%C3%A9%261",
+    "query": [],
+    "body": {"value": "value é&1"}
+  },
+  {
+    "operation": "variable.delete",
+    "fields": {"serviceId": {"type": "str", "value": "serviceId é&1"}, "envVarKey": {"type": "str", "value": "envVarKey é&1"}},
+    "method": "DELETE",
+    "path": "/v1/services/serviceId%20%C3%A9%261/env-vars/envVarKey%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "job.create",
+    "fields": {
+      "serviceId": {"type": "str", "value": "serviceId é&1"},
+      "startCommand": {"type": "str", "value": "startCommand é&1"},
+      "planId": {"type": "str", "value": "planId é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/services/serviceId%20%C3%A9%261/jobs",
+    "query": [],
+    "body": {"startCommand": "startCommand é&1", "planId": "planId é&1"}
+  },
+  {
+    "operation": "log.list",
+    "fields": {
+      "ownerId": {"type": "str", "value": "ownerId é&1"},
+      "resource": {"type": "str", "value": "resource é&1"},
+      "startTime": {"type": "str", "value": "startTime é&1"},
+      "endTime": {"type": "str", "value": "endTime é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "level": {"type": "str", "value": "level é&1"},
+      "direction": {"type": "str", "value": "forward"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/logs",
+    "query": [
+      ["ownerId", "ownerId é&1"],
+      ["resource", "resource é&1"],
+      ["startTime", "startTime é&1"],
+      ["endTime", "endTime é&1"],
+      ["text", "text é&1"],
+      ["level", "level é&1"],
+      ["direction", "forward"],
+      ["limit", "7"]
+    ]
+  },
+  {
+    "operation": "workspace.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v1/owners",
+    "query": [["name", "name é&1"], ["limit", "1"]]
+  }
+]
