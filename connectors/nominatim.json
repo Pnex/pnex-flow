@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "nominatim",
+  "name": "Nominatim",
+  "info": "Finds the place of an address, and the address of a place, with a Nominatim server and the data of OpenStreetMap.\n\nUse a server of your own, or the one of a provider. The usage policy of the public server `nominatim.openstreetmap.org` does not permit a use from a low-code tool, so do not enter its address. The data have the license ODbL: show \"© OpenStreetMap contributors\" with the results.",
+  "source": [
+    {
+      "url": "https://nominatim.org/release-docs/latest/api/Search/",
+      "license": "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"
+    },
+    {
+      "url": "https://nominatim.org/release-docs/latest/api/Reverse/",
+      "license": "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"
+    },
+    {
+      "url": "https://nominatim.org/release-docs/latest/api/Lookup/",
+      "license": "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"
+    },
+    {
+      "url": "https://nominatim.org/release-docs/latest/api/Status/",
+      "license": "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"
+    },
+    {
+      "url": "https://operations.osmfoundation.org/policies/nominatim/",
+      "license": "OSMF Terms of Use, https://osmfoundation.org/wiki/Terms_of_Use"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://nominatim.example.com", "server": true}],
+  "color": "#c8e6c0",
+  "icon": "white-globe.svg",
+  "logins": [{"type": "none", "label": "No login"}],
+  "operations": [
+    {
+      "id": "place.search",
+      "name": "Find an address",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Address", "in": "query", "key": "q", "required": true, "placeholder": "10 Downing Street, London"},
+        {"name": "count", "label": "Maximum number (10)", "in": "query", "key": "limit", "type": "number"},
+        {"name": "countrycodes", "label": "Countries", "in": "query", "placeholder": "fr,be"},
+        {"name": "details", "label": "With the parts of the address", "in": "query", "key": "addressdetails", "options": ["0", "1"]},
+        {"name": "language", "label": "Languages", "in": "query", "key": "accept-language", "placeholder": "fr,en"},
+        {"name": "viewbox", "label": "Area", "in": "query", "placeholder": "x1,y1,x2,y2"},
+        {"name": "bounded", "label": "Only in the area", "in": "query", "options": ["0", "1"]},
+        {"name": "layer", "label": "Layers", "in": "query", "placeholder": "address,poi"}
+      ],
+      "query": {"format": "jsonv2"}
+    },
+    {
+      "id": "place.searchParts",
+      "name": "Find an address from its parts",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "street", "label": "House number and street", "in": "query"},
+        {"name": "city", "label": "City", "in": "query"},
+        {"name": "county", "label": "County", "in": "query"},
+        {"name": "state", "label": "State", "in": "query"},
+        {"name": "country", "label": "Country", "in": "query"},
+        {"name": "postalcode", "label": "Postal code", "in": "query"},
+        {"name": "count", "label": "Maximum number (10)", "in": "query", "key": "limit", "type": "number"},
+        {"name": "details", "label": "With the parts of the address", "in": "query", "key": "addressdetails", "options": ["0", "1"]},
+        {"name": "language", "label": "Languages", "in": "query", "key": "accept-language", "placeholder": "fr,en"}
+      ],
+      "query": {"format": "jsonv2"}
+    },
+    {
+      "id": "place.reverse",
+      "name": "Find the address of a place",
+      "method": "GET",
+      "path": "/reverse",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.8584"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.2945"},
+        {"name": "zoom", "label": "Level of detail, 3 to 18", "in": "query", "type": "number"},
+        {"name": "language", "label": "Languages", "in": "query", "key": "accept-language", "placeholder": "fr,en"},
+        {"name": "layer", "label": "Layers", "in": "query", "placeholder": "address,poi"}
+      ],
+      "query": {"format": "jsonv2"}
+    },
+    {
+      "id": "place.lookup",
+      "name": "Get objects of OpenStreetMap by their ids",
+      "method": "GET",
+      "path": "/lookup",
+      "fields": [
+        {"name": "osm_ids", "label": "Ids", "in": "query", "required": true, "placeholder": "R146656,W50637691"},
+        {"name": "details", "label": "With the parts of the address", "in": "query", "key": "addressdetails", "options": ["0", "1"]},
+        {"name": "language", "label": "Languages", "in": "query", "key": "accept-language", "placeholder": "fr,en"}
+      ],
+      "query": {"format": "jsonv2"}
+    },
+    {
+      "id": "server.status",
+      "name": "Get the state of the server",
+      "method": "GET",
+      "path": "/status",
+      "fields": [],
+      "query": {"format": "json"}
+    }
+  ]
+}

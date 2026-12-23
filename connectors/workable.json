@@ -1,0 +1,189 @@
+{
+  "format": 1,
+  "id": "workable",
+  "name": "Workable",
+  "info": "Works with the jobs, the candidates and the employees of Workable.\n\nMake an access token in `Settings`, `Integrations`, `Apps`. The account is the first part of the address `example.workable.com`. The operations that change a candidate need the id of a member: use \"List the members\".",
+  "hosts": ["{subdomain}.workable.com", "www.workable.com"],
+  "baseUrl": "https://{subdomain}.workable.com/spi/v3",
+  "settings": [{"name": "subdomain", "label": "Account", "placeholder": "example"}],
+  "color": "#b7e4d8",
+  "icon": "file.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error"},
+  "source": [
+    {"url": "https://workable.readme.io/reference/jobs", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/jobsshortcode", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/job-stages", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/job-candidates-index", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/job-candidates-show", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/job-candidates-create", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/comment-on-candidate", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/move-candidate", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/disqualify-candidate", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/members", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/events", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/employees", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/departments", "license": "Workable Terms, https://www.workable.com/terms"},
+    {"url": "https://workable.readme.io/reference/requisitions", "license": "Workable Terms, https://www.workable.com/terms"}
+  ],
+  "operations": [
+    {
+      "id": "job.list",
+      "name": "List the jobs",
+      "method": "GET",
+      "path": "/jobs",
+      "fields": [
+        {"name": "state", "label": "State", "in": "query", "placeholder": "published"},
+        {"name": "updated_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "include_fields", "label": "More properties", "in": "query", "placeholder": "description,requirements"}
+      ],
+      "result": "jobs",
+      "pagination": {"next": {"url": "paging.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "job.get",
+      "name": "Get a job",
+      "method": "GET",
+      "path": "/jobs/{job}",
+      "fields": [{"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "GROOV003"}]
+    },
+    {
+      "id": "job.stages",
+      "name": "List the stages of a job",
+      "method": "GET",
+      "path": "/jobs/{job}/stages",
+      "fields": [{"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "GROOV003"}],
+      "result": "stages"
+    },
+    {
+      "id": "candidate.list",
+      "name": "List the candidates",
+      "method": "GET",
+      "path": "/candidates",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "job", "label": "Job", "in": "query", "key": "shortcode", "placeholder": "GROOV003"},
+        {"name": "stage", "label": "Stage", "in": "query"},
+        {"name": "created_after", "label": "Created after", "in": "query"},
+        {"name": "updated_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "result": "candidates",
+      "pagination": {"next": {"url": "paging.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "candidate.get",
+      "name": "Get a candidate",
+      "method": "GET",
+      "path": "/candidates/{id}",
+      "fields": [{"name": "id", "label": "Candidate id", "in": "path", "required": true}],
+      "result": "candidate"
+    },
+    {
+      "id": "candidate.create",
+      "name": "Add a candidate to a job",
+      "method": "POST",
+      "path": "/jobs/{job}/candidates",
+      "fields": [
+        {"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "GROOV003"},
+        {"name": "stage", "label": "Stage", "in": "query"},
+        {
+          "name": "candidate",
+          "label": "Candidate",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"name\":\"Ann Example\",\"email\":\"ann@example.com\"}"
+        },
+        {"name": "sourced", "label": "The company found this person", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "candidate.comment",
+      "name": "Write a comment on a candidate",
+      "method": "POST",
+      "path": "/candidates/{id}/comments",
+      "fields": [
+        {"name": "id", "label": "Candidate id", "in": "path", "required": true},
+        {"name": "member_id", "label": "Member id", "in": "body", "required": true},
+        {"name": "comment_body", "label": "Text", "in": "body", "key": "comment.body", "required": true}
+      ]
+    },
+    {
+      "id": "candidate.move",
+      "name": "Move a candidate to a stage",
+      "method": "POST",
+      "path": "/candidates/{id}/move",
+      "fields": [
+        {"name": "id", "label": "Candidate id", "in": "path", "required": true},
+        {"name": "member_id", "label": "Member id", "in": "body", "required": true},
+        {"name": "target_stage", "label": "Stage", "in": "body"}
+      ]
+    },
+    {
+      "id": "candidate.disqualify",
+      "name": "Disqualify a candidate",
+      "method": "POST",
+      "path": "/candidates/{id}/disqualify",
+      "fields": [
+        {"name": "id", "label": "Candidate id", "in": "path", "required": true},
+        {"name": "member_id", "label": "Member id", "in": "body", "required": true},
+        {"name": "disqualify_reason_id", "label": "Reason id", "in": "body"},
+        {"name": "disqualify_note", "label": "Text", "in": "body"},
+        {"name": "withdrew", "label": "The candidate withdrew", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "member.list",
+      "name": "List the members",
+      "method": "GET",
+      "path": "/members",
+      "fields": [
+        {"name": "role", "label": "Role", "in": "query"},
+        {"name": "job", "label": "Job", "in": "query", "key": "shortcode", "placeholder": "GROOV003"},
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number"}
+      ],
+      "result": "members"
+    },
+    {
+      "id": "event.list",
+      "name": "List the interviews and the calls",
+      "method": "GET",
+      "path": "/events",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "interview"},
+        {"name": "start_date", "label": "After", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "end_date", "label": "Before", "in": "query"},
+        {"name": "candidate_id", "label": "Candidate id", "in": "query"},
+        {"name": "include_cancelled", "label": "With the cancelled ones", "in": "query", "type": "boolean"},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number"}
+      ],
+      "result": "events"
+    },
+    {
+      "id": "employee.list",
+      "name": "List the employees",
+      "method": "GET",
+      "path": "/employees",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query"},
+        {"name": "order_by", "label": "Sort by", "in": "query", "options": ["division", "department"]},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number"},
+        {"name": "offset", "label": "Start after", "in": "query", "type": "number"}
+      ],
+      "result": "employees"
+    },
+    {"id": "department.list", "name": "List the departments", "method": "GET", "path": "/departments", "fields": []},
+    {
+      "id": "requisition.list",
+      "name": "List the requisitions",
+      "method": "GET",
+      "path": "/requisitions",
+      "fields": [
+        {"name": "state", "label": "State", "in": "query"},
+        {"name": "updated_after", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "result": "requisitions",
+      "pagination": {"next": {"url": "paging.next"}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

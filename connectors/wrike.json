@@ -1,0 +1,315 @@
+{
+  "format": 1,
+  "id": "wrike",
+  "name": "Wrike",
+  "info": "Works with the tasks, the folders and the time entries of Wrike.\n\nMake a permanent access token on the page `Apps & Integrations`, `API`. The server is the first part of the address of your account, for example `app-eu` for an account in Europe.",
+  "source": [
+    {
+      "url": "https://developers.wrike.com/reference/gettasksempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getfolderssingletasks",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/gettasksmulti",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/postfolderssingletasks",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/puttaskssingle",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/deletetaskssingle",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/gettaskssinglecomments",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/posttaskssinglecomments",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/gettaskssingletimelogs",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/posttaskssingletimelogs",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getfoldersempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/postfolderssinglefolders",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getspacesempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getcontactsempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getworkflowsempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/reference/getcustomfieldsempty",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    },
+    {
+      "url": "https://developers.wrike.com/docs/oauth-20-authorization",
+      "license": "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"
+    }
+  ],
+  "hosts": ["{server}.wrike.com"],
+  "baseUrl": "https://{server}.wrike.com/api/v4",
+  "settings": [{"name": "server", "label": "Server", "options": ["www", "app-eu", "app-us2"], "default": "www"}],
+  "color": "#c8e6c0",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "Permanent access token"}],
+  "errors": {"message": "errorDescription"},
+  "operations": [
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/tasks",
+      "fields": [
+        {"name": "title", "label": "Text in the title", "in": "query"},
+        {"name": "importance", "label": "Importance", "in": "query", "options": ["High", "Low", "Normal"]},
+        {"name": "permalink", "label": "Address of the task", "in": "query"},
+        {
+          "name": "sortField",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "Status",
+            "Importance",
+            "UpdatedDate",
+            "CreatedDate",
+            "Title",
+            "StartFinishInterval",
+            "DueDate",
+            "LastAccessDate",
+            "CompletedDate"
+          ]
+        },
+        {"name": "sortOrder", "label": "Order", "in": "query", "options": ["Asc", "Desc"]},
+        {"name": "responsibles", "label": "Persons in charge", "in": "query", "placeholder": "[\"KUAAAAAA\"]"},
+        {"name": "status", "label": "Statuses", "in": "query", "placeholder": "[\"Active\"]"},
+        {"name": "fields", "label": "More properties", "in": "query", "placeholder": "[\"description\"]"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "nextPageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "task.listFolder",
+      "name": "List the tasks of a folder",
+      "method": "GET",
+      "path": "/folders/{folder}/tasks",
+      "fields": [
+        {"name": "folder", "label": "Folder id", "in": "path", "required": true},
+        {"name": "descendants", "label": "With the folders below", "in": "query", "type": "boolean"},
+        {"name": "title", "label": "Text in the title", "in": "query"},
+        {"name": "status", "label": "Statuses", "in": "query", "placeholder": "[\"Active\"]"},
+        {
+          "name": "sortField",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "Status",
+            "Importance",
+            "UpdatedDate",
+            "CreatedDate",
+            "Title",
+            "StartFinishInterval",
+            "DueDate",
+            "LastAccessDate",
+            "CompletedDate"
+          ]
+        },
+        {"name": "sortOrder", "label": "Order", "in": "query", "options": ["Asc", "Desc"]}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "nextPageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/tasks/{task}",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "descriptionFormat", "label": "Format of the text", "in": "query", "options": ["HTML", "Markdown"]},
+        {"name": "fields", "label": "More properties", "in": "query", "placeholder": "[\"attachmentCount\"]"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/folders/{folder}/tasks",
+      "fields": [
+        {"name": "folder", "label": "Folder id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "query", "required": true},
+        {"name": "description", "label": "Text", "in": "query"},
+        {"name": "status", "label": "Status", "in": "query", "options": ["Active", "Deferred", "Completed", "Cancelled"]},
+        {"name": "importance", "label": "Importance", "in": "query", "options": ["High", "Low", "Normal"]},
+        {"name": "dates", "label": "Dates", "in": "query", "placeholder": "{\"start\":\"2026-01-31\",\"due\":\"2026-02-01\"}"},
+        {"name": "responsibles", "label": "Persons in charge", "in": "query", "placeholder": "[\"KUAAAAAA\"]"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "task.update",
+      "name": "Change a task",
+      "method": "PUT",
+      "path": "/tasks/{task}",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "query"},
+        {"name": "description", "label": "Text", "in": "query"},
+        {"name": "status", "label": "Status", "in": "query", "options": ["Active", "Deferred", "Completed", "Cancelled"]},
+        {"name": "importance", "label": "Importance", "in": "query", "options": ["High", "Low", "Normal"]},
+        {"name": "dates", "label": "Dates", "in": "query", "placeholder": "{\"start\":\"2026-01-31\",\"due\":\"2026-02-01\"}"},
+        {"name": "addResponsibles", "label": "Persons to add", "in": "query", "placeholder": "[\"KUAAAAAA\"]"},
+        {"name": "removeResponsibles", "label": "Persons to remove", "in": "query", "placeholder": "[\"KUAAAAAA\"]"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/tasks/{task}",
+      "fields": [{"name": "task", "label": "Task id", "in": "path", "required": true}],
+      "result": "data.0"
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a task",
+      "method": "GET",
+      "path": "/tasks/{task}/comments",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "plainText", "label": "Without HTML", "in": "query", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "comment.create",
+      "name": "Write a comment on a task",
+      "method": "POST",
+      "path": "/tasks/{task}/comments",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "text", "label": "Text", "in": "query", "required": true},
+        {"name": "plainText", "label": "Without HTML", "in": "query", "type": "boolean"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "time.list",
+      "name": "List the time entries of a task",
+      "method": "GET",
+      "path": "/tasks/{task}/timelogs",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "me", "label": "Only yours", "in": "query", "type": "boolean"},
+        {"name": "plainText", "label": "Without HTML", "in": "query", "type": "boolean"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "nextPageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "time.create",
+      "name": "Create a time entry",
+      "method": "POST",
+      "path": "/tasks/{task}/timelogs",
+      "fields": [
+        {"name": "task", "label": "Task id", "in": "path", "required": true},
+        {"name": "hours", "label": "Hours", "in": "query", "type": "number", "required": true},
+        {"name": "trackedDate", "label": "Date", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "comment", "label": "Text", "in": "query", "required": true},
+        {"name": "plainText", "label": "Without HTML", "in": "query", "type": "boolean"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "folder.list",
+      "name": "List the folders and the projects",
+      "method": "GET",
+      "path": "/folders",
+      "fields": [
+        {"name": "title", "label": "Text in the title", "in": "query"},
+        {"name": "project", "label": "Only the projects", "in": "query", "type": "boolean"},
+        {"name": "permalink", "label": "Address of the folder", "in": "query"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "folder.create",
+      "name": "Create a folder",
+      "method": "POST",
+      "path": "/folders/{folder}/folders",
+      "fields": [
+        {"name": "folder", "label": "Folder above", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "query", "required": true},
+        {"name": "description", "label": "Text", "in": "query"}
+      ],
+      "result": "data.0"
+    },
+    {
+      "id": "space.list",
+      "name": "List the spaces",
+      "method": "GET",
+      "path": "/spaces",
+      "fields": [
+        {"name": "title", "label": "Text in the title", "in": "query"},
+        {"name": "withArchived", "label": "With the archived ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "contact.list",
+      "name": "List the persons",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "me", "label": "Only you", "in": "query", "type": "boolean"},
+        {"name": "active", "label": "Only the active ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "workflow.list",
+      "name": "List the workflows and their statuses",
+      "method": "GET",
+      "path": "/workflows",
+      "fields": [],
+      "result": "data"
+    },
+    {
+      "id": "field.list",
+      "name": "List the custom fields",
+      "method": "GET",
+      "path": "/customfields",
+      "fields": [{"name": "title", "label": "Text in the title", "in": "query"}],
+      "result": "data"
+    }
+  ]
+}

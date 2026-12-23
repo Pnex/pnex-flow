@@ -1,0 +1,64 @@
+id: toggl-track
+name: Toggl Track
+info: |-
+  Starts and stops the time entries of Toggl Track, and works with projects and clients.
+
+  The API token is at the bottom of the page `Profile settings`. Most Operations want a workspace id: "List the workspaces" gives it.
+source:
+  - {url: "https://engineering.toggl.com/docs/track/authentication", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+  - {url: "https://engineering.toggl.com/docs/track/api/me", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+  - {url: "https://engineering.toggl.com/docs/track/api/time_entries", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+  - {url: "https://engineering.toggl.com/docs/track/api/projects", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+  - {url: "https://engineering.toggl.com/docs/track/api/clients", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+  - {url: "https://engineering.toggl.com/docs/track/api/workspaces", license: "Toggl Terms, https://toggl.com/legal/terms/"}
+hosts: [api.track.toggl.com]
+baseUrl: https://api.track.toggl.com/api/v9
+color: "#f3b6d3"
+icon: timer.svg
+logins:
+  - {type: basic, label: API token, user: "{token}", password: api_token}
+operations:
+  - user.get: GET /me
+    name: Get your user
+  - workspace.list: GET /me/workspaces
+    name: List the workspaces
+  - entry.current: GET /me/time_entries/current
+    name: Get the time entry that runs
+    info: The result is empty if no time entry runs.
+  - entry.list: GET /me/time_entries
+    name: List your time entries
+    info: Give the two dates together.
+    fields: {start_date: From (2026-01-01), end_date: Until (2026-01-31), since: Changed after this Unix time <number>, meta: With the names of the project and the client <boolean>}
+  - entry.start: POST /workspaces/{workspace_id}/time_entries
+    name: Start a time entry
+    fields: {workspace_id: &w {label: Workspace id, name: workspace, in: path, required: true}, start: "Start* (2026-01-31T14:00:00Z)", description: Description, project_id: Project id <number>, tags: 'Tags <json> (["work"])', billable: Billable <boolean>}
+    body: {duration: -1, created_with: pnex-flow}
+  - entry.create: POST /workspaces/{workspace_id}/time_entries
+    name: Create a complete time entry
+    fields: {workspace_id: *w, start: "Start* (2026-01-31T14:00:00Z)", duration: Duration in seconds* <number> (3600), description: Description, project_id: Project id <number>, tags: 'Tags <json> (["work"])', billable: Billable <boolean>}
+    body: {created_with: pnex-flow}
+  - entry.stop: PATCH /workspaces/{workspace_id}/time_entries/{time_entry_id}/stop
+    name: Stop a time entry
+    bodyType: none
+    fields: {workspace_id: *w, time_entry_id: &e {label: Time entry id, name: entry, in: path, required: true}}
+  - entry.update: PUT /workspaces/{workspace_id}/time_entries/{time_entry_id}
+    name: Change a time entry
+    fields: {workspace_id: *w, time_entry_id: *e, description: Description, project_id: Project id <number>, tags: 'Tags <json> (["work"])', billable: Billable <boolean>, start: Start, stop: End}
+  - entry.delete: DELETE /workspaces/{workspace_id}/time_entries/{time_entry_id}
+    name: Delete a time entry
+    fields: {workspace_id: *w, time_entry_id: *e}
+  - project.list: GET /me/projects
+    name: List your projects
+    fields: {include_archived: {label: Also the archived ones, options: ["true", "false"]}}
+  - project.create: POST /workspaces/{workspace_id}/projects
+    name: Create a project
+    fields: {workspace_id: *w, name: Name*, client_id: Client id <number>, color: "Color (#06aaf5)", is_private: Private <boolean>, active: Active <boolean>, start_date: First day (2026-01-31), end_date: Last day}
+  - project.delete: DELETE /workspaces/{workspace_id}/projects/{project_id}
+    name: Delete a project
+    fields: {workspace_id: *w, project_id: {label: Project id, name: project, in: path, required: true}}
+  - client.list: GET /workspaces/{workspace_id}/clients
+    name: List the clients
+    fields: {workspace_id: *w, status: {label: Status, options: [active, archived, both]}}
+  - client.create: POST /workspaces/{workspace_id}/clients
+    name: Create a client
+    fields: {workspace_id: *w, name: Name*, notes: Notes}

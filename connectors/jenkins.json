@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "jenkins",
+  "name": "Jenkins",
+  "info": "Starts the jobs of a Jenkins server and reads their results.\n\nMake an API token in `Security` of your user. The server must have HTTPS. For a job in a folder, write `folder/job/name`. The name of a branch with a `/` does not work.",
+  "source": [
+    {
+      "url": "https://www.jenkins.io/doc/book/using/remote-access-api/",
+      "license": "CC BY-SA 4.0, https://github.com/jenkins-infra/jenkins.io/blob/master/LICENSE"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://ci.example.com", "server": true}],
+  "color": "#e7e7ae",
+  "icon": "cog.svg",
+  "logins": [{"type": "basic", "label": "User and API token", "userLabel": "User"}],
+  "operations": [
+    {
+      "id": "job.list",
+      "name": "List the jobs",
+      "method": "GET",
+      "path": "/api/json",
+      "fields": [],
+      "query": {"tree": "jobs[name,url,color]"},
+      "result": "jobs"
+    },
+    {
+      "id": "job.get",
+      "name": "Get a job",
+      "method": "GET",
+      "path": "/job/{job}/api/json",
+      "fields": [
+        {"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "my-app", "slashes": true},
+        {"name": "tree", "label": "Properties", "in": "query", "placeholder": "color,lastBuild[number,result]"},
+        {"name": "depth", "label": "Depth", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "job.build",
+      "name": "Start a job",
+      "method": "POST",
+      "path": "/job/{job}/build",
+      "info": "The result is empty. To follow the build, get the job.",
+      "fields": [{"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "my-app", "slashes": true}],
+      "bodyType": "none",
+      "response": "text"
+    },
+    {
+      "id": "job.buildWith",
+      "name": "Start a job with parameters",
+      "method": "POST",
+      "path": "/job/{job}/buildWithParameters",
+      "info": "Write the parameters as in the query of an address. Encode the special characters of a value.",
+      "fields": [
+        {"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "my-app", "slashes": true},
+        {
+          "name": "parameters",
+          "label": "Parameters",
+          "in": "content",
+          "type": "file",
+          "required": true,
+          "placeholder": "version=1.2&target=test"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-www-form-urlencoded"},
+      "response": "text"
+    },
+    {
+      "id": "build.last",
+      "name": "Get the last good build of a job",
+      "method": "GET",
+      "path": "/job/{job}/lastSuccessfulBuild/api/json",
+      "fields": [
+        {"name": "job", "label": "Job", "in": "path", "required": true, "placeholder": "my-app", "slashes": true},
+        {"name": "tree", "label": "Properties", "in": "query", "placeholder": "color,lastBuild[number,result]"},
+        {"name": "depth", "label": "Depth", "in": "query", "type": "number"}
+      ]
+    }
+  ]
+}

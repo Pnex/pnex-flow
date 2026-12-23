@@ -1,0 +1,149 @@
+[
+  {
+    "operation": "query.run",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/query",
+    "query": [["query", "query é&1"]]
+  },
+  {
+    "operation": "company.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/companyinfo/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/customer/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "DisplayName": {"type": "str", "value": "DisplayName é&1"},
+      "GivenName": {"type": "str", "value": "GivenName é&1"},
+      "FamilyName": {"type": "str", "value": "FamilyName é&1"},
+      "CompanyName": {"type": "str", "value": "CompanyName é&1"},
+      "PrimaryEmailAddr_Address": {"type": "str", "value": "PrimaryEmailAddr_Address é&1"},
+      "PrimaryPhone_FreeFormNumber": {"type": "str", "value": "PrimaryPhone_FreeFormNumber é&1"},
+      "BillAddr": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Notes": {"type": "str", "value": "Notes é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/company/company/customer",
+    "query": [],
+    "body": {
+      "DisplayName": "DisplayName é&1",
+      "GivenName": "GivenName é&1",
+      "FamilyName": "FamilyName é&1",
+      "CompanyName": "CompanyName é&1",
+      "PrimaryEmailAddr": {"Address": "PrimaryEmailAddr_Address é&1"},
+      "PrimaryPhone": {"FreeFormNumber": "PrimaryPhone_FreeFormNumber é&1"},
+      "BillAddr": {"a": ["é", 1]},
+      "Notes": "Notes é&1"
+    }
+  },
+  {
+    "operation": "customer.update",
+    "fields": {
+      "Id": {"type": "str", "value": "Id é&1"},
+      "SyncToken": {"type": "str", "value": "SyncToken é&1"},
+      "DisplayName": {"type": "str", "value": "DisplayName é&1"},
+      "CompanyName": {"type": "str", "value": "CompanyName é&1"},
+      "PrimaryEmailAddr_Address": {"type": "str", "value": "PrimaryEmailAddr_Address é&1"},
+      "PrimaryPhone_FreeFormNumber": {"type": "str", "value": "PrimaryPhone_FreeFormNumber é&1"},
+      "Notes": {"type": "str", "value": "Notes é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/company/company/customer",
+    "query": [],
+    "body": {
+      "sparse": true,
+      "Id": "Id é&1",
+      "SyncToken": "SyncToken é&1",
+      "DisplayName": "DisplayName é&1",
+      "CompanyName": "CompanyName é&1",
+      "PrimaryEmailAddr": {"Address": "PrimaryEmailAddr_Address é&1"},
+      "PrimaryPhone": {"FreeFormNumber": "PrimaryPhone_FreeFormNumber é&1"},
+      "Notes": "Notes é&1"
+    }
+  },
+  {
+    "operation": "invoice.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/invoice/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "invoice.create",
+    "fields": {
+      "CustomerRef_value": {"type": "str", "value": "CustomerRef_value é&1"},
+      "Line": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "DueDate": {"type": "str", "value": "DueDate é&1"},
+      "DocNumber": {"type": "str", "value": "DocNumber é&1"},
+      "BillEmail_Address": {"type": "str", "value": "BillEmail_Address é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/company/company/invoice",
+    "query": [],
+    "body": {
+      "CustomerRef": {"value": "CustomerRef_value é&1"},
+      "Line": {"a": ["é", 1]},
+      "DueDate": "DueDate é&1",
+      "DocNumber": "DocNumber é&1",
+      "BillEmail": {"Address": "BillEmail_Address é&1"}
+    }
+  },
+  {
+    "operation": "invoice.void",
+    "fields": {"Id": {"type": "str", "value": "Id é&1"}, "SyncToken": {"type": "str", "value": "SyncToken é&1"}},
+    "method": "POST",
+    "path": "/v3/company/company/invoice",
+    "query": [["operation", "void"]],
+    "body": {"Id": "Id é&1", "SyncToken": "SyncToken é&1"}
+  },
+  {
+    "operation": "invoice.pdf",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/invoice/id%20%C3%A9%261/pdf",
+    "query": []
+  },
+  {
+    "operation": "payment.create",
+    "fields": {
+      "CustomerRef_value": {"type": "str", "value": "CustomerRef_value é&1"},
+      "TotalAmt": {"type": "num", "value": "7"},
+      "TxnDate": {"type": "str", "value": "TxnDate é&1"},
+      "Line": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v3/company/company/payment",
+    "query": [],
+    "body": {"CustomerRef": {"value": "CustomerRef_value é&1"}, "TotalAmt": 7, "TxnDate": "TxnDate é&1", "Line": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "item.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v3/company/company/item/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "bill.create",
+    "fields": {
+      "VendorRef_value": {"type": "str", "value": "VendorRef_value é&1"},
+      "Line": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "DueDate": {"type": "str", "value": "DueDate é&1"},
+      "DocNumber": {"type": "str", "value": "DocNumber é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/company/company/bill",
+    "query": [],
+    "body": {"VendorRef": {"value": "VendorRef_value é&1"}, "Line": {"a": ["é", 1]}, "DueDate": "DueDate é&1", "DocNumber": "DocNumber é&1"}
+  }
+]

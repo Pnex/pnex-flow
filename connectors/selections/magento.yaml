@@ -1,0 +1,90 @@
+id: magento
+name: Adobe Commerce (Magento)
+info: |-
+  Works with the orders, the products and the customers of a store with Adobe Commerce or Magento Open Source (2.4).
+
+  Make an integration in `System`, `Integrations` and use its access token. Magento accepts this token only when "Allow OAuth Access Tokens to be used as standalone Bearer tokens" is on. The address is the one of the store, for example `https://shop.example.com`.
+spec:
+  - {url: "https://raw.githubusercontent.com/AdobeDocs/commerce-webapi/main/src/openapi/admin-schema-2.4.9.yaml", license: "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE", server: "/rest/{store}"}
+source:
+  - {url: "https://developer.adobe.com/commerce/webapi/get-started/authentication/gs-authentication-token", license: "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE"}
+  - {url: "https://developer.adobe.com/commerce/webapi/rest/use-rest/performing-searches/", license: "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE"}
+settings:
+  - {name: server, label: Address of the store, placeholder: "https://shop.example.com", server: true}
+  - {name: store, label: Store view, default: default}
+hosts: ["{server}"]
+baseUrl: "{server}/rest/{store}"
+color: "#f7bfa0"
+icon: batch.svg
+logins:
+  - {type: bearer, label: Access token of the integration}
+errors: {message: message}
+operations:
+  - order.list: GET /V1/orders
+    name: List the orders
+    fields: &c {"searchCriteria[filterGroups][0][filters][0][field]": {label: "Filter: property", name: property, placeholder: status}, "searchCriteria[filterGroups][0][filters][0][conditionType]": {label: "Filter: condition", name: condition, placeholder: eq}, "searchCriteria[filterGroups][0][filters][0][value]": {label: "Filter: value", name: value}, "searchCriteria[sortOrders][0][field]": {label: Sort by, name: sort, placeholder: created_at}, "searchCriteria[sortOrders][0][direction]": {label: Order, name: direction, options: [ASC, DESC]}}
+    list: items
+    pagination: &g {next: {page: {param: "searchCriteria[currentPage]", start: 1}}, sizeParam: "searchCriteria[pageSize]", maxSize: 100}
+  - order.get: GET /V1/orders/{id}
+    name: Get an order
+    fields: {id: &o Order id}
+  - order.comment: POST /V1/orders/{id}/comments
+    name: Write a comment on an order
+    fields: {id: *o, statusHistory.comment: Text*, statusHistory.status: Status (processing), statusHistory.is_customer_notified: "Tell the customer, 1 or 0*", statusHistory.is_visible_on_front: "Visible in the store, 1 or 0*"}
+    body: {statusHistory: {entity_name: order}}
+  - order.cancel: POST /V1/orders/{id}/cancel
+    name: Cancel an order
+    bodyType: none
+    fields: {id: *o}
+  - order.hold: POST /V1/orders/{id}/hold
+    name: Put an order on hold
+    bodyType: none
+    fields: {id: *o}
+  - order.invoice: POST /V1/order/{orderId}/invoice
+    name: Make the invoice of an order
+    info: Without products, the invoice has all of them.
+    fields: {orderId: &i {label: Order id, name: id}, capture: Take the payment, notify: Send an email, items: 'Products ([{"order_item_id":1,"qty":1}])'}
+  - order.ship: POST /V1/order/{orderId}/ship
+    name: Make the shipment of an order
+    fields: {orderId: *i, notify: Send an email, items: 'Products ([{"order_item_id":1,"qty":1}])', tracks: 'Tracking ([{"track_number":"123","title":"Example","carrier_code":"custom"}])'}
+  - invoice.list: GET /V1/invoices
+    name: List the invoices
+    fields: *c
+    list: items
+    pagination: *g
+  - product.list: GET /V1/products
+    name: List the products
+    fields: *c
+    list: items
+    pagination: *g
+  - product.get: GET /V1/products/{sku}
+    name: Get a product
+    fields: {sku: &s SKU, storeId: Store id}
+  - product.create: POST /V1/products
+    name: Create a product
+    fields: {product: 'Product ({"sku":"mug","name":"Mug","price":10,"attribute_set_id":4,"type_id":"simple"})'}
+  - product.update: PUT /V1/products/{sku}
+    name: Change a product
+    fields: {sku: *s, product: 'Product ({"price":12})'}
+  - product.delete: DELETE /V1/products/{sku}
+    name: Delete a product
+    fields: {sku: *s}
+  - stock.set: POST /V1/inventory/source-items
+    name: Set the stock of products
+    fields: {sourceItems: 'Stock ([{"sku":"mug","source_code":"default","quantity":5,"status":1}])'}
+  - customer.list: GET /V1/customers/search
+    name: List the customers
+    fields: *c
+    list: items
+    pagination: *g
+  - customer.get: GET /V1/customers/{customerId}
+    name: Get a customer
+    fields: {customerId: &u {label: Customer id, name: id}}
+  - customer.create: POST /V1/customers
+    name: Create a customer
+    fields: {customer.email: Email*, customer.firstname: First name*, customer.lastname: Last name*, password: Password}
+  - category.list: GET /V1/categories
+    name: Get the tree of the categories
+    fields: {rootCategoryId: First category, depth: Levels}
+  - store.list: GET /V1/store/storeViews
+    name: List the store views

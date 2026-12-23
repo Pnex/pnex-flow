@@ -71,13 +71,14 @@ pub(crate) fn meta_nodes(manifest: &Manifest) -> &'static [&'static MetaNode] {
     if manifest.triggers.is_empty() { &metas[..2] } else { metas }
 }
 
-/// The credentials of an Account. The editor sets the first four, the OAuth2 login the others. The
-/// editor shows the user of a `basic` login. For another login it is a second secret.
+/// The credentials of an Account. The editor sets the first five, the OAuth2 login the others. The
+/// editor shows the user of a `basic` or `session` login. For another login it is a second secret.
 pub(crate) fn credential_fields(manifest: &Manifest) -> Map<String, Value> {
-    let is_name = manifest.logins.iter().any(|l| matches!(l, manifest::Login::Basic(_)) && l.user_label().is_some());
+    let is_name = manifest.logins.iter().any(|l| l.has_user_name());
     [
         ("token", "password"),
         ("user", if is_name { "text" } else { "password" }),
+        ("extra", "password"),
         ("clientId", "text"),
         ("clientSecret", "password"),
         ("accessToken", "password"),

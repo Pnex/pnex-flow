@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "id": "portainer",
+  "name": "Portainer",
+  "info": "Starts, stops and deploys the stacks of a Portainer server (Community Edition).\n\nMake an access token in `My account`, `Access tokens`. The server must have HTTPS with a certificate that the runtime can check. An \"environment\" is a Docker or Kubernetes machine that Portainer manages.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://portainer.example.com", "server": true}],
+  "color": "#a9dff5",
+  "icon": "batch.svg",
+  "logins": [{"type": "header", "label": "Access token", "values": {"X-API-KEY": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://api-docs.portainer.io/versions/ce/2.45.6/openapi.yaml",
+      "license": "Zlib, https://github.com/portainer/portainer/blob/develop/LICENSE"
+    }
+  ],
+  "operations": [
+    {
+      "id": "environment.list",
+      "name": "List the environments",
+      "method": "GET",
+      "path": "/endpoints",
+      "fields": [
+        {"name": "search", "label": "Text to find", "in": "query"},
+        {"name": "excludeSnapshots", "label": "Without the snapshots", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "environment.get",
+      "name": "Get an environment",
+      "method": "GET",
+      "path": "/endpoints/{id}",
+      "fields": [
+        {"name": "id", "label": "Environment id", "in": "path", "type": "number", "required": true},
+        {"name": "excludeSnapshot", "label": "Without the snapshot", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "environment.counts",
+      "name": "Get the number of the containers, images and stacks",
+      "method": "GET",
+      "path": "/docker/{environment}/dashboard",
+      "fields": [{"name": "environment", "label": "Environment id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "image.list",
+      "name": "List the images",
+      "method": "GET",
+      "path": "/docker/{environment}/images",
+      "fields": [
+        {"name": "environment", "label": "Environment id", "in": "path", "type": "number", "required": true},
+        {"name": "withUsage", "label": "With the use", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "container.recreate",
+      "name": "Make a container again",
+      "method": "POST",
+      "path": "/docker/{environment}/containers/{container}/recreate",
+      "fields": [
+        {"name": "environment", "label": "Environment id", "in": "path", "type": "number", "required": true},
+        {"name": "container", "label": "Container id", "in": "path", "required": true},
+        {"name": "PullImage", "label": "Pull the image", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "stack.list",
+      "name": "List the stacks",
+      "method": "GET",
+      "path": "/stacks",
+      "fields": [{"name": "filters", "label": "Filters", "in": "query", "placeholder": "{\"EndpointID\":1}"}]
+    },
+    {
+      "id": "stack.get",
+      "name": "Get a stack",
+      "method": "GET",
+      "path": "/stacks/{id}",
+      "fields": [{"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "stack.file",
+      "name": "Get the file of a stack",
+      "method": "GET",
+      "path": "/stacks/{id}/file",
+      "fields": [{"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true}],
+      "result": "StackFileContent"
+    },
+    {
+      "id": "stack.create",
+      "name": "Deploy a new stack",
+      "method": "POST",
+      "path": "/stacks/create/standalone/string",
+      "fields": [
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number", "required": true},
+        {"name": "Name", "label": "Name", "in": "body", "required": true},
+        {"name": "StackFileContent", "label": "Compose file", "in": "body", "required": true},
+        {"name": "Env", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"name\":\"PORT\",\"value\":\"8080\"}]"}
+      ]
+    },
+    {
+      "id": "stack.clone",
+      "name": "Deploy a new stack from a Git repository",
+      "method": "POST",
+      "path": "/stacks/create/standalone/repository",
+      "fields": [
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number", "required": true},
+        {"name": "Name", "label": "Name", "in": "body", "required": true},
+        {"name": "RepositoryURL", "label": "Repository", "in": "body", "required": true, "placeholder": "https://github.com/example/app"},
+        {"name": "RepositoryReferenceName", "label": "Reference", "in": "body", "placeholder": "refs/heads/main"},
+        {"name": "ComposeFile", "label": "Compose file", "in": "body", "placeholder": "docker-compose.yml"},
+        {"name": "Env", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"name\":\"PORT\",\"value\":\"8080\"}]"}
+      ]
+    },
+    {
+      "id": "stack.update",
+      "name": "Change a stack",
+      "method": "PUT",
+      "path": "/stacks/{id}",
+      "fields": [
+        {"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true},
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number"},
+        {"name": "StackFileContent", "label": "Compose file", "in": "body"},
+        {"name": "Env", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"name\":\"PORT\",\"value\":\"8080\"}]"},
+        {"name": "Prune", "label": "Remove the services that are not in the file", "in": "body", "type": "boolean"},
+        {"name": "PullImage", "label": "Pull the images", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "stack.redeploy",
+      "name": "Deploy a stack again from its Git repository",
+      "method": "PUT",
+      "path": "/stacks/{id}/git/redeploy",
+      "fields": [
+        {"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true},
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number"},
+        {"name": "Env", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"name\":\"PORT\",\"value\":\"8080\"}]"},
+        {"name": "Prune", "label": "Remove the services that are not in the file", "in": "body", "type": "boolean"},
+        {"name": "PullImage", "label": "Pull the images", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "stack.start",
+      "name": "Start a stack",
+      "method": "POST",
+      "path": "/stacks/{id}/start",
+      "fields": [
+        {"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true},
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "stack.stop",
+      "name": "Stop a stack",
+      "method": "POST",
+      "path": "/stacks/{id}/stop",
+      "fields": [
+        {"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true},
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "stack.delete",
+      "name": "Delete a stack",
+      "method": "DELETE",
+      "path": "/stacks/{id}",
+      "fields": [
+        {"name": "id", "label": "Stack id", "in": "path", "type": "number", "required": true},
+        {"name": "environment", "label": "Environment id", "in": "query", "key": "endpointId", "type": "number", "required": true}
+      ]
+    },
+    {"id": "user.list", "name": "List the users", "method": "GET", "path": "/users", "fields": []},
+    {"id": "status.get", "name": "Get the version of the server", "method": "GET", "path": "/system/status", "fields": []}
+  ]
+}

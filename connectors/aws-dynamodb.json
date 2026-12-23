@@ -2,7 +2,7 @@
   "format": 1,
   "id": "aws-dynamodb",
   "name": "Amazon DynamoDB",
-  "info": "Reads and writes the items of Amazon DynamoDB.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `dynamodb:PutItem`. Each value has its DynamoDB type: `{\"id\":{\"S\":\"42\"},\"count\":{\"N\":\"3\"}}`.",
+  "info": "Reads and writes the items of Amazon DynamoDB.\n\nThe access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `dynamodb:PutItem`. Each value has its DynamoDB type: `{\"id\":{\"S\":\"42\"},\"count\":{\"N\":\"3\"}}`.",
   "source": [
     {
       "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/dynamodb/service/2012-08-10/dynamodb-2012-08-10.json",

@@ -1,0 +1,104 @@
+[
+  {"operation": "customer.list", "fields": {}, "method": "GET", "path": "/v24/customers:listAccessibleCustomers", "query": []},
+  {
+    "operation": "report.query",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "query": {"type": "str", "value": "query é&1"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/googleAds:search",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"query": "query é&1"}
+  },
+  {
+    "operation": "campaign.change",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "operations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "partialFailure": {"type": "bool", "value": "true"},
+      "validateOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/campaigns:mutate",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"operations": ["é", {"a": 1}], "partialFailure": true, "validateOnly": true}
+  },
+  {
+    "operation": "budget.change",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "operations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "partialFailure": {"type": "bool", "value": "true"},
+      "validateOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/campaignBudgets:mutate",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"operations": ["é", {"a": 1}], "partialFailure": true, "validateOnly": true}
+  },
+  {
+    "operation": "adGroup.change",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "operations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "partialFailure": {"type": "bool", "value": "true"},
+      "validateOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/adGroups:mutate",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"operations": ["é", {"a": 1}], "partialFailure": true, "validateOnly": true}
+  },
+  {
+    "operation": "ad.change",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "operations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "partialFailure": {"type": "bool", "value": "true"},
+      "validateOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/adGroupAds:mutate",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"operations": ["é", {"a": 1}], "partialFailure": true, "validateOnly": true}
+  },
+  {
+    "operation": "keyword.change",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "operations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "partialFailure": {"type": "bool", "value": "true"},
+      "validateOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261/adGroupCriteria:mutate",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"operations": ["é", {"a": 1}], "partialFailure": true, "validateOnly": true}
+  },
+  {
+    "operation": "conversion.upload",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "manager": {"type": "str", "value": "manager 1"},
+      "conversions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v24/customers/customer%20%C3%A9%261:uploadClickConversions",
+    "query": [],
+    "headers": {"login-customer-id": "manager 1"},
+    "body": {"partialFailure": true, "conversions": ["é", {"a": 1}]}
+  }
+]

@@ -1,0 +1,200 @@
+[
+  {
+    "operation": "task.list",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "importance": {"type": "str", "value": "High"},
+      "permalink": {"type": "str", "value": "permalink é&1"},
+      "sortField": {"type": "str", "value": "Status"},
+      "sortOrder": {"type": "str", "value": "Asc"},
+      "responsibles": {"type": "str", "value": "responsibles é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "fields": {"type": "str", "value": "fields é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/tasks",
+    "query": [
+      ["title", "title é&1"],
+      ["importance", "High"],
+      ["permalink", "permalink é&1"],
+      ["sortField", "Status"],
+      ["sortOrder", "Asc"],
+      ["responsibles", "responsibles é&1"],
+      ["status", "status é&1"],
+      ["fields", "fields é&1"],
+      ["pageSize", "1"]
+    ]
+  },
+  {
+    "operation": "task.listFolder",
+    "fields": {
+      "folder": {"type": "str", "value": "folder é&1"},
+      "descendants": {"type": "bool", "value": "true"},
+      "title": {"type": "str", "value": "title é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "sortField": {"type": "str", "value": "Status"},
+      "sortOrder": {"type": "str", "value": "Asc"}
+    },
+    "method": "GET",
+    "path": "/api/v4/folders/folder%20%C3%A9%261/tasks",
+    "query": [
+      ["descendants", "true"],
+      ["title", "title é&1"],
+      ["status", "status é&1"],
+      ["sortField", "Status"],
+      ["sortOrder", "Asc"],
+      ["pageSize", "1"]
+    ]
+  },
+  {
+    "operation": "task.get",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "descriptionFormat": {"type": "str", "value": "HTML"},
+      "fields": {"type": "str", "value": "fields é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/tasks/task%20%C3%A9%261",
+    "query": [["descriptionFormat", "HTML"], ["fields", "fields é&1"]]
+  },
+  {
+    "operation": "task.create",
+    "fields": {
+      "folder": {"type": "str", "value": "folder é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "status": {"type": "str", "value": "Active"},
+      "importance": {"type": "str", "value": "High"},
+      "dates": {"type": "str", "value": "dates é&1"},
+      "responsibles": {"type": "str", "value": "responsibles é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/folders/folder%20%C3%A9%261/tasks",
+    "query": [
+      ["title", "title é&1"],
+      ["description", "description é&1"],
+      ["status", "Active"],
+      ["importance", "High"],
+      ["dates", "dates é&1"],
+      ["responsibles", "responsibles é&1"]
+    ],
+    "body": {}
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "status": {"type": "str", "value": "Active"},
+      "importance": {"type": "str", "value": "High"},
+      "dates": {"type": "str", "value": "dates é&1"},
+      "addResponsibles": {"type": "str", "value": "addResponsibles é&1"},
+      "removeResponsibles": {"type": "str", "value": "removeResponsibles é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v4/tasks/task%20%C3%A9%261",
+    "query": [
+      ["title", "title é&1"],
+      ["description", "description é&1"],
+      ["status", "Active"],
+      ["importance", "High"],
+      ["dates", "dates é&1"],
+      ["addResponsibles", "addResponsibles é&1"],
+      ["removeResponsibles", "removeResponsibles é&1"]
+    ],
+    "body": {}
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"task": {"type": "str", "value": "task é&1"}},
+    "method": "DELETE",
+    "path": "/api/v4/tasks/task%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"task": {"type": "str", "value": "task é&1"}, "plainText": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v4/tasks/task%20%C3%A9%261/comments",
+    "query": [["plainText", "true"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "plainText": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v4/tasks/task%20%C3%A9%261/comments",
+    "query": [["text", "text é&1"], ["plainText", "true"]],
+    "body": {}
+  },
+  {
+    "operation": "time.list",
+    "fields": {"task": {"type": "str", "value": "task é&1"}, "me": {"type": "bool", "value": "true"}, "plainText": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v4/tasks/task%20%C3%A9%261/timelogs",
+    "query": [["me", "true"], ["plainText", "true"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "time.create",
+    "fields": {
+      "task": {"type": "str", "value": "task é&1"},
+      "hours": {"type": "num", "value": "7"},
+      "trackedDate": {"type": "str", "value": "trackedDate é&1"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "plainText": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v4/tasks/task%20%C3%A9%261/timelogs",
+    "query": [["hours", "7"], ["trackedDate", "trackedDate é&1"], ["comment", "comment é&1"], ["plainText", "true"]],
+    "body": {}
+  },
+  {
+    "operation": "folder.list",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "project": {"type": "bool", "value": "true"},
+      "permalink": {"type": "str", "value": "permalink é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/folders",
+    "query": [["title", "title é&1"], ["project", "true"], ["permalink", "permalink é&1"]]
+  },
+  {
+    "operation": "folder.create",
+    "fields": {
+      "folder": {"type": "str", "value": "folder é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/folders/folder%20%C3%A9%261/folders",
+    "query": [["title", "title é&1"], ["description", "description é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "space.list",
+    "fields": {"title": {"type": "str", "value": "title é&1"}, "withArchived": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v4/spaces",
+    "query": [["title", "title é&1"], ["withArchived", "true"]]
+  },
+  {
+    "operation": "contact.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "me": {"type": "bool", "value": "true"}, "active": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v4/contacts",
+    "query": [["name", "name é&1"], ["me", "true"], ["active", "true"]]
+  },
+  {"operation": "workflow.list", "fields": {}, "method": "GET", "path": "/api/v4/workflows", "query": []},
+  {
+    "operation": "field.list",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/api/v4/customfields",
+    "query": [["title", "title é&1"]]
+  }
+]

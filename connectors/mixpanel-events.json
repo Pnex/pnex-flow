@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "id": "mixpanel-events",
+  "name": "Mixpanel events",
+  "info": "Sends events to Mixpanel. To read the reports, use \"Mixpanel\".\n\nMake a service account in the settings of the organization, `Service Accounts`. The project id is in the settings of the project. The server is `api` in the United States, `api-eu` in Europe and `api-in` in India.",
+  "hosts": ["{ingestion}.mixpanel.com"],
+  "baseUrl": "https://{ingestion}.mixpanel.com",
+  "settings": [{"name": "ingestion", "label": "Server", "options": ["api", "api-eu", "api-in"], "default": "api"}],
+  "color": "#d6c9f0",
+  "icon": "feed.svg",
+  "logins": [{"type": "basic", "label": "Secret of the service account", "userLabel": "Name of the service account"}],
+  "errors": {"message": "error"},
+  "source": [
+    {
+      "url": "https://docs.mixpanel.com/openapi/ingestion.openapi.yaml",
+      "license": "Mixpanel Terms of Use, https://mixpanel.com/legal/terms-of-use"
+    }
+  ],
+  "operations": [
+    {
+      "id": "event.import",
+      "name": "Send events",
+      "method": "POST",
+      "path": "/import",
+      "info": "Each event has a name, a time, a user and an id. Mixpanel does not keep an event with the same id two times.",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "required": true},
+        {"name": "strict", "label": "Refuse a bad event", "in": "query", "required": true, "options": ["0", "1"], "default": "1"},
+        {
+          "name": "events",
+          "label": "Events",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"event\":\"Signup\",\"properties\":{\"time\":1767225600,\"distinct_id\":\"user-1\",\"$insert_id\":\"a1\"}}]"
+        }
+      ]
+    },
+    {
+      "id": "table.list",
+      "name": "List the lookup tables",
+      "method": "GET",
+      "path": "/lookup-tables",
+      "fields": [{"name": "project", "label": "Project id", "in": "query", "key": "project_id", "required": true}],
+      "result": "results"
+    }
+  ]
+}

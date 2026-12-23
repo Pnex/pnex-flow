@@ -46,9 +46,12 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
     let fill = |text: &str| text.replace("{token}", "SECRET-1").replace("{user}", "USER-1");
     let header = |name: &str| call.headers.get(name).map_or("", |v| v.to_str().unwrap()).to_owned();
     match login {
-        Login::Path { .. } => assert_eq!(header("authorization"), "", "{what}"),
+        Login::None { .. } | Login::Path { .. } => assert_eq!(header("authorization"), "", "{what}"),
         Login::Header(placed) => {
             placed.values.iter().for_each(|(name, value)| assert_eq!(header(name), fill(value), "{what}"));
+        }
+        Login::Session(session) => {
+            session.values.iter().for_each(|(name, value)| assert_eq!(header(name), fill(value), "{what}"));
         }
         // As in the query for a `GET`. `without_login` checks the body.
         Login::Body(_) if call.method != "GET" => assert_eq!(header("authorization"), "", "{what}"),
@@ -141,6 +144,14 @@ fn object(path: &str, value: Value) -> Value {
     out.into()
 }
 
+/// `value` as the content of an XML element.
+fn xml(value: &Value) -> String {
+    match value {
+        Value::Object(items) => items.iter().map(|(name, item)| format!("<{name}>{}</{name}>", xml(item))).collect(),
+        value => value.as_str().unwrap().to_owned(),
+    }
+}
+
 #[tokio::test]
 async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() {
     let mock = Mock::start().await;
@@ -167,21 +178,43 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
             if let Some(Next::Last { path, .. }) = shape.pagination.as_ref().map(|p| &p.next) {
                 element = object(path, json!("L"));
             }
+            let is_xml = shape.response == ResponseType::Xml;
+            if is_xml {
+                // XML has only texts.
+                element = json!({"id": "1"});
+            }
             let mut reply = response(&manifest, operation, Some(element.clone()));
             mock.calls().clear();
-            let credentials = match &login {
+            let mut credentials = match &login {
                 Login::Oauth2(_) => json!({"accessToken": "SECRET-1"}),
                 Login::Client(_) => {
                     mock.reply(200, vec![], json!({"access_token": "SECRET-1", "expires_in": 3600}));
                     json!({"clientId": "ID", "clientSecret": "SECRET-2"})
                 }
+                Login::Session(session) => {
+                    mock.reply(200, vec![], object(&session.token, json!("SECRET-1")));
+                    json!({"token": "SECRET-2", "user": "USER-1"})
+                }
                 Login::Jwt(_) => json!({"token": "ID:5ec4e7"}),
                 _ => json!({"token": "SECRET-1", "user": "USER-1"}),
             };
-            if shape.response != ResponseType::Json {
+            if login.extra_label().is_some() {
+                credentials["extra"] = json!("SECRET-3");
+            }
+            if !shape.response.is_data() {
                 reply = json!("text");
             }
-            mock.reply(200, vec![], reply.clone());
+            if is_xml {
+                // An element where the list has its elements.
+                let root = match &shape.result {
+                    Some(path) if is_list => object(path, element.clone()),
+                    Some(path) => object(path, json!("1")),
+                    None => element.clone(),
+                };
+                mock.reply_xml(200, &format!("<Root>{}</Root>", xml(&root)));
+            } else {
+                mock.reply(200, vec![], reply.clone());
+            }
             let extra = if is_list { json!({"limit": "1"}) } else { json!({}) };
             let mut nodes = flows(&id, operation, case["fields"].clone(), extra);
             nodes[1]["settings"] = settings(&manifest, &mock.url(""));
@@ -195,6 +228,9 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
             let mut calls = mock.calls();
             if matches!(login, Login::Client(_)) {
                 assert!(calls.remove(0).body.contains("_credentials"), "{what}");
+            }
+            if matches!(login, Login::Session(_)) {
+                assert!(calls.remove(0).body.contains("SECRET-2"), "{what}");
             }
             assert_eq!(calls.len(), 1, "{what}");
             let call = &calls[0];
@@ -249,7 +285,9 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
                     Value::String(text) => {
                         assert_eq!((kind, &call.body), (own_type.unwrap_or("application/octet-stream"), text), "{what}")
                     }
-                    json => assert_eq!((kind, &call.json()), ("application/json", json), "{what}"),
+                    json => {
+                        assert_eq!((kind, &call.json()), (own_type.unwrap_or("application/json"), json), "{what}")
+                    }
                 }
             } else {
                 assert_eq!((kind, call.body.as_str()), ("", ""), "{what}");

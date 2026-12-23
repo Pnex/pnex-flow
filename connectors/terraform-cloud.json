@@ -1,0 +1,281 @@
+{
+  "format": 1,
+  "id": "terraform-cloud",
+  "name": "HCP Terraform",
+  "info": "Starts and follows the runs of HCP Terraform (before: Terraform Cloud).\n\nMake a user token or a team token in `Account settings`, `Tokens`. An organization token cannot start a run.",
+  "source": [
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspace-variables",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/organizations",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/state-versions",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/projects",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    }
+  ],
+  "hosts": ["app.terraform.io"],
+  "baseUrl": "https://app.terraform.io/api/v2",
+  "color": "#d6c9f0",
+  "icon": "cog.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "errors.0.detail"},
+  "operations": [
+    {
+      "id": "organization.list",
+      "name": "List the organizations",
+      "method": "GET",
+      "path": "/organizations",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/organizations/{organization}/projects",
+      "fields": [{"name": "organization", "label": "Organization", "in": "path", "required": true}],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "workspace.list",
+      "name": "List the workspaces",
+      "method": "GET",
+      "path": "/organizations/{organization}/workspaces",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "search_name", "label": "Text in the name", "in": "query", "key": "search[name]"},
+        {"name": "search_tags", "label": "Tags", "in": "query", "key": "search[tags]", "placeholder": "web,prod"},
+        {"name": "filter_project_id", "label": "Project id", "in": "query", "key": "filter[project][id]"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "workspace.get",
+      "name": "Get a workspace",
+      "method": "GET",
+      "path": "/organizations/{organization}/workspaces/{workspace}",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "workspace", "label": "Name", "in": "path", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "workspace.lock",
+      "name": "Lock a workspace",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/actions/lock",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"},
+        {"name": "reason", "label": "Reason", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "result": "data"
+    },
+    {
+      "id": "workspace.unlock",
+      "name": "Unlock a workspace",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/actions/unlock",
+      "fields": [{"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"}],
+      "bodyType": "none",
+      "result": "data"
+    },
+    {
+      "id": "run.list",
+      "name": "List the runs of a workspace",
+      "method": "GET",
+      "path": "/workspaces/{workspace}/runs",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"},
+        {"name": "filter_status", "label": "Statuses", "in": "query", "key": "filter[status]", "placeholder": "planned,applied"},
+        {"name": "filter_operation", "label": "Operations", "in": "query", "key": "filter[operation]", "placeholder": "plan_and_apply"},
+        {"name": "search_basic", "label": "Text to find", "in": "query", "key": "search[basic]"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "run.get",
+      "name": "Get a run",
+      "method": "GET",
+      "path": "/runs/{run}",
+      "fields": [{"name": "run", "label": "Run id", "in": "path", "required": true, "placeholder": "run-example"}],
+      "result": "data"
+    },
+    {
+      "id": "run.create",
+      "name": "Start a run",
+      "method": "POST",
+      "path": "/runs",
+      "fields": [
+        {
+          "name": "data_relationships_workspace_data_id",
+          "label": "Workspace id",
+          "in": "body",
+          "key": "data.relationships.workspace.data.id",
+          "required": true,
+          "placeholder": "ws-example"
+        },
+        {"name": "data_attributes_message", "label": "Message", "in": "body", "key": "data.attributes.message"},
+        {
+          "name": "data_attributes_auto_apply",
+          "label": "Apply without a confirmation",
+          "in": "body",
+          "key": "data.attributes.auto-apply",
+          "type": "boolean"
+        },
+        {
+          "name": "data_attributes_is_destroy",
+          "label": "Destroy all the resources",
+          "in": "body",
+          "key": "data.attributes.is-destroy",
+          "type": "boolean"
+        },
+        {"name": "data_attributes_plan_only", "label": "Only a plan", "in": "body", "key": "data.attributes.plan-only", "type": "boolean"},
+        {
+          "name": "data_attributes_refresh_only",
+          "label": "Only a refresh",
+          "in": "body",
+          "key": "data.attributes.refresh-only",
+          "type": "boolean"
+        },
+        {
+          "name": "data_attributes_target_addrs",
+          "label": "Only these resources",
+          "in": "body",
+          "key": "data.attributes.target-addrs",
+          "type": "json",
+          "placeholder": "[\"example_resource.web\"]"
+        }
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "runs", "relationships": {"workspace": {"data": {"type": "workspaces"}}}}},
+      "result": "data"
+    },
+    {
+      "id": "run.apply",
+      "name": "Apply a run",
+      "method": "POST",
+      "path": "/runs/{run}/actions/apply",
+      "fields": [
+        {"name": "run", "label": "Run id", "in": "path", "required": true, "placeholder": "run-example"},
+        {"name": "comment", "label": "Text", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"}
+    },
+    {
+      "id": "run.discard",
+      "name": "Discard a run",
+      "method": "POST",
+      "path": "/runs/{run}/actions/discard",
+      "fields": [
+        {"name": "run", "label": "Run id", "in": "path", "required": true, "placeholder": "run-example"},
+        {"name": "comment", "label": "Text", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"}
+    },
+    {
+      "id": "run.cancel",
+      "name": "Cancel a run",
+      "method": "POST",
+      "path": "/runs/{run}/actions/cancel",
+      "fields": [
+        {"name": "run", "label": "Run id", "in": "path", "required": true, "placeholder": "run-example"},
+        {"name": "comment", "label": "Text", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"}
+    },
+    {
+      "id": "variable.list",
+      "name": "List the variables of a workspace",
+      "method": "GET",
+      "path": "/workspaces/{workspace}/vars",
+      "fields": [{"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"}],
+      "result": "data"
+    },
+    {
+      "id": "variable.create",
+      "name": "Create a variable",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/vars",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"},
+        {"name": "data_attributes_key", "label": "Name", "in": "body", "key": "data.attributes.key", "required": true},
+        {"name": "data_attributes_value", "label": "Value", "in": "body", "key": "data.attributes.value"},
+        {"name": "data_attributes_description", "label": "Text", "in": "body", "key": "data.attributes.description"},
+        {
+          "name": "data_attributes_category",
+          "label": "Type",
+          "in": "body",
+          "key": "data.attributes.category",
+          "required": true,
+          "options": ["terraform", "env"]
+        },
+        {"name": "data_attributes_hcl", "label": "The value is HCL", "in": "body", "key": "data.attributes.hcl", "type": "boolean"},
+        {
+          "name": "data_attributes_sensitive",
+          "label": "The value is a secret",
+          "in": "body",
+          "key": "data.attributes.sensitive",
+          "type": "boolean"
+        }
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "vars"}},
+      "result": "data"
+    },
+    {
+      "id": "variable.update",
+      "name": "Change a variable",
+      "method": "PATCH",
+      "path": "/workspaces/{workspace}/vars/{variable}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"},
+        {"name": "variable", "label": "Variable id", "in": "path", "required": true, "placeholder": "var-example"},
+        {"name": "data_id", "label": "Variable id again", "in": "body", "key": "data.id", "required": true},
+        {"name": "data_attributes_value", "label": "Value", "in": "body", "key": "data.attributes.value", "required": true}
+      ],
+      "headers": {"Content-Type": "application/vnd.api+json"},
+      "body": {"data": {"type": "vars"}},
+      "result": "data"
+    },
+    {
+      "id": "variable.delete",
+      "name": "Delete a variable",
+      "method": "DELETE",
+      "path": "/workspaces/{workspace}/vars/{variable}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"},
+        {"name": "variable", "label": "Variable id", "in": "path", "required": true, "placeholder": "var-example"}
+      ]
+    },
+    {
+      "id": "state.current",
+      "name": "Get the present state version of a workspace",
+      "method": "GET",
+      "path": "/workspaces/{workspace}/current-state-version",
+      "fields": [{"name": "workspace", "label": "Workspace id", "in": "path", "required": true, "placeholder": "ws-example"}],
+      "result": "data"
+    }
+  ]
+}

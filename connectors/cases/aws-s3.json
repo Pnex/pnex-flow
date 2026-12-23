@@ -1,0 +1,85 @@
+[
+  {"operation": "bucket.list", "fields": {}, "method": "GET", "path": "/", "query": [["max-buckets", "1"]]},
+  {
+    "operation": "object.list",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "prefix": {"type": "str", "value": "prefix é&1"},
+      "start_after": {"type": "str", "value": "start_after é&1"}
+    },
+    "method": "GET",
+    "path": "/bucket%20%C3%A9%261",
+    "query": [["list-type", "2"], ["prefix", "prefix é&1"], ["start-after", "start_after é&1"], ["max-keys", "1"]]
+  },
+  {
+    "operation": "folder.list",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "prefix": {"type": "str", "value": "prefix é&1"}},
+    "method": "GET",
+    "path": "/bucket%20%C3%A9%261",
+    "query": [["list-type", "2"], ["delimiter", "/"], ["prefix", "prefix é&1"], ["max-keys", "1"]]
+  },
+  {
+    "operation": "object.get",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "key": {"type": "str", "value": "key é&1/x"},
+      "versionId": {"type": "str", "value": "versionId é&1"},
+      "Range": {"type": "str", "value": "Range 1"}
+    },
+    "method": "GET",
+    "path": "/bucket%20%C3%A9%261/key%20%C3%A9%261/x",
+    "query": [["versionId", "versionId é&1"]],
+    "headers": {"Range": "Range 1"}
+  },
+  {
+    "operation": "object.put",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "key": {"type": "str", "value": "key é&1/x"},
+      "file": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"},
+      "Cache_Control": {"type": "str", "value": "Cache_Control 1"},
+      "storage_class": {"type": "str", "value": "STANDARD"}
+    },
+    "method": "PUT",
+    "path": "/bucket%20%C3%A9%261/key%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"Content-Type": "Content_Type 1", "Cache-Control": "Cache_Control 1", "x-amz-storage-class": "STANDARD"},
+    "content": "file é"
+  },
+  {
+    "operation": "object.copy",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "key": {"type": "str", "value": "key é&1/x"},
+      "source": {"type": "str", "value": "source 1"}
+    },
+    "method": "PUT",
+    "path": "/bucket%20%C3%A9%261/key%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"x-amz-copy-source": "source 1"}
+  },
+  {
+    "operation": "object.delete",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "key": {"type": "str", "value": "key é&1/x"},
+      "versionId": {"type": "str", "value": "versionId é&1"}
+    },
+    "method": "DELETE",
+    "path": "/bucket%20%C3%A9%261/key%20%C3%A9%261/x",
+    "query": [["versionId", "versionId é&1"]]
+  },
+  {
+    "operation": "object.info",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "key": {"type": "str", "value": "key é&1/x"},
+      "versionId": {"type": "str", "value": "versionId é&1"}
+    },
+    "method": "GET",
+    "path": "/bucket%20%C3%A9%261/key%20%C3%A9%261/x",
+    "query": [["attributes", ""], ["versionId", "versionId é&1"]],
+    "headers": {"x-amz-object-attributes": "ETag,StorageClass,ObjectSize"}
+  }
+]

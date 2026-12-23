@@ -1,0 +1,42 @@
+id: have-i-been-pwned
+name: Have I Been Pwned
+info: |-
+  Looks for an email address or a domain in the known data breaches.
+
+  Buy an API key on the site of the service. A search for an address that is in no breach gives an error with HTTP 404. Use the `catch` node for this case.
+source:
+  - {url: "https://haveibeenpwned.com/API/v3", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+hosts: [haveibeenpwned.com]
+baseUrl: https://haveibeenpwned.com/api/v3
+color: "#a9dff5"
+icon: alert.svg
+logins:
+  - {type: header, label: API key, values: {hibp-api-key: "{token}"}}
+errors: {message: message}
+operations:
+  - account.breaches: GET /breachedAccount/{email}
+    name: List the breaches of an email address
+    fields: {email: &e "Email* @path (ann@example.com)", truncateResponse: {label: Only the names, options: ["true", "false"]}, Domain: {label: Only this domain, name: domain, placeholder: adobe.com}, IncludeUnverified: {label: Also the ones without a proof, name: unverified, options: ["true", "false"]}}
+  - account.range: GET /breachedAccount/range/{prefix}
+    name: List the breaches of a part of a hash
+    info: Give the first 6 characters of the SHA-1 hash of the address in small letters. Then look for the end of the hash in the result. The service does not get the address.
+    fields: {prefix: "Start of the hash* @path (6B5917)"}
+  - account.pastes: GET /pasteAccount/{email}
+    name: List the pastes of an email address
+    fields: {email: *e}
+  - domain.accounts: GET /breachedDomain/{domain}
+    name: List the addresses of a domain that are in a breach
+    info: The domain must be in the domain search of your account.
+    fields: {domain: "Domain* @path (example.com)"}
+  - domain.list: GET /subscribedDomains
+    name: List the domains of your account
+  - breach.list: GET /breaches
+    name: List all the breaches
+    fields: {Domain: {label: Only this domain, name: domain, placeholder: adobe.com}, IsSpamList: {label: Spam lists, name: spam, options: ["true", "false"]}}
+  - breach.get: GET /breach/{name}
+    name: Get a breach
+    fields: {name: "Name* @path (Adobe)"}
+  - breach.latest: GET /latestBreach
+    name: Get the last breach
+  - subscription.get: GET /subscription/status
+    name: Get the state of the subscription

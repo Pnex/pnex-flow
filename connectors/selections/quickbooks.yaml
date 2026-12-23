@@ -1,0 +1,78 @@
+id: quickbooks
+name: QuickBooks Online
+info: |-
+  Works with the customers, the invoices and the payments of QuickBooks Online.
+
+  Make an app on the developer site of Intuit with the scope `com.intuit.quickbooks.accounting`, then connect the Account. The company id is the value `realmId` in the address when Intuit sends you back to PNeX Flow. It is also in the settings of the company. To change a record, give its present `SyncToken`: get the record first.
+source:
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/learn/explore-the-quickbooks-online-api/data-queries", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/develop/troubleshooting/handling-common-errors", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/companyinfo", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/customer", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/invoice", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/item", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+  - {url: "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/bill", license: "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"}
+settings:
+  - {name: server, label: Server, options: [quickbooks, sandbox-quickbooks], default: quickbooks}
+  - {name: company, label: Company id, placeholder: "1234567890"}
+hosts: ["{server}.api.intuit.com", appcenter.intuit.com, oauth.platform.intuit.com]
+baseUrl: https://{server}.api.intuit.com/v3/company/{company}
+color: "#c8e6c0"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://appcenter.intuit.com/connect/oauth2", tokenUrl: "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer", clientAuth: basic, scopes: [com.intuit.quickbooks.accounting]}
+errors: {message: Fault.Error.0.Message}
+operations:
+  - query.run: GET /query
+    name: Find records
+    info: A query reads one type of record and gives 1000 records at most. Use `STARTPOSITION` and `MAXRESULTS` for the next ones.
+    fields: {query: "Query* (select * from Invoice where Balance > '0' startposition 1 maxresults 100)"}
+    result: QueryResponse
+  - company.get: GET /companyinfo/{id}
+    name: Get the company
+    fields: {id: Company id* @path}
+    result: CompanyInfo
+  - customer.get: GET /customer/{id}
+    name: Get a customer
+    fields: {id: &c Customer id* @path}
+    result: Customer
+  - customer.create: POST /customer
+    name: Create a customer
+    fields: &d {DisplayName: Name*, GivenName: First name, FamilyName: Last name, CompanyName: Company, PrimaryEmailAddr.Address: Email, PrimaryPhone.FreeFormNumber: Phone, BillAddr: 'Address <json> ({"Line1":"1 Main Street","City":"Lyon","PostalCode":"69001","Country":"France"})', Notes: Notes}
+    result: Customer
+  - customer.update: POST /customer
+    name: Change a customer
+    body: {sparse: true}
+    fields: {Id: Customer id*, SyncToken: &s SyncToken*, DisplayName: Name, CompanyName: Company, PrimaryEmailAddr.Address: Email, PrimaryPhone.FreeFormNumber: Phone, Notes: Notes}
+    result: Customer
+  - invoice.get: GET /invoice/{id}
+    name: Get an invoice
+    fields: {id: &i Invoice id* @path}
+    result: Invoice
+  - invoice.create: POST /invoice
+    name: Create an invoice
+    fields: {CustomerRef.value: Customer id*, Line: 'Lines* <json> ([{"DetailType":"SalesItemLineDetail","Amount":100,"SalesItemLineDetail":{"ItemRef":{"value":"1"}}}])', DueDate: Last day (2026-01-31), DocNumber: Number, BillEmail.Address: Email}
+    result: Invoice
+  - invoice.void: POST /invoice
+    name: Void an invoice
+    query: {operation: void}
+    fields: {Id: Invoice id*, SyncToken: *s}
+    result: Invoice
+  - invoice.pdf: GET /invoice/{id}/pdf
+    name: Download an invoice
+    response: binary
+    fields: {id: *i}
+  - payment.create: POST /payment
+    name: Record a payment
+    fields: {CustomerRef.value: Customer id*, TotalAmt: Amount* <number>, TxnDate: Date (2026-01-31), Line: 'Invoices <json> ([{"Amount":100,"LinkedTxn":[{"TxnId":"129","TxnType":"Invoice"}]}])'}
+    result: Payment
+  - item.get: GET /item/{id}
+    name: Get a product or a service
+    fields: {id: Item id* @path}
+    result: Item
+  - bill.create: POST /bill
+    name: Record a bill of a supplier
+    fields: {VendorRef.value: Supplier id*, Line: 'Lines* <json> ([{"DetailType":"AccountBasedExpenseLineDetail","Amount":200,"AccountBasedExpenseLineDetail":{"AccountRef":{"value":"7"}}}])', DueDate: Last day (2026-01-31), DocNumber: Number}
+    result: Bill

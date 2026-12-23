@@ -1,0 +1,325 @@
+{
+  "format": 1,
+  "id": "twitch",
+  "name": "Twitch",
+  "info": "Reads the streams, the channels and the clips of Twitch, sends chat messages, and manages polls and channel points.\n\nMake an application in the Twitch developer console, then enter its client id and secret. Most Operations want user ids: \"Get a user\" gives them. Your account must be the broadcaster or a moderator of the channel.",
+  "source": [
+    {
+      "url": "https://dev.twitch.tv/docs/api/reference/",
+      "license": "Twitch Developer Services Agreement, https://legal.twitch.com/en/legal/developer-agreement/"
+    },
+    {
+      "url": "https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/",
+      "license": "Twitch Developer Services Agreement, https://legal.twitch.com/en/legal/developer-agreement/"
+    }
+  ],
+  "hosts": ["api.twitch.tv", "id.twitch.tv"],
+  "baseUrl": "https://api.twitch.tv/helix",
+  "color": "#c9b3f0",
+  "icon": "feed.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://id.twitch.tv/oauth2/authorize",
+      "tokenUrl": "https://id.twitch.tv/oauth2/token",
+      "headers": {"Client-Id": "{clientId}"},
+      "scopes": [
+        "user:write:chat",
+        "user:read:follows",
+        "clips:edit",
+        "channel:manage:broadcast",
+        "channel:manage:polls",
+        "channel:manage:redemptions",
+        "channel:read:subscriptions",
+        "moderator:read:followers",
+        "moderator:read:chatters",
+        "moderator:manage:announcements",
+        "moderator:manage:banned_users",
+        "moderator:manage:chat_messages"
+      ]
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users",
+      "info": "Without a value, the result is your own user.",
+      "fields": [{"name": "login", "label": "User name", "in": "query"}, {"name": "id", "label": "User id", "in": "query"}],
+      "result": "data"
+    },
+    {
+      "id": "stream.list",
+      "name": "List the live streams",
+      "method": "GET",
+      "path": "/streams",
+      "fields": [
+        {"name": "user_login", "label": "User name", "in": "query"},
+        {"name": "user_id", "label": "User id", "in": "query"},
+        {"name": "game_id", "label": "Game id", "in": "query"},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "en"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "stream.followed",
+      "name": "List the live streams that you follow",
+      "method": "GET",
+      "path": "/streams/followed",
+      "fields": [{"name": "user_id", "label": "Your user id", "in": "query", "required": true}],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "stream.mark",
+      "name": "Put a marker in a stream",
+      "method": "POST",
+      "path": "/streams/markers",
+      "fields": [
+        {"name": "user_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "description", "label": "Description", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "channel.get",
+      "name": "Get a channel",
+      "method": "GET",
+      "path": "/channels",
+      "fields": [{"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "channel.update",
+      "name": "Change the title or the game of a channel",
+      "method": "PATCH",
+      "path": "/channels",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "game_id", "label": "Game id", "in": "body"},
+        {"name": "broadcaster_language", "label": "Language", "in": "body", "placeholder": "en"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"English\"]"}
+      ]
+    },
+    {
+      "id": "follower.list",
+      "name": "List the followers of a channel",
+      "method": "GET",
+      "path": "/channels/followers",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "user_id", "label": "Only this user", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "subscription.list",
+      "name": "List the subscribers of a channel",
+      "method": "GET",
+      "path": "/subscriptions",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "user_id", "label": "Only this user", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "message.send",
+      "name": "Send a chat message",
+      "method": "POST",
+      "path": "/chat/messages",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "sender_id", "label": "Your user id", "in": "body", "required": true},
+        {"name": "message", "label": "Message", "in": "body", "required": true},
+        {"name": "reply_parent_message_id", "label": "Answer to the message", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a chat message",
+      "method": "DELETE",
+      "path": "/moderation/chat",
+      "info": "Without a message id, Twitch deletes all the messages of the chat.",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "moderator_id", "label": "Your user id", "in": "query", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "query"}
+      ]
+    },
+    {
+      "id": "announcement.send",
+      "name": "Send an announcement to the chat",
+      "method": "POST",
+      "path": "/chat/announcements",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "moderator_id", "label": "Your user id", "in": "body", "required": true},
+        {"name": "message", "label": "Message", "in": "body", "required": true},
+        {"name": "color", "label": "Color", "in": "body", "placeholder": "blue"}
+      ]
+    },
+    {
+      "id": "chatter.list",
+      "name": "List the users in the chat",
+      "method": "GET",
+      "path": "/chat/chatters",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "moderator_id", "label": "Your user id", "in": "query", "required": true}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "user.unban",
+      "name": "Remove a ban",
+      "method": "DELETE",
+      "path": "/moderation/bans",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "moderator_id", "label": "Your user id", "in": "query", "required": true},
+        {"name": "user_id", "label": "User id", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "clip.list",
+      "name": "List the clips",
+      "method": "GET",
+      "path": "/clips",
+      "info": "Give one of the three ids.",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query"},
+        {"name": "game_id", "label": "Game id", "in": "query"},
+        {"name": "id", "label": "Clip id", "in": "query"},
+        {"name": "started_at", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "ended_at", "label": "Until", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "clip.create",
+      "name": "Create a clip of a live stream",
+      "method": "POST",
+      "path": "/clips",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "video.list",
+      "name": "List the videos",
+      "method": "GET",
+      "path": "/videos",
+      "info": "Give one of the three ids.",
+      "fields": [
+        {"name": "user_id", "label": "User id", "in": "query"},
+        {"name": "game_id", "label": "Game id", "in": "query"},
+        {"name": "id", "label": "Video id", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "reward.list",
+      "name": "List the rewards of a channel",
+      "method": "GET",
+      "path": "/channel_points/custom_rewards",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "only_manageable_rewards", "label": "Only the ones of this application", "in": "query", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "reward.create",
+      "name": "Create a reward",
+      "method": "POST",
+      "path": "/channel_points/custom_rewards",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "cost", "label": "Cost in points", "in": "body", "type": "number", "required": true},
+        {"name": "prompt", "label": "Text for the user", "in": "body"},
+        {"name": "is_enabled", "label": "Active", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "poll.list",
+      "name": "List the polls",
+      "method": "GET",
+      "path": "/polls",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "query", "required": true},
+        {"name": "id", "label": "Poll id", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "poll.create",
+      "name": "Start a poll",
+      "method": "POST",
+      "path": "/polls",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "title", "label": "Question", "in": "body", "required": true},
+        {
+          "name": "choices",
+          "label": "Choices",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"title\":\"Yes\"},{\"title\":\"No\"}]"
+        },
+        {"name": "duration", "label": "Seconds", "in": "body", "type": "number", "required": true, "placeholder": "120"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "poll.end",
+      "name": "End a poll",
+      "method": "PATCH",
+      "path": "/polls",
+      "fields": [
+        {"name": "broadcaster_id", "label": "Id of the broadcaster", "in": "body", "required": true},
+        {"name": "id", "label": "Poll id", "in": "body", "required": true},
+        {"name": "status", "label": "Result", "in": "body", "required": true, "options": ["TERMINATED", "ARCHIVED"]}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "channel.search",
+      "name": "Search the channels",
+      "method": "GET",
+      "path": "/search/channels",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query", "required": true},
+        {"name": "live_only", "label": "Only the live ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    },
+    {
+      "id": "game.search",
+      "name": "Search the games and the categories",
+      "method": "GET",
+      "path": "/search/categories",
+      "fields": [{"name": "query", "label": "Text to find", "in": "query", "required": true}],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "pagination.cursor"}}, "sizeParam": "first", "maxSize": 100}
+    }
+  ]
+}

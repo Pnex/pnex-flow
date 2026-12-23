@@ -1,0 +1,195 @@
+[
+  {"operation": "organization.list", "fields": {}, "method": "GET", "path": "/api/v2/organizations", "query": [["page[size]", "1"]]},
+  {
+    "operation": "project.list",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}},
+    "method": "GET",
+    "path": "/api/v2/organizations/organization%20%C3%A9%261/projects",
+    "query": [["page[size]", "1"]]
+  },
+  {
+    "operation": "workspace.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "search_name": {"type": "str", "value": "search_name é&1"},
+      "search_tags": {"type": "str", "value": "search_tags é&1"},
+      "filter_project_id": {"type": "str", "value": "filter_project_id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/organizations/organization%20%C3%A9%261/workspaces",
+    "query": [
+      ["search[name]", "search_name é&1"],
+      ["search[tags]", "search_tags é&1"],
+      ["filter[project][id]", "filter_project_id é&1"],
+      ["page[size]", "1"]
+    ]
+  },
+  {
+    "operation": "workspace.get",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "workspace": {"type": "str", "value": "workspace é&1"}},
+    "method": "GET",
+    "path": "/api/v2/organizations/organization%20%C3%A9%261/workspaces/workspace%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "workspace.lock",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "reason": {"type": "str", "value": "reason é&1"}},
+    "method": "POST",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/actions/lock",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"reason": "reason é&1"}
+  },
+  {
+    "operation": "workspace.unlock",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}},
+    "method": "POST",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/actions/unlock",
+    "query": []
+  },
+  {
+    "operation": "run.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "filter_status": {"type": "str", "value": "filter_status é&1"},
+      "filter_operation": {"type": "str", "value": "filter_operation é&1"},
+      "search_basic": {"type": "str", "value": "search_basic é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/runs",
+    "query": [
+      ["filter[status]", "filter_status é&1"],
+      ["filter[operation]", "filter_operation é&1"],
+      ["search[basic]", "search_basic é&1"],
+      ["page[size]", "1"]
+    ]
+  },
+  {
+    "operation": "run.get",
+    "fields": {"run": {"type": "str", "value": "run é&1"}},
+    "method": "GET",
+    "path": "/api/v2/runs/run%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "run.create",
+    "fields": {
+      "data_relationships_workspace_data_id": {"type": "str", "value": "data_relationships_workspace_data_id é&1"},
+      "data_attributes_message": {"type": "str", "value": "data_attributes_message é&1"},
+      "data_attributes_auto_apply": {"type": "bool", "value": "true"},
+      "data_attributes_is_destroy": {"type": "bool", "value": "true"},
+      "data_attributes_plan_only": {"type": "bool", "value": "true"},
+      "data_attributes_refresh_only": {"type": "bool", "value": "true"},
+      "data_attributes_target_addrs": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/runs",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {
+      "data": {
+        "type": "runs",
+        "relationships": {"workspace": {"data": {"type": "workspaces", "id": "data_relationships_workspace_data_id é&1"}}},
+        "attributes": {
+          "message": "data_attributes_message é&1",
+          "auto-apply": true,
+          "is-destroy": true,
+          "plan-only": true,
+          "refresh-only": true,
+          "target-addrs": {"a": ["é", 1]}
+        }
+      }
+    }
+  },
+  {
+    "operation": "run.apply",
+    "fields": {"run": {"type": "str", "value": "run é&1"}, "comment": {"type": "str", "value": "comment é&1"}},
+    "method": "POST",
+    "path": "/api/v2/runs/run%20%C3%A9%261/actions/apply",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"comment": "comment é&1"}
+  },
+  {
+    "operation": "run.discard",
+    "fields": {"run": {"type": "str", "value": "run é&1"}, "comment": {"type": "str", "value": "comment é&1"}},
+    "method": "POST",
+    "path": "/api/v2/runs/run%20%C3%A9%261/actions/discard",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"comment": "comment é&1"}
+  },
+  {
+    "operation": "run.cancel",
+    "fields": {"run": {"type": "str", "value": "run é&1"}, "comment": {"type": "str", "value": "comment é&1"}},
+    "method": "POST",
+    "path": "/api/v2/runs/run%20%C3%A9%261/actions/cancel",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"comment": "comment é&1"}
+  },
+  {
+    "operation": "variable.list",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}},
+    "method": "GET",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/vars",
+    "query": []
+  },
+  {
+    "operation": "variable.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "data_attributes_key": {"type": "str", "value": "data_attributes_key é&1"},
+      "data_attributes_value": {"type": "str", "value": "data_attributes_value é&1"},
+      "data_attributes_description": {"type": "str", "value": "data_attributes_description é&1"},
+      "data_attributes_category": {"type": "str", "value": "terraform"},
+      "data_attributes_hcl": {"type": "bool", "value": "true"},
+      "data_attributes_sensitive": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/vars",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {
+      "data": {
+        "type": "vars",
+        "attributes": {
+          "key": "data_attributes_key é&1",
+          "value": "data_attributes_value é&1",
+          "description": "data_attributes_description é&1",
+          "category": "terraform",
+          "hcl": true,
+          "sensitive": true
+        }
+      }
+    }
+  },
+  {
+    "operation": "variable.update",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "variable": {"type": "str", "value": "variable é&1"},
+      "data_id": {"type": "str", "value": "data_id é&1"},
+      "data_attributes_value": {"type": "str", "value": "data_attributes_value é&1"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/vars/variable%20%C3%A9%261",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.api+json"},
+    "body": {"data": {"type": "vars", "id": "data_id é&1", "attributes": {"value": "data_attributes_value é&1"}}}
+  },
+  {
+    "operation": "variable.delete",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "variable": {"type": "str", "value": "variable é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/vars/variable%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "state.current",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}},
+    "method": "GET",
+    "path": "/api/v2/workspaces/workspace%20%C3%A9%261/current-state-version",
+    "query": []
+  }
+]

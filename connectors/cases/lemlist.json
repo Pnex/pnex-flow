@@ -1,0 +1,150 @@
+[
+  {
+    "operation": "campaign.list",
+    "fields": {
+      "status": {"type": "str", "value": "running"},
+      "createdBy": {"type": "str", "value": "createdBy é&1"},
+      "folderId": {"type": "str", "value": "folderId é&1"}
+    },
+    "method": "GET",
+    "path": "/api/campaigns",
+    "query": [["status", "running"], ["createdBy", "createdBy é&1"], ["folderId", "folderId é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "campaign.get",
+    "fields": {"campaign": {"type": "str", "value": "campaign é&1"}},
+    "method": "GET",
+    "path": "/api/campaigns/campaign%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "campaign.start",
+    "fields": {"campaign": {"type": "str", "value": "campaign é&1"}},
+    "method": "POST",
+    "path": "/api/campaigns/campaign%20%C3%A9%261/start",
+    "query": []
+  },
+  {
+    "operation": "campaign.pause",
+    "fields": {"campaign": {"type": "str", "value": "campaign é&1"}},
+    "method": "POST",
+    "path": "/api/campaigns/campaign%20%C3%A9%261/pause",
+    "query": []
+  },
+  {
+    "operation": "lead.list",
+    "fields": {"campaign": {"type": "str", "value": "campaign é&1"}, "state": {"type": "str", "value": "state é&1"}},
+    "method": "GET",
+    "path": "/api/campaigns/campaign%20%C3%A9%261/leads/",
+    "query": [["state", "state é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "lead.find",
+    "fields": {"email": {"type": "str", "value": "email é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/leads",
+    "query": [["version", "v2"], ["email", "email é&1"], ["id", "id é&1"]]
+  },
+  {
+    "operation": "lead.add",
+    "fields": {
+      "campaign": {"type": "str", "value": "campaign é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "companyName": {"type": "str", "value": "companyName é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "linkedinUrl": {"type": "str", "value": "linkedinUrl é&1"},
+      "icebreaker": {"type": "str", "value": "icebreaker é&1"},
+      "deduplicate": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/campaigns/campaign%20%C3%A9%261/leads/",
+    "query": [["deduplicate", "true"]],
+    "body": {
+      "email": "email é&1",
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "companyName": "companyName é&1",
+      "jobTitle": "jobTitle é&1",
+      "phone": "phone é&1",
+      "linkedinUrl": "linkedinUrl é&1",
+      "icebreaker": "icebreaker é&1"
+    }
+  },
+  {
+    "operation": "lead.update",
+    "fields": {
+      "campaign": {"type": "str", "value": "campaign é&1"},
+      "lead": {"type": "str", "value": "lead é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "companyName": {"type": "str", "value": "companyName é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"}
+    },
+    "method": "PATCH",
+    "path": "/api/campaigns/campaign%20%C3%A9%261/leads/lead%20%C3%A9%261",
+    "query": [],
+    "body": {"firstName": "firstName é&1", "lastName": "lastName é&1", "companyName": "companyName é&1", "jobTitle": "jobTitle é&1"}
+  },
+  {
+    "operation": "lead.pause",
+    "fields": {"lead": {"type": "str", "value": "lead é&1"}, "campaign": {"type": "str", "value": "campaign é&1"}},
+    "method": "POST",
+    "path": "/api/leads/pause/lead%20%C3%A9%261",
+    "query": [["campaignId", "campaign é&1"]]
+  },
+  {
+    "operation": "lead.resume",
+    "fields": {"lead": {"type": "str", "value": "lead é&1"}},
+    "method": "POST",
+    "path": "/api/leads/start/lead%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "activity.list",
+    "fields": {
+      "type": {"type": "str", "value": "emailsSent"},
+      "campaign": {"type": "str", "value": "campaign é&1"},
+      "lead": {"type": "str", "value": "lead é&1"},
+      "minDate": {"type": "str", "value": "minDate é&1"},
+      "maxDate": {"type": "str", "value": "maxDate é&1"}
+    },
+    "method": "GET",
+    "path": "/api/activities",
+    "query": [
+      ["version", "v2"],
+      ["type", "emailsSent"],
+      ["campaignId", "campaign é&1"],
+      ["leadId", "lead é&1"],
+      ["minDate", "minDate é&1"],
+      ["maxDate", "maxDate é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "contact.save",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "linkedinUrl": {"type": "str", "value": "linkedinUrl é&1"}
+    },
+    "method": "POST",
+    "path": "/api/contacts",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "phone": "phone é&1",
+      "jobTitle": "jobTitle é&1",
+      "linkedinUrl": "linkedinUrl é&1"
+    }
+  },
+  {"operation": "team.get", "fields": {}, "method": "GET", "path": "/api/team", "query": []},
+  {"operation": "team.credits", "fields": {}, "method": "GET", "path": "/api/team/credits", "query": []}
+]

@@ -1,0 +1,115 @@
+[
+  {
+    "operation": "issue.find",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/issues",
+    "query": [["query", "query é&1"], ["fields", "fields é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/issues/issue%20%C3%A9%261",
+    "query": [["fields", "fields é&1"]]
+  },
+  {
+    "operation": "issue.create",
+    "fields": {
+      "project_id": {"type": "str", "value": "project_id é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/issues",
+    "query": [["fields", "id,idReadable,summary"]],
+    "body": {"project": {"id": "project_id é&1"}, "summary": "summary é&1", "description": "description é&1"}
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "issue": {"type": "str", "value": "issue é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/issues/issue%20%C3%A9%261",
+    "query": [["fields", "id,idReadable,summary,description"]],
+    "body": {"summary": "summary é&1", "description": "description é&1"}
+  },
+  {
+    "operation": "issue.delete",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}},
+    "method": "DELETE",
+    "path": "/api/issues/issue%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "issue.command",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "issues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "comment": {"type": "str", "value": "comment é&1"}
+    },
+    "method": "POST",
+    "path": "/api/commands",
+    "query": [],
+    "body": {"query": "query é&1", "issues": {"a": ["é", 1]}, "comment": "comment é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/issues/issue%20%C3%A9%261/comments",
+    "query": [["fields", "fields é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "text": {"type": "str", "value": "text é&1"}},
+    "method": "POST",
+    "path": "/api/issues/issue%20%C3%A9%261/comments",
+    "query": [["fields", "id,text,created,author(login)"]],
+    "body": {"text": "text é&1"}
+  },
+  {
+    "operation": "time.list",
+    "fields": {"issue": {"type": "str", "value": "issue é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/issues/issue%20%C3%A9%261/timeTracking/workItems",
+    "query": [["fields", "fields é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "time.create",
+    "fields": {
+      "issue": {"type": "str", "value": "issue é&1"},
+      "duration_minutes": {"type": "num", "value": "7"},
+      "date": {"type": "num", "value": "7"},
+      "text": {"type": "str", "value": "text é&1"}
+    },
+    "method": "POST",
+    "path": "/api/issues/issue%20%C3%A9%261/timeTracking/workItems",
+    "query": [["fields", "id,text,date,duration(minutes)"]],
+    "body": {"duration": {"minutes": 7}, "date": 7, "text": "text é&1"}
+  },
+  {
+    "operation": "project.list",
+    "fields": {"fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/admin/projects",
+    "query": [["fields", "fields é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "user.list",
+    "fields": {"fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/users",
+    "query": [["fields", "fields é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "user.me",
+    "fields": {"fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/api/users/me",
+    "query": [["fields", "fields é&1"]]
+  }
+]

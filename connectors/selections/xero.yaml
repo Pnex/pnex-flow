@@ -1,0 +1,94 @@
+id: xero
+name: Xero
+info: |-
+  Works with the contacts, the invoices, the payments and the reports of Xero.
+
+  Make an app in the Xero developer portal, then enter its client id and secret. Each Operation wants the id of an organisation: "List the organisations" gives it as `tenantId`. Xero also accepts more properties in the JSON values.
+spec:
+  - {url: "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml", license: "MIT, https://github.com/XeroAPI/Xero-OpenAPI/blob/master/LICENSE"}
+  - {url: "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero-identity.yaml", license: "MIT, https://github.com/XeroAPI/Xero-OpenAPI/blob/master/LICENSE"}
+source:
+  - {url: "https://developer.xero.com/documentation/guides/oauth2/auth-flow", license: "Xero Developer Platform Terms, https://developer.xero.com/xero-developer-platform-terms-conditions"}
+  - {url: "https://developer.xero.com/documentation/guides/oauth2/scopes", license: "Xero Developer Platform Terms, https://developer.xero.com/xero-developer-platform-terms-conditions"}
+hosts: [api.xero.com, login.xero.com, identity.xero.com]
+baseUrl: https://api.xero.com/api.xro/2.0
+color: "#a9dff5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.xero.com/identity/connect/authorize", tokenUrl: "https://identity.xero.com/connect/token", clientAuth: basic, scopes: [offline_access, accounting.contacts, accounting.invoices, accounting.payments, accounting.banktransactions.read, accounting.settings, accounting.reports.profitandloss.read, accounting.reports.balancesheet.read]}
+errors: {message: Message}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: pageSize, maxSize: 1000}
+operations:
+  - organisation.list: 1:GET /Connections
+    name: List the organisations
+    baseUrl: https://api.xero.com
+    info: The other Operations use "tenantId" of the results.
+  - contact.list: GET /Contacts
+    name: List the contacts
+    fields: {xero-tenant-id: &t {label: Organisation id, name: organisation}, searchTerm: Text to find, where: 'Condition (EmailAddress=="ann@example.com")', order: Sort by (Name ASC), includeArchived: Also the archived ones}
+    list: Contacts
+  - contact.get: GET /Contacts/{ContactID}
+    name: Get a contact
+    fields: {xero-tenant-id: *t, ContactID: Contact id}
+    result: Contacts.0
+  - contact.save: POST /Contacts
+    name: Create or change contacts
+    info: A contact with a "ContactID" is changed. A contact without one is created.
+    fields: {xero-tenant-id: *t, Contacts: 'Contacts* ([{"Name":"Example Ltd","EmailAddress":"ann@example.com"}])', Idempotency-Key: &i Key against a double request}
+    result: Contacts
+  - invoice.list: GET /Invoices
+    name: List the invoices and the bills
+    fields: {xero-tenant-id: *t, searchTerm: Text to find, Statuses: "Statuses (AUTHORISED,PAID)", where: 'Condition (Type=="ACCREC")', order: Sort by (Date DESC)}
+    list: Invoices
+  - invoice.get: GET /Invoices/{InvoiceID}
+    name: Get an invoice or a bill
+    fields: {xero-tenant-id: *t, InvoiceID: &v Invoice id}
+    result: Invoices.0
+  - invoice.save: POST /Invoices
+    name: Create or change invoices and bills
+    info: The type is `ACCREC` for an invoice to a client, and `ACCPAY` for a bill of a supplier.
+    fields: {xero-tenant-id: *t, Invoices: 'Invoices* ([{"Type":"ACCREC","Contact":{"ContactID":"..."},"DueDate":"2026-02-28","LineItems":[{"Description":"Work","Quantity":1,"UnitAmount":100,"AccountCode":"200"}],"Status":"DRAFT"}])', Idempotency-Key: *i}
+    result: Invoices
+  - invoice.send: POST /Invoices/{InvoiceID}/Email
+    name: Send an invoice by email
+    fields: {xero-tenant-id: *t, InvoiceID: *v, Idempotency-Key: *i}
+  - invoice.link: GET /Invoices/{InvoiceID}/OnlineInvoice
+    name: Get the public link of an invoice
+    fields: {xero-tenant-id: *t, InvoiceID: *v}
+    result: OnlineInvoices.0
+  - payment.list: GET /Payments
+    name: List the payments
+    fields: {xero-tenant-id: *t, where: 'Condition (Status=="AUTHORISED")', order: Sort by (Date DESC)}
+    list: Payments
+  - payment.create: PUT /Payments
+    name: Create payments
+    fields: {xero-tenant-id: *t, Payments: 'Payments* ([{"Invoice":{"InvoiceID":"..."},"Account":{"Code":"090"},"Date":"2026-01-31","Amount":100}])', Idempotency-Key: *i}
+    result: Payments
+  - creditNote.list: GET /CreditNotes
+    name: List the credit notes
+    fields: {xero-tenant-id: *t, where: 'Condition (Status=="AUTHORISED")', order: Sort by (Date DESC)}
+    list: CreditNotes
+  - transaction.list: GET /BankTransactions
+    name: List the bank transactions
+    fields: {xero-tenant-id: *t, where: 'Condition (Type=="SPEND")', order: Sort by (Date DESC)}
+    list: BankTransactions
+  - account.list: GET /Accounts
+    name: List the accounts of the ledger
+    fields: {xero-tenant-id: *t, where: 'Condition (Type=="BANK")', order: Sort by (Code ASC)}
+    result: Accounts
+  - item.list: GET /Items
+    name: List the products and the services
+    fields: {xero-tenant-id: *t, where: 'Condition (Code=="ABC")', order: Sort by (Code ASC)}
+    result: Items
+  - item.save: POST /Items
+    name: Create or change products and services
+    fields: {xero-tenant-id: *t, Items: 'Items* ([{"Code":"ABC","Name":"Example","SalesDetails":{"UnitPrice":10}}])', Idempotency-Key: *i}
+    result: Items
+  - report.profit: GET /Reports/ProfitAndLoss
+    name: Get the profit and loss report
+    fields: {xero-tenant-id: *t, fromDate: From (2026-01-01), toDate: Until (2026-01-31), periods: Number of periods, timeframe: Period}
+    result: Reports.0
+  - report.balance: GET /Reports/BalanceSheet
+    name: Get the balance sheet
+    fields: {xero-tenant-id: *t, date: Date (2026-01-31), periods: Number of periods, timeframe: Period}
+    result: Reports.0

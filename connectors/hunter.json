@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "id": "hunter",
+  "name": "Hunter",
+  "info": "Finds and checks the email addresses of a company with Hunter, and keeps them as leads.\n\nThe API key is on the page `API` of your account. Follow the data protection rules of your country when you write to these persons.",
+  "source": [{"url": "https://hunter.io/api-documentation/v2", "license": "Hunter Terms of Service, https://hunter.io/terms-of-service"}],
+  "hosts": ["api.hunter.io"],
+  "baseUrl": "https://api.hunter.io/v2",
+  "color": "#f7bfa0",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-API-KEY": "{token}"}}],
+  "errors": {"message": "errors.0.details"},
+  "operations": [
+    {
+      "id": "domain.search",
+      "name": "Find the addresses of a company",
+      "method": "GET",
+      "path": "/domain-search",
+      "info": "Give the domain or the company.",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "query", "placeholder": "stripe.com"},
+        {"name": "company", "label": "Company", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["personal", "generic"]},
+        {"name": "seniority", "label": "Levels", "in": "query", "placeholder": "senior,executive"},
+        {"name": "department", "label": "Departments", "in": "query", "placeholder": "sales,marketing"},
+        {"name": "count", "label": "Maximum number", "in": "query", "key": "limit", "type": "number", "placeholder": "10"},
+        {"name": "offset", "label": "Start after", "in": "query", "type": "number"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "email.find",
+      "name": "Find the address of a person",
+      "method": "GET",
+      "path": "/email-finder",
+      "info": "Give the domain or the company, and the two names or the full name.",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "query", "placeholder": "stripe.com"},
+        {"name": "company", "label": "Company", "in": "query"},
+        {"name": "first_name", "label": "First name", "in": "query"},
+        {"name": "last_name", "label": "Last name", "in": "query"},
+        {"name": "full_name", "label": "Full name", "in": "query"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "email.verify",
+      "name": "Check an address",
+      "method": "GET",
+      "path": "/email-verifier",
+      "fields": [{"name": "email", "label": "Email", "in": "query", "required": true, "placeholder": "ann@example.com"}],
+      "result": "data"
+    },
+    {
+      "id": "domain.count",
+      "name": "Count the addresses of a company",
+      "method": "GET",
+      "path": "/email-count",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "query", "placeholder": "stripe.com"},
+        {"name": "company", "label": "Company", "in": "query"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "company.get",
+      "name": "Get the data of a company",
+      "method": "GET",
+      "path": "/companies/find",
+      "fields": [{"name": "domain", "label": "Domain", "in": "query", "required": true, "placeholder": "stripe.com"}],
+      "result": "data"
+    },
+    {
+      "id": "lead.list",
+      "name": "List the leads",
+      "method": "GET",
+      "path": "/leads",
+      "fields": [{"name": "query", "label": "Text to find", "in": "query"}],
+      "result": "data.leads",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "lead.get",
+      "name": "Get a lead",
+      "method": "GET",
+      "path": "/leads/{id}",
+      "fields": [{"name": "id", "label": "Lead id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "lead.save",
+      "name": "Create or change a lead",
+      "method": "PUT",
+      "path": "/leads",
+      "info": "Hunter compares the email address with the ones of your leads.",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true, "placeholder": "ann@example.com"},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "position", "label": "Position", "in": "body"},
+        {"name": "company", "label": "Company", "in": "body"},
+        {"name": "website", "label": "Site", "in": "body"},
+        {"name": "phone_number", "label": "Phone", "in": "body"},
+        {"name": "notes", "label": "Notes", "in": "body"},
+        {"name": "leads_list_id", "label": "List id", "in": "body", "type": "number"},
+        {"name": "custom_attributes", "label": "More attributes", "in": "body", "type": "json", "placeholder": "{\"customer_id\":\"42\"}"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "lead.delete",
+      "name": "Delete a lead",
+      "method": "DELETE",
+      "path": "/leads/{id}",
+      "fields": [{"name": "id", "label": "Lead id", "in": "path", "required": true}]
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists of leads",
+      "method": "GET",
+      "path": "/leads_lists",
+      "fields": [],
+      "result": "data.leads_lists",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "list.create",
+      "name": "Create a list of leads",
+      "method": "POST",
+      "path": "/leads_lists",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true}],
+      "result": "data"
+    },
+    {"id": "account.get", "name": "Get the account and its quota", "method": "GET", "path": "/account", "fields": [], "result": "data"}
+  ]
+}

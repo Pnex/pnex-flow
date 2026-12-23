@@ -1,0 +1,79 @@
+id: azure-blob
+name: Azure Blob Storage
+info: |-
+  Stores, reads and lists the files of an Azure storage account.
+
+  Make an application with a client secret in Microsoft Entra ID. Then give it the role `Storage Blob Data Contributor` on the storage account. All the values of a list are texts, also the numbers.
+source:
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/authorize-with-azure-active-directory", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/versioning-for-the-azure-storage-services", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/list-containers2", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/create-container", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/delete-container", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/get-blob", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/put-blob", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/delete-blob", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/copy-blob", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+  - {url: "https://learn.microsoft.com/en-us/rest/api/storageservices/set-blob-tier", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}
+settings:
+  - {name: tenant, label: Tenant id, placeholder: 00000000-0000-0000-0000-000000000000}
+  - {name: account, label: Storage account, placeholder: examplestorage}
+hosts: ["{account}.blob.core.windows.net", login.microsoftonline.com]
+baseUrl: https://{account}.blob.core.windows.net
+color: "#a9c8f5"
+icon: db.svg
+headers: {x-ms-version: "2023-11-03", x-ms-date: "{date}"}
+logins:
+  - {type: client, label: Client id and secret, tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: ["https://storage.azure.com/.default"]}
+errors: {message: Message}
+pagination: {next: {cursor: {param: marker, path: NextMarker}}, sizeParam: maxresults, maxSize: 5000, omitsEmpty: true}
+operations:
+  - container.list: GET /
+    name: List the containers
+    query: {comp: list}
+    fields: {prefix: Start of the name}
+    response: xml
+    list: Containers.Container
+  - container.create: PUT /{container}
+    name: Create a container
+    query: {restype: container}
+    fields: {container: &c Container* @path}
+    bodyType: none
+    response: text
+  - container.delete: DELETE /{container}
+    name: Delete a container and its files
+    query: {restype: container}
+    fields: {container: *c}
+    response: text
+  - file.list: GET /{container}
+    name: List the files
+    query: {restype: container, comp: list}
+    fields: {container: *c, prefix: Start of the name (reports/)}
+    response: xml
+    list: Blobs.Blob
+  - file.get: GET /{container}/{blob}
+    name: Read a file
+    fields: {container: *c, blob: &b {label: Name of the file, name: file, in: path, required: true, slashes: true, placeholder: reports/2026.pdf}}
+    response: binary
+  - file.put: PUT /{container}/{blob}
+    name: Write a file
+    headers: {x-ms-blob-type: BlockBlob}
+    fields: {container: *c, blob: *b, data: Content* <file> @content, Content-Type: {label: Content type, in: header, placeholder: application/pdf}, x-ms-access-tier: {label: Tier, name: tier, in: header, options: &t [Hot, Cool, Cold, Archive]}}
+    response: text
+  - file.copy: PUT /{container}/{blob}
+    name: Copy a file
+    info: The source is the full address of a file in the same storage account, or of a public file. A large copy continues after the response.
+    fields: {container: *c, blob: *b, x-ms-copy-source: {label: Source, name: source, in: header, required: true, placeholder: "https://examplestorage.blob.core.windows.net/reports/2025.pdf"}}
+    bodyType: none
+    response: text
+  - file.tier: PUT /{container}/{blob}
+    name: Change the tier of a file
+    query: {comp: tier}
+    fields: {container: *c, blob: *b, x-ms-access-tier: {label: Tier, name: tier, in: header, required: true, options: *t}}
+    bodyType: none
+    response: text
+  - file.delete: DELETE /{container}/{blob}
+    name: Delete a file
+    fields: {container: *c, blob: *b, x-ms-delete-snapshots: {label: Snapshots, name: snapshots, in: header, options: [include, only]}}
+    response: text

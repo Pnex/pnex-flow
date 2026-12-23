@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "id": "hashicorp-consul",
+  "name": "HashiCorp Consul",
+  "info": "Works with the keys and the services of HashiCorp Consul.\n\nUse an ACL token that permits only the keys and the services that you need. The server must have HTTPS with a certificate that the runtime can check.",
+  "source": [
+    {
+      "url": "https://developer.hashicorp.com/consul/api-docs/api-structure",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/consul/api-docs/kv",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/consul/api-docs/catalog",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.hashicorp.com/consul/api-docs/health",
+      "license": "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/v1",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://consul.example.com:8501", "server": true}],
+  "color": "#f5b5c8",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "ACL token", "values": {"X-Consul-Token": "{token}"}}],
+  "operations": [
+    {
+      "id": "key.get",
+      "name": "Read a key",
+      "method": "GET",
+      "path": "/kv/{key}",
+      "fields": [
+        {"name": "key", "label": "Key", "in": "path", "required": true, "placeholder": "app/config", "slashes": true},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ],
+      "query": {"raw": "true"},
+      "response": "text"
+    },
+    {
+      "id": "key.list",
+      "name": "List the keys below a prefix",
+      "method": "GET",
+      "path": "/kv/{key}",
+      "fields": [
+        {"name": "key", "label": "Prefix", "in": "path", "required": true, "placeholder": "app", "slashes": true},
+        {"name": "separator", "label": "Separator", "in": "query", "placeholder": "/"},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ],
+      "query": {"keys": "true"}
+    },
+    {
+      "id": "key.set",
+      "name": "Write a key",
+      "method": "PUT",
+      "path": "/kv/{key}",
+      "fields": [
+        {"name": "key", "label": "Key", "in": "path", "required": true, "placeholder": "app/config", "slashes": true},
+        {"name": "value", "label": "Value", "in": "content", "type": "file", "required": true},
+        {"name": "cas", "label": "Only when this is the present index", "in": "query", "type": "number"},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ]
+    },
+    {
+      "id": "key.delete",
+      "name": "Delete a key",
+      "method": "DELETE",
+      "path": "/kv/{key}",
+      "fields": [
+        {"name": "key", "label": "Key", "in": "path", "required": true, "placeholder": "app/config", "slashes": true},
+        {"name": "recurse", "label": "All the keys below it", "in": "query", "options": ["true"]},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ]
+    },
+    {
+      "id": "service.list",
+      "name": "List the services",
+      "method": "GET",
+      "path": "/catalog/services",
+      "fields": [{"name": "dc", "label": "Datacenter", "in": "query"}]
+    },
+    {
+      "id": "service.nodes",
+      "name": "List the nodes of a service",
+      "method": "GET",
+      "path": "/catalog/service/{service}",
+      "fields": [
+        {"name": "service", "label": "Service", "in": "path", "required": true, "placeholder": "web"},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ]
+    },
+    {
+      "id": "service.health",
+      "name": "Get the health of a service",
+      "method": "GET",
+      "path": "/health/service/{service}",
+      "fields": [
+        {"name": "service", "label": "Service", "in": "path", "required": true, "placeholder": "web"},
+        {"name": "passing", "label": "Only the good ones", "in": "query", "options": ["true"]},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ]
+    },
+    {
+      "id": "check.list",
+      "name": "List the checks in a state",
+      "method": "GET",
+      "path": "/health/state/{state}",
+      "fields": [
+        {"name": "state", "label": "State", "in": "path", "required": true, "options": ["any", "passing", "warning", "critical"]},
+        {"name": "dc", "label": "Datacenter", "in": "query"}
+      ]
+    },
+    {
+      "id": "node.list",
+      "name": "List the nodes",
+      "method": "GET",
+      "path": "/catalog/nodes",
+      "fields": [{"name": "dc", "label": "Datacenter", "in": "query"}]
+    }
+  ]
+}

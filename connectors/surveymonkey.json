@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "id": "surveymonkey",
+  "name": "SurveyMonkey",
+  "info": "Reads the surveys and the answers of SurveyMonkey.\n\nMake an app in the SurveyMonkey developer portal and use its access token. A draft app operates for 90 days with 500 requests in one day. The account must be in the data center of the United States.",
+  "source": [
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_overview.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    },
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_surveys.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    },
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_responses.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    },
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_collectors.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    },
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_contacts.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    },
+    {
+      "url": "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_users.md",
+      "license": "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"
+    }
+  ],
+  "hosts": ["api.surveymonkey.com"],
+  "baseUrl": "https://api.surveymonkey.com/v3",
+  "color": "#c8e6c0",
+  "icon": "file.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {"id": "user.get", "name": "Get your user", "method": "GET", "path": "/users/me", "fields": []},
+    {
+      "id": "survey.list",
+      "name": "List the surveys",
+      "method": "GET",
+      "path": "/surveys",
+      "fields": [
+        {"name": "title", "label": "Text in the title", "in": "query"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "options": ["title", "date_modified", "num_responses"]},
+        {"name": "start_modified_at", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00"},
+        {"name": "include", "label": "More properties", "in": "query", "placeholder": "response_count,date_modified"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "survey.get",
+      "name": "Get a survey and its questions",
+      "method": "GET",
+      "path": "/surveys/{survey}/details",
+      "fields": [{"name": "survey", "label": "Survey id", "in": "path", "required": true}]
+    },
+    {
+      "id": "survey.copy",
+      "name": "Create a survey from another one",
+      "method": "POST",
+      "path": "/surveys",
+      "fields": [
+        {"name": "from_survey_id", "label": "Survey to copy", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"}
+      ]
+    },
+    {
+      "id": "survey.create",
+      "name": "Create an empty survey",
+      "method": "POST",
+      "path": "/surveys",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "nickname", "label": "Short name", "in": "body"},
+        {"name": "language", "label": "Language", "in": "body", "placeholder": "en"}
+      ]
+    },
+    {
+      "id": "answer.list",
+      "name": "List the answers of a survey",
+      "method": "GET",
+      "path": "/surveys/{survey}/responses/bulk",
+      "fields": [
+        {"name": "survey", "label": "Survey id", "in": "path", "required": true},
+        {"name": "status", "label": "Status", "in": "query", "options": ["completed", "partial", "overquota", "disqualified"]},
+        {"name": "start_created_at", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00"},
+        {"name": "end_created_at", "label": "Before", "in": "query"},
+        {"name": "start_modified_at", "label": "Changed after", "in": "query"},
+        {"name": "simple", "label": "With the texts of the questions", "in": "query", "options": ["true"]},
+        {"name": "email", "label": "Email of the person", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "answer.get",
+      "name": "Get an answer",
+      "method": "GET",
+      "path": "/surveys/{survey}/responses/{answer}/details",
+      "fields": [
+        {"name": "survey", "label": "Survey id", "in": "path", "required": true},
+        {"name": "answer", "label": "Answer id", "in": "path", "required": true},
+        {"name": "simple", "label": "With the texts of the questions", "in": "query", "options": ["true"]}
+      ]
+    },
+    {
+      "id": "collector.list",
+      "name": "List the collectors of a survey",
+      "method": "GET",
+      "path": "/surveys/{survey}/collectors",
+      "fields": [
+        {"name": "survey", "label": "Survey id", "in": "path", "required": true},
+        {"name": "include", "label": "More properties", "in": "query", "placeholder": "type,status,url"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "collector.create",
+      "name": "Create a web link to a survey",
+      "method": "POST",
+      "path": "/surveys/{survey}/collectors",
+      "fields": [
+        {"name": "survey", "label": "Survey id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "close_date", "label": "Last day", "in": "body"},
+        {"name": "redirect_url", "label": "Next page", "in": "body", "placeholder": "https://example.com/thanks"}
+      ],
+      "body": {"type": "weblink"}
+    },
+    {
+      "id": "contact.lists",
+      "name": "List the contact lists",
+      "method": "GET",
+      "path": "/contact_lists",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "contact.create",
+      "name": "Add a contact to a list",
+      "method": "POST",
+      "path": "/contact_lists/{list}/contacts",
+      "fields": [
+        {"name": "list", "label": "List id", "in": "path", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body", "required": true},
+        {"name": "last_name", "label": "Last name", "in": "body", "required": true},
+        {"name": "email", "label": "Email", "in": "body", "required": true}
+      ]
+    }
+  ]
+}

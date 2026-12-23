@@ -59,7 +59,10 @@ impl Mock {
                 for (name, value) in extra {
                     headers.append(HeaderName::from_static(name), HeaderValue::from_str(&value).unwrap());
                 }
-                async move { (StatusCode::from_u16(status).unwrap(), headers, axum::Json(body)) }
+                let is_xml = headers.get("content-type").is_some_and(|kind| kind == "application/xml");
+                let body = if is_xml { body.as_str().unwrap().to_owned() } else { body.to_string() };
+                headers.entry("content-type").or_insert(HeaderValue::from_static("application/json"));
+                async move { (StatusCode::from_u16(status).unwrap(), headers, body) }
             },
         );
         tokio::spawn(async move { axum::serve(listener, app).await });
@@ -73,6 +76,10 @@ impl Mock {
     pub fn reply(&self, status: u16, headers: Vec<(&'static str, String)>, body: Value) -> &Self {
         self.replies.lock().unwrap().push_back(Reply(status, headers, body));
         self
+    }
+
+    pub fn reply_xml(&self, status: u16, body: &str) -> &Self {
+        self.reply(status, vec![("content-type", "application/xml".to_owned())], json!(body))
     }
 
     pub fn calls(&self) -> std::sync::MutexGuard<'_, Vec<Call>> {

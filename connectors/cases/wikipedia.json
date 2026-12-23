@@ -1,0 +1,69 @@
+[
+  {
+    "operation": "page.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "count": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/search/page",
+    "query": [["q", "query é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "title.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "count": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/search/title",
+    "query": [["q", "query é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "page.get",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "page.html",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261/html",
+    "query": []
+  },
+  {
+    "operation": "page.info",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261/bare",
+    "query": []
+  },
+  {
+    "operation": "page.languages",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261/links/language",
+    "query": []
+  },
+  {
+    "operation": "page.media",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261/links/media",
+    "query": []
+  },
+  {
+    "operation": "page.history",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "filter": {"type": "str", "value": "anonymous"},
+      "older_than": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/w/rest.php/v1/page/title%20%C3%A9%261/history",
+    "query": [["filter", "anonymous"], ["older_than", "7"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "GET",
+    "path": "/w/rest.php/v1/file/title%20%C3%A9%261",
+    "query": []
+  }
+]

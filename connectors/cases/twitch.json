@@ -1,0 +1,243 @@
+[
+  {
+    "operation": "user.get",
+    "fields": {"login": {"type": "str", "value": "login é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/helix/users",
+    "query": [["login", "login é&1"], ["id", "id é&1"]]
+  },
+  {
+    "operation": "stream.list",
+    "fields": {
+      "user_login": {"type": "str", "value": "user_login é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "game_id": {"type": "str", "value": "game_id é&1"},
+      "language": {"type": "str", "value": "language é&1"}
+    },
+    "method": "GET",
+    "path": "/helix/streams",
+    "query": [["user_login", "user_login é&1"], ["user_id", "user_id é&1"], ["game_id", "game_id é&1"], ["language", "language é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "stream.followed",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}},
+    "method": "GET",
+    "path": "/helix/streams/followed",
+    "query": [["user_id", "user_id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "stream.mark",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}, "description": {"type": "str", "value": "description é&1"}},
+    "method": "POST",
+    "path": "/helix/streams/markers",
+    "query": [],
+    "body": {"user_id": "user_id é&1", "description": "description é&1"}
+  },
+  {
+    "operation": "channel.get",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}},
+    "method": "GET",
+    "path": "/helix/channels",
+    "query": [["broadcaster_id", "broadcaster_id é&1"]]
+  },
+  {
+    "operation": "channel.update",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "game_id": {"type": "str", "value": "game_id é&1"},
+      "broadcaster_language": {"type": "str", "value": "broadcaster_language é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/helix/channels",
+    "query": [],
+    "body": {
+      "broadcaster_id": "broadcaster_id é&1",
+      "title": "title é&1",
+      "game_id": "game_id é&1",
+      "broadcaster_language": "broadcaster_language é&1",
+      "tags": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "follower.list",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "user_id": {"type": "str", "value": "user_id é&1"}},
+    "method": "GET",
+    "path": "/helix/channels/followers",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["user_id", "user_id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "subscription.list",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "user_id": {"type": "str", "value": "user_id é&1"}},
+    "method": "GET",
+    "path": "/helix/subscriptions",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["user_id", "user_id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "message.send",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "sender_id": {"type": "str", "value": "sender_id é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "reply_parent_message_id": {"type": "str", "value": "reply_parent_message_id é&1"}
+    },
+    "method": "POST",
+    "path": "/helix/chat/messages",
+    "query": [],
+    "body": {
+      "broadcaster_id": "broadcaster_id é&1",
+      "sender_id": "sender_id é&1",
+      "message": "message é&1",
+      "reply_parent_message_id": "reply_parent_message_id é&1"
+    }
+  },
+  {
+    "operation": "message.delete",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "moderator_id": {"type": "str", "value": "moderator_id é&1"},
+      "message_id": {"type": "str", "value": "message_id é&1"}
+    },
+    "method": "DELETE",
+    "path": "/helix/moderation/chat",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["moderator_id", "moderator_id é&1"], ["message_id", "message_id é&1"]]
+  },
+  {
+    "operation": "announcement.send",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "moderator_id": {"type": "str", "value": "moderator_id é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "color": {"type": "str", "value": "color é&1"}
+    },
+    "method": "POST",
+    "path": "/helix/chat/announcements",
+    "query": [],
+    "body": {"broadcaster_id": "broadcaster_id é&1", "moderator_id": "moderator_id é&1", "message": "message é&1", "color": "color é&1"}
+  },
+  {
+    "operation": "chatter.list",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "moderator_id": {"type": "str", "value": "moderator_id é&1"}},
+    "method": "GET",
+    "path": "/helix/chat/chatters",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["moderator_id", "moderator_id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "user.unban",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "moderator_id": {"type": "str", "value": "moderator_id é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"}
+    },
+    "method": "DELETE",
+    "path": "/helix/moderation/bans",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["moderator_id", "moderator_id é&1"], ["user_id", "user_id é&1"]]
+  },
+  {
+    "operation": "clip.list",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "game_id": {"type": "str", "value": "game_id é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "started_at": {"type": "str", "value": "started_at é&1"},
+      "ended_at": {"type": "str", "value": "ended_at é&1"}
+    },
+    "method": "GET",
+    "path": "/helix/clips",
+    "query": [
+      ["broadcaster_id", "broadcaster_id é&1"],
+      ["game_id", "game_id é&1"],
+      ["id", "id é&1"],
+      ["started_at", "started_at é&1"],
+      ["ended_at", "ended_at é&1"],
+      ["first", "1"]
+    ]
+  },
+  {
+    "operation": "clip.create",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "title": {"type": "str", "value": "title é&1"}},
+    "method": "POST",
+    "path": "/helix/clips",
+    "query": [],
+    "body": {"broadcaster_id": "broadcaster_id é&1", "title": "title é&1"}
+  },
+  {
+    "operation": "video.list",
+    "fields": {
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "game_id": {"type": "str", "value": "game_id é&1"},
+      "id": {"type": "str", "value": "id é&1"}
+    },
+    "method": "GET",
+    "path": "/helix/videos",
+    "query": [["user_id", "user_id é&1"], ["game_id", "game_id é&1"], ["id", "id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "reward.list",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "only_manageable_rewards": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/helix/channel_points/custom_rewards",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["only_manageable_rewards", "true"]]
+  },
+  {
+    "operation": "reward.create",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "cost": {"type": "num", "value": "7"},
+      "prompt": {"type": "str", "value": "prompt é&1"},
+      "is_enabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/helix/channel_points/custom_rewards",
+    "query": [],
+    "body": {"broadcaster_id": "broadcaster_id é&1", "title": "title é&1", "cost": 7, "prompt": "prompt é&1", "is_enabled": true}
+  },
+  {
+    "operation": "poll.list",
+    "fields": {"broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/helix/polls",
+    "query": [["broadcaster_id", "broadcaster_id é&1"], ["id", "id é&1"], ["first", "1"]]
+  },
+  {
+    "operation": "poll.create",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "choices": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "duration": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/helix/polls",
+    "query": [],
+    "body": {"broadcaster_id": "broadcaster_id é&1", "title": "title é&1", "choices": {"a": ["é", 1]}, "duration": 7}
+  },
+  {
+    "operation": "poll.end",
+    "fields": {
+      "broadcaster_id": {"type": "str", "value": "broadcaster_id é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "status": {"type": "str", "value": "TERMINATED"}
+    },
+    "method": "PATCH",
+    "path": "/helix/polls",
+    "query": [],
+    "body": {"broadcaster_id": "broadcaster_id é&1", "id": "id é&1", "status": "TERMINATED"}
+  },
+  {
+    "operation": "channel.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "live_only": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/helix/search/channels",
+    "query": [["query", "query é&1"], ["live_only", "true"], ["first", "1"]]
+  },
+  {
+    "operation": "game.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/helix/search/categories",
+    "query": [["query", "query é&1"], ["first", "1"]]
+  }
+]

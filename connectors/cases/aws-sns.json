@@ -1,0 +1,110 @@
+[
+  {
+    "operation": "message.publish",
+    "fields": {
+      "topic": {"type": "str", "value": "topic é&1"},
+      "Message": {"type": "str", "value": "Message é&1"},
+      "Subject": {"type": "str", "value": "Subject é&1"},
+      "structure": {"type": "str", "value": "json"},
+      "MessageGroupId": {"type": "str", "value": "MessageGroupId é&1"},
+      "MessageDeduplicationId": {"type": "str", "value": "MessageDeduplicationId é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [
+      ["Action", "Publish"],
+      ["Version", "2010-03-31"],
+      ["TopicArn", "topic é&1"],
+      ["Message", "Message é&1"],
+      ["Subject", "Subject é&1"],
+      ["MessageStructure", "json"],
+      ["MessageGroupId", "MessageGroupId é&1"],
+      ["MessageDeduplicationId", "MessageDeduplicationId é&1"]
+    ]
+  },
+  {
+    "operation": "sms.send",
+    "fields": {"PhoneNumber": {"type": "str", "value": "PhoneNumber é&1"}, "Message": {"type": "str", "value": "Message é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "Publish"], ["Version", "2010-03-31"], ["PhoneNumber", "PhoneNumber é&1"], ["Message", "Message é&1"]]
+  },
+  {
+    "operation": "topic.create",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "CreateTopic"], ["Version", "2010-03-31"], ["Name", "Name é&1"]]
+  },
+  {
+    "operation": "topic.delete",
+    "fields": {"topic": {"type": "str", "value": "topic é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "DeleteTopic"], ["Version", "2010-03-31"], ["TopicArn", "topic é&1"]]
+  },
+  {
+    "operation": "topic.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "ListTopics"], ["Version", "2010-03-31"]]
+  },
+  {
+    "operation": "subscription.create",
+    "fields": {
+      "topic": {"type": "str", "value": "topic é&1"},
+      "Protocol": {"type": "str", "value": "email"},
+      "Endpoint": {"type": "str", "value": "Endpoint é&1"},
+      "ReturnSubscriptionArn": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [
+      ["Action", "Subscribe"],
+      ["Version", "2010-03-31"],
+      ["TopicArn", "topic é&1"],
+      ["Protocol", "email"],
+      ["Endpoint", "Endpoint é&1"],
+      ["ReturnSubscriptionArn", "true"]
+    ]
+  },
+  {
+    "operation": "subscription.delete",
+    "fields": {"subscription": {"type": "str", "value": "subscription é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "Unsubscribe"], ["Version", "2010-03-31"], ["SubscriptionArn", "subscription é&1"]]
+  },
+  {
+    "operation": "subscription.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "ListSubscriptions"], ["Version", "2010-03-31"]]
+  },
+  {
+    "operation": "subscription.listTopic",
+    "fields": {"topic": {"type": "str", "value": "topic é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "ListSubscriptionsByTopic"], ["Version", "2010-03-31"], ["TopicArn", "topic é&1"]]
+  },
+  {
+    "operation": "phone.isOptedOut",
+    "fields": {"phoneNumber": {"type": "str", "value": "phoneNumber é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "form": [["Action", "CheckIfPhoneNumberIsOptedOut"], ["Version", "2010-03-31"], ["phoneNumber", "phoneNumber é&1"]]
+  }
+]

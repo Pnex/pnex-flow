@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "snowflake",
+  "name": "Snowflake",
+  "info": "Runs SQL statements in Snowflake.\n\nMake a programmatic access token in `Settings`, `Authentication`. Snowflake can require a network policy for the user of this token. The account identifier has the form `organization-account`. Replace each `_` of the account name with `-`.",
+  "hosts": ["{account}.snowflakecomputing.com"],
+  "baseUrl": "https://{account}.snowflakecomputing.com",
+  "settings": [{"name": "account", "label": "Account identifier", "placeholder": "myorg-account1"}],
+  "color": "#a9dff5",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "Programmatic access token",
+      "values": {"Authorization": "Bearer {token}", "X-Snowflake-Authorization-Token-Type": "PROGRAMMATIC_ACCESS_TOKEN"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/sqlapi.yaml",
+      "license": "Apache-2.0, https://github.com/snowflakedb/snowflake-rest-api-specs/blob/main/LICENSE"
+    }
+  ],
+  "operations": [
+    {
+      "id": "statement.run",
+      "name": "Run a statement",
+      "method": "POST",
+      "path": "/api/v2/statements",
+      "info": "Snowflake answers after 45 seconds at most. If the statement is not complete, use its \"statementHandle\" to get the result. The rows are lists of texts in \"data\".",
+      "fields": [
+        {"name": "statement", "label": "Statement", "in": "body", "required": true, "placeholder": "SELECT * FROM orders WHERE id = ?"},
+        {
+          "name": "bindings",
+          "label": "Values",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"1\":{\"type\":\"FIXED\",\"value\":\"123\"}}"
+        },
+        {"name": "database", "label": "Database", "in": "body"},
+        {"name": "schema", "label": "Schema", "in": "body"},
+        {"name": "warehouse", "label": "Warehouse", "in": "body"},
+        {"name": "role", "label": "Role", "in": "body"},
+        {"name": "timeout", "label": "Timeout in seconds", "in": "body", "type": "number"},
+        {"name": "async", "label": "Do not wait for the end", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "statement.get",
+      "name": "Get the result of a statement",
+      "method": "GET",
+      "path": "/api/v2/statements/{handle}",
+      "info": "A large result has parts. The first part is 0.",
+      "fields": [
+        {"name": "handle", "label": "Handle of the statement", "in": "path", "required": true},
+        {"name": "partition", "label": "Part", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "statement.cancel",
+      "name": "Stop a statement",
+      "method": "POST",
+      "path": "/api/v2/statements/{handle}/cancel",
+      "fields": [{"name": "handle", "label": "Handle of the statement", "in": "path", "required": true}]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+[
+  {
+    "operation": "post.create",
+    "fields": {
+      "repo": {"type": "str", "value": "repo é&1"},
+      "record_text": {"type": "str", "value": "record_text é&1"},
+      "record_createdAt": {"type": "str", "value": "record_createdAt é&1"},
+      "record_langs": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "record_facets": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "record_embed": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "record_reply": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/xrpc/com.atproto.repo.createRecord",
+    "query": [],
+    "body": {
+      "collection": "app.bsky.feed.post",
+      "record": {
+        "$type": "app.bsky.feed.post",
+        "text": "record_text é&1",
+        "createdAt": "record_createdAt é&1",
+        "langs": {"a": ["é", 1]},
+        "facets": {"a": ["é", 1]},
+        "embed": {"a": ["é", 1]},
+        "reply": {"a": ["é", 1]}
+      },
+      "repo": "repo é&1"
+    }
+  },
+  {
+    "operation": "post.like",
+    "fields": {
+      "repo": {"type": "str", "value": "repo é&1"},
+      "record_subject_uri": {"type": "str", "value": "record_subject_uri é&1"},
+      "record_subject_cid": {"type": "str", "value": "record_subject_cid é&1"},
+      "record_createdAt": {"type": "str", "value": "record_createdAt é&1"}
+    },
+    "method": "POST",
+    "path": "/xrpc/com.atproto.repo.createRecord",
+    "query": [],
+    "body": {
+      "collection": "app.bsky.feed.like",
+      "record": {
+        "$type": "app.bsky.feed.like",
+        "subject": {"uri": "record_subject_uri é&1", "cid": "record_subject_cid é&1"},
+        "createdAt": "record_createdAt é&1"
+      },
+      "repo": "repo é&1"
+    }
+  },
+  {
+    "operation": "post.repost",
+    "fields": {
+      "repo": {"type": "str", "value": "repo é&1"},
+      "record_subject_uri": {"type": "str", "value": "record_subject_uri é&1"},
+      "record_subject_cid": {"type": "str", "value": "record_subject_cid é&1"},
+      "record_createdAt": {"type": "str", "value": "record_createdAt é&1"}
+    },
+    "method": "POST",
+    "path": "/xrpc/com.atproto.repo.createRecord",
+    "query": [],
+    "body": {
+      "collection": "app.bsky.feed.repost",
+      "record": {
+        "$type": "app.bsky.feed.repost",
+        "subject": {"uri": "record_subject_uri é&1", "cid": "record_subject_cid é&1"},
+        "createdAt": "record_createdAt é&1"
+      },
+      "repo": "repo é&1"
+    }
+  },
+  {
+    "operation": "record.delete",
+    "fields": {
+      "repo": {"type": "str", "value": "repo é&1"},
+      "collection": {"type": "str", "value": "collection é&1"},
+      "key": {"type": "str", "value": "key é&1"}
+    },
+    "method": "POST",
+    "path": "/xrpc/com.atproto.repo.deleteRecord",
+    "query": [],
+    "body": {"repo": "repo é&1", "collection": "collection é&1", "rkey": "key é&1"}
+  },
+  {
+    "operation": "record.list",
+    "fields": {
+      "repo": {"type": "str", "value": "repo é&1"},
+      "collection": {"type": "str", "value": "collection é&1"},
+      "reverse": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/xrpc/com.atproto.repo.listRecords",
+    "query": [["repo", "repo é&1"], ["collection", "collection é&1"], ["reverse", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "file.upload",
+    "fields": {"file": {"type": "str", "value": "file é"}, "Content_Type": {"type": "str", "value": "Content_Type 1"}},
+    "method": "POST",
+    "path": "/xrpc/com.atproto.repo.uploadBlob",
+    "query": [],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {"operation": "timeline.get", "fields": {}, "method": "GET", "path": "/xrpc/app.bsky.feed.getTimeline", "query": [["limit", "1"]]},
+  {
+    "operation": "post.list",
+    "fields": {"actor": {"type": "str", "value": "actor é&1"}, "filter": {"type": "str", "value": "posts_with_replies"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.feed.getAuthorFeed",
+    "query": [["actor", "actor é&1"], ["filter", "posts_with_replies"], ["limit", "1"]]
+  },
+  {
+    "operation": "post.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "sort": {"type": "str", "value": "top"},
+      "since": {"type": "str", "value": "since é&1"},
+      "until": {"type": "str", "value": "until é&1"},
+      "author": {"type": "str", "value": "author é&1"},
+      "lang": {"type": "str", "value": "lang é&1"},
+      "domain": {"type": "str", "value": "domain é&1"}
+    },
+    "method": "GET",
+    "path": "/xrpc/app.bsky.feed.searchPosts",
+    "query": [
+      ["q", "query é&1"],
+      ["sort", "top"],
+      ["since", "since é&1"],
+      ["until", "until é&1"],
+      ["author", "author é&1"],
+      ["lang", "lang é&1"],
+      ["domain", "domain é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "post.thread",
+    "fields": {"uri": {"type": "str", "value": "uri é&1"}, "depth": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.feed.getPostThread",
+    "query": [["uri", "uri é&1"], ["depth", "7"]]
+  },
+  {
+    "operation": "post.likes",
+    "fields": {"uri": {"type": "str", "value": "uri é&1"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.feed.getLikes",
+    "query": [["uri", "uri é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "profile.get",
+    "fields": {"actor": {"type": "str", "value": "actor é&1"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.actor.getProfile",
+    "query": [["actor", "actor é&1"]]
+  },
+  {
+    "operation": "profile.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.actor.searchActors",
+    "query": [["q", "query é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "follower.list",
+    "fields": {"actor": {"type": "str", "value": "actor é&1"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.graph.getFollowers",
+    "query": [["actor", "actor é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "following.list",
+    "fields": {"actor": {"type": "str", "value": "actor é&1"}},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.graph.getFollows",
+    "query": [["actor", "actor é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "notification.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/xrpc/app.bsky.notification.listNotifications",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "notification.seen",
+    "fields": {"seenAt": {"type": "str", "value": "seenAt é&1"}},
+    "method": "POST",
+    "path": "/xrpc/app.bsky.notification.updateSeen",
+    "query": [],
+    "body": {"seenAt": "seenAt é&1"}
+  },
+  {
+    "operation": "handle.resolve",
+    "fields": {"handle": {"type": "str", "value": "handle é&1"}},
+    "method": "GET",
+    "path": "/xrpc/com.atproto.identity.resolveHandle",
+    "query": [["handle", "handle é&1"]]
+  }
+]

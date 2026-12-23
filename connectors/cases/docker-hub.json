@@ -1,0 +1,103 @@
+[
+  {
+    "operation": "repository.list",
+    "fields": {
+      "namespace": {"type": "str", "value": "namespace é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "ordering": {"type": "str", "value": "name"}
+    },
+    "method": "GET",
+    "path": "/v2/namespaces/namespace%20%C3%A9%261/repositories",
+    "query": [["name", "name é&1"], ["ordering", "name"], ["page_size", "1"]]
+  },
+  {
+    "operation": "repository.get",
+    "fields": {"namespace": {"type": "str", "value": "namespace é&1"}, "repository": {"type": "str", "value": "repository é&1"}},
+    "method": "GET",
+    "path": "/v2/namespaces/namespace%20%C3%A9%261/repositories/repository%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "tag.list",
+    "fields": {"namespace": {"type": "str", "value": "namespace é&1"}, "repository": {"type": "str", "value": "repository é&1"}},
+    "method": "GET",
+    "path": "/v2/namespaces/namespace%20%C3%A9%261/repositories/repository%20%C3%A9%261/tags",
+    "query": [["page_size", "1"]]
+  },
+  {
+    "operation": "tag.get",
+    "fields": {
+      "namespace": {"type": "str", "value": "namespace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "tag": {"type": "str", "value": "tag é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/namespaces/namespace%20%C3%A9%261/repositories/repository%20%C3%A9%261/tags/tag%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "member.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "role": {"type": "str", "value": "owner"}
+    },
+    "method": "GET",
+    "path": "/v2/orgs/organization%20%C3%A9%261/members",
+    "query": [["search", "search é&1"], ["role", "owner"], ["page_size", "1"]]
+  },
+  {
+    "operation": "team.list",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v2/orgs/organization%20%C3%A9%261/groups",
+    "query": [["search", "search é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "team.create",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/orgs/organization%20%C3%A9%261/groups",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1"}
+  },
+  {
+    "operation": "team.members",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "team": {"type": "str", "value": "team é&1"},
+      "search": {"type": "str", "value": "search é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/orgs/organization%20%C3%A9%261/groups/team%20%C3%A9%261/members",
+    "query": [["search", "search é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "team.addMember",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "team": {"type": "str", "value": "team é&1"},
+      "member": {"type": "str", "value": "member é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/orgs/organization%20%C3%A9%261/groups/team%20%C3%A9%261/members",
+    "query": [],
+    "body": {"member": "member é&1"}
+  },
+  {
+    "operation": "team.removeMember",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "team": {"type": "str", "value": "team é&1"},
+      "username": {"type": "str", "value": "username é&1"}
+    },
+    "method": "DELETE",
+    "path": "/v2/orgs/organization%20%C3%A9%261/groups/team%20%C3%A9%261/members/username%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "token.list", "fields": {}, "method": "GET", "path": "/v2/access-tokens", "query": [["page_size", "1"]]}
+]

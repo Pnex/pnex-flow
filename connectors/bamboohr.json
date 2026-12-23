@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "id": "bamboohr",
+  "name": "BambooHR",
+  "info": "Works with the employees, the time off and the candidates of BambooHR.\n\nMake the API key in the menu of your user, `API Keys`. The key has the permissions of this user. The company is the first part of the address of your BambooHR site.",
+  "source": [
+    {
+      "url": "https://openapi.bamboohr.io/main/latest/docs/openapi/public-openapi.yaml",
+      "license": "BambooHR API Terms of Service, https://www.bamboohr.com/legal/developer-terms-of-service"
+    },
+    {
+      "url": "https://documentation.bamboohr.com/docs/getting-started",
+      "license": "BambooHR API Terms of Service, https://www.bamboohr.com/legal/developer-terms-of-service"
+    }
+  ],
+  "hosts": ["{company}.bamboohr.com"],
+  "baseUrl": "https://{company}.bamboohr.com",
+  "settings": [{"name": "company", "label": "Company", "placeholder": "example"}],
+  "color": "#c8e6c0",
+  "icon": "file.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "{token}", "password": "x"}],
+  "operations": [
+    {
+      "id": "employee.directory",
+      "name": "List the employees in the directory",
+      "method": "GET",
+      "path": "/api/v1/employees/directory",
+      "fields": [{"name": "onlyCurrent", "label": "Only the current ones", "in": "query", "type": "boolean"}],
+      "result": "employees"
+    },
+    {
+      "id": "employee.get",
+      "name": "Get an employee",
+      "method": "GET",
+      "path": "/api/v1/employees/{id}",
+      "info": "The result has only the id and the properties that you give.",
+      "fields": [
+        {"name": "id", "label": "Employee id", "in": "path", "required": true},
+        {"name": "fields", "label": "Properties", "in": "query", "required": true, "placeholder": "firstName,lastName,workEmail"},
+        {"name": "onlyCurrent", "label": "Only the current values", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "employee.create",
+      "name": "Create an employee",
+      "method": "POST",
+      "path": "/api/v1/employees",
+      "fields": [
+        {"name": "firstName", "label": "First name", "in": "body", "required": true},
+        {"name": "lastName", "label": "Last name", "in": "body", "required": true},
+        {"name": "workEmail", "label": "Work email", "in": "body"},
+        {"name": "jobTitle", "label": "Job title", "in": "body"},
+        {"name": "department", "label": "Department", "in": "body"},
+        {"name": "hireDate", "label": "Hire date", "in": "body", "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "employee.update",
+      "name": "Change an employee",
+      "method": "POST",
+      "path": "/api/v1/employees/{id}",
+      "fields": [
+        {"name": "id", "label": "Employee id", "in": "path", "required": true},
+        {"name": "firstName", "label": "First name", "in": "body"},
+        {"name": "lastName", "label": "Last name", "in": "body"},
+        {"name": "workEmail", "label": "Work email", "in": "body"},
+        {"name": "jobTitle", "label": "Job title", "in": "body"},
+        {"name": "department", "label": "Department", "in": "body"},
+        {"name": "division", "label": "Division", "in": "body"},
+        {"name": "location", "label": "Location", "in": "body"},
+        {"name": "mobilePhone", "label": "Mobile phone", "in": "body"},
+        {"name": "workPhone", "label": "Work phone", "in": "body"}
+      ]
+    },
+    {
+      "id": "employee.changed",
+      "name": "List the ids of the changed employees",
+      "method": "GET",
+      "path": "/api/v1/employees/changed",
+      "fields": [
+        {"name": "since", "label": "After", "in": "query", "required": true, "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "type", "label": "Change", "in": "query", "options": ["inserted", "updated", "deleted", "all"]}
+      ],
+      "result": "employees"
+    },
+    {"id": "field.list", "name": "List the properties of an employee", "method": "GET", "path": "/api/v1/meta/fields", "fields": []},
+    {"id": "user.list", "name": "List the users", "method": "GET", "path": "/api/v1/meta/users", "fields": []},
+    {
+      "id": "timeOff.list",
+      "name": "List the time off requests",
+      "method": "GET",
+      "path": "/api/v1/time_off/requests",
+      "fields": [
+        {"name": "start", "label": "From", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "end", "label": "Until", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "employeeId", "label": "Employee id", "in": "query"},
+        {"name": "status", "label": "Statuses", "in": "query", "placeholder": "approved,requested"}
+      ]
+    },
+    {
+      "id": "timeOff.out",
+      "name": "List who is out",
+      "method": "GET",
+      "path": "/api/v1/time_off/whos_out",
+      "fields": [
+        {"name": "start", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "end", "label": "Until", "in": "query", "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "timeOff.create",
+      "name": "Ask for time off",
+      "method": "POST",
+      "path": "/api/v1/time-off/requests",
+      "fields": [
+        {"name": "employeeId", "label": "Employee id", "in": "body", "type": "number", "required": true},
+        {"name": "categoryId", "label": "Category id", "in": "body", "type": "number", "required": true},
+        {"name": "startDate", "label": "First day", "in": "body", "required": true, "placeholder": "2026-01-31"},
+        {"name": "endDate", "label": "Last day", "in": "body", "required": true, "placeholder": "2026-02-01"},
+        {"name": "employeeNote", "label": "Note", "in": "body"},
+        {"name": "amount", "label": "Amount", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "timeOff.approve",
+      "name": "Accept a time off request",
+      "method": "POST",
+      "path": "/api/v1/time-off/requests/{id}/approvals",
+      "fields": [
+        {"name": "id", "label": "Request id", "in": "path", "type": "number", "required": true},
+        {"name": "managerNote", "label": "Note", "in": "body"}
+      ]
+    },
+    {
+      "id": "timeOff.deny",
+      "name": "Refuse a time off request",
+      "method": "POST",
+      "path": "/api/v1/time-off/requests/{id}/denials",
+      "fields": [
+        {"name": "id", "label": "Request id", "in": "path", "type": "number", "required": true},
+        {"name": "managerNote", "label": "Note", "in": "body"}
+      ]
+    },
+    {
+      "id": "job.list",
+      "name": "List the job openings",
+      "method": "GET",
+      "path": "/api/v1/applicant_tracking/jobs",
+      "fields": [{"name": "statusGroups", "label": "Statuses", "in": "query", "placeholder": "Open"}]
+    },
+    {
+      "id": "application.list",
+      "name": "List the applications",
+      "method": "GET",
+      "path": "/api/v1/applicant_tracking/applications",
+      "fields": [
+        {"name": "jobId", "label": "Job id", "in": "query", "type": "number"},
+        {"name": "searchString", "label": "Text to find", "in": "query"},
+        {"name": "newSince", "label": "After", "in": "query", "placeholder": "2026-01-31 00:00:00"}
+      ],
+      "result": "applications",
+      "pagination": {"next": {"url": "nextPageUrl"}}
+    },
+    {
+      "id": "application.get",
+      "name": "Get an application",
+      "method": "GET",
+      "path": "/api/v1/applicant_tracking/applications/{application}",
+      "fields": [{"name": "application", "label": "Application id", "in": "path", "required": true}]
+    },
+    {
+      "id": "application.comment",
+      "name": "Write a comment on an application",
+      "method": "POST",
+      "path": "/api/v1/applicant_tracking/applications/{application}/comments",
+      "fields": [
+        {"name": "application", "label": "Application id", "in": "path", "required": true},
+        {"name": "comment", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "application.move",
+      "name": "Change the status of an application",
+      "method": "POST",
+      "path": "/api/v1/applicant_tracking/applications/{application}/status",
+      "fields": [
+        {"name": "application", "label": "Application id", "in": "path", "type": "number", "required": true},
+        {"name": "status", "label": "Status id", "in": "body", "type": "number", "required": true}
+      ]
+    }
+  ]
+}

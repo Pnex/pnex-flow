@@ -1,0 +1,51 @@
+id: hacker-news
+name: Hacker News
+info: |-
+  Reads and searches the stories, the comments and the users of Hacker News. It needs no login.
+source:
+  - {url: "https://github.com/HackerNews/API/blob/master/README.md", license: "MIT, https://github.com/HackerNews/API/blob/master/LICENSE"}
+  - {url: "https://hn.algolia.com/api", license: "public documentation of HN Search, no license given"}
+hosts: [hacker-news.firebaseio.com, hn.algolia.com]
+baseUrl: https://hacker-news.firebaseio.com/v0
+color: "#f7cf9d"
+icon: feed.svg
+logins:
+  - {type: none, label: No login}
+operations:
+  - item.get: GET /item/{id}.json
+    name: Get a story or a comment
+    info: The result is empty if the item does not exist.
+    fields: {id: Item id (8863)}
+  - user.get: GET /user/{id}.json
+    name: Get a user
+    fields: {id: User name}
+  - story.top: GET /topstories.json
+    name: List the ids of the top stories
+  - story.new: GET /newstories.json
+    name: List the ids of the new stories
+  - story.best: GET /beststories.json
+    name: List the ids of the best stories
+  - story.ask: GET /askstories.json
+    name: List the ids of the "Ask HN" stories
+  - story.show: GET /showstories.json
+    name: List the ids of the "Show HN" stories
+  - job.list: GET /jobstories.json
+    name: List the ids of the jobs
+  - item.search: GET /search
+    name: Search the stories and the comments
+    baseUrl: https://hn.algolia.com/api/v1
+    info: The best results come first. The search gives a part of the results for a very long list.
+    fields: &s {query: Text to find, tags: "Tags (story)", numericFilters: "Conditions (points>100,num_comments>=10)"}
+    result: hits
+    pagination: &g {next: {page: {param: page, start: 0}}}
+  - item.searchByDate: GET /search_by_date
+    name: Search the last stories and comments
+    baseUrl: https://hn.algolia.com/api/v1
+    info: The last results come first. The search gives a part of the results for a very long list.
+    fields: *s
+    result: hits
+    pagination: *g
+  - item.tree: GET /items/{id}
+    name: Get a story with all its comments
+    baseUrl: https://hn.algolia.com/api/v1
+    fields: {id: Item id (8863)}

@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "id": "mixpanel",
+  "name": "Mixpanel",
+  "info": "Reads the reports, the funnels and the users of Mixpanel. To send events, use \"Mixpanel events\".\n\nMake a service account in the settings of the organization, `Service Accounts`. The project id is in the settings of the project. The server is `mixpanel.com` in the United States, `eu.mixpanel.com` in Europe and `in.mixpanel.com` in India.",
+  "hosts": ["{query}"],
+  "baseUrl": "https://{query}/api/query",
+  "settings": [{"name": "query", "label": "Server", "options": ["mixpanel.com", "eu.mixpanel.com", "in.mixpanel.com"], "default": "mixpanel.com"}],
+  "color": "#d6c9f0",
+  "icon": "feed.svg",
+  "logins": [{"type": "basic", "label": "Secret of the service account", "userLabel": "Name of the service account"}],
+  "errors": {"message": "error"},
+  "source": [
+    {
+      "url": "https://docs.mixpanel.com/openapi/query.openapi.yaml",
+      "license": "Mixpanel Terms of Use, https://mixpanel.com/legal/terms-of-use"
+    }
+  ],
+  "operations": [
+    {
+      "id": "event.count",
+      "name": "Count events by time",
+      "method": "GET",
+      "path": "/events",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "event", "label": "Events", "in": "query", "required": true, "placeholder": "[\"Signup\"]"},
+        {"name": "type", "label": "Type", "in": "query", "required": true, "options": ["general", "unique", "average"]},
+        {"name": "unit", "label": "Unit", "in": "query", "required": true, "options": ["minute", "hour", "day", "week", "month"]},
+        {"name": "from_date", "label": "First day", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "to_date", "label": "Last day", "in": "query", "required": true, "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "event.names",
+      "name": "List the names of the events",
+      "method": "GET",
+      "path": "/events/names",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "type", "label": "Type", "in": "query", "required": true, "options": ["general", "unique", "average"]},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "event.properties",
+      "name": "List the properties of an event",
+      "method": "GET",
+      "path": "/events/properties/top",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "event", "label": "Event", "in": "query", "required": true, "placeholder": "Signup"},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "report.segmentation",
+      "name": "Count an event by the values of a property",
+      "method": "GET",
+      "path": "/segmentation",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "event", "label": "Event", "in": "query", "required": true, "placeholder": "Signup"},
+        {"name": "from_date", "label": "First day", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "to_date", "label": "Last day", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "on", "label": "Property", "in": "query", "placeholder": "properties[\"country\"]"},
+        {"name": "unit", "label": "Unit", "in": "query", "options": ["minute", "hour", "day", "month"]},
+        {"name": "where", "label": "Condition", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["general", "unique", "average"]}
+      ]
+    },
+    {
+      "id": "report.insight",
+      "name": "Get a saved report",
+      "method": "GET",
+      "path": "/insights",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "bookmark_id", "label": "Report id", "in": "query", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "funnel.list",
+      "name": "List the funnels",
+      "method": "GET",
+      "path": "/funnels/list",
+      "fields": [{"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true}]
+    },
+    {
+      "id": "funnel.get",
+      "name": "Get the data of a funnel",
+      "method": "GET",
+      "path": "/funnels",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "funnel_id", "label": "Funnel id", "in": "query", "type": "number", "required": true},
+        {"name": "from_date", "label": "First day", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "to_date", "label": "Last day", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "unit", "label": "Unit", "in": "query", "options": ["day", "week", "month"]}
+      ]
+    },
+    {
+      "id": "report.retention",
+      "name": "Get the retention",
+      "method": "GET",
+      "path": "/retention",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "from_date", "label": "First day", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "to_date", "label": "Last day", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "born_event", "label": "First event", "in": "query"},
+        {"name": "event", "label": "Next event", "in": "query"},
+        {"name": "unit", "label": "Unit", "in": "query", "options": ["day", "week", "month"]}
+      ]
+    },
+    {
+      "id": "cohort.list",
+      "name": "List the cohorts",
+      "method": "POST",
+      "path": "/cohorts/list",
+      "fields": [{"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true}],
+      "bodyType": "none"
+    },
+    {
+      "id": "profile.activity",
+      "name": "List the events of users",
+      "method": "GET",
+      "path": "/stream/query",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "distinct_ids", "label": "Users", "in": "query", "required": true, "placeholder": "[\"user-1\"]"},
+        {"name": "from_date", "label": "First day", "in": "query", "required": true, "placeholder": "2026-01-01"},
+        {"name": "to_date", "label": "Last day", "in": "query", "required": true, "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "profile.find",
+      "name": "Find user profiles",
+      "method": "POST",
+      "path": "/engage",
+      "fields": [
+        {"name": "project", "label": "Project id", "in": "query", "key": "project_id", "type": "number", "required": true},
+        {"name": "distinct_id", "label": "User", "in": "body"},
+        {"name": "where", "label": "Condition", "in": "body", "placeholder": "properties[\"$last_seen\"] > \"2026-01-01T00:00:00\""},
+        {"name": "output_properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "[\"$last_name\"]"}
+      ],
+      "bodyType": "form",
+      "result": "results"
+    }
+  ]
+}

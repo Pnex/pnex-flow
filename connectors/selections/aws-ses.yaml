@@ -3,7 +3,7 @@ name: Amazon SES
 info: |-
   Sends emails with Amazon SES and works with its contacts and its suppression list.
 
-  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `ses:SendEmail`. In the sandbox, SES sends only to verified addresses.
+  The access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `ses:SendEmail`. In the sandbox, SES sends only to verified addresses.
 source:
   - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sesv2/service/2019-09-27/sesv2-2019-09-27.json", license: Apache-2.0}
   - {url: "https://docs.aws.amazon.com/general/latest/gr/ses.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}

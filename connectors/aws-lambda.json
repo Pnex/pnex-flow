@@ -2,7 +2,7 @@
   "format": 1,
   "id": "aws-lambda",
   "name": "AWS Lambda",
-  "info": "Calls the functions of AWS Lambda and changes their configuration.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `lambda:InvokeFunction`.",
+  "info": "Calls the functions of AWS Lambda and changes their configuration.\n\nThe access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `lambda:InvokeFunction`.",
   "source": [
     {
       "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/lambda/service/2015-03-31/lambda-2015-03-31.json",

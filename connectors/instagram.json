@@ -1,0 +1,159 @@
+{
+  "format": 1,
+  "id": "instagram",
+  "name": "Instagram",
+  "info": "Publishes photos and videos on a professional Instagram account, and answers its comments.\n\nIn your Meta app, add \"API setup with Instagram business login\" and generate a token for the account. **The token ends after 60 days.** Make a new token before this time and enter it in the Account.\n\nTo publish, make a container first. When its status is `FINISHED`, publish it. The photo or the video must be at a public address.",
+  "source": [
+    {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/get-started",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/content-publishing",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/comment-moderation",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/graph-api/results",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    }
+  ],
+  "hosts": ["graph.instagram.com"],
+  "baseUrl": "https://graph.instagram.com/v27.0",
+  "color": "#f3b6d3",
+  "icon": "feed.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "account.get",
+      "name": "Get the account",
+      "method": "GET",
+      "path": "/me",
+      "info": "The other Operations use \"user_id\".",
+      "fields": [
+        {
+          "name": "fields",
+          "label": "Properties",
+          "in": "query",
+          "required": true,
+          "placeholder": "user_id,username,followers_count,media_count"
+        }
+      ]
+    },
+    {
+      "id": "photo.prepare",
+      "name": "Make a container with a photo",
+      "method": "POST",
+      "path": "/{account}/media",
+      "info": "The photo must be a JPEG. The result has the id of the container.",
+      "fields": [
+        {"name": "account", "label": "Account id", "in": "path", "required": true},
+        {"name": "image_url", "label": "Address of the photo", "in": "body", "required": true, "placeholder": "https://example.com/cat.jpg"},
+        {"name": "caption", "label": "Text", "in": "body"},
+        {"name": "alt_text", "label": "Description of the photo", "in": "body"},
+        {"name": "is_carousel_item", "label": "Part of a carousel", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "video.prepare",
+      "name": "Make a container with a video",
+      "method": "POST",
+      "path": "/{account}/media",
+      "fields": [
+        {"name": "account", "label": "Account id", "in": "path", "required": true},
+        {"name": "media_type", "label": "Type", "in": "body", "required": true, "options": ["REELS", "STORIES", "VIDEO"]},
+        {"name": "video_url", "label": "Address of the video", "in": "body", "required": true, "placeholder": "https://example.com/cat.mp4"},
+        {"name": "caption", "label": "Text", "in": "body"},
+        {"name": "cover_url", "label": "Address of the cover", "in": "body"},
+        {"name": "share_to_feed", "label": "Also in the feed", "in": "body", "type": "boolean"},
+        {"name": "is_carousel_item", "label": "Part of a carousel", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "carousel.prepare",
+      "name": "Make a container with a carousel",
+      "method": "POST",
+      "path": "/{account}/media",
+      "fields": [
+        {"name": "account", "label": "Account id", "in": "path", "required": true},
+        {"name": "children", "label": "Container ids", "in": "body", "required": true, "placeholder": "17900000000000001,17900000000000002"},
+        {"name": "caption", "label": "Text", "in": "body"}
+      ],
+      "body": {"media_type": "CAROUSEL"}
+    },
+    {
+      "id": "container.get",
+      "name": "Get the status of a container",
+      "method": "GET",
+      "path": "/{container}",
+      "fields": [{"name": "container", "label": "Container id", "in": "path", "required": true}],
+      "query": {"fields": "status_code"},
+      "result": "status_code"
+    },
+    {
+      "id": "media.publish",
+      "name": "Publish a container",
+      "method": "POST",
+      "path": "/{account}/media_publish",
+      "info": "Instagram permits 100 posts in 24 hours.",
+      "fields": [
+        {"name": "account", "label": "Account id", "in": "path", "required": true},
+        {"name": "container", "label": "Container id", "in": "body", "key": "creation_id", "required": true}
+      ]
+    },
+    {
+      "id": "publishing.limit",
+      "name": "Get the number of the posts in the last 24 hours",
+      "method": "GET",
+      "path": "/{account}/content_publishing_limit",
+      "fields": [{"name": "account", "label": "Account id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "media.list",
+      "name": "List the posts",
+      "method": "GET",
+      "path": "/{account}/media",
+      "fields": [
+        {"name": "account", "label": "Account id", "in": "path", "required": true},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,caption,permalink,timestamp"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.cursors.after"}}}
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a post",
+      "method": "GET",
+      "path": "/{media}/comments",
+      "fields": [
+        {"name": "media", "label": "Post id", "in": "path", "required": true},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,text,username,timestamp"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.cursors.after"}}}
+    },
+    {
+      "id": "comment.reply",
+      "name": "Answer a comment",
+      "method": "POST",
+      "path": "/{comment}/replies",
+      "fields": [
+        {"name": "comment", "label": "Comment id", "in": "path", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true}
+      ]
+    }
+  ]
+}

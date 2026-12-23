@@ -1,0 +1,88 @@
+[
+  {
+    "operation": "container.list",
+    "fields": {"prefix": {"type": "str", "value": "prefix é&1"}},
+    "method": "GET",
+    "path": "/",
+    "query": [["comp", "list"], ["prefix", "prefix é&1"], ["maxresults", "1"]]
+  },
+  {
+    "operation": "container.create",
+    "fields": {"container": {"type": "str", "value": "container é&1"}},
+    "method": "PUT",
+    "path": "/container%20%C3%A9%261",
+    "query": [["restype", "container"]]
+  },
+  {
+    "operation": "container.delete",
+    "fields": {"container": {"type": "str", "value": "container é&1"}},
+    "method": "DELETE",
+    "path": "/container%20%C3%A9%261",
+    "query": [["restype", "container"]]
+  },
+  {
+    "operation": "file.list",
+    "fields": {"container": {"type": "str", "value": "container é&1"}, "prefix": {"type": "str", "value": "prefix é&1"}},
+    "method": "GET",
+    "path": "/container%20%C3%A9%261",
+    "query": [["restype", "container"], ["comp", "list"], ["prefix", "prefix é&1"], ["maxresults", "1"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"container": {"type": "str", "value": "container é&1"}, "file": {"type": "str", "value": "file é&1/x"}},
+    "method": "GET",
+    "path": "/container%20%C3%A9%261/file%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "file.put",
+    "fields": {
+      "container": {"type": "str", "value": "container é&1"},
+      "file": {"type": "str", "value": "file é&1/x"},
+      "data": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"},
+      "tier": {"type": "str", "value": "Hot"}
+    },
+    "method": "PUT",
+    "path": "/container%20%C3%A9%261/file%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"x-ms-blob-type": "BlockBlob", "Content-Type": "Content_Type 1", "x-ms-access-tier": "Hot"},
+    "content": "file é"
+  },
+  {
+    "operation": "file.copy",
+    "fields": {
+      "container": {"type": "str", "value": "container é&1"},
+      "file": {"type": "str", "value": "file é&1/x"},
+      "source": {"type": "str", "value": "source 1"}
+    },
+    "method": "PUT",
+    "path": "/container%20%C3%A9%261/file%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"x-ms-copy-source": "source 1"}
+  },
+  {
+    "operation": "file.tier",
+    "fields": {
+      "container": {"type": "str", "value": "container é&1"},
+      "file": {"type": "str", "value": "file é&1/x"},
+      "tier": {"type": "str", "value": "Hot"}
+    },
+    "method": "PUT",
+    "path": "/container%20%C3%A9%261/file%20%C3%A9%261/x",
+    "query": [["comp", "tier"]],
+    "headers": {"x-ms-access-tier": "Hot"}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {
+      "container": {"type": "str", "value": "container é&1"},
+      "file": {"type": "str", "value": "file é&1/x"},
+      "snapshots": {"type": "str", "value": "include"}
+    },
+    "method": "DELETE",
+    "path": "/container%20%C3%A9%261/file%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"x-ms-delete-snapshots": "include"}
+  }
+]

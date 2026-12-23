@@ -1,0 +1,54 @@
+id: hashicorp-vault
+name: HashiCorp Vault
+info: |-
+  Reads and writes the secrets of a key/value engine (version 2) of HashiCorp Vault.
+
+  Use a token whose policy permits only the paths that you need. The server must have HTTPS with a certificate that the runtime can check. **The secret is in the message**: do not send it to a debug node or to a log.
+source:
+  - {url: "https://developer.hashicorp.com/vault/api-docs", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/vault/api-docs/secret/kv/kv-v2", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://vault.example.com:8200", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/v1"
+color: "#ffe59e"
+icon: hash.svg
+logins:
+  - {type: header, label: Token, values: {X-Vault-Token: "{token}"}}
+errors: {message: errors.0}
+operations:
+  - secret.get: GET /{mount}/data/{path}
+    name: Read a secret
+    fields: {mount: &m {label: Engine, in: path, required: true, slashes: true, default: secret}, path: &p {label: Path, in: path, required: true, slashes: true, placeholder: apps/web}, version: Version <number>}
+    result: data
+  - secret.set: POST /{mount}/data/{path}
+    name: Write a secret
+    info: This makes a new version with only these values.
+    fields: {mount: *m, path: *p, data: 'Values* <json> ({"password":"example"})', options.cas: Only when this is the present version <number>}
+    result: data
+  - secret.list: GET /{mount}/metadata/{path}
+    name: List the names in a folder
+    query: {list: "true"}
+    fields: {mount: *m, path: {label: Folder, in: path, required: true, slashes: true, placeholder: apps}}
+    result: data.keys
+  - secret.metadata: GET /{mount}/metadata/{path}
+    name: Get the versions of a secret
+    fields: {mount: *m, path: *p}
+    result: data
+  - secret.delete: DELETE /{mount}/data/{path}
+    name: Delete the last version of a secret
+    fields: {mount: *m, path: *p}
+  - version.delete: POST /{mount}/delete/{path}
+    name: Delete versions of a secret
+    fields: {mount: *m, path: *p, versions: &v 'Versions* <json> ([1,2])'}
+  - version.restore: POST /{mount}/undelete/{path}
+    name: Restore versions of a secret
+    fields: {mount: *m, path: *p, versions: *v}
+  - version.destroy: PUT /{mount}/destroy/{path}
+    name: Destroy versions of a secret
+    info: Vault cannot restore a destroyed version.
+    fields: {mount: *m, path: *p, versions: *v}
+  - secret.destroy: DELETE /{mount}/metadata/{path}
+    name: Destroy a secret and all its versions
+    info: Vault cannot restore it.
+    fields: {mount: *m, path: *p}

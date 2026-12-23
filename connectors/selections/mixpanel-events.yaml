@@ -1,0 +1,26 @@
+id: mixpanel-events
+name: Mixpanel events
+info: |-
+  Sends events to Mixpanel. To read the reports, use "Mixpanel".
+
+  Make a service account in the settings of the organization, `Service Accounts`. The project id is in the settings of the project. The server is `api` in the United States, `api-eu` in Europe and `api-in` in India.
+spec:
+  - {url: "https://docs.mixpanel.com/openapi/ingestion.openapi.yaml", license: "Mixpanel Terms of Use, https://mixpanel.com/legal/terms-of-use", server: "https://{ingestion}.mixpanel.com"}
+settings:
+  - {name: ingestion, label: Server, options: [api, api-eu, api-in], default: api}
+hosts: ["{ingestion}.mixpanel.com"]
+baseUrl: https://{ingestion}.mixpanel.com
+color: "#d6c9f0"
+icon: feed.svg
+logins:
+  - {type: basic, label: Secret of the service account, userLabel: Name of the service account}
+errors: {message: error}
+operations:
+  - event.import: 0:POST /import
+    name: Send events
+    info: Each event has a name, a time, a user and an id. Mixpanel does not keep an event with the same id two times.
+    fields: {project_id: &p {label: Project id, name: project}, strict: {label: Refuse a bad event, default: "1"}, events: 'Events* <json> @content ([{"event":"Signup","properties":{"time":1767225600,"distinct_id":"user-1","$insert_id":"a1"}}])'}
+  - table.list: GET /lookup-tables
+    name: List the lookup tables
+    fields: {project_id: *p}
+    result: results

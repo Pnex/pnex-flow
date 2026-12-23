@@ -1,0 +1,133 @@
+[
+  {
+    "operation": "employee.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}, "updated_since": {"type": "str", "value": "updated_since é&1"}},
+    "method": "GET",
+    "path": "/v1/company/employees",
+    "query": [["email", "email é&1"], ["updated_since", "updated_since é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "employee.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v1/company/employees/7",
+    "query": []
+  },
+  {
+    "operation": "employee.create",
+    "fields": {
+      "employee_email": {"type": "str", "value": "employee_email é&1"},
+      "employee_first_name": {"type": "str", "value": "employee_first_name é&1"},
+      "employee_last_name": {"type": "str", "value": "employee_last_name é&1"},
+      "employee_position": {"type": "str", "value": "employee_position é&1"},
+      "employee_department": {"type": "str", "value": "employee_department é&1"},
+      "employee_hire_date": {"type": "str", "value": "employee_hire_date é&1"},
+      "employee_weekly_working_hours": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/company/employees",
+    "query": [],
+    "body": {
+      "employee": {
+        "email": "employee_email é&1",
+        "first_name": "employee_first_name é&1",
+        "last_name": "employee_last_name é&1",
+        "position": "employee_position é&1",
+        "department": "employee_department é&1",
+        "hire_date": "employee_hire_date é&1",
+        "weekly_working_hours": 7
+      }
+    }
+  },
+  {
+    "operation": "employee.update",
+    "fields": {"id": {"type": "num", "value": "7"}, "employee": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PATCH",
+    "path": "/v1/company/employees/7",
+    "query": [],
+    "body": {"employee": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "employee.balance",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v1/company/employees/7/absences/balance",
+    "query": []
+  },
+  {"operation": "attribute.list", "fields": {}, "method": "GET", "path": "/v1/company/employees/attributes", "query": []},
+  {"operation": "absence.types", "fields": {}, "method": "GET", "path": "/v1/company/time-off-types", "query": [["limit", "1"]]},
+  {
+    "operation": "absence.list",
+    "fields": {
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "updated_from": {"type": "str", "value": "updated_from é&1"},
+      "updated_to": {"type": "str", "value": "updated_to é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/company/time-offs",
+    "query": [
+      ["start_date", "start_date é&1"],
+      ["end_date", "end_date é&1"],
+      ["updated_from", "updated_from é&1"],
+      ["updated_to", "updated_to é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "absence.create",
+    "fields": {
+      "employee_id": {"type": "num", "value": "7"},
+      "time_off_type_id": {"type": "num", "value": "7"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "half_day_start": {"type": "bool", "value": "true"},
+      "half_day_end": {"type": "bool", "value": "true"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "skip_approval": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/company/time-offs",
+    "query": [],
+    "form": [
+      ["employee_id", "7"],
+      ["time_off_type_id", "7"],
+      ["start_date", "start_date é&1"],
+      ["end_date", "end_date é&1"],
+      ["half_day_start", "true"],
+      ["half_day_end", "true"],
+      ["comment", "comment é&1"],
+      ["skip_approval", "true"]
+    ]
+  },
+  {
+    "operation": "absence.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v1/company/time-offs/7",
+    "query": []
+  },
+  {"operation": "document.categories", "fields": {}, "method": "GET", "path": "/v1/company/document-categories", "query": []},
+  {
+    "operation": "document.upload",
+    "fields": {
+      "file": {"type": "str", "value": "file é"},
+      "title": {"type": "str", "value": "title é&1"},
+      "employee_id": {"type": "num", "value": "7"},
+      "category_id": {"type": "num", "value": "7"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "date": {"type": "str", "value": "date é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/company/documents",
+    "query": [],
+    "parts": [
+      ["file", "file", "file é"],
+      ["title", null, "title é&1"],
+      ["employee_id", null, "7"],
+      ["category_id", null, "7"],
+      ["comment", null, "comment é&1"],
+      ["date", null, "date é&1"]
+    ]
+  }
+]

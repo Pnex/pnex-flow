@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": "wikipedia",
+  "name": "Wikipedia",
+  "info": "Searches and reads the pages of Wikipedia.\n\nIt needs no login. But Wikimedia wants a way to contact the person who sends the requests: enter an email address or the address of your site. It goes in the header `User-Agent`. Without a true contact, Wikimedia can block the requests.",
+  "source": [
+    {
+      "url": "https://en.wikipedia.org/w/rest.php/specs/v0/module/-",
+      "license": "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "url": "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy",
+      "license": "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/"
+    }
+  ],
+  "hosts": ["{language}.wikipedia.org"],
+  "baseUrl": "https://{language}.wikipedia.org/w/rest.php",
+  "settings": [{"name": "language", "label": "Language", "default": "en", "placeholder": "fr"}],
+  "color": "#d9d9d9",
+  "icon": "file.svg",
+  "logins": [{"type": "header", "label": "Contact (email or site)", "values": {"User-Agent": "pnex-flow ({token})"}}],
+  "errors": {"message": "messageTranslations.en"},
+  "operations": [
+    {
+      "id": "page.search",
+      "name": "Search in the pages",
+      "method": "GET",
+      "path": "/v1/search/page",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query", "key": "q", "required": true},
+        {"name": "count", "label": "Maximum number (100)", "in": "query", "key": "limit", "type": "number"}
+      ],
+      "result": "pages"
+    },
+    {
+      "id": "title.search",
+      "name": "Search the start of the titles",
+      "method": "GET",
+      "path": "/v1/search/title",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query", "key": "q", "required": true},
+        {"name": "count", "label": "Maximum number (100)", "in": "query", "key": "limit", "type": "number"}
+      ],
+      "result": "pages"
+    },
+    {
+      "id": "page.get",
+      "name": "Get a page as wikitext",
+      "method": "GET",
+      "path": "/v1/page/{title}",
+      "fields": [{"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"}]
+    },
+    {
+      "id": "page.html",
+      "name": "Get a page as HTML",
+      "method": "GET",
+      "path": "/v1/page/{title}/html",
+      "fields": [{"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"}],
+      "response": "text"
+    },
+    {
+      "id": "page.info",
+      "name": "Get the data of a page without its text",
+      "method": "GET",
+      "path": "/v1/page/{title}/bare",
+      "fields": [{"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"}]
+    },
+    {
+      "id": "page.languages",
+      "name": "List a page in the other languages",
+      "method": "GET",
+      "path": "/v1/page/{title}/links/language",
+      "fields": [{"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"}]
+    },
+    {
+      "id": "page.media",
+      "name": "List the files of a page",
+      "method": "GET",
+      "path": "/v1/page/{title}/links/media",
+      "fields": [{"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"}],
+      "result": "files"
+    },
+    {
+      "id": "page.history",
+      "name": "List the last versions of a page",
+      "method": "GET",
+      "path": "/v1/page/{title}/history",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "path", "required": true, "placeholder": "Ada_Lovelace"},
+        {"name": "filter", "label": "Filter", "in": "query", "options": ["anonymous", "bot", "reverted", "minor"]},
+        {"name": "older_than", "label": "Before this version", "in": "query", "type": "number"}
+      ],
+      "result": "revisions"
+    },
+    {
+      "id": "file.get",
+      "name": "Get the addresses of a file",
+      "method": "GET",
+      "path": "/v1/file/{title}",
+      "fields": [{"name": "title", "label": "File", "in": "path", "required": true, "placeholder": "File:The_Blue_Marble.jpg"}]
+    }
+  ]
+}

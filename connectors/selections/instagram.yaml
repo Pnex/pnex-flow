@@ -1,0 +1,64 @@
+id: instagram
+name: Instagram
+info: |-
+  Publishes photos and videos on a professional Instagram account, and answers its comments.
+
+  In your Meta app, add "API setup with Instagram business login" and generate a token for the account. **The token ends after 60 days.** Make a new token before this time and enter it in the Account.
+
+  To publish, make a container first. When its status is `FINISHED`, publish it. The photo or the video must be at a public address.
+source:
+  - {url: "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/get-started", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/content-publishing", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/comment-moderation", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/graph-api/results", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+hosts: [graph.instagram.com]
+baseUrl: https://graph.instagram.com/v27.0
+color: "#f3b6d3"
+icon: feed.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+operations:
+  - account.get: GET /me
+    name: Get the account
+    info: The other Operations use "user_id".
+    fields: {fields: "Properties* (user_id,username,followers_count,media_count)"}
+  - photo.prepare: POST /{account}/media
+    name: Make a container with a photo
+    info: The photo must be a JPEG. The result has the id of the container.
+    fields: {account: &a Account id* @path, image_url: "Address of the photo* (https://example.com/cat.jpg)", caption: Text, alt_text: Description of the photo, is_carousel_item: Part of a carousel <boolean>}
+  - video.prepare: POST /{account}/media
+    name: Make a container with a video
+    fields: {account: *a, media_type: {label: Type, required: true, options: [REELS, STORIES, VIDEO]}, video_url: "Address of the video* (https://example.com/cat.mp4)", caption: Text, cover_url: Address of the cover, share_to_feed: Also in the feed <boolean>, is_carousel_item: Part of a carousel <boolean>}
+  - carousel.prepare: POST /{account}/media
+    name: Make a container with a carousel
+    fields: {account: *a, children: "Container ids* (17900000000000001,17900000000000002)", caption: Text}
+    body: {media_type: CAROUSEL}
+  - container.get: GET /{container}
+    name: Get the status of a container
+    query: {fields: status_code}
+    fields: {container: Container id* @path}
+    result: status_code
+  - media.publish: POST /{account}/media_publish
+    name: Publish a container
+    info: Instagram permits 100 posts in 24 hours.
+    fields: {account: *a, creation_id: {label: Container id, name: container, in: body, required: true}}
+  - publishing.limit: GET /{account}/content_publishing_limit
+    name: Get the number of the posts in the last 24 hours
+    fields: {account: *a}
+    result: data
+  - media.list: GET /{account}/media
+    name: List the posts
+    fields: {account: *a, fields: "Properties (id,caption,permalink,timestamp)"}
+    list: data
+    pagination: &g {next: {cursor: {param: after, path: paging.cursors.after}}}
+  - comment.list: GET /{media}/comments
+    name: List the comments of a post
+    fields: {media: Post id* @path, fields: "Properties (id,text,username,timestamp)"}
+    list: data
+    pagination: *g
+  - comment.reply: POST /{comment}/replies
+    name: Answer a comment
+    fields: {comment: Comment id* @path, message: Text*}

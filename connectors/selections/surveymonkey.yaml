@@ -1,0 +1,61 @@
+id: surveymonkey
+name: SurveyMonkey
+info: |-
+  Reads the surveys and the answers of SurveyMonkey.
+
+  Make an app in the SurveyMonkey developer portal and use its access token. A draft app operates for 90 days with 500 requests in one day. The account must be in the data center of the United States.
+source:
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_overview.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_surveys.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_responses.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_collectors.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_contacts.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+  - {url: "https://github.com/SurveyMonkey/public_api_docs/blob/main/includes/_users.md", license: "SurveyMonkey API Terms, https://developer.surveymonkey.com/tou/"}
+hosts: [api.surveymonkey.com]
+baseUrl: https://api.surveymonkey.com/v3
+color: "#c8e6c0"
+icon: file.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+operations:
+  - user.get: GET /users/me
+    name: Get your user
+  - survey.list: GET /surveys
+    name: List the surveys
+    fields: {title: Text in the title, sort_by: {label: Sort by, options: [title, date_modified, num_responses]}, start_modified_at: "Changed after (2026-01-31T00:00:00)", include: "More properties (response_count,date_modified)"}
+    list: data
+    pagination: &g {next: {url: links.next}}
+  - survey.get: GET /surveys/{survey}/details
+    name: Get a survey and its questions
+    fields: {survey: &s Survey id* @path}
+  - survey.copy: POST /surveys
+    name: Create a survey from another one
+    fields: {from_survey_id: Survey to copy*, title: Title}
+  - survey.create: POST /surveys
+    name: Create an empty survey
+    fields: {title: Title, nickname: Short name, language: Language (en)}
+  - answer.list: GET /surveys/{survey}/responses/bulk
+    name: List the answers of a survey
+    fields: {survey: *s, status: {label: Status, options: [completed, partial, overquota, disqualified]}, start_created_at: "After (2026-01-31T00:00:00)", end_created_at: Before, start_modified_at: Changed after, simple: {label: With the texts of the questions, options: ["true"]}, email: Email of the person}
+    list: data
+    pagination: {next: {url: links.next}, sizeParam: per_page, maxSize: 100}
+  - answer.get: GET /surveys/{survey}/responses/{answer}/details
+    name: Get an answer
+    fields: {survey: *s, answer: Answer id* @path, simple: {label: With the texts of the questions, options: ["true"]}}
+  - collector.list: GET /surveys/{survey}/collectors
+    name: List the collectors of a survey
+    fields: {survey: *s, include: "More properties (type,status,url)"}
+    list: data
+    pagination: *g
+  - collector.create: POST /surveys/{survey}/collectors
+    name: Create a web link to a survey
+    fields: {survey: *s, name: Name, close_date: Last day, redirect_url: "Next page (https://example.com/thanks)"}
+    body: {type: weblink}
+  - contact.lists: GET /contact_lists
+    name: List the contact lists
+    list: data
+    pagination: *g
+  - contact.create: POST /contact_lists/{list}/contacts
+    name: Add a contact to a list
+    fields: {list: List id* @path, first_name: First name*, last_name: Last name*, email: Email*}

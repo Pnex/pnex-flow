@@ -38,6 +38,10 @@
         <label for="node-config-input-token"><i class="fa fa-key"></i> Token</label>
         <input type="password" id="node-config-input-token">
     </div>
+    <div class="form-row connector-extra">
+        <label for="node-config-input-extra"></label>
+        <input type="password" id="node-config-input-extra">
+    </div>
     <div class="connector-client">
         <div class="form-row">
             <label for="node-config-input-clientId">Client id</label>
@@ -221,6 +225,7 @@ __TRIGGER__<script type="text/javascript">
         credentials: {
             token: { type: 'password' },
             user: { type: M.userType },
+            extra: { type: 'password' },
             clientId: { type: 'text' },
             clientSecret: { type: 'password' }
         },
@@ -234,10 +239,11 @@ __TRIGGER__<script type="text/javascript">
             auth.on('change', () => {
                 const login = M.logins.find(l => l.kind === auth.val()) || {};
                 const client = login.kind === 'oauth2' || login.kind === 'client';
-                $('.connector-token').toggle(!client);
+                $('.connector-token').toggle(!client && login.kind !== 'none');
                 $('.connector-client').toggle(client);
                 $('.connector-oauth2').toggle(login.kind === 'oauth2');
                 $('.connector-user').toggle(!!login.user).find('label').text(login.user || '');
+                $('.connector-extra').toggle(!!login.extra).find('label').text(login.extra || '');
             }).trigger('change');
             M.settings.forEach(s => {
                 const id = 'connector-setting-' + s.name;

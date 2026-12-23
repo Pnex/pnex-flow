@@ -457,7 +457,231 @@ async fn a_jwt_login_signs_a_token_for_each_request() {
     assert!(refused(manifest(json!({}), json!({"logins": bad}))).contains("`scheme`"));
 }
 
+fn s3() -> Case {
+    let login = json!([{"type": "aws", "label": "Secret", "userLabel": "Id", "service": "s3", "region": "eu-west-3"}]);
+    let fields = json!([
+        {"name": "key", "label": "K", "in": "path", "required": true, "slashes": true},
+        {"name": "file", "label": "F", "in": "content", "type": "file"},
+    ]);
+    let operation = json!({"method": "PUT", "path": "/b/{key}", "fields": fields, "response": "xml"});
+    let mut case = Case::new(operation, json!({"logins": login, "errors": {"message": "Message"}}));
+    case.credentials = json!({"token": "SECRET-1", "user": "KEY-ID", "extra": "SESSION-1"});
+    case.fields = json!({"key": text("a b/é+(1).txt"), "file": text("hello")});
+    case
+}
+
+#[tokio::test]
+async fn an_s3_request_has_one_encoding_the_hash_of_the_body_and_the_session_token() {
+    let mock = Mock::start().await;
+    let mut case = s3();
+    mock.reply_xml(200, "");
+    assert_eq!(case.run(&mock).await.unwrap(), Value::Null);
+    let path = "/v1/b/a%20b/%C3%A9%2B%281%29.txt";
+    let hash = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+    first(&mock, |call| {
+        assert_eq!((call.target.as_str(), call.body.as_str()), (path, "hello"));
+        assert_eq!(call.headers["x-amz-content-sha256"], hash);
+        assert_eq!(call.headers["x-amz-security-token"], "SESSION-1");
+        let header = |name: &str| (name.to_owned(), call.headers[name].to_str().unwrap().to_owned());
+        let names = ["host", "x-amz-date", "content-type", "x-amz-content-sha256", "x-amz-security-token"];
+        let scope = super::aws::Scope { key_id: "KEY-ID", secret: "SECRET-1", region: "eu-west-3", service: "s3" };
+        let wanted = super::aws::authorization(&scope, "PUT", path, "", &names.map(header), b"hello");
+        assert_eq!(call.auth(), wanted);
+    });
+    // The error of a file is XML too, and it does not show the three secrets.
+    let error = "<?xml version=\"1.0\"?><Error><Message>no KEY-ID SECRET-1 SESSION-1</Message></Error>";
+    for response in ["xml", "binary"] {
+        case.manifest["operations"][0]["response"] = json!(response);
+        mock.reply_xml(403, error);
+        assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 403: no *** *** ***");
+    }
+    // A key of an IAM user has no session token.
+    case.credentials = json!({"token": "SECRET-1", "user": "KEY-ID"});
+    case.run(&mock).await.unwrap();
+    assert!(first(&mock, |call| !call.headers.contains_key("x-amz-security-token")));
+    case.credentials = json!({"token": "SECRET-1", "user": "KEY-ID", "extra": "a\r\nX: 1"});
+    assert!(case.run(&mock).await.unwrap_err().contains("not permitted"));
+}
+
+fn session() -> Value {
+    json!({"hosts": ["api.example.com", "login.example.com"], "logins": [{
+        "type": "session", "label": "Password", "userLabel": "User", "url": "https://login.example.com/session",
+        "body": {"id": "{user}", "password": "{token}"}, "token": "data.jwt", "values": {"X-Session": "S {token}"}
+    }], "errors": {"message": "message"}})
+}
+
+#[tokio::test]
+async fn a_session_login_gets_one_token_for_many_requests() {
+    let mock = Mock::start().await;
+    let mut case = Case::new(json!({}), session());
+    let token = |token: &str| json!({"data": {"jwt": token}});
+    let seen = || -> Vec<String> {
+        let read = |call: &super::tests::Call| match call.headers.get("x-session") {
+            Some(value) => value.to_str().unwrap().to_owned(),
+            None => format!("{} {} {}", call.method, call.target, call.body),
+        };
+        std::mem::take(&mut *mock.calls()).iter().map(read).collect()
+    };
+    let login = r#"POST /session {"id":"ann@example.com","password":"SECRET-1"}"#;
+    // The service ends the session before the third message: one new login, then the same request.
+    mock.reply(200, vec![], token("T1")).reply(200, vec![], json!({})).reply(200, vec![], json!({}));
+    mock.reply(401, vec![], json!({})).reply(200, vec![], token("T2"));
+    let messages = (0..3).map(|_| msg(json!({"payload": 0}))).collect();
+    let engine = case.engine(&mock).unwrap();
+    let out = engine.run_once_with_inject(3, Duration::from_secs(10), messages).await.unwrap();
+    assert!(out.iter().all(|msg| serde_json::to_value(msg).unwrap().get("error").is_none()));
+    assert_eq!(seen(), [login, "S T1", "S T1", "S T1", login, "S T2"]);
+    // The token is in memory only.
+    assert!(!engine.node_credentials("a1").unwrap().to_string().contains("T2"));
+    // The error shows no secret, and the password does not follow a redirect.
+    mock.reply(400, vec![], json!({"message": "bad SECRET-1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: login refused (HTTP 400): bad ***");
+    mock.reply(200, vec![], token("T3")).reply(500, vec![], json!({"message": "T3 SECRET-1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 500: *** ***");
+    mock.reply(307, vec![("location", mock.url("/other"))], token("T3"));
+    let error = case.run(&mock).await.unwrap_err();
+    assert_eq!((error.as_str(), seen().len()), ("Example: login refused (HTTP 307): no token in the response", 1));
+
+    // The end of a JWT, for a service that does not answer HTTP 401: the first token ends, the second does not.
+    let jwt = |end: u64| {
+        use base64::Engine as _;
+        let claims = json!({ "exp": end }).to_string();
+        format!("e30.{}.x", base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(claims))
+    };
+    let (old, new) = (jwt(super::unix_now() + 30), jwt(super::unix_now() + 3600));
+    mock.reply(200, vec![], token(&old)).reply(200, vec![], json!({})).reply(200, vec![], token(&new));
+    let messages = (0..3).map(|_| msg(json!({"payload": 0}))).collect();
+    case.engine(&mock).unwrap().run_once_with_inject(3, Duration::from_secs(10), messages).await.unwrap();
+    let (old, new) = (format!("S {old}"), format!("S {new}"));
+    assert_eq!(seen(), [login, &old, login, &new, &new]);
+
+    case.credentials = json!({"token": "SECRET-1"});
+    assert!(case.run(&mock).await.unwrap_err().contains("no value for `User`"));
+
+    let bad = |key: &str, value: Value| {
+        let mut wrong = session();
+        wrong["logins"][0][key] = value;
+        refused(manifest(json!({}), wrong))
+    };
+    assert!(bad("url", json!("https://evil.example/session")).contains("hosts"));
+    assert!(bad("url", json!("http://login.example.com/session")).contains("HTTPS"));
+    assert!(bad("body", json!({"id": "{user}"})).contains("`{token}` is missing"));
+    assert!(bad("body", json!({"password": "{token}"})).contains("do not agree"));
+    assert!(bad("values", json!({"X-Session": "x"})).contains("not in `values`"));
+    assert!(bad("values", json!({"Host": "{token}"})).contains("not permitted"));
+}
+
+#[tokio::test]
+async fn an_oauth2_login_can_have_a_third_value() {
+    let mock = Mock::start().await;
+    let login = json!([{"type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [],
+        "extraLabel": "Developer token", "headers": {"developer-token": "{extra}", "Client-Id": "{clientId}"}}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.auth = "client";
+    case.credentials = json!({"clientId": "ID-1", "clientSecret": "SECRET-2", "extra": "DEV-1"});
+    let token = json!({"access_token": "T1"});
+    mock.reply(200, vec![], token.clone()).reply(400, vec![], json!({"m": "DEV-1 T1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 400: {\"m\":\"*** ***\"}");
+    {
+        let calls = mock.calls();
+        // The third value is for the service, not for the login.
+        assert!(!calls[0].headers.contains_key("developer-token") && !calls[0].body.contains("DEV-1"));
+        assert_eq!(calls[1].headers["developer-token"], "DEV-1");
+        assert_eq!(calls[1].headers["client-id"], "ID-1");
+        assert_eq!(calls[1].auth(), "Bearer T1");
+    }
+    case.credentials = json!({"clientId": "ID-1", "clientSecret": "SECRET-2"});
+    assert!(case.run(&mock).await.unwrap_err().contains("no value for `Developer token`"));
+    assert_eq!(mock.calls().len(), 0);
+
+    let html = super::editor_html(&Manifest::parse(&case.manifest.to_string()).unwrap());
+    assert!(html.contains(r#""extra":"Developer token""#) && html.contains("extra: { type: 'password' }"));
+    let parsed = Manifest::parse(&case.manifest.to_string()).unwrap();
+    assert_eq!(super::credential_fields(&parsed)["extra"], json!({"type": "password"}));
+    for (headers, wanted) in [
+        (json!({"developer-token": "x"}), "do not agree"),
+        (json!({"a": "{extra}", "b": "{token}"}), "do not agree"),
+        (json!({"Authorization": "{extra}"}), "not permitted"),
+    ] {
+        let mut wrong = login.clone();
+        wrong[0]["headers"] = headers;
+        assert!(refused(manifest(json!({}), json!({"logins": wrong}))).contains(wanted), "{wanted}");
+    }
+}
+
+#[tokio::test]
+async fn a_service_without_a_login_gets_no_credentials() {
+    let mock = Mock::start().await;
+    let more = json!({"logins": [{"type": "none", "label": "No login"}], "headers": {"X-Date": "{date}"}});
+    let mut case = Case::new(json!({}), more);
+    case.credentials = json!({});
+    case.run(&mock).await.unwrap();
+    first(&mock, |call| {
+        assert!(!call.headers.contains_key("authorization") && call.target == "/v1/items");
+        assert!(call.headers["user-agent"].to_str().unwrap().starts_with("pnex-flow/"));
+        assert!(httpdate::parse_http_date(call.headers["x-date"].to_str().unwrap()).is_ok());
+    });
+    // A login can give the `User-Agent`, for a service that wants the address of the user.
+    let login = json!([{"type": "header", "label": "Contact", "values": {"User-Agent": "pnex-flow ({token})"}}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.credentials = json!({"token": "https://example.com/me"});
+    case.run(&mock).await.unwrap();
+    let agents = first(&mock, |call| {
+        call.headers.get_all("user-agent").iter().map(|v| v.to_str().unwrap().to_owned()).collect::<Vec<_>>()
+    });
+    assert_eq!(agents, ["pnex-flow (https://example.com/me)"]);
+}
+
 // ---- Bodies and responses
+
+#[tokio::test]
+async fn an_xml_response_is_json_and_its_list_is_a_list() {
+    let mock = Mock::start().await;
+    let pagination = json!({"next": {"cursor": {"param": "after", "path": "Next"}}, "omitsEmpty": true});
+    let list = json!({"response": "xml", "result": "Items.Item", "pagination": pagination});
+    let mut case = Case::new(list, json!({"errors": {"message": "Error.Message"}}));
+    // A page with two elements, a page with one, and a page with none. Azure puts a mark at the start.
+    mock.reply_xml(
+        200,
+        "\u{feff}<?xml version=\"1.0\"?><R><Items><Item><K>a &amp; b</K><N>007</N></Item><Item><K> </K></Item></Items><Next>2</Next></R>",
+    );
+    mock.reply_xml(200, "<R><Items><Item kind=\"x\"><K><![CDATA[<c>]]></K></Item></Items><Next>3</Next></R>");
+    mock.reply_xml(200, "<R><Items/><Next/></R>");
+    let wanted = json!([{"K": "a & b", "N": "007"}, {"K": " "}, {"$": {"kind": "x"}, "K": "<c>"}]);
+    assert_eq!(case.run(&mock).await.unwrap(), wanted);
+    assert_eq!(
+        mock.calls().iter().map(|c| c.target.clone()).collect::<Vec<_>>(),
+        ["/v1/items", "/v1/items?after=2", "/v1/items?after=3"]
+    );
+
+    mock.reply_xml(500, "<?xml version=\"1.0\"?><R><Error><Message>SECRET-1 is bad</Message></Error></R>");
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 500: *** is bad");
+    for bad in ["<R><Items></R>", "{}", "<R>&evil;</R>"] {
+        mock.reply_xml(200, bad);
+        assert!(case.run(&mock).await.unwrap_err().contains("not XML"), "{bad}");
+    }
+    // Without a list, the root element is the payload.
+    let item = case.manifest["operations"][0].as_object_mut().unwrap();
+    item.remove("result");
+    item.remove("pagination");
+    mock.reply_xml(200, "<R><A>1</A><A>2</A><B/></R>");
+    assert_eq!(case.run(&mock).await.unwrap(), json!({"A": ["1", "2"], "B": ""}));
+}
+
+#[tokio::test]
+async fn a_json_content_can_have_another_json_type() {
+    let mock = Mock::start().await;
+    let fields = json!([{"name": "changes", "label": "C", "in": "content", "type": "json"}]);
+    let kind = "application/json-patch+json";
+    let mut case =
+        Case::new(json!({"method": "PATCH", "fields": fields, "headers": {"Content-Type": kind}}), json!({}));
+    case.fields = json!({"changes": typed("json", r#"[{"op":"remove","path":"/a"}]"#)});
+    case.run(&mock).await.unwrap();
+    first(&mock, |call| {
+        assert_eq!(call.headers.get_all("content-type").iter().collect::<Vec<_>>(), [kind]);
+        assert_eq!(call.json(), json!([{"op": "remove", "path": "/a"}]));
+    });
+}
 
 fn text(value: &str) -> Value {
     json!({"type": "str", "value": value})
@@ -555,6 +779,19 @@ async fn a_delete_without_values_has_no_body_and_a_text_is_a_text() {
     mock.reply(200, vec![], json!("ok"));
     assert_eq!(case.run(&mock).await.unwrap(), json!("\"ok\""));
     assert!(first(&mock, |call| !call.headers.contains_key("content-type") && call.body.is_empty()));
+}
+
+#[tokio::test]
+async fn a_request_can_have_no_body() {
+    let mock = Mock::start().await;
+    let case = Case::new(json!({"method": "PUT", "bodyType": "none"}), json!({}));
+    case.run(&mock).await.unwrap();
+    first(&mock, |call| {
+        assert_eq!((call.body.as_str(), call.headers.get("content-type")), ("", None));
+        assert_eq!(call.headers["content-length"], "0");
+    });
+    let wrong = json!({"method": "PUT", "bodyType": "none", "body": {"a": 1}});
+    assert!(refused(manifest(wrong, json!({}))).contains("`none`"));
 }
 
 #[tokio::test]

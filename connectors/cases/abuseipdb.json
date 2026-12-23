@@ -1,0 +1,62 @@
+[
+  {
+    "operation": "address.check",
+    "fields": {"ip": {"type": "str", "value": "ip é&1"}, "maxAgeInDays": {"type": "num", "value": "7"}, "verbose": {"type": "str", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v2/check",
+    "query": [["ipAddress", "ip é&1"], ["maxAgeInDays", "7"], ["verbose", "true"]]
+  },
+  {
+    "operation": "address.reports",
+    "fields": {"ip": {"type": "str", "value": "ip é&1"}, "maxAgeInDays": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/reports",
+    "query": [["ipAddress", "ip é&1"], ["maxAgeInDays", "7"], ["perPage", "1"]]
+  },
+  {
+    "operation": "address.report",
+    "fields": {
+      "ip": {"type": "str", "value": "ip é&1"},
+      "categories": {"type": "str", "value": "categories é&1"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/report",
+    "query": [],
+    "body": {"ip": "ip é&1", "categories": "categories é&1", "comment": "comment é&1", "timestamp": "timestamp é&1"}
+  },
+  {
+    "operation": "address.clear",
+    "fields": {"ip": {"type": "str", "value": "ip é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/clear-address",
+    "query": [["ipAddress", "ip é&1"]]
+  },
+  {
+    "operation": "network.check",
+    "fields": {"network": {"type": "str", "value": "network é&1"}, "maxAgeInDays": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/check-block",
+    "query": [["network", "network é&1"], ["maxAgeInDays", "7"]]
+  },
+  {
+    "operation": "blacklist.get",
+    "fields": {
+      "confidenceMinimum": {"type": "num", "value": "7"},
+      "count": {"type": "num", "value": "7"},
+      "onlyCountries": {"type": "str", "value": "onlyCountries é&1"},
+      "exceptCountries": {"type": "str", "value": "exceptCountries é&1"},
+      "ipVersion": {"type": "str", "value": "4"}
+    },
+    "method": "GET",
+    "path": "/api/v2/blacklist",
+    "query": [
+      ["confidenceMinimum", "7"],
+      ["limit", "7"],
+      ["onlyCountries", "onlyCountries é&1"],
+      ["exceptCountries", "exceptCountries é&1"],
+      ["ipVersion", "4"]
+    ]
+  }
+]

@@ -14,6 +14,7 @@ use super::manifest::{
 use crate::PnexFlowError;
 use crate::runtime::model::Variant;
 use crate::runtime::nodes::network_nodes::http_request;
+use crate::runtime::nodes::parser_nodes::xml::{Xml2jsOptions, xml_to_variant};
 
 pub(super) const USER_AGENT: &str = concat!("pnex-flow/", env!("CARGO_PKG_VERSION"));
 /// The time for one HTTP exchange.
@@ -147,6 +148,16 @@ fn fill(template: &Value, values: &Map<String, Value>) -> Option<Value> {
 
 pub(super) fn fill_object(template: &Map<String, Value>, values: &Map<String, Value>) -> Map<String, Value> {
     template.iter().filter_map(|(name, item)| Some((name.clone(), fill(item, values)?))).collect()
+}
+
+/// The mark that Azure puts before its XML.
+const BOM: &[u8] = b"\xEF\xBB\xBF";
+
+/// An XML response as JSON: see [`ResponseType::Xml`].
+fn xml(body: &[u8]) -> crate::Result<Value> {
+    let body = body.strip_prefix(BOM).unwrap_or(body);
+    let options = Xml2jsOptions { explicit_array: false, explicit_root: false, ..Default::default() };
+    Ok(serde_json::to_value(xml_to_variant(std::str::from_utf8(body)?, &options)?)?)
 }
 
 /// The service answered with this HTTP status: the cause of an error.
@@ -294,6 +305,8 @@ impl Executor<'_> {
             };
             let result = match self.result(reply.body) {
                 Err(_) if pagination.omits_empty => json!([]),
+                // XML does not say that one element is a list.
+                Ok(one) if self.operation.response == ResponseType::Xml && !one.is_array() => json!([one]),
                 result => result?,
             };
             let Value::Array(page) = result else {
@@ -364,7 +377,16 @@ impl Executor<'_> {
                     use base64::Engine as _;
                     base64::engine::general_purpose::STANDARD.encode(&response.body).into()
                 }
+                (ResponseType::Xml, _) if ok && !response.body.is_empty() => {
+                    xml(&response.body).map_err(|e| self.fail(format!("the response is not XML: {e}")))?
+                }
                 (_, Ok(json)) => json,
+                // An error can be XML also for a file. A page for a browser is not.
+                (_, Err(_))
+                    if !ok && response.body.strip_prefix(BOM).unwrap_or(&response.body).starts_with(b"<?xml") =>
+                {
+                    xml(&response.body).unwrap_or_default()
+                }
                 (_, Err(_)) if response.body.is_empty() || !ok => Value::Null,
                 (_, Err(_)) => return Err(self.fail("the response is not JSON")),
             };
@@ -384,11 +406,12 @@ impl Executor<'_> {
             }
             let errors = &self.manifest().errors;
             // A response without the flag is not a success. A text or a file is a value of the user, not an answer.
-            let refused = !(ok && self.operation.response != ResponseType::Json)
+            let is_data = self.operation.response.is_data();
+            let refused = (is_data || !ok)
                 && errors.flag.as_ref().is_some_and(|f| lookup(&json, f).and_then(Value::as_bool) != Some(true));
             let lists = [errors.list.as_ref(), self.operation.error_list.as_ref()].into_iter().flatten();
             let mut listed = lists.filter_map(|path| lookup(&json, path)?.as_array()?.first());
-            let listed = listed.next().filter(|_| !ok || self.operation.response == ResponseType::Json);
+            let listed = listed.next().filter(|_| !ok || is_data);
             if !ok || refused || listed.is_some() {
                 let message = errors.message.as_ref().and_then(|p| lookup(&json, p)?.as_str().map(str::to_owned));
                 let message = message.or_else(|| {
@@ -457,6 +480,7 @@ impl Executor<'_> {
         }
         Ok(match operation.body_type.unwrap_or(self.manifest().body_type) {
             BodyType::Json => json(&serde_json::to_vec(body)?),
+            BodyType::None => Some((Vec::new(), String::new())),
             BodyType::Form => {
                 let mut pairs = Vec::new();
                 body.iter().for_each(|(name, value)| form_pairs(name.clone(), value, &mut pairs));
@@ -501,16 +525,20 @@ impl Executor<'_> {
             auth.query.append(&mut auth.body);
         }
         let body = self.body(parts, &values)?;
-        let fixed = self.manifest().headers.iter().map(|(n, v)| (n.clone(), v.clone()));
-        let mut headers = vec![("User-Agent".to_owned(), USER_AGENT.to_owned())];
-        headers.extend(fixed.chain(parts.headers.iter().cloned()));
+        let date = httpdate::fmt_http_date(std::time::SystemTime::now());
+        let fixed = self.manifest().headers.iter().map(|(n, v)| (n.clone(), v.replace("{date}", &date)));
+        let mut headers: Vec<_> = fixed.chain(parts.headers.iter().cloned()).collect();
         if header(&headers, "accept").is_none() {
             let any = self.operation.response != ResponseType::Json;
             headers.push(("Accept".to_owned(), if any { "*/*" } else { "application/json" }.to_owned()));
         }
         headers.extend(auth.headers);
+        // A service can want the address of the user in it.
+        if header(&headers, "user-agent").is_none() {
+            headers.push(("User-Agent".to_owned(), USER_AGENT.to_owned()));
+        }
         if let Some((body, content_type)) = &body {
-            if header(&headers, "content-type").is_none() {
+            if header(&headers, "content-type").is_none() && !content_type.is_empty() {
                 headers.push(("Content-Type".to_owned(), content_type.clone()));
             }
             headers.push(("Content-Length".to_owned(), body.len().to_string()));

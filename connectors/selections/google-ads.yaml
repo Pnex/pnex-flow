@@ -1,0 +1,52 @@
+id: google-ads
+name: Google Ads
+info: |-
+  Reads the reports of Google Ads and changes the campaigns, the ad groups and the conversions.
+
+  Make an OAuth2 client in the Google Cloud console and enable the Google Ads API. The developer token comes from the "API Center" of your manager account. A customer id has digits only, without "-". If you use a manager account, enter its id in each Operation.
+spec:
+  - {url: "https://googleads.googleapis.com/$discovery/rest?version=v24", license: "Google Terms of Service, https://developers.google.com/terms/"}
+source:
+  - {url: "https://developers.google.com/google-ads/api/rest/auth", license: "Google Terms of Service, https://developers.google.com/terms/"}
+hosts: [googleads.googleapis.com, oauth2.googleapis.com, accounts.google.com]
+baseUrl: https://googleads.googleapis.com/v24
+color: "#a9c8f5"
+icon: white-globe.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/adwords"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true, extraLabel: Developer token, headers: {developer-token: "{extra}"}}
+errors: {message: error.message}
+documented: [login-customer-id]
+operations:
+  - customer.list: GET /v24/customers:listAccessibleCustomers
+    name: List the customers of the login
+    result: resourceNames
+  - report.query: POST /v24/customers/{customerId}/googleAds:search
+    name: Run a query
+    info: The query uses the Google Ads Query Language.
+    fields: {customerId: &c {label: Customer id, name: customer, placeholder: "1234567890"}, login-customer-id: &m {label: Manager id, name: manager, in: header}, query: "Query* (SELECT campaign.id, campaign.name, metrics.clicks FROM campaign WHERE segments.date DURING LAST_7_DAYS)"}
+    result: results
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, omitsEmpty: true}
+  - campaign.change: POST /v24/customers/{customerId}/campaigns:mutate
+    name: Create, change or remove campaigns
+    fields: {customerId: *c, login-customer-id: *m, operations: 'Changes* ([{"update":{"resourceName":"customers/123/campaigns/456","status":"PAUSED"},"updateMask":"status"}])', partialFailure: Accept the good changes if one is bad, validateOnly: Only check the changes}
+    result: results
+  - budget.change: POST /v24/customers/{customerId}/campaignBudgets:mutate
+    name: Create, change or remove budgets
+    fields: {customerId: *c, login-customer-id: *m, operations: 'Changes* ([{"create":{"name":"Winter","amountMicros":"5000000"}}])', partialFailure: Accept the good changes if one is bad, validateOnly: Only check the changes}
+    result: results
+  - adGroup.change: POST /v24/customers/{customerId}/adGroups:mutate
+    name: Create, change or remove ad groups
+    fields: {customerId: *c, login-customer-id: *m, operations: 'Changes* ([{"update":{"resourceName":"customers/123/adGroups/456","status":"PAUSED"},"updateMask":"status"}])', partialFailure: Accept the good changes if one is bad, validateOnly: Only check the changes}
+    result: results
+  - ad.change: POST /v24/customers/{customerId}/adGroupAds:mutate
+    name: Create, change or remove ads
+    fields: {customerId: *c, login-customer-id: *m, operations: 'Changes* ([{"update":{"resourceName":"customers/123/adGroupAds/456~789","status":"PAUSED"},"updateMask":"status"}])', partialFailure: Accept the good changes if one is bad, validateOnly: Only check the changes}
+    result: results
+  - keyword.change: POST /v24/customers/{customerId}/adGroupCriteria:mutate
+    name: Create, change or remove keywords
+    fields: {customerId: *c, login-customer-id: *m, operations: 'Changes* ([{"remove":"customers/123/adGroupCriteria/456~789"}])', partialFailure: Accept the good changes if one is bad, validateOnly: Only check the changes}
+    result: results
+  - conversion.upload: POST /v24/customers/{customerId}:uploadClickConversions
+    name: Upload conversions of clicks
+    fields: {customerId: *c, login-customer-id: *m, conversions: 'Conversions* ([{"gclid":"abc","conversionAction":"customers/123/conversionActions/456","conversionDateTime":"2026-01-31 14:00:00+01:00","conversionValue":10,"currencyCode":"EUR"}])'}
+    body: {partialFailure: true}

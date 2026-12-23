@@ -1,0 +1,110 @@
+[
+  {"operation": "user.get", "fields": {}, "method": "GET", "path": "/v3/users/me", "query": []},
+  {
+    "operation": "survey.list",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "sort_by": {"type": "str", "value": "title"},
+      "start_modified_at": {"type": "str", "value": "start_modified_at é&1"},
+      "include": {"type": "str", "value": "include é&1"}
+    },
+    "method": "GET",
+    "path": "/v3/surveys",
+    "query": [["title", "title é&1"], ["sort_by", "title"], ["start_modified_at", "start_modified_at é&1"], ["include", "include é&1"]]
+  },
+  {
+    "operation": "survey.get",
+    "fields": {"survey": {"type": "str", "value": "survey é&1"}},
+    "method": "GET",
+    "path": "/v3/surveys/survey%20%C3%A9%261/details",
+    "query": []
+  },
+  {
+    "operation": "survey.copy",
+    "fields": {"from_survey_id": {"type": "str", "value": "from_survey_id é&1"}, "title": {"type": "str", "value": "title é&1"}},
+    "method": "POST",
+    "path": "/v3/surveys",
+    "query": [],
+    "body": {"from_survey_id": "from_survey_id é&1", "title": "title é&1"}
+  },
+  {
+    "operation": "survey.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "nickname": {"type": "str", "value": "nickname é&1"},
+      "language": {"type": "str", "value": "language é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/surveys",
+    "query": [],
+    "body": {"title": "title é&1", "nickname": "nickname é&1", "language": "language é&1"}
+  },
+  {
+    "operation": "answer.list",
+    "fields": {
+      "survey": {"type": "str", "value": "survey é&1"},
+      "status": {"type": "str", "value": "completed"},
+      "start_created_at": {"type": "str", "value": "start_created_at é&1"},
+      "end_created_at": {"type": "str", "value": "end_created_at é&1"},
+      "start_modified_at": {"type": "str", "value": "start_modified_at é&1"},
+      "simple": {"type": "str", "value": "true"},
+      "email": {"type": "str", "value": "email é&1"}
+    },
+    "method": "GET",
+    "path": "/v3/surveys/survey%20%C3%A9%261/responses/bulk",
+    "query": [
+      ["status", "completed"],
+      ["start_created_at", "start_created_at é&1"],
+      ["end_created_at", "end_created_at é&1"],
+      ["start_modified_at", "start_modified_at é&1"],
+      ["simple", "true"],
+      ["email", "email é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "answer.get",
+    "fields": {
+      "survey": {"type": "str", "value": "survey é&1"},
+      "answer": {"type": "str", "value": "answer é&1"},
+      "simple": {"type": "str", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v3/surveys/survey%20%C3%A9%261/responses/answer%20%C3%A9%261/details",
+    "query": [["simple", "true"]]
+  },
+  {
+    "operation": "collector.list",
+    "fields": {"survey": {"type": "str", "value": "survey é&1"}, "include": {"type": "str", "value": "include é&1"}},
+    "method": "GET",
+    "path": "/v3/surveys/survey%20%C3%A9%261/collectors",
+    "query": [["include", "include é&1"]]
+  },
+  {
+    "operation": "collector.create",
+    "fields": {
+      "survey": {"type": "str", "value": "survey é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "close_date": {"type": "str", "value": "close_date é&1"},
+      "redirect_url": {"type": "str", "value": "redirect_url é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/surveys/survey%20%C3%A9%261/collectors",
+    "query": [],
+    "body": {"type": "weblink", "name": "name é&1", "close_date": "close_date é&1", "redirect_url": "redirect_url é&1"}
+  },
+  {"operation": "contact.lists", "fields": {}, "method": "GET", "path": "/v3/contact_lists", "query": []},
+  {
+    "operation": "contact.create",
+    "fields": {
+      "list": {"type": "str", "value": "list é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "email": {"type": "str", "value": "email é&1"}
+    },
+    "method": "POST",
+    "path": "/v3/contact_lists/list%20%C3%A9%261/contacts",
+    "query": [],
+    "body": {"first_name": "first_name é&1", "last_name": "last_name é&1", "email": "email é&1"}
+  }
+]

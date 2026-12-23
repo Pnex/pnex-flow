@@ -1,0 +1,61 @@
+id: personio
+name: Personio
+info: |-
+  Works with the employees, the absences and the documents of Personio.
+
+  Make the API credentials in `Settings`, `Integrations`, `API credentials`. Give them the rights that you need, and select the attributes that they can read.
+spec:
+  - {url: "https://raw.githubusercontent.com/personio/api-docs/master/personio-personnel-data-api-oa3.yaml", license: "no license given, public repository of Personio"}
+source:
+  - {url: "https://raw.githubusercontent.com/personio/api-docs/master/personio-auth-api.yaml", license: "no license given, public repository of Personio"}
+hosts: [api.personio.de]
+baseUrl: https://api.personio.de/v1
+color: "#d9d9d9"
+icon: file.svg
+logins:
+  - {type: session, label: Client secret, userLabel: Client id, url: "https://api.personio.de/v1/auth", body: {client_id: "{user}", client_secret: "{token}"}, token: data.token, values: {Authorization: "Bearer {token}"}}
+errors: {flag: success, message: error.message}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 200}
+operations:
+  - employee.list: GET /company/employees
+    name: List the employees
+    fields: {email: Email, updated_since: "Changed after (2026-01-31T00:00:00)"}
+    list: data
+  - employee.get: GET /company/employees/{employee_id}
+    name: Get an employee
+    fields: {employee_id: &e {label: Employee id, name: id}}
+    result: data
+  - employee.create: POST /company/employees
+    name: Create an employee
+    fields: {employee.email: Email*, employee.first_name: First name*, employee.last_name: Last name*, employee.position: Position, employee.department: Department, employee.hire_date: First day (2026-01-31), employee.weekly_working_hours: Hours in a week}
+    result: data
+  - employee.update: PATCH /company/employees/{employee_id}
+    name: Change an employee
+    fields: {employee_id: *e, employee: 'Attributes* ({"position":"Developer"})'}
+    result: data
+  - employee.balance: GET /company/employees/{employee_id}/absences/balance
+    name: Get the absence balance of an employee
+    fields: {employee_id: *e}
+    result: data
+  - attribute.list: GET /company/employees/attributes
+    name: List the attributes that you can read
+  - absence.types: GET /company/time-off-types
+    name: List the types of absence
+    list: data
+  - absence.list: GET /company/time-offs
+    name: List the absences in days
+    fields: {start_date: From (2026-01-01), end_date: Until (2026-01-31), updated_from: Changed after, updated_to: Changed before}
+    list: data
+  - absence.create: POST /company/time-offs
+    name: Create an absence in days
+    fields: {employee_id: Employee id, time_off_type_id: Type id, start_date: First day (2026-01-31), end_date: Last day (2026-02-01), half_day_start: Half of the first day, half_day_end: Half of the last day, comment: Text, skip_approval: Without an approval}
+  - absence.delete: DELETE /company/time-offs/{id}
+    name: Delete an absence
+    fields: {id: Absence id}
+  - document.categories: GET /company/document-categories
+    name: List the categories of the documents
+    result: data
+  - document.upload: POST /company/documents
+    name: Upload a document of an employee
+    fields: {file: File, title: Title, employee_id: Employee id, category_id: Category id, comment: Text, date: Date (2026-01-31)}
+    result: data

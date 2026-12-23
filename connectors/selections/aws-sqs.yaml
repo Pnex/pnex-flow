@@ -3,7 +3,7 @@ name: Amazon SQS
 info: |-
   Sends, receives and deletes the messages of Amazon SQS.
 
-  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `sqs:SendMessage`. "Get the URL of a queue" gives the URL that the other Operations need.
+  The access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `sqs:SendMessage`. "Get the URL of a queue" gives the URL that the other Operations need.
 source:
   - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sqs/service/2012-11-05/sqs-2012-11-05.json", license: Apache-2.0}
   - {url: "https://docs.aws.amazon.com/general/latest/gr/sqs-service.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}

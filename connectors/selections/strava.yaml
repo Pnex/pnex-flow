@@ -1,0 +1,63 @@
+id: strava
+name: Strava
+info: |-
+  Reads and changes the activities of one Strava athlete.
+
+  Make an application in the settings of your Strava account, then enter its client id and secret. The Strava API Agreement has strict rules: show the data of an athlete only to this athlete, and do not use the data to train a model.
+spec:
+  - {url: "https://developers.strava.com/swagger/swagger.json", license: "Strava API Agreement, https://www.strava.com/legal/api", files: true}
+source:
+  - {url: "https://developers.strava.com/docs/authentication/", license: "Strava API Agreement, https://www.strava.com/legal/api"}
+hosts: [www.strava.com]
+baseUrl: https://www.strava.com/api/v3
+color: "#f7bfa0"
+icon: white-globe.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://www.strava.com/oauth/authorize", tokenUrl: "https://www.strava.com/oauth/token", scopes: ["read", "read_all", "profile:read_all", "activity:read_all", "activity:write"], scopeSeparator: ","}
+errors: {message: message}
+documented: [id]
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 200}
+operations:
+  - athlete.get: GET /athlete
+    name: Get the athlete
+  - athlete.stats: GET /athletes/{id}/stats
+    name: Get the totals of the athlete
+    fields: {id: Athlete id}
+  - activity.list: GET /athlete/activities
+    name: List the activities
+    info: The times are Unix times in seconds.
+    fields: {after: After, before: Before}
+    list: ""
+  - activity.get: GET /activities/{id}
+    name: Get an activity
+    fields: {id: &a Activity id, include_all_efforts: With all the efforts}
+  - activity.create: POST /activities
+    name: Create an activity
+    fields: {name: Name, sport_type: Sport (Run), start_date_local: Start (2026-01-31T08:00:00Z), elapsed_time: Duration in seconds, description: Description, distance: Distance in metres}
+  - activity.update: PUT /activities/{id}
+    name: Change an activity
+    fields: {id: *a, name: Name, sport_type: Sport (Run), description: Description, gear_id: Equipment id, commute: Way to work, hide_from_home: Hide in the feed}
+  - activity.laps: GET /activities/{id}/laps
+    name: List the laps of an activity
+    fields: {id: *a}
+  - activity.kudos: GET /activities/{id}/kudos
+    name: List the kudos of an activity
+    fields: {id: *a}
+    list: ""
+  - route.list: GET /athletes/{id}/routes
+    name: List the routes of the athlete
+    fields: {id: "Athlete id* <number> @path"}
+    list: ""
+  - route.gpx: GET /routes/{id}/export_gpx
+    name: Get a route as a GPX file
+    fields: {id: "Route id* <string> @path"}
+    response: binary
+  - club.list: GET /athlete/clubs
+    name: List the clubs of the athlete
+    list: ""
+  - gear.get: GET /gear/{id}
+    name: Get an equipment
+    fields: {id: Equipment id (b12345678)}
+  - segment.starred: GET /segments/starred
+    name: List the segments with a star
+    list: ""

@@ -80,5 +80,130 @@
     "method": "GET",
     "path": "/youtube/v3/commentThreads",
     "query": [["part", "snippet"], ["videoId", "videoId é&1"], ["order", "orderUnspecified"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "video.popular",
+    "fields": {"regionCode": {"type": "str", "value": "regionCode é&1"}, "videoCategoryId": {"type": "str", "value": "videoCategoryId é&1"}},
+    "method": "GET",
+    "path": "/youtube/v3/videos",
+    "query": [
+      ["part", "snippet,contentDetails,statistics"],
+      ["chart", "mostPopular"],
+      ["regionCode", "regionCode é&1"],
+      ["videoCategoryId", "videoCategoryId é&1"],
+      ["maxResults", "1"]
+    ]
+  },
+  {
+    "operation": "video.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "snippet_title": {"type": "str", "value": "snippet_title é&1"},
+      "snippet_categoryId": {"type": "str", "value": "snippet_categoryId é&1"},
+      "snippet_description": {"type": "str", "value": "snippet_description é&1"},
+      "snippet_tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/youtube/v3/videos",
+    "query": [["part", "snippet"]],
+    "body": {
+      "id": "id é&1",
+      "snippet": {
+        "title": "snippet_title é&1",
+        "categoryId": "snippet_categoryId é&1",
+        "description": "snippet_description é&1",
+        "tags": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "video.privacy",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "status_privacyStatus": {"type": "str", "value": "public"}},
+    "method": "PUT",
+    "path": "/youtube/v3/videos",
+    "query": [["part", "status"]],
+    "body": {"id": "id é&1", "status": {"privacyStatus": "public"}}
+  },
+  {
+    "operation": "video.rate",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "rating": {"type": "str", "value": "none"}},
+    "method": "POST",
+    "path": "/youtube/v3/videos/rate",
+    "query": [["id", "id é&1"], ["rating", "none"]]
+  },
+  {
+    "operation": "video.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/youtube/v3/videos",
+    "query": [["id", "id é&1"]]
+  },
+  {
+    "operation": "thumbnail.set",
+    "fields": {
+      "videoId": {"type": "str", "value": "videoId é&1"},
+      "file": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"}
+    },
+    "method": "POST",
+    "path": "/upload/youtube/v3/thumbnails/set",
+    "query": [["videoId", "videoId é&1"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "channel.mine",
+    "fields": {},
+    "method": "GET",
+    "path": "/youtube/v3/channels",
+    "query": [["part", "snippet,contentDetails,statistics"], ["mine", "true"]]
+  },
+  {
+    "operation": "playlist.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/youtube/v3/playlists",
+    "query": [["id", "id é&1"]]
+  },
+  {
+    "operation": "playlist.remove",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/youtube/v3/playlistItems",
+    "query": [["id", "id é&1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "snippet_videoId": {"type": "str", "value": "snippet_videoId é&1"},
+      "snippet_topLevelComment_snippet_textOriginal": {"type": "str", "value": "snippet_topLevelComment_snippet_textOriginal é&1"}
+    },
+    "method": "POST",
+    "path": "/youtube/v3/commentThreads",
+    "query": [["part", "snippet"]],
+    "body": {
+      "snippet": {
+        "videoId": "snippet_videoId é&1",
+        "topLevelComment": {"snippet": {"textOriginal": "snippet_topLevelComment_snippet_textOriginal é&1"}}
+      }
+    }
+  },
+  {
+    "operation": "comment.reply",
+    "fields": {
+      "snippet_parentId": {"type": "str", "value": "snippet_parentId é&1"},
+      "snippet_textOriginal": {"type": "str", "value": "snippet_textOriginal é&1"}
+    },
+    "method": "POST",
+    "path": "/youtube/v3/comments",
+    "query": [["part", "snippet"]],
+    "body": {"snippet": {"parentId": "snippet_parentId é&1", "textOriginal": "snippet_textOriginal é&1"}}
+  },
+  {
+    "operation": "subscription.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/youtube/v3/subscriptions",
+    "query": [["part", "snippet"], ["mine", "true"], ["maxResults", "1"]]
   }
 ]

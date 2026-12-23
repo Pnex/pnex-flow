@@ -1,0 +1,90 @@
+[
+  {
+    "operation": "secret.get",
+    "fields": {
+      "mount": {"type": "str", "value": "mount é&1/x"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "version": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/mount%20%C3%A9%261/x/data/path%20%C3%A9%261/x",
+    "query": [["version", "7"]]
+  },
+  {
+    "operation": "secret.set",
+    "fields": {
+      "mount": {"type": "str", "value": "mount é&1/x"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "options_cas": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/mount%20%C3%A9%261/x/data/path%20%C3%A9%261/x",
+    "query": [],
+    "body": {"data": {"a": ["é", 1]}, "options": {"cas": 7}}
+  },
+  {
+    "operation": "secret.list",
+    "fields": {"mount": {"type": "str", "value": "mount é&1/x"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "GET",
+    "path": "/v1/mount%20%C3%A9%261/x/metadata/path%20%C3%A9%261/x",
+    "query": [["list", "true"]]
+  },
+  {
+    "operation": "secret.metadata",
+    "fields": {"mount": {"type": "str", "value": "mount é&1/x"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "GET",
+    "path": "/v1/mount%20%C3%A9%261/x/metadata/path%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "secret.delete",
+    "fields": {"mount": {"type": "str", "value": "mount é&1/x"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "DELETE",
+    "path": "/v1/mount%20%C3%A9%261/x/data/path%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "version.delete",
+    "fields": {
+      "mount": {"type": "str", "value": "mount é&1/x"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "versions": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/mount%20%C3%A9%261/x/delete/path%20%C3%A9%261/x",
+    "query": [],
+    "body": {"versions": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "version.restore",
+    "fields": {
+      "mount": {"type": "str", "value": "mount é&1/x"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "versions": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/mount%20%C3%A9%261/x/undelete/path%20%C3%A9%261/x",
+    "query": [],
+    "body": {"versions": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "version.destroy",
+    "fields": {
+      "mount": {"type": "str", "value": "mount é&1/x"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "versions": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/v1/mount%20%C3%A9%261/x/destroy/path%20%C3%A9%261/x",
+    "query": [],
+    "body": {"versions": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "secret.destroy",
+    "fields": {"mount": {"type": "str", "value": "mount é&1/x"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "DELETE",
+    "path": "/v1/mount%20%C3%A9%261/x/metadata/path%20%C3%A9%261/x",
+    "query": []
+  }
+]

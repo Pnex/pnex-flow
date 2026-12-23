@@ -21,7 +21,7 @@ pub(crate) fn editor_html(manifest: &Manifest) -> String {
         "color": manifest.color,
         "icon": manifest.icon,
         "logins": manifest.logins.iter().map(|l| json!({
-            "kind": l.kind(), "label": l.label(), "user": l.user_label(),
+            "kind": l.kind(), "label": l.label(), "user": l.user_label(), "extra": l.extra_label(),
         })).collect::<Vec<_>>(),
         "settings": manifest.settings,
         "userType": user,

@@ -1,0 +1,81 @@
+[
+  {
+    "operation": "place.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "count": {"type": "num", "value": "7"},
+      "countrycodes": {"type": "str", "value": "countrycodes é&1"},
+      "details": {"type": "str", "value": "0"},
+      "language": {"type": "str", "value": "language é&1"},
+      "viewbox": {"type": "str", "value": "viewbox é&1"},
+      "bounded": {"type": "str", "value": "0"},
+      "layer": {"type": "str", "value": "layer é&1"}
+    },
+    "method": "GET",
+    "path": "/search",
+    "query": [
+      ["format", "jsonv2"],
+      ["q", "query é&1"],
+      ["limit", "7"],
+      ["countrycodes", "countrycodes é&1"],
+      ["addressdetails", "0"],
+      ["accept-language", "language é&1"],
+      ["viewbox", "viewbox é&1"],
+      ["bounded", "0"],
+      ["layer", "layer é&1"]
+    ]
+  },
+  {
+    "operation": "place.searchParts",
+    "fields": {
+      "street": {"type": "str", "value": "street é&1"},
+      "city": {"type": "str", "value": "city é&1"},
+      "county": {"type": "str", "value": "county é&1"},
+      "state": {"type": "str", "value": "state é&1"},
+      "country": {"type": "str", "value": "country é&1"},
+      "postalcode": {"type": "str", "value": "postalcode é&1"},
+      "count": {"type": "num", "value": "7"},
+      "details": {"type": "str", "value": "0"},
+      "language": {"type": "str", "value": "language é&1"}
+    },
+    "method": "GET",
+    "path": "/search",
+    "query": [
+      ["format", "jsonv2"],
+      ["street", "street é&1"],
+      ["city", "city é&1"],
+      ["county", "county é&1"],
+      ["state", "state é&1"],
+      ["country", "country é&1"],
+      ["postalcode", "postalcode é&1"],
+      ["limit", "7"],
+      ["addressdetails", "0"],
+      ["accept-language", "language é&1"]
+    ]
+  },
+  {
+    "operation": "place.reverse",
+    "fields": {
+      "lat": {"type": "num", "value": "7"},
+      "lon": {"type": "num", "value": "7"},
+      "zoom": {"type": "num", "value": "7"},
+      "language": {"type": "str", "value": "language é&1"},
+      "layer": {"type": "str", "value": "layer é&1"}
+    },
+    "method": "GET",
+    "path": "/reverse",
+    "query": [["format", "jsonv2"], ["lat", "7"], ["lon", "7"], ["zoom", "7"], ["accept-language", "language é&1"], ["layer", "layer é&1"]]
+  },
+  {
+    "operation": "place.lookup",
+    "fields": {
+      "osm_ids": {"type": "str", "value": "osm_ids é&1"},
+      "details": {"type": "str", "value": "0"},
+      "language": {"type": "str", "value": "language é&1"}
+    },
+    "method": "GET",
+    "path": "/lookup",
+    "query": [["format", "jsonv2"], ["osm_ids", "osm_ids é&1"], ["addressdetails", "0"], ["accept-language", "language é&1"]]
+  },
+  {"operation": "server.status", "fields": {}, "method": "GET", "path": "/status", "query": [["format", "json"]]}
+]

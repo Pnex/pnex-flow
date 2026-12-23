@@ -1,0 +1,126 @@
+[
+  {
+    "operation": "domain.search",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "company": {"type": "str", "value": "company é&1"},
+      "type": {"type": "str", "value": "personal"},
+      "seniority": {"type": "str", "value": "seniority é&1"},
+      "department": {"type": "str", "value": "department é&1"},
+      "count": {"type": "num", "value": "7"},
+      "offset": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v2/domain-search",
+    "query": [
+      ["domain", "domain é&1"],
+      ["company", "company é&1"],
+      ["type", "personal"],
+      ["seniority", "seniority é&1"],
+      ["department", "department é&1"],
+      ["limit", "7"],
+      ["offset", "7"]
+    ]
+  },
+  {
+    "operation": "email.find",
+    "fields": {
+      "domain": {"type": "str", "value": "domain é&1"},
+      "company": {"type": "str", "value": "company é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "full_name": {"type": "str", "value": "full_name é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/email-finder",
+    "query": [
+      ["domain", "domain é&1"],
+      ["company", "company é&1"],
+      ["first_name", "first_name é&1"],
+      ["last_name", "last_name é&1"],
+      ["full_name", "full_name é&1"]
+    ]
+  },
+  {
+    "operation": "email.verify",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/v2/email-verifier",
+    "query": [["email", "email é&1"]]
+  },
+  {
+    "operation": "domain.count",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "company": {"type": "str", "value": "company é&1"}},
+    "method": "GET",
+    "path": "/v2/email-count",
+    "query": [["domain", "domain é&1"], ["company", "company é&1"]]
+  },
+  {
+    "operation": "company.get",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}},
+    "method": "GET",
+    "path": "/v2/companies/find",
+    "query": [["domain", "domain é&1"]]
+  },
+  {
+    "operation": "lead.list",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/v2/leads",
+    "query": [["query", "query é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "lead.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v2/leads/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "lead.save",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "position": {"type": "str", "value": "position é&1"},
+      "company": {"type": "str", "value": "company é&1"},
+      "website": {"type": "str", "value": "website é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "notes": {"type": "str", "value": "notes é&1"},
+      "leads_list_id": {"type": "num", "value": "7"},
+      "custom_attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/v2/leads",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "position": "position é&1",
+      "company": "company é&1",
+      "website": "website é&1",
+      "phone_number": "phone_number é&1",
+      "notes": "notes é&1",
+      "leads_list_id": 7,
+      "custom_attributes": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "lead.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/v2/leads/id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/v2/leads_lists", "query": [["limit", "1"]]},
+  {
+    "operation": "list.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/v2/leads_lists",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {"operation": "account.get", "fields": {}, "method": "GET", "path": "/v2/account", "query": []}
+]

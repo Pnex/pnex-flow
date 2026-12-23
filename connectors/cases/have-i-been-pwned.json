@@ -1,0 +1,52 @@
+[
+  {
+    "operation": "account.breaches",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "truncateResponse": {"type": "str", "value": "true"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "unverified": {"type": "str", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v3/breachedAccount/email%20%C3%A9%261",
+    "query": [["truncateResponse", "true"], ["Domain", "domain é&1"], ["IncludeUnverified", "true"]]
+  },
+  {
+    "operation": "account.range",
+    "fields": {"prefix": {"type": "str", "value": "prefix é&1"}},
+    "method": "GET",
+    "path": "/api/v3/breachedAccount/range/prefix%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "account.pastes",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/api/v3/pasteAccount/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "domain.accounts",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}},
+    "method": "GET",
+    "path": "/api/v3/breachedDomain/domain%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "domain.list", "fields": {}, "method": "GET", "path": "/api/v3/subscribedDomains", "query": []},
+  {
+    "operation": "breach.list",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "spam": {"type": "str", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/breaches",
+    "query": [["Domain", "domain é&1"], ["IsSpamList", "true"]]
+  },
+  {
+    "operation": "breach.get",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/api/v3/breach/name%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "breach.latest", "fields": {}, "method": "GET", "path": "/api/v3/latestBreach", "query": []},
+  {"operation": "subscription.get", "fields": {}, "method": "GET", "path": "/api/v3/subscription/status", "query": []}
+]

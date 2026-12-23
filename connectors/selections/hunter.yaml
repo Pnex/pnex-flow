@@ -1,0 +1,66 @@
+id: hunter
+name: Hunter
+info: |-
+  Finds and checks the email addresses of a company with Hunter, and keeps them as leads.
+
+  The API key is on the page `API` of your account. Follow the data protection rules of your country when you write to these persons.
+source:
+  - {url: "https://hunter.io/api-documentation/v2", license: "Hunter Terms of Service, https://hunter.io/terms-of-service"}
+hosts: [api.hunter.io]
+baseUrl: https://api.hunter.io/v2
+color: "#f7bfa0"
+icon: envelope.svg
+logins:
+  - {type: header, label: API key, values: {X-API-KEY: "{token}"}}
+errors: {message: errors.0.details}
+operations:
+  - domain.search: GET /domain-search
+    name: Find the addresses of a company
+    info: Give the domain or the company.
+    fields: {domain: &d Domain (stripe.com), company: &c Company, type: {label: Type, options: [personal, generic]}, seniority: "Levels (senior,executive)", department: "Departments (sales,marketing)", limit: {label: Maximum number, name: count, type: number, placeholder: "10"}, offset: Start after <number>}
+    result: data
+  - email.find: GET /email-finder
+    name: Find the address of a person
+    info: Give the domain or the company, and the two names or the full name.
+    fields: {domain: *d, company: *c, first_name: First name, last_name: Last name, full_name: Full name}
+    result: data
+  - email.verify: GET /email-verifier
+    name: Check an address
+    fields: {email: &e "Email* (ann@example.com)"}
+    result: data
+  - domain.count: GET /email-count
+    name: Count the addresses of a company
+    fields: {domain: *d, company: *c}
+    result: data
+  - company.get: GET /companies/find
+    name: Get the data of a company
+    fields: {domain: Domain* (stripe.com)}
+    result: data
+  - lead.list: GET /leads
+    name: List the leads
+    fields: {query: Text to find}
+    list: data.leads
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - lead.get: GET /leads/{id}
+    name: Get a lead
+    fields: {id: &i Lead id* @path}
+    result: data
+  - lead.save: PUT /leads
+    name: Create or change a lead
+    info: Hunter compares the email address with the ones of your leads.
+    fields: {email: *e, first_name: First name, last_name: Last name, position: Position, company: Company, website: Site, phone_number: Phone, notes: Notes, leads_list_id: List id <number>, custom_attributes: 'More attributes <json> ({"customer_id":"42"})'}
+    result: data
+  - lead.delete: DELETE /leads/{id}
+    name: Delete a lead
+    fields: {id: *i}
+  - list.list: GET /leads_lists
+    name: List the lists of leads
+    list: data.leads_lists
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - list.create: POST /leads_lists
+    name: Create a list of leads
+    fields: {name: Name*}
+    result: data
+  - account.get: GET /account
+    name: Get the account and its quota
+    result: data

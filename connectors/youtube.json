@@ -128,6 +128,156 @@
       "query": {"part": "snippet"},
       "result": "items",
       "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 100}
+    },
+    {
+      "id": "video.popular",
+      "name": "List the most popular videos",
+      "method": "GET",
+      "path": "/youtube/v3/videos",
+      "fields": [
+        {"name": "regionCode", "label": "Country", "in": "query", "placeholder": "FR"},
+        {"name": "videoCategoryId", "label": "Category id", "in": "query"}
+      ],
+      "query": {"part": "snippet,contentDetails,statistics", "chart": "mostPopular"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 50}
+    },
+    {
+      "id": "video.update",
+      "name": "Change the data of a video",
+      "method": "PUT",
+      "path": "/youtube/v3/videos",
+      "info": "YouTube deletes the description and the tags if you do not give them.",
+      "fields": [
+        {"name": "id", "label": "Video id", "in": "body", "required": true},
+        {"name": "snippet_title", "label": "Title", "in": "body", "key": "snippet.title", "required": true},
+        {
+          "name": "snippet_categoryId",
+          "label": "Category id",
+          "in": "body",
+          "key": "snippet.categoryId",
+          "required": true,
+          "placeholder": "22"
+        },
+        {"name": "snippet_description", "label": "Description", "in": "body", "key": "snippet.description"},
+        {"name": "snippet_tags", "label": "Tags", "in": "body", "key": "snippet.tags", "type": "json", "placeholder": "[\"travel\"]"}
+      ],
+      "query": {"part": "snippet"}
+    },
+    {
+      "id": "video.privacy",
+      "name": "Change who can see a video",
+      "method": "PUT",
+      "path": "/youtube/v3/videos",
+      "fields": [
+        {"name": "id", "label": "Video id", "in": "body", "required": true},
+        {
+          "name": "status_privacyStatus",
+          "label": "Visible for",
+          "in": "body",
+          "key": "status.privacyStatus",
+          "required": true,
+          "options": ["public", "unlisted", "private"]
+        }
+      ],
+      "query": {"part": "status"}
+    },
+    {
+      "id": "video.rate",
+      "name": "Rate a video",
+      "method": "POST",
+      "path": "/youtube/v3/videos/rate",
+      "fields": [
+        {"name": "id", "label": "Video id", "in": "query", "required": true},
+        {"name": "rating", "label": "Rating", "in": "query", "required": true, "options": ["none", "like", "dislike"]}
+      ],
+      "bodyType": "none"
+    },
+    {
+      "id": "video.delete",
+      "name": "Delete a video",
+      "method": "DELETE",
+      "path": "/youtube/v3/videos",
+      "fields": [{"name": "id", "label": "Video id", "in": "query", "required": true}]
+    },
+    {
+      "id": "thumbnail.set",
+      "name": "Set the thumbnail of a video",
+      "method": "POST",
+      "path": "/upload/youtube/v3/thumbnails/set",
+      "fields": [
+        {"name": "videoId", "label": "Video id", "in": "query", "required": true},
+        {"name": "file", "label": "File", "in": "content", "type": "file", "required": true},
+        {
+          "name": "Content_Type",
+          "label": "Content type",
+          "in": "headers",
+          "key": "Content-Type",
+          "required": true,
+          "placeholder": "image/jpeg"
+        }
+      ]
+    },
+    {
+      "id": "channel.mine",
+      "name": "Get your channel",
+      "method": "GET",
+      "path": "/youtube/v3/channels",
+      "fields": [],
+      "query": {"part": "snippet,contentDetails,statistics", "mine": "true"},
+      "result": "items.0"
+    },
+    {
+      "id": "playlist.delete",
+      "name": "Delete a playlist",
+      "method": "DELETE",
+      "path": "/youtube/v3/playlists",
+      "fields": [{"name": "id", "label": "Playlist id", "in": "query", "required": true}]
+    },
+    {
+      "id": "playlist.remove",
+      "name": "Remove a video from a playlist",
+      "method": "DELETE",
+      "path": "/youtube/v3/playlistItems",
+      "fields": [{"name": "id", "label": "Id of the item in the playlist", "in": "query", "required": true}]
+    },
+    {
+      "id": "comment.create",
+      "name": "Write a comment on a video",
+      "method": "POST",
+      "path": "/youtube/v3/commentThreads",
+      "fields": [
+        {"name": "snippet_videoId", "label": "Video id", "in": "body", "key": "snippet.videoId", "required": true},
+        {
+          "name": "snippet_topLevelComment_snippet_textOriginal",
+          "label": "Text",
+          "in": "body",
+          "key": "snippet.topLevelComment.snippet.textOriginal",
+          "required": true
+        }
+      ],
+      "query": {"part": "snippet"}
+    },
+    {
+      "id": "comment.reply",
+      "name": "Answer a comment",
+      "method": "POST",
+      "path": "/youtube/v3/comments",
+      "fields": [
+        {"name": "snippet_parentId", "label": "Comment id", "in": "body", "key": "snippet.parentId", "required": true},
+        {"name": "snippet_textOriginal", "label": "Text", "in": "body", "key": "snippet.textOriginal", "required": true}
+      ],
+      "query": {"part": "snippet"}
+    },
+    {
+      "id": "subscription.list",
+      "name": "List your subscriptions",
+      "method": "GET",
+      "path": "/youtube/v3/subscriptions",
+      "fields": [],
+      "query": {"part": "snippet", "mine": "true"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 50}
     }
   ]
 }

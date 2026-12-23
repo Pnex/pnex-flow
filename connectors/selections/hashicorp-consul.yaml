@@ -1,0 +1,50 @@
+id: hashicorp-consul
+name: HashiCorp Consul
+info: |-
+  Works with the keys and the services of HashiCorp Consul.
+
+  Use an ACL token that permits only the keys and the services that you need. The server must have HTTPS with a certificate that the runtime can check.
+source:
+  - {url: "https://developer.hashicorp.com/consul/api-docs/api-structure", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/consul/api-docs/kv", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/consul/api-docs/catalog", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/consul/api-docs/health", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://consul.example.com:8501", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/v1"
+color: "#f5b5c8"
+icon: db.svg
+logins:
+  - {type: header, label: ACL token, values: {X-Consul-Token: "{token}"}}
+operations:
+  - key.get: GET /kv/{key}
+    name: Read a key
+    query: {raw: "true"}
+    response: text
+    fields: {key: &k {label: Key, in: path, required: true, slashes: true, placeholder: app/config}, dc: &d Datacenter @query}
+  - key.list: GET /kv/{key}
+    name: List the keys below a prefix
+    query: {keys: "true"}
+    fields: {key: {label: Prefix, in: path, required: true, slashes: true, placeholder: app}, separator: Separator (/), dc: *d}
+  - key.set: PUT /kv/{key}
+    name: Write a key
+    fields: {key: *k, value: Value* <file> @content, cas: Only when this is the present index <number> @query, dc: *d}
+  - key.delete: DELETE /kv/{key}
+    name: Delete a key
+    fields: {key: *k, recurse: {label: All the keys below it, in: query, options: ["true"]}, dc: *d}
+  - service.list: GET /catalog/services
+    name: List the services
+    fields: {dc: *d}
+  - service.nodes: GET /catalog/service/{service}
+    name: List the nodes of a service
+    fields: {service: &s Service* @path (web), dc: *d}
+  - service.health: GET /health/service/{service}
+    name: Get the health of a service
+    fields: {service: *s, passing: {label: Only the good ones, options: ["true"]}, dc: *d}
+  - check.list: GET /health/state/{state}
+    name: List the checks in a state
+    fields: {state: {label: State, in: path, required: true, options: [any, passing, warning, critical]}, dc: *d}
+  - node.list: GET /catalog/nodes
+    name: List the nodes
+    fields: {dc: *d}

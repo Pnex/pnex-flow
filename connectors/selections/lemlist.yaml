@@ -1,0 +1,69 @@
+id: lemlist
+name: lemlist
+info: |-
+  Works with the campaigns and the leads of lemlist.
+
+  Make an API key in `Settings`, `Integrations`. Follow the data protection rules of your country when you write to these persons.
+spec:
+  - {url: "https://developer.lemlist.com/api-reference/openapi/v2.json", license: "lemlist Terms, https://www.lemlist.com/terms-of-service"}
+hosts: [api.lemlist.com]
+baseUrl: https://api.lemlist.com/api
+color: "#d6c9f0"
+icon: envelope.svg
+logins:
+  - {type: basic, label: API key, user: "", password: "{token}"}
+errors: {message: message}
+operations:
+  - campaign.list: GET /campaigns
+    name: List the campaigns
+    fields: {status: Status, createdBy: User id, folderId: Folder id}
+    list: true
+    pagination: &g {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - campaign.get: GET /campaigns/{campaignId}
+    name: Get a campaign
+    fields: {campaignId: &c {label: Campaign id, name: campaign}}
+  - campaign.start: POST /campaigns/{campaignId}/start
+    name: Start a campaign
+    bodyType: none
+    fields: {campaignId: *c}
+  - campaign.pause: POST /campaigns/{campaignId}/pause
+    name: Pause a campaign
+    bodyType: none
+    fields: {campaignId: *c}
+  - lead.list: GET /campaigns/{campaignId}/leads/
+    name: List the leads of a campaign
+    fields: {campaignId: *c, state: State (interested)}
+    list: true
+    pagination: *g
+  - lead.find: GET /leads
+    name: Get a lead
+    info: Give the email address or the id.
+    fields: {email: Email, id: Lead id}
+    query: {version: v2}
+  - lead.add: POST /campaigns/{campaignId}/leads/
+    name: Add a lead to a campaign
+    fields: {campaignId: *c, email: Email, firstName: First name, lastName: Last name, companyName: Company, jobTitle: Position, phone: Phone, linkedinUrl: LinkedIn page, icebreaker: First text, deduplicate: Not when another campaign has it}
+  - lead.update: PATCH /campaigns/{campaignId}/leads/{leadId}
+    name: Change a lead
+    fields: {campaignId: *c, leadId: &l {label: Lead id, name: lead}, firstName: First name, lastName: Last name, companyName: Company, jobTitle: Position}
+  - lead.pause: POST /leads/pause/{leadId}
+    name: Pause a lead
+    bodyType: none
+    fields: {leadId: *l, campaignId: {label: Campaign id, name: campaign}}
+  - lead.resume: POST /leads/start/{leadId}
+    name: Start a paused lead again
+    bodyType: none
+    fields: {leadId: *l}
+  - activity.list: GET /activities
+    name: List the activities
+    fields: {type: Type, campaignId: {label: Campaign id, name: campaign}, leadId: {label: Lead id, name: lead}, minDate: "After (2026-01-31T00:00:00Z)", maxDate: Before}
+    query: {version: v2}
+    list: true
+    pagination: *g
+  - contact.save: POST /contacts
+    name: Create or change a contact
+    fields: {email: Email, firstName: First name, lastName: Last name, phone: Phone, jobTitle: Position, linkedinUrl: LinkedIn page}
+  - team.get: GET /team
+    name: Get the team
+  - team.credits: GET /team/credits
+    name: Get the credits

@@ -1,0 +1,221 @@
+[
+  {"operation": "organisation.list", "fields": {}, "method": "GET", "path": "/Connections", "query": []},
+  {
+    "operation": "contact.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "searchTerm": {"type": "str", "value": "searchTerm é&1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"},
+      "includeArchived": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Contacts",
+    "query": [
+      ["searchTerm", "searchTerm é&1"],
+      ["where", "where é&1"],
+      ["order", "order é&1"],
+      ["includeArchived", "true"],
+      ["pageSize", "1"],
+      ["page", "1"]
+    ],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"organisation": {"type": "str", "value": "organisation 1"}, "ContactID": {"type": "str", "value": "ContactID é&1"}},
+    "method": "GET",
+    "path": "/api.xro/2.0/Contacts/ContactID%20%C3%A9%261",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "contact.save",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "Contacts": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Idempotency_Key": {"type": "str", "value": "Idempotency_Key 1"}
+    },
+    "method": "POST",
+    "path": "/api.xro/2.0/Contacts",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1", "Idempotency-Key": "Idempotency_Key 1"},
+    "body": {"Contacts": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "invoice.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "searchTerm": {"type": "str", "value": "searchTerm é&1"},
+      "Statuses": {"type": "str", "value": "Statuses é&1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Invoices",
+    "query": [
+      ["searchTerm", "searchTerm é&1"],
+      ["Statuses", "Statuses é&1"],
+      ["where", "where é&1"],
+      ["order", "order é&1"],
+      ["pageSize", "1"],
+      ["page", "1"]
+    ],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "invoice.get",
+    "fields": {"organisation": {"type": "str", "value": "organisation 1"}, "InvoiceID": {"type": "str", "value": "InvoiceID é&1"}},
+    "method": "GET",
+    "path": "/api.xro/2.0/Invoices/InvoiceID%20%C3%A9%261",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "invoice.save",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "Invoices": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Idempotency_Key": {"type": "str", "value": "Idempotency_Key 1"}
+    },
+    "method": "POST",
+    "path": "/api.xro/2.0/Invoices",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1", "Idempotency-Key": "Idempotency_Key 1"},
+    "body": {"Invoices": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "invoice.send",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "InvoiceID": {"type": "str", "value": "InvoiceID é&1"},
+      "Idempotency_Key": {"type": "str", "value": "Idempotency_Key 1"}
+    },
+    "method": "POST",
+    "path": "/api.xro/2.0/Invoices/InvoiceID%20%C3%A9%261/Email",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1", "Idempotency-Key": "Idempotency_Key 1"},
+    "body": {}
+  },
+  {
+    "operation": "invoice.link",
+    "fields": {"organisation": {"type": "str", "value": "organisation 1"}, "InvoiceID": {"type": "str", "value": "InvoiceID é&1"}},
+    "method": "GET",
+    "path": "/api.xro/2.0/Invoices/InvoiceID%20%C3%A9%261/OnlineInvoice",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "payment.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Payments",
+    "query": [["where", "where é&1"], ["order", "order é&1"], ["pageSize", "1"], ["page", "1"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "payment.create",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "Payments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Idempotency_Key": {"type": "str", "value": "Idempotency_Key 1"}
+    },
+    "method": "PUT",
+    "path": "/api.xro/2.0/Payments",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1", "Idempotency-Key": "Idempotency_Key 1"},
+    "body": {"Payments": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "creditNote.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/CreditNotes",
+    "query": [["where", "where é&1"], ["order", "order é&1"], ["pageSize", "1"], ["page", "1"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "transaction.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/BankTransactions",
+    "query": [["where", "where é&1"], ["order", "order é&1"], ["pageSize", "1"], ["page", "1"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "account.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Accounts",
+    "query": [["where", "where é&1"], ["order", "order é&1"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "item.list",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Items",
+    "query": [["where", "where é&1"], ["order", "order é&1"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "item.save",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "Items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Idempotency_Key": {"type": "str", "value": "Idempotency_Key 1"}
+    },
+    "method": "POST",
+    "path": "/api.xro/2.0/Items",
+    "query": [],
+    "headers": {"xero-tenant-id": "organisation 1", "Idempotency-Key": "Idempotency_Key 1"},
+    "body": {"Items": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "report.profit",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "fromDate": {"type": "str", "value": "fromDate é&1"},
+      "toDate": {"type": "str", "value": "toDate é&1"},
+      "periods": {"type": "num", "value": "7"},
+      "timeframe": {"type": "str", "value": "MONTH"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Reports/ProfitAndLoss",
+    "query": [["fromDate", "fromDate é&1"], ["toDate", "toDate é&1"], ["periods", "7"], ["timeframe", "MONTH"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  },
+  {
+    "operation": "report.balance",
+    "fields": {
+      "organisation": {"type": "str", "value": "organisation 1"},
+      "date": {"type": "str", "value": "date é&1"},
+      "periods": {"type": "num", "value": "7"},
+      "timeframe": {"type": "str", "value": "MONTH"}
+    },
+    "method": "GET",
+    "path": "/api.xro/2.0/Reports/BalanceSheet",
+    "query": [["date", "date é&1"], ["periods", "7"], ["timeframe", "MONTH"]],
+    "headers": {"xero-tenant-id": "organisation 1"}
+  }
+]

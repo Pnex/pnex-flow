@@ -1,0 +1,21 @@
+[
+  {
+    "operation": "event.import",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "strict": {"type": "str", "value": "0"},
+      "events": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/import",
+    "query": [["project_id", "project é&1"], ["strict", "0"]],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "table.list",
+    "fields": {"project": {"type": "str", "value": "project é&1"}},
+    "method": "GET",
+    "path": "/lookup-tables",
+    "query": [["project_id", "project é&1"]]
+  }
+]

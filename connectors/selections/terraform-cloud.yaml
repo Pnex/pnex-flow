@@ -1,0 +1,99 @@
+id: terraform-cloud
+name: HCP Terraform
+info: |-
+  Starts and follows the runs of HCP Terraform (before: Terraform Cloud).
+
+  Make a user token or a team token in `Account settings`, `Tokens`. An organization token cannot start a run.
+source:
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspace-variables", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/organizations", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/state-versions", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+  - {url: "https://developer.hashicorp.com/terraform/cloud-docs/api-docs/projects", license: "BUSL-1.1, https://github.com/hashicorp/web-unified-docs/blob/main/LICENSE"}
+hosts: [app.terraform.io]
+baseUrl: https://app.terraform.io/api/v2
+color: "#d6c9f0"
+icon: cog.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: errors.0.detail}
+operations:
+  - organization.list: GET /organizations
+    name: List the organizations
+    list: data
+    pagination: &g {next: {url: links.next}, sizeParam: "page[size]", maxSize: 100}
+  - project.list: GET /organizations/{organization}/projects
+    name: List the projects
+    fields: {organization: &o Organization* @path}
+    list: data
+    pagination: *g
+  - workspace.list: GET /organizations/{organization}/workspaces
+    name: List the workspaces
+    fields: {organization: *o, "search[name]": Text in the name, "search[tags]": "Tags (web,prod)", "filter[project][id]": Project id}
+    list: data
+    pagination: *g
+  - workspace.get: GET /organizations/{organization}/workspaces/{workspace}
+    name: Get a workspace
+    fields: {organization: *o, workspace: Name* @path}
+    result: data
+  - workspace.lock: POST /workspaces/{workspace}/actions/lock
+    name: Lock a workspace
+    headers: {Content-Type: application/vnd.api+json}
+    fields: {workspace: &w {label: Workspace id, in: path, required: true, placeholder: ws-example}, reason: Reason}
+    result: data
+  - workspace.unlock: POST /workspaces/{workspace}/actions/unlock
+    name: Unlock a workspace
+    bodyType: none
+    fields: {workspace: *w}
+    result: data
+  - run.list: GET /workspaces/{workspace}/runs
+    name: List the runs of a workspace
+    fields: {workspace: *w, "filter[status]": "Statuses (planned,applied)", "filter[operation]": Operations (plan_and_apply), "search[basic]": Text to find}
+    list: data
+    pagination: *g
+  - run.get: GET /runs/{run}
+    name: Get a run
+    fields: {run: &r {label: Run id, in: path, required: true, placeholder: run-example}}
+    result: data
+  - run.create: POST /runs
+    name: Start a run
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: runs, relationships: {workspace: {data: {type: workspaces}}}}}
+    fields: {data.relationships.workspace.data.id: Workspace id* (ws-example), data.attributes.message: Message, data.attributes.auto-apply: Apply without a confirmation <boolean>, data.attributes.is-destroy: Destroy all the resources <boolean>, data.attributes.plan-only: Only a plan <boolean>, data.attributes.refresh-only: Only a refresh <boolean>, data.attributes.target-addrs: 'Only these resources <json> (["example_resource.web"])'}
+    result: data
+  - run.apply: POST /runs/{run}/actions/apply
+    name: Apply a run
+    headers: {Content-Type: application/vnd.api+json}
+    fields: {run: *r, comment: &t Text}
+  - run.discard: POST /runs/{run}/actions/discard
+    name: Discard a run
+    headers: {Content-Type: application/vnd.api+json}
+    fields: {run: *r, comment: *t}
+  - run.cancel: POST /runs/{run}/actions/cancel
+    name: Cancel a run
+    headers: {Content-Type: application/vnd.api+json}
+    fields: {run: *r, comment: *t}
+  - variable.list: GET /workspaces/{workspace}/vars
+    name: List the variables of a workspace
+    fields: {workspace: *w}
+    result: data
+  - variable.create: POST /workspaces/{workspace}/vars
+    name: Create a variable
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: vars}}
+    fields: {workspace: *w, data.attributes.key: Name*, data.attributes.value: Value, data.attributes.description: Text, data.attributes.category: {label: Type, required: true, options: [terraform, env]}, data.attributes.hcl: The value is HCL <boolean>, data.attributes.sensitive: The value is a secret <boolean>}
+    result: data
+  - variable.update: PATCH /workspaces/{workspace}/vars/{variable}
+    name: Change a variable
+    headers: {Content-Type: application/vnd.api+json}
+    body: {data: {type: vars}}
+    fields: {workspace: *w, variable: &v {label: Variable id, in: path, required: true, placeholder: var-example}, data.id: Variable id again*, data.attributes.value: Value*}
+    result: data
+  - variable.delete: DELETE /workspaces/{workspace}/vars/{variable}
+    name: Delete a variable
+    fields: {workspace: *w, variable: *v}
+  - state.current: GET /workspaces/{workspace}/current-state-version
+    name: Get the present state version of a workspace
+    fields: {workspace: *w}
+    result: data

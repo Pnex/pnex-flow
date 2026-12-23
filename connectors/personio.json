@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "id": "personio",
+  "name": "Personio",
+  "info": "Works with the employees, the absences and the documents of Personio.\n\nMake the API credentials in `Settings`, `Integrations`, `API credentials`. Give them the rights that you need, and select the attributes that they can read.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/personio/api-docs/master/personio-personnel-data-api-oa3.yaml",
+      "license": "no license given, public repository of Personio"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/personio/api-docs/master/personio-auth-api.yaml",
+      "license": "no license given, public repository of Personio"
+    }
+  ],
+  "hosts": ["api.personio.de"],
+  "baseUrl": "https://api.personio.de/v1",
+  "color": "#d9d9d9",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "session",
+      "label": "Client secret",
+      "userLabel": "Client id",
+      "url": "https://api.personio.de/v1/auth",
+      "body": {"client_id": "{user}", "client_secret": "{token}"},
+      "token": "data.token",
+      "values": {"Authorization": "Bearer {token}"}
+    }
+  ],
+  "errors": {"flag": "success", "message": "error.message"},
+  "operations": [
+    {
+      "id": "employee.list",
+      "name": "List the employees",
+      "method": "GET",
+      "path": "/company/employees",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "updated_since", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "employee.get",
+      "name": "Get an employee",
+      "method": "GET",
+      "path": "/company/employees/{id}",
+      "fields": [{"name": "id", "label": "Employee id", "in": "path", "type": "number", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "employee.create",
+      "name": "Create an employee",
+      "method": "POST",
+      "path": "/company/employees",
+      "fields": [
+        {"name": "employee_email", "label": "Email", "in": "body", "key": "employee.email", "required": true},
+        {"name": "employee_first_name", "label": "First name", "in": "body", "key": "employee.first_name", "required": true},
+        {"name": "employee_last_name", "label": "Last name", "in": "body", "key": "employee.last_name", "required": true},
+        {"name": "employee_position", "label": "Position", "in": "body", "key": "employee.position"},
+        {"name": "employee_department", "label": "Department", "in": "body", "key": "employee.department"},
+        {"name": "employee_hire_date", "label": "First day", "in": "body", "key": "employee.hire_date", "placeholder": "2026-01-31"},
+        {
+          "name": "employee_weekly_working_hours",
+          "label": "Hours in a week",
+          "in": "body",
+          "key": "employee.weekly_working_hours",
+          "type": "number"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "employee.update",
+      "name": "Change an employee",
+      "method": "PATCH",
+      "path": "/company/employees/{id}",
+      "fields": [
+        {"name": "id", "label": "Employee id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "employee",
+          "label": "Attributes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"position\":\"Developer\"}"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "employee.balance",
+      "name": "Get the absence balance of an employee",
+      "method": "GET",
+      "path": "/company/employees/{id}/absences/balance",
+      "fields": [{"name": "id", "label": "Employee id", "in": "path", "type": "number", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "attribute.list",
+      "name": "List the attributes that you can read",
+      "method": "GET",
+      "path": "/company/employees/attributes",
+      "fields": []
+    },
+    {
+      "id": "absence.types",
+      "name": "List the types of absence",
+      "method": "GET",
+      "path": "/company/time-off-types",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "absence.list",
+      "name": "List the absences in days",
+      "method": "GET",
+      "path": "/company/time-offs",
+      "fields": [
+        {"name": "start_date", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "end_date", "label": "Until", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "updated_from", "label": "Changed after", "in": "query"},
+        {"name": "updated_to", "label": "Changed before", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "absence.create",
+      "name": "Create an absence in days",
+      "method": "POST",
+      "path": "/company/time-offs",
+      "fields": [
+        {"name": "employee_id", "label": "Employee id", "in": "body", "type": "number", "required": true},
+        {"name": "time_off_type_id", "label": "Type id", "in": "body", "type": "number", "required": true},
+        {"name": "start_date", "label": "First day", "in": "body", "required": true, "placeholder": "2026-01-31"},
+        {"name": "end_date", "label": "Last day", "in": "body", "required": true, "placeholder": "2026-02-01"},
+        {"name": "half_day_start", "label": "Half of the first day", "in": "body", "type": "boolean", "required": true},
+        {"name": "half_day_end", "label": "Half of the last day", "in": "body", "type": "boolean", "required": true},
+        {"name": "comment", "label": "Text", "in": "body"},
+        {"name": "skip_approval", "label": "Without an approval", "in": "body", "type": "boolean"}
+      ],
+      "bodyType": "form"
+    },
+    {
+      "id": "absence.delete",
+      "name": "Delete an absence",
+      "method": "DELETE",
+      "path": "/company/time-offs/{id}",
+      "fields": [{"name": "id", "label": "Absence id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "document.categories",
+      "name": "List the categories of the documents",
+      "method": "GET",
+      "path": "/company/document-categories",
+      "fields": [],
+      "result": "data"
+    },
+    {
+      "id": "document.upload",
+      "name": "Upload a document of an employee",
+      "method": "POST",
+      "path": "/company/documents",
+      "fields": [
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "employee_id", "label": "Employee id", "in": "body", "type": "number", "required": true},
+        {"name": "category_id", "label": "Category id", "in": "body", "type": "number", "required": true},
+        {"name": "comment", "label": "Text", "in": "body"},
+        {"name": "date", "label": "Date", "in": "body", "placeholder": "2026-01-31"}
+      ],
+      "bodyType": "multipart",
+      "result": "data"
+    }
+  ]
+}

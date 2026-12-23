@@ -1,0 +1,55 @@
+id: linkedin
+name: LinkedIn
+info: |-
+  Publishes posts on LinkedIn.
+
+  Make an app in the LinkedIn developer portal and add the products "Share on LinkedIn" and "Sign In with LinkedIn using OpenID Connect". The author is `urn:li:person:` and the "sub" of "Get your profile".
+
+  **The login ends after 60 days.** LinkedIn gives refresh tokens only to approved partners, so log in again before this time. The posts of an organization need an app that LinkedIn approved: use an access token of this app. This version of the API (202611) operates until November 2027 at least.
+source:
+  - {url: "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+  - {url: "https://learn.microsoft.com/en-us/linkedin/shared/authentication/authorization-code-flow", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+  - {url: "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+  - {url: "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+  - {url: "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+  - {url: "https://learn.microsoft.com/en-us/linkedin/marketing/versioning", license: "Microsoft Learn Terms of Use, https://learn.microsoft.com/en-us/legal/termsofuse"}
+hosts: [api.linkedin.com, www.linkedin.com]
+baseUrl: https://api.linkedin.com/rest
+headers: {Linkedin-Version: "202611", X-Restli-Protocol-Version: "2.0.0"}
+color: "#a9c8f5"
+icon: feed.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://www.linkedin.com/oauth/v2/authorization", tokenUrl: "https://www.linkedin.com/oauth/v2/accessToken", scopes: [openid, profile, w_member_social]}
+  - {type: bearer, label: Access token}
+errors: {message: message}
+operations:
+  - profile.get: GET /userinfo
+    name: Get your profile
+    baseUrl: https://api.linkedin.com/v2
+  - post.create: POST /posts
+    name: Publish a post
+    info: |-
+      To share a page, give its address and its title.
+
+      In the text, write `\` before each of these characters: `| { } @ [ ] ( ) < > # * _ ~ \`
+    fields: {author: "Author* (urn:li:person:782bbtaQ)", commentary: Text*, visibility: {label: Visible for, required: true, options: [PUBLIC, CONNECTIONS], default: PUBLIC}, content.article.source: "Address of a page (https://example.com)", content.article.title: Title of the page, content.article.description: Description of the page, isReshareDisabledByAuthor: Do not permit to share it again <boolean>}
+    body: {lifecycleState: PUBLISHED, distribution: {feedDistribution: MAIN_FEED, targetEntities: [], thirdPartyDistributionChannels: []}}
+  - post.update: POST /posts/{post}
+    name: Change the text of a post
+    headers: {X-RestLi-Method: PARTIAL_UPDATE}
+    fields: {post: &p "Post id* @path (urn:li:share:6844785523593134080)", patch.$set.commentary: Text*}
+  - post.delete: DELETE /posts/{post}
+    name: Delete a post
+    headers: {X-RestLi-Method: DELETE}
+    fields: {post: *p}
+  - post.get: GET /posts/{post}
+    name: Get a post
+    info: This needs the permission `r_organization_social` or `r_member_social` of an approved app.
+    fields: {post: *p, viewContext: {label: Read as, options: [READER, AUTHOR]}}
+  - post.list: GET /posts
+    name: List the posts of an author
+    info: This needs the permission `r_organization_social` or `r_member_social` of an approved app.
+    query: {q: author}
+    fields: {author: "Author* (urn:li:organization:2414183)", sortBy: {label: Sort by, options: [LAST_MODIFIED, CREATED]}}
+    list: elements
+    pagination: {next: {offset: {param: start}}, sizeParam: count, maxSize: 100}

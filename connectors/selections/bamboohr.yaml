@@ -1,0 +1,74 @@
+id: bamboohr
+name: BambooHR
+info: |-
+  Works with the employees, the time off and the candidates of BambooHR.
+
+  Make the API key in the menu of your user, `API Keys`. The key has the permissions of this user. The company is the first part of the address of your BambooHR site.
+spec:
+  url: https://openapi.bamboohr.io/main/latest/docs/openapi/public-openapi.yaml
+  license: "BambooHR API Terms of Service, https://www.bamboohr.com/legal/developer-terms-of-service"
+source:
+  - {url: "https://documentation.bamboohr.com/docs/getting-started", license: "BambooHR API Terms of Service, https://www.bamboohr.com/legal/developer-terms-of-service"}
+settings:
+  - {name: company, label: Company, placeholder: example}
+hosts: ["{company}.bamboohr.com"]
+baseUrl: https://{company}.bamboohr.com
+color: "#c8e6c0"
+icon: file.svg
+logins:
+  - {type: basic, label: API key, user: "{token}", password: x}
+operations:
+  - employee.directory: GET /api/v1/employees/directory
+    name: List the employees in the directory
+    fields: {onlyCurrent: Only the current ones}
+    result: employees
+  - employee.get: GET /api/v1/employees/{id}
+    name: Get an employee
+    info: The result has only the id and the properties that you give.
+    fields: {id: &e Employee id, fields: "Properties* (firstName,lastName,workEmail)", onlyCurrent: Only the current values}
+  - employee.create: POST /api/v1/employees
+    name: Create an employee
+    fields: {firstName: First name, lastName: Last name, workEmail: Work email, jobTitle: Job title, department: Department, hireDate: Hire date (2026-01-31)}
+  - employee.update: POST /api/v1/employees/{id}
+    name: Change an employee
+    fields: {id: *e, firstName: First name, lastName: Last name, workEmail: Work email, jobTitle: Job title, department: Department, division: Division, location: Location, mobilePhone: Mobile phone, workPhone: Work phone}
+  - employee.changed: GET /api/v1/employees/changed
+    name: List the ids of the changed employees
+    fields: {since: "After (2026-01-31T00:00:00Z)", type: Change}
+    result: employees
+  - field.list: GET /api/v1/meta/fields
+    name: List the properties of an employee
+  - user.list: GET /api/v1/meta/users
+    name: List the users
+  - timeOff.list: GET /api/v1/time_off/requests
+    name: List the time off requests
+    fields: {start: "From* (2026-01-01)", end: "Until* (2026-01-31)", employeeId: Employee id, status: "Statuses (approved,requested)"}
+  - timeOff.out: GET /api/v1/time_off/whos_out
+    name: List who is out
+    fields: {start: From (2026-01-01), end: Until (2026-01-31)}
+  - timeOff.create: POST /api/v1/time-off/requests
+    name: Ask for time off
+    fields: {employeeId: Employee id, categoryId: Category id, startDate: First day (2026-01-31), endDate: Last day (2026-02-01), employeeNote: Note, amount: Amount}
+  - timeOff.approve: POST /api/v1/time-off/requests/{id}/approvals
+    name: Accept a time off request
+    fields: {id: &r Request id, managerNote: Note}
+  - timeOff.deny: POST /api/v1/time-off/requests/{id}/denials
+    name: Refuse a time off request
+    fields: {id: *r, managerNote: Note}
+  - job.list: GET /api/v1/applicant_tracking/jobs
+    name: List the job openings
+    fields: {statusGroups: "Statuses (Open)"}
+  - application.list: GET /api/v1/applicant_tracking/applications
+    name: List the applications
+    fields: {jobId: Job id, searchString: Text to find, newSince: "After (2026-01-31 00:00:00)"}
+    result: applications
+    pagination: {next: {url: nextPageUrl}}
+  - application.get: GET /api/v1/applicant_tracking/applications/{applicationId}
+    name: Get an application
+    fields: {applicationId: &a {label: Application id, name: application}}
+  - application.comment: POST /api/v1/applicant_tracking/applications/{applicationId}/comments
+    name: Write a comment on an application
+    fields: {applicationId: *a, comment: Text}
+  - application.move: POST /api/v1/applicant_tracking/applications/{applicationId}/status
+    name: Change the status of an application
+    fields: {applicationId: *a, status: Status id}

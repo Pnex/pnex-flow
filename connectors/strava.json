@@ -1,0 +1,210 @@
+{
+  "format": 1,
+  "id": "strava",
+  "name": "Strava",
+  "info": "Reads and changes the activities of one Strava athlete.\n\nMake an application in the settings of your Strava account, then enter its client id and secret. The Strava API Agreement has strict rules: show the data of an athlete only to this athlete, and do not use the data to train a model.",
+  "source": [
+    {"url": "https://developers.strava.com/swagger/swagger.json", "license": "Strava API Agreement, https://www.strava.com/legal/api"},
+    {"url": "https://developers.strava.com/docs/authentication/", "license": "Strava API Agreement, https://www.strava.com/legal/api"}
+  ],
+  "hosts": ["www.strava.com"],
+  "baseUrl": "https://www.strava.com/api/v3",
+  "color": "#f7bfa0",
+  "icon": "white-globe.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://www.strava.com/oauth/authorize",
+      "tokenUrl": "https://www.strava.com/oauth/token",
+      "scopes": ["read", "read_all", "profile:read_all", "activity:read_all", "activity:write"],
+      "scopeSeparator": ","
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {"id": "athlete.get", "name": "Get the athlete", "method": "GET", "path": "/athlete", "fields": []},
+    {
+      "id": "athlete.stats",
+      "name": "Get the totals of the athlete",
+      "method": "GET",
+      "path": "/athletes/{id}/stats",
+      "fields": [{"name": "id", "label": "Athlete id", "in": "path", "required": true}]
+    },
+    {
+      "id": "activity.list",
+      "name": "List the activities",
+      "method": "GET",
+      "path": "/athlete/activities",
+      "info": "The times are Unix times in seconds.",
+      "fields": [
+        {"name": "after", "label": "After", "in": "query", "type": "number"},
+        {"name": "before", "label": "Before", "in": "query", "type": "number"}
+      ],
+      "result": "",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "activity.get",
+      "name": "Get an activity",
+      "method": "GET",
+      "path": "/activities/{id}",
+      "fields": [
+        {"name": "id", "label": "Activity id", "in": "path", "required": true},
+        {"name": "include_all_efforts", "label": "With all the efforts", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "activity.create",
+      "name": "Create an activity",
+      "method": "POST",
+      "path": "/activities",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "sport_type", "label": "Sport", "in": "body", "required": true, "placeholder": "Run"},
+        {"name": "start_date_local", "label": "Start", "in": "body", "required": true, "placeholder": "2026-01-31T08:00:00Z"},
+        {"name": "elapsed_time", "label": "Duration in seconds", "in": "body", "type": "number", "required": true},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "distance", "label": "Distance in metres", "in": "body", "type": "number"}
+      ],
+      "bodyType": "form"
+    },
+    {
+      "id": "activity.update",
+      "name": "Change an activity",
+      "method": "PUT",
+      "path": "/activities/{id}",
+      "fields": [
+        {"name": "id", "label": "Activity id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {
+          "name": "sport_type",
+          "label": "Sport",
+          "in": "body",
+          "options": [
+            "AlpineSki",
+            "BackcountrySki",
+            "Badminton",
+            "Basketball",
+            "Canoeing",
+            "Cricket",
+            "Crossfit",
+            "Dance",
+            "EBikeRide",
+            "Elliptical",
+            "EMountainBikeRide",
+            "Golf",
+            "GravelRide",
+            "Handcycle",
+            "HighIntensityIntervalTraining",
+            "Hike",
+            "HybridRacing",
+            "IceSkate",
+            "InlineSkate",
+            "Kayaking",
+            "Kitesurf",
+            "MountainBikeRide",
+            "NordicSki",
+            "Padel",
+            "PhysicalTherapy",
+            "Pickleball",
+            "Pilates",
+            "Racquetball",
+            "Ride",
+            "RockClimbing",
+            "RollerSki",
+            "Rowing",
+            "Run",
+            "Sail",
+            "Skateboard",
+            "Snowboard",
+            "Snowshoe",
+            "Soccer",
+            "Squash",
+            "StairStepper",
+            "StandUpPaddling",
+            "Surfing",
+            "Swim",
+            "TableTennis",
+            "Tennis",
+            "TrailRun",
+            "Velomobile",
+            "VirtualRide",
+            "VirtualRow",
+            "VirtualRun",
+            "Volleyball",
+            "Walk",
+            "WeightTraining",
+            "Wheelchair",
+            "Windsurf",
+            "Workout",
+            "Yoga"
+          ],
+          "placeholder": "Run"
+        },
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "gear_id", "label": "Equipment id", "in": "body"},
+        {"name": "commute", "label": "Way to work", "in": "body", "type": "boolean"},
+        {"name": "hide_from_home", "label": "Hide in the feed", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "activity.laps",
+      "name": "List the laps of an activity",
+      "method": "GET",
+      "path": "/activities/{id}/laps",
+      "fields": [{"name": "id", "label": "Activity id", "in": "path", "required": true}]
+    },
+    {
+      "id": "activity.kudos",
+      "name": "List the kudos of an activity",
+      "method": "GET",
+      "path": "/activities/{id}/kudos",
+      "fields": [{"name": "id", "label": "Activity id", "in": "path", "required": true}],
+      "result": "",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "route.list",
+      "name": "List the routes of the athlete",
+      "method": "GET",
+      "path": "/athletes/{id}/routes",
+      "fields": [{"name": "id", "label": "Athlete id", "in": "path", "type": "number", "required": true}],
+      "result": "",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "route.gpx",
+      "name": "Get a route as a GPX file",
+      "method": "GET",
+      "path": "/routes/{id}/export_gpx",
+      "fields": [{"name": "id", "label": "Route id", "in": "path", "required": true}],
+      "response": "binary"
+    },
+    {
+      "id": "club.list",
+      "name": "List the clubs of the athlete",
+      "method": "GET",
+      "path": "/athlete/clubs",
+      "fields": [],
+      "result": "",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "gear.get",
+      "name": "Get an equipment",
+      "method": "GET",
+      "path": "/gear/{id}",
+      "fields": [{"name": "id", "label": "Equipment id", "in": "path", "required": true, "placeholder": "b12345678"}]
+    },
+    {
+      "id": "segment.starred",
+      "name": "List the segments with a star",
+      "method": "GET",
+      "path": "/segments/starred",
+      "fields": [],
+      "result": "",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 200}
+    }
+  ]
+}

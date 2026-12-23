@@ -1,0 +1,60 @@
+[
+  {"operation": "profile.get", "fields": {}, "method": "GET", "path": "/v2/userinfo", "query": []},
+  {
+    "operation": "post.create",
+    "fields": {
+      "author": {"type": "str", "value": "author é&1"},
+      "commentary": {"type": "str", "value": "commentary é&1"},
+      "visibility": {"type": "str", "value": "PUBLIC"},
+      "content_article_source": {"type": "str", "value": "content_article_source é&1"},
+      "content_article_title": {"type": "str", "value": "content_article_title é&1"},
+      "content_article_description": {"type": "str", "value": "content_article_description é&1"},
+      "isReshareDisabledByAuthor": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/rest/posts",
+    "query": [],
+    "body": {
+      "lifecycleState": "PUBLISHED",
+      "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
+      "author": "author é&1",
+      "commentary": "commentary é&1",
+      "visibility": "PUBLIC",
+      "content": {
+        "article": {"source": "content_article_source é&1", "title": "content_article_title é&1", "description": "content_article_description é&1"}
+      },
+      "isReshareDisabledByAuthor": true
+    }
+  },
+  {
+    "operation": "post.update",
+    "fields": {"post": {"type": "str", "value": "post é&1"}, "patch_set_commentary": {"type": "str", "value": "patch_set_commentary é&1"}},
+    "method": "POST",
+    "path": "/rest/posts/post%20%C3%A9%261",
+    "query": [],
+    "headers": {"X-RestLi-Method": "PARTIAL_UPDATE"},
+    "body": {"patch": {"$set": {"commentary": "patch_set_commentary é&1"}}}
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"post": {"type": "str", "value": "post é&1"}},
+    "method": "DELETE",
+    "path": "/rest/posts/post%20%C3%A9%261",
+    "query": [],
+    "headers": {"X-RestLi-Method": "DELETE"}
+  },
+  {
+    "operation": "post.get",
+    "fields": {"post": {"type": "str", "value": "post é&1"}, "viewContext": {"type": "str", "value": "READER"}},
+    "method": "GET",
+    "path": "/rest/posts/post%20%C3%A9%261",
+    "query": [["viewContext", "READER"]]
+  },
+  {
+    "operation": "post.list",
+    "fields": {"author": {"type": "str", "value": "author é&1"}, "sortBy": {"type": "str", "value": "LAST_MODIFIED"}},
+    "method": "GET",
+    "path": "/rest/posts",
+    "query": [["q", "author"], ["author", "author é&1"], ["sortBy", "LAST_MODIFIED"], ["count", "1"]]
+  }
+]

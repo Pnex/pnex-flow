@@ -2,7 +2,7 @@
   "format": 1,
   "id": "aws-eventbridge",
   "name": "Amazon EventBridge",
-  "info": "Sends events to Amazon EventBridge and works with its rules.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `events:PutEvents`.",
+  "info": "Sends events to Amazon EventBridge and works with its rules.\n\nThe access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `events:PutEvents`.",
   "source": [
     {
       "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/eventbridge/service/2015-10-07/eventbridge-2015-10-07.json",

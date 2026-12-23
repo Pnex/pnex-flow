@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "id": "docker-hub",
+  "name": "Docker Hub",
+  "info": "Works with the repositories, the tags, the members and the teams of Docker Hub.\n\nEnter your Docker ID and a personal access token. For an organization, enter its name and an organization access token. The runtime gets a token with a short life from them.",
+  "hosts": ["hub.docker.com"],
+  "baseUrl": "https://hub.docker.com",
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "session",
+      "label": "Access token",
+      "userLabel": "Docker ID",
+      "url": "https://hub.docker.com/v2/auth/token",
+      "body": {"identifier": "{user}", "secret": "{token}"},
+      "token": "access_token",
+      "values": {"Authorization": "Bearer {token}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://docs.docker.com/reference/api/hub/latest.yaml",
+      "license": "Apache-2.0, https://github.com/docker/docs/blob/main/LICENSE"
+    }
+  ],
+  "operations": [
+    {
+      "id": "repository.list",
+      "name": "List the repositories",
+      "method": "GET",
+      "path": "/v2/namespaces/{namespace}/repositories",
+      "fields": [
+        {"name": "namespace", "label": "Namespace", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "name", "label": "Part of the name", "in": "query"},
+        {
+          "name": "ordering",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["name", "-name", "last_updated", "-last_updated", "pull_count", "-pull_count"]
+        }
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "repository.get",
+      "name": "Get a repository",
+      "method": "GET",
+      "path": "/v2/namespaces/{namespace}/repositories/{repository}",
+      "fields": [
+        {"name": "namespace", "label": "Namespace", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags of a repository",
+      "method": "GET",
+      "path": "/v2/namespaces/{namespace}/repositories/{repository}/tags",
+      "fields": [
+        {"name": "namespace", "label": "Namespace", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "tag.get",
+      "name": "Get a tag",
+      "method": "GET",
+      "path": "/v2/namespaces/{namespace}/repositories/{repository}/tags/{tag}",
+      "fields": [
+        {"name": "namespace", "label": "Namespace", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "repository", "label": "Repository", "in": "path", "required": true},
+        {"name": "tag", "label": "Tag", "in": "path", "required": true, "placeholder": "latest"}
+      ]
+    },
+    {
+      "id": "member.list",
+      "name": "List the members of an organization",
+      "method": "GET",
+      "path": "/v2/orgs/{organization}/members",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "search", "label": "Text to find", "in": "query"},
+        {"name": "role", "label": "Role", "in": "query", "options": ["owner", "editor", "member"]}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "team.list",
+      "name": "List the teams of an organization",
+      "method": "GET",
+      "path": "/v2/orgs/{organization}/groups",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "search", "label": "Text to find", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "team.create",
+      "name": "Create a team",
+      "method": "POST",
+      "path": "/v2/orgs/{organization}/groups",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Description", "in": "body"}
+      ]
+    },
+    {
+      "id": "team.members",
+      "name": "List the members of a team",
+      "method": "GET",
+      "path": "/v2/orgs/{organization}/groups/{team}/members",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "team", "label": "Team", "in": "path", "required": true},
+        {"name": "search", "label": "Text to find", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "team.addMember",
+      "name": "Add a member to a team",
+      "method": "POST",
+      "path": "/v2/orgs/{organization}/groups/{team}/members",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "team", "label": "Team", "in": "path", "required": true},
+        {"name": "member", "label": "Docker ID or email", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "team.removeMember",
+      "name": "Remove a member from a team",
+      "method": "DELETE",
+      "path": "/v2/orgs/{organization}/groups/{team}/members/{username}",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "team", "label": "Team", "in": "path", "required": true},
+        {"name": "username", "label": "Docker ID", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "token.list",
+      "name": "List the personal access tokens",
+      "method": "GET",
+      "path": "/v2/access-tokens",
+      "fields": [],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 100}
+    }
+  ]
+}

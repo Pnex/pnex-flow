@@ -1,0 +1,142 @@
+[
+  {"operation": "summary.get", "fields": {}, "method": "GET", "path": "/api/stats/summary", "query": []},
+  {
+    "operation": "domain.top",
+    "fields": {"blocked": {"type": "bool", "value": "true"}, "count": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/stats/top_domains",
+    "query": [["blocked", "true"], ["count", "7"]]
+  },
+  {
+    "operation": "client.top",
+    "fields": {"blocked": {"type": "bool", "value": "true"}, "count": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/stats/top_clients",
+    "query": [["blocked", "true"], ["count", "7"]]
+  },
+  {
+    "operation": "query.list",
+    "fields": {
+      "from": {"type": "num", "value": "7"},
+      "until": {"type": "num", "value": "7"},
+      "length": {"type": "num", "value": "7"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "client_ip": {"type": "str", "value": "client_ip é&1"},
+      "client_name": {"type": "str", "value": "client_name é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "disk": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/queries",
+    "query": [
+      ["from", "7"],
+      ["until", "7"],
+      ["length", "7"],
+      ["domain", "domain é&1"],
+      ["client_ip", "client_ip é&1"],
+      ["client_name", "client_name é&1"],
+      ["type", "type é&1"],
+      ["status", "status é&1"],
+      ["disk", "true"]
+    ]
+  },
+  {"operation": "blocking.get", "fields": {}, "method": "GET", "path": "/api/dns/blocking", "query": []},
+  {
+    "operation": "blocking.set",
+    "fields": {"blocking": {"type": "bool", "value": "true"}, "timer": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/dns/blocking",
+    "query": [],
+    "body": {"blocking": true, "timer": 7}
+  },
+  {
+    "operation": "domain.list",
+    "fields": {"type": {"type": "str", "value": "allow"}, "kind": {"type": "str", "value": "exact"}},
+    "method": "GET",
+    "path": "/api/domains/allow/exact",
+    "query": []
+  },
+  {
+    "operation": "domain.add",
+    "fields": {
+      "type": {"type": "str", "value": "allow"},
+      "kind": {"type": "str", "value": "exact"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "groups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "enabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/domains/allow/exact",
+    "query": [],
+    "body": {"domain": "domain é&1", "comment": "comment é&1", "groups": ["é", {"a": 1}], "enabled": true}
+  },
+  {
+    "operation": "domain.delete",
+    "fields": {"type": {"type": "str", "value": "allow"}, "kind": {"type": "str", "value": "exact"}, "domain": {"type": "str", "value": "domain é&1"}},
+    "method": "DELETE",
+    "path": "/api/domains/allow/exact/domain%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "domain.search",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "partial": {"type": "bool", "value": "true"}, "count": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/search/domain%20%C3%A9%261",
+    "query": [["partial", "true"], ["N", "7"]]
+  },
+  {
+    "operation": "list.list",
+    "fields": {"type": {"type": "str", "value": "allow"}},
+    "method": "GET",
+    "path": "/api/lists",
+    "query": [["type", "allow"]]
+  },
+  {
+    "operation": "list.add",
+    "fields": {
+      "type": {"type": "str", "value": "allow"},
+      "address": {"type": "str", "value": "address é&1"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "groups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "enabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/lists",
+    "query": [["type", "allow"]],
+    "body": {"address": "address é&1", "comment": "comment é&1", "groups": ["é", {"a": 1}], "enabled": true}
+  },
+  {
+    "operation": "list.delete",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "type": {"type": "str", "value": "allow"}},
+    "method": "DELETE",
+    "path": "/api/lists/list%20%C3%A9%261",
+    "query": [["type", "allow"]]
+  },
+  {"operation": "list.update", "fields": {}, "method": "POST", "path": "/api/action/gravity", "query": [], "body": {}},
+  {"operation": "group.list", "fields": {}, "method": "GET", "path": "/api/groups", "query": []},
+  {"operation": "client.list", "fields": {}, "method": "GET", "path": "/api/clients", "query": []},
+  {
+    "operation": "client.add",
+    "fields": {
+      "client": {"type": "str", "value": "client é&1"},
+      "comment": {"type": "str", "value": "comment é&1"},
+      "groups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/clients",
+    "query": [],
+    "body": {"client": "client é&1", "comment": "comment é&1", "groups": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "client.delete",
+    "fields": {"client": {"type": "str", "value": "client é&1"}},
+    "method": "DELETE",
+    "path": "/api/clients/client%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "lease.list", "fields": {}, "method": "GET", "path": "/api/dhcp/leases", "query": []},
+  {"operation": "message.list", "fields": {}, "method": "GET", "path": "/api/info/messages", "query": []},
+  {"operation": "dns.restart", "fields": {}, "method": "POST", "path": "/api/action/restartdns", "query": [], "body": {}}
+]

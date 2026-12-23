@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "id": "facebook-pages",
+  "name": "Facebook Pages",
+  "info": "Publishes and reads the posts and the comments of a Facebook Page.\n\nThe token is the one of the Page, not the one of the person. Get a long-lived token of the person with the permissions `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `pages_read_user_content` and `pages_manage_engagement`. Then `GET /me/accounts` in the Graph API Explorer gives the token of each Page.",
+  "source": [
+    {
+      "url": "https://developers.facebook.com/docs/pages-api/getting-started",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/pages-api/posts",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/pages-api/comments-mentions",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/graph-api/reference/page/feed",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/graph-api/results",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    },
+    {
+      "url": "https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms/"
+    }
+  ],
+  "hosts": ["graph.facebook.com"],
+  "baseUrl": "https://graph.facebook.com/v27.0",
+  "color": "#a9c8f5",
+  "icon": "feed.svg",
+  "logins": [{"type": "query", "label": "Page access token", "values": {"access_token": "{token}"}}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "page.get",
+      "name": "Get the Page",
+      "method": "GET",
+      "path": "/{page}",
+      "fields": [
+        {"name": "page", "label": "Page id", "in": "path", "required": true, "placeholder": "110000000000000"},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,name,link,fan_count"}
+      ]
+    },
+    {
+      "id": "post.create",
+      "name": "Publish a post",
+      "method": "POST",
+      "path": "/{page}/feed",
+      "info": "For a later time, give the time and set \"Publish now\" to false.",
+      "fields": [
+        {"name": "page", "label": "Page id", "in": "path", "required": true, "placeholder": "110000000000000"},
+        {"name": "message", "label": "Text", "in": "body"},
+        {"name": "link", "label": "Address of a page", "in": "body", "placeholder": "https://example.com"},
+        {"name": "published", "label": "Publish now", "in": "body", "type": "boolean"},
+        {"name": "scheduled_publish_time", "label": "Unix time in seconds", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "photo.create",
+      "name": "Publish a photo",
+      "method": "POST",
+      "path": "/{page}/photos",
+      "fields": [
+        {"name": "page", "label": "Page id", "in": "path", "required": true, "placeholder": "110000000000000"},
+        {"name": "url", "label": "Address of the photo", "in": "body", "required": true, "placeholder": "https://example.com/cat.jpg"},
+        {"name": "message", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "post.list",
+      "name": "List the posts",
+      "method": "GET",
+      "path": "/{page}/feed",
+      "fields": [
+        {"name": "page", "label": "Page id", "in": "path", "required": true, "placeholder": "110000000000000"},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,message,created_time,permalink_url"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.cursors.after"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "post.update",
+      "name": "Change the text of a post",
+      "method": "POST",
+      "path": "/{post}",
+      "info": "An app can change only the posts that it made.",
+      "fields": [
+        {"name": "post", "label": "Post id", "in": "path", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "post.delete",
+      "name": "Delete a post",
+      "method": "DELETE",
+      "path": "/{post}",
+      "fields": [{"name": "post", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a post",
+      "method": "GET",
+      "path": "/{post}/comments",
+      "fields": [
+        {"name": "post", "label": "Post id", "in": "path", "required": true},
+        {"name": "fields", "label": "Properties", "in": "query", "placeholder": "id,from,message,created_time"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.cursors.after"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "comment.create",
+      "name": "Write a comment on a post",
+      "method": "POST",
+      "path": "/{post}/comments",
+      "fields": [
+        {"name": "post", "label": "Post id", "in": "path", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true}
+      ]
+    }
+  ]
+}

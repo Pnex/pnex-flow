@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::{Map, Value, json};
 
-use super::manifest::{ClientAuth, Login, Manifest, OAuth2, TokenBody};
+use super::manifest::{ClientAuth, Login, Manifest, OAuth2, Session, TokenBody, lookup};
 use super::{error, unix_now};
 use crate::PnexFlowError;
 use crate::runtime::context::Context;
@@ -18,7 +18,7 @@ use crate::runtime::nodes::{BaseGlobalNodeState, GlobalNodeBehavior};
 /// An access token is renewed this long before its end, in seconds.
 const MARGIN: u64 = 60;
 
-/// The access token of a `client` login, and its end in Unix seconds.
+/// The access token of a `client` or `session` login, and its end in Unix seconds.
 type ClientToken = (String, Option<u64>);
 
 /// Without `Debug`: it holds secrets.
@@ -35,9 +35,11 @@ pub(super) struct AccountNode {
     /// The credentials of the user, with the `${NAME}` settings replaced.
     token: String,
     user: String,
+    /// The third value: `{extra}` of an OAuth2 login, or the session token of AWS.
+    extra: String,
     pub client_id: String,
     client_secret: String,
-    /// The token of a `client` login and its end. It is not stored: a new one costs one request.
+    /// The token of a `client` or `session` login and its end. It is not stored: a new one costs one request.
     client_token: Arc<tokio::sync::Mutex<Option<ClientToken>>>,
 }
 
@@ -139,6 +141,7 @@ impl AccountNode {
             login,
             token: credential("token"),
             user: credential("user"),
+            extra: credential("extra"),
             client_id: credential("clientId"),
             client_secret: credential("clientSecret"),
             client_token: Default::default(),
@@ -150,8 +153,9 @@ impl AccountNode {
         &self.manifest.logins[self.login]
     }
 
+    /// Whether the runtime gets the token itself, from the credentials of the Account.
     fn is_client(&self) -> bool {
-        matches!(self.login(), Login::Client(_))
+        matches!(self.login(), Login::Client(_) | Login::Session(_))
     }
 
     fn oauth2(&self) -> Option<&OAuth2> {
@@ -175,6 +179,9 @@ impl AccountNode {
 
     /// The token for a request. An OAuth2 token that ends soon is renewed first.
     pub async fn token(&self) -> crate::Result<String> {
+        if matches!(self.login(), Login::None { .. }) {
+            return Ok(String::new());
+        }
         if self.oauth2().is_none() {
             if self.token.is_empty() {
                 return Err(error(format!("{}: the Account has no token", self.manifest.name)));
@@ -188,8 +195,14 @@ impl AccountNode {
                 Login::Jwt(jwt) => signed_jwt(&self.token, &jwt.audience, unix_now()).ok_or_else(|| {
                     error(format!("{}: the token is not `id:secret` with a hexadecimal secret", self.manifest.name))
                 }),
+                Login::Session(_) => self.client_token("").await,
                 _ => Ok(self.token.clone()),
             };
+        }
+        if self.extra.is_empty()
+            && let Some(label) = self.login().extra_label()
+        {
+            return Err(error(format!("{}: the Account has no value for `{label}`", self.manifest.name)));
         }
         if self.is_client() {
             return self.client_token("").await;
@@ -207,10 +220,10 @@ impl AccountNode {
         Ok(token)
     }
 
-    /// The token of a `client` login: a new one instead of `old`, or when it ends soon. The requests
+    /// The token of a `client` or `session` login: a new one instead of `old`, or when it ends soon. The requests
     /// that wait at the same time share it.
     async fn client_token(&self, old: &str) -> crate::Result<String> {
-        if self.client_id.is_empty() || self.client_secret.is_empty() {
+        if self.oauth2().is_some() && (self.client_id.is_empty() || self.client_secret.is_empty()) {
             return Err(error(format!("{}: the Account has no client id or no client secret", self.manifest.name)));
         }
         let mut cached = self.client_token.lock().await;
@@ -219,6 +232,11 @@ impl AccountNode {
             && ends.is_none_or(|ends| ends > unix_now() + MARGIN)
         {
             return Ok(token.clone());
+        }
+        if let Login::Session(session) = self.login() {
+            let token = self.open_session(session).await?;
+            *cached = Some((token.clone(), jwt_end(&token)));
+            return Ok(token);
         }
         let oauth2 = self.oauth2().expect("a client login");
         let scope = oauth2.scopes.join(&oauth2.scope_separator);
@@ -229,6 +247,34 @@ impl AccountNode {
         let (_, access_token, ends) = self.request_token(&fields).await?;
         *cached = Some((access_token.clone(), ends));
         Ok(access_token)
+    }
+
+    /// The first request of a `session` login: it gives the token of the next ones.
+    async fn open_session(&self, session: &Session) -> crate::Result<String> {
+        let name = &self.manifest.name;
+        let fill = |text: &String| text.replace("{user}", &self.user).replace("{token}", &self.token);
+        let body: Map<String, Value> = session.body.iter().map(|(k, v)| (k.clone(), json!(fill(v)))).collect();
+        let body = Value::Object(body).to_string();
+        let headers = [
+            ("Accept", "application/json".to_owned()),
+            ("User-Agent", super::executor::USER_AGENT.to_owned()),
+            ("Content-Type", "application/json".to_owned()),
+            ("Content-Length", body.len().to_string()),
+        ];
+        let headers = headers.map(|(name, value)| (name.to_owned(), value));
+        let url = url::Url::parse(&session.url)?;
+        // No redirect here: the password goes to the URL of the Manifest only.
+        let response = http_request::exchange("POST", &url, &headers, Some(body.as_bytes()), super::executor::TIMEOUT)
+            .await
+            .map_err(|e| error(format!("{name}: login: {e}")))?;
+        let reply: Value = serde_json::from_slice(&response.body).unwrap_or_default();
+        let token = lookup(&reply, &session.token).and_then(Value::as_str).filter(|token| !token.is_empty());
+        token.filter(|_| (200..300).contains(&response.status)).map(str::to_owned).ok_or_else(|| {
+            let message = self.manifest.errors.message.as_ref().and_then(|path| lookup(&reply, path)?.as_str());
+            let message = self.redact(message.unwrap_or("no token in the response"), "");
+            let message: String = message.chars().take(200).collect();
+            error(format!("{name}: login refused (HTTP {}): {message}", response.status))
+        })
     }
 
     pub fn can_refresh(&self) -> bool {
@@ -350,13 +396,21 @@ impl AccountNode {
 
     /// The headers and the parameters that carry the credentials. A `path` login has none.
     pub fn auth(&self, token: &str) -> crate::Result<Auth> {
-        let fill = |template: &str| template.replace("{user}", &self.user).replace("{token}", token);
+        let fill = |template: &str| {
+            let text = template.replace("{user}", &self.user).replace("{clientId}", &self.client_id);
+            text.replace("{extra}", &self.extra).replace("{token}", token)
+        };
         let fill_all = |values: &indexmap::IndexMap<String, String>| -> Vec<(String, String)> {
             values.iter().map(|(name, template)| (name.clone(), fill(template))).collect()
         };
-        let auth = match self.login() {
-            // `sign` makes the one of `aws`, from the full request.
-            Login::Path { .. } | Login::Aws(_) => Auth::default(),
+        let mut auth = match self.login() {
+            Login::None { .. } | Login::Path { .. } => Auth::default(),
+            // `sign` makes the other ones, from the full request.
+            Login::Aws(_) if self.extra.is_empty() => Auth::default(),
+            Login::Aws(_) => {
+                Auth { headers: vec![("X-Amz-Security-Token".to_owned(), self.extra.clone())], ..Default::default() }
+            }
+            Login::Session(session) => Auth { headers: fill_all(&session.values), ..Default::default() },
             Login::Header(placed) => Auth { headers: fill_all(&placed.values), ..Default::default() },
             Login::Query(placed) => Auth { query: fill_all(&placed.values), ..Default::default() },
             Login::Body(placed) => Auth { body: fill_all(&placed.values), ..Default::default() },
@@ -383,6 +437,9 @@ impl AccountNode {
                 Auth { headers: vec![("Authorization".to_owned(), format!("Bearer {token}"))], ..Default::default() }
             }
         };
+        if let Some(oauth2) = self.oauth2() {
+            auth.headers.extend(fill_all(&oauth2.headers));
+        }
         if !auth.headers.iter().all(|(_, value)| value.bytes().all(|b| matches!(b, b' '..=b'~'))) {
             return Err(error(format!("{}: the token has a character that is not permitted", self.manifest.name)));
         }
@@ -397,6 +454,9 @@ impl AccountNode {
         let host = url.host_str().unwrap_or_default();
         let host = url.port().map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"));
         headers.push(("X-Amz-Date".to_owned(), chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string()));
+        if aws.service == super::aws::S3 {
+            headers.push(("X-Amz-Content-Sha256".to_owned(), super::aws::hash(body)));
+        }
         let is_signed = |name: &str| name == "content-type" || name.starts_with("x-amz-");
         let mut signed: Vec<_> =
             headers.iter().filter(|(name, _)| is_signed(&name.to_ascii_lowercase())).cloned().collect();
@@ -415,7 +475,7 @@ impl AccountNode {
 
     /// `text` without the credentials of the Account: a service can repeat them in an error.
     pub fn redact(&self, text: &str, token: &str) -> String {
-        let mut secrets: Vec<String> = [token, &self.token, &self.client_secret].map(str::to_owned).into();
+        let mut secrets: Vec<String> = [token, &self.token, &self.client_secret, &self.extra].map(str::to_owned).into();
         // The JWT hides the secret, but a service can repeat the parts of the value of the user.
         if matches!(self.login(), Login::Jwt(_)) {
             secrets.extend(self.token.split_once(':').map(|(_, secret)| secret.to_owned()));
@@ -426,6 +486,7 @@ impl AccountNode {
                 let headers = self.auth(token).map(|auth| auth.headers).unwrap_or_default();
                 secrets.extend(headers.iter().filter_map(|(_, value)| value.strip_prefix("Basic ").map(str::to_owned)));
             }
+            Login::Session(_) => {}
             _ => secrets.push(self.user.clone()),
         }
         let encoded: Vec<String> = secrets.iter().map(|s| super::executor::encode(s, "")).collect();
@@ -450,6 +511,13 @@ fn signed_jwt(token: &str, audience: &str, now: u64) -> Option<String> {
         &json!({"iat": now, "exp": now + JWT_LIFE, "aud": audience}).to_string(),
         &secret,
     ))
+}
+
+/// The end of a token that is a JWT (RFC 7519 §4.1.4).
+fn jwt_end(token: &str) -> Option<u64> {
+    use base64::Engine as _;
+    let claims = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(token.split('.').nth(1)?).ok()?;
+    serde_json::from_slice::<Value>(&claims).ok()?.get("exp")?.as_u64()
 }
 
 fn sign_jwt(header: &str, claims: &str, secret: &[u8]) -> String {
