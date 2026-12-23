@@ -1,0 +1,72 @@
+[
+  {
+    "operation": "movie.list",
+    "fields": {"tmdbId": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/movie",
+    "query": [["tmdbId", "7"]]
+  },
+  {"operation": "movie.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v3/movie/7", "query": []},
+  {
+    "operation": "movie.lookup",
+    "fields": {"term": {"type": "str", "value": "term é&1"}},
+    "method": "GET",
+    "path": "/api/v3/movie/lookup",
+    "query": [["term", "term é&1"]]
+  },
+  {
+    "operation": "movie.create",
+    "fields": {"movie": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/v3/movie",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "movie.delete",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "deleteFiles": {"type": "bool", "value": "true"},
+      "addImportExclusion": {"type": "bool", "value": "true"}
+    },
+    "method": "DELETE",
+    "path": "/api/v3/movie/7",
+    "query": [["deleteFiles", "true"], ["addImportExclusion", "true"]]
+  },
+  {
+    "operation": "calendar.list",
+    "fields": {
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "unmonitored": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v3/calendar",
+    "query": [["start", "start é&1"], ["end", "end é&1"], ["unmonitored", "true"]]
+  },
+  {
+    "operation": "queue.list",
+    "fields": {"includeMovie": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/queue",
+    "query": [["includeMovie", "true"], ["pageSize", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "missing.list",
+    "fields": {"monitored": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/wanted/missing",
+    "query": [["monitored", "true"], ["pageSize", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "command.run",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/api/v3/command",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {"operation": "profile.list", "fields": {}, "method": "GET", "path": "/api/v3/qualityprofile", "query": []},
+  {"operation": "folder.list", "fields": {}, "method": "GET", "path": "/api/v3/rootfolder", "query": []},
+  {"operation": "system.health", "fields": {}, "method": "GET", "path": "/api/v3/health", "query": []}
+]

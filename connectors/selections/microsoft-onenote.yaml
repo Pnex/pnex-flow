@@ -1,0 +1,66 @@
+id: microsoft-onenote
+name: Microsoft OneNote
+info: |-
+  Works with the notebooks, the sections and the pages of OneNote.
+
+  Register an app in Microsoft Entra ID with the delegated permission `Notes.ReadWrite`.
+source:
+  - {url: "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml", license: MIT}
+  - {url: "https://learn.microsoft.com/en-us/graph/api/section-post-pages", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/api/page-get", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/api/resources/onenote-api-overview", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Notes.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 100}
+color: "#e3c6f1"
+icon: file.svg
+operations:
+  - page.create: POST /me/onenote/sections/{onenoteSection-id}/pages
+    name: Create a page
+    info: The title of the page is the `title` of the HTML text.
+    headers: {Content-Type: text/html}
+    fields: {onenoteSection-id: &s {label: Section id, name: section}, html: HTML text* <file> @content (<html><head><title>Notes</title></head><body><p>Hello</p></body></html>)}
+  - page.get: GET /me/onenote/pages/{onenotePage-id}
+    name: Get the properties of a page
+    fields: {onenotePage-id: &p {label: Page id, name: page}}
+  - page.content: GET /me/onenote/pages/{onenotePage-id}/content
+    name: Get the HTML text of a page
+    response: text
+    fields: {onenotePage-id: *p}
+  - page.delete: DELETE /me/onenote/pages/{onenotePage-id}
+    name: Delete a page
+    fields: {onenotePage-id: *p}
+  - page.copy: POST /me/onenote/pages/{onenotePage-id}/copyToSection
+    name: Copy a page to a section
+    info: OneNote makes the copy after the response.
+    fields: {onenotePage-id: *p, id: Section id*, groupId: Group id}
+  - page.list: GET /me/onenote/sections/{onenoteSection-id}/pages
+    name: List the pages of a section
+    fields: {onenoteSection-id: *s, $filter: &f {label: Filter, name: filter, placeholder: "contains(title,'Notes')"}}
+    list: value
+  - page.search: GET /me/onenote/pages
+    name: List the pages of all the notebooks
+    fields: {$filter: *f, $orderby: {label: Sort by, name: order, placeholder: lastModifiedDateTime desc}}
+    list: value
+  - section.create: POST /me/onenote/notebooks/{notebook-id}/sections
+    name: Create a section
+    body: {"@odata.type": "#microsoft.graph.onenoteSection"}
+    fields: {notebook-id: &n {label: Notebook id, name: notebook}, displayName: Name*}
+  - section.list: GET /me/onenote/notebooks/{notebook-id}/sections
+    name: List the sections of a notebook
+    fields: {notebook-id: *n}
+    list: value
+  - notebook.create: POST /me/onenote/notebooks
+    name: Create a notebook
+    body: {"@odata.type": "#microsoft.graph.notebook"}
+    fields: {displayName: Name*}
+  - notebook.list: GET /me/onenote/notebooks
+    name: List the notebooks
+    list: value

@@ -1,0 +1,54 @@
+id: quay
+name: Quay
+info: |-
+  Works with the repositories and the tags of Quay.
+
+  Make an OAuth application in your organization, then "Generate Token". The API does not accept the token of a robot account.
+spec: {url: "https://quay.io/api/v1/discovery", license: "Red Hat terms, https://www.redhat.com/en/about/terms-use"}
+source:
+  - {url: "https://docs.quay.io/api/", license: "Red Hat terms, https://www.redhat.com/en/about/terms-use"}
+hosts: [quay.io]
+baseUrl: https://quay.io/api/v1
+color: "#f3b5bb"
+icon: batch.svg
+logins:
+  - {type: bearer, label: OAuth access token}
+errors: {message: message}
+operations:
+  - repository.list: GET /api/v1/repository
+    name: List the repositories
+    info: "One page. For the next one, give `payload.next_page`."
+    fields: {namespace: Organization or user, public: Also the public ones, starred: Your favorites only, last_modified: Also give the time of the last change, next_page: Next page}
+  - repository.get: GET /api/v1/repository/{repository}
+    name: Get a repository
+    fields: {repository: &r {label: Repository, placeholder: my-org/app, slashes: true}, includeTags: Also give the tags, includeStats: Also give the statistics}
+  - repository.create: POST /api/v1/repository
+    name: Create a repository
+    fields: {namespace: Organization or user, repository: Name, visibility: Visibility, description: Text}
+  - repository.update: PUT /api/v1/repository/{repository}
+    name: Change the text of a repository
+    fields: {repository: *r, description: Text}
+  - repository.delete: DELETE /api/v1/repository/{repository}
+    name: Delete a repository
+    fields: {repository: *r}
+  - tag.list: GET /api/v1/repository/{repository}/tag/
+    name: List the tags of a repository
+    info: "One page. `payload.has_additional` says if there is a next one."
+    fields: {repository: *r, onlyActiveTags: The active tags only, filter_tag_name: "Filter (like:v1)", page: Page, limit: Tags for each page (100)}
+  - tag.update: PUT /api/v1/repository/{repository}/tag/{tag}
+    name: Move a tag or change its end
+    fields: {repository: *r, tag: Tag, manifest_digest: "Digest of the image (sha256:...)", expiration: End in Unix time}
+  - tag.delete: DELETE /api/v1/repository/{repository}/tag/{tag}
+    name: Delete a tag
+    fields: {repository: *r, tag: Tag}
+  - image.security: GET /api/v1/repository/{repository}/manifest/{manifestref}/security
+    name: Get the vulnerabilities of an image
+    fields: {repository: *r, manifestref: "Digest of the image (sha256:...)", vulnerabilities: Also give the vulnerabilities}
+  - build.start: POST /api/v1/repository/{repository}/build/
+    name: Build an image
+    fields: {repository: *r, archive_url: Address of the archive, dockerfile_path: Path of the Dockerfile, context: Path of the context, docker_tags: 'Tags (["latest"])'}
+  - build.list: GET /api/v1/repository/{repository}/build/
+    name: List the builds
+    fields: {repository: *r, limit: Maximum number of builds}
+  - user.me: GET /api/v1/user/
+    name: Get your user

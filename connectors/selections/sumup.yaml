@@ -1,0 +1,59 @@
+id: sumup
+name: SumUp
+info: |-
+  Works with the checkouts, the customers and the transactions of SumUp.
+
+  Make the API key in the settings of the account. The merchant code is in the profile.
+spec:
+  url: https://raw.githubusercontent.com/sumup/sumup-openapi/6dd79ee268dd0bb9bbdd4055012c63afa26a1ef2/openapi.json
+  license: Apache-2.0
+hosts: [api.sumup.com]
+baseUrl: https://api.sumup.com
+color: "#a9c8f5"
+icon: hash.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: message}
+operations:
+  - checkout.create: POST /v0.1/checkouts
+    name: Create a checkout
+    info: "With a hosted page, `payload.hosted_checkout_url` is the address of the page to pay."
+    fields: {merchant_code: Merchant code, checkout_reference: Your reference, amount: Amount (10.1), currency: Currency (EUR), description: Text, hosted_checkout: 'Hosted page ({"enabled":true})', customer_id: Customer id, redirect_url: Address after the payment, return_url: Address for the change of state, valid_until: "Ends at (2026-02-01T10:00:00Z)"}
+  - checkout.get: GET /v0.1/checkouts/{checkout_id}
+    name: Get a checkout
+    fields: &c {checkout_id: Checkout id}
+  - checkout.list: GET /v0.1/checkouts
+    name: List the checkouts
+    fields: {checkout_reference: Your reference}
+  - checkout.deactivate: DELETE /v0.1/checkouts/{checkout_id}
+    name: Deactivate a checkout
+    fields: *c
+  - customer.create: POST /v0.1/customers
+    name: Create a customer
+    fields: {customer_id: Your customer id, personal_details: &d 'Details ({"first_name":"Ann","last_name":"Doe","email":"ann@example.com"})'}
+  - customer.get: GET /v0.1/customers/{customer_id}
+    name: Get a customer
+    fields: {customer_id: Customer id}
+  - customer.update: PUT /v0.1/customers/{customer_id}
+    name: Update a customer
+    fields: {customer_id: Customer id, personal_details: *d}
+  - transaction.list: GET /v2.1/merchants/{merchant_code}/transactions/history
+    name: List the transactions
+    info: "One page. For the next one, give the id of the last transaction in \"Before the transaction\"."
+    fields: {merchant_code: Merchant code, limit: Maximum number of transactions (100), order: Direction, oldest_time: "From (2026-01-31T00:00:00Z)", newest_time: To, "statuses[]": {label: State, name: status}, newest_ref: Before the transaction}
+    result: items
+  - transaction.get: GET /v2.1/merchants/{merchant_code}/transactions
+    name: Get a transaction
+    fields: {merchant_code: Merchant code, id: Transaction id, transaction_code: Transaction code}
+  - transaction.refund: POST /v1.0/merchants/{merchant_code}/payments/{transaction_id}/refunds
+    name: Refund a transaction
+    info: Without an amount, SumUp refunds the full transaction.
+    fields: {merchant_code: Merchant code, transaction_id: Transaction id, amount: Amount (5)}
+  - payout.list: GET /v1.0/merchants/{merchant_code}/payouts
+    name: List the payouts
+    fields: {merchant_code: Merchant code, start_date: From (2026-01-01), end_date: To (2026-01-31), order: Direction, limit: Maximum number of payouts}
+    query: {format: json}
+  - reader.list: GET /v0.1/merchants/{merchant_code}/readers
+    name: List the card readers
+    fields: {merchant_code: Merchant code}
+    result: items

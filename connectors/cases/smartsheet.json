@@ -1,0 +1,116 @@
+[
+  {
+    "operation": "sheet.list",
+    "fields": {"modifiedSince": {"type": "str", "value": "modifiedSince é&1"}},
+    "method": "GET",
+    "path": "/2.0/sheets",
+    "query": [["includeAll", "true"], ["modifiedSince", "modifiedSince é&1"]]
+  },
+  {
+    "operation": "sheet.get",
+    "fields": {
+      "sheet": {"type": "num", "value": "7"},
+      "rowsModifiedSince": {"type": "str", "value": "rowsModifiedSince é&1"},
+      "columnIds": {"type": "str", "value": "columnIds é&1"},
+      "page": {"type": "num", "value": "7"},
+      "pageSize": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/2.0/sheets/7",
+    "query": [["rowsModifiedSince", "rowsModifiedSince é&1"], ["columnIds", "columnIds é&1"], ["page", "7"], ["pageSize", "7"]]
+  },
+  {
+    "operation": "sheet.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "columns": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/2.0/sheets",
+    "query": [],
+    "body": {"name": "name é&1", "columns": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "sheet.delete",
+    "fields": {"sheet": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/2.0/sheets/7",
+    "query": []
+  },
+  {
+    "operation": "row.get",
+    "fields": {"sheet": {"type": "num", "value": "7"}, "row": {"type": "num", "value": "7"}, "include": {"type": "str", "value": "attachments"}},
+    "method": "GET",
+    "path": "/2.0/sheets/7/rows/7",
+    "query": [["include", "attachments"]]
+  },
+  {
+    "operation": "row.create",
+    "fields": {"sheet": {"type": "num", "value": "7"}, "rows": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/2.0/sheets/7/rows",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "row.update",
+    "fields": {"sheet": {"type": "num", "value": "7"}, "rows": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "PUT",
+    "path": "/2.0/sheets/7/rows",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "row.delete",
+    "fields": {
+      "sheet": {"type": "num", "value": "7"},
+      "ids": {"type": "str", "value": "ids é&1"},
+      "ignoreRowsNotFound": {"type": "bool", "value": "true"}
+    },
+    "method": "DELETE",
+    "path": "/2.0/sheets/7/rows",
+    "query": [["ids", "ids é&1"], ["ignoreRowsNotFound", "true"]]
+  },
+  {
+    "operation": "column.list",
+    "fields": {"sheet": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/2.0/sheets/7/columns",
+    "query": [["includeAll", "true"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "sheet": {"type": "num", "value": "7"},
+      "row": {"type": "num", "value": "7"},
+      "comment_text": {"type": "str", "value": "comment_text é&1"}
+    },
+    "method": "POST",
+    "path": "/2.0/sheets/7/rows/7/discussions",
+    "query": [],
+    "body": {"comment": {"text": "comment_text é&1"}}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"sheet": {"type": "num", "value": "7"}, "row": {"type": "num", "value": "7"}, "include": {"type": "str", "value": "attachments"}},
+    "method": "GET",
+    "path": "/2.0/sheets/7/rows/7/discussions",
+    "query": [["includeAll", "true"], ["include", "attachments"]]
+  },
+  {
+    "operation": "content.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "scopes": {"type": "str", "value": "scopes é&1"},
+      "modifiedSince": {"type": "str", "value": "modifiedSince é&1"}
+    },
+    "method": "GET",
+    "path": "/2.0/search",
+    "query": [["query", "query é&1"], ["scopes", "scopes é&1"], ["modifiedSince", "modifiedSince é&1"]]
+  },
+  {
+    "operation": "report.get",
+    "fields": {"reportId": {"type": "num", "value": "7"}, "page": {"type": "num", "value": "7"}, "pageSize": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/2.0/reports/7",
+    "query": [["page", "7"], ["pageSize", "7"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/2.0/users/me", "query": []}
+]

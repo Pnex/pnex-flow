@@ -114,8 +114,14 @@ pub enum Login {
     Header(Placed),
     /// Query parameters with the credentials.
     Query(Placed),
+    /// Values of the body with the credentials, or of the query for a `GET`.
+    Body(Placed),
     /// `Authorization: Basic` (RFC 7617).
     Basic(Basic),
+    /// AWS Signature Version 4 of each request, for a service with JSON.
+    Aws(Aws),
+    /// A JWT with a short life, which the runtime signs for each request.
+    Jwt(Jwt),
     /// The authorization code grant (RFC 6749 §4.1).
     Oauth2(OAuth2),
     /// The client credentials grant (RFC 6749 §4.4): no login in the browser.
@@ -151,6 +157,28 @@ fn default_password() -> String {
     "{token}".to_owned()
 }
 
+/// The user of the Account is the access key id, the token is the secret access key.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Aws {
+    pub label: String,
+    pub user_label: String,
+    /// The name of the service in the signature.
+    pub service: String,
+    /// `{name}` is a setting of the Account.
+    pub region: String,
+}
+
+/// `Authorization: <scheme> <JWT>`, signed with HS256. The token of the Account is `id:secret`, with
+/// the secret in hexadecimal.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Jwt {
+    pub label: String,
+    pub scheme: String,
+    pub audience: String,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct OAuth2 {
@@ -172,6 +200,10 @@ pub struct OAuth2 {
     pub client_auth: ClientAuth,
     #[serde(default)]
     pub token_body: TokenBody,
+    /// Only for `client`: more parameters of the token request. `grant_type` replaces the standard
+    /// one. `{name}` is a setting of the Account.
+    #[serde(default)]
+    pub token_params: IndexMap<String, String>,
     /// Only for `client`: the header that has the token, in place of `Authorization: Bearer`.
     #[serde(default)]
     pub token_header: Option<String>,
@@ -206,7 +238,10 @@ impl Login {
             Login::Path { .. } => "path",
             Login::Header(_) => "header",
             Login::Query(_) => "query",
+            Login::Body(_) => "body",
             Login::Basic(_) => "basic",
+            Login::Aws(_) => "aws",
+            Login::Jwt(_) => "jwt",
             Login::Oauth2(_) => "oauth2",
             Login::Client(_) => "client",
         }
@@ -215,8 +250,9 @@ impl Login {
     /// The label of the second value of the Account, when the login has one.
     pub fn user_label(&self) -> Option<&str> {
         match self {
-            Login::Header(placed) | Login::Query(placed) => placed.user_label.as_deref(),
+            Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => placed.user_label.as_deref(),
             Login::Basic(basic) => basic.user_label.as_deref(),
+            Login::Aws(aws) => Some(&aws.user_label),
             _ => None,
         }
     }
@@ -224,7 +260,7 @@ impl Login {
     /// The texts with the places of the credentials.
     fn templates(&self) -> Vec<&String> {
         match self {
-            Login::Header(placed) | Login::Query(placed) => placed.values.values().collect(),
+            Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => placed.values.values().collect(),
             Login::Basic(basic) => vec![&basic.user, &basic.password],
             _ => Vec::new(),
         }
@@ -233,8 +269,10 @@ impl Login {
     pub fn label(&self) -> &str {
         match self {
             Login::Bearer { label } | Login::Path { label } => label,
-            Login::Header(placed) | Login::Query(placed) => &placed.label,
+            Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => &placed.label,
             Login::Basic(basic) => &basic.label,
+            Login::Aws(aws) => &aws.label,
+            Login::Jwt(jwt) => &jwt.label,
             Login::Oauth2(oauth2) | Login::Client(oauth2) => &oauth2.label,
         }
     }
@@ -719,9 +757,13 @@ impl Manifest {
             manifest.hosts.iter_mut().for_each(|text| fill(text, &host));
             fill(&mut manifest.base_url, &value);
             for login in &mut manifest.logins {
+                if let Login::Aws(aws) = login {
+                    fill(&mut aws.region, &value);
+                }
                 if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
                     fill(&mut oauth2.authorize_url, &value);
                     fill(&mut oauth2.token_url, &value);
+                    oauth2.token_params.values_mut().for_each(|text| fill(text, &value));
                 }
             }
         }
@@ -829,6 +871,7 @@ impl Manifest {
             }
             let error = |e| format!("operation `{}`: {e}", operation.id);
             operation.check(self.body_type).map_err(error)?;
+            self.logins.iter().try_for_each(|login| operation.check_login(login)).map_err(error)?;
             if let Some(base_url) = &operation.base_url {
                 self.check_url("baseUrl", base_url).map_err(error)?;
             }
@@ -852,12 +895,13 @@ impl Manifest {
             let used = |place: &str| {
                 login.templates().iter().any(|t| t.contains(place))
                     || (matches!(login, Login::Basic(_)) && self.base_url.contains(place))
+                    || matches!(login, Login::Aws(_))
             };
             if used("{user}") != login.user_label().is_some() {
                 return Err(format!("login `{}`: `userLabel` and `{{user}}` do not agree", login.kind()));
             }
             match login {
-                Login::Header(_) | Login::Query(_) | Login::Basic(_) if !used("{token}") => {
+                Login::Header(_) | Login::Query(_) | Login::Body(_) | Login::Basic(_) if !used("{token}") => {
                     return Err(format!("login `{}`: `{{token}}` is missing", login.kind()));
                 }
                 // The Executor sets the other ones of the request.
@@ -865,12 +909,32 @@ impl Manifest {
                     let names = placed.values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
                     names.into_iter().try_for_each(|(name, value)| check_header(name, value))?;
                 }
+                Login::Aws(aws) => {
+                    let mut region = aws.region.clone();
+                    for setting in &self.settings {
+                        region = region.replace(&format!("{{{}}}", setting.name), "x");
+                    }
+                    if !is_name(&region, "-") || !is_name(&aws.service, "-") {
+                        return Err("login `aws`: bad `region` or `service`".to_owned());
+                    }
+                }
+                Login::Jwt(jwt) if !is_name(&jwt.scheme, "-") => return Err("login `jwt`: bad `scheme`".to_owned()),
                 Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
                     return Err("a `client` login has no `authorizeUrl` and no `pkce`".to_owned());
                 }
-                Login::Client(OAuth2 { token_header: Some(name), .. }) => check_header(name, "")?,
-                Login::Oauth2(OAuth2 { token_header: Some(_), .. }) => {
-                    return Err("only a `client` login has a `tokenHeader`".to_owned());
+                Login::Client(oauth2) => {
+                    oauth2.token_header.as_ref().map_or(Ok(()), |name| check_header(name, ""))?;
+                    for (name, value) in &oauth2.token_params {
+                        let known = |place: &&str| self.settings.iter().any(|s| s.name == **place);
+                        if ["client_id", "client_secret", "scope"].contains(&&**name)
+                            || placeholders(value).iter().any(|place| !known(place))
+                        {
+                            return Err(format!("bad `tokenParams`: `{name}`"));
+                        }
+                    }
+                }
+                Login::Oauth2(oauth2) if oauth2.token_header.is_some() || !oauth2.token_params.is_empty() => {
+                    return Err("only a `client` login has a `tokenHeader` or `tokenParams`".to_owned());
                 }
                 _ => {}
             }
@@ -912,13 +976,28 @@ impl Operation {
         Ok(())
     }
 
+    /// The values of a `body` login need a place that no field can take.
+    fn check_login(&self, login: &Login) -> Result<(), String> {
+        let Login::Body(placed) = login else { return Ok(()) };
+        if self.fields.iter().any(|f| f.place == Place::Content) {
+            return Err("a `body` login and a `content` field cannot both be the body".to_owned());
+        }
+        let names = self.fields.iter().filter(|f| matches!(f.place, Place::Body | Place::Query)).map(|f| f.key());
+        let mut names = names.chain(self.body.keys().chain(self.query.keys()).map(String::as_str));
+        match names.find(|name| placed.values.contains_key(name.split('.').next().unwrap_or_default())) {
+            Some(name) => Err(format!("`{name}` is a value of the login")),
+            None => Ok(()),
+        }
+    }
+
     fn check(&self, body_type: BodyType) -> Result<(), String> {
         self.check_request()?;
         // The type of a file is a value of the user or of the service. A service can have its own JSON type.
+        let is_json = |value: &str| value.ends_with("+json") || value.starts_with("application/x-amz-json-");
         let has_file = self.fields.iter().any(|f| f.place == Place::Content && f.kind == Kind::File);
         let check_header = |name: &str, value: &str| {
             let is_type = name.eq_ignore_ascii_case("content-type") && !value.contains(['\r', '\n']);
-            if is_type && (has_file || value.ends_with("+json")) { Ok(()) } else { check_header(name, value) }
+            if is_type && (has_file || is_json(value)) { Ok(()) } else { check_header(name, value) }
         };
         self.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
         let multipart = self.body_type.unwrap_or(body_type) == BodyType::Multipart;

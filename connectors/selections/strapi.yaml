@@ -1,0 +1,61 @@
+id: strapi
+name: Strapi
+info: |-
+  Works with the documents and the files of a Strapi 5 server.
+
+  Make an API token in "Settings > API Tokens". The name of a content type is its plural API id, for example "articles". Strapi publishes a new document at once, if you do not give a state.
+source:
+  - {url: "https://docs.strapi.io/cms/api/rest", license: "Strapi Terms, https://strapi.io/terms-of-use"}
+  - {url: "https://docs.strapi.io/cms/api/rest/upload", license: "Strapi Terms, https://strapi.io/terms-of-use"}
+  - {url: "https://docs.strapi.io/cms/features/api-tokens", license: "Strapi Terms, https://strapi.io/terms-of-use"}
+settings:
+  - {name: server, label: Server, placeholder: "https://cms.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#c9b8e8"
+icon: template.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: error.message}
+operations:
+  - document.create: POST /{pluralApiId}
+    name: Create a document
+    fields: {pluralApiId: &p {label: Content type, name: type, placeholder: articles}, data: 'Values* <json> ({"title":"Hello"})', status: &sq {label: State, in: query, options: [draft, published]}, locale: &lq Language @query (fr)}
+    result: data
+  - document.get: GET /{pluralApiId}/{documentId}
+    name: Get a document
+    fields: {pluralApiId: *p, documentId: &d {label: Document id, name: document}, status: &s {label: State, options: [draft, published]}, locale: &l Language (fr), populate: &po Relations to give (*)}
+    result: data
+  - document.update: PUT /{pluralApiId}/{documentId}
+    name: Update a document
+    info: The values that you do not give do not change.
+    fields: {pluralApiId: *p, documentId: *d, data: 'Values* <json> ({"title":"Hello"})', status: *sq, locale: *lq}
+    result: data
+  - document.delete: DELETE /{pluralApiId}/{documentId}
+    name: Delete a document
+    fields: {pluralApiId: *p, documentId: *d}
+  - document.list: GET /{pluralApiId}
+    name: List the documents
+    fields: {pluralApiId: *p, sort: "Sort by (title:asc)", status: *s, locale: *l, populate: *po}
+    list: data
+    pagination: {next: {page: {param: "pagination[page]", start: 1}}, sizeParam: "pagination[pageSize]", maxSize: 100}
+  - single.get: GET /{singularApiId}
+    name: Get a single type
+    fields: {singularApiId: &g {label: Single type, name: type, placeholder: homepage}, status: *s, locale: *l, populate: *po}
+    result: data
+  - single.update: PUT /{singularApiId}
+    name: Update a single type
+    fields: {singularApiId: *g, data: 'Values* <json> ({"title":"Hello"})', status: *sq, locale: *lq}
+    result: data
+  - file.upload: POST /upload
+    name: Upload a file
+    bodyType: multipart
+    fields: {files: File* <file>}
+  - file.get: GET /upload/files/{id}
+    name: Get a file
+    fields: {id: &f {label: File id, name: file}}
+  - file.list: GET /upload/files
+    name: List the files
+  - file.delete: DELETE /upload/files/{id}
+    name: Delete a file
+    fields: {id: *f}

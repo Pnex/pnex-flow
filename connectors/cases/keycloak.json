@@ -1,0 +1,178 @@
+[
+  {
+    "operation": "user.create",
+    "fields": {
+      "username": {"type": "str", "value": "username é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "enabled": {"type": "bool", "value": "true"},
+      "emailVerified": {"type": "bool", "value": "true"},
+      "credentials": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "groups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "requiredActions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/admin/realms/realm/users",
+    "query": [],
+    "body": {
+      "username": "username é&1",
+      "email": "email é&1",
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": ["é", {"a": 1}],
+      "groups": ["é", {"a": 1}],
+      "attributes": {"a": ["é", 1]},
+      "requiredActions": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.update",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "enabled": {"type": "bool", "value": "true"},
+      "emailVerified": {"type": "bool", "value": "true"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "requiredActions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "enabled": true,
+      "emailVerified": true,
+      "attributes": {"a": ["é", 1]},
+      "requiredActions": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "DELETE",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "username": {"type": "str", "value": "username é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "enabled": {"type": "bool", "value": "true"},
+      "exact": {"type": "bool", "value": "true"},
+      "q": {"type": "str", "value": "q é&1"}
+    },
+    "method": "GET",
+    "path": "/admin/realms/realm/users",
+    "query": [
+      ["search", "search é&1"],
+      ["username", "username é&1"],
+      ["email", "email é&1"],
+      ["enabled", "true"],
+      ["exact", "true"],
+      ["q", "q é&1"],
+      ["max", "1"]
+    ]
+  },
+  {
+    "operation": "user.count",
+    "fields": {"search": {"type": "str", "value": "search é&1"}, "enabled": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/admin/realms/realm/users/count",
+    "query": [["search", "search é&1"], ["enabled", "true"]]
+  },
+  {
+    "operation": "user.password",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "temporary": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/reset-password",
+    "query": [],
+    "body": {"type": "password", "value": "value é&1", "temporary": true}
+  },
+  {
+    "operation": "user.send_actions",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "actions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "client_id": {"type": "str", "value": "client_id é&1"},
+      "redirect_uri": {"type": "str", "value": "redirect_uri é&1"},
+      "lifespan": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/execute-actions-email",
+    "query": [["client_id", "client_id é&1"], ["redirect_uri", "redirect_uri é&1"], ["lifespan", "7"]],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "user.logout",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "POST",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/logout",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "user.groups",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/groups",
+    "query": [["max", "1"]]
+  },
+  {
+    "operation": "group.add_user",
+    "fields": {"user": {"type": "str", "value": "user é&1"}, "groupId": {"type": "str", "value": "groupId é&1"}},
+    "method": "PUT",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/groups/groupId%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "group.remove_user",
+    "fields": {"user": {"type": "str", "value": "user é&1"}, "groupId": {"type": "str", "value": "groupId é&1"}},
+    "method": "DELETE",
+    "path": "/admin/realms/realm/users/user%20%C3%A9%261/groups/groupId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "group.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/admin/realms/realm/groups",
+    "query": [["search", "search é&1"], ["max", "1"]]
+  },
+  {
+    "operation": "group.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/admin/realms/realm/groups",
+    "query": [],
+    "body": {"name": "name é&1", "attributes": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "role.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/admin/realms/realm/roles",
+    "query": [["search", "search é&1"], ["max", "1"]]
+  }
+]

@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "id": "quay",
+  "name": "Quay",
+  "info": "Works with the repositories and the tags of Quay.\n\nMake an OAuth application in your organization, then \"Generate Token\". The API does not accept the token of a robot account.",
+  "source": [
+    {"url": "https://quay.io/api/v1/discovery", "license": "Red Hat terms, https://www.redhat.com/en/about/terms-use"},
+    {"url": "https://docs.quay.io/api/", "license": "Red Hat terms, https://www.redhat.com/en/about/terms-use"}
+  ],
+  "hosts": ["quay.io"],
+  "baseUrl": "https://quay.io/api/v1",
+  "color": "#f3b5bb",
+  "icon": "batch.svg",
+  "logins": [{"type": "bearer", "label": "OAuth access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "repository.list",
+      "name": "List the repositories",
+      "method": "GET",
+      "path": "/repository",
+      "info": "One page. For the next one, give `payload.next_page`.",
+      "fields": [
+        {"name": "namespace", "label": "Organization or user", "in": "query"},
+        {"name": "public", "label": "Also the public ones", "in": "query", "type": "boolean"},
+        {"name": "starred", "label": "Your favorites only", "in": "query", "type": "boolean"},
+        {"name": "last_modified", "label": "Also give the time of the last change", "in": "query", "type": "boolean"},
+        {"name": "next_page", "label": "Next page", "in": "query"}
+      ]
+    },
+    {
+      "id": "repository.get",
+      "name": "Get a repository",
+      "method": "GET",
+      "path": "/repository/{repository}",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "includeTags", "label": "Also give the tags", "in": "query", "type": "boolean"},
+        {"name": "includeStats", "label": "Also give the statistics", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "repository.create",
+      "name": "Create a repository",
+      "method": "POST",
+      "path": "/repository",
+      "fields": [
+        {"name": "namespace", "label": "Organization or user", "in": "body"},
+        {"name": "repository", "label": "Name", "in": "body", "required": true},
+        {"name": "visibility", "label": "Visibility", "in": "body", "required": true, "options": ["public", "private"]},
+        {"name": "description", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "repository.update",
+      "name": "Change the text of a repository",
+      "method": "PUT",
+      "path": "/repository/{repository}",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "description", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "repository.delete",
+      "name": "Delete a repository",
+      "method": "DELETE",
+      "path": "/repository/{repository}",
+      "fields": [{"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true}]
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags of a repository",
+      "method": "GET",
+      "path": "/repository/{repository}/tag/",
+      "info": "One page. `payload.has_additional` says if there is a next one.",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "onlyActiveTags", "label": "The active tags only", "in": "query", "type": "boolean"},
+        {"name": "filter_tag_name", "label": "Filter", "in": "query", "placeholder": "like:v1"},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "limit", "label": "Tags for each page", "in": "query", "type": "number", "placeholder": "100"}
+      ]
+    },
+    {
+      "id": "tag.update",
+      "name": "Move a tag or change its end",
+      "method": "PUT",
+      "path": "/repository/{repository}/tag/{tag}",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "tag", "label": "Tag", "in": "path", "required": true},
+        {"name": "manifest_digest", "label": "Digest of the image", "in": "body", "placeholder": "sha256:..."},
+        {"name": "expiration", "label": "End in Unix time", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "tag.delete",
+      "name": "Delete a tag",
+      "method": "DELETE",
+      "path": "/repository/{repository}/tag/{tag}",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "tag", "label": "Tag", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "image.security",
+      "name": "Get the vulnerabilities of an image",
+      "method": "GET",
+      "path": "/repository/{repository}/manifest/{manifestref}/security",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "manifestref", "label": "Digest of the image", "in": "path", "required": true, "placeholder": "sha256:..."},
+        {"name": "vulnerabilities", "label": "Also give the vulnerabilities", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "build.start",
+      "name": "Build an image",
+      "method": "POST",
+      "path": "/repository/{repository}/build/",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "archive_url", "label": "Address of the archive", "in": "body"},
+        {"name": "dockerfile_path", "label": "Path of the Dockerfile", "in": "body"},
+        {"name": "context", "label": "Path of the context", "in": "body"},
+        {"name": "docker_tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"latest\"]"}
+      ]
+    },
+    {
+      "id": "build.list",
+      "name": "List the builds",
+      "method": "GET",
+      "path": "/repository/{repository}/build/",
+      "fields": [
+        {"name": "repository", "label": "Repository", "in": "path", "required": true, "placeholder": "my-org/app", "slashes": true},
+        {"name": "limit", "label": "Maximum number of builds", "in": "query", "type": "number"}
+      ]
+    },
+    {"id": "user.me", "name": "Get your user", "method": "GET", "path": "/user/", "fields": []}
+  ]
+}

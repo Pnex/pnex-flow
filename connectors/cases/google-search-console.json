@@ -1,0 +1,92 @@
+[
+  {
+    "operation": "search.query",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "startDate": {"type": "str", "value": "startDate é&1"},
+      "endDate": {"type": "str", "value": "endDate é&1"},
+      "dimensions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "dimensionFilterGroups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "type": {"type": "str", "value": "WEB"},
+      "aggregationType": {"type": "str", "value": "AUTO"},
+      "dataState": {"type": "str", "value": "DATA_STATE_UNSPECIFIED"}
+    },
+    "method": "POST",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261/searchAnalytics/query",
+    "query": [],
+    "body": {
+      "startDate": "startDate é&1",
+      "endDate": "endDate é&1",
+      "dimensions": ["é", {"a": 1}],
+      "dimensionFilterGroups": ["é", {"a": 1}],
+      "type": "WEB",
+      "aggregationType": "AUTO",
+      "dataState": "DATA_STATE_UNSPECIFIED",
+      "rowLimit": 1
+    }
+  },
+  {
+    "operation": "page.inspect",
+    "fields": {
+      "siteUrl": {"type": "str", "value": "siteUrl é&1"},
+      "inspectionUrl": {"type": "str", "value": "inspectionUrl é&1"},
+      "languageCode": {"type": "str", "value": "languageCode é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/urlInspection/index:inspect",
+    "query": [],
+    "body": {"siteUrl": "siteUrl é&1", "inspectionUrl": "inspectionUrl é&1", "languageCode": "languageCode é&1"}
+  },
+  {"operation": "site.list", "fields": {}, "method": "GET", "path": "/webmasters/v3/sites", "query": []},
+  {
+    "operation": "site.get",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "site.add",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "PUT",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "site.remove",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "DELETE",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "sitemap.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261/sitemaps",
+    "query": []
+  },
+  {
+    "operation": "sitemap.submit",
+    "fields": {"site": {"type": "str", "value": "site é&1"}, "sitemap": {"type": "str", "value": "sitemap é&1"}},
+    "method": "PUT",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261/sitemaps/sitemap%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "sitemap.get",
+    "fields": {"site": {"type": "str", "value": "site é&1"}, "sitemap": {"type": "str", "value": "sitemap é&1"}},
+    "method": "GET",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261/sitemaps/sitemap%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "sitemap.delete",
+    "fields": {"site": {"type": "str", "value": "site é&1"}, "sitemap": {"type": "str", "value": "sitemap é&1"}},
+    "method": "DELETE",
+    "path": "/webmasters/v3/sites/site%20%C3%A9%261/sitemaps/sitemap%20%C3%A9%261",
+    "query": []
+  }
+]

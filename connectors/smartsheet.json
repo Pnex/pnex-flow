@@ -1,0 +1,209 @@
+{
+  "format": 1,
+  "id": "smartsheet",
+  "name": "Smartsheet",
+  "info": "Works with the sheets, the rows and the comments of Smartsheet.\n\nMake the access token in \"Apps & Integrations > API access\". A cell has the id of its column: \"Get a sheet\" gives them.",
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/2.0",
+  "settings": [
+    {
+      "name": "host",
+      "label": "Region",
+      "options": ["api.smartsheet.com", "api.smartsheet.eu", "api.smartsheet.au"],
+      "default": "api.smartsheet.com"
+    }
+  ],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://developers.smartsheet.com/_spec/api/smartsheet/openapi.json",
+      "license": "Smartsheet developer agreement, https://www.smartsheet.com/legal/developer-program-agreement"
+    }
+  ],
+  "operations": [
+    {
+      "id": "sheet.list",
+      "name": "List the sheets",
+      "method": "GET",
+      "path": "/sheets",
+      "fields": [{"name": "modifiedSince", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}],
+      "query": {"includeAll": "true"},
+      "result": "data"
+    },
+    {
+      "id": "sheet.get",
+      "name": "Get a sheet with its rows",
+      "method": "GET",
+      "path": "/sheets/{sheet}",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {"name": "rowsModifiedSince", "label": "Rows changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "columnIds", "label": "Column ids", "in": "query"},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "pageSize", "label": "Rows for each page", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "sheet.create",
+      "name": "Create a sheet",
+      "method": "POST",
+      "path": "/sheets",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "columns",
+          "label": "Columns",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"title\":\"Task\",\"type\":\"TEXT_NUMBER\",\"primary\":true}]"
+        }
+      ],
+      "result": "result"
+    },
+    {
+      "id": "sheet.delete",
+      "name": "Delete a sheet",
+      "method": "DELETE",
+      "path": "/sheets/{sheet}",
+      "fields": [{"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "row.get",
+      "name": "Get a row",
+      "method": "GET",
+      "path": "/sheets/{sheet}/rows/{row}",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "include",
+          "label": "Also give",
+          "in": "query",
+          "options": [
+            "attachments",
+            "columns",
+            "columnType",
+            "discussions",
+            "filters",
+            "format",
+            "objectValue",
+            "proofs",
+            "rowPermalink",
+            "writerInfo"
+          ],
+          "placeholder": "columns"
+        }
+      ]
+    },
+    {
+      "id": "row.create",
+      "name": "Add rows",
+      "method": "POST",
+      "path": "/sheets/{sheet}/rows",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "rows",
+          "label": "Rows",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"toBottom\":true,\"cells\":[{\"columnId\":7960873114331012,\"value\":\"Call Ann\"}]}]"
+        }
+      ],
+      "result": "result"
+    },
+    {
+      "id": "row.update",
+      "name": "Update rows",
+      "method": "PUT",
+      "path": "/sheets/{sheet}/rows",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "rows",
+          "label": "Rows",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"id\":6572427401553796,\"cells\":[{\"columnId\":7518312134403972,\"value\":\"Done\"}]}]"
+        }
+      ],
+      "result": "result"
+    },
+    {
+      "id": "row.delete",
+      "name": "Delete rows",
+      "method": "DELETE",
+      "path": "/sheets/{sheet}/rows",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {"name": "ids", "label": "Row ids", "in": "query", "required": true, "placeholder": "1,2"},
+        {"name": "ignoreRowsNotFound", "label": "Accept ids that do not exist", "in": "query", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "column.list",
+      "name": "List the columns of a sheet",
+      "method": "GET",
+      "path": "/sheets/{sheet}/columns",
+      "fields": [{"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true}],
+      "query": {"includeAll": "true"},
+      "result": "data"
+    },
+    {
+      "id": "comment.create",
+      "name": "Start a discussion on a row",
+      "method": "POST",
+      "path": "/sheets/{sheet}/rows/{row}/discussions",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "type": "number", "required": true},
+        {"name": "comment_text", "label": "Text", "in": "body", "key": "comment.text", "required": true}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "comment.list",
+      "name": "List the discussions of a row",
+      "method": "GET",
+      "path": "/sheets/{sheet}/rows/{row}/discussions",
+      "fields": [
+        {"name": "sheet", "label": "Sheet id", "in": "path", "type": "number", "required": true},
+        {"name": "row", "label": "Row id", "in": "path", "type": "number", "required": true},
+        {"name": "include", "label": "Also give", "in": "query", "options": ["attachments", "comments"], "placeholder": "comments"}
+      ],
+      "query": {"includeAll": "true"},
+      "result": "data"
+    },
+    {
+      "id": "content.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true},
+        {"name": "scopes", "label": "Only in", "in": "query", "placeholder": "sheetNames"},
+        {"name": "modifiedSince", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "report.get",
+      "name": "Get a report with its rows",
+      "method": "GET",
+      "path": "/reports/{reportId}",
+      "fields": [
+        {"name": "reportId", "label": "Report id", "in": "path", "type": "number", "required": true},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "pageSize", "label": "Rows for each page", "in": "query", "type": "number"}
+      ]
+    },
+    {"id": "user.me", "name": "Get your user", "method": "GET", "path": "/users/me", "fields": []}
+  ]
+}

@@ -1,0 +1,80 @@
+id: aws-dynamodb
+name: Amazon DynamoDB
+info: |-
+  Reads and writes the items of Amazon DynamoDB.
+
+  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `dynamodb:PutItem`. Each value has its DynamoDB type: `{"id":{"S":"42"},"count":{"N":"3"}}`.
+source:
+  - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/dynamodb/service/2012-08-10/dynamodb-2012-08-10.json", license: Apache-2.0}
+  - {url: "https://docs.aws.amazon.com/general/latest/gr/ddb.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Operations_Amazon_DynamoDB.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.LowLevelAPI.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+settings:
+  - {name: region, label: Region, default: us-east-1, options: [us-east-1, us-east-2, us-west-1, us-west-2, af-south-1, ap-east-1, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, il-central-1, me-central-1, me-south-1, mx-central-1, sa-east-1, sa-west-1]}
+hosts: ["dynamodb.{region}.amazonaws.com"]
+baseUrl: "https://dynamodb.{region}.amazonaws.com"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: aws, label: Secret access key, userLabel: Access key id, service: dynamodb, region: "{region}"}
+errors: {message: message}
+operations:
+  - item.put: POST /
+    name: Create or replace an item
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.PutItem}
+    fields: {TableName: Table*, Item: 'Item* <json> ({"id":{"S":"42"},"state":{"S":"open"}})', ConditionExpression: Condition (attribute_not_exists(id)), ExpressionAttributeNames: 'Names <json> ({"#s":"state"})', ExpressionAttributeValues: 'Values <json> ({":s":{"S":"open"}})', ReturnValues: {label: Item in the response, options: [NONE, ALL_OLD]}}
+  - item.get: POST /
+    name: Get an item
+    info: 'Without an item, the response has no `Item`.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.GetItem}
+    fields: {TableName: Table*, Key: 'Key* <json> ({"id":{"S":"42"}})', ConsistentRead: Read the last version <boolean>, ProjectionExpression: "Attributes (id, state)", ExpressionAttributeNames: 'Names <json> ({"#s":"state"})'}
+  - item.update: POST /
+    name: Update an item
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.UpdateItem}
+    fields: {TableName: Table*, Key: 'Key* <json> ({"id":{"S":"42"}})', UpdateExpression: "Update (SET #s = :s)", ExpressionAttributeNames: 'Names <json> ({"#s":"state"})', ExpressionAttributeValues: 'Values <json> ({":s":{"S":"open"}})', ConditionExpression: Condition, ReturnValues: {label: Item in the response, options: [NONE, ALL_OLD, UPDATED_OLD, ALL_NEW, UPDATED_NEW]}}
+  - item.delete: POST /
+    name: Delete an item
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.DeleteItem}
+    fields: {TableName: Table*, Key: 'Key* <json> ({"id":{"S":"42"}})', ConditionExpression: Condition, ExpressionAttributeNames: 'Names <json> ({"#s":"state"})', ExpressionAttributeValues: 'Values <json> ({":s":{"S":"open"}})', ReturnValues: {label: Item in the response, options: [NONE, ALL_OLD]}}
+  - item.query: POST /
+    name: Search items with their key
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.Query}
+    fields: {TableName: Table*, KeyConditionExpression: "Key condition* (id = :id)", ExpressionAttributeValues: 'Values <json> ({":id":{"S":"42"}})', ExpressionAttributeNames: 'Names <json> ({"#s":"state"})', FilterExpression: Filter, IndexName: Index, ScanIndexForward: In ascending order <boolean>, ProjectionExpression: Attributes}
+    result: Items
+    pagination: {next: {cursor: {param: ExclusiveStartKey, path: LastEvaluatedKey}}, sizeParam: Limit, maxSize: 1000}
+  - item.scan: POST /
+    name: Read all the items of a table
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.Scan}
+    fields: {TableName: Table*, FilterExpression: "Filter (#s = :s)", ExpressionAttributeNames: 'Names <json> ({"#s":"state"})', ExpressionAttributeValues: 'Values <json> ({":s":{"S":"open"}})', IndexName: Index, ProjectionExpression: Attributes}
+    result: Items
+    pagination: {next: {cursor: {param: ExclusiveStartKey, path: LastEvaluatedKey}}, sizeParam: Limit, maxSize: 1000}
+  - item.batch_get: POST /
+    name: Get 100 items maximum
+    info: '`UnprocessedKeys` has the items that you must read again.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.BatchGetItem}
+    fields: {RequestItems: 'Items* <json> ({"orders":{"Keys":[{"id":{"S":"42"}}]}})'}
+  - item.batch_write: POST /
+    name: Write or delete 25 items maximum
+    info: '`UnprocessedItems` has the changes that you must send again.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.BatchWriteItem}
+    fields: {RequestItems: 'Changes* <json> ({"orders":[{"PutRequest":{"Item":{"id":{"S":"42"}}}}]})'}
+  - item.transact: POST /
+    name: Write items in one transaction
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.TransactWriteItems}
+    fields: {TransactItems: 'Changes* <json> ([{"Put":{"TableName":"orders","Item":{"id":{"S":"42"}}}}])', ClientRequestToken: Idempotency key}
+  - statement.run: POST /
+    name: Run a PartiQL statement
+    info: 'One page. `NextToken` gives the next one.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.ExecuteStatement}
+    fields: {Statement: 'Statement* (SELECT * FROM "orders" WHERE id = ?)', Parameters: 'Parameters <json> ([{"S":"42"}])', ConsistentRead: Read the last version <boolean>, Limit: Maximum number of items to read <number>, NextToken: Token of the next page}
+  - table.list: POST /
+    name: List the tables
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.ListTables}
+    result: TableNames
+    pagination: {next: {cursor: {param: ExclusiveStartTableName, path: LastEvaluatedTableName}}, sizeParam: Limit, maxSize: 100}
+    body: {}
+  - table.get: POST /
+    name: Get the properties of a table
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: DynamoDB_20120810.DescribeTable}
+    fields: {TableName: Table*}
+    result: Table

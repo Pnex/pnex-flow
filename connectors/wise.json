@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "wise",
+  "name": "Wise",
+  "info": "Makes quotes, recipients and transfers with a Wise business account, and reads its balances.\n\nMake the token in the settings of the account: \"Accounting integrations > Developer tools > API tokens\". Outside the US, Canada, Australia, New Zealand, Singapore and Malaysia, such a token cannot fund a transfer: a person does it in Wise.",
+  "source": [
+    {"url": "https://docs.wise.com/_bundle/api-reference/@latest/index.yaml", "license": "Wise Platform, https://wise.com/platform/"},
+    {
+      "url": "https://docs.wise.com/guides/developer/auth-and-security/personal-api-token",
+      "license": "Wise Platform, https://wise.com/platform/"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/2026Q4",
+  "settings": [{"name": "host", "label": "Environment", "default": "api.wise.com", "options": ["api.wise.com", "api.wise-sandbox.com"]}],
+  "color": "#c8e6c0",
+  "icon": "link-out.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "errors.0.message"},
+  "operations": [
+    {"id": "profile.list", "name": "List the profiles", "method": "GET", "path": "/profiles", "fields": []},
+    {
+      "id": "rate.get",
+      "name": "Get the exchange rates",
+      "method": "GET",
+      "path": "/rates",
+      "fields": [
+        {"name": "source", "label": "From the currency", "in": "query", "placeholder": "GBP"},
+        {"name": "target", "label": "To the currency", "in": "query", "placeholder": "EUR"},
+        {"name": "time", "label": "Time", "in": "query", "placeholder": "2026-01-31T14:00:00"},
+        {"name": "from", "label": "From the time", "in": "query"},
+        {"name": "to", "label": "Until the time", "in": "query"},
+        {"name": "group", "label": "Interval", "in": "query", "options": ["day", "hour", "minute"]}
+      ]
+    },
+    {
+      "id": "quote.create",
+      "name": "Create a quote",
+      "method": "POST",
+      "path": "/profiles/{profile}/quotes",
+      "info": "Give one of the two amounts. The rate stays the same for 30 minutes.",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "path", "type": "number", "required": true},
+        {"name": "sourceCurrency", "label": "From the currency", "in": "body", "required": true, "placeholder": "GBP"},
+        {"name": "targetCurrency", "label": "To the currency", "in": "body", "required": true, "placeholder": "EUR"},
+        {"name": "sourceAmount", "label": "Amount to send", "in": "body", "type": "number"},
+        {"name": "targetAmount", "label": "Amount to receive", "in": "body", "type": "number"},
+        {"name": "targetAccount", "label": "Recipient id", "in": "body", "type": "number"},
+        {"name": "payOut", "label": "Payment method", "in": "body", "placeholder": "BANK_TRANSFER"}
+      ]
+    },
+    {
+      "id": "quote.get",
+      "name": "Get a quote",
+      "method": "GET",
+      "path": "/profiles/{profile}/quotes/{quote}",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "path", "type": "number", "required": true},
+        {"name": "quote", "label": "Quote id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "recipient.create",
+      "name": "Create a recipient",
+      "method": "POST",
+      "path": "/accounts",
+      "fields": [
+        {"name": "currency", "label": "Currency", "in": "body", "required": true, "placeholder": "EUR"},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "placeholder": "iban"},
+        {"name": "profile", "label": "Profile id", "in": "body", "type": "number"},
+        {"name": "accountHolderName", "label": "Name of the holder", "in": "body", "required": true},
+        {"name": "ownedByCustomer", "label": "Account of the profile itself", "in": "body", "type": "boolean"},
+        {
+          "name": "details",
+          "label": "Details",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"legalType\":\"PRIVATE\",\"IBAN\":\"DE89370400440532013000\"}"
+        }
+      ]
+    },
+    {
+      "id": "recipient.get",
+      "name": "Get a recipient",
+      "method": "GET",
+      "path": "/accounts/{recipient}",
+      "fields": [{"name": "recipient", "label": "Recipient id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "recipient.delete",
+      "name": "Deactivate a recipient",
+      "method": "DELETE",
+      "path": "/accounts/{recipient}",
+      "fields": [{"name": "recipient", "label": "Recipient id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "recipient.list",
+      "name": "List the recipients",
+      "method": "GET",
+      "path": "/accounts",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "query", "key": "profileId", "type": "number"},
+        {"name": "currency", "label": "Currency", "in": "query"},
+        {"name": "active", "label": "Active recipients", "in": "query", "type": "boolean"}
+      ],
+      "result": "content",
+      "pagination": {"next": {"cursor": {"param": "seekPosition", "path": "seekPositionForNext"}}, "sizeParam": "size", "maxSize": 20}
+    },
+    {
+      "id": "transfer.create",
+      "name": "Create a transfer",
+      "method": "POST",
+      "path": "/transfers",
+      "info": "The transaction id is a new UUID. With the same UUID, Wise does not make a second transfer.",
+      "fields": [
+        {"name": "targetAccount", "label": "Recipient id", "in": "body", "type": "number", "required": true},
+        {"name": "quoteUuid", "label": "Quote id", "in": "body", "required": true},
+        {"name": "customerTransactionId", "label": "Transaction id", "in": "body", "required": true},
+        {"name": "details_reference", "label": "Reference", "in": "body", "key": "details.reference"},
+        {"name": "details_transferPurpose", "label": "Purpose", "in": "body", "key": "details.transferPurpose"},
+        {"name": "details_sourceOfFunds", "label": "Source of the money", "in": "body", "key": "details.sourceOfFunds"},
+        {"name": "sourceAccount", "label": "Recipient id for a refund", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "transfer.fund",
+      "name": "Fund a transfer from the balance",
+      "method": "POST",
+      "path": "/profiles/{profile}/transfers/{transfer}/payments",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "path", "type": "number", "required": true},
+        {"name": "transfer", "label": "Transfer id", "in": "path", "type": "number", "required": true}
+      ],
+      "body": {"type": "BALANCE"}
+    },
+    {
+      "id": "transfer.get",
+      "name": "Get a transfer",
+      "method": "GET",
+      "path": "/transfers/{transfer}",
+      "fields": [{"name": "transfer", "label": "Transfer id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "transfer.cancel",
+      "name": "Cancel a transfer",
+      "method": "PUT",
+      "path": "/transfers/{transfer}/cancel",
+      "fields": [{"name": "transfer", "label": "Transfer id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "transfer.list",
+      "name": "List the transfers",
+      "method": "GET",
+      "path": "/transfers",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "query", "type": "number"},
+        {"name": "status", "label": "Status", "in": "query", "placeholder": "funds_converted"},
+        {"name": "sourceCurrency", "label": "From the currency", "in": "query"},
+        {"name": "targetCurrency", "label": "To the currency", "in": "query"},
+        {"name": "createdDateStart", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "createdDateEnd", "label": "Before", "in": "query"}
+      ],
+      "pagination": {"next": {"offset": {"param": "offset"}}}
+    },
+    {
+      "id": "balance.list",
+      "name": "List the balances",
+      "method": "GET",
+      "path": "/profiles/{profile}/balances",
+      "fields": [{"name": "profile", "label": "Profile id", "in": "path", "type": "number", "required": true}],
+      "query": {"types": "STANDARD,SAVINGS"}
+    },
+    {
+      "id": "activity.list",
+      "name": "List the activities",
+      "method": "GET",
+      "path": "/profiles/{profile}/activities",
+      "fields": [
+        {"name": "profile", "label": "Profile id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "query",
+          "options": ["REQUIRES_ATTENTION", "IN_PROGRESS", "UPCOMING", "COMPLETED", "CANCELLED"]
+        },
+        {"name": "since", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "until", "label": "Before", "in": "query"}
+      ],
+      "result": "activities",
+      "pagination": {"next": {"cursor": {"param": "nextCursor", "path": "cursor"}}, "sizeParam": "size", "maxSize": 100}
+    }
+  ]
+}

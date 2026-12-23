@@ -1,0 +1,179 @@
+[
+  {"operation": "profile.list", "fields": {}, "method": "GET", "path": "/2026Q4/profiles", "query": []},
+  {
+    "operation": "rate.get",
+    "fields": {
+      "source": {"type": "str", "value": "source é&1"},
+      "target": {"type": "str", "value": "target é&1"},
+      "time": {"type": "str", "value": "time é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "group": {"type": "str", "value": "day"}
+    },
+    "method": "GET",
+    "path": "/2026Q4/rates",
+    "query": [["source", "source é&1"], ["target", "target é&1"], ["time", "time é&1"], ["from", "from é&1"], ["to", "to é&1"], ["group", "day"]]
+  },
+  {
+    "operation": "quote.create",
+    "fields": {
+      "profile": {"type": "num", "value": "7"},
+      "sourceCurrency": {"type": "str", "value": "sourceCurrency é&1"},
+      "targetCurrency": {"type": "str", "value": "targetCurrency é&1"},
+      "sourceAmount": {"type": "num", "value": "7"},
+      "targetAmount": {"type": "num", "value": "7"},
+      "targetAccount": {"type": "num", "value": "7"},
+      "payOut": {"type": "str", "value": "payOut é&1"}
+    },
+    "method": "POST",
+    "path": "/2026Q4/profiles/7/quotes",
+    "query": [],
+    "body": {
+      "sourceCurrency": "sourceCurrency é&1",
+      "targetCurrency": "targetCurrency é&1",
+      "sourceAmount": 7,
+      "targetAmount": 7,
+      "targetAccount": 7,
+      "payOut": "payOut é&1"
+    }
+  },
+  {
+    "operation": "quote.get",
+    "fields": {"profile": {"type": "num", "value": "7"}, "quote": {"type": "str", "value": "quote é&1"}},
+    "method": "GET",
+    "path": "/2026Q4/profiles/7/quotes/quote%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "recipient.create",
+    "fields": {
+      "currency": {"type": "str", "value": "currency é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "profile": {"type": "num", "value": "7"},
+      "accountHolderName": {"type": "str", "value": "accountHolderName é&1"},
+      "ownedByCustomer": {"type": "bool", "value": "true"},
+      "details": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/2026Q4/accounts",
+    "query": [],
+    "body": {
+      "currency": "currency é&1",
+      "type": "type é&1",
+      "profile": 7,
+      "accountHolderName": "accountHolderName é&1",
+      "ownedByCustomer": true,
+      "details": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "recipient.get",
+    "fields": {"recipient": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/2026Q4/accounts/7",
+    "query": []
+  },
+  {
+    "operation": "recipient.delete",
+    "fields": {"recipient": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/2026Q4/accounts/7",
+    "query": []
+  },
+  {
+    "operation": "recipient.list",
+    "fields": {
+      "profile": {"type": "num", "value": "7"},
+      "currency": {"type": "str", "value": "currency é&1"},
+      "active": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/2026Q4/accounts",
+    "query": [["profileId", "7"], ["currency", "currency é&1"], ["active", "true"], ["size", "1"]]
+  },
+  {
+    "operation": "transfer.create",
+    "fields": {
+      "targetAccount": {"type": "num", "value": "7"},
+      "quoteUuid": {"type": "str", "value": "quoteUuid é&1"},
+      "customerTransactionId": {"type": "str", "value": "customerTransactionId é&1"},
+      "details_reference": {"type": "str", "value": "details_reference é&1"},
+      "details_transferPurpose": {"type": "str", "value": "details_transferPurpose é&1"},
+      "details_sourceOfFunds": {"type": "str", "value": "details_sourceOfFunds é&1"},
+      "sourceAccount": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/2026Q4/transfers",
+    "query": [],
+    "body": {
+      "targetAccount": 7,
+      "quoteUuid": "quoteUuid é&1",
+      "customerTransactionId": "customerTransactionId é&1",
+      "details": {"reference": "details_reference é&1", "transferPurpose": "details_transferPurpose é&1", "sourceOfFunds": "details_sourceOfFunds é&1"},
+      "sourceAccount": 7
+    }
+  },
+  {
+    "operation": "transfer.fund",
+    "fields": {"profile": {"type": "num", "value": "7"}, "transfer": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/2026Q4/profiles/7/transfers/7/payments",
+    "query": [],
+    "body": {"type": "BALANCE"}
+  },
+  {
+    "operation": "transfer.get",
+    "fields": {"transfer": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/2026Q4/transfers/7",
+    "query": []
+  },
+  {
+    "operation": "transfer.cancel",
+    "fields": {"transfer": {"type": "num", "value": "7"}},
+    "method": "PUT",
+    "path": "/2026Q4/transfers/7/cancel",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "transfer.list",
+    "fields": {
+      "profile": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "status é&1"},
+      "sourceCurrency": {"type": "str", "value": "sourceCurrency é&1"},
+      "targetCurrency": {"type": "str", "value": "targetCurrency é&1"},
+      "createdDateStart": {"type": "str", "value": "createdDateStart é&1"},
+      "createdDateEnd": {"type": "str", "value": "createdDateEnd é&1"}
+    },
+    "method": "GET",
+    "path": "/2026Q4/transfers",
+    "query": [
+      ["profile", "7"],
+      ["status", "status é&1"],
+      ["sourceCurrency", "sourceCurrency é&1"],
+      ["targetCurrency", "targetCurrency é&1"],
+      ["createdDateStart", "createdDateStart é&1"],
+      ["createdDateEnd", "createdDateEnd é&1"]
+    ]
+  },
+  {
+    "operation": "balance.list",
+    "fields": {"profile": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/2026Q4/profiles/7/balances",
+    "query": [["types", "STANDARD,SAVINGS"]]
+  },
+  {
+    "operation": "activity.list",
+    "fields": {
+      "profile": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "REQUIRES_ATTENTION"},
+      "since": {"type": "str", "value": "since é&1"},
+      "until": {"type": "str", "value": "until é&1"}
+    },
+    "method": "GET",
+    "path": "/2026Q4/profiles/7/activities",
+    "query": [["status", "REQUIRES_ATTENTION"], ["since", "since é&1"], ["until", "until é&1"], ["size", "1"]]
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "sanity",
+  "name": "Sanity",
+  "info": "Works with the documents and the files of a Sanity dataset.\n\nMake an API token in \"sanity.io/manage\". To write, the token needs the Editor role.",
+  "source": [
+    {"url": "https://www.sanity.io/docs/http-reference/query", "license": "Sanity Terms, https://www.sanity.io/legal/tos"},
+    {"url": "https://www.sanity.io/docs/http-reference/doc", "license": "Sanity Terms, https://www.sanity.io/legal/tos"},
+    {"url": "https://www.sanity.io/docs/http-reference/mutation", "license": "Sanity Terms, https://www.sanity.io/legal/tos"},
+    {"url": "https://www.sanity.io/docs/http-reference/assets", "license": "Sanity Terms, https://www.sanity.io/legal/tos"},
+    {"url": "https://www.sanity.io/docs/http-reference/history", "license": "Sanity Terms, https://www.sanity.io/legal/tos"}
+  ],
+  "hosts": ["{project}.api.sanity.io"],
+  "baseUrl": "https://{project}.api.sanity.io/v2025-02-19",
+  "settings": [{"name": "project", "label": "Project id", "placeholder": "zp7mbokg"}],
+  "color": "#f3b5bb",
+  "icon": "template.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "error.description"},
+  "operations": [
+    {
+      "id": "document.query",
+      "name": "Find documents",
+      "method": "GET",
+      "path": "/data/query/{dataset}",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {"name": "query", "label": "GROQ query", "in": "query", "required": true, "placeholder": "*[_type == \"post\"][0...10]"},
+        {"name": "perspective", "label": "Perspective", "in": "query", "placeholder": "published"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "document.get",
+      "name": "Get documents",
+      "method": "GET",
+      "path": "/data/doc/{dataset}/{document}",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {"name": "document", "label": "Document ids, with a comma between them", "in": "path", "required": true}
+      ],
+      "result": "documents"
+    },
+    {
+      "id": "document.change",
+      "name": "Create, change or delete documents",
+      "method": "POST",
+      "path": "/data/mutate/{dataset}",
+      "info": "The changes are \"create\", \"createOrReplace\", \"createIfNotExists\", \"patch\" and \"delete\".",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {
+          "name": "mutations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"create\":{\"_type\":\"post\",\"title\":\"Hello\"}}]"
+        },
+        {"name": "returnIds", "label": "Give the ids", "in": "query", "type": "boolean"},
+        {"name": "returnDocuments", "label": "Give the documents", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "document.history",
+      "name": "Get an old version of a document",
+      "method": "GET",
+      "path": "/data/history/{dataset}/documents/{document}",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {"name": "document", "label": "Document id", "in": "path", "required": true},
+        {"name": "time", "label": "Time", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "revision", "label": "Revision", "in": "query"}
+      ],
+      "result": "documents"
+    },
+    {
+      "id": "image.upload",
+      "name": "Upload an image",
+      "method": "POST",
+      "path": "/assets/images/{dataset}",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true},
+        {
+          "name": "Content_Type",
+          "label": "Type of the file",
+          "in": "headers",
+          "key": "Content-Type",
+          "required": true,
+          "placeholder": "image/png"
+        },
+        {"name": "filename", "label": "Name of the file", "in": "query", "placeholder": "photo.png"},
+        {"name": "title", "label": "Title", "in": "query"},
+        {"name": "description", "label": "Description", "in": "query"}
+      ],
+      "result": "document"
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/assets/files/{dataset}",
+      "fields": [
+        {"name": "dataset", "label": "Dataset", "in": "path", "required": true, "default": "production"},
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true},
+        {
+          "name": "Content_Type",
+          "label": "Type of the file",
+          "in": "headers",
+          "key": "Content-Type",
+          "required": true,
+          "placeholder": "application/pdf"
+        },
+        {"name": "filename", "label": "Name of the file", "in": "query", "placeholder": "photo.png"},
+        {"name": "title", "label": "Title", "in": "query"},
+        {"name": "description", "label": "Description", "in": "query"}
+      ],
+      "result": "document"
+    }
+  ]
+}

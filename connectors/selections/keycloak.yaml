@@ -1,0 +1,75 @@
+id: keycloak
+name: Keycloak
+info: |-
+  Works with the users, the groups and the roles of a Keycloak realm.
+
+  Make a confidential client in the realm, turn on "Service accounts roles", and give its service account the roles `view-users`, `query-groups`, `view-realm` and `manage-users` of `realm-management`.
+spec:
+  url: https://www.keycloak.org/docs-api/latest/rest-api/openapi.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://www.keycloak.org/docs/latest/server_admin/index.html", license: Apache-2.0}
+settings:
+  - {name: server, label: Server, placeholder: "https://sso.example.com", server: true}
+  - {name: realm, label: Realm, placeholder: my-company}
+hosts: ["{server}"]
+baseUrl: "{server}/admin/realms/{realm}"
+color: "#d5d8dc"
+icon: user.svg
+logins:
+  - {type: client, label: Client with a service account, tokenUrl: "{server}/realms/{realm}/protocol/openid-connect/token", scopes: []}
+errors: {message: errorMessage}
+pagination: {next: {offset: {param: first}}, sizeParam: max, maxSize: 100}
+operations:
+  - user.create: POST /admin/realms/{realm}/users
+    name: Create a user
+    info: The response has no body. Find the user to know its id.
+    fields: {username: User name*, email: Email, firstName: First name, lastName: Last name, enabled: Active, emailVerified: The email is verified, credentials: 'Credentials ([{"type":"password","value":"...","temporary":true}])', groups: 'Groups (["/sales"])', attributes: 'Attributes ({"team":["sales"]})', requiredActions: 'Required actions (["UPDATE_PASSWORD"])'}
+  - user.get: GET /admin/realms/{realm}/users/{user-id}
+    name: Get a user
+    fields: {user-id: &u {label: User id, name: user}}
+  - user.update: PUT /admin/realms/{realm}/users/{user-id}
+    name: Update a user
+    fields: {user-id: *u, email: Email, firstName: First name, lastName: Last name, enabled: Active, emailVerified: The email is verified, attributes: 'Attributes ({"team":["sales"]})', requiredActions: 'Required actions (["UPDATE_PASSWORD"])'}
+  - user.delete: DELETE /admin/realms/{realm}/users/{user-id}
+    name: Delete a user
+    fields: {user-id: *u}
+  - user.list: GET /admin/realms/{realm}/users
+    name: List the users
+    fields: {search: "Part of a name or an email", username: User name, email: Email, enabled: Active, exact: The full name or email only, q: "Attributes (team:sales)"}
+    list: true
+  - user.count: GET /admin/realms/{realm}/users/count
+    name: Count the users
+    fields: {search: "Part of a name or an email", enabled: Active}
+  - user.password: PUT /admin/realms/{realm}/users/{user-id}/reset-password
+    name: Set the password of a user
+    fields: {user-id: *u, value: New password*, temporary: The user must change it}
+    body: {type: password}
+  - user.send_actions: PUT /admin/realms/{realm}/users/{user-id}/execute-actions-email
+    name: Ask a user by email to do actions
+    fields: {user-id: *u, actions: 'Actions* <json> @content (["VERIFY_EMAIL","UPDATE_PASSWORD"])', client_id: Client id, redirect_uri: Return address, lifespan: Life of the link in seconds}
+  - user.logout: POST /admin/realms/{realm}/users/{user-id}/logout
+    name: End the sessions of a user
+    fields: {user-id: *u}
+  - user.groups: GET /admin/realms/{realm}/users/{user-id}/groups
+    name: List the groups of a user
+    fields: {user-id: *u}
+    list: true
+  - group.add_user: PUT /admin/realms/{realm}/users/{user-id}/groups/{groupId}
+    name: Add a user to a group
+    fields: {user-id: *u, groupId: Group id}
+  - group.remove_user: DELETE /admin/realms/{realm}/users/{user-id}/groups/{groupId}
+    name: Remove a user from a group
+    fields: {user-id: *u, groupId: Group id}
+  - group.list: GET /admin/realms/{realm}/groups
+    name: List the groups
+    fields: {search: Part of the name}
+    list: true
+  - group.create: POST /admin/realms/{realm}/groups
+    name: Create a group
+    fields: {name: Name*, attributes: 'Attributes ({"region":["eu"]})'}
+  - role.list: GET /admin/realms/{realm}/roles
+    name: List the roles of the realm
+    fields: {search: Part of the name}
+    list: true

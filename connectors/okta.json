@@ -1,0 +1,197 @@
+{
+  "format": 1,
+  "id": "okta",
+  "name": "Okta",
+  "info": "Works with the users, the groups and the System Log of an Okta organization.\n\nThe domain is the address of the organization, for example `https://acme.okta.com`. An administrator makes the API token in \"Security > API > Tokens\".",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Okta domain", "placeholder": "https://acme.okta.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "user.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"Authorization": "SSWS {token}"}}],
+  "errors": {"message": "errorSummary"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/ec20a8e9f2f204912d9b0f03a866ea5d181e69d5/dist/current/management-minimal.yaml",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/api/v1/users",
+      "info": "Without a password, Okta sends an email to activate the account.",
+      "fields": [
+        {"name": "activate", "label": "Activate the account", "in": "query", "type": "boolean"},
+        {
+          "name": "profile",
+          "label": "Profile",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"firstName\":\"Ann\",\"lastName\":\"Doe\",\"email\":\"ann@example.com\",\"login\":\"ann@example.com\"}"
+        },
+        {"name": "credentials", "label": "Credentials", "in": "body", "type": "json", "placeholder": "{\"password\":{\"value\":\"...\"}}"},
+        {"name": "groupIds", "label": "Group ids", "in": "body", "type": "json", "placeholder": "[\"00g1\"]"}
+      ]
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "fields": [{"name": "id", "label": "User id or login", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.update",
+      "name": "Update a user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}",
+      "info": "The values that you do not give do not change.",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "profile", "label": "Profile", "in": "body", "type": "json", "placeholder": "{\"mobilePhone\":\"+33612345678\"}"},
+        {"name": "credentials", "label": "Credentials", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "user.delete",
+      "name": "Deactivate or delete a user",
+      "method": "DELETE",
+      "path": "/api/v1/users/{id}",
+      "info": "The first call deactivates an active user. The second one deletes the user, and nobody can restore it.",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "sendEmail", "label": "Send an email to the administrator", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "fields": [
+        {"name": "q", "label": "Start of a name or an email", "in": "query"},
+        {"name": "search", "label": "Search", "in": "query", "placeholder": "status eq \"ACTIVE\""},
+        {"name": "filter", "label": "Filter", "in": "query"},
+        {"name": "sortBy", "label": "Sort by", "in": "query", "placeholder": "profile.lastName"},
+        {"name": "sortOrder", "label": "Direction", "in": "query", "placeholder": "asc"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "user.groups",
+      "name": "List the groups of a user",
+      "method": "GET",
+      "path": "/api/v1/users/{id}/groups",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.activate",
+      "name": "Activate a user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/activate",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "sendEmail", "label": "Send an email to the user", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "user.suspend",
+      "name": "Suspend a user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/suspend",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.unsuspend",
+      "name": "Remove the suspension of a user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/unsuspend",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.reset_password",
+      "name": "Reset the password of a user",
+      "method": "POST",
+      "path": "/api/v1/users/{id}/lifecycle/reset_password",
+      "info": "Without the email, the result has the link to reset the password.",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "sendEmail", "label": "Send an email to the user", "in": "query", "type": "boolean", "required": true}
+      ]
+    },
+    {
+      "id": "group.list",
+      "name": "List the groups",
+      "method": "GET",
+      "path": "/api/v1/groups",
+      "fields": [
+        {"name": "q", "label": "Start of the name", "in": "query"},
+        {"name": "search", "label": "Search", "in": "query", "placeholder": "type eq \"OKTA_GROUP\""}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "group.create",
+      "name": "Create a group",
+      "method": "POST",
+      "path": "/api/v1/groups",
+      "fields": [
+        {
+          "name": "profile",
+          "label": "Profile",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Sales\",\"description\":\"All the sales team\"}"
+        }
+      ]
+    },
+    {
+      "id": "group.users",
+      "name": "List the users of a group",
+      "method": "GET",
+      "path": "/api/v1/groups/{groupId}/users",
+      "fields": [{"name": "groupId", "label": "Group id", "in": "path", "required": true}],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "group.add_user",
+      "name": "Add a user to a group",
+      "method": "PUT",
+      "path": "/api/v1/groups/{groupId}/users/{userId}",
+      "fields": [
+        {"name": "groupId", "label": "Group id", "in": "path", "required": true},
+        {"name": "userId", "label": "User id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "group.remove_user",
+      "name": "Remove a user from a group",
+      "method": "DELETE",
+      "path": "/api/v1/groups/{groupId}/users/{userId}",
+      "fields": [
+        {"name": "groupId", "label": "Group id", "in": "path", "required": true},
+        {"name": "userId", "label": "User id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "log.list",
+      "name": "List the events of the System Log",
+      "method": "GET",
+      "path": "/api/v1/logs",
+      "info": "Give an end time or a `limit`. Without an end time, Okta always gives one more page.",
+      "fields": [
+        {"name": "since", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "until", "label": "To", "in": "query", "required": true, "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "filter", "label": "Filter", "in": "query", "placeholder": "eventType eq \"user.session.start\""},
+        {"name": "q", "label": "Search text", "in": "query"},
+        {"name": "sortOrder", "label": "Direction", "in": "query", "options": ["ASCENDING", "DESCENDING"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 1000}
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "id": "freshdesk",
   "name": "Freshdesk",
   "info": "Works with the tickets and the contacts of Freshdesk.\n\nThe API key is in the profile settings. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).",
-  "source": [{"url": "https://developers.freshdesk.com/api/", "license": "Freshworks API Terms, https://www.freshworks.com/api-terms/"}],
+  "source": [{"url": "https://developers.freshdesk.com/api/", "license": "Freshworks Terms, https://www.freshworks.com/terms/"}],
   "hosts": ["{domain}.freshdesk.com"],
   "baseUrl": "https://{domain}.freshdesk.com/api/v2",
   "settings": [{"name": "domain", "label": "Name of the account", "placeholder": "my-company"}],

@@ -1,0 +1,107 @@
+id: activecampaign
+name: ActiveCampaign
+info: |-
+  Works with the contacts, the lists, the tags and the deals of ActiveCampaign.
+
+  "Settings > Developer" shows the API URL and the API key. The value of a deal is in cents.
+spec:
+  - {url: "https://developers.activecampaign.com/reference/create-a-new-contact", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/sync-a-contacts-data", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/get-contact", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/update-a-contact-new", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/delete-contact", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/list-all-contacts", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/update-list-status-for-contact", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/create-contact-tag", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/remove-a-contacts-tag", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/create-a-contact-note", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/retrieve-all-lists", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/create-a-new-tag", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/retrieve-all-tags", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/create-a-deal-new", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/update-a-deal-new", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/retrieve-a-deal", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+  - {url: "https://developers.activecampaign.com/reference/list-all-deals", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service", server: /api/3}
+documented: [limit, offset]
+source:
+  - {url: "https://developers.activecampaign.com/reference/pagination", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"}
+  - {url: "https://developers.activecampaign.com/reference/url", license: "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"}
+settings:
+  - {name: server, label: API URL, placeholder: "https://acme.api-us1.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/3"
+color: "#a9c8f5"
+icon: user.svg
+logins:
+  - {type: header, label: API key, values: {Api-Token: "{token}"}}
+errors: {message: errors.0.title}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - contact.create: POST /contacts
+    name: Create a contact
+    info: The service refuses an email that exists. "Create or update a contact" accepts it.
+    fields: &v {contact.email: Email*, contact.firstName: First name, contact.lastName: Last name, contact.phone: Phone, contact.fieldValues: 'Custom fields ([{"field":"1","value":"Gold"}])'}
+    result: contact
+  - contact.sync: POST /contact/sync
+    name: Create or update a contact
+    fields: *v
+    result: contact
+  - contact.get: GET /contacts/{id}
+    name: Get a contact
+    fields: {id: &c {label: Contact id, name: contact}}
+  - contact.update: PUT /contacts/{id}
+    name: Update a contact
+    fields: {id: *c, contact.email: Email, contact.firstName: First name, contact.lastName: Last name, contact.phone: Phone, contact.fieldValues: 'Custom fields ([{"field":"1","value":"Gold"}])'}
+    result: contact
+  - contact.delete: DELETE /contacts/{id}
+    name: Delete a contact
+    fields: {id: *c}
+  - contact.list: GET /contacts
+    name: List the contacts
+    fields: {email: Email, search: Search text, listid: List id, tagid: Tag id, "filters[created_after]": {label: Created after the day, name: created_after, placeholder: "2026-01-31"}, "filters[updated_after]": {label: Changed after the day, name: updated_after}}
+    list: contacts
+  - contact.subscribe: POST /contactLists
+    name: Add a contact to a list, or remove it
+    info: "The status 1 adds the contact. The status 2 removes it."
+    fields: {contactList.contact: Contact id* <number>, contactList.list: List id* <number>, contactList.status: Status* <number> (1)}
+    result: contactList
+  - contact.tag: POST /contactTags
+    name: Add a tag to a contact
+    info: '`payload.id` is the id to remove the tag.'
+    fields: {contactTag.contact: Contact id*, contactTag.tag: Tag id*}
+    result: contactTag
+  - contact.untag: DELETE /contactTags/{id}
+    name: Remove a tag from a contact
+    fields: {id: {label: Id of the tag on the contact, name: contact_tag}}
+  - contact.note: POST /contacts/{contactId}/notes
+    name: Add a note to a contact
+    fields: {contactId: *c, note.note: Text*}
+    result: note
+  - list.list: GET /lists
+    name: List the lists
+    fields: {"filters[name]": {label: Name, name: name}}
+    list: lists
+  - tag.create: POST /tags
+    name: Create a tag
+    body: {tag.tagType: contact}
+    fields: {tag.tag: Name*, tag.description: Description}
+    result: tag
+  - tag.list: GET /tags
+    name: List the tags
+    fields: {search: Part of the name}
+    list: tags
+  - deal.create: POST /deals
+    name: Create a deal
+    fields: {deal.title: Title*, deal.value: Value in cents*, deal.currency: Currency* (eur), deal.contact: Contact id, deal.stage: Stage id, deal.group: Pipeline id, deal.owner: Owner id, deal.description: Description}
+  - deal.update: PUT /deals/{id}
+    name: Update a deal
+    info: "The status 0 is open, 1 is won, 2 is lost."
+    fields: {id: &d {label: Deal id, name: deal}, deal.title: Title, deal.value: Value in cents, deal.stage: Stage id, deal.owner: Owner id, deal.status: Status, deal.description: Description}
+  - deal.get: GET /deals/{id}
+    name: Get a deal
+    fields: {id: *d}
+    result: deal
+  - deal.list: GET /deals
+    name: List the deals
+    fields: {"filters[search]": {label: Search text, name: search}, "filters[stage]": {label: Stage id, name: stage}, "filters[status]": {label: Status, name: status}, "filters[owner]": {label: Owner id, name: owner}}
+    list: deals

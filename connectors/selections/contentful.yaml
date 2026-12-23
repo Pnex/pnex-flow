@@ -1,0 +1,69 @@
+id: contentful
+name: Contentful
+info: |-
+  Works with the entries, the assets and the content types of a Contentful space.
+
+  Make a personal access token for the Content Management API. An update replaces all the fields of an entry. Give the version that you read in "sys.version", because Contentful refuses an old version.
+source:
+  - {url: "https://www.contentful.com/developers/docs/references/content-management-api/overview", license: "Contentful Terms, https://www.contentful.com/legal/"}
+  - {url: "https://www.contentful.com/developers/docs/references/content-management-api/entries", license: "Contentful Terms, https://www.contentful.com/legal/"}
+  - {url: "https://www.contentful.com/developers/docs/references/content-management-api/assets", license: "Contentful Terms, https://www.contentful.com/legal/"}
+  - {url: "https://www.contentful.com/developers/docs/references/content-management-api/content-types", license: "Contentful Terms, https://www.contentful.com/legal/"}
+settings:
+  - {name: host, label: Host, default: api.contentful.com, options: [api.contentful.com, api.eu.contentful.com]}
+  - {name: space, label: Space id, placeholder: cfexampleapi}
+  - {name: environment, label: Environment, default: master}
+hosts: ["{host}"]
+baseUrl: https://{host}/spaces/{space}/environments/{environment}
+color: "#f7e39d"
+icon: template.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: message}
+pagination: {next: {offset: {param: skip}}, sizeParam: limit, maxSize: 100}
+operations:
+  - entry.create: POST /entries
+    name: Create an entry
+    info: The new entry is a draft.
+    headers: &h {Content-Type: application/vnd.contentful.management.v1+json}
+    fields: {X-Contentful-Content-Type: {label: Content type, name: type, in: header, required: true, placeholder: blogPost}, fields: &f 'Fields* <json> ({"title":{"en-US":"Hello"}})', metadata: &m Metadata <json>}
+  - entry.get: GET /entries/{entry_id}
+    name: Get an entry
+    fields: {entry_id: &e {label: Entry id, name: entry}}
+  - entry.update: PUT /entries/{entry_id}
+    name: Update an entry
+    info: Give all the fields. Contentful removes the ones that you do not give.
+    headers: *h
+    fields: {entry_id: *e, X-Contentful-Version: &v {label: Current version, name: version, in: header, type: number, required: true}, fields: *f, metadata: *m}
+  - entry.publish: PUT /entries/{entry_id}/published
+    name: Publish an entry
+    fields: {entry_id: *e, X-Contentful-Version: *v}
+  - entry.unpublish: DELETE /entries/{entry_id}/published
+    name: Unpublish an entry
+    fields: {entry_id: *e}
+  - entry.archive: PUT /entries/{entry_id}/archived
+    name: Archive an entry
+    info: Contentful archives only an entry that is not published.
+    fields: {entry_id: *e}
+  - entry.delete: DELETE /entries/{entry_id}
+    name: Delete an entry
+    fields: {entry_id: *e}
+  - entry.list: GET /entries
+    name: List the entries
+    fields: {content_type: Content type (blogPost), query: Text to find, order: Sort by (sys.createdAt)}
+    list: items
+  - asset.get: GET /assets/{asset_id}
+    name: Get an asset
+    fields: {asset_id: &a {label: Asset id, name: asset}}
+  - asset.list: GET /assets
+    name: List the assets
+    list: items
+  - asset.publish: PUT /assets/{asset_id}/published
+    name: Publish an asset
+    fields: {asset_id: *a, X-Contentful-Version: *v}
+  - contentType.list: GET /content_types
+    name: List the content types
+    list: items
+  - locale.list: GET /locales
+    name: List the languages
+    list: items

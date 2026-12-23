@@ -1,0 +1,57 @@
+id: shortcut
+name: Shortcut
+info: |-
+  Works with the stories, the epics and the iterations of Shortcut.
+
+  Make the API token in "Settings > Your account > API tokens".
+spec:
+  url: https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json
+  license: "Shortcut Terms, https://www.shortcut.com/terms"
+hosts: [api.app.shortcut.com]
+baseUrl: https://api.app.shortcut.com/api/v3
+color: "#b9bdf5"
+icon: batch.svg
+logins:
+  - {type: header, label: API token, values: {Shortcut-Token: "{token}"}}
+errors: {message: message}
+operations:
+  - story.create: POST /api/v3/stories
+    name: Create a story
+    info: "Give the id of a workflow state. \"List the workflows\" gives them."
+    fields: {name: Name, workflow_state_id: Workflow state id, description: Text (Markdown), story_type: Type, epic_id: Epic id, iteration_id: Iteration id, owner_ids: 'Owner ids (["12345678-9012-3456-7890-123456789012"])', labels: 'Labels ([{"name":"shop"}])', estimate: Estimate, deadline: "Deadline (2026-01-31T00:00:00Z)", external_links: 'Links (["https://example.com"])'}
+  - story.get: GET /api/v3/stories/{story-public-id}
+    name: Get a story
+    fields: {story-public-id: &s {label: Story id, name: story}}
+  - story.update: PUT /api/v3/stories/{story-public-id}
+    name: Update a story
+    fields: {story-public-id: *s, name: Name, workflow_state_id: Workflow state id, description: Text (Markdown), epic_id: Epic id, iteration_id: Iteration id, owner_ids: 'Owner ids (["12345678-9012-3456-7890-123456789012"])', labels: 'Labels ([{"name":"shop"}])', estimate: Estimate, archived: Archived}
+  - story.delete: DELETE /api/v3/stories/{story-public-id}
+    name: Delete a story
+    fields: {story-public-id: *s}
+  - story.search: GET /api/v3/search/stories
+    name: Search stories
+    fields: {query: "Search text (state:\"In Progress\" owner:ann)", detail: Detail}
+    list: data
+    pagination: {next: {url: next}, sizeParam: page_size, maxSize: 250}
+  - comment.create: POST /api/v3/stories/{story-public-id}/comments
+    name: Comment on a story
+    fields: {story-public-id: *s, text: Text (Markdown), author_id: Member id of the author}
+  - comment.list: GET /api/v3/stories/{story-public-id}/comments
+    name: List the comments of a story
+    fields: {story-public-id: *s}
+  - epic.create: POST /api/v3/epics
+    name: Create an epic
+    fields: {name: Name, description: Text (Markdown), epic_state_id: Epic state id, owner_ids: 'Owner ids (["12345678-9012-3456-7890-123456789012"])', deadline: "Deadline (2026-01-31T00:00:00Z)"}
+  - epic.list: GET /api/v3/epics
+    name: List the epics
+    fields: {includes_description: Also give the text}
+  - iteration.create: POST /api/v3/iterations
+    name: Create an iteration
+    fields: {name: Name, start_date: First day (2026-01-05), end_date: Last day (2026-01-16), description: Text}
+  - iteration.list: GET /api/v3/iterations
+    name: List the iterations
+  - workflow.list: GET /api/v3/workflows
+    name: List the workflows and their states
+  - member.list: GET /api/v3/members
+    name: List the members
+    fields: {disabled: Only the disabled ones}

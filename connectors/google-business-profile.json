@@ -1,0 +1,215 @@
+{
+  "format": 1,
+  "id": "google-business-profile",
+  "name": "Google Business Profile",
+  "info": "Reads and updates the locations of a business in Google Search and Google Maps, and reads their statistics.\n\nGoogle must accept your project first: ask for access to the Business Profile APIs. Then turn on the \"My Business Account Management\", \"My Business Business Information\" and \"Business Profile Performance\" APIs, and make an OAuth client for a web application.",
+  "source": [
+    {"url": "https://mybusinessaccountmanagement.googleapis.com/$discovery/rest?version=v1", "license": "CC BY 4.0"},
+    {"url": "https://mybusinessbusinessinformation.googleapis.com/$discovery/rest?version=v1", "license": "CC BY 4.0"},
+    {"url": "https://businessprofileperformance.googleapis.com/$discovery/rest?version=v1", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/my-business/content/basic-setup", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": [
+    "mybusinessaccountmanagement.googleapis.com",
+    "mybusinessbusinessinformation.googleapis.com",
+    "businessprofileperformance.googleapis.com",
+    "accounts.google.com",
+    "oauth2.googleapis.com"
+  ],
+  "baseUrl": "https://mybusinessbusinessinformation.googleapis.com/v1",
+  "color": "#a9c8f5",
+  "icon": "white-globe.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/business.manage"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "account.list",
+      "name": "List the accounts",
+      "method": "GET",
+      "path": "/accounts",
+      "baseUrl": "https://mybusinessaccountmanagement.googleapis.com/v1",
+      "fields": [],
+      "result": "accounts",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 20, "omitsEmpty": true}
+    },
+    {
+      "id": "location.list",
+      "name": "List the locations of an account",
+      "method": "GET",
+      "path": "/{account}/locations",
+      "fields": [
+        {"name": "account", "label": "Account", "in": "path", "required": true, "placeholder": "accounts/123", "slashes": true},
+        {
+          "name": "readMask",
+          "label": "Values to read",
+          "in": "query",
+          "required": true,
+          "placeholder": "name,title,storefrontAddress,phoneNumbers"
+        },
+        {"name": "filter", "label": "Filter", "in": "query", "placeholder": "title=\"Shop\""},
+        {"name": "orderBy", "label": "Sort by", "in": "query", "placeholder": "title"}
+      ],
+      "result": "locations",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100, "omitsEmpty": true}
+    },
+    {
+      "id": "location.get",
+      "name": "Get a location",
+      "method": "GET",
+      "path": "/locations/{location}",
+      "fields": [
+        {"name": "location", "label": "Location id", "in": "path", "required": true},
+        {
+          "name": "readMask",
+          "label": "Values to read",
+          "in": "query",
+          "required": true,
+          "placeholder": "name,title,storefrontAddress,phoneNumbers"
+        }
+      ]
+    },
+    {
+      "id": "location.update",
+      "name": "Update a location",
+      "method": "PATCH",
+      "path": "/locations/{location}",
+      "fields": [
+        {"name": "location", "label": "Location id", "in": "path", "required": true},
+        {"name": "updateMask", "label": "Values to change", "in": "query", "required": true, "placeholder": "websiteUri,regularHours"},
+        {"name": "validateOnly", "label": "Test without a change", "in": "query", "type": "boolean"},
+        {"name": "title", "label": "Name", "in": "body"},
+        {"name": "websiteUri", "label": "Website", "in": "body"},
+        {"name": "phoneNumbers", "label": "Phones", "in": "body", "type": "json", "placeholder": "{\"primaryPhone\":\"+33 1 23 45 67 89\"}"},
+        {
+          "name": "regularHours",
+          "label": "Hours",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"periods\":[{\"openDay\":\"MONDAY\",\"openTime\":{\"hours\":9},\"closeDay\":\"MONDAY\",\"closeTime\":{\"hours\":18}}]}"
+        },
+        {"name": "specialHours", "label": "Special hours", "in": "body", "type": "json"},
+        {"name": "profile", "label": "Profile", "in": "body", "type": "json", "placeholder": "{\"description\":\"...\"}"},
+        {"name": "openInfo", "label": "State", "in": "body", "type": "json", "placeholder": "{\"status\":\"OPEN\"}"}
+      ]
+    },
+    {
+      "id": "location.search",
+      "name": "Search a location of Google",
+      "method": "POST",
+      "path": "/googleLocations:search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body"},
+        {"name": "location", "label": "Location", "in": "body", "type": "json"},
+        {"name": "pageSize", "label": "Maximum number of results", "in": "body", "type": "number", "placeholder": "10"}
+      ],
+      "result": "googleLocations"
+    },
+    {
+      "id": "category.list",
+      "name": "List the categories",
+      "method": "GET",
+      "path": "/categories",
+      "fields": [
+        {"name": "regionCode", "label": "Country", "in": "query", "required": true, "placeholder": "FR"},
+        {"name": "languageCode", "label": "Language", "in": "query", "required": true, "placeholder": "fr"},
+        {"name": "view", "label": "Values", "in": "query", "required": true, "options": ["BASIC", "FULL"]},
+        {"name": "filter", "label": "Filter", "in": "query"}
+      ],
+      "result": "categories",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "metric.get",
+      "name": "Get a statistic for each day",
+      "method": "GET",
+      "path": "/{location}:fetchMultiDailyMetricsTimeSeries",
+      "baseUrl": "https://businessprofileperformance.googleapis.com/v1",
+      "fields": [
+        {"name": "location", "label": "Location", "in": "path", "required": true, "placeholder": "locations/123", "slashes": true},
+        {
+          "name": "dailyMetrics",
+          "label": "Statistic",
+          "in": "query",
+          "required": true,
+          "options": [
+            "DAILY_METRIC_UNKNOWN",
+            "BUSINESS_IMPRESSIONS_DESKTOP_MAPS",
+            "BUSINESS_IMPRESSIONS_DESKTOP_SEARCH",
+            "BUSINESS_IMPRESSIONS_MOBILE_MAPS",
+            "BUSINESS_IMPRESSIONS_MOBILE_SEARCH",
+            "BUSINESS_CONVERSATIONS",
+            "BUSINESS_DIRECTION_REQUESTS",
+            "CALL_CLICKS",
+            "WEBSITE_CLICKS",
+            "MESSAGING_CLICKS",
+            "BUSINESS_BOOKINGS",
+            "BUSINESS_FOOD_ORDERS",
+            "BUSINESS_FOOD_MENU_CLICKS"
+          ]
+        },
+        {"name": "start_year", "label": "First year", "in": "query", "key": "dailyRange.startDate.year", "type": "number", "required": true},
+        {
+          "name": "start_month",
+          "label": "First month",
+          "in": "query",
+          "key": "dailyRange.startDate.month",
+          "type": "number",
+          "required": true
+        },
+        {"name": "start_day", "label": "First day", "in": "query", "key": "dailyRange.startDate.day", "type": "number", "required": true},
+        {"name": "end_year", "label": "Last year", "in": "query", "key": "dailyRange.endDate.year", "type": "number", "required": true},
+        {"name": "end_month", "label": "Last month", "in": "query", "key": "dailyRange.endDate.month", "type": "number", "required": true},
+        {"name": "end_day", "label": "Last day", "in": "query", "key": "dailyRange.endDate.day", "type": "number", "required": true}
+      ],
+      "result": "multiDailyMetricTimeSeries"
+    },
+    {
+      "id": "keyword.list",
+      "name": "List the search words of a location",
+      "method": "GET",
+      "path": "/{location}/searchkeywords/impressions/monthly",
+      "baseUrl": "https://businessprofileperformance.googleapis.com/v1",
+      "fields": [
+        {"name": "location", "label": "Location", "in": "path", "required": true, "placeholder": "locations/123", "slashes": true},
+        {
+          "name": "start_year",
+          "label": "First year",
+          "in": "query",
+          "key": "monthlyRange.startMonth.year",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "start_month",
+          "label": "First month",
+          "in": "query",
+          "key": "monthlyRange.startMonth.month",
+          "type": "number",
+          "required": true
+        },
+        {"name": "end_year", "label": "Last year", "in": "query", "key": "monthlyRange.endMonth.year", "type": "number", "required": true},
+        {
+          "name": "end_month",
+          "label": "Last month",
+          "in": "query",
+          "key": "monthlyRange.endMonth.month",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "result": "searchKeywordsCounts",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 100, "omitsEmpty": true}
+    }
+  ]
+}

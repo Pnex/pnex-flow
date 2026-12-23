@@ -1,0 +1,63 @@
+id: pushover
+name: Pushover
+info: |-
+  Sends notifications to phones and computers with Pushover.
+
+  Register an application on the Pushover dashboard to get the API token. The user key is on the same page.
+source:
+  - {url: "https://pushover.net/api", license: "Pushover Terms of Service, https://pushover.net/terms"}
+  - {url: "https://pushover.net/api/receipts", license: "Pushover Terms of Service, https://pushover.net/terms"}
+  - {url: "https://pushover.net/api/groups", license: "Pushover Terms of Service, https://pushover.net/terms"}
+  - {url: "https://pushover.net/api/glances", license: "Pushover Terms of Service, https://pushover.net/terms"}
+hosts: [api.pushover.net]
+baseUrl: https://api.pushover.net/1
+bodyType: form
+color: "#a9c8f5"
+icon: alert.svg
+logins:
+  - {type: body, label: API token of the application, values: {token: "{token}"}}
+errors: {message: errors.0}
+operations:
+  - message.send: POST /messages.json
+    name: Send a notification
+    info: The priority 2 needs `retry` (30 seconds minimum) and `expire` (10800 seconds maximum). The response then has a `receipt`.
+    fields: {user: User key or group key*, message: Text*, title: Title, device: Device, priority: {label: Priority, options: ["-2", "-1", "0", "1", "2"]}, sound: Sound (siren), url: "Link (https://example.com)", url_title: Title of the link, html: {label: Text is HTML, options: ["1"]}, ttl: Life in seconds, timestamp: Unix time to show, retry: Seconds between two tries, expire: Seconds before the last try, callback: Address for the acknowledgement, tags: Tags, attachment_base64: {label: Image, name: image, base64: true}, attachment_type: Type of the image (image/jpeg)}
+  - user.check: POST /users/validate.json
+    name: Check a user key
+    info: The response has the devices of the user.
+    fields: {user: User key or group key*, device: Device}
+  - receipt.get: GET /receipts/{receipt}.json
+    name: Get the state of an emergency notification
+    info: Ask one time each 5 seconds maximum.
+    fields: {receipt: Receipt}
+  - receipt.cancel: POST /receipts/{receipt}/cancel.json
+    name: Stop an emergency notification
+    fields: {receipt: Receipt}
+  - receipt.cancel_tag: POST /receipts/cancel_by_tag/{tag}.json
+    name: Stop the emergency notifications with a tag
+    fields: {tag: Tag}
+  - glance.update: POST /glances.json
+    name: Update the widget of a watch or a phone
+    info: Give one value or more. The widget can show it after 10 minutes.
+    fields: {user: User key*, device: Device, title: Title, text: Text, subtext: Second text, count: Count, percent: Percentage}
+  - group.list: GET /groups.json
+    name: List the groups
+    result: groups
+  - group.get: GET /groups/{group}.json
+    name: Get the users of a group
+    fields: {group: &g Group key}
+  - group.create: POST /groups.json
+    name: Create a group
+    fields: {name: Name*}
+    result: group
+  - group.add: POST /groups/{group}/add_user.json
+    name: Add a user to a group
+    fields: {group: *g, user: User key*, device: Device, memo: Note}
+  - group.remove: POST /groups/{group}/remove_user.json
+    name: Remove a user from a group
+    fields: {group: *g, user: User key*, device: Device}
+  - sound.list: GET /sounds.json
+    name: List the sounds
+    result: sounds
+  - limit.get: GET /apps/limits.json
+    name: Get the monthly limit

@@ -14,6 +14,7 @@ use crate::runtime::engine::Engine;
 use crate::runtime::nodes::{MetaNode, NodeFactory, NodeKind};
 
 mod account;
+mod aws;
 #[cfg(test)]
 mod catalog_tests;
 mod editor;

@@ -1,0 +1,202 @@
+{
+  "format": 1,
+  "id": "keycloak",
+  "name": "Keycloak",
+  "info": "Works with the users, the groups and the roles of a Keycloak realm.\n\nMake a confidential client in the realm, turn on \"Service accounts roles\", and give its service account the roles `view-users`, `query-groups`, `view-realm` and `manage-users` of `realm-management`.",
+  "source": [
+    {"url": "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json", "license": "Apache-2.0"},
+    {"url": "https://www.keycloak.org/docs/latest/server_admin/index.html", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/admin/realms/{realm}",
+  "settings": [
+    {"name": "server", "label": "Server", "placeholder": "https://sso.example.com", "server": true},
+    {"name": "realm", "label": "Realm", "placeholder": "my-company"}
+  ],
+  "color": "#d5d8dc",
+  "icon": "user.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "Client with a service account",
+      "tokenUrl": "{server}/realms/{realm}/protocol/openid-connect/token",
+      "scopes": []
+    }
+  ],
+  "errors": {"message": "errorMessage"},
+  "operations": [
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users",
+      "info": "The response has no body. Find the user to know its id.",
+      "fields": [
+        {"name": "username", "label": "User name", "in": "body", "required": true},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "firstName", "label": "First name", "in": "body"},
+        {"name": "lastName", "label": "Last name", "in": "body"},
+        {"name": "enabled", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "emailVerified", "label": "The email is verified", "in": "body", "type": "boolean"},
+        {
+          "name": "credentials",
+          "label": "Credentials",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"password\",\"value\":\"...\",\"temporary\":true}]"
+        },
+        {"name": "groups", "label": "Groups", "in": "body", "type": "json", "placeholder": "[\"/sales\"]"},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"team\":[\"sales\"]}"},
+        {"name": "requiredActions", "label": "Required actions", "in": "body", "type": "json", "placeholder": "[\"UPDATE_PASSWORD\"]"}
+      ]
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.update",
+      "name": "Update a user",
+      "method": "PUT",
+      "path": "/users/{user}",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "firstName", "label": "First name", "in": "body"},
+        {"name": "lastName", "label": "Last name", "in": "body"},
+        {"name": "enabled", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "emailVerified", "label": "The email is verified", "in": "body", "type": "boolean"},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"team\":[\"sales\"]}"},
+        {"name": "requiredActions", "label": "Required actions", "in": "body", "type": "json", "placeholder": "[\"UPDATE_PASSWORD\"]"}
+      ]
+    },
+    {
+      "id": "user.delete",
+      "name": "Delete a user",
+      "method": "DELETE",
+      "path": "/users/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [
+        {"name": "search", "label": "Part of a name or an email", "in": "query"},
+        {"name": "username", "label": "User name", "in": "query"},
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "enabled", "label": "Active", "in": "query", "type": "boolean"},
+        {"name": "exact", "label": "The full name or email only", "in": "query", "type": "boolean"},
+        {"name": "q", "label": "Attributes", "in": "query", "placeholder": "team:sales"}
+      ],
+      "pagination": {"next": {"offset": {"param": "first"}}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "user.count",
+      "name": "Count the users",
+      "method": "GET",
+      "path": "/users/count",
+      "fields": [
+        {"name": "search", "label": "Part of a name or an email", "in": "query"},
+        {"name": "enabled", "label": "Active", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "user.password",
+      "name": "Set the password of a user",
+      "method": "PUT",
+      "path": "/users/{user}/reset-password",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "path", "required": true},
+        {"name": "value", "label": "New password", "in": "body", "required": true},
+        {"name": "temporary", "label": "The user must change it", "in": "body", "type": "boolean"}
+      ],
+      "body": {"type": "password"}
+    },
+    {
+      "id": "user.send_actions",
+      "name": "Ask a user by email to do actions",
+      "method": "PUT",
+      "path": "/users/{user}/execute-actions-email",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "path", "required": true},
+        {
+          "name": "actions",
+          "label": "Actions",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"VERIFY_EMAIL\",\"UPDATE_PASSWORD\"]"
+        },
+        {"name": "client_id", "label": "Client id", "in": "query"},
+        {"name": "redirect_uri", "label": "Return address", "in": "query"},
+        {"name": "lifespan", "label": "Life of the link in seconds", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "user.logout",
+      "name": "End the sessions of a user",
+      "method": "POST",
+      "path": "/users/{user}/logout",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.groups",
+      "name": "List the groups of a user",
+      "method": "GET",
+      "path": "/users/{user}/groups",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}],
+      "pagination": {"next": {"offset": {"param": "first"}}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "group.add_user",
+      "name": "Add a user to a group",
+      "method": "PUT",
+      "path": "/users/{user}/groups/{groupId}",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "path", "required": true},
+        {"name": "groupId", "label": "Group id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "group.remove_user",
+      "name": "Remove a user from a group",
+      "method": "DELETE",
+      "path": "/users/{user}/groups/{groupId}",
+      "fields": [
+        {"name": "user", "label": "User id", "in": "path", "required": true},
+        {"name": "groupId", "label": "Group id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "group.list",
+      "name": "List the groups",
+      "method": "GET",
+      "path": "/groups",
+      "fields": [{"name": "search", "label": "Part of the name", "in": "query"}],
+      "pagination": {"next": {"offset": {"param": "first"}}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "group.create",
+      "name": "Create a group",
+      "method": "POST",
+      "path": "/groups",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"region\":[\"eu\"]}"}
+      ]
+    },
+    {
+      "id": "role.list",
+      "name": "List the roles of the realm",
+      "method": "GET",
+      "path": "/roles",
+      "fields": [{"name": "search", "label": "Part of the name", "in": "query"}],
+      "pagination": {"next": {"offset": {"param": "first"}}, "sizeParam": "max", "maxSize": 100}
+    }
+  ]
+}

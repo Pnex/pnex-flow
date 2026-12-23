@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "id": "metabase",
+  "name": "Metabase",
+  "info": "Runs the questions of Metabase, and works with its dashboards and its collections.\n\nAn administrator makes the API key in \"Admin settings > Authentication > API keys\".",
+  "source": [
+    {"url": "https://www.metabase.com/docs/latest/api.json", "license": "Metabase license, https://www.metabase.com/license/"},
+    {
+      "url": "https://www.metabase.com/docs/latest/people-and-groups/api-keys",
+      "license": "Metabase license, https://www.metabase.com/license/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://metabase.example.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-API-Key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "question.run",
+      "name": "Run a question",
+      "method": "POST",
+      "path": "/card/{card}/query/{format}",
+      "info": "`json` gives one object for each row. `api` gives the rows with their columns.",
+      "fields": [
+        {"name": "card", "label": "Question id", "in": "path", "type": "number", "required": true},
+        {"name": "format", "label": "Format", "in": "path", "required": true, "options": ["json", "api"], "default": "json"},
+        {
+          "name": "parameters",
+          "label": "Parameters",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"category\",\"target\":[\"variable\",[\"template-tag\",\"state\"]],\"value\":\"paid\"}]"
+        }
+      ]
+    },
+    {
+      "id": "question.csv",
+      "name": "Run a question and get a file",
+      "method": "POST",
+      "path": "/card/{card}/query/{format}",
+      "fields": [
+        {"name": "card", "label": "Question id", "in": "path", "type": "number", "required": true},
+        {"name": "format", "label": "Format", "in": "path", "required": true, "options": ["csv", "xlsx"], "default": "csv"},
+        {"name": "parameters", "label": "Parameters", "in": "body", "type": "json"},
+        {"name": "format_rows", "label": "Format the values as on the screen", "in": "body", "type": "boolean"}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "question.get",
+      "name": "Get a question",
+      "method": "GET",
+      "path": "/card/{id}",
+      "fields": [{"name": "id", "label": "Question id", "in": "path", "required": true}]
+    },
+    {
+      "id": "question.list",
+      "name": "List the questions",
+      "method": "GET",
+      "path": "/card",
+      "fields": [
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "query",
+          "key": "f",
+          "options": ["archived", "table", "using_model", "bookmarked", "using_segment", "all", "mine", "database"]
+        },
+        {"name": "model_id", "label": "Id for the filter", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "dashboard.get",
+      "name": "Get a dashboard",
+      "method": "GET",
+      "path": "/dashboard/{id}",
+      "fields": [{"name": "id", "label": "Dashboard id", "in": "path", "required": true}]
+    },
+    {
+      "id": "dashboard.create",
+      "name": "Create a dashboard",
+      "method": "POST",
+      "path": "/dashboard",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "collection_id", "label": "Collection id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "collection.list",
+      "name": "List the collections",
+      "method": "GET",
+      "path": "/collection",
+      "fields": [{"name": "archived", "label": "Archived", "in": "query", "type": "boolean"}]
+    },
+    {
+      "id": "collection.create",
+      "name": "Create a collection",
+      "method": "POST",
+      "path": "/collection",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "parent_id", "label": "Parent collection id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "database.list",
+      "name": "List the databases",
+      "method": "GET",
+      "path": "/database",
+      "fields": [{"name": "include", "label": "Also give", "in": "query", "options": ["tables", "schemas"]}],
+      "result": "data"
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/user",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "user_group_memberships", "label": "Groups", "in": "body", "type": "json", "placeholder": "[{\"id\":1}]"}
+      ]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/user",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "placeholder": "all"},
+        {"name": "group_id", "label": "Group id", "in": "query", "type": "number"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "content.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "fields": [
+        {"name": "q", "label": "Search text", "in": "query"},
+        {"name": "models", "label": "Type", "in": "query", "placeholder": "card"},
+        {"name": "archived", "label": "Archived", "in": "query", "type": "boolean"}
+      ],
+      "result": "data"
+    }
+  ]
+}

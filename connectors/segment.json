@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "id": "segment",
+  "name": "Segment",
+  "info": "Sends the events of your users to Segment.\n\nThe write key is in the API keys of an HTTP API source. Each event needs a user id or an anonymous id. Segment answers with success to a call that it cannot use. Look at the debugger of the source for the errors.",
+  "source": [
+    {
+      "url": "https://segment.com/docs/connections/sources/catalog/libraries/server/http-api/",
+      "license": "Twilio Terms, https://www.twilio.com/en-us/legal/tos"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/v1",
+  "settings": [{"name": "host", "label": "Region", "default": "api.segment.io", "options": ["api.segment.io", "events.eu1.segmentapis.com"]}],
+  "color": "#c8e6c0",
+  "icon": "feed.svg",
+  "logins": [{"type": "body", "label": "Write key", "values": {"writeKey": "{token}"}}],
+  "operations": [
+    {
+      "id": "user.identify",
+      "name": "Describe a user",
+      "method": "POST",
+      "path": "/identify",
+      "fields": [
+        {"name": "userId", "label": "User id", "in": "body"},
+        {"name": "anonymousId", "label": "Anonymous id", "in": "body"},
+        {"name": "traits", "label": "Data of the user", "in": "body", "type": "json", "placeholder": "{\"email\":\"ann@example.com\"}"},
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "event.track",
+      "name": "Send an event",
+      "method": "POST",
+      "path": "/track",
+      "fields": [
+        {"name": "event", "label": "Event", "in": "body", "required": true, "placeholder": "Item Purchased"},
+        {"name": "userId", "label": "User id", "in": "body"},
+        {"name": "anonymousId", "label": "Anonymous id", "in": "body"},
+        {"name": "properties", "label": "Data of the event", "in": "body", "type": "json", "placeholder": "{\"revenue\":14.99}"},
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "page.view",
+      "name": "Send a page view",
+      "method": "POST",
+      "path": "/page",
+      "fields": [
+        {"name": "name", "label": "Page", "in": "body", "placeholder": "Home"},
+        {"name": "userId", "label": "User id", "in": "body"},
+        {"name": "anonymousId", "label": "Anonymous id", "in": "body"},
+        {
+          "name": "properties",
+          "label": "Data of the page",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"url\":\"https://example.com/\"}"
+        },
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "screen.view",
+      "name": "Send a screen view",
+      "method": "POST",
+      "path": "/screen",
+      "fields": [
+        {"name": "name", "label": "Screen", "in": "body", "placeholder": "Home"},
+        {"name": "userId", "label": "User id", "in": "body"},
+        {"name": "anonymousId", "label": "Anonymous id", "in": "body"},
+        {"name": "properties", "label": "Data of the screen", "in": "body", "type": "json"},
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "user.group",
+      "name": "Put a user in a group",
+      "method": "POST",
+      "path": "/group",
+      "fields": [
+        {"name": "groupId", "label": "Group id", "in": "body", "required": true},
+        {"name": "userId", "label": "User id", "in": "body"},
+        {"name": "anonymousId", "label": "Anonymous id", "in": "body"},
+        {"name": "traits", "label": "Data of the group", "in": "body", "type": "json", "placeholder": "{\"name\":\"Example\"}"},
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "user.alias",
+      "name": "Join two ids of a user",
+      "method": "POST",
+      "path": "/alias",
+      "fields": [
+        {"name": "previousId", "label": "Old id", "in": "body", "required": true},
+        {"name": "userId", "label": "New id", "in": "body", "required": true},
+        {"name": "context", "label": "Context", "in": "body", "type": "json"},
+        {"name": "timestamp", "label": "Time of the event", "in": "body", "placeholder": "2026-01-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "event.batch",
+      "name": "Send many events",
+      "method": "POST",
+      "path": "/batch",
+      "info": "Each event has a type, for example \"track\" or \"identify\".",
+      "fields": [
+        {
+          "name": "batch",
+          "label": "Events",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"track\",\"userId\":\"1\",\"event\":\"Login\"}]"
+        },
+        {"name": "context", "label": "Context", "in": "body", "type": "json"}
+      ]
+    }
+  ]
+}

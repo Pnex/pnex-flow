@@ -1,0 +1,53 @@
+id: adguard-home
+name: AdGuard Home
+info: |-
+  Controls the protection, the filters and the DNS rewrites of an AdGuard Home server.
+
+  Use the user name and the password of the web page.
+spec:
+  url: https://raw.githubusercontent.com/AdguardTeam/AdGuardHome/ad5429a3aae024a4003c6717d28abf239b4c23bb/openapi/openapi.yaml
+  license: "GPL-3.0, https://github.com/AdguardTeam/AdGuardHome"
+settings:
+  - {name: server, label: Server, placeholder: "https://dns.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/control"
+color: "#b7d7c4"
+icon: switch.svg
+logins:
+  - {type: basic, label: User name and password, userLabel: User name}
+operations:
+  - server.status: GET /status
+    name: Get the state of the server
+  - protection.set: POST /protection
+    name: Turn the protection on or off
+    fields: {enabled: On, duration: Time without protection in milliseconds}
+  - statistics.get: GET /stats
+    name: Get the statistics
+  - log.list: GET /querylog
+    name: Read the DNS requests
+    info: "One page. For the next one, give `payload.oldest`."
+    fields: {limit: Maximum number of requests (100), search: Domain or client, older_than: Before this time, reason: Reason (blocked)}
+  - filter.list: GET /filtering/status
+    name: List the filters
+  - filter.add: POST /filtering/add_url
+    name: Add a filter
+    fields: {name: Name*, url: Address*, whitelist: It is a list of permitted domains}
+  - filter.remove: POST /filtering/remove_url
+    name: Remove a filter
+    fields: {url: Address*, whitelist: It is a list of permitted domains}
+  - filter.refresh: POST /filtering/refresh
+    name: Read the filters again
+    fields: {whitelist: Only the lists of permitted domains}
+  - filter.check: GET /filtering/check_host
+    name: Check if a domain is blocked
+    fields: {name: Domain, client: Client, qtype: Type of record (AAAA)}
+  - rewrite.list: GET /rewrite/list
+    name: List the DNS rewrites
+  - rewrite.add: POST /rewrite/add
+    name: Add a DNS rewrite
+    fields: &r {domain: Domain* (nas.home), answer: Answer* (192.168.1.20)}
+  - rewrite.delete: POST /rewrite/delete
+    name: Delete a DNS rewrite
+    fields: *r
+  - client.list: GET /clients
+    name: List the clients

@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "id": "render",
+  "name": "Render",
+  "info": "Works with the services and the deploys of Render.\n\nMake the API key in the account settings.",
+  "source": [
+    {"url": "https://api-docs.render.com/openapi/render-public-api-1.json", "license": "Render terms, https://render.com/terms"},
+    {"url": "https://api-docs.render.com/reference/pagination", "license": "Render terms, https://render.com/terms"}
+  ],
+  "hosts": ["api.render.com"],
+  "baseUrl": "https://api.render.com/v1",
+  "color": "#c9b8e8",
+  "icon": "batch.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "service.list",
+      "name": "List the services",
+      "method": "GET",
+      "path": "/services",
+      "info": "Each element has `service` and `cursor`.",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "web_service"},
+        {"name": "region", "label": "Region", "in": "query", "placeholder": "frankfurt"},
+        {"name": "suspended", "label": "Suspended", "in": "query", "placeholder": "suspended, not_suspended"},
+        {"name": "ownerId", "label": "Workspace id", "in": "query"}
+      ],
+      "pagination": {"next": {"last": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "service.get",
+      "name": "Get a service",
+      "method": "GET",
+      "path": "/services/{serviceId}",
+      "fields": [{"name": "serviceId", "label": "Service id", "in": "path", "required": true, "placeholder": "srv-cukouhrtq21c73e9scng"}]
+    },
+    {
+      "id": "service.restart",
+      "name": "Restart a service",
+      "method": "POST",
+      "path": "/services/{serviceId}/restart",
+      "fields": [{"name": "serviceId", "label": "Service id", "in": "path", "required": true, "placeholder": "srv-cukouhrtq21c73e9scng"}]
+    },
+    {
+      "id": "service.suspend",
+      "name": "Suspend a service",
+      "method": "POST",
+      "path": "/services/{serviceId}/suspend",
+      "fields": [{"name": "serviceId", "label": "Service id", "in": "path", "required": true, "placeholder": "srv-cukouhrtq21c73e9scng"}]
+    },
+    {
+      "id": "service.resume",
+      "name": "Start a suspended service again",
+      "method": "POST",
+      "path": "/services/{serviceId}/resume",
+      "fields": [{"name": "serviceId", "label": "Service id", "in": "path", "required": true, "placeholder": "srv-cukouhrtq21c73e9scng"}]
+    },
+    {
+      "id": "service.scale",
+      "name": "Set the number of instances of a service",
+      "method": "POST",
+      "path": "/services/{serviceId}/scale",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "numInstances", "label": "Number of instances", "in": "body", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "deploy.create",
+      "name": "Deploy a service",
+      "method": "POST",
+      "path": "/services/{serviceId}/deploys",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "commitId", "label": "Commit", "in": "body"},
+        {"name": "imageUrl", "label": "Address of the image", "in": "body"},
+        {"name": "clearCache", "label": "Build cache", "in": "body", "options": ["clear", "do_not_clear"]},
+        {"name": "deployMode", "label": "Mode", "in": "body", "options": ["deploy_only", "build_and_deploy"]}
+      ]
+    },
+    {
+      "id": "deploy.list",
+      "name": "List the deploys of a service",
+      "method": "GET",
+      "path": "/services/{serviceId}/deploys",
+      "info": "Each element has `deploy` and `cursor`.",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "status", "label": "Status", "in": "query", "placeholder": "live"},
+        {"name": "createdAfter", "label": "Created after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "pagination": {"next": {"last": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "deploy.get",
+      "name": "Get a deploy",
+      "method": "GET",
+      "path": "/services/{serviceId}/deploys/{deployId}",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "deployId", "label": "Deploy id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "deploy.cancel",
+      "name": "Cancel a deploy",
+      "method": "POST",
+      "path": "/services/{serviceId}/deploys/{deployId}/cancel",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "deployId", "label": "Deploy id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "variable.list",
+      "name": "List the environment variables of a service",
+      "method": "GET",
+      "path": "/services/{serviceId}/env-vars",
+      "info": "The result has the values, which can be secrets.",
+      "fields": [{"name": "serviceId", "label": "Service id", "in": "path", "required": true, "placeholder": "srv-cukouhrtq21c73e9scng"}],
+      "pagination": {"next": {"last": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "variable.put",
+      "name": "Set an environment variable of a service",
+      "method": "PUT",
+      "path": "/services/{serviceId}/env-vars/{envVarKey}",
+      "info": "The service gets the new value at its next deploy.",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "envVarKey", "label": "Name", "in": "path", "required": true},
+        {"name": "value", "label": "Value", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "variable.delete",
+      "name": "Delete an environment variable of a service",
+      "method": "DELETE",
+      "path": "/services/{serviceId}/env-vars/{envVarKey}",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "envVarKey", "label": "Name", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "job.create",
+      "name": "Run a command in a one-time job",
+      "method": "POST",
+      "path": "/services/{serviceId}/jobs",
+      "fields": [
+        {"name": "serviceId", "label": "Service id", "in": "path", "required": true},
+        {"name": "startCommand", "label": "Command", "in": "body", "required": true},
+        {"name": "planId", "label": "Plan", "in": "body"}
+      ]
+    },
+    {
+      "id": "log.list",
+      "name": "Read the logs",
+      "method": "GET",
+      "path": "/logs",
+      "info": "One page. For the next one, give `payload.nextStartTime` and `payload.nextEndTime`.",
+      "fields": [
+        {"name": "ownerId", "label": "Workspace id", "in": "query", "required": true},
+        {"name": "resource", "label": "Service ids", "in": "query", "required": true, "placeholder": "srv-1"},
+        {"name": "startTime", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "endTime", "label": "To", "in": "query"},
+        {"name": "text", "label": "Search text", "in": "query"},
+        {"name": "level", "label": "Level", "in": "query", "placeholder": "error"},
+        {"name": "direction", "label": "Direction", "in": "query", "options": ["forward", "backward"]},
+        {"name": "limit", "label": "Maximum number of lines", "in": "query", "type": "number", "placeholder": "100"}
+      ]
+    },
+    {
+      "id": "workspace.list",
+      "name": "List the workspaces",
+      "method": "GET",
+      "path": "/owners",
+      "fields": [{"name": "name", "label": "Name", "in": "query"}],
+      "pagination": {"next": {"last": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

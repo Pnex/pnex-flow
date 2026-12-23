@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "id": "snyk",
+  "name": "Snyk",
+  "info": "Reads the issues, the projects and the audit log of Snyk.\n\nThe API token is in the account settings. The API is for the Enterprise plan. A value of the result is in `attributes`.",
+  "source": [
+    {"url": "https://api.snyk.io/rest/openapi/2024-10-15", "license": "Snyk terms, https://snyk.io/policies/terms-of-service/"},
+    {
+      "url": "https://docs.snyk.io/snyk-api/rest-api/about-the-rest-api",
+      "license": "Snyk terms, https://snyk.io/policies/terms-of-service/"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/rest",
+  "settings": [
+    {
+      "name": "host",
+      "label": "Region",
+      "options": ["api.snyk.io", "api.us.snyk.io", "api.eu.snyk.io", "api.au.snyk.io"],
+      "default": "api.snyk.io"
+    }
+  ],
+  "color": "#c9b8e8",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"Authorization": "token {token}"}}],
+  "errors": {"message": "errors.0.detail"},
+  "operations": [
+    {
+      "id": "org.list",
+      "name": "List the organizations",
+      "method": "GET",
+      "path": "/orgs",
+      "fields": [{"name": "name", "label": "Name", "in": "query"}, {"name": "slug", "label": "Slug", "in": "query"}],
+      "query": {"version": "2024-10-15", "limit": "100"},
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "issue.list",
+      "name": "List the issues of an organization",
+      "method": "GET",
+      "path": "/orgs/{org}/issues",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "effective_severity_level", "label": "Severities", "in": "query", "placeholder": "high,critical"},
+        {"name": "status", "label": "States", "in": "query", "placeholder": "open"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "options": ["package_vulnerability", "license", "cloud", "code", "custom", "config", "secrets"]
+        },
+        {"name": "scan_item_id", "label": "Project id", "in": "query", "key": "scan_item.id"},
+        {
+          "name": "scan_item_type",
+          "label": "Type of the project id",
+          "in": "query",
+          "key": "scan_item.type",
+          "options": ["project", "environment"]
+        },
+        {"name": "created_after", "label": "Created after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "updated_after", "label": "Changed after", "in": "query"}
+      ],
+      "query": {"version": "2024-10-15", "limit": "100"},
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/orgs/{org}/issues/{issue_id}",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "issue_id", "label": "Issue id", "in": "path", "required": true}
+      ],
+      "query": {"version": "2024-10-15"},
+      "result": "data"
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/orgs/{org}/projects",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "names", "label": "Names", "in": "query"},
+        {"name": "target_id", "label": "Target ids", "in": "query"},
+        {"name": "origins", "label": "Origins", "in": "query", "placeholder": "github"},
+        {"name": "types", "label": "Types", "in": "query", "placeholder": "npm"},
+        {"name": "issue_counts", "label": "Also count the issues", "in": "query", "key": "meta.latest_issue_counts", "type": "boolean"}
+      ],
+      "query": {"version": "2024-10-15", "limit": "100"},
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "project.get",
+      "name": "Get a project",
+      "method": "GET",
+      "path": "/orgs/{org}/projects/{project_id}",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "project_id", "label": "Project id", "in": "path", "required": true},
+        {"name": "issue_counts", "label": "Also count the issues", "in": "query", "key": "meta.latest_issue_counts", "type": "boolean"}
+      ],
+      "query": {"version": "2024-10-15"},
+      "result": "data"
+    },
+    {
+      "id": "target.list",
+      "name": "List the targets",
+      "method": "GET",
+      "path": "/orgs/{org}/targets",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "display_name", "label": "Start of the name", "in": "query"},
+        {"name": "url", "label": "Address", "in": "query"}
+      ],
+      "query": {"version": "2024-10-15", "limit": "100"},
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "member.list",
+      "name": "List the members of an organization",
+      "method": "GET",
+      "path": "/orgs/{org}/memberships",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "role_name", "label": "Role", "in": "query"}
+      ],
+      "query": {"version": "2024-10-15", "limit": "100"},
+      "result": "data",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "log.search",
+      "name": "Search the audit log",
+      "method": "GET",
+      "path": "/orgs/{org}/audit_logs/search",
+      "fields": [
+        {"name": "org", "label": "Organization id", "in": "path", "required": true},
+        {"name": "from", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "to", "label": "To", "in": "query"},
+        {"name": "events", "label": "Events", "in": "query", "placeholder": "org.user.add"},
+        {"name": "sort_order", "label": "Direction", "in": "query", "options": ["ASC", "DESC"]}
+      ],
+      "query": {"version": "2024-10-15", "size": "100"},
+      "result": "data.items",
+      "pagination": {"next": {"url": "links.next"}}
+    },
+    {
+      "id": "user.me",
+      "name": "Get your user",
+      "method": "GET",
+      "path": "/self",
+      "fields": [],
+      "query": {"version": "2024-10-15"},
+      "result": "data"
+    }
+  ]
+}

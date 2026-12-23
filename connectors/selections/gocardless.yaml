@@ -1,0 +1,98 @@
+id: gocardless
+name: GoCardless
+info: |-
+  Collects bank payments with GoCardless.
+
+  Make an access token in "Developers > Create" of the dashboard. The sandbox has its own token. An amount is in the smallest unit: `1000` is 10.00.
+
+  A payment needs a mandate: create a customer flow, then use the mandate id that it gives.
+spec:
+  url: https://docs.gocardless.com/openapi-schema-public.json
+  server: /
+  license: GoCardless Legal, https://gocardless.com/legal
+source:
+  - {url: "https://docs.gocardless.com/docs/api-reference/making-requests", license: "GoCardless Legal, https://gocardless.com/legal"}
+  - {url: "https://docs.gocardless.com/docs/api-reference/responses-and-errors", license: "GoCardless Legal, https://gocardless.com/legal"}
+settings:
+  - {name: host, label: Environment, default: api.gocardless.com, options: [api.gocardless.com, api-sandbox.gocardless.com]}
+hosts: ["{host}"]
+baseUrl: "https://{host}"
+headers: {GoCardless-Version: "2015-07-06"}
+color: "#f7e39d"
+icon: batch.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: after, path: meta.cursors.after}}}
+operations:
+  - customer.create: POST /customers
+    name: Create a customer
+    fields: {customers.email: Email, customers.given_name: First name, customers.family_name: Last name, customers.company_name: Company, customers.address_line1: Address, customers.city: City, customers.postal_code: Postal code, customers.country_code: Country (FR), customers.language: Language (fr), customers.metadata: 'Metadata ({"id":"42"})'}
+    result: customers
+  - customer.get: GET /customers/{customer_id}
+    name: Get a customer
+    fields: {customer_id: &c {label: Customer id, name: customer}}
+    result: customers
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {"created_at[gte]": {label: After, name: since, placeholder: "2026-01-31T00:00:00Z"}, currency: Currency}
+    list: customers
+  - request.create: POST /billing_requests
+    name: Create a billing request
+    info: It asks for a payment, a mandate, or the two.
+    fields: {billing_requests.payment_request: 'Payment ({"description":"First payment","amount":500,"currency":"GBP"})', billing_requests.mandate_request: 'Mandate ({"scheme":"bacs"})', billing_requests.links: 'Links ({"customer":"CU123"})', billing_requests.metadata: Metadata}
+    result: billing_requests
+  - flow.create: POST /billing_request_flows
+    name: Create the page of a billing request
+    info: '`payload.authorisation_url` is the page for the customer.'
+    fields: {billing_request_flows.links: 'Links* ({"billing_request":"BRQ123"})', billing_request_flows.redirect_uri: "Address after the page (https://example.com/thanks)", billing_request_flows.exit_uri: Address after a cancellation, billing_request_flows.prefilled_customer: 'Values of the customer ({"email":"ann@example.com"})'}
+    result: billing_request_flows
+  - mandate.get: GET /mandates/{mandate_id}
+    name: Get a mandate
+    fields: {mandate_id: &m {label: Mandate id, name: mandate}}
+    result: mandates
+  - mandate.cancel: POST /mandates/{mandate_id}/actions/cancel
+    name: Cancel a mandate
+    info: It also cancels the payments of the mandate that are not sent.
+    fields: {mandate_id: *m, mandates.metadata: Metadata}
+    result: mandates
+  - mandate.list: GET /mandates
+    name: List the mandates
+    fields: {customer: Customer id, status: Status}
+    list: mandates
+  - payment.create: POST /payments
+    name: Create a payment
+    fields: {payments.amount: Amount* <number>, payments.currency: Currency*, payments.links.mandate: Mandate id*, payments.description: Description, payments.charge_date: Date (2026-01-31), payments.reference: Reference, payments.retry_if_possible: Try again after a failure, payments.metadata: Metadata}
+    result: payments
+  - payment.get: GET /payments/{payment_id}
+    name: Get a payment
+    fields: {payment_id: &y {label: Payment id, name: payment}}
+    result: payments
+  - payment.cancel: POST /payments/{payment_id}/actions/cancel
+    name: Cancel a payment
+    fields: {payment_id: *y, payments.metadata: Metadata}
+    result: payments
+  - payment.retry: POST /payments/{payment_id}/actions/retry
+    name: Try a failed payment again
+    fields: {payment_id: *y, payments.charge_date: Date (2026-01-31)}
+    result: payments
+  - payment.list: GET /payments
+    name: List the payments
+    fields: {customer: Customer id, mandate: Mandate id, subscription: Subscription id, status: Status}
+    list: payments
+  - subscription.create: POST /subscriptions
+    name: Create a subscription
+    fields: {subscriptions.amount: Amount* <number>, subscriptions.currency: Currency*, subscriptions.interval_unit: Unit of the interval*, subscriptions.interval: Interval <number>, subscriptions.links.mandate: Mandate id*, subscriptions.name: Name, subscriptions.day_of_month: Day of the month <number>, subscriptions.start_date: First day (2026-01-31), subscriptions.count: Number of payments <number>}
+    result: subscriptions
+  - subscription.cancel: POST /subscriptions/{subscription_id}/actions/cancel
+    name: Cancel a subscription
+    fields: {subscription_id: {label: Subscription id, name: subscription}, subscriptions.metadata: Metadata}
+    result: subscriptions
+  - refund.create: POST /refunds
+    name: Refund a payment
+    fields: {refunds.amount: Amount* <number>, refunds.links.payment: Payment id*, refunds.total_amount_confirmation: Total of all the refunds of the payment <number>, refunds.reference: Reference}
+    result: refunds
+  - event.list: GET /events
+    name: List the events
+    fields: {resource_type: Type, action: Action (confirmed), payment: Payment id, mandate: Mandate id, "created_at[gte]": {label: After, name: since, placeholder: "2026-01-31T00:00:00Z"}}
+    list: events

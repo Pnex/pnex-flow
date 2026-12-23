@@ -262,6 +262,53 @@ async fn each_login_puts_the_credentials_at_its_place() {
 }
 
 #[tokio::test]
+async fn a_login_can_be_in_the_body() {
+    let mock = Mock::start().await;
+    let login =
+        json!([{"type": "body", "label": "Key", "userLabel": "Id", "values": {"key": "{token}", "id": "{user}"}}]);
+    let fields = json!([{"name": "to", "label": "To", "in": "body"}]);
+    let mut case = Case::new(json!({"method": "POST", "fields": fields}), json!({"logins": login}));
+    case.fields = json!({"to": text("é")});
+    case.credentials = json!({"token": "SECRET-1", "user": "ID/1"});
+    // The error of the service repeats the two secrets, also as they are in a form.
+    mock.reply(400, vec![], json!({"m": "SECRET-1 ID/1 ID%2F1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 400: {\"m\":\"*** *** ***\"}");
+    assert_eq!(
+        first(&mock, |call| (call.json(), call.target.clone())),
+        (json!({"to": "é", "key": "SECRET-1", "id": "ID/1"}), "/v1/items".into())
+    );
+    case.manifest["operations"][0]["bodyType"] = json!("form");
+    case.run(&mock).await.unwrap();
+    assert_eq!(first(&mock, |call| call.body.clone()), "to=%C3%A9&key=SECRET-1&id=ID%2F1");
+    // Another host does not get the body.
+    let other = Mock::start().await;
+    mock.reply(307, vec![("location", other.url("/steal"))], json!({}));
+    assert!(case.run(&mock).await.unwrap_err().contains("not in the Manifest"));
+    assert_eq!(other.calls().len(), 0);
+
+    // A GET has no body.
+    let mut get = Case::new(json!({}), json!({"logins": login}));
+    get.credentials = case.credentials.clone();
+    get.run(&mock).await.unwrap();
+    assert_eq!(
+        first(&mock, |call| (call.target.clone(), call.body.clone())),
+        ("/v1/items?key=SECRET-1&id=ID%2F1".into(), "".into())
+    );
+
+    // An Operation cannot replace a value of the login.
+    let field =
+        |place: &str, kind: &str, key: &str| json!({"name": "f", "label": "F", "in": place, "type": kind, "key": key});
+    for (operation, wanted) in [
+        (json!({"method": "POST", "fields": [field("body", "string", "key.a")]}), "value of the login"),
+        (json!({"fields": [field("query", "string", "id")]}), "value of the login"),
+        (json!({"method": "POST", "body": {"key": "x"}}), "value of the login"),
+        (json!({"method": "POST", "fields": [field("content", "json", "f")]}), "`content`"),
+    ] {
+        assert!(refused(manifest(operation, json!({"logins": login}))).contains(wanted), "{wanted}");
+    }
+}
+
+#[tokio::test]
 async fn a_client_token_can_be_in_its_own_header() {
     let mock = Mock::start().await;
     let login = json!([{"type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [], "tokenHeader": "X-Token"}]);
@@ -299,6 +346,115 @@ async fn a_client_login_gets_one_token_and_a_new_one_after_a_401() {
     assert!(!engine.node_credentials("a1").unwrap().to_string().contains("T3"));
     case.credentials = json!({"clientId": "ID"});
     assert!(case.run(&mock).await.unwrap_err().contains("no client id or no client secret"));
+}
+
+#[tokio::test]
+async fn a_client_login_can_have_another_grant_and_a_setting() {
+    let mock = Mock::start().await;
+    let login = json!([{
+        "type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [], "clientAuth": "basic",
+        "tokenParams": {"grant_type": "account_credentials", "account_id": "{account}"}
+    }]);
+    let more = json!({"logins": login, "settings": [{"name": "account", "label": "Account id"}]});
+    let mut case = Case::new(json!({}), more.clone());
+    case.credentials = json!({"clientId": "ID", "clientSecret": "SECRET-2"});
+    case.auth = "client";
+    case.settings = json!({"account": "a-B_1"});
+    mock.reply(200, vec![], json!({"access_token": "T1", "expires_in": 3600})).reply(200, vec![], json!({}));
+    case.run(&mock).await.unwrap();
+    {
+        let calls = mock.calls();
+        assert_eq!(calls[0].body, "grant_type=account_credentials&account_id=a-B_1");
+        assert_eq!((calls[0].auth(), calls[1].auth()), ("Basic SUQ6U0VDUkVULTI=", "Bearer T1"));
+    }
+    // The value of a setting cannot add a parameter.
+    case.settings = json!({"account": "a&scope=x"});
+    assert!(format!("{:#}", case.engine(&mock).unwrap_err()).contains("not permitted"));
+
+    for (name, value) in [("client_secret", "x"), ("scope", "x"), ("account_id", "{other}"), ("account_id", "{token}")]
+    {
+        let mut wrong = more.clone();
+        wrong["logins"][0]["tokenParams"] = json!({name: value});
+        assert!(refused(manifest(json!({}), wrong)).contains("bad `tokenParams`"), "{name}");
+    }
+    let mut wrong = more;
+    wrong["logins"][0]["type"] = json!("oauth2");
+    wrong["logins"][0]["authorizeUrl"] = json!("https://api.example.com/login");
+    assert!(refused(manifest(json!({}), wrong)).contains("only a `client` login"));
+}
+
+#[tokio::test]
+async fn an_aws_login_signs_each_request() {
+    let mock = Mock::start().await;
+    let login = json!([{"type": "aws", "label": "Access key", "userLabel": "Access key id", "service": "lambda", "region": "{region}"}]);
+    let settings = json!([{"name": "region", "label": "Region", "options": ["eu-west-3", "us-east-1"]}]);
+    let more = json!({"logins": login, "settings": settings});
+    let fields = json!([
+        {"name": "arn", "label": "A", "in": "path", "required": true},
+        {"name": "tag", "label": "T", "in": "query"},
+    ]);
+    let operation = json!({
+        "method": "POST", "path": "/f/{arn}", "fields": fields, "query": {"Z": "1"}, "body": {"a": 1},
+        "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "Example.Do"}
+    });
+    let mut case = Case::new(operation.clone(), more.clone());
+    case.fields = json!({"arn": text("a:b c"), "tag": text("x y+z")});
+    case.settings = json!({"region": "eu-west-3"});
+    case.credentials = json!({"token": "SECRET-1", "user": "KEY-ID"});
+    // The signature is for one URL, so the second one has its own.
+    mock.reply(307, vec![("location", "/other".to_owned())], json!({})).reply(200, vec![], json!({}));
+    case.run(&mock).await.unwrap();
+    {
+        let calls = mock.calls();
+        assert_eq!(
+            (calls[0].target.as_str(), calls[1].target.as_str()),
+            ("/v1/f/a%3Ab%20c?Z=1&tag=x%20y%2Bz", "/other")
+        );
+        for (call, path, query) in [(&calls[0], "/v1/f/a%3Ab%20c", "Z=1&tag=x%20y%2Bz"), (&calls[1], "/other", "")] {
+            let header = |name: &str| (name.to_owned(), call.headers[name].to_str().unwrap().to_owned());
+            let scope =
+                super::aws::Scope { key_id: "KEY-ID", secret: "SECRET-1", region: "eu-west-3", service: "lambda" };
+            let signed = ["host", "x-amz-date", "content-type", "x-amz-target"].map(header);
+            let wanted = super::aws::authorization(&scope, "POST", path, query, &signed, call.body.as_bytes());
+            assert_eq!(call.headers.get_all("authorization").iter().collect::<Vec<_>>(), [wanted.as_str()]);
+        }
+    }
+    mock.reply(403, vec![], json!({"message": "KEY-ID SECRET-1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 403: {\"message\":\"*** ***\"}");
+
+    let mut wrong = more;
+    wrong["logins"][0]["region"] = json!("{other}");
+    assert!(refused(manifest(operation, wrong)).contains("bad `region`"));
+}
+
+#[tokio::test]
+async fn a_jwt_login_signs_a_token_for_each_request() {
+    use base64::Engine as _;
+    let mock = Mock::start().await;
+    let login = json!([{"type": "jwt", "label": "Admin key", "scheme": "Ghost", "audience": "/admin/"}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.credentials = json!({"token": "key1:5ec4e7"});
+    let now = super::unix_now();
+    case.run(&mock).await.unwrap();
+    let token = first(&mock, |call| call.auth().strip_prefix("Ghost ").unwrap().to_owned());
+    let part = |i: usize| -> Value {
+        let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(token.split('.').nth(i).unwrap()).unwrap();
+        serde_json::from_slice(&bytes).unwrap()
+    };
+    assert_eq!(part(0), json!({"alg": "HS256", "typ": "JWT", "kid": "key1"}));
+    let (issued, ends) = (part(1)["iat"].as_u64().unwrap(), part(1)["exp"].as_u64().unwrap());
+    assert!((now..now + 10).contains(&issued) && ends == issued + 300 && part(1)["aud"] == "/admin/");
+    mock.reply(401, vec![], json!({"m": "secret 5ec4e7"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 401: {\"m\":\"secret ***\"}");
+    // The error of a bad key does not show it.
+    for key in ["5ec4e7", "key1:xyz", "key1:", ":5ec4e7"] {
+        case.credentials = json!({"token": key});
+        let error = case.run(&mock).await.unwrap_err();
+        assert_eq!(error, "Example: the token is not `id:secret` with a hexadecimal secret", "{key}");
+    }
+    assert_eq!(mock.calls().len(), 0);
+    let bad = json!([{"type": "jwt", "label": "K", "scheme": "A\r\nB", "audience": "x"}]);
+    assert!(refused(manifest(json!({}), json!({"logins": bad}))).contains("`scheme`"));
 }
 
 // ---- Bodies and responses

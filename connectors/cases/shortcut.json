@@ -1,0 +1,140 @@
+[
+  {
+    "operation": "story.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "workflow_state_id": {"type": "num", "value": "7"},
+      "description": {"type": "str", "value": "description é&1"},
+      "story_type": {"type": "str", "value": "feature"},
+      "epic_id": {"type": "num", "value": "7"},
+      "iteration_id": {"type": "num", "value": "7"},
+      "owner_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "estimate": {"type": "num", "value": "7"},
+      "deadline": {"type": "str", "value": "deadline é&1"},
+      "external_links": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v3/stories",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "workflow_state_id": 7,
+      "description": "description é&1",
+      "story_type": "feature",
+      "epic_id": 7,
+      "iteration_id": 7,
+      "owner_ids": ["é", {"a": 1}],
+      "labels": ["é", {"a": 1}],
+      "estimate": 7,
+      "deadline": "deadline é&1",
+      "external_links": ["é", {"a": 1}]
+    }
+  },
+  {"operation": "story.get", "fields": {"story": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v3/stories/7", "query": []},
+  {
+    "operation": "story.update",
+    "fields": {
+      "story": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "workflow_state_id": {"type": "num", "value": "7"},
+      "description": {"type": "str", "value": "description é&1"},
+      "epic_id": {"type": "num", "value": "7"},
+      "iteration_id": {"type": "num", "value": "7"},
+      "owner_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "estimate": {"type": "num", "value": "7"},
+      "archived": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/v3/stories/7",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "workflow_state_id": 7,
+      "description": "description é&1",
+      "epic_id": 7,
+      "iteration_id": 7,
+      "owner_ids": ["é", {"a": 1}],
+      "labels": ["é", {"a": 1}],
+      "estimate": 7,
+      "archived": true
+    }
+  },
+  {
+    "operation": "story.delete",
+    "fields": {"story": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/v3/stories/7",
+    "query": []
+  },
+  {
+    "operation": "story.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "detail": {"type": "str", "value": "full"}},
+    "method": "GET",
+    "path": "/api/v3/search/stories",
+    "query": [["query", "query é&1"], ["detail", "full"], ["page_size", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "story": {"type": "num", "value": "7"},
+      "text": {"type": "str", "value": "text é&1"},
+      "author_id": {"type": "str", "value": "author_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v3/stories/7/comments",
+    "query": [],
+    "body": {"text": "text é&1", "author_id": "author_id é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"story": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/stories/7/comments",
+    "query": []
+  },
+  {
+    "operation": "epic.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "epic_state_id": {"type": "num", "value": "7"},
+      "owner_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "deadline": {"type": "str", "value": "deadline é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v3/epics",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "epic_state_id": 7, "owner_ids": ["é", {"a": 1}], "deadline": "deadline é&1"}
+  },
+  {
+    "operation": "epic.list",
+    "fields": {"includes_description": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/epics",
+    "query": [["includes_description", "true"]]
+  },
+  {
+    "operation": "iteration.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v3/iterations",
+    "query": [],
+    "body": {"name": "name é&1", "start_date": "start_date é&1", "end_date": "end_date é&1", "description": "description é&1"}
+  },
+  {"operation": "iteration.list", "fields": {}, "method": "GET", "path": "/api/v3/iterations", "query": []},
+  {"operation": "workflow.list", "fields": {}, "method": "GET", "path": "/api/v3/workflows", "query": []},
+  {
+    "operation": "member.list",
+    "fields": {"disabled": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/members",
+    "query": [["disabled", "true"]]
+  }
+]

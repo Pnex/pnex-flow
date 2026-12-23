@@ -1,0 +1,67 @@
+id: snyk
+name: Snyk
+info: |-
+  Reads the issues, the projects and the audit log of Snyk.
+
+  The API token is in the account settings. The API is for the Enterprise plan. A value of the result is in `attributes`.
+spec:
+  url: https://api.snyk.io/rest/openapi/2024-10-15
+  license: "Snyk terms, https://snyk.io/policies/terms-of-service/"
+  server: /rest
+source:
+  - {url: "https://docs.snyk.io/snyk-api/rest-api/about-the-rest-api", license: "Snyk terms, https://snyk.io/policies/terms-of-service/"}
+settings:
+  - {name: host, label: Region, options: [api.snyk.io, api.us.snyk.io, api.eu.snyk.io, api.au.snyk.io], default: api.snyk.io}
+hosts: ["{host}"]
+baseUrl: https://{host}/rest
+color: "#c9b8e8"
+icon: alert.svg
+logins:
+  - {type: header, label: API token, values: {Authorization: "token {token}"}}
+errors: {message: errors.0.detail}
+pagination: {next: {url: links.next}}
+operations:
+  - org.list: GET /orgs
+    name: List the organizations
+    fields: {name: Name, slug: Slug}
+    query: &q {version: "2024-10-15", limit: "100"}
+    list: data
+  - issue.list: GET /orgs/{org_id}/issues
+    name: List the issues of an organization
+    fields: {org_id: &o {label: Organization id, name: org}, effective_severity_level: "Severities (high,critical)", status: "States (open)", type: Type, scan_item.id: Project id, scan_item.type: Type of the project id, created_after: "Created after (2026-01-31T00:00:00Z)", updated_after: Changed after}
+    query: *q
+    list: data
+  - issue.get: GET /orgs/{org_id}/issues/{issue_id}
+    name: Get an issue
+    fields: {org_id: *o, issue_id: Issue id}
+    query: &v {version: "2024-10-15"}
+    result: data
+  - project.list: GET /orgs/{org_id}/projects
+    name: List the projects
+    fields: {org_id: *o, names: "Names", target_id: Target ids, origins: "Origins (github)", types: "Types (npm)", meta.latest_issue_counts: {label: Also count the issues, name: issue_counts}}
+    query: *q
+    list: data
+  - project.get: GET /orgs/{org_id}/projects/{project_id}
+    name: Get a project
+    fields: {org_id: *o, project_id: Project id, meta.latest_issue_counts: {label: Also count the issues, name: issue_counts}}
+    query: *v
+    result: data
+  - target.list: GET /orgs/{org_id}/targets
+    name: List the targets
+    fields: {org_id: *o, display_name: Start of the name, url: Address}
+    query: *q
+    list: data
+  - member.list: GET /orgs/{org_id}/memberships
+    name: List the members of an organization
+    fields: {org_id: *o, email: Email, role_name: Role}
+    query: *q
+    list: data
+  - log.search: GET /orgs/{org_id}/audit_logs/search
+    name: Search the audit log
+    fields: {org_id: *o, from: "From (2026-01-31T00:00:00Z)", to: To, events: "Events (org.user.add)", sort_order: Direction}
+    query: {version: "2024-10-15", size: "100"}
+    list: data.items
+  - user.me: GET /self
+    name: Get your user
+    query: *v
+    result: data

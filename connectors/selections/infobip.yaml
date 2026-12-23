@@ -1,0 +1,54 @@
+id: infobip
+name: Infobip
+info: |-
+  Sends SMS with Infobip and reads the delivery reports and the received messages.
+
+  The portal shows the base URL of your account, for example `https://abc123.api.infobip.com`. Make the API key in "Developer Tools > API Keys".
+spec:
+  url: https://api.infobip.com/platform/1/openapi/sms
+  license: Infobip policies, https://www.infobip.com/policies
+  server: /
+source:
+  - {url: "https://www.infobip.com/docs/essentials/api-essentials/base-url", license: "Infobip policies, https://www.infobip.com/policies"}
+settings:
+  - {name: account, label: Start of the base URL, placeholder: abc123}
+hosts: ["{account}.api.infobip.com"]
+baseUrl: "https://{account}.api.infobip.com"
+color: "#f7cf9d"
+icon: comment.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "App {token}"}}
+errors: {message: requestError.serviceException.text}
+operations:
+  - sms.send: POST /sms/3/messages
+    name: Send SMS
+    info: '`payload.messages[0].messageId` identifies the message.'
+    fields: {messages: 'Messages ([{"sender":"Shop","destinations":[{"to":"33612345678"}],"content":{"text":"Hello"}}])', options.schedule: 'Schedule ({"sendAt":"2026-01-31T12:00:00.000+0000"})', options.tracking: Tracking of the links}
+  - sms.preview: POST /sms/1/preview
+    name: Count the parts of a text
+    fields: {text: Text, languageCode: Language, transliteration: Transliteration}
+    result: previews
+  - sms.received: GET /sms/1/inbox/reports
+    name: Get the received SMS
+    info: Each message comes one time only.
+    fields: {limit: Maximum number of messages}
+    result: results
+  - sms.reports: GET /sms/3/reports
+    name: Get the new delivery reports
+    info: Each report comes one time only.
+    fields: {messageId: Message id, bulkId: Bulk id, limit: Maximum number of reports}
+    result: results
+  - sms.log: GET /sms/3/logs
+    name: Get the log of the messages
+    info: The log has the last 48 hours.
+    fields: {messageId: Message id, bulkId: Bulk id, sender: Sender, destination: Phone, generalStatus: Status, sentSince: "After (2026-01-31T12:00:00.000+0000)", sentUntil: Before, limit: Maximum number of messages}
+    result: results
+  - bulk.get: GET /sms/1/bulks
+    name: Get the time of scheduled messages
+    fields: {bulkId: &b {label: Bulk id, name: bulk}}
+  - bulk.move: PUT /sms/1/bulks
+    name: Change the time of scheduled messages
+    fields: {bulkId: *b, sendAt: "Send at (2026-01-31T12:00:00.000+0000)"}
+  - bulk.state: PUT /sms/1/bulks/status
+    name: Pause, continue or cancel scheduled messages
+    fields: {bulkId: *b, status: Status}

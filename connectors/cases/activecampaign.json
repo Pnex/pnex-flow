@@ -1,0 +1,234 @@
+[
+  {
+    "operation": "contact.create",
+    "fields": {
+      "contact_email": {"type": "str", "value": "contact_email é&1"},
+      "contact_firstName": {"type": "str", "value": "contact_firstName é&1"},
+      "contact_lastName": {"type": "str", "value": "contact_lastName é&1"},
+      "contact_phone": {"type": "str", "value": "contact_phone é&1"},
+      "contact_fieldValues": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/3/contacts",
+    "query": [],
+    "body": {
+      "contact": {
+        "email": "contact_email é&1",
+        "firstName": "contact_firstName é&1",
+        "lastName": "contact_lastName é&1",
+        "phone": "contact_phone é&1",
+        "fieldValues": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "contact.sync",
+    "fields": {
+      "contact_email": {"type": "str", "value": "contact_email é&1"},
+      "contact_firstName": {"type": "str", "value": "contact_firstName é&1"},
+      "contact_lastName": {"type": "str", "value": "contact_lastName é&1"},
+      "contact_phone": {"type": "str", "value": "contact_phone é&1"},
+      "contact_fieldValues": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/3/contact/sync",
+    "query": [],
+    "body": {
+      "contact": {
+        "email": "contact_email é&1",
+        "firstName": "contact_firstName é&1",
+        "lastName": "contact_lastName é&1",
+        "phone": "contact_phone é&1",
+        "fieldValues": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"contact": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/3/contacts/7",
+    "query": []
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contact": {"type": "num", "value": "7"},
+      "contact_email": {"type": "str", "value": "contact_email é&1"},
+      "contact_firstName": {"type": "str", "value": "contact_firstName é&1"},
+      "contact_lastName": {"type": "str", "value": "contact_lastName é&1"},
+      "contact_phone": {"type": "str", "value": "contact_phone é&1"},
+      "contact_fieldValues": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PUT",
+    "path": "/api/3/contacts/7",
+    "query": [],
+    "body": {
+      "contact": {
+        "email": "contact_email é&1",
+        "firstName": "contact_firstName é&1",
+        "lastName": "contact_lastName é&1",
+        "phone": "contact_phone é&1",
+        "fieldValues": ["é", {"a": 1}]
+      }
+    }
+  },
+  {
+    "operation": "contact.delete",
+    "fields": {"contact": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/3/contacts/7",
+    "query": []
+  },
+  {
+    "operation": "contact.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "listid": {"type": "str", "value": "listid é&1"},
+      "tagid": {"type": "num", "value": "7"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"}
+    },
+    "method": "GET",
+    "path": "/api/3/contacts",
+    "query": [
+      ["email", "email é&1"],
+      ["search", "search é&1"],
+      ["listid", "listid é&1"],
+      ["tagid", "7"],
+      ["filters[created_after]", "created_after é&1"],
+      ["filters[updated_after]", "updated_after é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "contact.subscribe",
+    "fields": {
+      "contactList_contact": {"type": "num", "value": "7"},
+      "contactList_list": {"type": "num", "value": "7"},
+      "contactList_status": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/3/contactLists",
+    "query": [],
+    "body": {"contactList": {"contact": 7, "list": 7, "status": 7}}
+  },
+  {
+    "operation": "contact.tag",
+    "fields": {"contactTag_contact": {"type": "num", "value": "7"}, "contactTag_tag": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/3/contactTags",
+    "query": [],
+    "body": {"contactTag": {"contact": 7, "tag": 7}}
+  },
+  {
+    "operation": "contact.untag",
+    "fields": {"contact_tag": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/3/contactTags/7",
+    "query": []
+  },
+  {
+    "operation": "contact.note",
+    "fields": {"contact": {"type": "str", "value": "contact é&1"}, "note_note": {"type": "str", "value": "note_note é&1"}},
+    "method": "POST",
+    "path": "/api/3/contacts/contact%20%C3%A9%261/notes",
+    "query": [],
+    "body": {"note": {"note": "note_note é&1"}}
+  },
+  {
+    "operation": "list.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/api/3/lists",
+    "query": [["filters[name]", "name é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "tag.create",
+    "fields": {"tag_tag": {"type": "str", "value": "tag_tag é&1"}, "tag_description": {"type": "str", "value": "tag_description é&1"}},
+    "method": "POST",
+    "path": "/api/3/tags",
+    "query": [],
+    "body": {"tag.tagType": "contact", "tag": {"tag": "tag_tag é&1", "description": "tag_description é&1"}}
+  },
+  {
+    "operation": "tag.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/api/3/tags",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "deal.create",
+    "fields": {
+      "deal_title": {"type": "str", "value": "deal_title é&1"},
+      "deal_value": {"type": "num", "value": "7"},
+      "deal_currency": {"type": "str", "value": "deal_currency é&1"},
+      "deal_contact": {"type": "str", "value": "deal_contact é&1"},
+      "deal_stage": {"type": "str", "value": "deal_stage é&1"},
+      "deal_group": {"type": "str", "value": "deal_group é&1"},
+      "deal_owner": {"type": "str", "value": "deal_owner é&1"},
+      "deal_description": {"type": "str", "value": "deal_description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/3/deals",
+    "query": [],
+    "body": {
+      "deal": {
+        "title": "deal_title é&1",
+        "value": 7,
+        "currency": "deal_currency é&1",
+        "contact": "deal_contact é&1",
+        "stage": "deal_stage é&1",
+        "group": "deal_group é&1",
+        "owner": "deal_owner é&1",
+        "description": "deal_description é&1"
+      }
+    }
+  },
+  {
+    "operation": "deal.update",
+    "fields": {
+      "deal": {"type": "num", "value": "7"},
+      "deal_title": {"type": "str", "value": "deal_title é&1"},
+      "deal_value": {"type": "num", "value": "7"},
+      "deal_stage": {"type": "str", "value": "deal_stage é&1"},
+      "deal_owner": {"type": "str", "value": "deal_owner é&1"},
+      "deal_status": {"type": "num", "value": "7"},
+      "deal_description": {"type": "str", "value": "deal_description é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/3/deals/7",
+    "query": [],
+    "body": {
+      "deal": {
+        "title": "deal_title é&1",
+        "value": 7,
+        "stage": "deal_stage é&1",
+        "owner": "deal_owner é&1",
+        "status": 7,
+        "description": "deal_description é&1"
+      }
+    }
+  },
+  {"operation": "deal.get", "fields": {"deal": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/3/deals/7", "query": []},
+  {
+    "operation": "deal.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "stage": {"type": "str", "value": "stage é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "owner": {"type": "str", "value": "owner é&1"}
+    },
+    "method": "GET",
+    "path": "/api/3/deals",
+    "query": [
+      ["filters[search]", "search é&1"],
+      ["filters[stage]", "stage é&1"],
+      ["filters[status]", "status é&1"],
+      ["filters[owner]", "owner é&1"],
+      ["limit", "1"]
+    ]
+  }
+]

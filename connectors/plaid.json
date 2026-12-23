@@ -1,0 +1,190 @@
+{
+  "format": 1,
+  "id": "plaid",
+  "name": "Plaid",
+  "info": "Reads bank accounts, balances and transactions with Plaid.\n\nThe client id and the secret are in \"Developers > Keys\" of the Plaid dashboard. Each environment has its own secret.\n\nAn access token gives the data of one bank login. Keep it as a secret, for example in an environment variable of the Flow.",
+  "hosts": ["{environment}.plaid.com"],
+  "baseUrl": "https://{environment}.plaid.com",
+  "settings": [{"name": "environment", "label": "Environment", "default": "production", "options": ["production", "sandbox"]}],
+  "headers": {"Plaid-Version": "2020-09-14"},
+  "color": "#d5d8dc",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "Secret", "userLabel": "Client id", "values": {"PLAID-CLIENT-ID": "{user}", "PLAID-SECRET": "{token}"}}],
+  "errors": {"message": "error_message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/plaid/plaid-openapi/92608f27be925d4ca7e22544db7a91348cb2732d/2020-09-14.yml",
+      "license": "Plaid Legal, https://plaid.com/legal/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "link.create",
+      "name": "Create a Link token",
+      "method": "POST",
+      "path": "/link/token/create",
+      "info": "The Link of Plaid uses this token to connect a bank account. An update of an Item needs its access token and no product.",
+      "fields": [
+        {"name": "client_name", "label": "Name of your application", "in": "body", "required": true},
+        {"name": "language", "label": "Language", "in": "body", "required": true, "placeholder": "en"},
+        {"name": "country_codes", "label": "Countries", "in": "body", "type": "json", "required": true, "placeholder": "[\"FR\"]"},
+        {"name": "user", "label": "User", "in": "body", "type": "json", "required": true, "placeholder": "{\"client_user_id\":\"42\"}"},
+        {"name": "products", "label": "Products", "in": "body", "type": "json", "placeholder": "[\"transactions\"]"},
+        {"name": "webhook", "label": "Address for the events", "in": "body", "placeholder": "https://example.com/plaid"},
+        {"name": "redirect_uri", "label": "Address after the login", "in": "body"},
+        {"name": "access_token", "label": "Access token", "in": "body"}
+      ]
+    },
+    {
+      "id": "token.exchange",
+      "name": "Exchange a public token",
+      "method": "POST",
+      "path": "/item/public_token/exchange",
+      "info": "The response has the access token.",
+      "fields": [{"name": "public_token", "label": "Public token", "in": "body", "required": true}]
+    },
+    {
+      "id": "item.get",
+      "name": "Get an Item",
+      "method": "POST",
+      "path": "/item/get",
+      "fields": [{"name": "access_token", "label": "Access token", "in": "body", "required": true}]
+    },
+    {
+      "id": "item.remove",
+      "name": "Remove an Item",
+      "method": "POST",
+      "path": "/item/remove",
+      "info": "The access token does not work after it.",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "reason_note", "label": "Reason", "in": "body"}
+      ]
+    },
+    {
+      "id": "account.list",
+      "name": "List the accounts",
+      "method": "POST",
+      "path": "/accounts/get",
+      "info": "The balances can be some hours old.",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "options_account_ids", "label": "Account ids", "in": "body", "key": "options.account_ids", "type": "json"}
+      ],
+      "result": "accounts"
+    },
+    {
+      "id": "balance.get",
+      "name": "Get the balances in real time",
+      "method": "POST",
+      "path": "/accounts/balance/get",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "options_account_ids", "label": "Account ids", "in": "body", "key": "options.account_ids", "type": "json"}
+      ],
+      "result": "accounts"
+    },
+    {
+      "id": "transaction.sync",
+      "name": "Get the changes of the transactions",
+      "method": "POST",
+      "path": "/transactions/sync",
+      "info": "One page. Keep `next_cursor` for the next request. `has_more` says that there are more changes now.",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "cursor", "label": "Cursor of the last response", "in": "body"},
+        {"name": "count", "label": "Maximum number of changes", "in": "body", "type": "number", "placeholder": "500"}
+      ]
+    },
+    {
+      "id": "transaction.list",
+      "name": "Get the transactions of a period",
+      "method": "POST",
+      "path": "/transactions/get",
+      "info": "One page. `total_transactions` gives the full number.",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "start_date", "label": "From the day", "in": "body", "required": true, "placeholder": "2026-01-01"},
+        {"name": "end_date", "label": "Until the day", "in": "body", "required": true, "placeholder": "2026-01-31"},
+        {
+          "name": "options_count",
+          "label": "Maximum number of transactions",
+          "in": "body",
+          "key": "options.count",
+          "type": "number",
+          "placeholder": "500"
+        },
+        {"name": "options_offset", "label": "Number to skip", "in": "body", "key": "options.offset", "type": "number"},
+        {"name": "options_account_ids", "label": "Account ids", "in": "body", "key": "options.account_ids", "type": "json"}
+      ]
+    },
+    {
+      "id": "transaction.refresh",
+      "name": "Ask for the last transactions",
+      "method": "POST",
+      "path": "/transactions/refresh",
+      "fields": [{"name": "access_token", "label": "Access token", "in": "body", "required": true}]
+    },
+    {
+      "id": "auth.get",
+      "name": "Get the account and routing numbers",
+      "method": "POST",
+      "path": "/auth/get",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "options_account_ids", "label": "Account ids", "in": "body", "key": "options.account_ids", "type": "json"}
+      ]
+    },
+    {
+      "id": "identity.get",
+      "name": "Get the owners of the accounts",
+      "method": "POST",
+      "path": "/identity/get",
+      "fields": [
+        {"name": "access_token", "label": "Access token", "in": "body", "required": true},
+        {"name": "options_account_ids", "label": "Account ids", "in": "body", "key": "options.account_ids", "type": "json"}
+      ],
+      "result": "accounts"
+    },
+    {
+      "id": "institution.search",
+      "name": "Search a bank",
+      "method": "POST",
+      "path": "/institutions/search",
+      "fields": [
+        {"name": "query", "label": "Name", "in": "body", "required": true},
+        {"name": "country_codes", "label": "Countries", "in": "body", "type": "json", "required": true, "placeholder": "[\"FR\"]"},
+        {"name": "products", "label": "Products", "in": "body", "type": "json"}
+      ],
+      "result": "institutions"
+    },
+    {
+      "id": "institution.get",
+      "name": "Get a bank",
+      "method": "POST",
+      "path": "/institutions/get_by_id",
+      "fields": [
+        {"name": "institution_id", "label": "Bank id", "in": "body", "required": true, "placeholder": "ins_3"},
+        {"name": "country_codes", "label": "Countries", "in": "body", "type": "json", "required": true, "placeholder": "[\"FR\"]"}
+      ],
+      "result": "institution"
+    },
+    {
+      "id": "sandbox.create",
+      "name": "Create a public token in the sandbox",
+      "method": "POST",
+      "path": "/sandbox/public_token/create",
+      "fields": [
+        {"name": "institution_id", "label": "Bank id", "in": "body", "required": true, "placeholder": "ins_3"},
+        {
+          "name": "initial_products",
+          "label": "Products",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"transactions\"]"
+        }
+      ]
+    }
+  ]
+}

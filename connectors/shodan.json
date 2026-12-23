@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "shodan",
+  "name": "Shodan",
+  "info": "Finds the devices and the services of the internet with Shodan.\n\nThe API key is on the account page. A search with a filter and each page after the first one use a query credit.",
+  "source": [
+    {"url": "https://developer.shodan.io/api/openapi.json", "license": "Shodan Terms, https://account.shodan.io/tos"},
+    {"url": "https://developer.shodan.io/api", "license": "Shodan Terms, https://account.shodan.io/tos"}
+  ],
+  "hosts": ["api.shodan.io"],
+  "baseUrl": "https://api.shodan.io",
+  "color": "#f3b5bb",
+  "icon": "alert.svg",
+  "logins": [{"type": "query", "label": "API key", "values": {"key": "{token}"}}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "host.get",
+      "name": "Get the services of an IP address",
+      "method": "GET",
+      "path": "/shodan/host/{ip}",
+      "fields": [
+        {"name": "ip", "label": "IP address", "in": "path", "required": true, "placeholder": "8.8.8.8"},
+        {"name": "history", "label": "Also give the old data", "in": "query", "type": "boolean"},
+        {"name": "minify", "label": "Only the ports and the general data", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "host.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/shodan/host/search",
+      "info": "One page of 100 results. They are in `payload.matches`.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true, "placeholder": "apache country:\"FR\""},
+        {"name": "facets", "label": "Counts", "in": "query", "placeholder": "org:5,port"},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "host.count",
+      "name": "Count the results of a search",
+      "method": "GET",
+      "path": "/shodan/host/count",
+      "info": "This request does not use a query credit.",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true, "placeholder": "apache country:\"FR\""},
+        {"name": "facets", "label": "Counts", "in": "query", "placeholder": "org:5,port"}
+      ]
+    },
+    {
+      "id": "domain.get",
+      "name": "List the subdomains and the DNS records of a domain",
+      "method": "GET",
+      "path": "/dns/domain/{domain}",
+      "info": "This request uses 1 query credit.",
+      "fields": [{"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "example.com"}]
+    },
+    {
+      "id": "dns.resolve",
+      "name": "Get the IP addresses of domains",
+      "method": "GET",
+      "path": "/dns/resolve",
+      "fields": [{"name": "hostnames", "label": "Domains", "in": "query", "required": true, "placeholder": "example.com,example.org"}]
+    },
+    {
+      "id": "dns.reverse",
+      "name": "Get the names of IP addresses",
+      "method": "GET",
+      "path": "/dns/reverse",
+      "fields": [{"name": "ips", "label": "IP addresses", "in": "query", "type": "number", "required": true, "placeholder": "8.8.8.8,1.1.1.1"}]
+    },
+    {"id": "alert.list", "name": "List your network alerts", "method": "GET", "path": "/shodan/alert/info", "fields": []},
+    {"id": "account.plan", "name": "Get your plan and your credits", "method": "GET", "path": "/api-info", "fields": []}
+  ]
+}

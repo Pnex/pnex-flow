@@ -46,6 +46,7 @@ pub(super) struct AccountNode {
 pub(super) struct Auth {
     pub headers: Vec<(String, String)>,
     pub query: Vec<(String, String)>,
+    pub body: Vec<(String, String)>,
 }
 
 impl FlowsElement for AccountNode {
@@ -183,7 +184,12 @@ impl AccountNode {
             {
                 return Err(error(format!("{}: the Account has no value for `{label}`", self.manifest.name)));
             }
-            return Ok(self.token.clone());
+            return match self.login() {
+                Login::Jwt(jwt) => signed_jwt(&self.token, &jwt.audience, unix_now()).ok_or_else(|| {
+                    error(format!("{}: the token is not `id:secret` with a hexadecimal secret", self.manifest.name))
+                }),
+                _ => Ok(self.token.clone()),
+            };
         }
         if self.is_client() {
             return self.client_token("").await;
@@ -217,6 +223,8 @@ impl AccountNode {
         let oauth2 = self.oauth2().expect("a client login");
         let scope = oauth2.scopes.join(&oauth2.scope_separator);
         let mut fields = vec![("grant_type", "client_credentials")];
+        fields.retain(|(name, _)| !oauth2.token_params.contains_key(*name));
+        fields.extend(oauth2.token_params.iter().map(|(name, value)| (name.as_str(), value.as_str())));
         fields.extend((!scope.is_empty()).then_some(("scope", scope.as_str())));
         let (_, access_token, ends) = self.request_token(&fields).await?;
         *cached = Some((access_token.clone(), ends));
@@ -347,9 +355,11 @@ impl AccountNode {
             values.iter().map(|(name, template)| (name.clone(), fill(template))).collect()
         };
         let auth = match self.login() {
-            Login::Path { .. } => Auth::default(),
+            // `sign` makes the one of `aws`, from the full request.
+            Login::Path { .. } | Login::Aws(_) => Auth::default(),
             Login::Header(placed) => Auth { headers: fill_all(&placed.values), ..Default::default() },
             Login::Query(placed) => Auth { query: fill_all(&placed.values), ..Default::default() },
+            Login::Body(placed) => Auth { body: fill_all(&placed.values), ..Default::default() },
             Login::Basic(basic) => {
                 let user = fill(&basic.user);
                 // RFC 7617 §2: the first `:` ends the user name.
@@ -365,6 +375,10 @@ impl AccountNode {
             Login::Client(OAuth2 { token_header: Some(name), .. }) => {
                 Auth { headers: vec![(name.clone(), token.to_owned())], ..Default::default() }
             }
+            Login::Jwt(jwt) => Auth {
+                headers: vec![("Authorization".to_owned(), format!("{} {token}", jwt.scheme))],
+                ..Default::default()
+            },
             Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
                 Auth { headers: vec![("Authorization".to_owned(), format!("Bearer {token}"))], ..Default::default() }
             }
@@ -373,6 +387,24 @@ impl AccountNode {
             return Err(error(format!("{}: the token has a character that is not permitted", self.manifest.name)));
         }
         Ok(auth)
+    }
+
+    /// Sign a request to `url` for an `aws` login. The query gets the text of the signature.
+    pub fn sign(&self, method: &str, url: &mut url::Url, headers: &mut Vec<(String, String)>, body: &[u8]) {
+        let Login::Aws(aws) = self.login() else { return };
+        let query = super::aws::canonical_query(url.query_pairs().into_owned());
+        url.set_query((!query.is_empty()).then_some(&query));
+        let host = url.host_str().unwrap_or_default();
+        let host = url.port().map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"));
+        headers.push(("X-Amz-Date".to_owned(), chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string()));
+        let is_signed = |name: &str| name == "content-type" || name.starts_with("x-amz-");
+        let mut signed: Vec<_> =
+            headers.iter().filter(|(name, _)| is_signed(&name.to_ascii_lowercase())).cloned().collect();
+        signed.push(("Host".to_owned(), host));
+        let scope =
+            super::aws::Scope { key_id: &self.user, secret: &self.token, region: &aws.region, service: &aws.service };
+        let header = super::aws::authorization(&scope, method, url.path(), &query, &signed, body);
+        headers.push(("Authorization".to_owned(), header));
     }
 
     /// `baseUrl` with the credentials that it has a place for.
@@ -384,6 +416,10 @@ impl AccountNode {
     /// `text` without the credentials of the Account: a service can repeat them in an error.
     pub fn redact(&self, text: &str, token: &str) -> String {
         let mut secrets: Vec<String> = [token, &self.token, &self.client_secret].map(str::to_owned).into();
+        // The JWT hides the secret, but a service can repeat the parts of the value of the user.
+        if matches!(self.login(), Login::Jwt(_)) {
+            secrets.extend(self.token.split_once(':').map(|(_, secret)| secret.to_owned()));
+        }
         // The user name of a `basic` login is not a secret, but the header of the login is.
         match self.login() {
             Login::Basic(_) => {
@@ -401,6 +437,29 @@ impl AccountNode {
     }
 }
 
+/// The life of a JWT in seconds.
+const JWT_LIFE: u64 = 300;
+
+/// The JWT of a `jwt` login (RFC 7519, RFC 7515) for `id:secret`.
+fn signed_jwt(token: &str, audience: &str, now: u64) -> Option<String> {
+    let (id, secret) = token.split_once(':')?;
+    let secret = hex::decode(secret).ok().filter(|secret| !secret.is_empty() && !id.is_empty())?;
+    let header = json!({"alg": "HS256", "typ": "JWT", "kid": id});
+    Some(sign_jwt(
+        &header.to_string(),
+        &json!({"iat": now, "exp": now + JWT_LIFE, "aud": audience}).to_string(),
+        &secret,
+    ))
+}
+
+fn sign_jwt(header: &str, claims: &str, secret: &[u8]) -> String {
+    use base64::Engine as _;
+    let encode = |bytes: &[u8]| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
+    let text = format!("{}.{}", encode(header.as_bytes()), encode(claims.as_bytes()));
+    let key = aws_lc_rs::hmac::Key::new(aws_lc_rs::hmac::HMAC_SHA256, secret);
+    format!("{text}.{}", encode(aws_lc_rs::hmac::sign(&key, text.as_bytes()).as_ref()))
+}
+
 fn base64(text: &str) -> String {
     use base64::Engine as _;
     base64::engine::general_purpose::STANDARD.encode(text)
@@ -412,4 +471,23 @@ fn refresh_lock(id: &ElementId) -> Arc<tokio::sync::Mutex<()>> {
     static LOCKS: OnceLock<Mutex<HashMap<ElementId, Arc<tokio::sync::Mutex<()>>>>> = OnceLock::new();
     let mut locks = LOCKS.get_or_init(Default::default).lock().expect("refresh locks");
     locks.entry(*id).or_default().clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// RFC 7515, appendix A.1.
+    #[test]
+    fn a_jwt_has_the_signature_of_the_rfc() {
+        use base64::Engine as _;
+        let key = "AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow";
+        let key = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(key).unwrap();
+        let header = "{\"typ\":\"JWT\",\r\n \"alg\":\"HS256\"}";
+        let claims = "{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}";
+        assert_eq!(
+            sign_jwt(header, claims, &key),
+            "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        );
+    }
 }

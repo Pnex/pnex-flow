@@ -1,0 +1,46 @@
+id: sanity
+name: Sanity
+info: |-
+  Works with the documents and the files of a Sanity dataset.
+
+  Make an API token in "sanity.io/manage". To write, the token needs the Editor role.
+source:
+  - {url: "https://www.sanity.io/docs/http-reference/query", license: "Sanity Terms, https://www.sanity.io/legal/tos"}
+  - {url: "https://www.sanity.io/docs/http-reference/doc", license: "Sanity Terms, https://www.sanity.io/legal/tos"}
+  - {url: "https://www.sanity.io/docs/http-reference/mutation", license: "Sanity Terms, https://www.sanity.io/legal/tos"}
+  - {url: "https://www.sanity.io/docs/http-reference/assets", license: "Sanity Terms, https://www.sanity.io/legal/tos"}
+  - {url: "https://www.sanity.io/docs/http-reference/history", license: "Sanity Terms, https://www.sanity.io/legal/tos"}
+settings:
+  - {name: project, label: Project id, placeholder: zp7mbokg}
+hosts: ["{project}.api.sanity.io"]
+baseUrl: https://{project}.api.sanity.io/v2025-02-19
+color: "#f3b5bb"
+icon: template.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: error.description}
+operations:
+  - document.query: GET /data/query/{dataset}
+    name: Find documents
+    fields: {dataset: &ds {label: Dataset, default: production}, query: 'GROQ query* (*[_type == "post"][0...10])', perspective: Perspective (published)}
+    result: result
+  - document.get: GET /data/doc/{dataset}/{documentId}
+    name: Get documents
+    fields: {dataset: *ds, documentId: {label: "Document ids, with a comma between them", name: document}}
+    result: documents
+  - document.change: POST /data/mutate/{dataset}
+    name: Create, change or delete documents
+    info: 'The changes are "create", "createOrReplace", "createIfNotExists", "patch" and "delete".'
+    fields: {dataset: *ds, mutations: 'Changes* <json> ([{"create":{"_type":"post","title":"Hello"}}])', returnIds: Give the ids <boolean> @query, returnDocuments: Give the documents <boolean> @query}
+  - document.history: GET /data/history/{dataset}/documents/{documentId}
+    name: Get an old version of a document
+    fields: {dataset: *ds, documentId: {label: Document id, name: document}, time: "Time (2026-01-01T00:00:00Z)", revision: Revision}
+    result: documents
+  - image.upload: POST /assets/images/{dataset}
+    name: Upload an image
+    fields: {dataset: *ds, content: File* <file> @content, Content-Type: Type of the file* @header (image/png), filename: &n Name of the file @query (photo.png), title: &t Title @query, description: &d Description @query}
+    result: document
+  - file.upload: POST /assets/files/{dataset}
+    name: Upload a file
+    fields: {dataset: *ds, content: File* <file> @content, Content-Type: Type of the file* @header (application/pdf), filename: *n, title: *t, description: *d}
+    result: document

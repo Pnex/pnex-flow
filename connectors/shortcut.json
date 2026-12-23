@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "id": "shortcut",
+  "name": "Shortcut",
+  "info": "Works with the stories, the epics and the iterations of Shortcut.\n\nMake the API token in \"Settings > Your account > API tokens\".",
+  "hosts": ["api.app.shortcut.com"],
+  "baseUrl": "https://api.app.shortcut.com/api/v3",
+  "color": "#b9bdf5",
+  "icon": "batch.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"Shortcut-Token": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [{"url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json", "license": "Shortcut Terms, https://www.shortcut.com/terms"}],
+  "operations": [
+    {
+      "id": "story.create",
+      "name": "Create a story",
+      "method": "POST",
+      "path": "/stories",
+      "info": "Give the id of a workflow state. \"List the workflows\" gives them.",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "workflow_state_id", "label": "Workflow state id", "in": "body", "type": "number"},
+        {"name": "description", "label": "Text", "in": "body", "placeholder": "Markdown"},
+        {"name": "story_type", "label": "Type", "in": "body", "options": ["feature", "chore", "bug"]},
+        {"name": "epic_id", "label": "Epic id", "in": "body", "type": "number"},
+        {"name": "iteration_id", "label": "Iteration id", "in": "body", "type": "number"},
+        {
+          "name": "owner_ids",
+          "label": "Owner ids",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"12345678-9012-3456-7890-123456789012\"]"
+        },
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[{\"name\":\"shop\"}]"},
+        {"name": "estimate", "label": "Estimate", "in": "body", "type": "number"},
+        {"name": "deadline", "label": "Deadline", "in": "body", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "external_links", "label": "Links", "in": "body", "type": "json", "placeholder": "[\"https://example.com\"]"}
+      ]
+    },
+    {
+      "id": "story.get",
+      "name": "Get a story",
+      "method": "GET",
+      "path": "/stories/{story}",
+      "fields": [{"name": "story", "label": "Story id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "story.update",
+      "name": "Update a story",
+      "method": "PUT",
+      "path": "/stories/{story}",
+      "fields": [
+        {"name": "story", "label": "Story id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "workflow_state_id", "label": "Workflow state id", "in": "body", "type": "number"},
+        {"name": "description", "label": "Text", "in": "body", "placeholder": "Markdown"},
+        {"name": "epic_id", "label": "Epic id", "in": "body", "type": "number"},
+        {"name": "iteration_id", "label": "Iteration id", "in": "body", "type": "number"},
+        {
+          "name": "owner_ids",
+          "label": "Owner ids",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"12345678-9012-3456-7890-123456789012\"]"
+        },
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[{\"name\":\"shop\"}]"},
+        {"name": "estimate", "label": "Estimate", "in": "body", "type": "number"},
+        {"name": "archived", "label": "Archived", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "story.delete",
+      "name": "Delete a story",
+      "method": "DELETE",
+      "path": "/stories/{story}",
+      "fields": [{"name": "story", "label": "Story id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "story.search",
+      "name": "Search stories",
+      "method": "GET",
+      "path": "/search/stories",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "required": true, "placeholder": "state:\"In Progress\" owner:ann"},
+        {"name": "detail", "label": "Detail", "in": "query", "options": ["full", "slim"]}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 250}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a story",
+      "method": "POST",
+      "path": "/stories/{story}/comments",
+      "fields": [
+        {"name": "story", "label": "Story id", "in": "path", "type": "number", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true, "placeholder": "Markdown"},
+        {"name": "author_id", "label": "Member id of the author", "in": "body"}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a story",
+      "method": "GET",
+      "path": "/stories/{story}/comments",
+      "fields": [{"name": "story", "label": "Story id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "epic.create",
+      "name": "Create an epic",
+      "method": "POST",
+      "path": "/epics",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body", "placeholder": "Markdown"},
+        {"name": "epic_state_id", "label": "Epic state id", "in": "body", "type": "number"},
+        {
+          "name": "owner_ids",
+          "label": "Owner ids",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"12345678-9012-3456-7890-123456789012\"]"
+        },
+        {"name": "deadline", "label": "Deadline", "in": "body", "placeholder": "2026-01-31T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "epic.list",
+      "name": "List the epics",
+      "method": "GET",
+      "path": "/epics",
+      "fields": [{"name": "includes_description", "label": "Also give the text", "in": "query", "type": "boolean"}]
+    },
+    {
+      "id": "iteration.create",
+      "name": "Create an iteration",
+      "method": "POST",
+      "path": "/iterations",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "start_date", "label": "First day", "in": "body", "required": true, "placeholder": "2026-01-05"},
+        {"name": "end_date", "label": "Last day", "in": "body", "required": true, "placeholder": "2026-01-16"},
+        {"name": "description", "label": "Text", "in": "body"}
+      ]
+    },
+    {"id": "iteration.list", "name": "List the iterations", "method": "GET", "path": "/iterations", "fields": []},
+    {"id": "workflow.list", "name": "List the workflows and their states", "method": "GET", "path": "/workflows", "fields": []},
+    {
+      "id": "member.list",
+      "name": "List the members",
+      "method": "GET",
+      "path": "/members",
+      "fields": [{"name": "disabled", "label": "Only the disabled ones", "in": "query", "type": "boolean"}]
+    }
+  ]
+}

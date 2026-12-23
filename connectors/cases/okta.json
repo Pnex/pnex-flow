@@ -1,0 +1,150 @@
+[
+  {
+    "operation": "user.create",
+    "fields": {
+      "activate": {"type": "bool", "value": "true"},
+      "profile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "credentials": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "groupIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v1/users",
+    "query": [["activate", "true"]],
+    "body": {"profile": {"a": ["é", 1]}, "credentials": {"a": ["é", 1]}, "groupIds": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "user.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/users/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "profile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "credentials": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/users/id%20%C3%A9%261",
+    "query": [],
+    "body": {"profile": {"a": ["é", 1]}, "credentials": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "sendEmail": {"type": "bool", "value": "true"}},
+    "method": "DELETE",
+    "path": "/api/v1/users/id%20%C3%A9%261",
+    "query": [["sendEmail", "true"]]
+  },
+  {
+    "operation": "user.list",
+    "fields": {
+      "q": {"type": "str", "value": "q é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "sortBy": {"type": "str", "value": "sortBy é&1"},
+      "sortOrder": {"type": "str", "value": "sortOrder é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/users",
+    "query": [
+      ["q", "q é&1"],
+      ["search", "search é&1"],
+      ["filter", "filter é&1"],
+      ["sortBy", "sortBy é&1"],
+      ["sortOrder", "sortOrder é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "user.groups",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/users/id%20%C3%A9%261/groups",
+    "query": []
+  },
+  {
+    "operation": "user.activate",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "sendEmail": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/api/v1/users/id%20%C3%A9%261/lifecycle/activate",
+    "query": [["sendEmail", "true"]],
+    "body": {}
+  },
+  {
+    "operation": "user.suspend",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/users/id%20%C3%A9%261/lifecycle/suspend",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "user.unsuspend",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/users/id%20%C3%A9%261/lifecycle/unsuspend",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "user.reset_password",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "sendEmail": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/api/v1/users/id%20%C3%A9%261/lifecycle/reset_password",
+    "query": [["sendEmail", "true"]],
+    "body": {}
+  },
+  {
+    "operation": "group.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/api/v1/groups",
+    "query": [["q", "q é&1"], ["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "group.create",
+    "fields": {"profile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/v1/groups",
+    "query": [],
+    "body": {"profile": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "group.users",
+    "fields": {"groupId": {"type": "str", "value": "groupId é&1"}},
+    "method": "GET",
+    "path": "/api/v1/groups/groupId%20%C3%A9%261/users",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "group.add_user",
+    "fields": {"groupId": {"type": "str", "value": "groupId é&1"}, "userId": {"type": "str", "value": "userId é&1"}},
+    "method": "PUT",
+    "path": "/api/v1/groups/groupId%20%C3%A9%261/users/userId%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "group.remove_user",
+    "fields": {"groupId": {"type": "str", "value": "groupId é&1"}, "userId": {"type": "str", "value": "userId é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/groups/groupId%20%C3%A9%261/users/userId%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "log.list",
+    "fields": {
+      "since": {"type": "str", "value": "since é&1"},
+      "until": {"type": "str", "value": "until é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "q": {"type": "str", "value": "q é&1"},
+      "sortOrder": {"type": "str", "value": "ASCENDING"}
+    },
+    "method": "GET",
+    "path": "/api/v1/logs",
+    "query": [["since", "since é&1"], ["until", "until é&1"], ["filter", "filter é&1"], ["q", "q é&1"], ["sortOrder", "ASCENDING"], ["limit", "1"]]
+  }
+]

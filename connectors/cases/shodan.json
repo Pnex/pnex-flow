@@ -1,0 +1,50 @@
+[
+  {
+    "operation": "host.get",
+    "fields": {"ip": {"type": "str", "value": "ip é&1"}, "history": {"type": "bool", "value": "true"}, "minify": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/shodan/host/ip%20%C3%A9%261",
+    "query": [["history", "true"], ["minify", "true"]]
+  },
+  {
+    "operation": "host.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "facets": {"type": "str", "value": "facets é&1"},
+      "page": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/shodan/host/search",
+    "query": [["query", "query é&1"], ["facets", "facets é&1"], ["page", "7"]]
+  },
+  {
+    "operation": "host.count",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "facets": {"type": "str", "value": "facets é&1"}},
+    "method": "GET",
+    "path": "/shodan/host/count",
+    "query": [["query", "query é&1"], ["facets", "facets é&1"]]
+  },
+  {
+    "operation": "domain.get",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}},
+    "method": "GET",
+    "path": "/dns/domain/domain%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "dns.resolve",
+    "fields": {"hostnames": {"type": "str", "value": "hostnames é&1"}},
+    "method": "GET",
+    "path": "/dns/resolve",
+    "query": [["hostnames", "hostnames é&1"]]
+  },
+  {
+    "operation": "dns.reverse",
+    "fields": {"ips": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/dns/reverse",
+    "query": [["ips", "7"]]
+  },
+  {"operation": "alert.list", "fields": {}, "method": "GET", "path": "/shodan/alert/info", "query": []},
+  {"operation": "account.plan", "fields": {}, "method": "GET", "path": "/api-info", "query": []}
+]

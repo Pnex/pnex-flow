@@ -1,0 +1,82 @@
+[
+  {
+    "operation": "page.create",
+    "fields": {"section": {"type": "str", "value": "section é&1"}, "html": {"type": "str", "value": "file é"}},
+    "method": "POST",
+    "path": "/v1.0/me/onenote/sections/section%20%C3%A9%261/pages",
+    "query": [],
+    "headers": {"Content-Type": "text/html"},
+    "content": "file é"
+  },
+  {
+    "operation": "page.get",
+    "fields": {"page": {"type": "str", "value": "page é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/onenote/pages/page%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "page.content",
+    "fields": {"page": {"type": "str", "value": "page é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/onenote/pages/page%20%C3%A9%261/content",
+    "query": []
+  },
+  {
+    "operation": "page.delete",
+    "fields": {"page": {"type": "str", "value": "page é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/me/onenote/pages/page%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "page.copy",
+    "fields": {
+      "page": {"type": "str", "value": "page é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "groupId": {"type": "str", "value": "groupId é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/me/onenote/pages/page%20%C3%A9%261/copyToSection",
+    "query": [],
+    "body": {"id": "id é&1", "groupId": "groupId é&1"}
+  },
+  {
+    "operation": "page.list",
+    "fields": {"section": {"type": "str", "value": "section é&1"}, "filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/onenote/sections/section%20%C3%A9%261/pages",
+    "query": [["$filter", "filter é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "page.search",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}, "order": {"type": "str", "value": "order é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/onenote/pages",
+    "query": [["$filter", "filter é&1"], ["$orderby", "order é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "section.create",
+    "fields": {"notebook": {"type": "str", "value": "notebook é&1"}, "displayName": {"type": "str", "value": "displayName é&1"}},
+    "method": "POST",
+    "path": "/v1.0/me/onenote/notebooks/notebook%20%C3%A9%261/sections",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.onenoteSection", "displayName": "displayName é&1"}
+  },
+  {
+    "operation": "section.list",
+    "fields": {"notebook": {"type": "str", "value": "notebook é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/onenote/notebooks/notebook%20%C3%A9%261/sections",
+    "query": [["$top", "1"]]
+  },
+  {
+    "operation": "notebook.create",
+    "fields": {"displayName": {"type": "str", "value": "displayName é&1"}},
+    "method": "POST",
+    "path": "/v1.0/me/onenote/notebooks",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.notebook", "displayName": "displayName é&1"}
+  },
+  {"operation": "notebook.list", "fields": {}, "method": "GET", "path": "/v1.0/me/onenote/notebooks", "query": [["$top", "1"]]}
+]

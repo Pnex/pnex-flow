@@ -1,0 +1,198 @@
+[
+  {
+    "operation": "meeting.create",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "type": {"type": "num", "value": "7"},
+      "start_time": {"type": "str", "value": "start_time é&1"},
+      "duration": {"type": "num", "value": "7"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "agenda": {"type": "str", "value": "agenda é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "recurrence": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "settings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v2/users/user%20%C3%A9%261/meetings",
+    "query": [],
+    "body": {
+      "topic": "topic é&1",
+      "type": 7,
+      "start_time": "start_time é&1",
+      "duration": 7,
+      "timezone": "timezone é&1",
+      "agenda": "agenda é&1",
+      "password": "password é&1",
+      "recurrence": {"a": ["é", 1]},
+      "settings": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "meeting.get",
+    "fields": {"meeting": {"type": "num", "value": "7"}, "occurrence_id": {"type": "str", "value": "occurrence_id é&1"}},
+    "method": "GET",
+    "path": "/v2/meetings/7",
+    "query": [["occurrence_id", "occurrence_id é&1"]]
+  },
+  {
+    "operation": "meeting.update",
+    "fields": {
+      "meeting": {"type": "num", "value": "7"},
+      "occurrence_id": {"type": "str", "value": "occurrence_id é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "start_time": {"type": "str", "value": "start_time é&1"},
+      "duration": {"type": "num", "value": "7"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "agenda": {"type": "str", "value": "agenda é&1"},
+      "settings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v2/meetings/7",
+    "query": [["occurrence_id", "occurrence_id é&1"]],
+    "body": {
+      "topic": "topic é&1",
+      "start_time": "start_time é&1",
+      "duration": 7,
+      "timezone": "timezone é&1",
+      "agenda": "agenda é&1",
+      "settings": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "meeting.delete",
+    "fields": {
+      "meeting": {"type": "num", "value": "7"},
+      "occurrence_id": {"type": "str", "value": "occurrence_id é&1"},
+      "cancel_meeting_reminder": {"type": "bool", "value": "true"}
+    },
+    "method": "DELETE",
+    "path": "/v2/meetings/7",
+    "query": [["occurrence_id", "occurrence_id é&1"], ["cancel_meeting_reminder", "true"]]
+  },
+  {
+    "operation": "meeting.list",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "type": {"type": "str", "value": "scheduled"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/users/user%20%C3%A9%261/meetings",
+    "query": [["type", "scheduled"], ["from", "from é&1"], ["to", "to é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "meeting.end",
+    "fields": {"meeting": {"type": "num", "value": "7"}, "action": {"type": "str", "value": "end"}},
+    "method": "PUT",
+    "path": "/v2/meetings/7/status",
+    "query": [],
+    "body": {"action": "end"}
+  },
+  {
+    "operation": "meeting.participants",
+    "fields": {"meeting": {"type": "str", "value": "meeting é&1"}},
+    "method": "GET",
+    "path": "/v2/past_meetings/meeting%20%C3%A9%261/participants",
+    "query": [["page_size", "1"]]
+  },
+  {
+    "operation": "registrant.add",
+    "fields": {
+      "meeting": {"type": "num", "value": "7"},
+      "email": {"type": "str", "value": "email é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "org": {"type": "str", "value": "org é&1"},
+      "comments": {"type": "str", "value": "comments é&1"},
+      "auto_approve": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/meetings/7/registrants",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "phone": "phone é&1",
+      "org": "org é&1",
+      "comments": "comments é&1",
+      "auto_approve": true
+    }
+  },
+  {
+    "operation": "registrant.list",
+    "fields": {"meeting": {"type": "num", "value": "7"}, "status": {"type": "str", "value": "pending"}},
+    "method": "GET",
+    "path": "/v2/meetings/7/registrants",
+    "query": [["status", "pending"], ["page_size", "1"]]
+  },
+  {
+    "operation": "recording.list",
+    "fields": {"user": {"type": "str", "value": "user é&1"}, "from": {"type": "str", "value": "from é&1"}, "to": {"type": "str", "value": "to é&1"}},
+    "method": "GET",
+    "path": "/v2/users/user%20%C3%A9%261/recordings",
+    "query": [["from", "from é&1"], ["to", "to é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "recording.get",
+    "fields": {"meeting": {"type": "str", "value": "meeting é&1"}},
+    "method": "GET",
+    "path": "/v2/meetings/meeting%20%C3%A9%261/recordings",
+    "query": []
+  },
+  {
+    "operation": "recording.delete",
+    "fields": {"meeting": {"type": "str", "value": "meeting é&1"}, "action": {"type": "str", "value": "trash"}},
+    "method": "DELETE",
+    "path": "/v2/meetings/meeting%20%C3%A9%261/recordings",
+    "query": [["action", "trash"]]
+  },
+  {
+    "operation": "webinar.create",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "start_time": {"type": "str", "value": "start_time é&1"},
+      "duration": {"type": "num", "value": "7"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "agenda": {"type": "str", "value": "agenda é&1"},
+      "settings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v2/users/user%20%C3%A9%261/webinars",
+    "query": [],
+    "body": {
+      "topic": "topic é&1",
+      "start_time": "start_time é&1",
+      "duration": 7,
+      "timezone": "timezone é&1",
+      "agenda": "agenda é&1",
+      "settings": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "user.create",
+    "fields": {"action": {"type": "str", "value": "create"}, "user_info": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v2/users",
+    "query": [],
+    "body": {"action": "create", "user_info": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/v2/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.list",
+    "fields": {"status": {"type": "str", "value": "active"}, "role_id": {"type": "str", "value": "role_id é&1"}},
+    "method": "GET",
+    "path": "/v2/users",
+    "query": [["status", "active"], ["role_id", "role_id é&1"], ["page_size", "1"]]
+  }
+]

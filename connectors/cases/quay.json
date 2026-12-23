@@ -1,0 +1,120 @@
+[
+  {
+    "operation": "repository.list",
+    "fields": {
+      "namespace": {"type": "str", "value": "namespace é&1"},
+      "public": {"type": "bool", "value": "true"},
+      "starred": {"type": "bool", "value": "true"},
+      "last_modified": {"type": "bool", "value": "true"},
+      "next_page": {"type": "str", "value": "next_page é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repository",
+    "query": [["namespace", "namespace é&1"], ["public", "true"], ["starred", "true"], ["last_modified", "true"], ["next_page", "next_page é&1"]]
+  },
+  {
+    "operation": "repository.get",
+    "fields": {
+      "repository": {"type": "str", "value": "repository é&1/x"},
+      "includeTags": {"type": "bool", "value": "true"},
+      "includeStats": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x",
+    "query": [["includeTags", "true"], ["includeStats", "true"]]
+  },
+  {
+    "operation": "repository.create",
+    "fields": {
+      "namespace": {"type": "str", "value": "namespace é&1"},
+      "repository": {"type": "str", "value": "repository é&1"},
+      "visibility": {"type": "str", "value": "public"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repository",
+    "query": [],
+    "body": {"namespace": "namespace é&1", "repository": "repository é&1", "visibility": "public", "description": "description é&1"}
+  },
+  {
+    "operation": "repository.update",
+    "fields": {"repository": {"type": "str", "value": "repository é&1/x"}, "description": {"type": "str", "value": "description é&1"}},
+    "method": "PUT",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x",
+    "query": [],
+    "body": {"description": "description é&1"}
+  },
+  {
+    "operation": "repository.delete",
+    "fields": {"repository": {"type": "str", "value": "repository é&1/x"}},
+    "method": "DELETE",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "tag.list",
+    "fields": {
+      "repository": {"type": "str", "value": "repository é&1/x"},
+      "onlyActiveTags": {"type": "bool", "value": "true"},
+      "filter_tag_name": {"type": "str", "value": "filter_tag_name é&1"},
+      "page": {"type": "num", "value": "7"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/tag/",
+    "query": [["onlyActiveTags", "true"], ["filter_tag_name", "filter_tag_name é&1"], ["page", "7"], ["limit", "7"]]
+  },
+  {
+    "operation": "tag.update",
+    "fields": {
+      "repository": {"type": "str", "value": "repository é&1/x"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "manifest_digest": {"type": "str", "value": "manifest_digest é&1"},
+      "expiration": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/tag/tag%20%C3%A9%261",
+    "query": [],
+    "body": {"manifest_digest": "manifest_digest é&1", "expiration": 7}
+  },
+  {
+    "operation": "tag.delete",
+    "fields": {"repository": {"type": "str", "value": "repository é&1/x"}, "tag": {"type": "str", "value": "tag é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/tag/tag%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "image.security",
+    "fields": {
+      "repository": {"type": "str", "value": "repository é&1/x"},
+      "manifestref": {"type": "str", "value": "manifestref é&1"},
+      "vulnerabilities": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/manifest/manifestref%20%C3%A9%261/security",
+    "query": [["vulnerabilities", "true"]]
+  },
+  {
+    "operation": "build.start",
+    "fields": {
+      "repository": {"type": "str", "value": "repository é&1/x"},
+      "archive_url": {"type": "str", "value": "archive_url é&1"},
+      "dockerfile_path": {"type": "str", "value": "dockerfile_path é&1"},
+      "context": {"type": "str", "value": "context é&1"},
+      "docker_tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/build/",
+    "query": [],
+    "body": {"archive_url": "archive_url é&1", "dockerfile_path": "dockerfile_path é&1", "context": "context é&1", "docker_tags": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "build.list",
+    "fields": {"repository": {"type": "str", "value": "repository é&1/x"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v1/repository/repository%20%C3%A9%261/x/build/",
+    "query": [["limit", "7"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/api/v1/user/", "query": []}
+]

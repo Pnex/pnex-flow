@@ -1,0 +1,154 @@
+[
+  {
+    "operation": "asset.upload",
+    "fields": {
+      "assetData": {"type": "str", "value": "file é"},
+      "file_name": {"type": "str", "value": "file_name 1"},
+      "fileCreatedAt": {"type": "str", "value": "fileCreatedAt é&1"},
+      "fileModifiedAt": {"type": "str", "value": "fileModifiedAt é&1"},
+      "isFavorite": {"type": "bool", "value": "true"},
+      "visibility": {"type": "str", "value": "archive"}
+    },
+    "method": "POST",
+    "path": "/api/assets",
+    "query": [],
+    "parts": [
+      ["assetData", "file_name 1", "file é"],
+      ["fileCreatedAt", null, "fileCreatedAt é&1"],
+      ["fileModifiedAt", null, "fileModifiedAt é&1"],
+      ["isFavorite", null, "true"],
+      ["visibility", null, "archive"]
+    ]
+  },
+  {
+    "operation": "asset.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/assets/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "asset.download",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/assets/id%20%C3%A9%261/original",
+    "query": []
+  },
+  {
+    "operation": "asset.thumbnail",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "size": {"type": "str", "value": "fullsize"}},
+    "method": "GET",
+    "path": "/api/assets/id%20%C3%A9%261/thumbnail",
+    "query": [["size", "fullsize"]]
+  },
+  {
+    "operation": "asset.delete",
+    "fields": {"ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}, "force": {"type": "bool", "value": "true"}},
+    "method": "DELETE",
+    "path": "/api/assets",
+    "query": [],
+    "body": {"ids": ["é", {"a": 1}], "force": true}
+  },
+  {
+    "operation": "asset.search",
+    "fields": {
+      "originalFileName": {"type": "str", "value": "originalFileName é&1"},
+      "type": {"type": "str", "value": "IMAGE"},
+      "city": {"type": "str", "value": "city é&1"},
+      "country": {"type": "str", "value": "country é&1"},
+      "takenAfter": {"type": "str", "value": "takenAfter é&1"},
+      "takenBefore": {"type": "str", "value": "takenBefore é&1"},
+      "isFavorite": {"type": "bool", "value": "true"},
+      "personIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "order": {"type": "str", "value": "asc"}
+    },
+    "method": "POST",
+    "path": "/api/search/metadata",
+    "query": [],
+    "body": {
+      "originalFileName": "originalFileName é&1",
+      "type": "IMAGE",
+      "city": "city é&1",
+      "country": "country é&1",
+      "takenAfter": "takenAfter é&1",
+      "takenBefore": "takenBefore é&1",
+      "isFavorite": true,
+      "personIds": ["é", {"a": 1}],
+      "order": "asc",
+      "size": 1
+    }
+  },
+  {
+    "operation": "asset.search_text",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "type": {"type": "str", "value": "IMAGE"},
+      "city": {"type": "str", "value": "city é&1"},
+      "country": {"type": "str", "value": "country é&1"},
+      "takenAfter": {"type": "str", "value": "takenAfter é&1"},
+      "takenBefore": {"type": "str", "value": "takenBefore é&1"}
+    },
+    "method": "POST",
+    "path": "/api/search/smart",
+    "query": [],
+    "body": {
+      "query": "query é&1",
+      "type": "IMAGE",
+      "city": "city é&1",
+      "country": "country é&1",
+      "takenAfter": "takenAfter é&1",
+      "takenBefore": "takenBefore é&1",
+      "size": 1
+    }
+  },
+  {
+    "operation": "album.list",
+    "fields": {"assetId": {"type": "str", "value": "assetId é&1"}, "isShared": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/albums",
+    "query": [["assetId", "assetId é&1"], ["isShared", "true"]]
+  },
+  {
+    "operation": "album.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/albums/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "album.create",
+    "fields": {
+      "albumName": {"type": "str", "value": "albumName é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "assetIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/albums",
+    "query": [],
+    "body": {"albumName": "albumName é&1", "description": "description é&1", "assetIds": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "album.add_assets",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "PUT",
+    "path": "/api/albums/id%20%C3%A9%261/assets",
+    "query": [],
+    "body": {"ids": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "album.remove_assets",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "DELETE",
+    "path": "/api/albums/id%20%C3%A9%261/assets",
+    "query": [],
+    "body": {"ids": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "person.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "withHidden": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/people",
+    "query": [["name", "name é&1"], ["withHidden", "true"], ["size", "1"], ["page", "1"]]
+  },
+  {"operation": "server.statistics", "fields": {}, "method": "GET", "path": "/api/server/statistics", "query": []}
+]

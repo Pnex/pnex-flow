@@ -1,4 +1,124 @@
 {
+ "activecampaign": [
+  {
+   "date": "2026-12-23",
+   "sha256": "289f151ed61d55b45b47db5afdf669cd3546d7a86041b04e5d9e3f50f1e8c7fe",
+   "url": "https://developers.activecampaign.com/reference/create-a-new-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "5327235209413ba79431d315dfc1b3fb6742eb7410c9c7f4f1c09abf6908cf53",
+   "url": "https://developers.activecampaign.com/reference/sync-a-contacts-data",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "65d2da5b866b543c715e0669622ff367510f4a5f1c82739e238cad0be9238dbb",
+   "url": "https://developers.activecampaign.com/reference/get-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "199ea1d66fa2fae7930ea5cc44ecef8741fb24e1d70d80a36e079420ae9866e3",
+   "url": "https://developers.activecampaign.com/reference/update-a-contact-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "cbae51b2617d436fa1e057ccfc4e1f2c46b5e26823f03d48f4f4b6cc13b8db98",
+   "url": "https://developers.activecampaign.com/reference/delete-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f6877fc11dcf5bf2fd7a71de23dd3b78e961b43d96178496709572c5b1a09109",
+   "url": "https://developers.activecampaign.com/reference/list-all-contacts",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "89857a94ee270d685c1242341c2ae068ff65b5dd0a64fd1641c9626539e4f89c",
+   "url": "https://developers.activecampaign.com/reference/update-list-status-for-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f670bea63bfc0f070eec92c8e29bd202707cee6c45698b0b2e6e5a1866d7c6cb",
+   "url": "https://developers.activecampaign.com/reference/create-contact-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2f06b5d23dbfdd11b24239474a85ecbeaae8b40ad4758fa2bbad26f6ce8ccd33",
+   "url": "https://developers.activecampaign.com/reference/remove-a-contacts-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6949de5b8071682d2e974c0b0478724c7594b5b73d17a7f198260306d3e59081",
+   "url": "https://developers.activecampaign.com/reference/create-a-contact-note",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "a569b0260abb012f867dc5cbe3634b88db3d6f9674fa5d90bffbe1beea9a3110",
+   "url": "https://developers.activecampaign.com/reference/retrieve-all-lists",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6e3077b50bdbda8b59312c35a4bfb0282118369845f752aecdd36319c25baeac",
+   "url": "https://developers.activecampaign.com/reference/create-a-new-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2d3f419c4f1bf3ea07c382a8b0b206a2e20ba59faafe1d9ada59ca0d5275a18a",
+   "url": "https://developers.activecampaign.com/reference/retrieve-all-tags",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "624b0a5b42c0ff79f2ffce18eda0fe0227a4583c2393dd1727049af872ffba2e",
+   "url": "https://developers.activecampaign.com/reference/create-a-deal-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7ac8bb8dfdd371daf8024ecd1d06984ea5b675785eae4a1eb17e3f05a3b07835",
+   "url": "https://developers.activecampaign.com/reference/update-a-deal-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "539110a51bb6d05c3a6a12a3e8809e280b44e26236afa6960d23105f2a6eaa97",
+   "url": "https://developers.activecampaign.com/reference/retrieve-a-deal",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "a06e9287b553617d7d8c3cd6225387cda01cb8d94e18c6651722344e5e1a481c",
+   "url": "https://developers.activecampaign.com/reference/list-all-deals",
+   "version": "3"
+  }
+ ],
+ "adguard-home": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7291776102ccc7704ed830b84a94279bc1c96dc095c015db3226a0b50fe71929",
+   "url": "https://raw.githubusercontent.com/AdguardTeam/AdGuardHome/ad5429a3aae024a4003c6717d28abf239b4c23bb/openapi/openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
+ "adyen": [
+  {
+   "date": "2026-12-23",
+   "sha256": "11e1a814a47851fd09c9bff7f5fd5fd28eb636182155872c3e7343e5b5e06378",
+   "url": "https://raw.githubusercontent.com/Adyen/adyen-openapi/965853cf45cf708edab9147fd3b94d12ee73c88f/json/CheckoutService-v71.json",
+   "version": "71"
+  }
+ ],
  "airtable": [
   {
    "date": "2026-12-23",
@@ -29,6 +149,14 @@
    "sha256": "7cb6df72f2261dc74a5d8b73ac0ccccfff04bad01c507cce996539eff6cb0824",
    "url": "https://raw.githubusercontent.com/Asana/openapi/4c5fab5b75fad0790d8eb7ac0770b912253b9bb5/defs/asana_oas.yaml",
    "version": "1.0"
+  }
+ ],
+ "auth0": [
+  {
+   "date": "2026-12-23",
+   "sha256": "96996a5226acb023d566ec960b9e10fca09a893bd81ffb460fd5ecf7d4e9fe29",
+   "url": "https://auth0.com/docs/api/management/openapi.json",
+   "version": "2.0"
   }
  ],
  "baserow": [
@@ -67,6 +195,14 @@
    "version": ""
   }
  ],
+ "bird": [
+  {
+   "date": "2026-12-23",
+   "sha256": "285840d4bcf2b3c19e1eb65f3694fbfac3f174cff65679f0ec38642768355f8a",
+   "url": "https://bird.com/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
@@ -97,6 +233,14 @@
    "sha256": "91b95f20ac307b013769ecd99aca4f490797b525ed4e72b268431957e1d7045c",
    "url": "https://api.brevo.com/v3/swagger_definition_v3.yml",
    "version": "3.0.0"
+  }
+ ],
+ "cal-com": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b2b30e54b53018452761c9a16451eea016f92f708348bca984e2bc4aefb2367a",
+   "url": "https://cal.com/docs/api-reference/v2/openapi.json",
+   "version": "1.0.0"
   }
  ],
  "calendly": [
@@ -251,6 +395,14 @@
    "version": "0.47.0"
   }
  ],
+ "fly-io": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8544a389c50996e77d32ff998d6f7b518c59b3ad40646af01a9d9bb2dbce467f",
+   "url": "https://docs.machines.dev/openapi.json",
+   "version": "1.0"
+  }
+ ],
  "front": [
   {
    "date": "2026-12-23",
@@ -283,6 +435,14 @@
    "version": "v1 20261214"
   }
  ],
+ "gocardless": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f7a45a03815b298698b015beec64864331f6eaec112ed7dc8badc7692a6b2616",
+   "url": "https://docs.gocardless.com/openapi-schema-public.json",
+   "version": "2015-07-06"
+  }
+ ],
  "google-analytics": [
   {
    "date": "2026-12-23",
@@ -297,6 +457,26 @@
    "sha256": "e93efc633d9098503584dd9f359e8b4510c1b4b59c1ee2add370e2e7ca6fbf68",
    "url": "https://www.googleapis.com/discovery/v1/apis/bigquery/v2/rest",
    "version": "v2 20261203"
+  }
+ ],
+ "google-business-profile": [
+  {
+   "date": "2026-12-23",
+   "sha256": "512ba96cf33f0f1fddc113f3ac639f8129beda594f76c0f30f8614c5d3dc9e53",
+   "url": "https://mybusinessaccountmanagement.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261216"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2e45b4283e38f99d0839ef98055d214826d817626f7a9a5d8041d1f1a2da406c",
+   "url": "https://mybusinessbusinessinformation.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261216"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2ccea5cf7be0a87cf5fa9405be0dcc88f7bf04a4a21476e7fd351a2e1a4e9f43",
+   "url": "https://businessprofileperformance.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261216"
   }
  ],
  "google-calendar": [
@@ -355,6 +535,14 @@
    "version": "v1 20261216"
   }
  ],
+ "google-search-console": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5e0f299056a51cf27b9c842273bd0a84980a7d6b9ade15d6687bb7a7c3045c7b",
+   "url": "https://searchconsole.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261216"
+  }
+ ],
  "google-slides": [
   {
    "date": "2026-12-23",
@@ -371,6 +559,14 @@
    "version": "v1 20261220"
   }
  ],
+ "google-translate": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a5f062b06f6f9ef4aaf487986a1159e0dead250c7927f64188364c6e88f40e5e",
+   "url": "https://translation.googleapis.com/$discovery/rest?version=v2",
+   "version": "v2 20170525"
+  }
+ ],
  "gotify": [
   {
    "date": "2026-12-23",
@@ -385,6 +581,14 @@
    "sha256": "5c8be0be0b0329998b1bae6ef0f87bd762ca40bcfea1ded07e6e908fe9c4757b",
    "url": "https://raw.githubusercontent.com/grafana/grafana/debb9dc0169c136e9eb1a8ed9161e1ff5f78f0df/public/openapi3.json",
    "version": "0.0.1"
+  }
+ ],
+ "grist": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f6d1d48fd1a001a4ea70b8e4edb9c3f5aa5a544ce517d8a1bcf6d67cbf344df2",
+   "url": "https://raw.githubusercontent.com/gristlabs/grist-help/a84b1a03b2f11194ebbd3b513576067537d0a5fb/api/grist.yml",
+   "version": "1.0.1"
   }
  ],
  "hetzner-cloud": [
@@ -433,6 +637,22 @@
    "version": "2026-03"
   }
  ],
+ "immich": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0ad178d842822139454cb090306adf03581d6fb9b7673744ec6aa78131a7eec2",
+   "url": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/open-api/immich-openapi-specs.json",
+   "version": "4.0.1"
+  }
+ ],
+ "infobip": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0b6eb576d73d727a9cab4d4b81c7da1a364b24efbcf75c4750227b2c6d59a85f",
+   "url": "https://api.infobip.com/platform/1/openapi/sms",
+   "version": "3.295.2"
+  }
+ ],
  "intercom": [
   {
    "date": "2026-12-23",
@@ -455,6 +675,14 @@
    "sha256": "0d022feb4b87d23bd36eb1bd5684dcfbb341d34a19650886051a0ac9a2d2332e",
    "url": "https://developer.atlassian.com/cloud/jira/platform/swagger.v3.json",
    "version": "1001.0.0-SNAPSHOT-b645a4b125af27868e93be51f0205cb9f3c1026d"
+  }
+ ],
+ "keycloak": [
+  {
+   "date": "2026-12-23",
+   "sha256": "55ee770bb51ef4bdd4dd934df735c15495bbe2f9c1ff657cd9a374a7c2c86fb0",
+   "url": "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json",
+   "version": "1.0"
   }
  ],
  "kit": [
@@ -521,6 +749,14 @@
    "version": "3.0.0"
   }
  ],
+ "mailjet": [
+  {
+   "date": "2026-12-23",
+   "sha256": "64447d1a2314da4bb81c6a03b94d6c84cf0d7546e7568f00bf290a707c62d475",
+   "url": "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "matrix": [
   {
    "date": "2026-12-23",
@@ -543,6 +779,22 @@
    "sha256": "dd5d517d745aff7e49937d06248ca1299639cd517f2c7a7a36661bef1868deea",
    "url": "https://raw.githubusercontent.com/meilisearch/documentation/fff03885ae5b481708f4160c85062da93a225399/assets/engine-release-assets/meilisearch-openapi.json",
    "version": "1.60.2"
+  }
+ ],
+ "metabase": [
+  {
+   "date": "2026-12-23",
+   "sha256": "07e8de5f389e444d95b104ca02529ddf1fd2e22418f63bf133a562680e82ed44",
+   "url": "https://www.metabase.com/docs/latest/api.json",
+   "version": ""
+  }
+ ],
+ "microsoft-entra-id": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
+   "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+   "version": "v1.0"
   }
  ],
  "microsoft-excel": [
@@ -623,6 +875,14 @@
    "sha256": "8c17c51d336535455d8f624fe903cd4fd34363c7b7038fa837fd571d5ad66c4d",
    "url": "https://raw.githubusercontent.com/nocodb/nocodb/bdf95372eccb04f77fcba61dc44765f5aa53dec2/packages/nocodb/src/schema/swagger-v2.json",
    "version": ""
+  }
+ ],
+ "okta": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0e1ccf7a1c12f4e77e2e5cebf2d625f8869f7603746360a54e0360673644049f",
+   "url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/ec20a8e9f2f204912d9b0f03a866ea5d181e69d5/dist/current/management-minimal.yaml",
+   "version": "2026.44.0"
   }
  ],
  "onedrive": [
@@ -711,6 +971,14 @@
    "version": "1.0.0"
   }
  ],
+ "plaid": [
+  {
+   "date": "2026-12-23",
+   "sha256": "bd162695493dc8faf3a020229ae4c683c10ddc471f706d026a1b1e8d1c158c8b",
+   "url": "https://raw.githubusercontent.com/plaid/plaid-openapi/92608f27be925d4ca7e22544db7a91348cb2732d/2020-09-14.yml",
+   "version": "2020-09-14_1.851.3"
+  }
+ ],
  "posthog": [
   {
    "date": "2026-12-23",
@@ -733,6 +1001,30 @@
    "sha256": "7051dca4d44fa2895d97cf34211fc32948d6cb0bf487f278ec0b798da09a84cd",
    "url": "https://raw.githubusercontent.com/qdrant/qdrant/59dc45d1027ff33546093a6448b28a53d719544b/docs/redoc/master/openapi.json",
    "version": "master"
+  }
+ ],
+ "quay": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3a87868699852708047f250cbeec55b2068fd32c83dad7588b6f04a35d0cb05f",
+   "url": "https://quay.io/api/v1/discovery",
+   "version": "v1"
+  }
+ ],
+ "radarr": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d5f746089126a02f26d955e773bf187355cb1434597e2795cbbd516608573c45",
+   "url": "https://raw.githubusercontent.com/Radarr/Radarr/98b302f63084d85de0adc80bb357d0a366bbe87c/src/Radarr.Api.V3/openapi.json",
+   "version": "3.0.0"
+  }
+ ],
+ "render": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d32aa9a19a04490a39ffb9976e2d6bfc8caf7c486b58300dc684970afcc26c36",
+   "url": "https://api-docs.render.com/openapi/render-public-api-1.json",
+   "version": "1.0.0"
   }
  ],
  "resend": [
@@ -787,12 +1079,52 @@
    "version": "v1.0"
   }
  ],
+ "shodan": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a474fd51eae2e4fbe244bf4bed9d177a81a6296c723cc8a4b1f8a938b0d1518d",
+   "url": "https://developer.shodan.io/api/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
  "shopify": [
   {
    "date": "2026-12-23",
    "sha256": "1b179c4d065507f36b5af75ddf4a3250c83358d1e5b3da9b28fd0f1ae573a33c",
    "url": "https://shopify.dev/admin-graphql-direct-proxy/2026-10",
    "version": "GraphQL"
+  }
+ ],
+ "shortcut": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ea9191f306a11fccc41e86b49c760225b491c612e9deb8c962130433e89cb4dd",
+   "url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json",
+   "version": "3.0"
+  }
+ ],
+ "smartsheet": [
+  {
+   "date": "2026-12-23",
+   "sha256": "640673b30afb8aa47cb644051a6f62c57a9a302cd642ec9241a06edd748febb6",
+   "url": "https://developers.smartsheet.com/_spec/api/smartsheet/openapi.json",
+   "version": "2.0.0"
+  }
+ ],
+ "snyk": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c02a50235cc7a3a2e989e370b4ac7fb4f0210f9850455d5482f654250e23b5a2",
+   "url": "https://api.snyk.io/rest/openapi/2024-10-15",
+   "version": "REST"
+  }
+ ],
+ "sonarr": [
+  {
+   "date": "2026-12-23",
+   "sha256": "261777767acd7e3031767f769fe22d22af679a89741b2d4aeefa604dfca895d4",
+   "url": "https://raw.githubusercontent.com/Sonarr/Sonarr/f8e9c8e6c363f4d8a225332f772afcff858f1109/src/Sonarr.Api.V3/openapi.json",
+   "version": "3.0.0"
   }
  ],
  "spotify": [
@@ -827,12 +1159,44 @@
    "version": "2026-12-16.endive"
   }
  ],
+ "sumup": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8bdd3eed04b338540a88ed47ee55e3730b78458dc039db436ced59e0d793270f",
+   "url": "https://raw.githubusercontent.com/sumup/sumup-openapi/6dd79ee268dd0bb9bbdd4055012c63afa26a1ef2/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
+ "telnyx": [
+  {
+   "date": "2026-12-23",
+   "sha256": "750c74832748d331080b2a53ce96c55e992ab937b1cdd4734ef4b93b21d39c8a",
+   "url": "https://raw.githubusercontent.com/team-telnyx/openapi/875428ee331503fe563110997bcfa095cc147276/openapi/spec3.json",
+   "version": "2.0.0"
+  }
+ ],
+ "tmdb": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1c709375fe994e58c5a35aba7c9abfa7f28aa7103ed6c2052ea5ab0b62af081b",
+   "url": "https://developer.themoviedb.org/openapi/tmdb-api.json",
+   "version": "3"
+  }
+ ],
  "todoist": [
   {
    "date": "2026-12-23",
    "sha256": "405108a4ff162ec2f516dce9c2c01ae5f6c88d8352a6e2ce3f5b75cda03c5399",
    "url": "https://developer.todoist.com/openapi.json",
    "version": "1"
+  }
+ ],
+ "traccar": [
+  {
+   "date": "2026-12-23",
+   "sha256": "dde9c6f7ab570af5a2cb2ab7b07282cb977f6fd07e30b8d1c4bf6b06acc84643",
+   "url": "https://raw.githubusercontent.com/traccar/traccar/fa9e6b2b173216882dda9a062cc4447c8bae5b30/openapi.yaml",
+   "version": "6.18.1"
   }
  ],
  "trello": [
@@ -883,6 +1247,86 @@
    "version": "0.0.1"
   }
  ],
+ "virustotal": [
+  {
+   "date": "2026-12-23",
+   "sha256": "392a89ed7f5857f87c46f633bddc5bceebfe4ab8b893b3a5008b0d1774e4cdce",
+   "url": "https://docs.virustotal.com/reference/url-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "70794fcc2d7f508227ac9c4919c7c92d94412e3a7436f995e9739837df4a8ac3",
+   "url": "https://docs.virustotal.com/reference/scan-url",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ecf10c05c8d4c0a2db4821fafad6d14fb80103016c6622bfc4b710a3cd506dd7",
+   "url": "https://docs.virustotal.com/reference/urls-analyse",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6d3bbf7d2c090fe4832552a8c08aea4058763b93ab3952538df9dbc35c94e6c8",
+   "url": "https://docs.virustotal.com/reference/urls-comments-get",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e7ebe525151bf72df052d86ad445516fa5e1953efbceaf5cfcce4e010c4de251",
+   "url": "https://docs.virustotal.com/reference/file-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ae5995b52fde53dee25d35017d608fdf16a2e085de3368487f26065dae0d6dd1",
+   "url": "https://docs.virustotal.com/reference/files-scan",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e23b53f8bd9a05be838b32f8f80af6b1fd3d3a0c9d6944deb9cfda2c906de7c5",
+   "url": "https://docs.virustotal.com/reference/files-analyse",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7ccaac91ca495994838187fbc3045ced436baff841838c711321af8156bbfc47",
+   "url": "https://docs.virustotal.com/reference/files-comments-get",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "8e3492f03c1698981ab7584f475c3400a8605196be5ea1287cceede0c2602430",
+   "url": "https://docs.virustotal.com/reference/domain-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "253edc37a60da9b3062bb1dbae969ff98ec567a9690489f30b796f5e112cfa24",
+   "url": "https://docs.virustotal.com/reference/domains-rescan",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "c98555dd5f0035cfeaf54db002ef6c42bc522a8eb9c30ed5bef993974c85004a",
+   "url": "https://docs.virustotal.com/reference/ip-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "fdfa355b411cf89369e3495f0a3c1ca951fa2ecad214976e350e51d697020f39",
+   "url": "https://docs.virustotal.com/reference/analysis",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "85c226b989e1511ce92715a30835b21924103b6fa53ab64ae485aaa70263faad",
+   "url": "https://docs.virustotal.com/reference/api-search",
+   "version": "3.0"
+  }
+ ],
  "vonage": [
   {
    "date": "2026-12-23",
@@ -927,6 +1371,14 @@
    "sha256": "5c1973265369944b7cdfa3fa690985713575249042e2b7edd46be3ef9bd9b09d",
    "url": "https://raw.githubusercontent.com/facebook/openapi/e96a1c9dbf240c2937b6a95920685230458e346b/business-messaging-api_v23.0.yaml",
    "version": "v23.0"
+  }
+ ],
+ "wise": [
+  {
+   "date": "2026-12-23",
+   "sha256": "834dd92905eae79e1c57aa369af7d11158255b217d837cbc6c6915c0935e21c5",
+   "url": "https://docs.wise.com/_bundle/api-reference/@latest/index.yaml",
+   "version": "2026Q4"
   }
  ],
  "x": [
@@ -977,6 +1429,20 @@
    "sha256": "2f4a73b7c5ee7e3fbd3657a6f735f7839d3e14f7b785430e66b8672c05bb8541",
    "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml",
    "version": "8"
+  }
+ ],
+ "zoom": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d558e1d47706fe77eeca57e93b7b758d10023490a051be4b3de15f5d8f467a58",
+   "url": "https://developers.zoom.us/api/zoap/meetings/methods/",
+   "version": "2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "9ea79d57d657d5f81060e0d00c98b3ae0c21a90d71ccbdfd97dc6a9b325d86a8",
+   "url": "https://developers.zoom.us/api/zoap/users/methods/",
+   "version": "2"
   }
  ],
  "zulip": [

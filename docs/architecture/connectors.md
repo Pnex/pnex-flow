@@ -180,11 +180,14 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 | `bearer` | `Authorization: Bearer <token>` |
 | `path` | `{token}` in `baseUrl` |
 | `header`, `query` | `values`: names of headers or parameters, with `{token}` and `{user}` in their values |
+| `body` | `values`: names of the properties of the body, as for `header`. In a `GET`, they are parameters of the query (D54) |
 | `basic` | `Authorization: Basic`, from `user` (`{user}`) and `password` (`{token}`) |
+| `jwt` | `Authorization: <scheme> <JWT>`. The runtime signs the JWT for each request (D56) |
+| `aws` | `Authorization` with an AWS Signature Version 4, from the access key id and the secret access key (D57) |
 | `oauth2` | bearer token of a login in the browser (§3.5) |
 | `client` | bearer token of the client id and the client secret, without a browser. It is in memory only |
 
-`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for `header` and `query`.
+`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for the other logins.
 
 | Pages | Next page |
 |---|---|
@@ -197,7 +200,11 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 
 An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
 
-A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`.
+A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`. `tokenParams` gives more parameters of the token request. A `{name}` in their values is a setting. A `grant_type` there replaces `client_credentials`, for example with `account_credentials` (D55).
+
+A `jwt` login has `scheme` and `audience`. The token of the Account is `id:secret`, with the secret in hexadecimal. The JWT uses HS256, has the id in `kid` and ends after 5 minutes.
+
+An `aws` login has `userLabel`, `service` (the name of the service in the signature) and `region` (a constant or a setting). The Executor signs each URL after the check of its host, so a redirect has its own signature. The secret access key never leaves the machine. Temporary keys, which have a session token, and Amazon S3 are not supported.
 
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
 
@@ -410,7 +417,7 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C1 (in the code) | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
-| C4 (first part in the code) | Generator, Catalog (§3.9) and two waves of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
+| C4 (first part in the code) | Generator, Catalog (§3.9) and three waves of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 (in the code) | History, retry and replay of an execution (`executions.md`) | a failed execution runs again from the App |
 
@@ -434,15 +441,15 @@ These are the medians of 7 starts of a release build with the feature `full`, on
 
 | Installed | PSS | Time to the first connection | HTML of `GET /nodes` |
 |---|---|---|---|
-| none | 19.3 MB | 47 ms | 0.78 MB |
-| 5 | 19.8 MB | 59 ms | 0.88 MB |
-| 68 | 23.6 MB | 66 ms | 2.12 MB |
-| 128, the full Catalog | 27.3 MB | 75 ms | 3.34 MB |
-| 195 | 31.1 MB | 76 ms | 4.70 MB |
+| 5, only those of the binary | 18.6 MB | 51 ms | 0.78 MB |
+| 68 | 23.2 MB | 68 ms | 2.12 MB |
+| 128 | 25.9 MB | 71 ms | 3.31 MB |
+| 188, the full Catalog | 29.5 MB | 83 ms | 4.51 MB |
+| 250 | 32.9 MB | 84 ms | 5.83 MB |
 
 Other programs used the computer during these starts, so compare the times of this table only with each other. On a quiet computer, before the second wave, the start took 6 ms without a Connector and 14 ms with 68.
 
-The 128 Manifests are 0.83 MB of text, so the binary (41.3 MB) would grow by this value at most. The memory and the HTML that each Editor reads cost more. Each Connector adds about 60 KB of memory and 20 KB of HTML. Thus only the installed Connectors are loaded.
+The 183 Manifests of the Catalog are 1.26 MB of text, so the binary (41.4 MB) would grow by this value at most. The memory and the HTML that each Editor reads cost more. Each Connector adds about 60 KB of memory and 20 KB of HTML. Thus only the installed Connectors are loaded.
 
 #### Files
 
@@ -499,7 +506,7 @@ The tool stops with an error for these cases:
 - a result, a cursor or a page size that the response or the parameter does not permit
 - a GraphQL query, a variable or a result that is not in the schema.
 
-Some specifications do not show the next page. Then the author reads the docs and puts the paths in `documented`.
+Some specifications do not show the next page. Others do not have the parameter that selects a page. Then the author reads the docs and puts the paths and the parameters in `documented`.
 
 Without a specification, the Selection has no `spec`. Then the author gives each type, and `source` names each page of the documentation.
 
@@ -538,6 +545,10 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it. The rule for the Credentials stays.
 
 - **D52 A Manifest says when a service omits an empty list**: `omitsEmpty` makes an empty page of a response without `result`. Without it, this response is an error, so a wrong path is not silent.
+- **D54 A login can be in the body**: the Executor adds its values after the ones of the Operation. The Registry refuses an Operation with a field or a constant of the same name.
+- **D55 A `client` login can have another grant**: the Manifest gives constant parameters and settings for the token request. The client id, the client secret and the scopes stay out of `tokenParams`.
+- **D56 The runtime signs a JWT with a short life**: only HS256, from an id and a secret in one value. The service gets the JWT, not the secret.
+- **D57 The Executor signs the requests of AWS**: Signature Version 4 for the services with JSON. The vectors of the AWS test suite check it. The regions are the options of a setting, so the hosts stay in the Manifest.
 
 ## 6. Interfaces
 

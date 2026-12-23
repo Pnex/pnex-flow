@@ -1,0 +1,171 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "from": {"type": "str", "value": "from é&1"},
+      "messaging_profile_id": {"type": "str", "value": "messaging_profile_id é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "media_urls": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "type": {"type": "str", "value": "SMS"},
+      "send_at": {"type": "str", "value": "send_at é&1"},
+      "webhook_url": {"type": "str", "value": "webhook_url é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v2/messages",
+    "query": [],
+    "body": {
+      "from": "from é&1",
+      "messaging_profile_id": "messaging_profile_id é&1",
+      "to": "to é&1",
+      "text": "text é&1",
+      "media_urls": ["é", {"a": 1}],
+      "subject": "subject é&1",
+      "type": "SMS",
+      "send_at": "send_at é&1",
+      "webhook_url": "webhook_url é&1",
+      "tags": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "message.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v2/messages/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "message.cancel",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/v2/messages/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "call.create",
+    "fields": {
+      "connection_id": {"type": "str", "value": "connection_id é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "audio_url": {"type": "str", "value": "audio_url é&1"},
+      "timeout_secs": {"type": "num", "value": "7"},
+      "webhook_url": {"type": "str", "value": "webhook_url é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/calls",
+    "query": [],
+    "body": {
+      "connection_id": "connection_id é&1",
+      "from": "from é&1",
+      "to": "to é&1",
+      "audio_url": "audio_url é&1",
+      "timeout_secs": 7,
+      "webhook_url": "webhook_url é&1"
+    }
+  },
+  {
+    "operation": "call.speak",
+    "fields": {
+      "call_control_id": {"type": "str", "value": "call_control_id é&1"},
+      "payload": {"type": "str", "value": "payload é&1"},
+      "voice": {"type": "str", "value": "voice é&1"},
+      "language": {"type": "str", "value": "arb"}
+    },
+    "method": "POST",
+    "path": "/v2/calls/call_control_id%20%C3%A9%261/actions/speak",
+    "query": [],
+    "body": {"payload": "payload é&1", "voice": "voice é&1", "language": "arb"}
+  },
+  {
+    "operation": "call.transfer",
+    "fields": {
+      "call_control_id": {"type": "str", "value": "call_control_id é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/calls/call_control_id%20%C3%A9%261/actions/transfer",
+    "query": [],
+    "body": {"to": "to é&1", "from": "from é&1"}
+  },
+  {
+    "operation": "call.hangup",
+    "fields": {"call_control_id": {"type": "str", "value": "call_control_id é&1"}},
+    "method": "POST",
+    "path": "/v2/calls/call_control_id%20%C3%A9%261/actions/hangup",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "fax.send",
+    "fields": {
+      "connection_id": {"type": "str", "value": "connection_id é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "media_url": {"type": "str", "value": "media_url é&1"},
+      "quality": {"type": "str", "value": "normal"}
+    },
+    "method": "POST",
+    "path": "/v2/faxes",
+    "query": [],
+    "body": {"connection_id": "connection_id é&1", "from": "from é&1", "to": "to é&1", "media_url": "media_url é&1", "quality": "normal"}
+  },
+  {
+    "operation": "number.list",
+    "fields": {
+      "number": {"type": "str", "value": "number é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "sort": {"type": "str", "value": "purchased_at"}
+    },
+    "method": "GET",
+    "path": "/v2/phone_numbers",
+    "query": [
+      ["filter[phone_number]", "number é&1"],
+      ["filter[tag]", "tag é&1"],
+      ["sort", "purchased_at"],
+      ["page[size]", "1"],
+      ["page[number]", "1"]
+    ]
+  },
+  {
+    "operation": "number.lookup",
+    "fields": {"phone_number": {"type": "str", "value": "phone_number é&1"}, "type": {"type": "str", "value": "carrier"}},
+    "method": "GET",
+    "path": "/v2/number_lookup/phone_number%20%C3%A9%261",
+    "query": [["type", "carrier"]]
+  },
+  {
+    "operation": "code.send",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "verify_profile_id": {"type": "str", "value": "verify_profile_id é&1"},
+      "timeout_secs": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v2/verifications/sms",
+    "query": [],
+    "body": {"phone_number": "phone_number é&1", "verify_profile_id": "verify_profile_id é&1", "timeout_secs": 7}
+  },
+  {
+    "operation": "code.check",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "code": {"type": "str", "value": "code é&1"},
+      "verify_profile_id": {"type": "str", "value": "verify_profile_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/verifications/by_phone_number/phone_number%20%C3%A9%261/actions/verify",
+    "query": [],
+    "body": {"code": "code é&1", "verify_profile_id": "verify_profile_id é&1"}
+  },
+  {
+    "operation": "profile.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/v2/messaging_profiles",
+    "query": [["page[size]", "1"], ["page[number]", "1"]]
+  },
+  {"operation": "balance.get", "fields": {}, "method": "GET", "path": "/v2/balance", "query": []}
+]

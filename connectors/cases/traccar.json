@@ -1,0 +1,137 @@
+[
+  {
+    "operation": "device.list",
+    "fields": {"unique_id": {"type": "str", "value": "unique_id é&1"}, "all": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/devices",
+    "query": [["uniqueId", "unique_id é&1"], ["all", "true"]]
+  },
+  {"operation": "device.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/devices/7", "query": []},
+  {
+    "operation": "device.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "uniqueId": {"type": "str", "value": "uniqueId é&1"},
+      "groupId": {"type": "num", "value": "7"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "model": {"type": "str", "value": "model é&1"},
+      "category": {"type": "str", "value": "category é&1"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/devices",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "uniqueId": "uniqueId é&1",
+      "groupId": 7,
+      "phone": "phone é&1",
+      "model": "model é&1",
+      "category": "category é&1",
+      "attributes": {"a": ["é", 1]}
+    }
+  },
+  {"operation": "device.delete", "fields": {"id": {"type": "num", "value": "7"}}, "method": "DELETE", "path": "/api/devices/7", "query": []},
+  {
+    "operation": "position.list",
+    "fields": {"deviceId": {"type": "num", "value": "7"}, "from": {"type": "str", "value": "from é&1"}, "to": {"type": "str", "value": "to é&1"}},
+    "method": "GET",
+    "path": "/api/positions",
+    "query": [["deviceId", "7"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "report.route",
+    "fields": {
+      "deviceId": {"type": "str", "value": "deviceId é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/reports/route",
+    "query": [["deviceId", "deviceId é&1"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "report.trips",
+    "fields": {
+      "deviceId": {"type": "str", "value": "deviceId é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/reports/trips",
+    "query": [["deviceId", "deviceId é&1"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "report.stops",
+    "fields": {
+      "deviceId": {"type": "str", "value": "deviceId é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/reports/stops",
+    "query": [["deviceId", "deviceId é&1"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "report.summary",
+    "fields": {
+      "deviceId": {"type": "str", "value": "deviceId é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/reports/summary",
+    "query": [["deviceId", "deviceId é&1"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "report.events",
+    "fields": {
+      "deviceId": {"type": "str", "value": "deviceId é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/reports/events",
+    "query": [["deviceId", "deviceId é&1"], ["type", "type é&1"], ["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "command.send",
+    "fields": {
+      "deviceId": {"type": "num", "value": "7"},
+      "type": {"type": "str", "value": "type é&1"},
+      "attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "textChannel": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/commands/send",
+    "query": [],
+    "body": {"deviceId": 7, "type": "type é&1", "attributes": {"a": ["é", 1]}, "textChannel": true}
+  },
+  {
+    "operation": "command.types",
+    "fields": {"deviceId": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/commands/types",
+    "query": [["deviceId", "7"]]
+  },
+  {
+    "operation": "geofence.list",
+    "fields": {"deviceId": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/geofences",
+    "query": [["deviceId", "7"]]
+  },
+  {
+    "operation": "geofence.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "area": {"type": "str", "value": "area é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/geofences",
+    "query": [],
+    "body": {"name": "name é&1", "area": "area é&1", "description": "description é&1"}
+  }
+]

@@ -1,0 +1,203 @@
+{
+  "format": 1,
+  "id": "immich",
+  "name": "Immich",
+  "info": "Works with the photos, the videos and the albums of an Immich server.\n\nMake the API key in \"Account settings > API keys\".",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://photos.example.com", "server": true}],
+  "color": "#b9bdf5",
+  "icon": "file.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"x-api-key": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/open-api/immich-openapi-specs.json",
+      "license": "AGPL-3.0, https://github.com/immich-app/immich"
+    }
+  ],
+  "operations": [
+    {
+      "id": "asset.upload",
+      "name": "Upload a photo or a video",
+      "method": "POST",
+      "path": "/assets",
+      "fields": [
+        {"name": "assetData", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "file_name", "label": "Name of the file", "in": "filename", "placeholder": "photo.jpg"},
+        {"name": "fileCreatedAt", "label": "Created at", "in": "body", "required": true, "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "fileModifiedAt", "label": "Changed at", "in": "body", "required": true, "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "isFavorite", "label": "Favorite", "in": "body", "type": "boolean"},
+        {"name": "visibility", "label": "Place", "in": "body", "options": ["archive", "timeline", "hidden", "locked"]}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "asset.get",
+      "name": "Get the data of a photo",
+      "method": "GET",
+      "path": "/assets/{id}",
+      "fields": [{"name": "id", "label": "Asset id", "in": "path", "required": true}]
+    },
+    {
+      "id": "asset.download",
+      "name": "Download a photo or a video",
+      "method": "GET",
+      "path": "/assets/{id}/original",
+      "fields": [{"name": "id", "label": "Asset id", "in": "path", "required": true}],
+      "response": "binary"
+    },
+    {
+      "id": "asset.thumbnail",
+      "name": "Download a small image",
+      "method": "GET",
+      "path": "/assets/{id}/thumbnail",
+      "fields": [
+        {"name": "id", "label": "Asset id", "in": "path", "required": true},
+        {"name": "size", "label": "Size", "in": "query", "options": ["fullsize", "preview", "thumbnail"]}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "asset.delete",
+      "name": "Delete photos",
+      "method": "DELETE",
+      "path": "/assets",
+      "info": "Without \"Now\", the photos go to the trash.",
+      "fields": [
+        {
+          "name": "ids",
+          "label": "Asset ids",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"4fe388e4-2078-44d7-b36c-39d9dee3a657\"]"
+        },
+        {"name": "force", "label": "Now", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "asset.search",
+      "name": "Search with the data of the photos",
+      "method": "POST",
+      "path": "/search/metadata",
+      "fields": [
+        {"name": "originalFileName", "label": "Name of the file", "in": "body"},
+        {"name": "type", "label": "Type", "in": "body", "options": ["IMAGE", "VIDEO", "AUDIO", "OTHER"]},
+        {"name": "city", "label": "City", "in": "body"},
+        {"name": "country", "label": "Country", "in": "body"},
+        {"name": "takenAfter", "label": "Taken after", "in": "body", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "takenBefore", "label": "Taken before", "in": "body"},
+        {"name": "isFavorite", "label": "Favorite", "in": "body", "type": "boolean"},
+        {
+          "name": "personIds",
+          "label": "People ids",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"4fe388e4-2078-44d7-b36c-39d9dee3a657\"]"
+        },
+        {"name": "order", "label": "Direction", "in": "body", "options": ["asc", "desc"]}
+      ],
+      "result": "assets.items",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "assets.nextCursor"}}, "sizeParam": "size", "maxSize": 1000}
+    },
+    {
+      "id": "asset.search_text",
+      "name": "Search with a description",
+      "method": "POST",
+      "path": "/search/smart",
+      "info": "The server needs the machine learning service. Set a `limit`, because all the photos agree more or less.",
+      "fields": [
+        {"name": "query", "label": "Description", "in": "body", "required": true, "placeholder": "dog on a beach"},
+        {"name": "type", "label": "Type", "in": "body", "options": ["IMAGE", "VIDEO", "AUDIO", "OTHER"]},
+        {"name": "city", "label": "City", "in": "body"},
+        {"name": "country", "label": "Country", "in": "body"},
+        {"name": "takenAfter", "label": "Taken after", "in": "body", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "takenBefore", "label": "Taken before", "in": "body"}
+      ],
+      "result": "assets.items",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "assets.nextCursor"}}, "sizeParam": "size", "maxSize": 1000}
+    },
+    {
+      "id": "album.list",
+      "name": "List the albums",
+      "method": "GET",
+      "path": "/albums",
+      "fields": [
+        {"name": "assetId", "label": "Albums that have this asset", "in": "query"},
+        {"name": "isShared", "label": "Shared", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "album.get",
+      "name": "Get an album",
+      "method": "GET",
+      "path": "/albums/{id}",
+      "fields": [{"name": "id", "label": "Album id", "in": "path", "required": true}]
+    },
+    {
+      "id": "album.create",
+      "name": "Create an album",
+      "method": "POST",
+      "path": "/albums",
+      "fields": [
+        {"name": "albumName", "label": "Name", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {
+          "name": "assetIds",
+          "label": "Asset ids",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"4fe388e4-2078-44d7-b36c-39d9dee3a657\"]"
+        }
+      ]
+    },
+    {
+      "id": "album.add_assets",
+      "name": "Add photos to an album",
+      "method": "PUT",
+      "path": "/albums/{id}/assets",
+      "fields": [
+        {"name": "id", "label": "Album id", "in": "path", "required": true},
+        {
+          "name": "ids",
+          "label": "Asset ids",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"4fe388e4-2078-44d7-b36c-39d9dee3a657\"]"
+        }
+      ]
+    },
+    {
+      "id": "album.remove_assets",
+      "name": "Remove photos from an album",
+      "method": "DELETE",
+      "path": "/albums/{id}/assets",
+      "fields": [
+        {"name": "id", "label": "Album id", "in": "path", "required": true},
+        {
+          "name": "ids",
+          "label": "Asset ids",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"4fe388e4-2078-44d7-b36c-39d9dee3a657\"]"
+        }
+      ]
+    },
+    {
+      "id": "person.list",
+      "name": "List the people",
+      "method": "GET",
+      "path": "/people",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "withHidden", "label": "Also the hidden ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "people",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "more": "hasNextPage", "sizeParam": "size", "maxSize": 1000}
+    },
+    {"id": "server.statistics", "name": "Get the statistics of the server", "method": "GET", "path": "/server/statistics", "fields": []}
+  ]
+}

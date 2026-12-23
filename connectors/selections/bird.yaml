@@ -1,0 +1,85 @@
+id: bird
+name: Bird
+info: |-
+  Sends SMS, WhatsApp messages and emails with Bird, and checks phone numbers and emails.
+
+  Make an API key in the workspace. The start of the key gives the region: `bk_us1_` or `bk_eu1_`.
+spec:
+  url: https://bird.com/openapi.json
+  license: Bird terms, https://bird.com/legal
+settings:
+  - {name: region, label: Region, default: us1, options: [us1, eu1]}
+hosts: ["{region}.platform.bird.com"]
+baseUrl: "https://{region}.platform.bird.com/v1"
+color: "#b9bdf5"
+icon: comment.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: starting_after, path: next_cursor}}, sizeParam: limit, maxSize: 100}
+operations:
+  - sms.send: POST /v1/sms/messages
+    name: Send an SMS
+    fields: {to: "To (+33612345678)", from: "Sender (+33644630000)", text: Text, category: Category (transactional), reference: Your reference, scheduled_at: "Send at (2026-01-31T12:00:00Z)", tags: Tags, template: 'Template ({"slug":"welcome","parameters":{}})'}
+  - sms.get: GET /v1/sms/messages/{message_id}
+    name: Get an SMS
+    fields: {message_id: &m {label: Message id, name: message}}
+  - sms.list: GET /v1/sms/messages
+    name: List the SMS
+    fields: {direction: Direction, to: To, from: Sender, created_after: "After (2026-01-31T00:00:00Z)", created_before: Before, reference: Your reference}
+    list: data
+  - whatsapp.send: POST /v1/whatsapp/messages
+    name: Send a WhatsApp message
+    info: A text needs an open customer service window. Without it, send a template.
+    fields: {to: "To (+33612345678)", from: Sender, text.body: Text, template: 'Template ({"slug":"welcome","language":"en"})', image: 'Image ({"url":"https://example.com/a.png"})', document: 'Document ({"url":"https://example.com/a.pdf"})', in_reply_to_message_id: Id of the message to answer, reference: Your reference}
+  - whatsapp.get: GET /v1/whatsapp/messages/{message_id}
+    name: Get a WhatsApp message
+    fields: {message_id: *m}
+  - whatsapp.list: GET /v1/whatsapp/messages
+    name: List the WhatsApp messages
+    fields: {direction: Direction, to: To, from: Sender, created_after: "After (2026-01-31T00:00:00Z)", created_before: Before}
+    list: data
+  - email.send: POST /v1/email/messages
+    name: Send an email
+    fields: {from: 'From* <json> ({"email":"shop@example.com","name":"Shop"})', to: 'To (["ann@example.com"])', subject: Subject, html: HTML text, text: Text, cc: Cc, bcc: Bcc, reply_to: Reply to, attachments: 'Files ([{"filename":"a.txt","content":"SGVsbG8="}])', template: Template, category: Category, scheduled_at: "Send at (2026-01-31T12:00:00Z)"}
+  - email.get: GET /v1/email/messages/{message_id}
+    name: Get an email
+    fields: {message_id: *m}
+  - contact.create: POST /v1/contacts
+    name: Create a contact
+    fields: &v {email: Email, phone_number: "Phone (+33612345678)", first_name: First name, last_name: Last name, external_id: Your id, data: 'Properties ({"plan":"free"})'}
+  - contact.update: PATCH /v1/contacts/{contact_id}
+    name: Update a contact
+    fields: {contact_id: &c {label: Contact id, name: contact}, email: Email, phone_number: "Phone (+33612345678)", first_name: First name, last_name: Last name, external_id: Your id, data: Properties}
+  - contact.delete: DELETE /v1/contacts/{contact_id}
+    name: Delete a contact
+    fields: {contact_id: *c}
+  - contact.list: GET /v1/contacts
+    name: List the contacts
+    fields: {email: Email, phone_number: Phone, external_id: Your id, q: Search text}
+    list: data
+  - code.send: POST /v1/verify/verifications
+    name: Send a verification code
+    fields: {to: 'To ({"phone_number":"+33612345678"})', options: 'Options ({"code_length":6,"channels":["sms"]})'}
+  - code.check: POST /v1/verify/verifications/check
+    name: Check a verification code
+    info: Give the same recipient as in "Send a verification code".
+    fields: {to: 'To ({"phone_number":"+33612345678"})', code: Code}
+  - phone.lookup: POST /v1/lookup/phone-number
+    name: Get the data of a phone number
+    fields: {phone_number: "Phone (+33612345678)", type: 'Data to add (["classification"])'}
+  - email.lookup: POST /v1/lookup/email
+    name: Check an email address
+    fields: {email: Email}
+triggers:
+  - id: sms.received
+    name: SMS received (polling)
+    poll:
+      request:
+        method: GET
+        path: /sms/messages
+        query: {direction: inbound, created_after: "{cursor}", limit: "100"}
+        result: data
+        pagination: {next: {cursor: {param: starting_after, path: next_cursor}}}
+      interval: 60
+      cursor: {time: {path: created_at, id: [id], overlap: 120}}

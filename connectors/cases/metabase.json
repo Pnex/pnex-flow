@@ -1,0 +1,121 @@
+[
+  {
+    "operation": "question.run",
+    "fields": {
+      "card": {"type": "num", "value": "7"},
+      "format": {"type": "str", "value": "json"},
+      "parameters": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/card/7/query/json",
+    "query": [],
+    "body": {"parameters": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "question.csv",
+    "fields": {
+      "card": {"type": "num", "value": "7"},
+      "format": {"type": "str", "value": "csv"},
+      "parameters": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "format_rows": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/card/7/query/csv",
+    "query": [],
+    "body": {"parameters": ["é", {"a": 1}], "format_rows": true}
+  },
+  {
+    "operation": "question.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/card/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "question.list",
+    "fields": {"filter": {"type": "str", "value": "archived"}, "model_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/card",
+    "query": [["f", "archived"], ["model_id", "7"]]
+  },
+  {
+    "operation": "dashboard.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/dashboard/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "dashboard.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "collection_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/dashboard",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "collection_id": 7}
+  },
+  {
+    "operation": "collection.list",
+    "fields": {"archived": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/collection",
+    "query": [["archived", "true"]]
+  },
+  {
+    "operation": "collection.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "parent_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/collection",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "parent_id": 7}
+  },
+  {
+    "operation": "database.list",
+    "fields": {"include": {"type": "str", "value": "tables"}},
+    "method": "GET",
+    "path": "/api/database",
+    "query": [["include", "tables"]]
+  },
+  {
+    "operation": "user.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "user_group_memberships": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/user",
+    "query": [],
+    "body": {"email": "email é&1", "first_name": "first_name é&1", "last_name": "last_name é&1", "user_group_memberships": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "user.list",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "group_id": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/user",
+    "query": [["query", "query é&1"], ["status", "status é&1"], ["group_id", "7"]]
+  },
+  {
+    "operation": "content.search",
+    "fields": {
+      "q": {"type": "str", "value": "q é&1"},
+      "models": {"type": "str", "value": "models é&1"},
+      "archived": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/search",
+    "query": [["q", "q é&1"], ["models", "models é&1"], ["archived", "true"]]
+  }
+]

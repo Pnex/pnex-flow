@@ -1,0 +1,127 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "QueueUrl": {"type": "str", "value": "QueueUrl é&1"},
+      "MessageBody": {"type": "str", "value": "MessageBody é&1"},
+      "DelaySeconds": {"type": "num", "value": "7"},
+      "MessageAttributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "MessageGroupId": {"type": "str", "value": "MessageGroupId é&1"},
+      "MessageDeduplicationId": {"type": "str", "value": "MessageDeduplicationId é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.SendMessage"},
+    "body": {
+      "QueueUrl": "QueueUrl é&1",
+      "MessageBody": "MessageBody é&1",
+      "DelaySeconds": 7,
+      "MessageAttributes": {"a": ["é", 1]},
+      "MessageGroupId": "MessageGroupId é&1",
+      "MessageDeduplicationId": "MessageDeduplicationId é&1"
+    }
+  },
+  {
+    "operation": "message.send_batch",
+    "fields": {"QueueUrl": {"type": "str", "value": "QueueUrl é&1"}, "Entries": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.SendMessageBatch"},
+    "body": {"QueueUrl": "QueueUrl é&1", "Entries": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.receive",
+    "fields": {
+      "QueueUrl": {"type": "str", "value": "QueueUrl é&1"},
+      "MaxNumberOfMessages": {"type": "num", "value": "7"},
+      "WaitTimeSeconds": {"type": "num", "value": "7"},
+      "VisibilityTimeout": {"type": "num", "value": "7"},
+      "MessageAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "MessageSystemAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ReceiveMessage"},
+    "body": {
+      "QueueUrl": "QueueUrl é&1",
+      "MaxNumberOfMessages": 7,
+      "WaitTimeSeconds": 7,
+      "VisibilityTimeout": 7,
+      "MessageAttributeNames": {"a": ["é", 1]},
+      "MessageSystemAttributeNames": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"QueueUrl": {"type": "str", "value": "QueueUrl é&1"}, "ReceiptHandle": {"type": "str", "value": "ReceiptHandle é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.DeleteMessage"},
+    "body": {"QueueUrl": "QueueUrl é&1", "ReceiptHandle": "ReceiptHandle é&1"}
+  },
+  {
+    "operation": "message.visibility",
+    "fields": {
+      "QueueUrl": {"type": "str", "value": "QueueUrl é&1"},
+      "ReceiptHandle": {"type": "str", "value": "ReceiptHandle é&1"},
+      "VisibilityTimeout": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ChangeMessageVisibility"},
+    "body": {"QueueUrl": "QueueUrl é&1", "ReceiptHandle": "ReceiptHandle é&1", "VisibilityTimeout": 7}
+  },
+  {
+    "operation": "queue.get",
+    "fields": {
+      "QueueName": {"type": "str", "value": "QueueName é&1"},
+      "QueueOwnerAWSAccountId": {"type": "str", "value": "QueueOwnerAWSAccountId é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.GetQueueUrl"},
+    "body": {"QueueName": "QueueName é&1", "QueueOwnerAWSAccountId": "QueueOwnerAWSAccountId é&1"}
+  },
+  {
+    "operation": "queue.attributes",
+    "fields": {"QueueUrl": {"type": "str", "value": "QueueUrl é&1"}, "AttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.GetQueueAttributes"},
+    "body": {"QueueUrl": "QueueUrl é&1", "AttributeNames": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "queue.list",
+    "fields": {"QueueNamePrefix": {"type": "str", "value": "QueueNamePrefix é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ListQueues"},
+    "body": {"QueueNamePrefix": "QueueNamePrefix é&1", "MaxResults": 1}
+  },
+  {
+    "operation": "queue.create",
+    "fields": {"QueueName": {"type": "str", "value": "QueueName é&1"}, "Attributes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.CreateQueue"},
+    "body": {"QueueName": "QueueName é&1", "Attributes": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "queue.purge",
+    "fields": {"QueueUrl": {"type": "str", "value": "QueueUrl é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.PurgeQueue"},
+    "body": {"QueueUrl": "QueueUrl é&1"}
+  }
+]

@@ -1,0 +1,131 @@
+[
+  {
+    "operation": "user.identify",
+    "fields": {
+      "userId": {"type": "str", "value": "userId é&1"},
+      "anonymousId": {"type": "str", "value": "anonymousId é&1"},
+      "traits": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/identify",
+    "query": [],
+    "body": {
+      "userId": "userId é&1",
+      "anonymousId": "anonymousId é&1",
+      "traits": {"a": ["é", 1]},
+      "context": {"a": ["é", 1]},
+      "timestamp": "timestamp é&1"
+    }
+  },
+  {
+    "operation": "event.track",
+    "fields": {
+      "event": {"type": "str", "value": "event é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "anonymousId": {"type": "str", "value": "anonymousId é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/track",
+    "query": [],
+    "body": {
+      "event": "event é&1",
+      "userId": "userId é&1",
+      "anonymousId": "anonymousId é&1",
+      "properties": {"a": ["é", 1]},
+      "context": {"a": ["é", 1]},
+      "timestamp": "timestamp é&1"
+    }
+  },
+  {
+    "operation": "page.view",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "anonymousId": {"type": "str", "value": "anonymousId é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/page",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "userId": "userId é&1",
+      "anonymousId": "anonymousId é&1",
+      "properties": {"a": ["é", 1]},
+      "context": {"a": ["é", 1]},
+      "timestamp": "timestamp é&1"
+    }
+  },
+  {
+    "operation": "screen.view",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "anonymousId": {"type": "str", "value": "anonymousId é&1"},
+      "properties": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/screen",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "userId": "userId é&1",
+      "anonymousId": "anonymousId é&1",
+      "properties": {"a": ["é", 1]},
+      "context": {"a": ["é", 1]},
+      "timestamp": "timestamp é&1"
+    }
+  },
+  {
+    "operation": "user.group",
+    "fields": {
+      "groupId": {"type": "str", "value": "groupId é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "anonymousId": {"type": "str", "value": "anonymousId é&1"},
+      "traits": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/group",
+    "query": [],
+    "body": {
+      "groupId": "groupId é&1",
+      "userId": "userId é&1",
+      "anonymousId": "anonymousId é&1",
+      "traits": {"a": ["é", 1]},
+      "context": {"a": ["é", 1]},
+      "timestamp": "timestamp é&1"
+    }
+  },
+  {
+    "operation": "user.alias",
+    "fields": {
+      "previousId": {"type": "str", "value": "previousId é&1"},
+      "userId": {"type": "str", "value": "userId é&1"},
+      "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "timestamp": {"type": "str", "value": "timestamp é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/alias",
+    "query": [],
+    "body": {"previousId": "previousId é&1", "userId": "userId é&1", "context": {"a": ["é", 1]}, "timestamp": "timestamp é&1"}
+  },
+  {
+    "operation": "event.batch",
+    "fields": {"batch": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "context": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v1/batch",
+    "query": [],
+    "body": {"batch": {"a": ["é", 1]}, "context": {"a": ["é", 1]}}
+  }
+]

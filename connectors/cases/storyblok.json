@@ -1,0 +1,133 @@
+[
+  {"operation": "space.get", "fields": {}, "method": "GET", "path": "/v1/spaces/space/", "query": []},
+  {
+    "operation": "story.create",
+    "fields": {
+      "story_name": {"type": "str", "value": "story_name é&1"},
+      "story_slug": {"type": "str", "value": "story_slug é&1"},
+      "story_content": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "story_parent_id": {"type": "num", "value": "7"},
+      "publish": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/spaces/space/stories",
+    "query": [],
+    "body": {"story": {"name": "story_name é&1", "slug": "story_slug é&1", "content": {"a": ["é", 1]}, "parent_id": 7}, "publish": true}
+  },
+  {
+    "operation": "story.get",
+    "fields": {"story": {"type": "str", "value": "story é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/stories/story%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "story.update",
+    "fields": {
+      "story": {"type": "str", "value": "story é&1"},
+      "story_name": {"type": "str", "value": "story_name é&1"},
+      "story_slug": {"type": "str", "value": "story_slug é&1"},
+      "story_content": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "publish": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/v1/spaces/space/stories/story%20%C3%A9%261",
+    "query": [],
+    "body": {"story": {"name": "story_name é&1", "slug": "story_slug é&1", "content": {"a": ["é", 1]}}, "publish": true}
+  },
+  {
+    "operation": "story.publish",
+    "fields": {"story": {"type": "str", "value": "story é&1"}, "lang": {"type": "str", "value": "lang é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/stories/story%20%C3%A9%261/publish",
+    "query": [["lang", "lang é&1"]]
+  },
+  {
+    "operation": "story.unpublish",
+    "fields": {"story": {"type": "str", "value": "story é&1"}, "lang": {"type": "str", "value": "lang é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/stories/story%20%C3%A9%261/unpublish",
+    "query": [["lang", "lang é&1"]]
+  },
+  {
+    "operation": "story.delete",
+    "fields": {"story": {"type": "str", "value": "story é&1"}},
+    "method": "DELETE",
+    "path": "/v1/spaces/space/stories/story%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "story.list",
+    "fields": {
+      "text_search": {"type": "str", "value": "text_search é&1"},
+      "with_tag": {"type": "str", "value": "with_tag é&1"},
+      "contain_component": {"type": "str", "value": "contain_component é&1"},
+      "with_parent": {"type": "num", "value": "7"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "story_only": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v1/spaces/space/stories",
+    "query": [
+      ["text_search", "text_search é&1"],
+      ["with_tag", "with_tag é&1"],
+      ["contain_component", "contain_component é&1"],
+      ["with_parent", "7"],
+      ["sort_by", "sort_by é&1"],
+      ["story_only", "true"],
+      ["per_page", "1"],
+      ["page", "1"]
+    ]
+  },
+  {
+    "operation": "asset.list",
+    "fields": {
+      "in_folder": {"type": "num", "value": "7"},
+      "search": {"type": "str", "value": "search é&1"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/spaces/space/assets/",
+    "query": [["in_folder", "7"], ["search", "search é&1"], ["sort_by", "sort_by é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "asset.delete",
+    "fields": {"asset_id": {"type": "str", "value": "asset_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1/spaces/space/assets/asset_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "component.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/components",
+    "query": [["search", "search é&1"]]
+  },
+  {
+    "operation": "datasource.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/datasources",
+    "query": [["search", "search é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "datasource.entries",
+    "fields": {"datasource_id": {"type": "num", "value": "7"}, "search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/v1/spaces/space/datasource_entries",
+    "query": [["datasource_id", "7"], ["search", "search é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "datasource.add",
+    "fields": {
+      "datasource_entry_datasource_id": {"type": "num", "value": "7"},
+      "datasource_entry_name": {"type": "str", "value": "datasource_entry_name é&1"},
+      "datasource_entry_value": {"type": "str", "value": "datasource_entry_value é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/spaces/space/datasource_entries",
+    "query": [],
+    "body": {"datasource_entry": {"datasource_id": 7, "name": "datasource_entry_name é&1", "value": "datasource_entry_value é&1"}}
+  }
+]

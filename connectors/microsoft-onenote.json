@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "id": "microsoft-onenote",
+  "name": "Microsoft OneNote",
+  "info": "Works with the notebooks, the sections and the pages of OneNote.\n\nRegister an app in Microsoft Entra ID with the delegated permission `Notes.ReadWrite`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/graph/api/section-post-pages", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/api/page-get", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/api/resources/onenote-api-overview", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#e3c6f1",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Notes.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "page.create",
+      "name": "Create a page",
+      "method": "POST",
+      "path": "/me/onenote/sections/{section}/pages",
+      "info": "The title of the page is the `title` of the HTML text.",
+      "fields": [
+        {"name": "section", "label": "Section id", "in": "path", "required": true},
+        {
+          "name": "html",
+          "label": "HTML text",
+          "in": "content",
+          "type": "file",
+          "required": true,
+          "placeholder": "<html><head><title>Notes</title></head><body><p>Hello</p></body></html>"
+        }
+      ],
+      "headers": {"Content-Type": "text/html"}
+    },
+    {
+      "id": "page.get",
+      "name": "Get the properties of a page",
+      "method": "GET",
+      "path": "/me/onenote/pages/{page}",
+      "fields": [{"name": "page", "label": "Page id", "in": "path", "required": true}]
+    },
+    {
+      "id": "page.content",
+      "name": "Get the HTML text of a page",
+      "method": "GET",
+      "path": "/me/onenote/pages/{page}/content",
+      "fields": [{"name": "page", "label": "Page id", "in": "path", "required": true}],
+      "response": "text"
+    },
+    {
+      "id": "page.delete",
+      "name": "Delete a page",
+      "method": "DELETE",
+      "path": "/me/onenote/pages/{page}",
+      "fields": [{"name": "page", "label": "Page id", "in": "path", "required": true}]
+    },
+    {
+      "id": "page.copy",
+      "name": "Copy a page to a section",
+      "method": "POST",
+      "path": "/me/onenote/pages/{page}/copyToSection",
+      "info": "OneNote makes the copy after the response.",
+      "fields": [
+        {"name": "page", "label": "Page id", "in": "path", "required": true},
+        {"name": "id", "label": "Section id", "in": "body", "required": true},
+        {"name": "groupId", "label": "Group id", "in": "body"}
+      ]
+    },
+    {
+      "id": "page.list",
+      "name": "List the pages of a section",
+      "method": "GET",
+      "path": "/me/onenote/sections/{section}/pages",
+      "fields": [
+        {"name": "section", "label": "Section id", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "contains(title,'Notes')"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "page.search",
+      "name": "List the pages of all the notebooks",
+      "method": "GET",
+      "path": "/me/onenote/pages",
+      "fields": [
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "contains(title,'Notes')"},
+        {"name": "order", "label": "Sort by", "in": "query", "key": "$orderby", "placeholder": "lastModifiedDateTime desc"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "section.create",
+      "name": "Create a section",
+      "method": "POST",
+      "path": "/me/onenote/notebooks/{notebook}/sections",
+      "fields": [
+        {"name": "notebook", "label": "Notebook id", "in": "path", "required": true},
+        {"name": "displayName", "label": "Name", "in": "body", "required": true}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.onenoteSection"}
+    },
+    {
+      "id": "section.list",
+      "name": "List the sections of a notebook",
+      "method": "GET",
+      "path": "/me/onenote/notebooks/{notebook}/sections",
+      "fields": [{"name": "notebook", "label": "Notebook id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "notebook.create",
+      "name": "Create a notebook",
+      "method": "POST",
+      "path": "/me/onenote/notebooks",
+      "fields": [{"name": "displayName", "label": "Name", "in": "body", "required": true}],
+      "body": {"@odata.type": "#microsoft.graph.notebook"}
+    },
+    {
+      "id": "notebook.list",
+      "name": "List the notebooks",
+      "method": "GET",
+      "path": "/me/onenote/notebooks",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    }
+  ]
+}

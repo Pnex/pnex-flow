@@ -1,0 +1,201 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "recipients": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "content_from": {"type": "str", "value": "content_from é&1"},
+      "content_subject": {"type": "str", "value": "content_subject é&1"},
+      "content_text": {"type": "str", "value": "content_text é&1"},
+      "content_html": {"type": "str", "value": "content_html é&1"},
+      "content_reply_to": {"type": "str", "value": "content_reply_to é&1"},
+      "campaign_id": {"type": "str", "value": "campaign_id é&1"},
+      "substitution_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/transmissions",
+    "query": [],
+    "body": {
+      "recipients": {"a": ["é", 1]},
+      "content": {
+        "from": "content_from é&1",
+        "subject": "content_subject é&1",
+        "text": "content_text é&1",
+        "html": "content_html é&1",
+        "reply_to": "content_reply_to é&1"
+      },
+      "campaign_id": "campaign_id é&1",
+      "substitution_data": {"a": ["é", 1]},
+      "metadata": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "email.template",
+    "fields": {
+      "recipients": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "content_template_id": {"type": "str", "value": "content_template_id é&1"},
+      "campaign_id": {"type": "str", "value": "campaign_id é&1"},
+      "substitution_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/transmissions",
+    "query": [],
+    "body": {
+      "recipients": {"a": ["é", 1]},
+      "content": {"template_id": "content_template_id é&1"},
+      "campaign_id": "campaign_id é&1",
+      "substitution_data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "email.schedule",
+    "fields": {
+      "recipients": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "content_template_id": {"type": "str", "value": "content_template_id é&1"},
+      "options_start_time": {"type": "str", "value": "options_start_time é&1"},
+      "campaign_id": {"type": "str", "value": "campaign_id é&1"},
+      "substitution_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/transmissions",
+    "query": [],
+    "body": {
+      "recipients": {"a": ["é", 1]},
+      "content": {"template_id": "content_template_id é&1"},
+      "options": {"start_time": "options_start_time é&1"},
+      "campaign_id": "campaign_id é&1",
+      "substitution_data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "email.cancel",
+    "fields": {"campaign_id": {"type": "str", "value": "campaign_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/transmissions",
+    "query": [["campaign_id", "campaign_id é&1"]]
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "events": {"type": "str", "value": "events é&1"},
+      "recipients": {"type": "str", "value": "recipients é&1"},
+      "campaigns": {"type": "str", "value": "campaigns é&1"},
+      "templates": {"type": "str", "value": "templates é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/events/message",
+    "query": [
+      ["cursor", "initial"],
+      ["events", "events é&1"],
+      ["recipients", "recipients é&1"],
+      ["campaigns", "campaigns é&1"],
+      ["templates", "templates é&1"],
+      ["from", "from é&1"],
+      ["to", "to é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "template.create",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "published": {"type": "bool", "value": "true"},
+      "content_from": {"type": "str", "value": "content_from é&1"},
+      "content_subject": {"type": "str", "value": "content_subject é&1"},
+      "content_text": {"type": "str", "value": "content_text é&1"},
+      "content_html": {"type": "str", "value": "content_html é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/templates",
+    "query": [],
+    "body": {
+      "id": "id é&1",
+      "name": "name é&1",
+      "published": true,
+      "content": {"from": "content_from é&1", "subject": "content_subject é&1", "text": "content_text é&1", "html": "content_html é&1"}
+    }
+  },
+  {
+    "operation": "template.get",
+    "fields": {"template": {"type": "str", "value": "template é&1"}, "draft": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v1/templates/template%20%C3%A9%261",
+    "query": [["draft", "true"]]
+  },
+  {
+    "operation": "template.preview",
+    "fields": {
+      "template": {"type": "str", "value": "template é&1"},
+      "substitution_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "draft": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/templates/template%20%C3%A9%261/preview",
+    "query": [["draft", "true"]],
+    "body": {"substitution_data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "template.publish",
+    "fields": {"template": {"type": "str", "value": "template é&1"}},
+    "method": "PUT",
+    "path": "/api/v1/templates/template%20%C3%A9%261",
+    "query": [],
+    "body": {"published": true}
+  },
+  {
+    "operation": "template.delete",
+    "fields": {"template": {"type": "str", "value": "template é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/templates/template%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "template.list",
+    "fields": {"draft": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v1/templates",
+    "query": [["draft", "true"]]
+  },
+  {
+    "operation": "recipientList.create",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "recipients": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/recipient-lists",
+    "query": [],
+    "body": {"id": "id é&1", "name": "name é&1", "description": "description é&1", "recipients": {"a": ["é", 1]}}
+  },
+  {"operation": "recipientList.list", "fields": {}, "method": "GET", "path": "/api/v1/recipient-lists", "query": []},
+  {
+    "operation": "suppression.set",
+    "fields": {
+      "recipient": {"type": "str", "value": "recipient é&1"},
+      "type": {"type": "str", "value": "transactional"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/suppression-list/recipient%20%C3%A9%261",
+    "query": [],
+    "body": {"type": "transactional", "description": "description é&1"}
+  },
+  {
+    "operation": "suppression.list",
+    "fields": {
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "domain": {"type": "str", "value": "domain é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/suppression-list",
+    "query": [["from", "from é&1"], ["to", "to é&1"], ["domain", "domain é&1"], ["description", "description é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {"operation": "domain.list", "fields": {}, "method": "GET", "path": "/api/v1/sending-domains", "query": []}
+]

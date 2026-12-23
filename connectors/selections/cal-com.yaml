@@ -1,0 +1,92 @@
+id: cal-com
+name: Cal.com
+info: |-
+  Works with the bookings and the event types of Cal.com.
+
+  Make the API key in "Settings > Security". It starts with `cal_`.
+spec:
+  url: https://cal.com/docs/api-reference/v2/openapi.json
+  license: "Cal.com terms, https://cal.com/terms"
+  server: /
+source:
+  - {url: "https://cal.com/docs/api-reference/v2/introduction", license: "Cal.com terms, https://cal.com/terms"}
+hosts: [api.cal.com]
+baseUrl: https://api.cal.com/v2
+color: "#d5d8dc"
+icon: timer.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error.message}
+operations:
+  - booking.create: POST /v2/bookings
+    name: Create a booking
+    info: Give the id of the event type, or its slug with a user name.
+    fields: {start: "Start in UTC* (2026-01-31T09:00:00Z)", attendee: 'Attendee* ({"name":"Ann","email":"ann@example.com","timeZone":"Europe/Paris"})', eventTypeId: Event type id, eventTypeSlug: Slug of the event type, username: User name of the host, guests: 'Guests (["bob@example.com"])', location: 'Location ({"type":"integration","integration":"cal-video"})', lengthInMinutes: Length in minutes, bookingFieldsResponses: 'Answers to your fields ({"notes":"Hello"})', metadata: 'Your own values ({"order":"12"})'}
+    headers: &b {cal-api-version: "2026-02-25"}
+    result: data
+  - booking.get: GET /v2/bookings/{bookingUid}
+    name: Get a booking
+    fields: {bookingUid: &u {label: Booking uid, name: booking}}
+    headers: *b
+    result: data
+  - booking.list: GET /v2/bookings
+    name: List the bookings
+    fields: {status: "States (upcoming,past)", attendeeEmail: Email of an attendee, eventTypeId: Event type id, afterStart: "Starts after (2026-01-31T00:00:00Z)", beforeEnd: Ends before, afterUpdatedAt: Changed after, sortStart: Sort by the start}
+    headers: {cal-api-version: "2026-05-01"}
+    list: data
+    pagination: {next: {cursor: {param: cursor, path: pagination.nextCursor}}, more: pagination.hasMore, sizeParam: limit, maxSize: 100}
+  - booking.reschedule: POST /v2/bookings/{bookingUid}/reschedule
+    name: Move a booking
+    fields: {bookingUid: *u, start: "New start in UTC* (2026-01-31T09:00:00Z)", reschedulingReason: Reason, rescheduledBy: Email of the person who moves it}
+    headers: *b
+    result: data
+  - booking.cancel: POST /v2/bookings/{bookingUid}/cancel
+    name: Cancel a booking
+    fields: {bookingUid: *u, cancellationReason: Reason, cancelSubsequentBookings: Also cancel the next ones of a series}
+    headers: *b
+    result: data
+  - booking.confirm: POST /v2/bookings/{bookingUid}/confirm
+    name: Confirm a booking
+    fields: {bookingUid: *u}
+    headers: *b
+    result: data
+  - booking.decline: POST /v2/bookings/{bookingUid}/decline
+    name: Decline a booking
+    fields: {bookingUid: *u, reason: Reason}
+    headers: *b
+    result: data
+  - slot.list: GET /v2/slots
+    name: List the free slots of an event type
+    fields: {start: From in UTC (2026-01-31), end: To in UTC (2026-02-07), eventTypeId: Event type id, eventTypeSlug: Slug of the event type, username: User name of the host, timeZone: Time zone of the result (Europe/Paris), duration: Length in minutes}
+    headers: {cal-api-version: "2024-09-04"}
+    result: data
+  - event_type.list: GET /v2/event-types
+    name: List the event types
+    info: Without a user name, the result has your own event types.
+    fields: {username: User name, eventSlug: Slug}
+    headers: &e {cal-api-version: "2026-06-12"}
+    result: data
+  - event_type.get: GET /v2/event-types/{eventTypeId}
+    name: Get an event type
+    fields: {eventTypeId: Event type id}
+    headers: *e
+    result: data
+  - schedule.list: GET /v2/schedules
+    name: List your schedules
+    headers: {cal-api-version: "2024-06-11"}
+    result: data
+  - user.me: GET /v2/me
+    name: Get your profile
+    result: data
+triggers:
+  - id: booking.created
+    name: New booking (polling)
+    poll:
+      request:
+        method: GET
+        path: /bookings
+        query: {afterCreatedAt: "{cursor}", sortCreated: asc, limit: "100"}
+        result: data
+        pagination: {next: {cursor: {param: cursor, path: pagination.nextCursor}}, more: pagination.hasMore}
+      interval: 60
+      cursor: {time: {path: createdAt, id: [uid], overlap: 120}}

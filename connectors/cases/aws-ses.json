@@ -1,0 +1,142 @@
+[
+  {
+    "operation": "email.send",
+    "fields": {
+      "FromEmailAddress": {"type": "str", "value": "FromEmailAddress é&1"},
+      "Destination_ToAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Destination_CcAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Destination_BccAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Content_Simple_Subject_Data": {"type": "str", "value": "Content_Simple_Subject_Data é&1"},
+      "Content_Simple_Body_Text_Data": {"type": "str", "value": "Content_Simple_Body_Text_Data é&1"},
+      "Content_Simple_Body_Html_Data": {"type": "str", "value": "Content_Simple_Body_Html_Data é&1"},
+      "ReplyToAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConfigurationSetName": {"type": "str", "value": "ConfigurationSetName é&1"},
+      "EmailTags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v2/email/outbound-emails",
+    "query": [],
+    "body": {
+      "FromEmailAddress": "FromEmailAddress é&1",
+      "Destination": {"ToAddresses": {"a": ["é", 1]}, "CcAddresses": {"a": ["é", 1]}, "BccAddresses": {"a": ["é", 1]}},
+      "Content": {
+        "Simple": {
+          "Subject": {"Data": "Content_Simple_Subject_Data é&1"},
+          "Body": {"Text": {"Data": "Content_Simple_Body_Text_Data é&1"}, "Html": {"Data": "Content_Simple_Body_Html_Data é&1"}}
+        }
+      },
+      "ReplyToAddresses": {"a": ["é", 1]},
+      "ConfigurationSetName": "ConfigurationSetName é&1",
+      "EmailTags": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "email.send_template",
+    "fields": {
+      "FromEmailAddress": {"type": "str", "value": "FromEmailAddress é&1"},
+      "Destination_ToAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Content_Template_TemplateName": {"type": "str", "value": "Content_Template_TemplateName é&1"},
+      "Content_Template_TemplateData": {"type": "str", "value": "Content_Template_TemplateData é&1"},
+      "ReplyToAddresses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConfigurationSetName": {"type": "str", "value": "ConfigurationSetName é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/email/outbound-emails",
+    "query": [],
+    "body": {
+      "FromEmailAddress": "FromEmailAddress é&1",
+      "Destination": {"ToAddresses": {"a": ["é", 1]}},
+      "Content": {"Template": {"TemplateName": "Content_Template_TemplateName é&1", "TemplateData": "Content_Template_TemplateData é&1"}},
+      "ReplyToAddresses": {"a": ["é", 1]},
+      "ConfigurationSetName": "ConfigurationSetName é&1"
+    }
+  },
+  {"operation": "template.list", "fields": {}, "method": "GET", "path": "/v2/email/templates", "query": [["PageSize", "1"]]},
+  {"operation": "identity.list", "fields": {}, "method": "POST", "path": "/v2/email/list-identities", "query": [], "body": {"PageSize": 1}},
+  {
+    "operation": "identity.get",
+    "fields": {"identity": {"type": "str", "value": "identity é&1"}},
+    "method": "GET",
+    "path": "/v2/email/identities/identity%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/v2/email/contact-lists", "query": []},
+  {
+    "operation": "contact.create",
+    "fields": {
+      "list": {"type": "str", "value": "list é&1"},
+      "EmailAddress": {"type": "str", "value": "EmailAddress é&1"},
+      "TopicPreferences": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "UnsubscribeAll": {"type": "bool", "value": "true"},
+      "AttributesData": {"type": "str", "value": "AttributesData é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/email/contact-lists/list%20%C3%A9%261/contacts",
+    "query": [],
+    "body": {
+      "EmailAddress": "EmailAddress é&1",
+      "TopicPreferences": {"a": ["é", 1]},
+      "UnsubscribeAll": true,
+      "AttributesData": "AttributesData é&1"
+    }
+  },
+  {
+    "operation": "contact.get",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/v2/email/contact-lists/list%20%C3%A9%261/contacts/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "list": {"type": "str", "value": "list é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "TopicPreferences": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "UnsubscribeAll": {"type": "bool", "value": "true"},
+      "AttributesData": {"type": "str", "value": "AttributesData é&1"}
+    },
+    "method": "PUT",
+    "path": "/v2/email/contact-lists/list%20%C3%A9%261/contacts/email%20%C3%A9%261",
+    "query": [],
+    "body": {"TopicPreferences": {"a": ["é", 1]}, "UnsubscribeAll": true, "AttributesData": "AttributesData é&1"}
+  },
+  {
+    "operation": "contact.delete",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "email": {"type": "str", "value": "email é&1"}},
+    "method": "DELETE",
+    "path": "/v2/email/contact-lists/list%20%C3%A9%261/contacts/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.list",
+    "fields": {"list": {"type": "str", "value": "list é&1"}, "Filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v2/email/contact-lists/list%20%C3%A9%261/contacts/list",
+    "query": [],
+    "body": {"Filter": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "suppression.add",
+    "fields": {"EmailAddress": {"type": "str", "value": "EmailAddress é&1"}, "Reason": {"type": "str", "value": "BOUNCE"}},
+    "method": "PUT",
+    "path": "/v2/email/suppression/addresses",
+    "query": [],
+    "body": {"EmailAddress": "EmailAddress é&1", "Reason": "BOUNCE"}
+  },
+  {
+    "operation": "suppression.remove",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "DELETE",
+    "path": "/v2/email/suppression/addresses/email%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "suppression.list",
+    "fields": {"StartDate": {"type": "str", "value": "StartDate é&1"}, "EndDate": {"type": "str", "value": "EndDate é&1"}},
+    "method": "GET",
+    "path": "/v2/email/suppression/addresses",
+    "query": [["StartDate", "StartDate é&1"], ["EndDate", "EndDate é&1"]]
+  },
+  {"operation": "account.get", "fields": {}, "method": "GET", "path": "/v2/email/account", "query": []}
+]

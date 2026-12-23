@@ -1,0 +1,274 @@
+{
+  "format": 1,
+  "id": "sparkpost",
+  "name": "SparkPost",
+  "info": "Sends emails with SparkPost and works with the templates and the suppression list.\n\nMake an API key in your account. The key of an account in the EU works only with the EU host. The domain of the sender must be a verified sending domain.",
+  "source": [
+    {"url": "https://developers.sparkpost.com/api/transmissions/", "license": "Bird Terms, https://bird.com/legal/archive"},
+    {"url": "https://developers.sparkpost.com/api/templates/", "license": "Bird Terms, https://bird.com/legal/archive"},
+    {"url": "https://developers.sparkpost.com/api/recipient-lists/", "license": "Bird Terms, https://bird.com/legal/archive"},
+    {"url": "https://developers.sparkpost.com/api/suppression-list/", "license": "Bird Terms, https://bird.com/legal/archive"},
+    {"url": "https://developers.sparkpost.com/api/events/", "license": "Bird Terms, https://bird.com/legal/archive"},
+    {"url": "https://developers.sparkpost.com/api/sending-domains/", "license": "Bird Terms, https://bird.com/legal/archive"}
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/api/v1",
+  "settings": [{"name": "host", "label": "Region", "default": "api.sparkpost.com", "options": ["api.sparkpost.com", "api.eu.sparkpost.com"]}],
+  "color": "#f7cf9d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Authorization": "{token}"}}],
+  "errors": {"message": "errors.0.message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/transmissions",
+      "info": "Give a text or an HTML text.",
+      "fields": [
+        {
+          "name": "recipients",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"address\":{\"email\":\"ann@example.com\"}}]"
+        },
+        {
+          "name": "content_from",
+          "label": "Sender",
+          "in": "body",
+          "key": "content.from",
+          "required": true,
+          "placeholder": "shop@example.com"
+        },
+        {"name": "content_subject", "label": "Subject", "in": "body", "key": "content.subject", "required": true},
+        {"name": "content_text", "label": "Text", "in": "body", "key": "content.text"},
+        {"name": "content_html", "label": "HTML text", "in": "body", "key": "content.html"},
+        {"name": "content_reply_to", "label": "Reply to", "in": "body", "key": "content.reply_to"},
+        {"name": "campaign_id", "label": "Campaign", "in": "body"},
+        {"name": "substitution_data", "label": "Values for the text", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "metadata", "label": "Your own data", "in": "body", "type": "json"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "email.template",
+      "name": "Send a template",
+      "method": "POST",
+      "path": "/transmissions",
+      "fields": [
+        {
+          "name": "recipients",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"address\":{\"email\":\"ann@example.com\"}}]"
+        },
+        {"name": "content_template_id", "label": "Template id", "in": "body", "key": "content.template_id", "required": true},
+        {"name": "campaign_id", "label": "Campaign", "in": "body"},
+        {"name": "substitution_data", "label": "Values for the text", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "email.schedule",
+      "name": "Send a template later",
+      "method": "POST",
+      "path": "/transmissions",
+      "info": "The start can be 3 days from now at most.",
+      "fields": [
+        {
+          "name": "recipients",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"address\":{\"email\":\"ann@example.com\"}}]"
+        },
+        {"name": "content_template_id", "label": "Template id", "in": "body", "key": "content.template_id", "required": true},
+        {
+          "name": "options_start_time",
+          "label": "Start",
+          "in": "body",
+          "key": "options.start_time",
+          "required": true,
+          "placeholder": "2026-01-01T08:00:00+00:00"
+        },
+        {"name": "campaign_id", "label": "Campaign", "in": "body"},
+        {"name": "substitution_data", "label": "Values for the text", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "email.cancel",
+      "name": "Delete the later emails of a campaign",
+      "method": "DELETE",
+      "path": "/transmissions",
+      "fields": [{"name": "campaign_id", "label": "Campaign", "in": "query", "required": true}]
+    },
+    {
+      "id": "event.list",
+      "name": "List the events of the emails",
+      "method": "GET",
+      "path": "/events/message",
+      "info": "Without a date, SparkPost gives the last 24 hours.",
+      "fields": [
+        {"name": "events", "label": "Events", "in": "query", "placeholder": "delivery,bounce"},
+        {"name": "recipients", "label": "Recipients", "in": "query"},
+        {"name": "campaigns", "label": "Campaigns", "in": "query"},
+        {"name": "templates", "label": "Template ids", "in": "query"},
+        {"name": "from", "label": "Start", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "to", "label": "End", "in": "query", "placeholder": "2026-01-02T00:00:00Z"}
+      ],
+      "query": {"cursor": "initial"},
+      "result": "results",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 1000}
+    },
+    {
+      "id": "template.create",
+      "name": "Create a template",
+      "method": "POST",
+      "path": "/templates",
+      "fields": [
+        {"name": "id", "label": "Template id", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "published", "label": "Publish at once", "in": "body", "type": "boolean"},
+        {
+          "name": "content_from",
+          "label": "Sender",
+          "in": "body",
+          "key": "content.from",
+          "required": true,
+          "placeholder": "shop@example.com"
+        },
+        {"name": "content_subject", "label": "Subject", "in": "body", "key": "content.subject", "required": true},
+        {"name": "content_text", "label": "Text", "in": "body", "key": "content.text"},
+        {"name": "content_html", "label": "HTML text", "in": "body", "key": "content.html"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "template.get",
+      "name": "Get a template",
+      "method": "GET",
+      "path": "/templates/{template}",
+      "fields": [
+        {"name": "template", "label": "Template id", "in": "path", "required": true},
+        {"name": "draft", "label": "Draft", "in": "query", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "template.preview",
+      "name": "Preview a template",
+      "method": "POST",
+      "path": "/templates/{template}/preview",
+      "fields": [
+        {"name": "template", "label": "Template id", "in": "path", "required": true},
+        {
+          "name": "substitution_data",
+          "label": "Values for the text",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Ann\"}"
+        },
+        {"name": "draft", "label": "Draft", "in": "query", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "template.publish",
+      "name": "Publish the draft of a template",
+      "method": "PUT",
+      "path": "/templates/{template}",
+      "fields": [{"name": "template", "label": "Template id", "in": "path", "required": true}],
+      "body": {"published": true}
+    },
+    {
+      "id": "template.delete",
+      "name": "Delete a template",
+      "method": "DELETE",
+      "path": "/templates/{template}",
+      "fields": [{"name": "template", "label": "Template id", "in": "path", "required": true}]
+    },
+    {
+      "id": "template.list",
+      "name": "List the templates",
+      "method": "GET",
+      "path": "/templates",
+      "fields": [{"name": "draft", "label": "Draft", "in": "query", "type": "boolean"}],
+      "result": "results"
+    },
+    {
+      "id": "recipientList.create",
+      "name": "Create a list of recipients",
+      "method": "POST",
+      "path": "/recipient-lists",
+      "fields": [
+        {"name": "id", "label": "List id", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {
+          "name": "recipients",
+          "label": "Recipients",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"address\":{\"email\":\"ann@example.com\"}}]"
+        }
+      ],
+      "result": "results"
+    },
+    {
+      "id": "recipientList.list",
+      "name": "List the lists of recipients",
+      "method": "GET",
+      "path": "/recipient-lists",
+      "fields": [],
+      "result": "results"
+    },
+    {
+      "id": "suppression.set",
+      "name": "Stop the emails to an address",
+      "method": "PUT",
+      "path": "/suppression-list/{recipient}",
+      "fields": [
+        {"name": "recipient", "label": "Email", "in": "path", "required": true},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["transactional", "non_transactional", "open_tracking"]
+        },
+        {"name": "description", "label": "Reason", "in": "body"}
+      ]
+    },
+    {
+      "id": "suppression.list",
+      "name": "List the stopped addresses",
+      "method": "GET",
+      "path": "/suppression-list",
+      "info": "10,000 results at most.",
+      "fields": [
+        {"name": "from", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "to", "label": "Changed before", "in": "query", "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "domain", "label": "Domains", "in": "query", "placeholder": "example.com"},
+        {"name": "description", "label": "Text in the reason", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 1000}
+    },
+    {
+      "id": "domain.list",
+      "name": "List the sending domains",
+      "method": "GET",
+      "path": "/sending-domains",
+      "fields": [],
+      "result": "results"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "id": "strapi",
+  "name": "Strapi",
+  "info": "Works with the documents and the files of a Strapi 5 server.\n\nMake an API token in \"Settings > API Tokens\". The name of a content type is its plural API id, for example \"articles\". Strapi publishes a new document at once, if you do not give a state.",
+  "source": [
+    {"url": "https://docs.strapi.io/cms/api/rest", "license": "Strapi Terms, https://strapi.io/terms-of-use"},
+    {"url": "https://docs.strapi.io/cms/api/rest/upload", "license": "Strapi Terms, https://strapi.io/terms-of-use"},
+    {"url": "https://docs.strapi.io/cms/features/api-tokens", "license": "Strapi Terms, https://strapi.io/terms-of-use"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://cms.example.com", "server": true}],
+  "color": "#c9b8e8",
+  "icon": "template.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "document.create",
+      "name": "Create a document",
+      "method": "POST",
+      "path": "/{type}",
+      "fields": [
+        {"name": "type", "label": "Content type", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "document.get",
+      "name": "Get a document",
+      "method": "GET",
+      "path": "/{type}/{document}",
+      "fields": [
+        {"name": "type", "label": "Content type", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "document", "label": "Document id", "in": "path", "required": true},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"},
+        {"name": "populate", "label": "Relations to give", "in": "query", "placeholder": "*"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "document.update",
+      "name": "Update a document",
+      "method": "PUT",
+      "path": "/{type}/{document}",
+      "info": "The values that you do not give do not change.",
+      "fields": [
+        {"name": "type", "label": "Content type", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "document", "label": "Document id", "in": "path", "required": true},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "document.delete",
+      "name": "Delete a document",
+      "method": "DELETE",
+      "path": "/{type}/{document}",
+      "fields": [
+        {"name": "type", "label": "Content type", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "document", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.list",
+      "name": "List the documents",
+      "method": "GET",
+      "path": "/{type}",
+      "fields": [
+        {"name": "type", "label": "Content type", "in": "path", "required": true, "placeholder": "articles"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "title:asc"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"},
+        {"name": "populate", "label": "Relations to give", "in": "query", "placeholder": "*"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "pagination[page]", "start": 1}}, "sizeParam": "pagination[pageSize]", "maxSize": 100}
+    },
+    {
+      "id": "single.get",
+      "name": "Get a single type",
+      "method": "GET",
+      "path": "/{type}",
+      "fields": [
+        {"name": "type", "label": "Single type", "in": "path", "required": true, "placeholder": "homepage"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"},
+        {"name": "populate", "label": "Relations to give", "in": "query", "placeholder": "*"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "single.update",
+      "name": "Update a single type",
+      "method": "PUT",
+      "path": "/{type}",
+      "fields": [
+        {"name": "type", "label": "Single type", "in": "path", "required": true, "placeholder": "homepage"},
+        {"name": "data", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "{\"title\":\"Hello\"}"},
+        {"name": "status", "label": "State", "in": "query", "options": ["draft", "published"]},
+        {"name": "locale", "label": "Language", "in": "query", "placeholder": "fr"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/upload",
+      "fields": [{"name": "files", "label": "File", "in": "body", "type": "file", "required": true}],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "file.get",
+      "name": "Get a file",
+      "method": "GET",
+      "path": "/upload/files/{file}",
+      "fields": [{"name": "file", "label": "File id", "in": "path", "required": true}]
+    },
+    {"id": "file.list", "name": "List the files", "method": "GET", "path": "/upload/files", "fields": []},
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/upload/files/{file}",
+      "fields": [{"name": "file", "label": "File id", "in": "path", "required": true}]
+    }
+  ]
+}

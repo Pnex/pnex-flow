@@ -1,0 +1,92 @@
+[
+  {
+    "operation": "sms.send",
+    "fields": {
+      "messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "options_schedule": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "options_tracking": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/sms/3/messages",
+    "query": [],
+    "body": {"messages": ["é", {"a": 1}], "options": {"schedule": {"a": ["é", 1]}, "tracking": {"a": ["é", 1]}}}
+  },
+  {
+    "operation": "sms.preview",
+    "fields": {
+      "text": {"type": "str", "value": "text é&1"},
+      "languageCode": {"type": "str", "value": "languageCode é&1"},
+      "transliteration": {"type": "str", "value": "transliteration é&1"}
+    },
+    "method": "POST",
+    "path": "/sms/1/preview",
+    "query": [],
+    "body": {"text": "text é&1", "languageCode": "languageCode é&1", "transliteration": "transliteration é&1"}
+  },
+  {
+    "operation": "sms.received",
+    "fields": {"limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/sms/1/inbox/reports",
+    "query": [["limit", "7"]]
+  },
+  {
+    "operation": "sms.reports",
+    "fields": {
+      "messageId": {"type": "str", "value": "messageId é&1"},
+      "bulkId": {"type": "str", "value": "bulkId é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/sms/3/reports",
+    "query": [["messageId", "messageId é&1"], ["bulkId", "bulkId é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "sms.log",
+    "fields": {
+      "messageId": {"type": "str", "value": "messageId é&1"},
+      "bulkId": {"type": "str", "value": "bulkId é&1"},
+      "sender": {"type": "str", "value": "sender é&1"},
+      "destination": {"type": "str", "value": "destination é&1"},
+      "generalStatus": {"type": "str", "value": "ACCEPTED"},
+      "sentSince": {"type": "str", "value": "sentSince é&1"},
+      "sentUntil": {"type": "str", "value": "sentUntil é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/sms/3/logs",
+    "query": [
+      ["messageId", "messageId é&1"],
+      ["bulkId", "bulkId é&1"],
+      ["sender", "sender é&1"],
+      ["destination", "destination é&1"],
+      ["generalStatus", "ACCEPTED"],
+      ["sentSince", "sentSince é&1"],
+      ["sentUntil", "sentUntil é&1"],
+      ["limit", "7"]
+    ]
+  },
+  {
+    "operation": "bulk.get",
+    "fields": {"bulk": {"type": "str", "value": "bulk é&1"}},
+    "method": "GET",
+    "path": "/sms/1/bulks",
+    "query": [["bulkId", "bulk é&1"]]
+  },
+  {
+    "operation": "bulk.move",
+    "fields": {"bulk": {"type": "str", "value": "bulk é&1"}, "sendAt": {"type": "str", "value": "sendAt é&1"}},
+    "method": "PUT",
+    "path": "/sms/1/bulks",
+    "query": [["bulkId", "bulk é&1"]],
+    "body": {"sendAt": "sendAt é&1"}
+  },
+  {
+    "operation": "bulk.state",
+    "fields": {"bulk": {"type": "str", "value": "bulk é&1"}, "status": {"type": "str", "value": "PENDING"}},
+    "method": "PUT",
+    "path": "/sms/1/bulks/status",
+    "query": [["bulkId", "bulk é&1"]],
+    "body": {"status": "PENDING"}
+  }
+]

@@ -1,0 +1,160 @@
+[
+  {
+    "operation": "booking.create",
+    "fields": {
+      "start": {"type": "str", "value": "start é&1"},
+      "attendee": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "eventTypeId": {"type": "num", "value": "7"},
+      "eventTypeSlug": {"type": "str", "value": "eventTypeSlug é&1"},
+      "username": {"type": "str", "value": "username é&1"},
+      "guests": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "location": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "lengthInMinutes": {"type": "num", "value": "7"},
+      "bookingFieldsResponses": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v2/bookings",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"},
+    "body": {
+      "start": "start é&1",
+      "attendee": {"a": ["é", 1]},
+      "eventTypeId": 7,
+      "eventTypeSlug": "eventTypeSlug é&1",
+      "username": "username é&1",
+      "guests": ["é", {"a": 1}],
+      "location": {"a": ["é", 1]},
+      "lengthInMinutes": 7,
+      "bookingFieldsResponses": {"a": ["é", 1]},
+      "metadata": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "booking.get",
+    "fields": {"booking": {"type": "str", "value": "booking é&1"}},
+    "method": "GET",
+    "path": "/v2/bookings/booking%20%C3%A9%261",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"}
+  },
+  {
+    "operation": "booking.list",
+    "fields": {
+      "status": {"type": "str", "value": "upcoming"},
+      "attendeeEmail": {"type": "str", "value": "attendeeEmail é&1"},
+      "eventTypeId": {"type": "str", "value": "eventTypeId é&1"},
+      "afterStart": {"type": "str", "value": "afterStart é&1"},
+      "beforeEnd": {"type": "str", "value": "beforeEnd é&1"},
+      "afterUpdatedAt": {"type": "str", "value": "afterUpdatedAt é&1"},
+      "sortStart": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/v2/bookings",
+    "query": [
+      ["status", "upcoming"],
+      ["attendeeEmail", "attendeeEmail é&1"],
+      ["eventTypeId", "eventTypeId é&1"],
+      ["afterStart", "afterStart é&1"],
+      ["beforeEnd", "beforeEnd é&1"],
+      ["afterUpdatedAt", "afterUpdatedAt é&1"],
+      ["sortStart", "asc"],
+      ["limit", "1"]
+    ],
+    "headers": {"cal-api-version": "2026-05-01"}
+  },
+  {
+    "operation": "booking.reschedule",
+    "fields": {
+      "booking": {"type": "str", "value": "booking é&1"},
+      "start": {"type": "str", "value": "start é&1"},
+      "reschedulingReason": {"type": "str", "value": "reschedulingReason é&1"},
+      "rescheduledBy": {"type": "str", "value": "rescheduledBy é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/bookings/booking%20%C3%A9%261/reschedule",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"},
+    "body": {"start": "start é&1", "reschedulingReason": "reschedulingReason é&1", "rescheduledBy": "rescheduledBy é&1"}
+  },
+  {
+    "operation": "booking.cancel",
+    "fields": {
+      "booking": {"type": "str", "value": "booking é&1"},
+      "cancellationReason": {"type": "str", "value": "cancellationReason é&1"},
+      "cancelSubsequentBookings": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/bookings/booking%20%C3%A9%261/cancel",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"},
+    "body": {"cancellationReason": "cancellationReason é&1", "cancelSubsequentBookings": true}
+  },
+  {
+    "operation": "booking.confirm",
+    "fields": {"booking": {"type": "str", "value": "booking é&1"}},
+    "method": "POST",
+    "path": "/v2/bookings/booking%20%C3%A9%261/confirm",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"},
+    "body": {}
+  },
+  {
+    "operation": "booking.decline",
+    "fields": {"booking": {"type": "str", "value": "booking é&1"}, "reason": {"type": "str", "value": "reason é&1"}},
+    "method": "POST",
+    "path": "/v2/bookings/booking%20%C3%A9%261/decline",
+    "query": [],
+    "headers": {"cal-api-version": "2026-02-25"},
+    "body": {"reason": "reason é&1"}
+  },
+  {
+    "operation": "slot.list",
+    "fields": {
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "eventTypeId": {"type": "num", "value": "7"},
+      "eventTypeSlug": {"type": "str", "value": "eventTypeSlug é&1"},
+      "username": {"type": "str", "value": "username é&1"},
+      "timeZone": {"type": "str", "value": "timeZone é&1"},
+      "duration": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v2/slots",
+    "query": [
+      ["start", "start é&1"],
+      ["end", "end é&1"],
+      ["eventTypeId", "7"],
+      ["eventTypeSlug", "eventTypeSlug é&1"],
+      ["username", "username é&1"],
+      ["timeZone", "timeZone é&1"],
+      ["duration", "7"]
+    ],
+    "headers": {"cal-api-version": "2024-09-04"}
+  },
+  {
+    "operation": "event_type.list",
+    "fields": {"username": {"type": "str", "value": "username é&1"}, "eventSlug": {"type": "str", "value": "eventSlug é&1"}},
+    "method": "GET",
+    "path": "/v2/event-types",
+    "query": [["username", "username é&1"], ["eventSlug", "eventSlug é&1"]],
+    "headers": {"cal-api-version": "2026-06-12"}
+  },
+  {
+    "operation": "event_type.get",
+    "fields": {"eventTypeId": {"type": "str", "value": "eventTypeId é&1"}},
+    "method": "GET",
+    "path": "/v2/event-types/eventTypeId%20%C3%A9%261",
+    "query": [],
+    "headers": {"cal-api-version": "2026-06-12"}
+  },
+  {
+    "operation": "schedule.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/v2/schedules",
+    "query": [],
+    "headers": {"cal-api-version": "2024-06-11"}
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/v2/me", "query": []}
+]

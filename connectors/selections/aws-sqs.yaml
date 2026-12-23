@@ -1,0 +1,70 @@
+id: aws-sqs
+name: Amazon SQS
+info: |-
+  Sends, receives and deletes the messages of Amazon SQS.
+
+  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `sqs:SendMessage`. "Get the URL of a queue" gives the URL that the other Operations need.
+source:
+  - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sqs/service/2012-11-05/sqs-2012-11-05.json", license: Apache-2.0}
+  - {url: "https://docs.aws.amazon.com/general/latest/gr/sqs-service.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_Operations.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-making-api-requests-json.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+settings:
+  - {name: region, label: Region, default: us-east-1, options: [us-east-1, us-east-2, us-west-1, us-west-2, af-south-1, ap-east-1, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, il-central-1, me-central-1, me-south-1, mx-central-1, sa-east-1, sa-west-1]}
+hosts: ["sqs.{region}.amazonaws.com"]
+baseUrl: "https://sqs.{region}.amazonaws.com"
+color: "#f7cf9d"
+icon: envelope.svg
+logins:
+  - {type: aws, label: Secret access key, userLabel: Access key id, service: sqs, region: "{region}"}
+errors: {message: message}
+operations:
+  - message.send: POST /
+    name: Send a message
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.SendMessage}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", MessageBody: Text*, DelaySeconds: Delay in seconds <number>, MessageAttributes: 'Attributes <json> ({"source":{"DataType":"String","StringValue":"shop"}})', MessageGroupId: Group of a FIFO queue, MessageDeduplicationId: Deduplication id of a FIFO queue}
+  - message.send_batch: POST /
+    name: Send 10 messages maximum
+    info: 'The response can have a part of the messages in `Failed`.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.SendMessageBatch}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", Entries: 'Messages* <json> ([{"Id":"1","MessageBody":"Hello"}])'}
+  - message.receive: POST /
+    name: Receive messages
+    info: 'A message stays in the queue until "Delete a message". Without a message, the response has no `Messages`.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.ReceiveMessage}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", MaxNumberOfMessages: Maximum number of messages <number> (10), WaitTimeSeconds: Seconds to wait for a message <number> (20), VisibilityTimeout: Seconds before another reader gets them <number>, MessageAttributeNames: 'Attributes <json> (["All"])', MessageSystemAttributeNames: 'System attributes <json> (["SentTimestamp"])'}
+  - message.delete: POST /
+    name: Delete a message
+    info: '"Receive messages" gives the receipt handle.'
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.DeleteMessage}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", ReceiptHandle: Receipt handle*}
+  - message.visibility: POST /
+    name: Change the time before a message comes back
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.ChangeMessageVisibility}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", ReceiptHandle: Receipt handle*, VisibilityTimeout: Time in seconds* <number>}
+  - queue.get: POST /
+    name: Get the URL of a queue
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.GetQueueUrl}
+    fields: {QueueName: Queue name*, QueueOwnerAWSAccountId: Account id of the owner}
+    result: QueueUrl
+  - queue.attributes: POST /
+    name: Get the attributes of a queue
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.GetQueueAttributes}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)", AttributeNames: 'Attributes <json> (["ApproximateNumberOfMessages"])'}
+    result: Attributes
+  - queue.list: POST /
+    name: List the queues
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.ListQueues}
+    fields: {QueueNamePrefix: Start of the name}
+    result: QueueUrls
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}, sizeParam: MaxResults, maxSize: 1000, omitsEmpty: true}
+    body: {}
+  - queue.create: POST /
+    name: Create a queue
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.CreateQueue}
+    fields: {QueueName: Queue name*, Attributes: 'Attributes <json> ({"VisibilityTimeout":"60"})'}
+    result: QueueUrl
+  - queue.purge: POST /
+    name: Delete all the messages of a queue
+    headers: {Content-Type: application/x-amz-json-1.0, X-Amz-Target: AmazonSQS.PurgeQueue}
+    fields: {QueueUrl: "Queue URL* (https://sqs.eu-west-1.amazonaws.com/123456789012/orders)"}

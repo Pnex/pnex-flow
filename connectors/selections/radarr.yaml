@@ -1,0 +1,59 @@
+id: radarr
+name: Radarr
+info: |-
+  Works with the films, the queue and the calendar of Radarr.
+
+  The API key is in "Settings > General".
+spec:
+  url: https://raw.githubusercontent.com/Radarr/Radarr/98b302f63084d85de0adc80bb357d0a366bbe87c/src/Radarr.Api.V3/openapi.json
+  license: "GPL-3.0, https://github.com/Radarr/Radarr"
+  server: /
+source:
+  - {url: "https://radarr.video/docs/api/", license: "Radarr wiki, https://wiki.servarr.com"}
+settings:
+  - {name: server, label: Server, placeholder: "https://radarr.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v3"
+color: "#f7e39d"
+icon: arrow-in.svg
+logins:
+  - {type: header, label: API key, values: {X-Api-Key: "{token}"}}
+errors: {message: message}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: pageSize, maxSize: 100}
+operations:
+  - movie.list: GET /api/v3/movie
+    name: List the films
+    fields: {tmdbId: TMDB id}
+  - movie.get: GET /api/v3/movie/{id}
+    name: Get a film
+    fields: {id: Film id}
+  - movie.lookup: GET /api/v3/movie/lookup
+    name: Search a film to add
+    fields: {term: "Title, or tmdb:id* (tmdb:603)"}
+  - movie.create: POST /api/v3/movie
+    name: Add a film
+    info: "Take an element of \"Search a film to add\", then set `qualityProfileId`, `rootFolderPath`, `monitored` and `addOptions`."
+    fields: {movie: 'Film* <json> @content ({"title":"...","tmdbId":603,"qualityProfileId":1,"rootFolderPath":"/movies","monitored":true,"addOptions":{"searchForMovie":true}})'}
+  - movie.delete: DELETE /api/v3/movie/{id}
+    name: Delete a film
+    fields: {id: Film id, deleteFiles: Also delete the files, addImportExclusion: Do not add it again from a list}
+  - calendar.list: GET /api/v3/calendar
+    name: List the next films
+    fields: {start: "From (2026-01-31T00:00:00Z)", end: To, unmonitored: Also the ones that are not monitored}
+  - queue.list: GET /api/v3/queue
+    name: List the downloads
+    fields: {includeMovie: Also give the film}
+    list: records
+  - missing.list: GET /api/v3/wanted/missing
+    name: List the missing films
+    fields: {monitored: Monitored}
+    list: records
+  - command.run: POST /api/v3/command
+    name: Start a task
+    fields: {name: "Name* (RssSync)"}
+  - profile.list: GET /api/v3/qualityprofile
+    name: List the quality profiles
+  - folder.list: GET /api/v3/rootfolder
+    name: List the root folders
+  - system.health: GET /api/v3/health
+    name: List the problems of the server

@@ -1,0 +1,79 @@
+id: okta
+name: Okta
+info: |-
+  Works with the users, the groups and the System Log of an Okta organization.
+
+  The domain is the address of the organization, for example `https://acme.okta.com`. An administrator makes the API token in "Security > API > Tokens".
+spec:
+  url: https://raw.githubusercontent.com/okta/okta-management-openapi-spec/ec20a8e9f2f204912d9b0f03a866ea5d181e69d5/dist/current/management-minimal.yaml
+  license: Apache-2.0
+  server: /
+settings:
+  - {name: server, label: Okta domain, placeholder: "https://acme.okta.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a9c8f5"
+icon: user.svg
+logins:
+  - {type: header, label: API token, values: {Authorization: "SSWS {token}"}}
+errors: {message: errorSummary}
+pagination: {next: {link: true}, sizeParam: limit, maxSize: 200}
+operations:
+  - user.create: POST /api/v1/users
+    name: Create a user
+    info: Without a password, Okta sends an email to activate the account.
+    fields: {activate: Activate the account, profile: 'Profile ({"firstName":"Ann","lastName":"Doe","email":"ann@example.com","login":"ann@example.com"})', credentials: 'Credentials ({"password":{"value":"..."}})', groupIds: 'Group ids (["00g1"])'}
+  - user.get: GET /api/v1/users/{id}
+    name: Get a user
+    fields: {id: "User id or login"}
+  - user.update: POST /api/v1/users/{id}
+    name: Update a user
+    info: The values that you do not give do not change.
+    fields: {id: User id, profile: 'Profile ({"mobilePhone":"+33612345678"})', credentials: Credentials}
+  - user.delete: DELETE /api/v1/users/{id}
+    name: Deactivate or delete a user
+    info: The first call deactivates an active user. The second one deletes the user, and nobody can restore it.
+    fields: {id: User id, sendEmail: Send an email to the administrator}
+  - user.list: GET /api/v1/users
+    name: List the users
+    fields: {q: Start of a name or an email, search: 'Search (status eq "ACTIVE")', filter: Filter, sortBy: Sort by (profile.lastName), sortOrder: Direction (asc)}
+    list: true
+  - user.groups: GET /api/v1/users/{id}/groups
+    name: List the groups of a user
+    fields: {id: User id}
+  - user.activate: POST /api/v1/users/{id}/lifecycle/activate
+    name: Activate a user
+    fields: {id: User id, sendEmail: Send an email to the user}
+  - user.suspend: POST /api/v1/users/{id}/lifecycle/suspend
+    name: Suspend a user
+    fields: {id: User id}
+  - user.unsuspend: POST /api/v1/users/{id}/lifecycle/unsuspend
+    name: Remove the suspension of a user
+    fields: {id: User id}
+  - user.reset_password: POST /api/v1/users/{id}/lifecycle/reset_password
+    name: Reset the password of a user
+    info: Without the email, the result has the link to reset the password.
+    fields: {id: User id, sendEmail: Send an email to the user}
+  - group.list: GET /api/v1/groups
+    name: List the groups
+    fields: {q: Start of the name, search: 'Search (type eq "OKTA_GROUP")'}
+    list: true
+  - group.create: POST /api/v1/groups
+    name: Create a group
+    fields: {profile: 'Profile* ({"name":"Sales","description":"All the sales team"})'}
+  - group.users: GET /api/v1/groups/{groupId}/users
+    name: List the users of a group
+    fields: {groupId: Group id}
+    list: true
+  - group.add_user: PUT /api/v1/groups/{groupId}/users/{userId}
+    name: Add a user to a group
+    fields: {groupId: Group id, userId: User id}
+  - group.remove_user: DELETE /api/v1/groups/{groupId}/users/{userId}
+    name: Remove a user from a group
+    fields: {groupId: Group id, userId: User id}
+  - log.list: GET /api/v1/logs
+    name: List the events of the System Log
+    info: "Give an end time or a `limit`. Without an end time, Okta always gives one more page."
+    fields: {since: "From (2026-01-31T00:00:00Z)", until: "To* (2026-02-01T00:00:00Z)", filter: 'Filter (eventType eq "user.session.start")', q: Search text, sortOrder: Direction}
+    list: true
+    pagination: {next: {link: true}, sizeParam: limit, maxSize: 1000}

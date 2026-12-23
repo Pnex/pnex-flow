@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "id": "mailjet",
+  "name": "Mailjet",
+  "info": "Sends emails with Mailjet and works with its contacts, lists and templates.\n\nThe API key and the secret key are in \"Account settings > API Key Management\".",
+  "source": [
+    {
+      "url": "https://dev.mailjet.com/_bundle/openapi/openapi-mailjet.yaml",
+      "license": "Mailjet Terms, https://www.mailjet.com/legal/terms/"
+    },
+    {
+      "url": "https://dev.mailjet.com/docs/email-api/email-api-overview/pagination",
+      "license": "Mailjet Terms, https://www.mailjet.com/legal/terms/"
+    }
+  ],
+  "hosts": ["api.mailjet.com"],
+  "baseUrl": "https://api.mailjet.com",
+  "color": "#f7cf9d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "basic", "label": "Secret key", "userLabel": "API key", "user": "{user}", "password": "{token}"}],
+  "errors": {"message": "ErrorMessage"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send 50 emails maximum",
+      "method": "POST",
+      "path": "/v3.1/send",
+      "info": "`payload.Messages[0].Status` gives the result of each email.",
+      "fields": [
+        {
+          "name": "Messages",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"From\":{\"Email\":\"shop@example.com\",\"Name\":\"Shop\"},\"To\":[{\"Email\":\"ann@example.com\"}],\"Subject\":\"Hello\",\"TextPart\":\"Hello Ann\"}]"
+        },
+        {"name": "SandboxMode", "label": "Test without sending", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/v3/REST/contact",
+      "fields": [
+        {"name": "Email", "label": "Email", "in": "body", "required": true},
+        {"name": "Name", "label": "Name", "in": "body"},
+        {"name": "IsExcludedFromCampaigns", "label": "Without marketing emails", "in": "body", "type": "boolean"}
+      ],
+      "result": "Data.0"
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/v3/REST/contact/{contact}",
+      "fields": [{"name": "contact", "label": "Contact id or email", "in": "path", "required": true}],
+      "result": "Data.0"
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/v3/REST/contact/{contact}",
+      "fields": [
+        {"name": "contact", "label": "Contact id or email", "in": "path", "required": true},
+        {"name": "Name", "label": "Name", "in": "body"},
+        {"name": "IsExcludedFromCampaigns", "label": "Without marketing emails", "in": "body", "type": "boolean"}
+      ],
+      "result": "Data.0"
+    },
+    {
+      "id": "contact.values",
+      "name": "Set the properties of a contact",
+      "method": "PUT",
+      "path": "/v3/REST/contactdata/{contact}",
+      "info": "The properties must exist in Mailjet.",
+      "fields": [
+        {"name": "contact", "label": "Contact id or email", "in": "path", "type": "number", "required": true},
+        {
+          "name": "Data",
+          "label": "Properties",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Name\":\"first_name\",\"Value\":\"Ann\"}]"
+        }
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/v3/REST/contact",
+      "fields": [
+        {"name": "ContactsList", "label": "List id", "in": "query", "type": "number"},
+        {"name": "IsExcludedFromCampaigns", "label": "Without marketing emails", "in": "query", "type": "boolean"}
+      ],
+      "result": "Data",
+      "pagination": {"next": {"offset": {"param": "Offset"}}, "sizeParam": "Limit", "maxSize": 1000}
+    },
+    {
+      "id": "contact.lists",
+      "name": "Add a contact to lists, or remove it",
+      "method": "POST",
+      "path": "/v3/REST/contact/{contact}/managecontactslists",
+      "fields": [
+        {"name": "contact", "label": "Contact id or email", "in": "path", "type": "number", "required": true},
+        {
+          "name": "ContactsLists",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"ListID\":42,\"Action\":\"addnoforce\"}]"
+        }
+      ]
+    },
+    {
+      "id": "list.create",
+      "name": "Create a contact list",
+      "method": "POST",
+      "path": "/v3/REST/contactslist",
+      "fields": [{"name": "Name", "label": "Name", "in": "body", "required": true}],
+      "result": "Data.0"
+    },
+    {
+      "id": "list.list",
+      "name": "List the contact lists",
+      "method": "GET",
+      "path": "/v3/REST/contactslist",
+      "fields": [{"name": "Name", "label": "Name", "in": "query"}],
+      "result": "Data",
+      "pagination": {"next": {"offset": {"param": "Offset"}}, "sizeParam": "Limit", "maxSize": 1000}
+    },
+    {
+      "id": "list.contact",
+      "name": "Add an email to a list, or remove it",
+      "method": "POST",
+      "path": "/v3/REST/contactslist/{list}/managecontact",
+      "info": "The contact is created if it does not exist.",
+      "fields": [
+        {"name": "list", "label": "List id", "in": "path", "type": "number", "required": true},
+        {"name": "Email", "label": "Email", "in": "body", "required": true},
+        {"name": "Action", "label": "Action", "in": "body", "required": true, "placeholder": "addnoforce"},
+        {"name": "Name", "label": "Name", "in": "body"},
+        {"name": "Properties", "label": "Properties", "in": "body", "type": "json", "placeholder": "{\"first_name\":\"Ann\"}"}
+      ],
+      "result": "Data.0"
+    },
+    {
+      "id": "template.list",
+      "name": "List the templates",
+      "method": "GET",
+      "path": "/v3/REST/template",
+      "fields": [{"name": "Name", "label": "Name", "in": "query"}, {"name": "OwnerType", "label": "Owner", "in": "query", "placeholder": "user"}],
+      "result": "Data",
+      "pagination": {"next": {"offset": {"param": "Offset"}}, "sizeParam": "Limit", "maxSize": 1000}
+    },
+    {
+      "id": "message.get",
+      "name": "Get the state of a message",
+      "method": "GET",
+      "path": "/v3/REST/message/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "type": "number", "required": true}],
+      "result": "Data.0"
+    },
+    {
+      "id": "message.history",
+      "name": "List the events of a message",
+      "method": "GET",
+      "path": "/v3/REST/messagehistory/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "type": "number", "required": true}],
+      "result": "Data"
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages",
+      "method": "GET",
+      "path": "/v3/REST/message",
+      "fields": [
+        {"name": "FromTS", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "ToTS", "label": "Before", "in": "query"},
+        {"name": "ContactAlt", "label": "Email of the contact", "in": "query"},
+        {"name": "MessageStatus", "label": "Status: 2 sent, 3 opened, 4 clicked, 5 bounce", "in": "query", "type": "number"}
+      ],
+      "result": "Data",
+      "pagination": {"next": {"offset": {"param": "Offset"}}, "sizeParam": "Limit", "maxSize": 1000}
+    }
+  ]
+}

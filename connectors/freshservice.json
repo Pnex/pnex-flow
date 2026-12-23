@@ -1,0 +1,208 @@
+{
+  "format": 1,
+  "id": "freshservice",
+  "name": "Freshservice",
+  "info": "Works with the tickets, the requesters, the agents and the assets of Freshservice.\n\nThe API key is in the profile settings of an agent. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).",
+  "source": [{"url": "https://api.freshservice.com/", "license": "Freshworks Terms, https://www.freshworks.com/terms/"}],
+  "hosts": ["{domain}.freshservice.com"],
+  "baseUrl": "https://{domain}.freshservice.com/api/v2",
+  "settings": [{"name": "domain", "label": "Name of the account", "placeholder": "my-company"}],
+  "color": "#c8e6c0",
+  "icon": "comment.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "{token}", "password": "X"}],
+  "errors": {"message": "description"},
+  "operations": [
+    {
+      "id": "ticket.create",
+      "name": "Create a ticket",
+      "method": "POST",
+      "path": "/tickets",
+      "info": "Give the email, the id or the phone of the requester. A phone needs the name too.",
+      "fields": [
+        {"name": "email", "label": "Email of the requester", "in": "body"},
+        {"name": "requester_id", "label": "Requester id", "in": "body", "type": "number"},
+        {"name": "phone", "label": "Phone of the requester", "in": "body"},
+        {"name": "name", "label": "Name of the requester", "in": "body"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "status", "label": "Status", "in": "body", "type": "number", "required": true, "placeholder": "2"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "required": true, "placeholder": "1"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"laptop\"]"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"floor\":\"3\"}"}
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.get",
+      "name": "Get a ticket",
+      "method": "GET",
+      "path": "/tickets/{ticket}",
+      "fields": [
+        {"name": "ticket", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "include", "label": "Also give", "in": "query", "placeholder": "conversations,tags"}
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.update",
+      "name": "Update a ticket",
+      "method": "PUT",
+      "path": "/tickets/{ticket}",
+      "fields": [
+        {"name": "ticket", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "status", "label": "Status", "in": "body", "type": "number", "placeholder": "4"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "3"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"floor\":\"3\"}"}
+      ],
+      "result": "ticket"
+    },
+    {
+      "id": "ticket.delete",
+      "name": "Delete a ticket",
+      "method": "DELETE",
+      "path": "/tickets/{ticket}",
+      "fields": [{"name": "ticket", "label": "Ticket id", "in": "path", "required": true}]
+    },
+    {
+      "id": "ticket.list",
+      "name": "List the tickets",
+      "method": "GET",
+      "path": "/tickets",
+      "info": "Without a view, Freshservice does not give the deleted, spam and archived tickets.",
+      "fields": [
+        {"name": "updated_since", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "email", "label": "Email of the requester", "in": "query"},
+        {"name": "requester_id", "label": "Requester id", "in": "query", "type": "number"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["Incident", "Service Request"]},
+        {"name": "filter", "label": "View", "in": "query", "options": ["new_and_my_open", "watching", "spam", "deleted", "archived"]},
+        {"name": "order_type", "label": "Order", "in": "query", "options": ["asc", "desc"]},
+        {"name": "workspace_id", "label": "Workspace id", "in": "query", "type": "number"},
+        {"name": "include", "label": "Also give", "in": "query", "placeholder": "requester,stats"}
+      ],
+      "result": "tickets",
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "ticket.search",
+      "name": "Search tickets",
+      "method": "GET",
+      "path": "/tickets/filter",
+      "info": "The query is in double quotes.",
+      "fields": [
+        {"name": "query", "label": "Query", "in": "query", "required": true, "placeholder": "\"priority:3 AND status:2\""},
+        {"name": "workspace_id", "label": "Workspace id", "in": "query", "type": "number"}
+      ],
+      "result": "tickets",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "ticket.reply",
+      "name": "Reply to a ticket",
+      "method": "POST",
+      "path": "/tickets/{ticket}/reply",
+      "fields": [
+        {"name": "ticket", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "from_email", "label": "Sender", "in": "body"}
+      ],
+      "result": "conversation"
+    },
+    {
+      "id": "ticket.note",
+      "name": "Add a note to a ticket",
+      "method": "POST",
+      "path": "/tickets/{ticket}/notes",
+      "info": "Without a value in \"Private\", only the agents see the note.",
+      "fields": [
+        {"name": "ticket", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "private", "label": "Private", "in": "body", "type": "boolean"},
+        {"name": "notify_emails", "label": "Agents to notify", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"}
+      ],
+      "result": "conversation"
+    },
+    {
+      "id": "ticket.conversations",
+      "name": "List the messages of a ticket",
+      "method": "GET",
+      "path": "/tickets/{ticket}/conversations",
+      "fields": [{"name": "ticket", "label": "Ticket id", "in": "path", "required": true}],
+      "result": "conversations",
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "requester.create",
+      "name": "Create a requester",
+      "method": "POST",
+      "path": "/requesters",
+      "fields": [
+        {"name": "first_name", "label": "First name", "in": "body", "required": true},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "primary_email", "label": "Email", "in": "body"},
+        {"name": "job_title", "label": "Job", "in": "body"},
+        {"name": "work_phone_number", "label": "Phone", "in": "body"},
+        {"name": "mobile_phone_number", "label": "Mobile phone", "in": "body"},
+        {"name": "department_ids", "label": "Department ids", "in": "body", "type": "json", "placeholder": "[554]"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "requester"
+    },
+    {
+      "id": "requester.get",
+      "name": "Get a requester",
+      "method": "GET",
+      "path": "/requesters/{requester}",
+      "fields": [{"name": "requester", "label": "Requester id", "in": "path", "required": true}],
+      "result": "requester"
+    },
+    {
+      "id": "requester.update",
+      "name": "Update a requester",
+      "method": "PUT",
+      "path": "/requesters/{requester}",
+      "fields": [
+        {"name": "requester", "label": "Requester id", "in": "path", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "job_title", "label": "Job", "in": "body"},
+        {"name": "work_phone_number", "label": "Phone", "in": "body"},
+        {"name": "mobile_phone_number", "label": "Mobile phone", "in": "body"},
+        {"name": "department_ids", "label": "Department ids", "in": "body", "type": "json"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json"}
+      ],
+      "result": "requester"
+    },
+    {
+      "id": "requester.list",
+      "name": "List the requesters",
+      "method": "GET",
+      "path": "/requesters",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "mobile_phone_number", "label": "Mobile phone", "in": "query"},
+        {"name": "work_phone_number", "label": "Phone", "in": "query"}
+      ],
+      "result": "requesters",
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "agent.list",
+      "name": "List the agents",
+      "method": "GET",
+      "path": "/agents",
+      "fields": [],
+      "result": "agents",
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "asset.list",
+      "name": "List the assets",
+      "method": "GET",
+      "path": "/assets",
+      "info": "Only for the accounts opened before 31 March 2026. The new accounts have another API for the assets.",
+      "fields": [{"name": "include", "label": "Also give", "in": "query", "placeholder": "type_fields"}],
+      "result": "assets",
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

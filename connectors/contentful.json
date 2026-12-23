@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "id": "contentful",
+  "name": "Contentful",
+  "info": "Works with the entries, the assets and the content types of a Contentful space.\n\nMake a personal access token for the Content Management API. An update replaces all the fields of an entry. Give the version that you read in \"sys.version\", because Contentful refuses an old version.",
+  "source": [
+    {
+      "url": "https://www.contentful.com/developers/docs/references/content-management-api/overview",
+      "license": "Contentful Terms, https://www.contentful.com/legal/"
+    },
+    {
+      "url": "https://www.contentful.com/developers/docs/references/content-management-api/entries",
+      "license": "Contentful Terms, https://www.contentful.com/legal/"
+    },
+    {
+      "url": "https://www.contentful.com/developers/docs/references/content-management-api/assets",
+      "license": "Contentful Terms, https://www.contentful.com/legal/"
+    },
+    {
+      "url": "https://www.contentful.com/developers/docs/references/content-management-api/content-types",
+      "license": "Contentful Terms, https://www.contentful.com/legal/"
+    }
+  ],
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/spaces/{space}/environments/{environment}",
+  "settings": [
+    {"name": "host", "label": "Host", "default": "api.contentful.com", "options": ["api.contentful.com", "api.eu.contentful.com"]},
+    {"name": "space", "label": "Space id", "placeholder": "cfexampleapi"},
+    {"name": "environment", "label": "Environment", "default": "master"}
+  ],
+  "color": "#f7e39d",
+  "icon": "template.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "entry.create",
+      "name": "Create an entry",
+      "method": "POST",
+      "path": "/entries",
+      "info": "The new entry is a draft.",
+      "fields": [
+        {
+          "name": "type",
+          "label": "Content type",
+          "in": "headers",
+          "key": "X-Contentful-Content-Type",
+          "required": true,
+          "placeholder": "blogPost"
+        },
+        {
+          "name": "fields",
+          "label": "Fields",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"title\":{\"en-US\":\"Hello\"}}"
+        },
+        {"name": "metadata", "label": "Metadata", "in": "body", "type": "json"}
+      ],
+      "headers": {"Content-Type": "application/vnd.contentful.management.v1+json"}
+    },
+    {
+      "id": "entry.get",
+      "name": "Get an entry",
+      "method": "GET",
+      "path": "/entries/{entry}",
+      "fields": [{"name": "entry", "label": "Entry id", "in": "path", "required": true}]
+    },
+    {
+      "id": "entry.update",
+      "name": "Update an entry",
+      "method": "PUT",
+      "path": "/entries/{entry}",
+      "info": "Give all the fields. Contentful removes the ones that you do not give.",
+      "fields": [
+        {"name": "entry", "label": "Entry id", "in": "path", "required": true},
+        {"name": "version", "label": "Current version", "in": "headers", "key": "X-Contentful-Version", "type": "number", "required": true},
+        {
+          "name": "fields",
+          "label": "Fields",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"title\":{\"en-US\":\"Hello\"}}"
+        },
+        {"name": "metadata", "label": "Metadata", "in": "body", "type": "json"}
+      ],
+      "headers": {"Content-Type": "application/vnd.contentful.management.v1+json"}
+    },
+    {
+      "id": "entry.publish",
+      "name": "Publish an entry",
+      "method": "PUT",
+      "path": "/entries/{entry}/published",
+      "fields": [
+        {"name": "entry", "label": "Entry id", "in": "path", "required": true},
+        {"name": "version", "label": "Current version", "in": "headers", "key": "X-Contentful-Version", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "entry.unpublish",
+      "name": "Unpublish an entry",
+      "method": "DELETE",
+      "path": "/entries/{entry}/published",
+      "fields": [{"name": "entry", "label": "Entry id", "in": "path", "required": true}]
+    },
+    {
+      "id": "entry.archive",
+      "name": "Archive an entry",
+      "method": "PUT",
+      "path": "/entries/{entry}/archived",
+      "info": "Contentful archives only an entry that is not published.",
+      "fields": [{"name": "entry", "label": "Entry id", "in": "path", "required": true}]
+    },
+    {
+      "id": "entry.delete",
+      "name": "Delete an entry",
+      "method": "DELETE",
+      "path": "/entries/{entry}",
+      "fields": [{"name": "entry", "label": "Entry id", "in": "path", "required": true}]
+    },
+    {
+      "id": "entry.list",
+      "name": "List the entries",
+      "method": "GET",
+      "path": "/entries",
+      "fields": [
+        {"name": "content_type", "label": "Content type", "in": "query", "placeholder": "blogPost"},
+        {"name": "query", "label": "Text to find", "in": "query"},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "sys.createdAt"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "asset.get",
+      "name": "Get an asset",
+      "method": "GET",
+      "path": "/assets/{asset}",
+      "fields": [{"name": "asset", "label": "Asset id", "in": "path", "required": true}]
+    },
+    {
+      "id": "asset.list",
+      "name": "List the assets",
+      "method": "GET",
+      "path": "/assets",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "asset.publish",
+      "name": "Publish an asset",
+      "method": "PUT",
+      "path": "/assets/{asset}/published",
+      "fields": [
+        {"name": "asset", "label": "Asset id", "in": "path", "required": true},
+        {"name": "version", "label": "Current version", "in": "headers", "key": "X-Contentful-Version", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "contentType.list",
+      "name": "List the content types",
+      "method": "GET",
+      "path": "/content_types",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "locale.list",
+      "name": "List the languages",
+      "method": "GET",
+      "path": "/locales",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "skip"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

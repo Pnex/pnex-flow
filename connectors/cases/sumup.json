@@ -1,0 +1,141 @@
+[
+  {
+    "operation": "checkout.create",
+    "fields": {
+      "merchant_code": {"type": "str", "value": "merchant_code é&1"},
+      "checkout_reference": {"type": "str", "value": "checkout_reference é&1"},
+      "amount": {"type": "num", "value": "7"},
+      "currency": {"type": "str", "value": "BRL"},
+      "description": {"type": "str", "value": "description é&1"},
+      "hosted_checkout": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "customer_id": {"type": "str", "value": "customer_id é&1"},
+      "redirect_url": {"type": "str", "value": "redirect_url é&1"},
+      "return_url": {"type": "str", "value": "return_url é&1"},
+      "valid_until": {"type": "str", "value": "valid_until é&1"}
+    },
+    "method": "POST",
+    "path": "/v0.1/checkouts",
+    "query": [],
+    "body": {
+      "merchant_code": "merchant_code é&1",
+      "checkout_reference": "checkout_reference é&1",
+      "amount": 7,
+      "currency": "BRL",
+      "description": "description é&1",
+      "hosted_checkout": {"a": ["é", 1]},
+      "customer_id": "customer_id é&1",
+      "redirect_url": "redirect_url é&1",
+      "return_url": "return_url é&1",
+      "valid_until": "valid_until é&1"
+    }
+  },
+  {
+    "operation": "checkout.get",
+    "fields": {"checkout_id": {"type": "str", "value": "checkout_id é&1"}},
+    "method": "GET",
+    "path": "/v0.1/checkouts/checkout_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "checkout.list",
+    "fields": {"checkout_reference": {"type": "str", "value": "checkout_reference é&1"}},
+    "method": "GET",
+    "path": "/v0.1/checkouts",
+    "query": [["checkout_reference", "checkout_reference é&1"]]
+  },
+  {
+    "operation": "checkout.deactivate",
+    "fields": {"checkout_id": {"type": "str", "value": "checkout_id é&1"}},
+    "method": "DELETE",
+    "path": "/v0.1/checkouts/checkout_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.create",
+    "fields": {"customer_id": {"type": "str", "value": "customer_id é&1"}, "personal_details": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v0.1/customers",
+    "query": [],
+    "body": {"customer_id": "customer_id é&1", "personal_details": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer_id": {"type": "str", "value": "customer_id é&1"}},
+    "method": "GET",
+    "path": "/v0.1/customers/customer_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.update",
+    "fields": {"customer_id": {"type": "str", "value": "customer_id é&1"}, "personal_details": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/v0.1/customers/customer_id%20%C3%A9%261",
+    "query": [],
+    "body": {"personal_details": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "transaction.list",
+    "fields": {
+      "merchant_code": {"type": "str", "value": "merchant_code é&1"},
+      "limit": {"type": "num", "value": "7"},
+      "order": {"type": "str", "value": "ascending"},
+      "oldest_time": {"type": "str", "value": "oldest_time é&1"},
+      "newest_time": {"type": "str", "value": "newest_time é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "newest_ref": {"type": "str", "value": "newest_ref é&1"}
+    },
+    "method": "GET",
+    "path": "/v2.1/merchants/merchant_code%20%C3%A9%261/transactions/history",
+    "query": [
+      ["limit", "7"],
+      ["order", "ascending"],
+      ["oldest_time", "oldest_time é&1"],
+      ["newest_time", "newest_time é&1"],
+      ["statuses[]", "status é&1"],
+      ["newest_ref", "newest_ref é&1"]
+    ]
+  },
+  {
+    "operation": "transaction.get",
+    "fields": {
+      "merchant_code": {"type": "str", "value": "merchant_code é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "transaction_code": {"type": "str", "value": "transaction_code é&1"}
+    },
+    "method": "GET",
+    "path": "/v2.1/merchants/merchant_code%20%C3%A9%261/transactions",
+    "query": [["id", "id é&1"], ["transaction_code", "transaction_code é&1"]]
+  },
+  {
+    "operation": "transaction.refund",
+    "fields": {
+      "merchant_code": {"type": "str", "value": "merchant_code é&1"},
+      "transaction_id": {"type": "str", "value": "transaction_id é&1"},
+      "amount": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1.0/merchants/merchant_code%20%C3%A9%261/payments/transaction_id%20%C3%A9%261/refunds",
+    "query": [],
+    "body": {"amount": 7}
+  },
+  {
+    "operation": "payout.list",
+    "fields": {
+      "merchant_code": {"type": "str", "value": "merchant_code é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "order": {"type": "str", "value": "asc"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1.0/merchants/merchant_code%20%C3%A9%261/payouts",
+    "query": [["format", "json"], ["start_date", "start_date é&1"], ["end_date", "end_date é&1"], ["order", "asc"], ["limit", "7"]]
+  },
+  {
+    "operation": "reader.list",
+    "fields": {"merchant_code": {"type": "str", "value": "merchant_code é&1"}},
+    "method": "GET",
+    "path": "/v0.1/merchants/merchant_code%20%C3%A9%261/readers",
+    "query": []
+  }
+]

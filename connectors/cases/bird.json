@@ -1,0 +1,247 @@
+[
+  {
+    "operation": "sms.send",
+    "fields": {
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "category": {"type": "str", "value": "transactional"},
+      "reference": {"type": "str", "value": "reference é&1"},
+      "scheduled_at": {"type": "str", "value": "scheduled_at é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "template": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/sms/messages",
+    "query": [],
+    "body": {
+      "to": "to é&1",
+      "from": "from é&1",
+      "text": "text é&1",
+      "category": "transactional",
+      "reference": "reference é&1",
+      "scheduled_at": "scheduled_at é&1",
+      "tags": ["é", {"a": 1}],
+      "template": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "sms.get",
+    "fields": {"message": {"type": "str", "value": "message é&1"}},
+    "method": "GET",
+    "path": "/v1/sms/messages/message%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "sms.list",
+    "fields": {
+      "direction": {"type": "str", "value": "outbound"},
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "created_before": {"type": "str", "value": "created_before é&1"},
+      "reference": {"type": "str", "value": "reference é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/sms/messages",
+    "query": [
+      ["direction", "outbound"],
+      ["to", "to é&1"],
+      ["from", "from é&1"],
+      ["created_after", "created_after é&1"],
+      ["created_before", "created_before é&1"],
+      ["reference", "reference é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "whatsapp.send",
+    "fields": {
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "text_body": {"type": "str", "value": "text_body é&1"},
+      "template": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "image": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "document": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "in_reply_to_message_id": {"type": "str", "value": "in_reply_to_message_id é&1"},
+      "reference": {"type": "str", "value": "reference é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/whatsapp/messages",
+    "query": [],
+    "body": {
+      "to": "to é&1",
+      "from": "from é&1",
+      "text": {"body": "text_body é&1"},
+      "template": {"a": ["é", 1]},
+      "image": {"a": ["é", 1]},
+      "document": {"a": ["é", 1]},
+      "in_reply_to_message_id": "in_reply_to_message_id é&1",
+      "reference": "reference é&1"
+    }
+  },
+  {
+    "operation": "whatsapp.get",
+    "fields": {"message": {"type": "str", "value": "message é&1"}},
+    "method": "GET",
+    "path": "/v1/whatsapp/messages/message%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "whatsapp.list",
+    "fields": {
+      "direction": {"type": "str", "value": "outbound"},
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "created_before": {"type": "str", "value": "created_before é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/whatsapp/messages",
+    "query": [
+      ["direction", "outbound"],
+      ["to", "to é&1"],
+      ["from", "from é&1"],
+      ["created_after", "created_after é&1"],
+      ["created_before", "created_before é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "email.send",
+    "fields": {
+      "from": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "cc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "bcc": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "reply_to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "template": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "category": {"type": "str", "value": "marketing"},
+      "scheduled_at": {"type": "str", "value": "scheduled_at é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/email/messages",
+    "query": [],
+    "body": {
+      "from": {"a": ["é", 1]},
+      "to": ["é", {"a": 1}],
+      "subject": "subject é&1",
+      "html": "html é&1",
+      "text": "text é&1",
+      "cc": ["é", {"a": 1}],
+      "bcc": ["é", {"a": 1}],
+      "reply_to": ["é", {"a": 1}],
+      "attachments": ["é", {"a": 1}],
+      "template": {"a": ["é", 1]},
+      "category": "marketing",
+      "scheduled_at": "scheduled_at é&1"
+    }
+  },
+  {
+    "operation": "email.get",
+    "fields": {"message": {"type": "str", "value": "message é&1"}},
+    "method": "GET",
+    "path": "/v1/email/messages/message%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "external_id": {"type": "str", "value": "external_id é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/contacts",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "phone_number": "phone_number é&1",
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "external_id": "external_id é&1",
+      "data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "contact.update",
+    "fields": {
+      "contact": {"type": "str", "value": "contact é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "external_id": {"type": "str", "value": "external_id é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1/contacts/contact%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "phone_number": "phone_number é&1",
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "external_id": "external_id é&1",
+      "data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "contact.delete",
+    "fields": {"contact": {"type": "str", "value": "contact é&1"}},
+    "method": "DELETE",
+    "path": "/v1/contacts/contact%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "contact.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "external_id": {"type": "str", "value": "external_id é&1"},
+      "q": {"type": "str", "value": "q é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/contacts",
+    "query": [["email", "email é&1"], ["phone_number", "phone_number é&1"], ["external_id", "external_id é&1"], ["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "code.send",
+    "fields": {"to": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "options": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v1/verify/verifications",
+    "query": [],
+    "body": {"to": {"a": ["é", 1]}, "options": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "code.check",
+    "fields": {"to": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "code": {"type": "str", "value": "code é&1"}},
+    "method": "POST",
+    "path": "/v1/verify/verifications/check",
+    "query": [],
+    "body": {"to": {"a": ["é", 1]}, "code": "code é&1"}
+  },
+  {
+    "operation": "phone.lookup",
+    "fields": {"phone_number": {"type": "str", "value": "phone_number é&1"}, "type": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v1/lookup/phone-number",
+    "query": [],
+    "body": {"phone_number": "phone_number é&1", "type": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "email.lookup",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "POST",
+    "path": "/v1/lookup/email",
+    "query": [],
+    "body": {"email": "email é&1"}
+  }
+]

@@ -1,0 +1,248 @@
+[
+  {
+    "operation": "customer.create",
+    "fields": {
+      "customers_email": {"type": "str", "value": "customers_email é&1"},
+      "customers_given_name": {"type": "str", "value": "customers_given_name é&1"},
+      "customers_family_name": {"type": "str", "value": "customers_family_name é&1"},
+      "customers_company_name": {"type": "str", "value": "customers_company_name é&1"},
+      "customers_address_line1": {"type": "str", "value": "customers_address_line1 é&1"},
+      "customers_city": {"type": "str", "value": "customers_city é&1"},
+      "customers_postal_code": {"type": "str", "value": "customers_postal_code é&1"},
+      "customers_country_code": {"type": "str", "value": "customers_country_code é&1"},
+      "customers_language": {"type": "str", "value": "customers_language é&1"},
+      "customers_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/customers",
+    "query": [],
+    "body": {
+      "customers": {
+        "email": "customers_email é&1",
+        "given_name": "customers_given_name é&1",
+        "family_name": "customers_family_name é&1",
+        "company_name": "customers_company_name é&1",
+        "address_line1": "customers_address_line1 é&1",
+        "city": "customers_city é&1",
+        "postal_code": "customers_postal_code é&1",
+        "country_code": "customers_country_code é&1",
+        "language": "customers_language é&1",
+        "metadata": {"a": ["é", 1]}
+      }
+    }
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/customers/customer%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.list",
+    "fields": {"since": {"type": "str", "value": "since é&1"}, "currency": {"type": "str", "value": "AUD"}},
+    "method": "GET",
+    "path": "/customers",
+    "query": [["created_at[gte]", "since é&1"], ["currency", "AUD"]]
+  },
+  {
+    "operation": "request.create",
+    "fields": {
+      "billing_requests_payment_request": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "billing_requests_mandate_request": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "billing_requests_links": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "billing_requests_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/billing_requests",
+    "query": [],
+    "body": {
+      "billing_requests": {"payment_request": {"a": ["é", 1]}, "mandate_request": {"a": ["é", 1]}, "links": {"a": ["é", 1]}, "metadata": {"a": ["é", 1]}}
+    }
+  },
+  {
+    "operation": "flow.create",
+    "fields": {
+      "billing_request_flows_links": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "billing_request_flows_redirect_uri": {"type": "str", "value": "billing_request_flows_redirect_uri é&1"},
+      "billing_request_flows_exit_uri": {"type": "str", "value": "billing_request_flows_exit_uri é&1"},
+      "billing_request_flows_prefilled_customer": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/billing_request_flows",
+    "query": [],
+    "body": {
+      "billing_request_flows": {
+        "links": {"a": ["é", 1]},
+        "redirect_uri": "billing_request_flows_redirect_uri é&1",
+        "exit_uri": "billing_request_flows_exit_uri é&1",
+        "prefilled_customer": {"a": ["é", 1]}
+      }
+    }
+  },
+  {
+    "operation": "mandate.get",
+    "fields": {"mandate": {"type": "str", "value": "mandate é&1"}},
+    "method": "GET",
+    "path": "/mandates/mandate%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "mandate.cancel",
+    "fields": {"mandate": {"type": "str", "value": "mandate é&1"}, "mandates_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/mandates/mandate%20%C3%A9%261/actions/cancel",
+    "query": [],
+    "body": {"mandates": {"metadata": {"a": ["é", 1]}}}
+  },
+  {
+    "operation": "mandate.list",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "GET",
+    "path": "/mandates",
+    "query": [["customer", "customer é&1"], ["status", "status é&1"]]
+  },
+  {
+    "operation": "payment.create",
+    "fields": {
+      "payments_amount": {"type": "num", "value": "7"},
+      "payments_currency": {"type": "str", "value": "AUD"},
+      "payments_links_mandate": {"type": "str", "value": "payments_links_mandate é&1"},
+      "payments_description": {"type": "str", "value": "payments_description é&1"},
+      "payments_charge_date": {"type": "str", "value": "payments_charge_date é&1"},
+      "payments_reference": {"type": "str", "value": "payments_reference é&1"},
+      "payments_retry_if_possible": {"type": "bool", "value": "true"},
+      "payments_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/payments",
+    "query": [],
+    "body": {
+      "payments": {
+        "amount": 7,
+        "currency": "AUD",
+        "links": {"mandate": "payments_links_mandate é&1"},
+        "description": "payments_description é&1",
+        "charge_date": "payments_charge_date é&1",
+        "reference": "payments_reference é&1",
+        "retry_if_possible": true,
+        "metadata": {"a": ["é", 1]}
+      }
+    }
+  },
+  {
+    "operation": "payment.get",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}},
+    "method": "GET",
+    "path": "/payments/payment%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "payment.cancel",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}, "payments_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/payments/payment%20%C3%A9%261/actions/cancel",
+    "query": [],
+    "body": {"payments": {"metadata": {"a": ["é", 1]}}}
+  },
+  {
+    "operation": "payment.retry",
+    "fields": {"payment": {"type": "str", "value": "payment é&1"}, "payments_charge_date": {"type": "str", "value": "payments_charge_date é&1"}},
+    "method": "POST",
+    "path": "/payments/payment%20%C3%A9%261/actions/retry",
+    "query": [],
+    "body": {"payments": {"charge_date": "payments_charge_date é&1"}}
+  },
+  {
+    "operation": "payment.list",
+    "fields": {
+      "customer": {"type": "str", "value": "customer é&1"},
+      "mandate": {"type": "str", "value": "mandate é&1"},
+      "subscription": {"type": "str", "value": "subscription é&1"},
+      "status": {"type": "str", "value": "pending_customer_approval"}
+    },
+    "method": "GET",
+    "path": "/payments",
+    "query": [
+      ["customer", "customer é&1"],
+      ["mandate", "mandate é&1"],
+      ["subscription", "subscription é&1"],
+      ["status", "pending_customer_approval"]
+    ]
+  },
+  {
+    "operation": "subscription.create",
+    "fields": {
+      "subscriptions_amount": {"type": "num", "value": "7"},
+      "subscriptions_currency": {"type": "str", "value": "subscriptions_currency é&1"},
+      "subscriptions_interval_unit": {"type": "str", "value": "weekly"},
+      "subscriptions_interval": {"type": "num", "value": "7"},
+      "subscriptions_links_mandate": {"type": "str", "value": "subscriptions_links_mandate é&1"},
+      "subscriptions_name": {"type": "str", "value": "subscriptions_name é&1"},
+      "subscriptions_day_of_month": {"type": "num", "value": "7"},
+      "subscriptions_start_date": {"type": "str", "value": "subscriptions_start_date é&1"},
+      "subscriptions_count": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/subscriptions",
+    "query": [],
+    "body": {
+      "subscriptions": {
+        "amount": 7,
+        "currency": "subscriptions_currency é&1",
+        "interval_unit": "weekly",
+        "interval": 7,
+        "links": {"mandate": "subscriptions_links_mandate é&1"},
+        "name": "subscriptions_name é&1",
+        "day_of_month": 7,
+        "start_date": "subscriptions_start_date é&1",
+        "count": 7
+      }
+    }
+  },
+  {
+    "operation": "subscription.cancel",
+    "fields": {
+      "subscription": {"type": "str", "value": "subscription é&1"},
+      "subscriptions_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/subscriptions/subscription%20%C3%A9%261/actions/cancel",
+    "query": [],
+    "body": {"subscriptions": {"metadata": {"a": ["é", 1]}}}
+  },
+  {
+    "operation": "refund.create",
+    "fields": {
+      "refunds_amount": {"type": "num", "value": "7"},
+      "refunds_links_payment": {"type": "str", "value": "refunds_links_payment é&1"},
+      "refunds_total_amount_confirmation": {"type": "num", "value": "7"},
+      "refunds_reference": {"type": "str", "value": "refunds_reference é&1"}
+    },
+    "method": "POST",
+    "path": "/refunds",
+    "query": [],
+    "body": {
+      "refunds": {"amount": 7, "links": {"payment": "refunds_links_payment é&1"}, "total_amount_confirmation": 7, "reference": "refunds_reference é&1"}
+    }
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "resource_type": {"type": "str", "value": "billing_requests"},
+      "action": {"type": "str", "value": "action é&1"},
+      "payment": {"type": "str", "value": "payment é&1"},
+      "mandate": {"type": "str", "value": "mandate é&1"},
+      "since": {"type": "str", "value": "since é&1"}
+    },
+    "method": "GET",
+    "path": "/events",
+    "query": [
+      ["resource_type", "billing_requests"],
+      ["action", "action é&1"],
+      ["payment", "payment é&1"],
+      ["mandate", "mandate é&1"],
+      ["created_at[gte]", "since é&1"]
+    ]
+  }
+]

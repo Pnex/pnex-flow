@@ -1,0 +1,245 @@
+{
+  "format": 1,
+  "id": "bird",
+  "name": "Bird",
+  "info": "Sends SMS, WhatsApp messages and emails with Bird, and checks phone numbers and emails.\n\nMake an API key in the workspace. The start of the key gives the region: `bk_us1_` or `bk_eu1_`.",
+  "hosts": ["{region}.platform.bird.com"],
+  "baseUrl": "https://{region}.platform.bird.com/v1",
+  "settings": [{"name": "region", "label": "Region", "default": "us1", "options": ["us1", "eu1"]}],
+  "color": "#b9bdf5",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "error.message"},
+  "source": [{"url": "https://bird.com/openapi.json", "license": "Bird terms, https://bird.com/legal"}],
+  "operations": [
+    {
+      "id": "sms.send",
+      "name": "Send an SMS",
+      "method": "POST",
+      "path": "/sms/messages",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "from", "label": "Sender", "in": "body", "placeholder": "+33644630000"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {
+          "name": "category",
+          "label": "Category",
+          "in": "body",
+          "options": ["transactional", "marketing", "authentication", "service"],
+          "placeholder": "transactional"
+        },
+        {"name": "reference", "label": "Your reference", "in": "body"},
+        {"name": "scheduled_at", "label": "Send at", "in": "body", "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json"},
+        {"name": "template", "label": "Template", "in": "body", "type": "json", "placeholder": "{\"slug\":\"welcome\",\"parameters\":{}}"}
+      ]
+    },
+    {
+      "id": "sms.get",
+      "name": "Get an SMS",
+      "method": "GET",
+      "path": "/sms/messages/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "sms.list",
+      "name": "List the SMS",
+      "method": "GET",
+      "path": "/sms/messages",
+      "fields": [
+        {"name": "direction", "label": "Direction", "in": "query", "options": ["outbound", "inbound"]},
+        {"name": "to", "label": "To", "in": "query"},
+        {"name": "from", "label": "Sender", "in": "query"},
+        {"name": "created_after", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "created_before", "label": "Before", "in": "query"},
+        {"name": "reference", "label": "Your reference", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "starting_after", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "whatsapp.send",
+      "name": "Send a WhatsApp message",
+      "method": "POST",
+      "path": "/whatsapp/messages",
+      "info": "A text needs an open customer service window. Without it, send a template.",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "from", "label": "Sender", "in": "body"},
+        {"name": "text_body", "label": "Text", "in": "body", "key": "text.body"},
+        {"name": "template", "label": "Template", "in": "body", "type": "json", "placeholder": "{\"slug\":\"welcome\",\"language\":\"en\"}"},
+        {"name": "image", "label": "Image", "in": "body", "type": "json", "placeholder": "{\"url\":\"https://example.com/a.png\"}"},
+        {"name": "document", "label": "Document", "in": "body", "type": "json", "placeholder": "{\"url\":\"https://example.com/a.pdf\"}"},
+        {"name": "in_reply_to_message_id", "label": "Id of the message to answer", "in": "body"},
+        {"name": "reference", "label": "Your reference", "in": "body"}
+      ]
+    },
+    {
+      "id": "whatsapp.get",
+      "name": "Get a WhatsApp message",
+      "method": "GET",
+      "path": "/whatsapp/messages/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "whatsapp.list",
+      "name": "List the WhatsApp messages",
+      "method": "GET",
+      "path": "/whatsapp/messages",
+      "fields": [
+        {"name": "direction", "label": "Direction", "in": "query", "options": ["outbound", "inbound"]},
+        {"name": "to", "label": "To", "in": "query"},
+        {"name": "from", "label": "Sender", "in": "query"},
+        {"name": "created_after", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "created_before", "label": "Before", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "starting_after", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/email/messages",
+      "fields": [
+        {
+          "name": "from",
+          "label": "From",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"shop@example.com\",\"name\":\"Shop\"}"
+        },
+        {"name": "to", "label": "To", "in": "body", "type": "json", "required": true, "placeholder": "[\"ann@example.com\"]"},
+        {"name": "subject", "label": "Subject", "in": "body"},
+        {"name": "html", "label": "HTML text", "in": "body"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "cc", "label": "Cc", "in": "body", "type": "json"},
+        {"name": "bcc", "label": "Bcc", "in": "body", "type": "json"},
+        {"name": "reply_to", "label": "Reply to", "in": "body", "type": "json"},
+        {
+          "name": "attachments",
+          "label": "Files",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filename\":\"a.txt\",\"content\":\"SGVsbG8=\"}]"
+        },
+        {"name": "template", "label": "Template", "in": "body", "type": "json"},
+        {"name": "category", "label": "Category", "in": "body", "options": ["marketing", "transactional"]},
+        {"name": "scheduled_at", "label": "Send at", "in": "body", "placeholder": "2026-01-31T12:00:00Z"}
+      ]
+    },
+    {
+      "id": "email.get",
+      "name": "Get an email",
+      "method": "GET",
+      "path": "/email/messages/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "phone_number", "label": "Phone", "in": "body", "placeholder": "+33612345678"},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "external_id", "label": "Your id", "in": "body"},
+        {"name": "data", "label": "Properties", "in": "body", "type": "json", "placeholder": "{\"plan\":\"free\"}"}
+      ]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PATCH",
+      "path": "/contacts/{contact}",
+      "fields": [
+        {"name": "contact", "label": "Contact id", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "phone_number", "label": "Phone", "in": "body", "placeholder": "+33612345678"},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "external_id", "label": "Your id", "in": "body"},
+        {"name": "data", "label": "Properties", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "contact.delete",
+      "name": "Delete a contact",
+      "method": "DELETE",
+      "path": "/contacts/{contact}",
+      "fields": [{"name": "contact", "label": "Contact id", "in": "path", "required": true}]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "phone_number", "label": "Phone", "in": "query"},
+        {"name": "external_id", "label": "Your id", "in": "query"},
+        {"name": "q", "label": "Search text", "in": "query"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "starting_after", "path": "next_cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "code.send",
+      "name": "Send a verification code",
+      "method": "POST",
+      "path": "/verify/verifications",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "type": "json", "required": true, "placeholder": "{\"phone_number\":\"+33612345678\"}"},
+        {"name": "options", "label": "Options", "in": "body", "type": "json", "placeholder": "{\"code_length\":6,\"channels\":[\"sms\"]}"}
+      ]
+    },
+    {
+      "id": "code.check",
+      "name": "Check a verification code",
+      "method": "POST",
+      "path": "/verify/verifications/check",
+      "info": "Give the same recipient as in \"Send a verification code\".",
+      "fields": [
+        {"name": "to", "label": "To", "in": "body", "type": "json", "required": true, "placeholder": "{\"phone_number\":\"+33612345678\"}"},
+        {"name": "code", "label": "Code", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "phone.lookup",
+      "name": "Get the data of a phone number",
+      "method": "POST",
+      "path": "/lookup/phone-number",
+      "fields": [
+        {"name": "phone_number", "label": "Phone", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "type", "label": "Data to add", "in": "body", "type": "json", "placeholder": "[\"classification\"]"}
+      ]
+    },
+    {
+      "id": "email.lookup",
+      "name": "Check an email address",
+      "method": "POST",
+      "path": "/lookup/email",
+      "fields": [{"name": "email", "label": "Email", "in": "body", "required": true}]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "sms.received",
+      "name": "SMS received (polling)",
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/sms/messages",
+          "query": {"direction": "inbound", "created_after": "{cursor}", "limit": "100"},
+          "result": "data",
+          "pagination": {"next": {"cursor": {"param": "starting_after", "path": "next_cursor"}}}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "created_at", "id": ["id"], "overlap": 120}}
+      }
+    }
+  ]
+}

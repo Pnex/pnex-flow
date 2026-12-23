@@ -1,0 +1,75 @@
+id: render
+name: Render
+info: |-
+  Works with the services and the deploys of Render.
+
+  Make the API key in the account settings.
+spec: {url: "https://api-docs.render.com/openapi/render-public-api-1.json", license: "Render terms, https://render.com/terms"}
+source:
+  - {url: "https://api-docs.render.com/reference/pagination", license: "Render terms, https://render.com/terms"}
+hosts: [api.render.com]
+baseUrl: https://api.render.com/v1
+color: "#c9b8e8"
+icon: batch.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: message}
+pagination: {next: {last: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 100}
+operations:
+  - service.list: GET /services
+    name: List the services
+    info: "Each element has `service` and `cursor`."
+    fields: {name: Name, type: Type (web_service), region: Region (frankfurt), suspended: "Suspended (suspended, not_suspended)", ownerId: Workspace id}
+    list: true
+  - service.get: GET /services/{serviceId}
+    name: Get a service
+    fields: &s {serviceId: Service id (srv-cukouhrtq21c73e9scng)}
+  - service.restart: POST /services/{serviceId}/restart
+    name: Restart a service
+    fields: *s
+  - service.suspend: POST /services/{serviceId}/suspend
+    name: Suspend a service
+    fields: *s
+  - service.resume: POST /services/{serviceId}/resume
+    name: Start a suspended service again
+    fields: *s
+  - service.scale: POST /services/{serviceId}/scale
+    name: Set the number of instances of a service
+    fields: {serviceId: Service id, numInstances: Number of instances}
+  - deploy.create: POST /services/{serviceId}/deploys
+    name: Deploy a service
+    fields: {serviceId: Service id, commitId: Commit, imageUrl: Address of the image, clearCache: Build cache, deployMode: Mode}
+  - deploy.list: GET /services/{serviceId}/deploys
+    name: List the deploys of a service
+    info: "Each element has `deploy` and `cursor`."
+    fields: {serviceId: Service id, status: Status (live), createdAfter: "Created after (2026-01-31T00:00:00Z)"}
+    list: true
+  - deploy.get: GET /services/{serviceId}/deploys/{deployId}
+    name: Get a deploy
+    fields: &d {serviceId: Service id, deployId: Deploy id}
+  - deploy.cancel: POST /services/{serviceId}/deploys/{deployId}/cancel
+    name: Cancel a deploy
+    fields: *d
+  - variable.list: GET /services/{serviceId}/env-vars
+    name: List the environment variables of a service
+    info: The result has the values, which can be secrets.
+    fields: *s
+    list: true
+  - variable.put: PUT /services/{serviceId}/env-vars/{envVarKey}
+    name: Set an environment variable of a service
+    info: The service gets the new value at its next deploy.
+    fields: {serviceId: Service id, envVarKey: Name, value: Value*}
+  - variable.delete: DELETE /services/{serviceId}/env-vars/{envVarKey}
+    name: Delete an environment variable of a service
+    fields: {serviceId: Service id, envVarKey: Name}
+  - job.create: POST /services/{serviceId}/jobs
+    name: Run a command in a one-time job
+    fields: {serviceId: Service id, startCommand: Command, planId: Plan}
+  - log.list: GET /logs
+    name: Read the logs
+    info: "One page. For the next one, give `payload.nextStartTime` and `payload.nextEndTime`."
+    fields: {ownerId: Workspace id, resource: "Service ids* (srv-1)", startTime: "From (2026-01-31T00:00:00Z)", endTime: To, text: Search text, level: Level (error), direction: Direction, limit: Maximum number of lines (100)}
+  - workspace.list: GET /owners
+    name: List the workspaces
+    fields: {name: Name}
+    list: true

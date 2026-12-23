@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "id": "adguard-home",
+  "name": "AdGuard Home",
+  "info": "Controls the protection, the filters and the DNS rewrites of an AdGuard Home server.\n\nUse the user name and the password of the web page.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/control",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://dns.example.com", "server": true}],
+  "color": "#b7d7c4",
+  "icon": "switch.svg",
+  "logins": [{"type": "basic", "label": "User name and password", "userLabel": "User name"}],
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/AdguardTeam/AdGuardHome/ad5429a3aae024a4003c6717d28abf239b4c23bb/openapi/openapi.yaml",
+      "license": "GPL-3.0, https://github.com/AdguardTeam/AdGuardHome"
+    }
+  ],
+  "operations": [
+    {"id": "server.status", "name": "Get the state of the server", "method": "GET", "path": "/status", "fields": []},
+    {
+      "id": "protection.set",
+      "name": "Turn the protection on or off",
+      "method": "POST",
+      "path": "/protection",
+      "fields": [
+        {"name": "enabled", "label": "True", "in": "body", "type": "boolean", "required": true},
+        {"name": "duration", "label": "Time without protection in milliseconds", "in": "body", "type": "number"}
+      ]
+    },
+    {"id": "statistics.get", "name": "Get the statistics", "method": "GET", "path": "/stats", "fields": []},
+    {
+      "id": "log.list",
+      "name": "Read the DNS requests",
+      "method": "GET",
+      "path": "/querylog",
+      "info": "One page. For the next one, give `payload.oldest`.",
+      "fields": [
+        {"name": "limit", "label": "Maximum number of requests", "in": "query", "type": "number", "placeholder": "100"},
+        {"name": "search", "label": "Domain or client", "in": "query"},
+        {"name": "older_than", "label": "Before this time", "in": "query"},
+        {"name": "reason", "label": "Reason", "in": "query", "placeholder": "blocked"}
+      ]
+    },
+    {"id": "filter.list", "name": "List the filters", "method": "GET", "path": "/filtering/status", "fields": []},
+    {
+      "id": "filter.add",
+      "name": "Add a filter",
+      "method": "POST",
+      "path": "/filtering/add_url",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "url", "label": "Address", "in": "body", "required": true},
+        {"name": "whitelist", "label": "It is a list of permitted domains", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "filter.remove",
+      "name": "Remove a filter",
+      "method": "POST",
+      "path": "/filtering/remove_url",
+      "fields": [
+        {"name": "url", "label": "Address", "in": "body", "required": true},
+        {"name": "whitelist", "label": "It is a list of permitted domains", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "filter.refresh",
+      "name": "Read the filters again",
+      "method": "POST",
+      "path": "/filtering/refresh",
+      "fields": [{"name": "whitelist", "label": "Only the lists of permitted domains", "in": "body", "type": "boolean"}]
+    },
+    {
+      "id": "filter.check",
+      "name": "Check if a domain is blocked",
+      "method": "GET",
+      "path": "/filtering/check_host",
+      "fields": [
+        {"name": "name", "label": "Domain", "in": "query", "required": true},
+        {"name": "client", "label": "Client", "in": "query"},
+        {"name": "qtype", "label": "Type of record", "in": "query", "placeholder": "AAAA"}
+      ]
+    },
+    {"id": "rewrite.list", "name": "List the DNS rewrites", "method": "GET", "path": "/rewrite/list", "fields": []},
+    {
+      "id": "rewrite.add",
+      "name": "Add a DNS rewrite",
+      "method": "POST",
+      "path": "/rewrite/add",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "body", "required": true, "placeholder": "nas.home"},
+        {"name": "answer", "label": "Answer", "in": "body", "required": true, "placeholder": "192.168.1.20"}
+      ]
+    },
+    {
+      "id": "rewrite.delete",
+      "name": "Delete a DNS rewrite",
+      "method": "POST",
+      "path": "/rewrite/delete",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "body", "required": true, "placeholder": "nas.home"},
+        {"name": "answer", "label": "Answer", "in": "body", "required": true, "placeholder": "192.168.1.20"}
+      ]
+    },
+    {"id": "client.list", "name": "List the clients", "method": "GET", "path": "/clients", "fields": []}
+  ]
+}

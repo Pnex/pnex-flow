@@ -90,6 +90,13 @@ def from_discovery(doc):
                 **({"requestBody": {"content": body}} if body else {}),
                 "responses": {"200": {"content": reply}},
             }
+            # Two methods can have the same `{+name}`. Their `flatPath` is not the same.
+            flat = "/" + doc["servicePath"] + method.get("flatPath", method["path"])
+            ids = [{"name": n, "in": "path", "schema": {"type": "string"}} for n in re.findall(r"\{(\w+)\}", flat)]
+            others = [p for p in parameters if p["in"] != "path"]
+            paths.setdefault(flat, {}).setdefault(
+                method["httpMethod"].lower(), {**paths[path][method["httpMethod"].lower()], "parameters": ids + others}
+            )
             upload = method.get("mediaUpload", {}).get("protocols", {}).get("simple")
             if upload:
                 file = {"*/*": {"schema": {"type": "string", "format": "binary"}}}
@@ -662,6 +669,8 @@ def check_names(spec, found, operation, manifest, documented):
     in_query = {name for where, name in parameters if where == "query"}
     given = {f.get("key", f["name"]).split(".")[0].split("[")[0] for f in operation["fields"]} | set(operation.get("body", {}))
     given |= set(operation.get("query", {})) | set(operation.get("headers", {})) | set(manifest.get("headers", {}))
+    # The login gives these values.
+    given |= {name for login in manifest["logins"] if login["type"] in ("query", "body") for name in login.get("values", {})}
     for name in operation.get("query", {}):
         if name not in in_query:
             raise Problem(f"no query parameter `{name}`")
@@ -677,6 +686,8 @@ def check_names(spec, found, operation, manifest, documented):
             if operation["method"] == "GET":
                 # `page[size]` is a part of the object `page`.
                 name = name if name in in_query else name.split("[")[0]
+                if name in documented:
+                    continue
                 if name not in in_query:
                     raise Problem(f"no query parameter `{name}` for the pages. Known here: {sorted(in_query)}")
                 limit = [p.get("maximum") for p, _ in spec.parts(parameters[("query", name)][0]) if p.get("maximum")]
@@ -698,7 +709,7 @@ def check_names(spec, found, operation, manifest, documented):
         paths.append(pagination["next"]["url"])
     if reply:
         for path in paths:
-            # Some specifications omit the pages. The author gives these paths, from the documentation.
+            # Some specifications omit the pages. The author gives these names, from the documentation.
             if path not in documented:
                 spec.descend(reply, path)
         result = spec.descend(reply, operation.get("result", ""))[0]
@@ -918,7 +929,7 @@ def look(source, text):
 
 
 LOGINS = {
-    "bearer": "token", "path": "token", "header": "key", "query": "key", "basic": "user and password",
+    "bearer": "token", "path": "token", "header": "key", "query": "key", "body": "key", "jwt": "key", "aws": "AWS access key", "basic": "user and password",
     "oauth2": "OAuth2", "client": "OAuth2 client",
 }  # fmt: skip
 

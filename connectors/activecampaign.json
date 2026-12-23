@@ -1,0 +1,336 @@
+{
+  "format": 1,
+  "id": "activecampaign",
+  "name": "ActiveCampaign",
+  "info": "Works with the contacts, the lists, the tags and the deals of ActiveCampaign.\n\n\"Settings > Developer\" shows the API URL and the API key. The value of a deal is in cents.",
+  "source": [
+    {
+      "url": "https://developers.activecampaign.com/reference/create-a-new-contact",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/sync-a-contacts-data",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/get-contact",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/update-a-contact-new",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/delete-contact",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/list-all-contacts",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/update-list-status-for-contact",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/create-contact-tag",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/remove-a-contacts-tag",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/create-a-contact-note",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/retrieve-all-lists",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/create-a-new-tag",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/retrieve-all-tags",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/create-a-deal-new",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/update-a-deal-new",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/retrieve-a-deal",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/list-all-deals",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/pagination",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    },
+    {
+      "url": "https://developers.activecampaign.com/reference/url",
+      "license": "ActiveCampaign Terms, https://www.activecampaign.com/legal/terms-of-service"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/3",
+  "settings": [{"name": "server", "label": "API URL", "placeholder": "https://acme.api-us1.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "user.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Api-Token": "{token}"}}],
+  "errors": {"message": "errors.0.title"},
+  "operations": [
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "info": "The service refuses an email that exists. \"Create or update a contact\" accepts it.",
+      "fields": [
+        {"name": "contact_email", "label": "Email", "in": "body", "key": "contact.email", "required": true},
+        {"name": "contact_firstName", "label": "First name", "in": "body", "key": "contact.firstName"},
+        {"name": "contact_lastName", "label": "Last name", "in": "body", "key": "contact.lastName"},
+        {"name": "contact_phone", "label": "Phone", "in": "body", "key": "contact.phone"},
+        {
+          "name": "contact_fieldValues",
+          "label": "Custom fields",
+          "in": "body",
+          "key": "contact.fieldValues",
+          "type": "json",
+          "placeholder": "[{\"field\":\"1\",\"value\":\"Gold\"}]"
+        }
+      ],
+      "result": "contact"
+    },
+    {
+      "id": "contact.sync",
+      "name": "Create or update a contact",
+      "method": "POST",
+      "path": "/contact/sync",
+      "fields": [
+        {"name": "contact_email", "label": "Email", "in": "body", "key": "contact.email", "required": true},
+        {"name": "contact_firstName", "label": "First name", "in": "body", "key": "contact.firstName"},
+        {"name": "contact_lastName", "label": "Last name", "in": "body", "key": "contact.lastName"},
+        {"name": "contact_phone", "label": "Phone", "in": "body", "key": "contact.phone"},
+        {
+          "name": "contact_fieldValues",
+          "label": "Custom fields",
+          "in": "body",
+          "key": "contact.fieldValues",
+          "type": "json",
+          "placeholder": "[{\"field\":\"1\",\"value\":\"Gold\"}]"
+        }
+      ],
+      "result": "contact"
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/contacts/{contact}",
+      "fields": [{"name": "contact", "label": "Contact id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/contacts/{contact}",
+      "fields": [
+        {"name": "contact", "label": "Contact id", "in": "path", "type": "number", "required": true},
+        {"name": "contact_email", "label": "Email", "in": "body", "key": "contact.email"},
+        {"name": "contact_firstName", "label": "First name", "in": "body", "key": "contact.firstName"},
+        {"name": "contact_lastName", "label": "Last name", "in": "body", "key": "contact.lastName"},
+        {"name": "contact_phone", "label": "Phone", "in": "body", "key": "contact.phone"},
+        {
+          "name": "contact_fieldValues",
+          "label": "Custom fields",
+          "in": "body",
+          "key": "contact.fieldValues",
+          "type": "json",
+          "placeholder": "[{\"field\":\"1\",\"value\":\"Gold\"}]"
+        }
+      ],
+      "result": "contact"
+    },
+    {
+      "id": "contact.delete",
+      "name": "Delete a contact",
+      "method": "DELETE",
+      "path": "/contacts/{contact}",
+      "fields": [{"name": "contact", "label": "Contact id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "listid", "label": "List id", "in": "query"},
+        {"name": "tagid", "label": "Tag id", "in": "query", "type": "number"},
+        {
+          "name": "created_after",
+          "label": "Created after the day",
+          "in": "query",
+          "key": "filters[created_after]",
+          "placeholder": "2026-01-31"
+        },
+        {"name": "updated_after", "label": "Changed after the day", "in": "query", "key": "filters[updated_after]"}
+      ],
+      "result": "contacts",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "contact.subscribe",
+      "name": "Add a contact to a list, or remove it",
+      "method": "POST",
+      "path": "/contactLists",
+      "info": "The status 1 adds the contact. The status 2 removes it.",
+      "fields": [
+        {
+          "name": "contactList_contact",
+          "label": "Contact id",
+          "in": "body",
+          "key": "contactList.contact",
+          "type": "number",
+          "required": true
+        },
+        {"name": "contactList_list", "label": "List id", "in": "body", "key": "contactList.list", "type": "number", "required": true},
+        {
+          "name": "contactList_status",
+          "label": "Status",
+          "in": "body",
+          "key": "contactList.status",
+          "type": "number",
+          "required": true,
+          "placeholder": "1"
+        }
+      ],
+      "result": "contactList"
+    },
+    {
+      "id": "contact.tag",
+      "name": "Add a tag to a contact",
+      "method": "POST",
+      "path": "/contactTags",
+      "info": "`payload.id` is the id to remove the tag.",
+      "fields": [
+        {"name": "contactTag_contact", "label": "Contact id", "in": "body", "key": "contactTag.contact", "type": "number", "required": true},
+        {"name": "contactTag_tag", "label": "Tag id", "in": "body", "key": "contactTag.tag", "type": "number", "required": true}
+      ],
+      "result": "contactTag"
+    },
+    {
+      "id": "contact.untag",
+      "name": "Remove a tag from a contact",
+      "method": "DELETE",
+      "path": "/contactTags/{contact_tag}",
+      "fields": [{"name": "contact_tag", "label": "Id of the tag on the contact", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "contact.note",
+      "name": "Add a note to a contact",
+      "method": "POST",
+      "path": "/contacts/{contact}/notes",
+      "fields": [
+        {"name": "contact", "label": "Contact id", "in": "path", "required": true},
+        {"name": "note_note", "label": "Text", "in": "body", "key": "note.note", "required": true}
+      ],
+      "result": "note"
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists",
+      "method": "GET",
+      "path": "/lists",
+      "fields": [{"name": "name", "label": "Name", "in": "query", "key": "filters[name]"}],
+      "result": "lists",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "tag.create",
+      "name": "Create a tag",
+      "method": "POST",
+      "path": "/tags",
+      "fields": [
+        {"name": "tag_tag", "label": "Name", "in": "body", "key": "tag.tag", "required": true},
+        {"name": "tag_description", "label": "Description", "in": "body", "key": "tag.description"}
+      ],
+      "body": {"tag.tagType": "contact"},
+      "result": "tag"
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags",
+      "method": "GET",
+      "path": "/tags",
+      "fields": [{"name": "search", "label": "Part of the name", "in": "query"}],
+      "result": "tags",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "deal.create",
+      "name": "Create a deal",
+      "method": "POST",
+      "path": "/deals",
+      "fields": [
+        {"name": "deal_title", "label": "Title", "in": "body", "key": "deal.title", "required": true},
+        {"name": "deal_value", "label": "Value in cents", "in": "body", "key": "deal.value", "type": "number", "required": true},
+        {"name": "deal_currency", "label": "Currency", "in": "body", "key": "deal.currency", "required": true, "placeholder": "eur"},
+        {"name": "deal_contact", "label": "Contact id", "in": "body", "key": "deal.contact"},
+        {"name": "deal_stage", "label": "Stage id", "in": "body", "key": "deal.stage"},
+        {"name": "deal_group", "label": "Pipeline id", "in": "body", "key": "deal.group"},
+        {"name": "deal_owner", "label": "Owner id", "in": "body", "key": "deal.owner"},
+        {"name": "deal_description", "label": "Description", "in": "body", "key": "deal.description"}
+      ]
+    },
+    {
+      "id": "deal.update",
+      "name": "Update a deal",
+      "method": "PUT",
+      "path": "/deals/{deal}",
+      "info": "The status 0 is open, 1 is won, 2 is lost.",
+      "fields": [
+        {"name": "deal", "label": "Deal id", "in": "path", "type": "number", "required": true},
+        {"name": "deal_title", "label": "Title", "in": "body", "key": "deal.title"},
+        {"name": "deal_value", "label": "Value in cents", "in": "body", "key": "deal.value", "type": "number"},
+        {"name": "deal_stage", "label": "Stage id", "in": "body", "key": "deal.stage"},
+        {"name": "deal_owner", "label": "Owner id", "in": "body", "key": "deal.owner"},
+        {"name": "deal_status", "label": "Status", "in": "body", "key": "deal.status", "type": "number"},
+        {"name": "deal_description", "label": "Description", "in": "body", "key": "deal.description"}
+      ]
+    },
+    {
+      "id": "deal.get",
+      "name": "Get a deal",
+      "method": "GET",
+      "path": "/deals/{deal}",
+      "fields": [{"name": "deal", "label": "Deal id", "in": "path", "type": "number", "required": true}],
+      "result": "deal"
+    },
+    {
+      "id": "deal.list",
+      "name": "List the deals",
+      "method": "GET",
+      "path": "/deals",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query", "key": "filters[search]"},
+        {"name": "stage", "label": "Stage id", "in": "query", "key": "filters[stage]"},
+        {"name": "status", "label": "Status", "in": "query", "key": "filters[status]"},
+        {"name": "owner", "label": "Owner id", "in": "query", "key": "filters[owner]"}
+      ],
+      "result": "deals",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

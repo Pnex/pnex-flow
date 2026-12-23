@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "id": "storyblok",
+  "name": "Storyblok",
+  "info": "Works with the stories, the assets and the datasources of a Storyblok space.\n\nMake a personal access token in the settings of your account. The space id is in the settings of the space. Do not write the \"#\" that is in front of it.",
+  "source": [{"url": "https://www.storyblok.com/docs/api/management", "license": "Storyblok Terms, https://www.storyblok.com/legal/terms"}],
+  "hosts": ["{host}.storyblok.com"],
+  "baseUrl": "https://{host}.storyblok.com/v1/spaces/{space}",
+  "settings": [
+    {"name": "host", "label": "Region of the space", "default": "mapi", "options": ["mapi", "api-us", "api-ca", "api-ap"]},
+    {"name": "space", "label": "Space id", "placeholder": "288868932106293"}
+  ],
+  "color": "#b7d7c4",
+  "icon": "template.svg",
+  "logins": [{"type": "header", "label": "Personal access token", "values": {"Authorization": "{token}"}}],
+  "operations": [
+    {"id": "space.get", "name": "Get the space", "method": "GET", "path": "/", "fields": [], "result": "space"},
+    {
+      "id": "story.create",
+      "name": "Create a story",
+      "method": "POST",
+      "path": "/stories",
+      "fields": [
+        {"name": "story_name", "label": "Name", "in": "body", "key": "story.name", "required": true},
+        {"name": "story_slug", "label": "Slug", "in": "body", "key": "story.slug", "required": true, "placeholder": "my-story"},
+        {
+          "name": "story_content",
+          "label": "Content",
+          "in": "body",
+          "key": "story.content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"component\":\"page\",\"body\":[]}"
+        },
+        {"name": "story_parent_id", "label": "Folder id", "in": "body", "key": "story.parent_id", "type": "number"},
+        {"name": "publish", "label": "Publish at once", "in": "body", "type": "boolean"}
+      ],
+      "result": "story"
+    },
+    {
+      "id": "story.get",
+      "name": "Get a story",
+      "method": "GET",
+      "path": "/stories/{story}",
+      "fields": [{"name": "story", "label": "Story id", "in": "path", "required": true}],
+      "result": "story"
+    },
+    {
+      "id": "story.update",
+      "name": "Update a story",
+      "method": "PUT",
+      "path": "/stories/{story}",
+      "fields": [
+        {"name": "story", "label": "Story id", "in": "path", "required": true},
+        {"name": "story_name", "label": "Name", "in": "body", "key": "story.name"},
+        {"name": "story_slug", "label": "Slug", "in": "body", "key": "story.slug"},
+        {
+          "name": "story_content",
+          "label": "Content",
+          "in": "body",
+          "key": "story.content",
+          "type": "json",
+          "placeholder": "{\"component\":\"page\",\"body\":[]}"
+        },
+        {"name": "publish", "label": "Publish at once", "in": "body", "type": "boolean"}
+      ],
+      "result": "story"
+    },
+    {
+      "id": "story.publish",
+      "name": "Publish a story",
+      "method": "GET",
+      "path": "/stories/{story}/publish",
+      "fields": [
+        {"name": "story", "label": "Story id", "in": "path", "required": true},
+        {"name": "lang", "label": "Languages", "in": "query", "placeholder": "es,pt-br"}
+      ]
+    },
+    {
+      "id": "story.unpublish",
+      "name": "Unpublish a story",
+      "method": "GET",
+      "path": "/stories/{story}/unpublish",
+      "fields": [
+        {"name": "story", "label": "Story id", "in": "path", "required": true},
+        {"name": "lang", "label": "Languages", "in": "query", "placeholder": "es,pt-br"}
+      ]
+    },
+    {
+      "id": "story.delete",
+      "name": "Delete a story",
+      "method": "DELETE",
+      "path": "/stories/{story}",
+      "fields": [{"name": "story", "label": "Story id", "in": "path", "required": true}]
+    },
+    {
+      "id": "story.list",
+      "name": "List the stories",
+      "method": "GET",
+      "path": "/stories",
+      "info": "The stories come without their content.",
+      "fields": [
+        {"name": "text_search", "label": "Text to find", "in": "query"},
+        {"name": "with_tag", "label": "Tags", "in": "query", "placeholder": "news,sport"},
+        {"name": "contain_component", "label": "Blocks", "in": "query", "placeholder": "page,teaser"},
+        {"name": "with_parent", "label": "Folder id", "in": "query", "type": "number"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "placeholder": "created_at:desc"},
+        {"name": "story_only", "label": "No folders", "in": "query", "type": "boolean"}
+      ],
+      "result": "stories",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "asset.list",
+      "name": "List the assets",
+      "method": "GET",
+      "path": "/assets/",
+      "fields": [
+        {"name": "in_folder", "label": "Folder id", "in": "query", "type": "number"},
+        {"name": "search", "label": "Text to find", "in": "query"},
+        {"name": "sort_by", "label": "Sort by", "in": "query", "placeholder": "created_at:desc"}
+      ],
+      "result": "assets",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "asset.delete",
+      "name": "Delete an asset",
+      "method": "DELETE",
+      "path": "/assets/{asset_id}",
+      "fields": [{"name": "asset_id", "label": "Asset id", "in": "path", "required": true}]
+    },
+    {
+      "id": "component.list",
+      "name": "List the components",
+      "method": "GET",
+      "path": "/components",
+      "fields": [{"name": "search", "label": "Text to find", "in": "query"}],
+      "result": "components"
+    },
+    {
+      "id": "datasource.list",
+      "name": "List the datasources",
+      "method": "GET",
+      "path": "/datasources",
+      "fields": [{"name": "search", "label": "Text to find", "in": "query"}],
+      "result": "datasources",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "datasource.entries",
+      "name": "List the values of a datasource",
+      "method": "GET",
+      "path": "/datasource_entries",
+      "fields": [
+        {"name": "datasource_id", "label": "Datasource id", "in": "query", "type": "number", "required": true},
+        {"name": "search", "label": "Text to find", "in": "query"}
+      ],
+      "result": "datasource_entries",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "datasource.add",
+      "name": "Add a value to a datasource",
+      "method": "POST",
+      "path": "/datasource_entries",
+      "fields": [
+        {
+          "name": "datasource_entry_datasource_id",
+          "label": "Datasource id",
+          "in": "body",
+          "key": "datasource_entry.datasource_id",
+          "type": "number",
+          "required": true
+        },
+        {"name": "datasource_entry_name", "label": "Key", "in": "body", "key": "datasource_entry.name", "required": true},
+        {"name": "datasource_entry_value", "label": "Value", "in": "body", "key": "datasource_entry.value", "required": true}
+      ],
+      "result": "datasource_entry"
+    }
+  ]
+}

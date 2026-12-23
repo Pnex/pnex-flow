@@ -1,0 +1,271 @@
+{
+  "format": 1,
+  "id": "aws-dynamodb",
+  "name": "Amazon DynamoDB",
+  "info": "Reads and writes the items of Amazon DynamoDB.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `dynamodb:PutItem`. Each value has its DynamoDB type: `{\"id\":{\"S\":\"42\"},\"count\":{\"N\":\"3\"}}`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/dynamodb/service/2012-08-10/dynamodb-2012-08-10.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/ddb.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_Operations_Amazon_DynamoDB.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Programming.LowLevelAPI.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["dynamodb.{region}.amazonaws.com"],
+  "baseUrl": "https://dynamodb.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "dynamodb", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "item.put",
+      "name": "Create or replace an item",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {
+          "name": "Item",
+          "label": "Item",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"id\":{\"S\":\"42\"},\"state\":{\"S\":\"open\"}}"
+        },
+        {"name": "ConditionExpression", "label": "Condition", "in": "body", "placeholder": "attribute_not_exists(id)"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"},
+        {"name": "ExpressionAttributeValues", "label": "Values", "in": "body", "type": "json", "placeholder": "{\":s\":{\"S\":\"open\"}}"},
+        {"name": "ReturnValues", "label": "Item in the response", "in": "body", "options": ["NONE", "ALL_OLD"]}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.PutItem"}
+    },
+    {
+      "id": "item.get",
+      "name": "Get an item",
+      "method": "POST",
+      "path": "/",
+      "info": "Without an item, the response has no `Item`.",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {"name": "Key", "label": "Key", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":{\"S\":\"42\"}}"},
+        {"name": "ConsistentRead", "label": "Read the last version", "in": "body", "type": "boolean"},
+        {"name": "ProjectionExpression", "label": "Attributes", "in": "body", "placeholder": "id, state"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.GetItem"}
+    },
+    {
+      "id": "item.update",
+      "name": "Update an item",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {"name": "Key", "label": "Key", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":{\"S\":\"42\"}}"},
+        {"name": "UpdateExpression", "label": "Update", "in": "body", "placeholder": "SET #s = :s"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"},
+        {"name": "ExpressionAttributeValues", "label": "Values", "in": "body", "type": "json", "placeholder": "{\":s\":{\"S\":\"open\"}}"},
+        {"name": "ConditionExpression", "label": "Condition", "in": "body"},
+        {
+          "name": "ReturnValues",
+          "label": "Item in the response",
+          "in": "body",
+          "options": ["NONE", "ALL_OLD", "UPDATED_OLD", "ALL_NEW", "UPDATED_NEW"]
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.UpdateItem"}
+    },
+    {
+      "id": "item.delete",
+      "name": "Delete an item",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {"name": "Key", "label": "Key", "in": "body", "type": "json", "required": true, "placeholder": "{\"id\":{\"S\":\"42\"}}"},
+        {"name": "ConditionExpression", "label": "Condition", "in": "body"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"},
+        {"name": "ExpressionAttributeValues", "label": "Values", "in": "body", "type": "json", "placeholder": "{\":s\":{\"S\":\"open\"}}"},
+        {"name": "ReturnValues", "label": "Item in the response", "in": "body", "options": ["NONE", "ALL_OLD"]}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.DeleteItem"}
+    },
+    {
+      "id": "item.query",
+      "name": "Search items with their key",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {"name": "KeyConditionExpression", "label": "Key condition", "in": "body", "required": true, "placeholder": "id = :id"},
+        {"name": "ExpressionAttributeValues", "label": "Values", "in": "body", "type": "json", "placeholder": "{\":id\":{\"S\":\"42\"}}"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"},
+        {"name": "FilterExpression", "label": "Filter", "in": "body"},
+        {"name": "IndexName", "label": "Index", "in": "body"},
+        {"name": "ScanIndexForward", "label": "In ascending order", "in": "body", "type": "boolean"},
+        {"name": "ProjectionExpression", "label": "Attributes", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.Query"},
+      "result": "Items",
+      "pagination": {"next": {"cursor": {"param": "ExclusiveStartKey", "path": "LastEvaluatedKey"}}, "sizeParam": "Limit", "maxSize": 1000}
+    },
+    {
+      "id": "item.scan",
+      "name": "Read all the items of a table",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "TableName", "label": "Table", "in": "body", "required": true},
+        {"name": "FilterExpression", "label": "Filter", "in": "body", "placeholder": "#s = :s"},
+        {"name": "ExpressionAttributeNames", "label": "Names", "in": "body", "type": "json", "placeholder": "{\"#s\":\"state\"}"},
+        {"name": "ExpressionAttributeValues", "label": "Values", "in": "body", "type": "json", "placeholder": "{\":s\":{\"S\":\"open\"}}"},
+        {"name": "IndexName", "label": "Index", "in": "body"},
+        {"name": "ProjectionExpression", "label": "Attributes", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.Scan"},
+      "result": "Items",
+      "pagination": {"next": {"cursor": {"param": "ExclusiveStartKey", "path": "LastEvaluatedKey"}}, "sizeParam": "Limit", "maxSize": 1000}
+    },
+    {
+      "id": "item.batch_get",
+      "name": "Get 100 items maximum",
+      "method": "POST",
+      "path": "/",
+      "info": "`UnprocessedKeys` has the items that you must read again.",
+      "fields": [
+        {
+          "name": "RequestItems",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"orders\":{\"Keys\":[{\"id\":{\"S\":\"42\"}}]}}"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.BatchGetItem"}
+    },
+    {
+      "id": "item.batch_write",
+      "name": "Write or delete 25 items maximum",
+      "method": "POST",
+      "path": "/",
+      "info": "`UnprocessedItems` has the changes that you must send again.",
+      "fields": [
+        {
+          "name": "RequestItems",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"orders\":[{\"PutRequest\":{\"Item\":{\"id\":{\"S\":\"42\"}}}}]}"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.BatchWriteItem"}
+    },
+    {
+      "id": "item.transact",
+      "name": "Write items in one transaction",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "TransactItems",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Put\":{\"TableName\":\"orders\",\"Item\":{\"id\":{\"S\":\"42\"}}}}]"
+        },
+        {"name": "ClientRequestToken", "label": "Idempotency key", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.TransactWriteItems"}
+    },
+    {
+      "id": "statement.run",
+      "name": "Run a PartiQL statement",
+      "method": "POST",
+      "path": "/",
+      "info": "One page. `NextToken` gives the next one.",
+      "fields": [
+        {"name": "Statement", "label": "Statement", "in": "body", "required": true, "placeholder": "SELECT * FROM \"orders\" WHERE id = ?"},
+        {"name": "Parameters", "label": "Parameters", "in": "body", "type": "json", "placeholder": "[{\"S\":\"42\"}]"},
+        {"name": "ConsistentRead", "label": "Read the last version", "in": "body", "type": "boolean"},
+        {"name": "Limit", "label": "Maximum number of items to read", "in": "body", "type": "number"},
+        {"name": "NextToken", "label": "Token of the next page", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.ExecuteStatement"}
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables",
+      "method": "POST",
+      "path": "/",
+      "fields": [],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.ListTables"},
+      "body": {},
+      "result": "TableNames",
+      "pagination": {"next": {"cursor": {"param": "ExclusiveStartTableName", "path": "LastEvaluatedTableName"}}, "sizeParam": "Limit", "maxSize": 100}
+    },
+    {
+      "id": "table.get",
+      "name": "Get the properties of a table",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "TableName", "label": "Table", "in": "body", "required": true}],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.DescribeTable"},
+      "result": "Table"
+    }
+  ]
+}

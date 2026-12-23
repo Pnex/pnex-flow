@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "infobip",
+  "name": "Infobip",
+  "info": "Sends SMS with Infobip and reads the delivery reports and the received messages.\n\nThe portal shows the base URL of your account, for example `https://abc123.api.infobip.com`. Make the API key in \"Developer Tools > API Keys\".",
+  "source": [
+    {"url": "https://api.infobip.com/platform/1/openapi/sms", "license": "Infobip policies, https://www.infobip.com/policies"},
+    {
+      "url": "https://www.infobip.com/docs/essentials/api-essentials/base-url",
+      "license": "Infobip policies, https://www.infobip.com/policies"
+    }
+  ],
+  "hosts": ["{account}.api.infobip.com"],
+  "baseUrl": "https://{account}.api.infobip.com",
+  "settings": [{"name": "account", "label": "Start of the base URL", "placeholder": "abc123"}],
+  "color": "#f7cf9d",
+  "icon": "comment.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Authorization": "App {token}"}}],
+  "errors": {"message": "requestError.serviceException.text"},
+  "operations": [
+    {
+      "id": "sms.send",
+      "name": "Send SMS",
+      "method": "POST",
+      "path": "/sms/3/messages",
+      "info": "`payload.messages[0].messageId` identifies the message.",
+      "fields": [
+        {
+          "name": "messages",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"sender\":\"Shop\",\"destinations\":[{\"to\":\"33612345678\"}],\"content\":{\"text\":\"Hello\"}}]"
+        },
+        {
+          "name": "options_schedule",
+          "label": "Schedule",
+          "in": "body",
+          "key": "options.schedule",
+          "type": "json",
+          "placeholder": "{\"sendAt\":\"2026-01-31T12:00:00.000+0000\"}"
+        },
+        {"name": "options_tracking", "label": "Tracking of the links", "in": "body", "key": "options.tracking", "type": "json"}
+      ]
+    },
+    {
+      "id": "sms.preview",
+      "name": "Count the parts of a text",
+      "method": "POST",
+      "path": "/sms/1/preview",
+      "fields": [
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "languageCode", "label": "Language", "in": "body"},
+        {"name": "transliteration", "label": "Transliteration", "in": "body"}
+      ],
+      "result": "previews"
+    },
+    {
+      "id": "sms.received",
+      "name": "Get the received SMS",
+      "method": "GET",
+      "path": "/sms/1/inbox/reports",
+      "info": "Each message comes one time only.",
+      "fields": [{"name": "limit", "label": "Maximum number of messages", "in": "query", "type": "number"}],
+      "result": "results"
+    },
+    {
+      "id": "sms.reports",
+      "name": "Get the new delivery reports",
+      "method": "GET",
+      "path": "/sms/3/reports",
+      "info": "Each report comes one time only.",
+      "fields": [
+        {"name": "messageId", "label": "Message id", "in": "query"},
+        {"name": "bulkId", "label": "Bulk id", "in": "query"},
+        {"name": "limit", "label": "Maximum number of reports", "in": "query", "type": "number"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "sms.log",
+      "name": "Get the log of the messages",
+      "method": "GET",
+      "path": "/sms/3/logs",
+      "info": "The log has the last 48 hours.",
+      "fields": [
+        {"name": "messageId", "label": "Message id", "in": "query"},
+        {"name": "bulkId", "label": "Bulk id", "in": "query"},
+        {"name": "sender", "label": "Sender", "in": "query"},
+        {"name": "destination", "label": "Phone", "in": "query"},
+        {
+          "name": "generalStatus",
+          "label": "Status",
+          "in": "query",
+          "options": ["ACCEPTED", "PENDING", "UNDELIVERABLE", "DELIVERED", "EXPIRED", "REJECTED"]
+        },
+        {"name": "sentSince", "label": "After", "in": "query", "placeholder": "2026-01-31T12:00:00.000+0000"},
+        {"name": "sentUntil", "label": "Before", "in": "query"},
+        {"name": "limit", "label": "Maximum number of messages", "in": "query", "type": "number"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "bulk.get",
+      "name": "Get the time of scheduled messages",
+      "method": "GET",
+      "path": "/sms/1/bulks",
+      "fields": [{"name": "bulk", "label": "Bulk id", "in": "query", "key": "bulkId", "required": true}]
+    },
+    {
+      "id": "bulk.move",
+      "name": "Change the time of scheduled messages",
+      "method": "PUT",
+      "path": "/sms/1/bulks",
+      "fields": [
+        {"name": "bulk", "label": "Bulk id", "in": "query", "key": "bulkId", "required": true},
+        {"name": "sendAt", "label": "Send at", "in": "body", "required": true, "placeholder": "2026-01-31T12:00:00.000+0000"}
+      ]
+    },
+    {
+      "id": "bulk.state",
+      "name": "Pause, continue or cancel scheduled messages",
+      "method": "PUT",
+      "path": "/sms/1/bulks/status",
+      "fields": [
+        {"name": "bulk", "label": "Bulk id", "in": "query", "key": "bulkId", "required": true},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "required": true,
+          "options": ["PENDING", "PAUSED", "PROCESSING", "CANCELED", "FINISHED", "FAILED"]
+        }
+      ]
+    }
+  ]
+}

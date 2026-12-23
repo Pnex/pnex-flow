@@ -1,0 +1,70 @@
+id: immich
+name: Immich
+info: |-
+  Works with the photos, the videos and the albums of an Immich server.
+
+  Make the API key in "Account settings > API keys".
+spec:
+  url: https://raw.githubusercontent.com/immich-app/immich/v4.0.1/open-api/immich-openapi-specs.json
+  license: "AGPL-3.0, https://github.com/immich-app/immich"
+settings:
+  - {name: server, label: Server, placeholder: "https://photos.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#b9bdf5"
+icon: file.svg
+logins:
+  - {type: header, label: API key, values: {x-api-key: "{token}"}}
+errors: {message: message}
+operations:
+  - asset.upload: POST /assets
+    name: Upload a photo or a video
+    fields: {assetData: File* <file>, file_name: Name of the file @filename (photo.jpg), fileCreatedAt: "Created at (2026-01-31T12:00:00Z)", fileModifiedAt: "Changed at (2026-01-31T12:00:00Z)", isFavorite: Favorite, visibility: Place}
+  - asset.get: GET /assets/{id}
+    name: Get the data of a photo
+    fields: &a {id: Asset id}
+  - asset.download: GET /assets/{id}/original
+    name: Download a photo or a video
+    fields: *a
+    response: binary
+  - asset.thumbnail: GET /assets/{id}/thumbnail
+    name: Download a small image
+    fields: {id: Asset id, size: Size}
+    response: binary
+  - asset.delete: DELETE /assets
+    name: Delete photos
+    info: Without "Now", the photos go to the trash.
+    fields: {ids: 'Asset ids (["4fe388e4-2078-44d7-b36c-39d9dee3a657"])', force: Now}
+  - asset.search: POST /search/metadata
+    name: Search with the data of the photos
+    fields: {originalFileName: Name of the file, type: Type, city: City, country: Country, takenAfter: "Taken after (2026-01-01T00:00:00Z)", takenBefore: Taken before, isFavorite: Favorite, personIds: 'People ids (["4fe388e4-2078-44d7-b36c-39d9dee3a657"])', order: Direction}
+    list: assets.items
+    pagination: &p {next: {cursor: {param: cursor, path: assets.nextCursor}}, sizeParam: size, maxSize: 1000}
+  - asset.search_text: POST /search/smart
+    name: Search with a description
+    info: The server needs the machine learning service. Set a `limit`, because all the photos agree more or less.
+    fields: {query: Description* (dog on a beach), type: Type, city: City, country: Country, takenAfter: "Taken after (2026-01-01T00:00:00Z)", takenBefore: Taken before}
+    list: assets.items
+    pagination: *p
+  - album.list: GET /albums
+    name: List the albums
+    fields: {assetId: Albums that have this asset, isShared: Shared}
+  - album.get: GET /albums/{id}
+    name: Get an album
+    fields: {id: Album id}
+  - album.create: POST /albums
+    name: Create an album
+    fields: {albumName: Name, description: Text, assetIds: 'Asset ids (["4fe388e4-2078-44d7-b36c-39d9dee3a657"])'}
+  - album.add_assets: PUT /albums/{id}/assets
+    name: Add photos to an album
+    fields: &i {id: Album id, ids: 'Asset ids (["4fe388e4-2078-44d7-b36c-39d9dee3a657"])'}
+  - album.remove_assets: DELETE /albums/{id}/assets
+    name: Remove photos from an album
+    fields: *i
+  - person.list: GET /people
+    name: List the people
+    fields: {name: Name, withHidden: Also the hidden ones}
+    list: people
+    pagination: {next: {page: {param: page, start: 1}}, more: hasNextPage, sizeParam: size, maxSize: 1000}
+  - server.statistics: GET /server/statistics
+    name: Get the statistics of the server
