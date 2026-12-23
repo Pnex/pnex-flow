@@ -64,16 +64,16 @@ The two editors open and deploy the same `flows.json`, and one login is for both
 
 ### Speed and memory
 
-Measurements against Node-RED 5.0.10 (Node.js 26), on one core of a laptop (Intel Core Ultra 7 255H), with the default options:
+Measurements against Node-RED 5.0.12 (Node.js 26), on one core of a VM (AMD EPYC 9555P), with the default options:
 
 | | Node-RED | PNeX Flow |
 |---|---|---|
-| HTTP requests per second, 100 connections | 51,100 | **85,600** |
-| CPU time for each request | 19.6 µs | **11.7 µs** |
-| Peak memory during this load | 322 MiB | **20 MiB** |
-| Loop of 100,000 steps in a `function` node | **0.8 ms** | 1.2 ms |
+| HTTP requests per second, 100 connections | 51,100 | **102,300** |
+| CPU time for each request | 19.6 µs | **9.8 µs** |
+| Peak memory during this load | 317 MiB | **18 MiB** |
+| Loop of 100,000 steps in a `function` node | **0.9 ms** | 1.4 ms |
 
-These numbers are the medians of 5 repetitions. There is no measurement on an edge device yet. A script that computes for a long time is slower than in Node-RED, because QuickJS does not compile the code. The [journal record](docs/journal/2026-12-16-benchmark-lot2.md) gives the conditions, the limits and the raw data.
+These numbers are the medians of 5 repetitions. There is no measurement on an edge device yet. A script that computes for a long time is slower than in Node-RED, because QuickJS does not compile the code. The [journal record](docs/journal/2026-12-23-benchmark-5.0.12.md) gives the conditions, the limits and the raw data.
 
 PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by Li Wei. It follows Node-RED upstream, not EdgeLinkd (`docs/architecture/overview.md` D2).
 

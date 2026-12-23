@@ -4,7 +4,7 @@
 |---|---|
 | Lexicon, message path | `overview.md` §2, §3.2 |
 | Build features | `compatibility.md` §3.3 |
-| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md`, `docs/journal/2026-12-16-benchmark-lot2.md` |
+| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md`, `docs/journal/2026-12-16-benchmark-lot2.md`, `docs/journal/2026-12-23-benchmark-5.0.12.md` |
 | Raw results | `bench/results/` |
 
 ## 1. Summary
@@ -169,21 +169,22 @@ flowchart TD
 
 ### 3.6 Main results
 
-Laptop, Intel Core Ultra 7 255H, one core for the runtime. PNeX Flow has its default configuration: one thread.
+VM, AMD EPYC 9555P, one core for the runtime. PNeX Flow has its default configuration: one thread.
 
-| Metric | Node-RED 5.0.10 | PNeX Flow |
+| Metric | Node-RED 5.0.12 | PNeX Flow |
 |---|---|---|
-| HTTP, 100 connections, req/s | 51,100 | 85,600 |
-| CPU µs for each request | 19.6 | 11.7 |
-| CPU µs for each Hop, `change` | 0.80 | 0.33 |
-| CPU µs for each Hop, `switch` | 0.78 | 0.59 |
-| CPU µs for each Hop, `template` | 2.08 | 0.72 |
-| CPU µs for each Hop, `function` with `return msg` | 6.96 | 3.11 |
-| CPU µs for each Hop, `function` with a loop of 100,000 | 762 | **1194** |
-| Peak memory with 100 connections, MiB | 322 | 20 |
-| Memory at rest, 100 `function` Nodes, MiB | 158 | 45 |
+| HTTP, 100 connections, req/s | 51,100 | 102,300 |
+| CPU µs for each request | 19.6 | 9.8 |
+| CPU µs for each Hop, `change` | 1.05 | 0.47 |
+| CPU µs for each Hop, `switch` | 1.04 | 0.77 |
+| CPU µs for each Hop, `template` | 2.83 | 0.80 |
+| CPU µs for each Hop, `function` with `return msg` | 6.92 | 3.91 |
+| CPU µs for each Hop, `function` with a loop of 100,000 | 923 | **1399** |
+| CPU µs for each Hop, Context in `memory` | 1.96 | 1.91 |
+| Peak memory with 100 connections, MiB | 317 | 18 |
+| Memory at rest, 100 `function` Nodes, MiB | 162 | 53 |
 
-These values are the medians of 5 repetitions, or of 3 for the memory at rest. `docs/journal/2026-12-16-benchmark-lot2.md` gives all the results and their limits.
+These values are the medians of 5 repetitions, or of 3 for the memory at rest. `docs/journal/2026-12-23-benchmark-5.0.12.md` gives all the results and their limits.
 
 - PNeX Flow loses when a script computes for a long time: V8 compiles the code, QuickJS does not (D32).
 - With four cores, `--threads 4` gives more req/s, but it uses more CPU for each request than Node-RED. `docs/journal/2026-12-16-benchmark-one-thread.md` gives these preliminary values.
@@ -252,7 +253,8 @@ In this order:
 3. Find why some HTTP connections wait much longer than others with 1000 connections or more. The requests wait in the socket of the runtime.
 4. Study the input queue of `mqtt in`, which has no limit (D27). During S9, the memory increases and the throughput decreases.
 5. Add S11 and S12 to a script.
-6. Do the Run again with four cores, then on the reference device.
+6. Compare the cost of the Context (S8) in two versions of PNeX Flow on one machine. The last Run shows a smaller advantage than before.
+7. Do the Run again with four cores, then on the reference device.
 
 Open choices for the user:
 
