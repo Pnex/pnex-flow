@@ -1,0 +1,67 @@
+id: s3-compatible
+name: S3-compatible storage
+info: |-
+  Stores, reads and lists the objects of a storage that has the API of Amazon S3, for example MinIO or Cloudflare R2.
+
+  Enter the address without the name of the bucket. The bucket is in the path of each request, so the storage must permit "path-style" addresses. The region is the one that the storage documents: `us-east-1` for MinIO, `auto` for Cloudflare R2. The server must have HTTPS. All the values of a list are texts, also the numbers.
+source:
+  - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/s3/service/2006-03-01/s3-2006-03-01.json", license: Apache-2.0}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutObject.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObject.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://developers.cloudflare.com/r2/api/s3/api/", license: "CC BY 4.0, https://github.com/cloudflare/cloudflare-docs/blob/production/LICENSE"}
+settings:
+  - {name: server, label: Address, placeholder: "https://minio.example.com", server: true}
+  - {name: region, label: Region, default: us-east-1}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: aws, label: Secret key, userLabel: Access key, service: s3, region: "{region}"}
+errors: {message: Message}
+operations:
+  - bucket.list: GET /
+    name: List the buckets
+    response: xml
+    result: Buckets.Bucket
+    pagination: {next: {cursor: {param: continuation-token, path: ContinuationToken}}, sizeParam: max-buckets, maxSize: 1000, omitsEmpty: true}
+  - object.list: GET /{bucket}
+    name: List the objects of a bucket
+    query: {list-type: "2"}
+    fields: {bucket: &b Bucket, prefix: Start of the key (photos/), start-after: After this key}
+    response: xml
+    result: Contents
+    pagination: &p {next: {cursor: {param: continuation-token, path: NextContinuationToken}}, sizeParam: max-keys, maxSize: 1000, omitsEmpty: true}
+  - folder.list: GET /{bucket}
+    name: List the folders of a bucket
+    info: A folder is the part of the keys before a "/". Each result has it in "Prefix".
+    query: {list-type: "2", delimiter: /}
+    fields: {bucket: *b, prefix: In the folder (photos/)}
+    response: xml
+    result: CommonPrefixes
+    pagination: *p
+  - object.get: GET /{bucket}/{key}
+    name: Download an object
+    info: The result is a buffer.
+    fields: {bucket: *b, key: &k {label: Key, slashes: true, placeholder: photos/cat.jpg}, versionId: Version id, Range: "Part @header (bytes=0-1023)"}
+    response: binary
+  - object.put: PUT /{bucket}/{key}
+    name: Upload an object
+    info: An object with the same key is replaced. The file must fit in the memory.
+    fields: {bucket: *b, key: *k, file: File* <file> @content, Content-Type: "Content type @header (image/jpeg)", Cache-Control: "Cache control @header (max-age=3600)"}
+    response: xml
+  - object.copy: PUT /{bucket}/{key}
+    name: Copy an object
+    info: The source is the bucket, "/" and the key. Encode its special characters as in a URL, for example "%20" for a space.
+    bodyType: none
+    fields: {bucket: Bucket of the copy, key: {label: Key of the copy, slashes: true}, x-amz-copy-source: {label: Source, name: source, in: header, required: true, placeholder: my-bucket/photos/cat.jpg}}
+    response: xml
+    result: ETag
+  - object.delete: DELETE /{bucket}/{key}
+    name: Delete an object
+    fields: {bucket: *b, key: *k, versionId: {label: Version id, in: query}}
+    response: xml

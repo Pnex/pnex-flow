@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "id": "google-ads",
+  "name": "Google Ads",
+  "info": "Reads the reports of Google Ads and changes the campaigns, the ad groups and the conversions.\n\nMake an OAuth2 client in the Google Cloud console and enable the Google Ads API. The developer token comes from the \"API Center\" of your manager account. A customer id has digits only, without \"-\". If you use a manager account, enter its id in each Operation.",
+  "source": [
+    {
+      "url": "https://googleads.googleapis.com/$discovery/rest?version=v24",
+      "license": "Google Terms of Service, https://developers.google.com/terms/"
+    },
+    {
+      "url": "https://developers.google.com/google-ads/api/rest/auth",
+      "license": "Google Terms of Service, https://developers.google.com/terms/"
+    }
+  ],
+  "hosts": ["googleads.googleapis.com", "oauth2.googleapis.com", "accounts.google.com"],
+  "baseUrl": "https://googleads.googleapis.com/v24",
+  "color": "#a9c8f5",
+  "icon": "white-globe.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/adwords"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true,
+      "extraLabel": "Developer token",
+      "headers": {"developer-token": "{extra}"}
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "customer.list",
+      "name": "List the customers of the login",
+      "method": "GET",
+      "path": "/customers:listAccessibleCustomers",
+      "fields": [],
+      "result": "resourceNames"
+    },
+    {
+      "id": "report.query",
+      "name": "Run a query",
+      "method": "POST",
+      "path": "/customers/{customer}/googleAds:search",
+      "info": "The query uses the Google Ads Query Language.",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "body",
+          "required": true,
+          "placeholder": "SELECT campaign.id, campaign.name, metrics.clicks FROM campaign WHERE segments.date DURING LAST_7_DAYS"
+        }
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "omitsEmpty": true}
+    },
+    {
+      "id": "campaign.change",
+      "name": "Create, change or remove campaigns",
+      "method": "POST",
+      "path": "/customers/{customer}/campaigns:mutate",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "operations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"update\":{\"resourceName\":\"customers/123/campaigns/456\",\"status\":\"PAUSED\"},\"updateMask\":\"status\"}]"
+        },
+        {"name": "partialFailure", "label": "Accept the good changes if one is bad", "in": "body", "type": "boolean"},
+        {"name": "validateOnly", "label": "Only check the changes", "in": "body", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "budget.change",
+      "name": "Create, change or remove budgets",
+      "method": "POST",
+      "path": "/customers/{customer}/campaignBudgets:mutate",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "operations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"create\":{\"name\":\"Winter\",\"amountMicros\":\"5000000\"}}]"
+        },
+        {"name": "partialFailure", "label": "Accept the good changes if one is bad", "in": "body", "type": "boolean"},
+        {"name": "validateOnly", "label": "Only check the changes", "in": "body", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "adGroup.change",
+      "name": "Create, change or remove ad groups",
+      "method": "POST",
+      "path": "/customers/{customer}/adGroups:mutate",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "operations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"update\":{\"resourceName\":\"customers/123/adGroups/456\",\"status\":\"PAUSED\"},\"updateMask\":\"status\"}]"
+        },
+        {"name": "partialFailure", "label": "Accept the good changes if one is bad", "in": "body", "type": "boolean"},
+        {"name": "validateOnly", "label": "Only check the changes", "in": "body", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "ad.change",
+      "name": "Create, change or remove ads",
+      "method": "POST",
+      "path": "/customers/{customer}/adGroupAds:mutate",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "operations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"update\":{\"resourceName\":\"customers/123/adGroupAds/456~789\",\"status\":\"PAUSED\"},\"updateMask\":\"status\"}]"
+        },
+        {"name": "partialFailure", "label": "Accept the good changes if one is bad", "in": "body", "type": "boolean"},
+        {"name": "validateOnly", "label": "Only check the changes", "in": "body", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "keyword.change",
+      "name": "Create, change or remove keywords",
+      "method": "POST",
+      "path": "/customers/{customer}/adGroupCriteria:mutate",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "operations",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"remove\":\"customers/123/adGroupCriteria/456~789\"}]"
+        },
+        {"name": "partialFailure", "label": "Accept the good changes if one is bad", "in": "body", "type": "boolean"},
+        {"name": "validateOnly", "label": "Only check the changes", "in": "body", "type": "boolean"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "conversion.upload",
+      "name": "Upload conversions of clicks",
+      "method": "POST",
+      "path": "/customers/{customer}:uploadClickConversions",
+      "fields": [
+        {"name": "customer", "label": "Customer id", "in": "path", "required": true, "placeholder": "1234567890"},
+        {"name": "manager", "label": "Manager id", "in": "headers", "key": "login-customer-id"},
+        {
+          "name": "conversions",
+          "label": "Conversions",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"gclid\":\"abc\",\"conversionAction\":\"customers/123/conversionActions/456\",\"conversionDateTime\":\"2026-01-31 14:00:00+01:00\",\"conversionValue\":10,\"currencyCode\":\"EUR\"}]"
+        }
+      ],
+      "body": {"partialFailure": true}
+    }
+  ]
+}

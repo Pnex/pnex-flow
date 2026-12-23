@@ -1,0 +1,55 @@
+id: docker-hub
+name: Docker Hub
+info: |-
+  Works with the repositories, the tags, the members and the teams of Docker Hub.
+
+  Enter your Docker ID and a personal access token. For an organization, enter its name and an organization access token. The runtime gets a token with a short life from them.
+spec:
+  - {url: "https://docs.docker.com/reference/api/hub/latest.yaml", license: "Apache-2.0, https://github.com/docker/docs/blob/main/LICENSE"}
+hosts: [hub.docker.com]
+baseUrl: https://hub.docker.com
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: session, label: Access token, userLabel: Docker ID, url: "https://hub.docker.com/v2/auth/token", body: {identifier: "{user}", secret: "{token}"}, token: access_token, values: {Authorization: "Bearer {token}"}}
+errors: {message: message}
+pagination: {next: {url: next}, sizeParam: page_size, maxSize: 100}
+operations:
+  - repository.list: GET /v2/namespaces/{namespace}/repositories
+    name: List the repositories
+    fields: {namespace: &n Namespace (my-org), name: Part of the name, ordering: Sort by}
+    list: results
+  - repository.get: GET /v2/namespaces/{namespace}/repositories/{repository}
+    name: Get a repository
+    fields: {namespace: *n, repository: &r Repository}
+  - tag.list: GET /v2/namespaces/{namespace}/repositories/{repository}/tags
+    name: List the tags of a repository
+    fields: {namespace: *n, repository: *r}
+    list: results
+  - tag.get: GET /v2/namespaces/{namespace}/repositories/{repository}/tags/{tag}
+    name: Get a tag
+    fields: {namespace: *n, repository: *r, tag: Tag (latest)}
+  - member.list: GET /v2/orgs/{org_name}/members
+    name: List the members of an organization
+    fields: {org_name: &o {label: Organization, name: organization}, search: Text to find, role: Role}
+    list: results
+  - team.list: GET /v2/orgs/{org_name}/groups
+    name: List the teams of an organization
+    fields: {org_name: *o, search: Text to find}
+    list: results
+  - team.create: POST /v2/orgs/{org_name}/groups
+    name: Create a team
+    fields: {org_name: *o, name: Name, description: Description}
+  - team.members: GET /v2/orgs/{org_name}/groups/{group_name}/members
+    name: List the members of a team
+    fields: {org_name: *o, group_name: &g {label: Team, name: team}, search: Text to find}
+    list: results
+  - team.addMember: POST /v2/orgs/{org_name}/groups/{group_name}/members
+    name: Add a member to a team
+    fields: {org_name: *o, group_name: *g, member: Docker ID or email}
+  - team.removeMember: DELETE /v2/orgs/{org_name}/groups/{group_name}/members/{username}
+    name: Remove a member from a team
+    fields: {org_name: *o, group_name: *g, username: Docker ID}
+  - token.list: GET /v2/access-tokens
+    name: List the personal access tokens
+    list: results

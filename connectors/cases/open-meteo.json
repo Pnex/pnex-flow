@@ -1,0 +1,139 @@
+[
+  {
+    "operation": "forecast.get",
+    "fields": {
+      "latitude": {"type": "str", "value": "latitude é&1"},
+      "longitude": {"type": "str", "value": "longitude é&1"},
+      "current": {"type": "str", "value": "current é&1"},
+      "hourly": {"type": "str", "value": "hourly é&1"},
+      "daily": {"type": "str", "value": "daily é&1"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "forecast_days": {"type": "num", "value": "7"},
+      "past_days": {"type": "num", "value": "7"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "temperature_unit": {"type": "str", "value": "celsius"},
+      "wind_speed_unit": {"type": "str", "value": "kmh"},
+      "precipitation_unit": {"type": "str", "value": "mm"},
+      "timeformat": {"type": "str", "value": "iso8601"},
+      "models": {"type": "str", "value": "models é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/forecast",
+    "query": [
+      ["latitude", "latitude é&1"],
+      ["longitude", "longitude é&1"],
+      ["current", "current é&1"],
+      ["hourly", "hourly é&1"],
+      ["daily", "daily é&1"],
+      ["timezone", "timezone é&1"],
+      ["forecast_days", "7"],
+      ["past_days", "7"],
+      ["start_date", "start_date é&1"],
+      ["end_date", "end_date é&1"],
+      ["temperature_unit", "celsius"],
+      ["wind_speed_unit", "kmh"],
+      ["precipitation_unit", "mm"],
+      ["timeformat", "iso8601"],
+      ["models", "models é&1"]
+    ]
+  },
+  {
+    "operation": "history.get",
+    "fields": {
+      "latitude": {"type": "str", "value": "latitude é&1"},
+      "longitude": {"type": "str", "value": "longitude é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "hourly": {"type": "str", "value": "hourly é&1"},
+      "daily": {"type": "str", "value": "daily é&1"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "temperature_unit": {"type": "str", "value": "celsius"},
+      "wind_speed_unit": {"type": "str", "value": "kmh"},
+      "precipitation_unit": {"type": "str", "value": "mm"}
+    },
+    "method": "GET",
+    "path": "/v1/archive",
+    "query": [
+      ["latitude", "latitude é&1"],
+      ["longitude", "longitude é&1"],
+      ["start_date", "start_date é&1"],
+      ["end_date", "end_date é&1"],
+      ["hourly", "hourly é&1"],
+      ["daily", "daily é&1"],
+      ["timezone", "timezone é&1"],
+      ["temperature_unit", "celsius"],
+      ["wind_speed_unit", "kmh"],
+      ["precipitation_unit", "mm"]
+    ]
+  },
+  {
+    "operation": "air.get",
+    "fields": {
+      "latitude": {"type": "str", "value": "latitude é&1"},
+      "longitude": {"type": "str", "value": "longitude é&1"},
+      "current": {"type": "str", "value": "current é&1"},
+      "hourly": {"type": "str", "value": "hourly é&1"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "forecast_days": {"type": "num", "value": "7"},
+      "past_days": {"type": "num", "value": "7"},
+      "domains": {"type": "str", "value": "auto"}
+    },
+    "method": "GET",
+    "path": "/v1/air-quality",
+    "query": [
+      ["latitude", "latitude é&1"],
+      ["longitude", "longitude é&1"],
+      ["current", "current é&1"],
+      ["hourly", "hourly é&1"],
+      ["timezone", "timezone é&1"],
+      ["forecast_days", "7"],
+      ["past_days", "7"],
+      ["domains", "auto"]
+    ]
+  },
+  {
+    "operation": "marine.get",
+    "fields": {
+      "latitude": {"type": "str", "value": "latitude é&1"},
+      "longitude": {"type": "str", "value": "longitude é&1"},
+      "current": {"type": "str", "value": "current é&1"},
+      "hourly": {"type": "str", "value": "hourly é&1"},
+      "daily": {"type": "str", "value": "daily é&1"},
+      "timezone": {"type": "str", "value": "timezone é&1"},
+      "forecast_days": {"type": "num", "value": "7"},
+      "length_unit": {"type": "str", "value": "metric"}
+    },
+    "method": "GET",
+    "path": "/v1/marine",
+    "query": [
+      ["latitude", "latitude é&1"],
+      ["longitude", "longitude é&1"],
+      ["current", "current é&1"],
+      ["hourly", "hourly é&1"],
+      ["daily", "daily é&1"],
+      ["timezone", "timezone é&1"],
+      ["forecast_days", "7"],
+      ["length_unit", "metric"]
+    ]
+  },
+  {
+    "operation": "elevation.get",
+    "fields": {"latitude": {"type": "str", "value": "latitude é&1"}, "longitude": {"type": "str", "value": "longitude é&1"}},
+    "method": "GET",
+    "path": "/v1/elevation",
+    "query": [["latitude", "latitude é&1"], ["longitude", "longitude é&1"]]
+  },
+  {
+    "operation": "place.search",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "count": {"type": "num", "value": "7"},
+      "language": {"type": "str", "value": "language é&1"},
+      "countryCode": {"type": "str", "value": "countryCode é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/search",
+    "query": [["name", "name é&1"], ["count", "7"], ["language", "language é&1"], ["countryCode", "countryCode é&1"]]
+  }
+]

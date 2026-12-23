@@ -1,0 +1,40 @@
+id: nominatim
+name: Nominatim
+info: |-
+  Finds the place of an address, and the address of a place, with a Nominatim server and the data of OpenStreetMap.
+
+  Use a server of your own, or the one of a provider. The usage policy of the public server `nominatim.openstreetmap.org` does not permit a use from a low-code tool, so do not enter its address. The data have the license ODbL: show "© OpenStreetMap contributors" with the results.
+source:
+  - {url: "https://nominatim.org/release-docs/latest/api/Search/", license: "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"}
+  - {url: "https://nominatim.org/release-docs/latest/api/Reverse/", license: "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"}
+  - {url: "https://nominatim.org/release-docs/latest/api/Lookup/", license: "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"}
+  - {url: "https://nominatim.org/release-docs/latest/api/Status/", license: "GPL-3.0 (names only), https://github.com/osm-search/Nominatim/blob/master/COPYING"}
+  - {url: "https://operations.osmfoundation.org/policies/nominatim/", license: "OSMF Terms of Use, https://osmfoundation.org/wiki/Terms_of_Use"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://nominatim.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#c8e6c0"
+icon: white-globe.svg
+logins:
+  - {type: none, label: No login}
+operations:
+  - place.search: GET /search
+    name: Find an address
+    query: {format: jsonv2}
+    fields: {q: {label: Address, name: query, required: true, placeholder: "10 Downing Street, London"}, limit: {label: "Maximum number (10)", name: count, type: number}, countrycodes: "Countries (fr,be)", addressdetails: &a {label: With the parts of the address, name: details, options: ["0", "1"]}, accept-language: &l {label: Languages, name: language, placeholder: "fr,en"}, viewbox: "Area (x1,y1,x2,y2)", bounded: {label: Only in the area, options: ["0", "1"]}, layer: "Layers (address,poi)"}
+  - place.searchParts: GET /search
+    name: Find an address from its parts
+    query: {format: jsonv2}
+    fields: {street: House number and street, city: City, county: County, state: State, country: Country, postalcode: Postal code, limit: {label: "Maximum number (10)", name: count, type: number}, addressdetails: *a, accept-language: *l}
+  - place.reverse: GET /reverse
+    name: Find the address of a place
+    query: {format: jsonv2}
+    fields: {lat: "Latitude* <number> (48.8584)", lon: "Longitude* <number> (2.2945)", zoom: "Level of detail, 3 to 18 <number>", accept-language: *l, layer: "Layers (address,poi)"}
+  - place.lookup: GET /lookup
+    name: Get objects of OpenStreetMap by their ids
+    query: {format: jsonv2}
+    fields: {osm_ids: "Ids* (R146656,W50637691)", addressdetails: *a, accept-language: *l}
+  - server.status: GET /status
+    name: Get the state of the server
+    query: {format: json}

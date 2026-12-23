@@ -1,0 +1,47 @@
+id: open-meteo
+name: Open-Meteo
+info: |-
+  Gets weather forecasts, past weather, the quality of the air and the places of Open-Meteo. It needs no login.
+
+  The free service is for non-commercial use, with less than 10,000 requests in one day. The data have the license CC BY 4.0: give a link to Open-Meteo where you show them.
+spec:
+  - {url: "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/forecast.yml", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", server: "https://api.open-meteo.com"}
+  - {url: "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/historical-weather.yml", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", server: "https://archive-api.open-meteo.com"}
+  - {url: "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/air-quality.yml", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", server: "https://air-quality-api.open-meteo.com"}
+  - {url: "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/marine.yml", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", server: "https://marine-api.open-meteo.com"}
+  - {url: "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/elevation.yml", license: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/", server: "https://api.open-meteo.com"}
+source:
+  - {url: "https://open-meteo.com/en/docs/geocoding-api", license: "CC BY 4.0, https://open-meteo.com/en/license"}
+  - {url: "https://open-meteo.com/en/terms", license: "Open-Meteo Terms, https://open-meteo.com/en/terms"}
+hosts: [api.open-meteo.com, archive-api.open-meteo.com, air-quality-api.open-meteo.com, marine-api.open-meteo.com, geocoding-api.open-meteo.com]
+baseUrl: https://api.open-meteo.com
+color: "#a9c8f5"
+icon: white-globe.svg
+logins:
+  - {type: none, label: No login}
+errors: {message: reason}
+operations:
+  - forecast.get: GET /v1/forecast
+    name: Get a weather forecast
+    fields: &f {latitude: "Latitude (48.85)", longitude: "Longitude (2.35)", current: "Values for now (temperature_2m,wind_speed_10m)", hourly: "Values for each hour (temperature_2m,rain)", daily: "Values for each day (temperature_2m_max,precipitation_sum)", timezone: Time zone (Europe/Paris), forecast_days: Days of forecast, past_days: Days before today, start_date: "From the day (2026-01-31)", end_date: Until the day, temperature_unit: Unit of temperature, wind_speed_unit: Unit of wind speed, precipitation_unit: Unit of rain, timeformat: Format of the times, models: Models}
+  - history.get: GET /v1/archive
+    name: Get the past weather
+    baseUrl: https://archive-api.open-meteo.com
+    fields: {latitude: "Latitude (48.85)", longitude: "Longitude (2.35)", start_date: "From the day (2025-01-01)", end_date: "Until the day (2025-01-31)", hourly: "Values for each hour (temperature_2m)", daily: "Values for each day (temperature_2m_mean)", timezone: Time zone (Europe/Paris), temperature_unit: Unit of temperature, wind_speed_unit: Unit of wind speed, precipitation_unit: Unit of rain}
+  - air.get: GET /v1/air-quality
+    name: Get the quality of the air
+    baseUrl: https://air-quality-api.open-meteo.com
+    fields: {latitude: "Latitude (48.85)", longitude: "Longitude (2.35)", current: "Values for now (european_aqi,pm10)", hourly: "Values for each hour (pm2_5,ozone)", timezone: Time zone (Europe/Paris), forecast_days: Days of forecast, past_days: Days before today, domains: Region of the model}
+  - marine.get: GET /v1/marine
+    name: Get a forecast of the sea
+    baseUrl: https://marine-api.open-meteo.com
+    fields: {latitude: "Latitude (47.5)", longitude: "Longitude (-3.1)", current: "Values for now (wave_height)", hourly: "Values for each hour (wave_height,wave_period)", daily: "Values for each day (wave_height_max)", timezone: Time zone (Europe/Paris), forecast_days: Days of forecast, length_unit: Unit of length}
+  - elevation.get: GET /v1/elevation
+    name: Get the elevation of a place
+    fields: {latitude: "Latitude (48.85)", longitude: "Longitude (2.35)"}
+    result: elevation
+  - place.search: docs:GET /v1/search
+    name: Search a place
+    info: The places are in "results". If there is no place with this name, the result does not have this property.
+    baseUrl: https://geocoding-api.open-meteo.com
+    fields: {name: "Name or postal code* (Paris, France)", count: Maximum number <number> (10), language: Language (fr), countryCode: Country (FR)}

@@ -1,0 +1,107 @@
+id: bluesky
+name: Bluesky
+info: |-
+  Publishes and reads posts on Bluesky, or on another server of the AT Protocol.
+
+  Make an app password in `Settings`, `Privacy and security`. The user is your handle, for example `ann.bsky.social`. The runtime opens a session with it. Bluesky permits 300 sessions in 24 hours.
+source:
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/server/createSession.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/createRecord.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/deleteRecord.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/listRecords.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/uploadBlob.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/identity/resolveHandle.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/post.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getTimeline.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getPostThread.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getLikes.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/searchPosts.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/actor/getProfile.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/actor/searchActors.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/notification/listNotifications.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/notification/updateSeen.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons-overrides/app/bsky/graph/getFollowers.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons-overrides/app/bsky/graph/getFollows.json", license: "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"}
+  - {url: "https://docs.bsky.app/docs/advanced-guides/posts", license: "CC BY 4.0, https://github.com/bluesky-social/bsky-docs/blob/main/LICENSE-CC-BY.txt"}
+  - {url: "https://docs.bsky.app/docs/advanced-guides/rate-limits", license: "CC BY 4.0, https://github.com/bluesky-social/bsky-docs/blob/main/LICENSE-CC-BY.txt"}
+settings:
+  - {name: server, label: Server (PDS), default: "https://bsky.social", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/xrpc"
+color: "#a9c8f5"
+icon: white-globe.svg
+logins:
+  - {type: session, label: App password, userLabel: Handle or email, url: "{server}/xrpc/com.atproto.server.createSession", body: {identifier: "{user}", password: "{token}"}, token: accessJwt, values: {Authorization: "Bearer {token}"}}
+errors: {message: message}
+pagination: {next: {cursor: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 100}
+operations:
+  - post.create: POST /com.atproto.repo.createRecord
+    name: Publish a post
+    info: The maximum is 300 characters. A link or a mention in the text needs "facets". For an image, use "Upload a file" first, then give its result in "embed".
+    fields: &p {repo: &r "Your handle* (ann.bsky.social)", record.text: Text*, record.createdAt: "Time* (2026-01-31T14:00:00.000Z)", record.langs: 'Languages <json> (["en"])', record.facets: 'Links and mentions <json> ([{"index":{"byteStart":0,"byteEnd":4},"features":[{"$type":"app.bsky.richtext.facet#link","uri":"https://example.com"}]}])', record.embed: 'Attachment <json> ({"$type":"app.bsky.embed.images","images":[{"alt":"A cat","image":{}}]})', record.reply: 'Answer to <json> ({"root":{"uri":"at://...","cid":"..."},"parent":{"uri":"at://...","cid":"..."}})'}
+    body: {collection: app.bsky.feed.post, record: {$type: app.bsky.feed.post}}
+  - post.like: POST /com.atproto.repo.createRecord
+    name: Like a post
+    fields: &l {repo: *r, record.subject.uri: "URI of the post* (at://did:plc:abc/app.bsky.feed.post/3k)", record.subject.cid: CID of the post*, record.createdAt: "Time* (2026-01-31T14:00:00.000Z)"}
+    body: {collection: app.bsky.feed.like, record: {$type: app.bsky.feed.like}}
+  - post.repost: POST /com.atproto.repo.createRecord
+    name: Repost a post
+    fields: *l
+    body: {collection: app.bsky.feed.repost, record: {$type: app.bsky.feed.repost}}
+  - record.delete: POST /com.atproto.repo.deleteRecord
+    name: Delete a post, a like or another record
+    info: The key is the last part of the URI.
+    fields: {repo: *r, collection: &c "Collection* (app.bsky.feed.post)", rkey: {label: Key, name: key, required: true}}
+  - record.list: GET /com.atproto.repo.listRecords
+    name: List the records of a user
+    fields: {repo: "Handle or DID*", collection: *c, reverse: The oldest first <boolean>}
+    list: records
+  - file.upload: POST /com.atproto.repo.uploadBlob
+    name: Upload a file
+    fields: {file: File* <file> @content, Content-Type: {label: Content type, in: header, required: true, placeholder: image/jpeg}}
+    result: blob
+  - timeline.get: GET /app.bsky.feed.getTimeline
+    name: Read your timeline
+    list: feed
+  - post.list: GET /app.bsky.feed.getAuthorFeed
+    name: List the posts of a user
+    fields: {actor: &a Handle or DID*, filter: {label: Filter, options: [posts_with_replies, posts_and_replies_only, posts_no_replies, posts_with_media, posts_and_author_threads, posts_with_video]}}
+    list: feed
+  - post.search: GET /app.bsky.feed.searchPosts
+    name: Search the posts
+    fields: {q: {label: Text to find, name: query, required: true}, sort: {label: Sort by, options: [top, latest]}, since: "After (2026-01-31T00:00:00Z)", until: Before, author: Author, lang: Language (en), domain: Domain of a link}
+    list: posts
+  - post.thread: GET /app.bsky.feed.getPostThread
+    name: Get a post and its answers
+    fields: {uri: URI of the post*, depth: Levels of answers <number>}
+    result: thread
+  - post.likes: GET /app.bsky.feed.getLikes
+    name: List the likes of a post
+    fields: {uri: URI of the post*}
+    list: likes
+  - profile.get: GET /app.bsky.actor.getProfile
+    name: Get a profile
+    fields: {actor: *a}
+  - profile.search: GET /app.bsky.actor.searchActors
+    name: Search the profiles
+    fields: {q: {label: Text to find, name: query}}
+    list: actors
+  - follower.list: GET /app.bsky.graph.getFollowers
+    name: List the followers of a user
+    fields: {actor: *a}
+    list: followers
+  - following.list: GET /app.bsky.graph.getFollows
+    name: List the users that a user follows
+    fields: {actor: *a}
+    list: follows
+  - notification.list: GET /app.bsky.notification.listNotifications
+    name: List the notifications
+    list: notifications
+  - notification.seen: POST /app.bsky.notification.updateSeen
+    name: Mark the notifications as read
+    fields: {seenAt: {label: Until, required: true, placeholder: "2026-01-31T14:00:00.000Z"}}
+  - handle.resolve: GET /com.atproto.identity.resolveHandle
+    name: Get the DID of a handle
+    fields: {handle: Handle*}
+    result: did

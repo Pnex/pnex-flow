@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "azure-blob",
+  "name": "Azure Blob Storage",
+  "info": "Stores, reads and lists the files of an Azure storage account.\n\nMake an application with a client secret in Microsoft Entra ID. Then give it the role `Storage Blob Data Contributor` on the storage account. All the values of a list are texts, also the numbers.",
+  "source": [
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/authorize-with-azure-active-directory",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/versioning-for-the-azure-storage-services",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/list-containers2",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/create-container",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/delete-container",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/list-blobs",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/get-blob",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/put-blob",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/delete-blob",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/copy-blob",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/rest/api/storageservices/set-blob-tier",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "hosts": ["{account}.blob.core.windows.net", "login.microsoftonline.com"],
+  "baseUrl": "https://{account}.blob.core.windows.net",
+  "settings": [
+    {"name": "tenant", "label": "Tenant id", "placeholder": "00000000-0000-0000-0000-000000000000"},
+    {"name": "account", "label": "Storage account", "placeholder": "examplestorage"}
+  ],
+  "headers": {"x-ms-version": "2023-11-03", "x-ms-date": "{date}"},
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "Client id and secret",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["https://storage.azure.com/.default"]
+    }
+  ],
+  "errors": {"message": "Message"},
+  "operations": [
+    {
+      "id": "container.list",
+      "name": "List the containers",
+      "method": "GET",
+      "path": "/",
+      "fields": [{"name": "prefix", "label": "Start of the name", "in": "query"}],
+      "query": {"comp": "list"},
+      "result": "Containers.Container",
+      "pagination": {"next": {"cursor": {"param": "marker", "path": "NextMarker"}}, "sizeParam": "maxresults", "maxSize": 5000, "omitsEmpty": true},
+      "response": "xml"
+    },
+    {
+      "id": "container.create",
+      "name": "Create a container",
+      "method": "PUT",
+      "path": "/{container}",
+      "fields": [{"name": "container", "label": "Container", "in": "path", "required": true}],
+      "query": {"restype": "container"},
+      "bodyType": "none",
+      "response": "text"
+    },
+    {
+      "id": "container.delete",
+      "name": "Delete a container and its files",
+      "method": "DELETE",
+      "path": "/{container}",
+      "fields": [{"name": "container", "label": "Container", "in": "path", "required": true}],
+      "query": {"restype": "container"},
+      "response": "text"
+    },
+    {
+      "id": "file.list",
+      "name": "List the files",
+      "method": "GET",
+      "path": "/{container}",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "prefix", "label": "Start of the name", "in": "query", "placeholder": "reports/"}
+      ],
+      "query": {"restype": "container", "comp": "list"},
+      "result": "Blobs.Blob",
+      "pagination": {"next": {"cursor": {"param": "marker", "path": "NextMarker"}}, "sizeParam": "maxresults", "maxSize": 5000, "omitsEmpty": true},
+      "response": "xml"
+    },
+    {
+      "id": "file.get",
+      "name": "Read a file",
+      "method": "GET",
+      "path": "/{container}/{file}",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "file", "label": "Name of the file", "in": "path", "required": true, "placeholder": "reports/2026.pdf", "slashes": true}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.put",
+      "name": "Write a file",
+      "method": "PUT",
+      "path": "/{container}/{file}",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "file", "label": "Name of the file", "in": "path", "required": true, "placeholder": "reports/2026.pdf", "slashes": true},
+        {"name": "data", "label": "Content", "in": "content", "type": "file", "required": true},
+        {"name": "Content_Type", "label": "Content type", "in": "headers", "key": "Content-Type", "placeholder": "application/pdf"},
+        {"name": "tier", "label": "Tier", "in": "headers", "key": "x-ms-access-tier", "options": ["Hot", "Cool", "Cold", "Archive"]}
+      ],
+      "headers": {"x-ms-blob-type": "BlockBlob"},
+      "response": "text"
+    },
+    {
+      "id": "file.copy",
+      "name": "Copy a file",
+      "method": "PUT",
+      "path": "/{container}/{file}",
+      "info": "The source is the full address of a file in the same storage account, or of a public file. A large copy continues after the response.",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "file", "label": "Name of the file", "in": "path", "required": true, "placeholder": "reports/2026.pdf", "slashes": true},
+        {
+          "name": "source",
+          "label": "Source",
+          "in": "headers",
+          "key": "x-ms-copy-source",
+          "required": true,
+          "placeholder": "https://examplestorage.blob.core.windows.net/reports/2025.pdf"
+        }
+      ],
+      "bodyType": "none",
+      "response": "text"
+    },
+    {
+      "id": "file.tier",
+      "name": "Change the tier of a file",
+      "method": "PUT",
+      "path": "/{container}/{file}",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "file", "label": "Name of the file", "in": "path", "required": true, "placeholder": "reports/2026.pdf", "slashes": true},
+        {
+          "name": "tier",
+          "label": "Tier",
+          "in": "headers",
+          "key": "x-ms-access-tier",
+          "required": true,
+          "options": ["Hot", "Cool", "Cold", "Archive"]
+        }
+      ],
+      "query": {"comp": "tier"},
+      "bodyType": "none",
+      "response": "text"
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file",
+      "method": "DELETE",
+      "path": "/{container}/{file}",
+      "fields": [
+        {"name": "container", "label": "Container", "in": "path", "required": true},
+        {"name": "file", "label": "Name of the file", "in": "path", "required": true, "placeholder": "reports/2026.pdf", "slashes": true},
+        {"name": "snapshots", "label": "Snapshots", "in": "headers", "key": "x-ms-delete-snapshots", "options": ["include", "only"]}
+      ],
+      "response": "text"
+    }
+  ]
+}

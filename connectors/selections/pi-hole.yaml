@@ -1,0 +1,88 @@
+id: pi-hole
+name: Pi-hole
+info: |-
+  Reads the statistics of a Pi-hole server (version 6), starts and stops its filter, and changes its domains, lists, groups and clients.
+
+  Make an application password in `Settings`, `Web interface / API`. The runtime opens one session with it. A change of the domains or lists can need the setting `webserver.api.app_sudo`. The server must have HTTPS with a certificate that the runtime can check.
+spec:
+  - {url: "https://raw.githubusercontent.com/pi-hole/FTL/master/src/api/docs/content/specs/main.yaml", license: "EUPL-1.2, https://github.com/pi-hole/FTL/blob/master/LICENSE", files: true, server: /api}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://pi.hole.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#f3b6b6"
+icon: white-globe.svg
+logins:
+  - {type: session, label: Application password, url: "{server}/api/auth", body: {password: "{token}"}, token: session.sid, values: {X-FTL-SID: "{token}"}}
+errors: {message: error.message}
+operations:
+  - summary.get: GET /stats/summary
+    name: Get the statistics
+  - domain.top: GET /stats/top_domains
+    name: List the domains with the most queries
+    fields: {blocked: Only the blocked ones, count: Maximum number}
+    result: domains
+  - client.top: GET /stats/top_clients
+    name: List the clients with the most queries
+    fields: {blocked: Only the blocked queries, count: Maximum number}
+    result: clients
+  - query.list: GET /queries
+    name: List the queries
+    info: The times are Unix times in seconds. "length" is the number of the results.
+    fields: {from: From, until: Until, length: Length, domain: Domain, client_ip: Address of the client, client_name: Name of the client, type: Type (AAAA), status: Status, disk: Read the long-term database}
+    result: queries
+  - blocking.get: GET /dns/blocking
+    name: Get the state of the filter
+  - blocking.set: POST /dns/blocking
+    name: Start or stop the filter
+    info: With a time in seconds, the filter goes back to its state after this time.
+    fields: {blocking: "Filter the domains*", timer: Time in seconds}
+  - domain.list: GET /domains/{type}/{kind}
+    name: List the domains
+    fields: {type: &t List, kind: &k Kind}
+    result: domains
+  - domain.add: POST /domains/{type}/{kind}
+    name: Add a domain
+    fields: {type: *t, kind: *k, domain: "Domain or expression* <string> (ads.example.com)", comment: Comment, groups: "Group ids ([0])", enabled: Active}
+  - domain.delete: DELETE /domains/{type}/{kind}/{domain}
+    name: Remove a domain
+    fields: {type: *t, kind: *k, domain: Domain or expression}
+  - domain.search: GET /search/{domain}
+    name: Look for a domain in the lists
+    fields: {domain: Domain (doubleclick.net), partial: Also a part of the name, N: {label: Maximum number, name: count}}
+    result: search
+  - list.list: GET /lists
+    name: List the subscribed lists
+    fields: {type: Type}
+    result: lists
+  - list.add: POST /lists
+    name: Subscribe to a list
+    info: The list works after "Update the lists".
+    fields: {type: Type, address: "Address* <string> (https://example.com/hosts.txt)", comment: Comment, groups: "Group ids ([0])", enabled: Active}
+  - list.delete: DELETE /lists/{list}
+    name: Remove a list
+    fields: {list: Address of the list, type: Type}
+  - list.update: POST /action/gravity
+    name: Update the lists
+    info: The result is the text of the log. The update can take more than one minute, and the Executor then gives a timeout.
+    response: text
+  - group.list: GET /groups
+    name: List the groups
+    result: groups
+  - client.list: GET /clients
+    name: List the clients
+    result: clients
+  - client.add: POST /clients
+    name: Add a client
+    fields: {client: "Address, MAC or host name* <string>", comment: Comment, groups: "Group ids ([0])"}
+  - client.delete: DELETE /clients/{client}
+    name: Remove a client
+    fields: {client: "Address, MAC or host name"}
+  - lease.list: GET /dhcp/leases
+    name: List the DHCP leases
+    result: leases
+  - message.list: GET /info/messages
+    name: List the messages of the diagnosis
+    result: messages
+  - dns.restart: POST /action/restartdns
+    name: Restart the DNS server

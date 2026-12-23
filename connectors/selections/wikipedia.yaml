@@ -1,0 +1,52 @@
+id: wikipedia
+name: Wikipedia
+info: |-
+  Searches and reads the pages of Wikipedia.
+
+  It needs no login. But Wikimedia wants a way to contact the person who sends the requests: enter an email address or the address of your site. It goes in the header `User-Agent`. Without a true contact, Wikimedia can block the requests.
+spec:
+  - {url: "https://en.wikipedia.org/w/rest.php/specs/v0/module/-", license: "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/", server: /w/rest.php}
+source:
+  - {url: "https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy", license: "CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/"}
+settings:
+  - {name: language, label: Language, default: en, placeholder: fr}
+hosts: ["{language}.wikipedia.org"]
+baseUrl: "https://{language}.wikipedia.org/w/rest.php"
+color: "#d9d9d9"
+icon: file.svg
+logins:
+  - {type: header, label: Contact (email or site), values: {User-Agent: "pnex-flow ({token})"}}
+errors: {message: messageTranslations.en}
+operations:
+  - page.search: GET /v1/search/page
+    name: Search in the pages
+    fields: {q: &q {label: Text to find, name: query}, limit: {label: Maximum number (100), name: count}}
+    result: pages
+  - title.search: GET /v1/search/title
+    name: Search the start of the titles
+    fields: {q: *q, limit: {label: Maximum number (100), name: count}}
+    result: pages
+  - page.get: GET /v1/page/{title}
+    name: Get a page as wikitext
+    fields: {title: &t {label: Title, placeholder: Ada_Lovelace}}
+  - page.html: GET /v1/page/{title}/html
+    name: Get a page as HTML
+    fields: {title: *t}
+    response: text
+  - page.info: GET /v1/page/{title}/bare
+    name: Get the data of a page without its text
+    fields: {title: *t}
+  - page.languages: GET /v1/page/{title}/links/language
+    name: List a page in the other languages
+    fields: {title: *t}
+  - page.media: GET /v1/page/{title}/links/media
+    name: List the files of a page
+    fields: {title: *t}
+    result: files
+  - page.history: GET /v1/page/{title}/history
+    name: List the last versions of a page
+    fields: {title: *t, filter: Filter, older_than: Before this version}
+    result: revisions
+  - file.get: GET /v1/file/{title}
+    name: Get the addresses of a file
+    fields: {title: "File (File:The_Blue_Marble.jpg)"}

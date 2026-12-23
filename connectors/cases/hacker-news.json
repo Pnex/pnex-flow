@@ -1,0 +1,51 @@
+[
+  {
+    "operation": "item.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v0/item/id%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "user.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/v0/user/id%20%C3%A9%261.json",
+    "query": []
+  },
+  {"operation": "story.top", "fields": {}, "method": "GET", "path": "/v0/topstories.json", "query": []},
+  {"operation": "story.new", "fields": {}, "method": "GET", "path": "/v0/newstories.json", "query": []},
+  {"operation": "story.best", "fields": {}, "method": "GET", "path": "/v0/beststories.json", "query": []},
+  {"operation": "story.ask", "fields": {}, "method": "GET", "path": "/v0/askstories.json", "query": []},
+  {"operation": "story.show", "fields": {}, "method": "GET", "path": "/v0/showstories.json", "query": []},
+  {"operation": "job.list", "fields": {}, "method": "GET", "path": "/v0/jobstories.json", "query": []},
+  {
+    "operation": "item.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "tags": {"type": "str", "value": "tags é&1"},
+      "numericFilters": {"type": "str", "value": "numericFilters é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/search",
+    "query": [["query", "query é&1"], ["tags", "tags é&1"], ["numericFilters", "numericFilters é&1"], ["page", "0"]]
+  },
+  {
+    "operation": "item.searchByDate",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "tags": {"type": "str", "value": "tags é&1"},
+      "numericFilters": {"type": "str", "value": "numericFilters é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/search_by_date",
+    "query": [["query", "query é&1"], ["tags", "tags é&1"], ["numericFilters", "numericFilters é&1"], ["page", "0"]]
+  },
+  {
+    "operation": "item.tree",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/items/id%20%C3%A9%261",
+    "query": []
+  }
+]

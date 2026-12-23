@@ -1,0 +1,248 @@
+{
+  "format": 1,
+  "id": "aws-sns",
+  "name": "Amazon SNS",
+  "info": "Sends messages to the topics of Amazon SNS and sends SMS, and works with the topics and their subscriptions.\n\nThe access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `sns:Publish`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sns/service/2010-03-31/sns-2010-03-31.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/sns.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_Publish.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_CreateTopic.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_DeleteTopic.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_ListTopics.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_Subscribe.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/sns/latest/api/API_Unsubscribe.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/sns/latest/api/API_ListSubscriptions.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/sns/latest/api/API_ListSubscriptionsByTopic.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/sns/latest/api/API_CheckIfPhoneNumberIsOptedOut.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["sns.{region}.amazonaws.com"],
+  "baseUrl": "https://sns.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "bodyType": "form",
+  "color": "#f7cf9d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "sns", "region": "{region}"}],
+  "errors": {"message": "Error.Message"},
+  "operations": [
+    {
+      "id": "message.publish",
+      "name": "Send a message to a topic",
+      "method": "POST",
+      "path": "/",
+      "info": "With the structure \"json\", the message is a JSON text with the property \"default\".",
+      "fields": [
+        {
+          "name": "topic",
+          "label": "Topic ARN",
+          "in": "body",
+          "key": "TopicArn",
+          "required": true,
+          "placeholder": "arn:aws:sns:us-east-1:123456789012:orders"
+        },
+        {"name": "Message", "label": "Message", "in": "body", "required": true},
+        {"name": "Subject", "label": "Subject of the emails", "in": "body"},
+        {
+          "name": "structure",
+          "label": "One message for each protocol, as JSON",
+          "in": "body",
+          "key": "MessageStructure",
+          "options": ["json"]
+        },
+        {"name": "MessageGroupId", "label": "Message group", "in": "body", "placeholder": "FIFO topic"},
+        {"name": "MessageDeduplicationId", "label": "Deduplication id", "in": "body", "placeholder": "FIFO topic"}
+      ],
+      "body": {"Action": "Publish", "Version": "2010-03-31"},
+      "result": "PublishResult.MessageId",
+      "response": "xml"
+    },
+    {
+      "id": "sms.send",
+      "name": "Send an SMS",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "PhoneNumber", "label": "Phone number", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "Message", "label": "Message", "in": "body", "required": true}
+      ],
+      "body": {"Action": "Publish", "Version": "2010-03-31"},
+      "result": "PublishResult.MessageId",
+      "response": "xml"
+    },
+    {
+      "id": "topic.create",
+      "name": "Create a topic",
+      "method": "POST",
+      "path": "/",
+      "info": "If the topic exists, the result is its ARN.",
+      "fields": [{"name": "Name", "label": "Name", "in": "body", "required": true, "placeholder": "orders"}],
+      "body": {"Action": "CreateTopic", "Version": "2010-03-31"},
+      "result": "CreateTopicResult.TopicArn",
+      "response": "xml"
+    },
+    {
+      "id": "topic.delete",
+      "name": "Delete a topic",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "topic",
+          "label": "Topic ARN",
+          "in": "body",
+          "key": "TopicArn",
+          "required": true,
+          "placeholder": "arn:aws:sns:us-east-1:123456789012:orders"
+        }
+      ],
+      "body": {"Action": "DeleteTopic", "Version": "2010-03-31"},
+      "response": "xml"
+    },
+    {
+      "id": "topic.list",
+      "name": "List the topics",
+      "method": "POST",
+      "path": "/",
+      "fields": [],
+      "body": {"Action": "ListTopics", "Version": "2010-03-31"},
+      "result": "ListTopicsResult.Topics.member",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "ListTopicsResult.NextToken"}}, "omitsEmpty": true},
+      "response": "xml"
+    },
+    {
+      "id": "subscription.create",
+      "name": "Subscribe an address to a topic",
+      "method": "POST",
+      "path": "/",
+      "info": "For an email and an HTTP address, the owner must confirm the subscription.",
+      "fields": [
+        {
+          "name": "topic",
+          "label": "Topic ARN",
+          "in": "body",
+          "key": "TopicArn",
+          "required": true,
+          "placeholder": "arn:aws:sns:us-east-1:123456789012:orders"
+        },
+        {
+          "name": "Protocol",
+          "label": "Protocol",
+          "in": "body",
+          "required": true,
+          "options": ["email", "email-json", "sms", "http", "https", "sqs", "lambda", "application", "firehose"]
+        },
+        {"name": "Endpoint", "label": "Address", "in": "body", "required": true, "placeholder": "ann@example.com"},
+        {"name": "ReturnSubscriptionArn", "label": "Give the ARN before the confirmation", "in": "body", "type": "boolean"}
+      ],
+      "body": {"Action": "Subscribe", "Version": "2010-03-31"},
+      "result": "SubscribeResult.SubscriptionArn",
+      "response": "xml"
+    },
+    {
+      "id": "subscription.delete",
+      "name": "Delete a subscription",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "subscription", "label": "Subscription ARN", "in": "body", "key": "SubscriptionArn", "required": true}],
+      "body": {"Action": "Unsubscribe", "Version": "2010-03-31"},
+      "response": "xml"
+    },
+    {
+      "id": "subscription.list",
+      "name": "List the subscriptions",
+      "method": "POST",
+      "path": "/",
+      "fields": [],
+      "body": {"Action": "ListSubscriptions", "Version": "2010-03-31"},
+      "result": "ListSubscriptionsResult.Subscriptions.member",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "ListSubscriptionsResult.NextToken"}}, "omitsEmpty": true},
+      "response": "xml"
+    },
+    {
+      "id": "subscription.listTopic",
+      "name": "List the subscriptions of a topic",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "topic",
+          "label": "Topic ARN",
+          "in": "body",
+          "key": "TopicArn",
+          "required": true,
+          "placeholder": "arn:aws:sns:us-east-1:123456789012:orders"
+        }
+      ],
+      "body": {"Action": "ListSubscriptionsByTopic", "Version": "2010-03-31"},
+      "result": "ListSubscriptionsByTopicResult.Subscriptions.member",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "ListSubscriptionsByTopicResult.NextToken"}}, "omitsEmpty": true},
+      "response": "xml"
+    },
+    {
+      "id": "phone.isOptedOut",
+      "name": "Look if a phone number refuses the SMS",
+      "method": "POST",
+      "path": "/",
+      "info": "The result is the text \"true\" or \"false\".",
+      "fields": [{"name": "phoneNumber", "label": "Phone number", "in": "body", "required": true, "placeholder": "+33612345678"}],
+      "body": {"Action": "CheckIfPhoneNumberIsOptedOut", "Version": "2010-03-31"},
+      "result": "CheckIfPhoneNumberIsOptedOutResult.isOptedOut",
+      "response": "xml"
+    }
+  ]
+}

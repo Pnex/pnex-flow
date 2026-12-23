@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "id": "open-meteo",
+  "name": "Open-Meteo",
+  "info": "Gets weather forecasts, past weather, the quality of the air and the places of Open-Meteo. It needs no login.\n\nThe free service is for non-commercial use, with less than 10,000 requests in one day. The data have the license CC BY 4.0: give a link to Open-Meteo where you show them.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/forecast.yml",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/historical-weather.yml",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/air-quality.yml",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/marine.yml",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/elevation.yml",
+      "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"
+    },
+    {"url": "https://open-meteo.com/en/docs/geocoding-api", "license": "CC BY 4.0, https://open-meteo.com/en/license"},
+    {"url": "https://open-meteo.com/en/terms", "license": "Open-Meteo Terms, https://open-meteo.com/en/terms"}
+  ],
+  "hosts": [
+    "api.open-meteo.com",
+    "archive-api.open-meteo.com",
+    "air-quality-api.open-meteo.com",
+    "marine-api.open-meteo.com",
+    "geocoding-api.open-meteo.com"
+  ],
+  "baseUrl": "https://api.open-meteo.com",
+  "color": "#a9c8f5",
+  "icon": "white-globe.svg",
+  "logins": [{"type": "none", "label": "No login"}],
+  "errors": {"message": "reason"},
+  "operations": [
+    {
+      "id": "forecast.get",
+      "name": "Get a weather forecast",
+      "method": "GET",
+      "path": "/v1/forecast",
+      "fields": [
+        {"name": "latitude", "label": "Latitude", "in": "query", "required": true, "placeholder": "48.85"},
+        {"name": "longitude", "label": "Longitude", "in": "query", "required": true, "placeholder": "2.35"},
+        {"name": "current", "label": "Values for now", "in": "query", "placeholder": "temperature_2m,wind_speed_10m"},
+        {"name": "hourly", "label": "Values for each hour", "in": "query", "placeholder": "temperature_2m,rain"},
+        {"name": "daily", "label": "Values for each day", "in": "query", "placeholder": "temperature_2m_max,precipitation_sum"},
+        {"name": "timezone", "label": "Time zone", "in": "query", "placeholder": "Europe/Paris"},
+        {"name": "forecast_days", "label": "Days of forecast", "in": "query", "type": "number"},
+        {"name": "past_days", "label": "Days before today", "in": "query", "type": "number"},
+        {"name": "start_date", "label": "From the day", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "end_date", "label": "Until the day", "in": "query"},
+        {"name": "temperature_unit", "label": "Unit of temperature", "in": "query", "options": ["celsius", "fahrenheit"]},
+        {"name": "wind_speed_unit", "label": "Unit of wind speed", "in": "query", "options": ["kmh", "ms", "mph", "kn"]},
+        {"name": "precipitation_unit", "label": "Unit of rain", "in": "query", "options": ["mm", "inch"]},
+        {"name": "timeformat", "label": "Format of the times", "in": "query", "options": ["iso8601", "unixtime"]},
+        {"name": "models", "label": "Models", "in": "query"}
+      ]
+    },
+    {
+      "id": "history.get",
+      "name": "Get the past weather",
+      "method": "GET",
+      "path": "/v1/archive",
+      "baseUrl": "https://archive-api.open-meteo.com",
+      "fields": [
+        {"name": "latitude", "label": "Latitude", "in": "query", "required": true, "placeholder": "48.85"},
+        {"name": "longitude", "label": "Longitude", "in": "query", "required": true, "placeholder": "2.35"},
+        {"name": "start_date", "label": "From the day", "in": "query", "required": true, "placeholder": "2025-01-01"},
+        {"name": "end_date", "label": "Until the day", "in": "query", "required": true, "placeholder": "2025-01-31"},
+        {"name": "hourly", "label": "Values for each hour", "in": "query", "placeholder": "temperature_2m"},
+        {"name": "daily", "label": "Values for each day", "in": "query", "placeholder": "temperature_2m_mean"},
+        {"name": "timezone", "label": "Time zone", "in": "query", "placeholder": "Europe/Paris"},
+        {"name": "temperature_unit", "label": "Unit of temperature", "in": "query", "options": ["celsius", "fahrenheit"]},
+        {"name": "wind_speed_unit", "label": "Unit of wind speed", "in": "query", "options": ["kmh", "ms", "mph", "kn"]},
+        {"name": "precipitation_unit", "label": "Unit of rain", "in": "query", "options": ["mm", "inch"]}
+      ]
+    },
+    {
+      "id": "air.get",
+      "name": "Get the quality of the air",
+      "method": "GET",
+      "path": "/v1/air-quality",
+      "baseUrl": "https://air-quality-api.open-meteo.com",
+      "fields": [
+        {"name": "latitude", "label": "Latitude", "in": "query", "required": true, "placeholder": "48.85"},
+        {"name": "longitude", "label": "Longitude", "in": "query", "required": true, "placeholder": "2.35"},
+        {"name": "current", "label": "Values for now", "in": "query", "placeholder": "european_aqi,pm10"},
+        {"name": "hourly", "label": "Values for each hour", "in": "query", "placeholder": "pm2_5,ozone"},
+        {"name": "timezone", "label": "Time zone", "in": "query", "placeholder": "Europe/Paris"},
+        {"name": "forecast_days", "label": "Days of forecast", "in": "query", "type": "number"},
+        {"name": "past_days", "label": "Days before today", "in": "query", "type": "number"},
+        {"name": "domains", "label": "Region of the model", "in": "query", "options": ["auto", "cams_europe", "cams_global"]}
+      ]
+    },
+    {
+      "id": "marine.get",
+      "name": "Get a forecast of the sea",
+      "method": "GET",
+      "path": "/v1/marine",
+      "baseUrl": "https://marine-api.open-meteo.com",
+      "fields": [
+        {"name": "latitude", "label": "Latitude", "in": "query", "required": true, "placeholder": "47.5"},
+        {"name": "longitude", "label": "Longitude", "in": "query", "required": true, "placeholder": "-3.1"},
+        {"name": "current", "label": "Values for now", "in": "query", "placeholder": "wave_height"},
+        {"name": "hourly", "label": "Values for each hour", "in": "query", "placeholder": "wave_height,wave_period"},
+        {"name": "daily", "label": "Values for each day", "in": "query", "placeholder": "wave_height_max"},
+        {"name": "timezone", "label": "Time zone", "in": "query", "placeholder": "Europe/Paris"},
+        {"name": "forecast_days", "label": "Days of forecast", "in": "query", "type": "number"},
+        {"name": "length_unit", "label": "Unit of length", "in": "query", "options": ["metric", "imperial"]}
+      ]
+    },
+    {
+      "id": "elevation.get",
+      "name": "Get the elevation of a place",
+      "method": "GET",
+      "path": "/v1/elevation",
+      "fields": [
+        {"name": "latitude", "label": "Latitude", "in": "query", "required": true, "placeholder": "48.85"},
+        {"name": "longitude", "label": "Longitude", "in": "query", "required": true, "placeholder": "2.35"}
+      ],
+      "result": "elevation"
+    },
+    {
+      "id": "place.search",
+      "name": "Search a place",
+      "method": "GET",
+      "path": "/v1/search",
+      "baseUrl": "https://geocoding-api.open-meteo.com",
+      "info": "The places are in \"results\". If there is no place with this name, the result does not have this property.",
+      "fields": [
+        {"name": "name", "label": "Name or postal code", "in": "query", "required": true, "placeholder": "Paris, France"},
+        {"name": "count", "label": "Maximum number", "in": "query", "type": "number", "placeholder": "10"},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr"},
+        {"name": "countryCode", "label": "Country", "in": "query", "placeholder": "FR"}
+      ]
+    }
+  ]
+}

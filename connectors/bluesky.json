@@ -1,0 +1,377 @@
+{
+  "format": 1,
+  "id": "bluesky",
+  "name": "Bluesky",
+  "info": "Publishes and reads posts on Bluesky, or on another server of the AT Protocol.\n\nMake an app password in `Settings`, `Privacy and security`. The user is your handle, for example `ann.bsky.social`. The runtime opens a session with it. Bluesky permits 300 sessions in 24 hours.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/server/createSession.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/createRecord.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/deleteRecord.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/listRecords.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/repo/uploadBlob.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons/com/atproto/identity/resolveHandle.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/post.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getTimeline.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getAuthorFeed.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getPostThread.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/getLikes.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/feed/searchPosts.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/actor/getProfile.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/actor/searchActors.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/notification/listNotifications.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/packages/api/lexicons/app/bsky/notification/updateSeen.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons-overrides/app/bsky/graph/getFollowers.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bluesky-social/atproto/main/lexicons-overrides/app/bsky/graph/getFollows.json",
+      "license": "MIT or Apache-2.0, https://github.com/bluesky-social/atproto/blob/main/LICENSE.txt"
+    },
+    {
+      "url": "https://docs.bsky.app/docs/advanced-guides/posts",
+      "license": "CC BY 4.0, https://github.com/bluesky-social/bsky-docs/blob/main/LICENSE-CC-BY.txt"
+    },
+    {
+      "url": "https://docs.bsky.app/docs/advanced-guides/rate-limits",
+      "license": "CC BY 4.0, https://github.com/bluesky-social/bsky-docs/blob/main/LICENSE-CC-BY.txt"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/xrpc",
+  "settings": [{"name": "server", "label": "Server (PDS)", "default": "https://bsky.social", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "white-globe.svg",
+  "logins": [
+    {
+      "type": "session",
+      "label": "App password",
+      "userLabel": "Handle or email",
+      "url": "{server}/xrpc/com.atproto.server.createSession",
+      "body": {"identifier": "{user}", "password": "{token}"},
+      "token": "accessJwt",
+      "values": {"Authorization": "Bearer {token}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "post.create",
+      "name": "Publish a post",
+      "method": "POST",
+      "path": "/com.atproto.repo.createRecord",
+      "info": "The maximum is 300 characters. A link or a mention in the text needs \"facets\". For an image, use \"Upload a file\" first, then give its result in \"embed\".",
+      "fields": [
+        {"name": "repo", "label": "Your handle", "in": "body", "required": true, "placeholder": "ann.bsky.social"},
+        {"name": "record_text", "label": "Text", "in": "body", "key": "record.text", "required": true},
+        {
+          "name": "record_createdAt",
+          "label": "Time",
+          "in": "body",
+          "key": "record.createdAt",
+          "required": true,
+          "placeholder": "2026-01-31T14:00:00.000Z"
+        },
+        {"name": "record_langs", "label": "Languages", "in": "body", "key": "record.langs", "type": "json", "placeholder": "[\"en\"]"},
+        {
+          "name": "record_facets",
+          "label": "Links and mentions",
+          "in": "body",
+          "key": "record.facets",
+          "type": "json",
+          "placeholder": "[{\"index\":{\"byteStart\":0,\"byteEnd\":4},\"features\":[{\"$type\":\"app.bsky.richtext.facet#link\",\"uri\":\"https://example.com\"}]}]"
+        },
+        {
+          "name": "record_embed",
+          "label": "Attachment",
+          "in": "body",
+          "key": "record.embed",
+          "type": "json",
+          "placeholder": "{\"$type\":\"app.bsky.embed.images\",\"images\":[{\"alt\":\"A cat\",\"image\":{}}]}"
+        },
+        {
+          "name": "record_reply",
+          "label": "Answer to",
+          "in": "body",
+          "key": "record.reply",
+          "type": "json",
+          "placeholder": "{\"root\":{\"uri\":\"at://...\",\"cid\":\"...\"},\"parent\":{\"uri\":\"at://...\",\"cid\":\"...\"}}"
+        }
+      ],
+      "body": {"collection": "app.bsky.feed.post", "record": {"$type": "app.bsky.feed.post"}}
+    },
+    {
+      "id": "post.like",
+      "name": "Like a post",
+      "method": "POST",
+      "path": "/com.atproto.repo.createRecord",
+      "fields": [
+        {"name": "repo", "label": "Your handle", "in": "body", "required": true, "placeholder": "ann.bsky.social"},
+        {
+          "name": "record_subject_uri",
+          "label": "URI of the post",
+          "in": "body",
+          "key": "record.subject.uri",
+          "required": true,
+          "placeholder": "at://did:plc:abc/app.bsky.feed.post/3k"
+        },
+        {"name": "record_subject_cid", "label": "CID of the post", "in": "body", "key": "record.subject.cid", "required": true},
+        {
+          "name": "record_createdAt",
+          "label": "Time",
+          "in": "body",
+          "key": "record.createdAt",
+          "required": true,
+          "placeholder": "2026-01-31T14:00:00.000Z"
+        }
+      ],
+      "body": {"collection": "app.bsky.feed.like", "record": {"$type": "app.bsky.feed.like"}}
+    },
+    {
+      "id": "post.repost",
+      "name": "Repost a post",
+      "method": "POST",
+      "path": "/com.atproto.repo.createRecord",
+      "fields": [
+        {"name": "repo", "label": "Your handle", "in": "body", "required": true, "placeholder": "ann.bsky.social"},
+        {
+          "name": "record_subject_uri",
+          "label": "URI of the post",
+          "in": "body",
+          "key": "record.subject.uri",
+          "required": true,
+          "placeholder": "at://did:plc:abc/app.bsky.feed.post/3k"
+        },
+        {"name": "record_subject_cid", "label": "CID of the post", "in": "body", "key": "record.subject.cid", "required": true},
+        {
+          "name": "record_createdAt",
+          "label": "Time",
+          "in": "body",
+          "key": "record.createdAt",
+          "required": true,
+          "placeholder": "2026-01-31T14:00:00.000Z"
+        }
+      ],
+      "body": {"collection": "app.bsky.feed.repost", "record": {"$type": "app.bsky.feed.repost"}}
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a post, a like or another record",
+      "method": "POST",
+      "path": "/com.atproto.repo.deleteRecord",
+      "info": "The key is the last part of the URI.",
+      "fields": [
+        {"name": "repo", "label": "Your handle", "in": "body", "required": true, "placeholder": "ann.bsky.social"},
+        {"name": "collection", "label": "Collection", "in": "body", "required": true, "placeholder": "app.bsky.feed.post"},
+        {"name": "key", "label": "Key", "in": "body", "key": "rkey", "required": true}
+      ]
+    },
+    {
+      "id": "record.list",
+      "name": "List the records of a user",
+      "method": "GET",
+      "path": "/com.atproto.repo.listRecords",
+      "fields": [
+        {"name": "repo", "label": "Handle or DID", "in": "query", "required": true},
+        {"name": "collection", "label": "Collection", "in": "query", "required": true, "placeholder": "app.bsky.feed.post"},
+        {"name": "reverse", "label": "The oldest first", "in": "query", "type": "boolean"}
+      ],
+      "result": "records",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/com.atproto.repo.uploadBlob",
+      "fields": [
+        {"name": "file", "label": "File", "in": "content", "type": "file", "required": true},
+        {
+          "name": "Content_Type",
+          "label": "Content type",
+          "in": "headers",
+          "key": "Content-Type",
+          "required": true,
+          "placeholder": "image/jpeg"
+        }
+      ],
+      "result": "blob"
+    },
+    {
+      "id": "timeline.get",
+      "name": "Read your timeline",
+      "method": "GET",
+      "path": "/app.bsky.feed.getTimeline",
+      "fields": [],
+      "result": "feed",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "post.list",
+      "name": "List the posts of a user",
+      "method": "GET",
+      "path": "/app.bsky.feed.getAuthorFeed",
+      "fields": [
+        {"name": "actor", "label": "Handle or DID", "in": "query", "required": true},
+        {
+          "name": "filter",
+          "label": "Filter",
+          "in": "query",
+          "options": [
+            "posts_with_replies",
+            "posts_and_replies_only",
+            "posts_no_replies",
+            "posts_with_media",
+            "posts_and_author_threads",
+            "posts_with_video"
+          ]
+        }
+      ],
+      "result": "feed",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "post.search",
+      "name": "Search the posts",
+      "method": "GET",
+      "path": "/app.bsky.feed.searchPosts",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query", "key": "q", "required": true},
+        {"name": "sort", "label": "Sort by", "in": "query", "options": ["top", "latest"]},
+        {"name": "since", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "until", "label": "Before", "in": "query"},
+        {"name": "author", "label": "Author", "in": "query"},
+        {"name": "lang", "label": "Language", "in": "query", "placeholder": "en"},
+        {"name": "domain", "label": "Domain of a link", "in": "query"}
+      ],
+      "result": "posts",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "post.thread",
+      "name": "Get a post and its answers",
+      "method": "GET",
+      "path": "/app.bsky.feed.getPostThread",
+      "fields": [
+        {"name": "uri", "label": "URI of the post", "in": "query", "required": true},
+        {"name": "depth", "label": "Levels of answers", "in": "query", "type": "number"}
+      ],
+      "result": "thread"
+    },
+    {
+      "id": "post.likes",
+      "name": "List the likes of a post",
+      "method": "GET",
+      "path": "/app.bsky.feed.getLikes",
+      "fields": [{"name": "uri", "label": "URI of the post", "in": "query", "required": true}],
+      "result": "likes",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "profile.get",
+      "name": "Get a profile",
+      "method": "GET",
+      "path": "/app.bsky.actor.getProfile",
+      "fields": [{"name": "actor", "label": "Handle or DID", "in": "query", "required": true}]
+    },
+    {
+      "id": "profile.search",
+      "name": "Search the profiles",
+      "method": "GET",
+      "path": "/app.bsky.actor.searchActors",
+      "fields": [{"name": "query", "label": "Text to find", "in": "query", "key": "q"}],
+      "result": "actors",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "follower.list",
+      "name": "List the followers of a user",
+      "method": "GET",
+      "path": "/app.bsky.graph.getFollowers",
+      "fields": [{"name": "actor", "label": "Handle or DID", "in": "query", "required": true}],
+      "result": "followers",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "following.list",
+      "name": "List the users that a user follows",
+      "method": "GET",
+      "path": "/app.bsky.graph.getFollows",
+      "fields": [{"name": "actor", "label": "Handle or DID", "in": "query", "required": true}],
+      "result": "follows",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "notification.list",
+      "name": "List the notifications",
+      "method": "GET",
+      "path": "/app.bsky.notification.listNotifications",
+      "fields": [],
+      "result": "notifications",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "notification.seen",
+      "name": "Mark the notifications as read",
+      "method": "POST",
+      "path": "/app.bsky.notification.updateSeen",
+      "fields": [{"name": "seenAt", "label": "Until", "in": "body", "required": true, "placeholder": "2026-01-31T14:00:00.000Z"}]
+    },
+    {
+      "id": "handle.resolve",
+      "name": "Get the DID of a handle",
+      "method": "GET",
+      "path": "/com.atproto.identity.resolveHandle",
+      "fields": [{"name": "handle", "label": "Handle", "in": "query", "required": true}],
+      "result": "did"
+    }
+  ]
+}

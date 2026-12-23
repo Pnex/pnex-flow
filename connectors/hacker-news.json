@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "id": "hacker-news",
+  "name": "Hacker News",
+  "info": "Reads and searches the stories, the comments and the users of Hacker News. It needs no login.",
+  "source": [
+    {
+      "url": "https://github.com/HackerNews/API/blob/master/README.md",
+      "license": "MIT, https://github.com/HackerNews/API/blob/master/LICENSE"
+    },
+    {"url": "https://hn.algolia.com/api", "license": "public documentation of HN Search, no license given"}
+  ],
+  "hosts": ["hacker-news.firebaseio.com", "hn.algolia.com"],
+  "baseUrl": "https://hacker-news.firebaseio.com/v0",
+  "color": "#f7cf9d",
+  "icon": "feed.svg",
+  "logins": [{"type": "none", "label": "No login"}],
+  "operations": [
+    {
+      "id": "item.get",
+      "name": "Get a story or a comment",
+      "method": "GET",
+      "path": "/item/{id}.json",
+      "info": "The result is empty if the item does not exist.",
+      "fields": [{"name": "id", "label": "Item id", "in": "path", "required": true, "placeholder": "8863"}]
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/user/{id}.json",
+      "fields": [{"name": "id", "label": "User name", "in": "path", "required": true}]
+    },
+    {"id": "story.top", "name": "List the ids of the top stories", "method": "GET", "path": "/topstories.json", "fields": []},
+    {"id": "story.new", "name": "List the ids of the new stories", "method": "GET", "path": "/newstories.json", "fields": []},
+    {"id": "story.best", "name": "List the ids of the best stories", "method": "GET", "path": "/beststories.json", "fields": []},
+    {"id": "story.ask", "name": "List the ids of the \"Ask HN\" stories", "method": "GET", "path": "/askstories.json", "fields": []},
+    {"id": "story.show", "name": "List the ids of the \"Show HN\" stories", "method": "GET", "path": "/showstories.json", "fields": []},
+    {"id": "job.list", "name": "List the ids of the jobs", "method": "GET", "path": "/jobstories.json", "fields": []},
+    {
+      "id": "item.search",
+      "name": "Search the stories and the comments",
+      "method": "GET",
+      "path": "/search",
+      "baseUrl": "https://hn.algolia.com/api/v1",
+      "info": "The best results come first. The search gives a part of the results for a very long list.",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query"},
+        {"name": "tags", "label": "Tags", "in": "query", "placeholder": "story"},
+        {"name": "numericFilters", "label": "Conditions", "in": "query", "placeholder": "points>100,num_comments>=10"}
+      ],
+      "result": "hits",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}}
+    },
+    {
+      "id": "item.searchByDate",
+      "name": "Search the last stories and comments",
+      "method": "GET",
+      "path": "/search_by_date",
+      "baseUrl": "https://hn.algolia.com/api/v1",
+      "info": "The last results come first. The search gives a part of the results for a very long list.",
+      "fields": [
+        {"name": "query", "label": "Text to find", "in": "query"},
+        {"name": "tags", "label": "Tags", "in": "query", "placeholder": "story"},
+        {"name": "numericFilters", "label": "Conditions", "in": "query", "placeholder": "points>100,num_comments>=10"}
+      ],
+      "result": "hits",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}}
+    },
+    {
+      "id": "item.tree",
+      "name": "Get a story with all its comments",
+      "method": "GET",
+      "path": "/items/{id}",
+      "baseUrl": "https://hn.algolia.com/api/v1",
+      "fields": [{"name": "id", "label": "Item id", "in": "path", "required": true, "placeholder": "8863"}]
+    }
+  ]
+}
