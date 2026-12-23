@@ -1,0 +1,123 @@
+[
+  {
+    "operation": "event.send",
+    "fields": {"Entries": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutEvents"},
+    "body": {"Entries": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "bus.list",
+    "fields": {"NamePrefix": {"type": "str", "value": "NamePrefix é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListEventBuses"},
+    "body": {"NamePrefix": "NamePrefix é&1", "Limit": 1}
+  },
+  {
+    "operation": "rule.list",
+    "fields": {"EventBusName": {"type": "str", "value": "EventBusName é&1"}, "NamePrefix": {"type": "str", "value": "NamePrefix é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListRules"},
+    "body": {"EventBusName": "EventBusName é&1", "NamePrefix": "NamePrefix é&1", "Limit": 1}
+  },
+  {
+    "operation": "rule.get",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}, "EventBusName": {"type": "str", "value": "EventBusName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DescribeRule"},
+    "body": {"Name": "Name é&1", "EventBusName": "EventBusName é&1"}
+  },
+  {
+    "operation": "rule.put",
+    "fields": {
+      "Name": {"type": "str", "value": "Name é&1"},
+      "EventBusName": {"type": "str", "value": "EventBusName é&1"},
+      "ScheduleExpression": {"type": "str", "value": "ScheduleExpression é&1"},
+      "EventPattern": {"type": "str", "value": "EventPattern é&1"},
+      "State": {"type": "str", "value": "ENABLED"},
+      "Description": {"type": "str", "value": "Description é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutRule"},
+    "body": {
+      "Name": "Name é&1",
+      "EventBusName": "EventBusName é&1",
+      "ScheduleExpression": "ScheduleExpression é&1",
+      "EventPattern": "EventPattern é&1",
+      "State": "ENABLED",
+      "Description": "Description é&1"
+    }
+  },
+  {
+    "operation": "rule.enable",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}, "EventBusName": {"type": "str", "value": "EventBusName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.EnableRule"},
+    "body": {"Name": "Name é&1", "EventBusName": "EventBusName é&1"}
+  },
+  {
+    "operation": "rule.disable",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}, "EventBusName": {"type": "str", "value": "EventBusName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DisableRule"},
+    "body": {"Name": "Name é&1", "EventBusName": "EventBusName é&1"}
+  },
+  {
+    "operation": "rule.delete",
+    "fields": {"Name": {"type": "str", "value": "Name é&1"}, "EventBusName": {"type": "str", "value": "EventBusName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DeleteRule"},
+    "body": {"Name": "Name é&1", "EventBusName": "EventBusName é&1"}
+  },
+  {
+    "operation": "target.list",
+    "fields": {"Rule": {"type": "str", "value": "Rule é&1"}, "EventBusName": {"type": "str", "value": "EventBusName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListTargetsByRule"},
+    "body": {"Rule": "Rule é&1", "EventBusName": "EventBusName é&1", "Limit": 1}
+  },
+  {
+    "operation": "target.put",
+    "fields": {
+      "Rule": {"type": "str", "value": "Rule é&1"},
+      "EventBusName": {"type": "str", "value": "EventBusName é&1"},
+      "Targets": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutTargets"},
+    "body": {"Rule": "Rule é&1", "EventBusName": "EventBusName é&1", "Targets": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "target.remove",
+    "fields": {
+      "Rule": {"type": "str", "value": "Rule é&1"},
+      "EventBusName": {"type": "str", "value": "EventBusName é&1"},
+      "Ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.RemoveTargets"},
+    "body": {"Rule": "Rule é&1", "EventBusName": "EventBusName é&1", "Ids": {"a": ["é", 1]}}
+  }
+]

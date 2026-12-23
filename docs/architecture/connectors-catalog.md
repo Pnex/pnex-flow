@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-150 services, 1588 Operations.
+157 services, 1669 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -30,6 +30,13 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Appwrite | `appwrite` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `table.list`, `user.create`, `user.list`, `user.get`, `user.delete`, `function.run`, `email.send`, `file.upload`, `file.list`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
 | Asana | `asana` | token | `task.create`, `task.get`, `task.update`, `task.delete`, `task.comment`, `task.subtask`, `project.tasks`, `project.sections`, `section.add_task`, `project.list`, `workspace.list` | - | specification, 2026-12-23 |
 | Auth0 | `auth0` | OAuth2 client | `user.create`, `user.get`, `user.find`, `user.update`, `user.delete`, `user.list`, `user.roles`, `user.add_roles`, `user.remove_roles`, `user.verify`, `role.list`, `log.list` | - | specification, 2026-12-23 |
+| Amazon DynamoDB | `aws-dynamodb` | AWS access key | `item.put`, `item.get`, `item.update`, `item.delete`, `item.query`, `item.scan`, `item.batch_get`, `item.batch_write`, `item.transact`, `statement.run`, `table.list`, `table.get` | - | documentation |
+| Amazon EventBridge | `aws-eventbridge` | AWS access key | `event.send`, `bus.list`, `rule.list`, `rule.get`, `rule.put`, `rule.enable`, `rule.disable`, `rule.delete`, `target.list`, `target.put`, `target.remove` | - | documentation |
+| AWS Lambda | `aws-lambda` | AWS access key | `function.invoke`, `function.invoke_async`, `function.list`, `function.get`, `function.update`, `function.publish`, `alias.list`, `concurrency.get`, `concurrency.set`, `concurrency.delete`, `source.list`, `source.update` | - | documentation |
+| AWS Secrets Manager | `aws-secrets-manager` | AWS access key | `secret.get`, `secret.create`, `secret.put`, `secret.update`, `secret.describe`, `secret.list`, `secret.delete`, `secret.restore`, `secret.rotate`, `password.random` | - | documentation |
+| Amazon SES | `aws-ses` | AWS access key | `email.send`, `email.send_template`, `template.list`, `identity.list`, `identity.get`, `list.list`, `contact.create`, `contact.get`, `contact.update`, `contact.delete`, `contact.list`, `suppression.add`, `suppression.remove`, `suppression.list`, `account.get` | - | documentation |
+| Amazon SQS | `aws-sqs` | AWS access key | `message.send`, `message.send_batch`, `message.receive`, `message.delete`, `message.visibility`, `queue.get`, `queue.attributes`, `queue.list`, `queue.create`, `queue.purge` | - | documentation |
+| AWS Step Functions | `aws-step-functions` | AWS access key | `execution.start`, `execution.get`, `execution.stop`, `execution.redrive`, `execution.list`, `execution.history`, `machine.list`, `machine.get`, `task.success`, `task.failure`, `task.heartbeat` | - | documentation |
 | Baserow | `baserow` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `field.list` | - | specification, 2026-12-23 |
 | Better Stack | `better-stack` | token | `monitor.list`, `monitor.get`, `monitor.create`, `monitor.update`, `monitor.delete`, `monitor.availability`, `incident.list`, `incident.get`, `incident.create`, `incident.acknowledge`, `incident.resolve`, `incident.comment`, `heartbeat.list`, `heartbeat.create`, `page.list`, `report.create` | - | specification, 2026-12-23 |
 | BigCommerce | `bigcommerce` | key | `product.list`, `product.get`, `product.create`, `product.update`, `product.delete`, `order.list`, `order.get`, `order.update`, `order.products`, `shipment.create`, `customer.list`, `customer.create` | - | specification, 2026-12-23 |

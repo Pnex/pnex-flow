@@ -1,0 +1,209 @@
+[
+  {
+    "operation": "item.put",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "Item": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConditionExpression": {"type": "str", "value": "ConditionExpression é&1"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ExpressionAttributeValues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ReturnValues": {"type": "str", "value": "NONE"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.PutItem"},
+    "body": {
+      "TableName": "TableName é&1",
+      "Item": {"a": ["é", 1]},
+      "ConditionExpression": "ConditionExpression é&1",
+      "ExpressionAttributeNames": {"a": ["é", 1]},
+      "ExpressionAttributeValues": {"a": ["é", 1]},
+      "ReturnValues": "NONE"
+    }
+  },
+  {
+    "operation": "item.get",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "Key": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConsistentRead": {"type": "bool", "value": "true"},
+      "ProjectionExpression": {"type": "str", "value": "ProjectionExpression é&1"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.GetItem"},
+    "body": {
+      "TableName": "TableName é&1",
+      "Key": {"a": ["é", 1]},
+      "ConsistentRead": true,
+      "ProjectionExpression": "ProjectionExpression é&1",
+      "ExpressionAttributeNames": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "item.update",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "Key": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "UpdateExpression": {"type": "str", "value": "UpdateExpression é&1"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ExpressionAttributeValues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConditionExpression": {"type": "str", "value": "ConditionExpression é&1"},
+      "ReturnValues": {"type": "str", "value": "NONE"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.UpdateItem"},
+    "body": {
+      "TableName": "TableName é&1",
+      "Key": {"a": ["é", 1]},
+      "UpdateExpression": "UpdateExpression é&1",
+      "ExpressionAttributeNames": {"a": ["é", 1]},
+      "ExpressionAttributeValues": {"a": ["é", 1]},
+      "ConditionExpression": "ConditionExpression é&1",
+      "ReturnValues": "NONE"
+    }
+  },
+  {
+    "operation": "item.delete",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "Key": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConditionExpression": {"type": "str", "value": "ConditionExpression é&1"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ExpressionAttributeValues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ReturnValues": {"type": "str", "value": "NONE"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.DeleteItem"},
+    "body": {
+      "TableName": "TableName é&1",
+      "Key": {"a": ["é", 1]},
+      "ConditionExpression": "ConditionExpression é&1",
+      "ExpressionAttributeNames": {"a": ["é", 1]},
+      "ExpressionAttributeValues": {"a": ["é", 1]},
+      "ReturnValues": "NONE"
+    }
+  },
+  {
+    "operation": "item.query",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "KeyConditionExpression": {"type": "str", "value": "KeyConditionExpression é&1"},
+      "ExpressionAttributeValues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "FilterExpression": {"type": "str", "value": "FilterExpression é&1"},
+      "IndexName": {"type": "str", "value": "IndexName é&1"},
+      "ScanIndexForward": {"type": "bool", "value": "true"},
+      "ProjectionExpression": {"type": "str", "value": "ProjectionExpression é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.Query"},
+    "body": {
+      "TableName": "TableName é&1",
+      "KeyConditionExpression": "KeyConditionExpression é&1",
+      "ExpressionAttributeValues": {"a": ["é", 1]},
+      "ExpressionAttributeNames": {"a": ["é", 1]},
+      "FilterExpression": "FilterExpression é&1",
+      "IndexName": "IndexName é&1",
+      "ScanIndexForward": true,
+      "ProjectionExpression": "ProjectionExpression é&1",
+      "Limit": 1
+    }
+  },
+  {
+    "operation": "item.scan",
+    "fields": {
+      "TableName": {"type": "str", "value": "TableName é&1"},
+      "FilterExpression": {"type": "str", "value": "FilterExpression é&1"},
+      "ExpressionAttributeNames": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ExpressionAttributeValues": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "IndexName": {"type": "str", "value": "IndexName é&1"},
+      "ProjectionExpression": {"type": "str", "value": "ProjectionExpression é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.Scan"},
+    "body": {
+      "TableName": "TableName é&1",
+      "FilterExpression": "FilterExpression é&1",
+      "ExpressionAttributeNames": {"a": ["é", 1]},
+      "ExpressionAttributeValues": {"a": ["é", 1]},
+      "IndexName": "IndexName é&1",
+      "ProjectionExpression": "ProjectionExpression é&1",
+      "Limit": 1
+    }
+  },
+  {
+    "operation": "item.batch_get",
+    "fields": {"RequestItems": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.BatchGetItem"},
+    "body": {"RequestItems": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "item.batch_write",
+    "fields": {"RequestItems": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.BatchWriteItem"},
+    "body": {"RequestItems": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "item.transact",
+    "fields": {
+      "TransactItems": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ClientRequestToken": {"type": "str", "value": "ClientRequestToken é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.TransactWriteItems"},
+    "body": {"TransactItems": {"a": ["é", 1]}, "ClientRequestToken": "ClientRequestToken é&1"}
+  },
+  {
+    "operation": "statement.run",
+    "fields": {
+      "Statement": {"type": "str", "value": "Statement é&1"},
+      "Parameters": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "ConsistentRead": {"type": "bool", "value": "true"},
+      "Limit": {"type": "num", "value": "7"},
+      "NextToken": {"type": "str", "value": "NextToken é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.ExecuteStatement"},
+    "body": {"Statement": "Statement é&1", "Parameters": {"a": ["é", 1]}, "ConsistentRead": true, "Limit": 7, "NextToken": "NextToken é&1"}
+  },
+  {
+    "operation": "table.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.ListTables"},
+    "body": {"Limit": 1}
+  },
+  {
+    "operation": "table.get",
+    "fields": {"TableName": {"type": "str", "value": "TableName é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "DynamoDB_20120810.DescribeTable"},
+    "body": {"TableName": "TableName é&1"}
+  }
+]

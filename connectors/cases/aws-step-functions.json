@@ -1,0 +1,117 @@
+[
+  {
+    "operation": "execution.start",
+    "fields": {
+      "stateMachineArn": {"type": "str", "value": "stateMachineArn é&1"},
+      "input": {"type": "str", "value": "input é&1"},
+      "name": {"type": "str", "value": "name é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.StartExecution"},
+    "body": {"stateMachineArn": "stateMachineArn é&1", "input": "input é&1", "name": "name é&1"}
+  },
+  {
+    "operation": "execution.get",
+    "fields": {"executionArn": {"type": "str", "value": "executionArn é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.DescribeExecution"},
+    "body": {"executionArn": "executionArn é&1"}
+  },
+  {
+    "operation": "execution.stop",
+    "fields": {
+      "executionArn": {"type": "str", "value": "executionArn é&1"},
+      "error": {"type": "str", "value": "error é&1"},
+      "cause": {"type": "str", "value": "cause é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.StopExecution"},
+    "body": {"executionArn": "executionArn é&1", "error": "error é&1", "cause": "cause é&1"}
+  },
+  {
+    "operation": "execution.redrive",
+    "fields": {"executionArn": {"type": "str", "value": "executionArn é&1"}, "clientToken": {"type": "str", "value": "clientToken é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.RedriveExecution"},
+    "body": {"executionArn": "executionArn é&1", "clientToken": "clientToken é&1"}
+  },
+  {
+    "operation": "execution.list",
+    "fields": {"stateMachineArn": {"type": "str", "value": "stateMachineArn é&1"}, "statusFilter": {"type": "str", "value": "RUNNING"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.ListExecutions"},
+    "body": {"stateMachineArn": "stateMachineArn é&1", "statusFilter": "RUNNING", "maxResults": 1}
+  },
+  {
+    "operation": "execution.history",
+    "fields": {
+      "executionArn": {"type": "str", "value": "executionArn é&1"},
+      "reverseOrder": {"type": "bool", "value": "true"},
+      "includeExecutionData": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.GetExecutionHistory"},
+    "body": {"executionArn": "executionArn é&1", "reverseOrder": true, "includeExecutionData": true, "maxResults": 1}
+  },
+  {
+    "operation": "machine.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.ListStateMachines"},
+    "body": {"maxResults": 1}
+  },
+  {
+    "operation": "machine.get",
+    "fields": {"stateMachineArn": {"type": "str", "value": "stateMachineArn é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.DescribeStateMachine"},
+    "body": {"stateMachineArn": "stateMachineArn é&1"}
+  },
+  {
+    "operation": "task.success",
+    "fields": {"taskToken": {"type": "str", "value": "taskToken é&1"}, "output": {"type": "str", "value": "output é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskSuccess"},
+    "body": {"taskToken": "taskToken é&1", "output": "output é&1"}
+  },
+  {
+    "operation": "task.failure",
+    "fields": {
+      "taskToken": {"type": "str", "value": "taskToken é&1"},
+      "error": {"type": "str", "value": "error é&1"},
+      "cause": {"type": "str", "value": "cause é&1"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskFailure"},
+    "body": {"taskToken": "taskToken é&1", "error": "error é&1", "cause": "cause é&1"}
+  },
+  {
+    "operation": "task.heartbeat",
+    "fields": {"taskToken": {"type": "str", "value": "taskToken é&1"}},
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskHeartbeat"},
+    "body": {"taskToken": "taskToken é&1"}
+  }
+]

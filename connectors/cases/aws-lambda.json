@@ -1,0 +1,122 @@
+[
+  {
+    "operation": "function.invoke",
+    "fields": {
+      "function": {"type": "str", "value": "function é&1"},
+      "Payload": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Qualifier": {"type": "str", "value": "Qualifier é&1"}
+    },
+    "method": "POST",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/invocations",
+    "query": [["Qualifier", "Qualifier é&1"]],
+    "headers": {"X-Amz-Invocation-Type": "RequestResponse"},
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "function.invoke_async",
+    "fields": {
+      "function": {"type": "str", "value": "function é&1"},
+      "Payload": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Qualifier": {"type": "str", "value": "Qualifier é&1"}
+    },
+    "method": "POST",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/invocations",
+    "query": [["Qualifier", "Qualifier é&1"]],
+    "headers": {"X-Amz-Invocation-Type": "Event"},
+    "content": {"a": ["é", 1]}
+  },
+  {"operation": "function.list", "fields": {}, "method": "GET", "path": "/2015-03-31/functions", "query": [["MaxItems", "1"]]},
+  {
+    "operation": "function.get",
+    "fields": {"function": {"type": "str", "value": "function é&1"}, "Qualifier": {"type": "str", "value": "Qualifier é&1"}},
+    "method": "GET",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/configuration",
+    "query": [["Qualifier", "Qualifier é&1"]]
+  },
+  {
+    "operation": "function.update",
+    "fields": {
+      "function": {"type": "str", "value": "function é&1"},
+      "Description": {"type": "str", "value": "Description é&1"},
+      "Handler": {"type": "str", "value": "Handler é&1"},
+      "Timeout": {"type": "num", "value": "7"},
+      "MemorySize": {"type": "num", "value": "7"},
+      "Environment": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "Runtime": {"type": "str", "value": "Runtime é&1"},
+      "Role": {"type": "str", "value": "Role é&1"}
+    },
+    "method": "PUT",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/configuration",
+    "query": [],
+    "body": {
+      "Description": "Description é&1",
+      "Handler": "Handler é&1",
+      "Timeout": 7,
+      "MemorySize": 7,
+      "Environment": {"a": ["é", 1]},
+      "Runtime": "Runtime é&1",
+      "Role": "Role é&1"
+    }
+  },
+  {
+    "operation": "function.publish",
+    "fields": {
+      "function": {"type": "str", "value": "function é&1"},
+      "Description": {"type": "str", "value": "Description é&1"},
+      "CodeSha256": {"type": "str", "value": "CodeSha256 é&1"}
+    },
+    "method": "POST",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/versions",
+    "query": [],
+    "body": {"Description": "Description é&1", "CodeSha256": "CodeSha256 é&1"}
+  },
+  {
+    "operation": "alias.list",
+    "fields": {"function": {"type": "str", "value": "function é&1"}, "FunctionVersion": {"type": "str", "value": "FunctionVersion é&1"}},
+    "method": "GET",
+    "path": "/2015-03-31/functions/function%20%C3%A9%261/aliases",
+    "query": [["FunctionVersion", "FunctionVersion é&1"], ["MaxItems", "1"]]
+  },
+  {
+    "operation": "concurrency.get",
+    "fields": {"function": {"type": "str", "value": "function é&1"}},
+    "method": "GET",
+    "path": "/2019-09-30/functions/function%20%C3%A9%261/concurrency",
+    "query": []
+  },
+  {
+    "operation": "concurrency.set",
+    "fields": {"function": {"type": "str", "value": "function é&1"}, "ReservedConcurrentExecutions": {"type": "num", "value": "7"}},
+    "method": "PUT",
+    "path": "/2017-10-31/functions/function%20%C3%A9%261/concurrency",
+    "query": [],
+    "body": {"ReservedConcurrentExecutions": 7}
+  },
+  {
+    "operation": "concurrency.delete",
+    "fields": {"function": {"type": "str", "value": "function é&1"}},
+    "method": "DELETE",
+    "path": "/2017-10-31/functions/function%20%C3%A9%261/concurrency",
+    "query": []
+  },
+  {
+    "operation": "source.list",
+    "fields": {"FunctionName": {"type": "str", "value": "FunctionName é&1"}, "EventSourceArn": {"type": "str", "value": "EventSourceArn é&1"}},
+    "method": "GET",
+    "path": "/2015-03-31/event-source-mappings",
+    "query": [["FunctionName", "FunctionName é&1"], ["EventSourceArn", "EventSourceArn é&1"], ["MaxItems", "1"]]
+  },
+  {
+    "operation": "source.update",
+    "fields": {
+      "source": {"type": "str", "value": "source é&1"},
+      "Enabled": {"type": "bool", "value": "true"},
+      "BatchSize": {"type": "num", "value": "7"},
+      "MaximumBatchingWindowInSeconds": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/2015-03-31/event-source-mappings/source%20%C3%A9%261",
+    "query": [],
+    "body": {"Enabled": true, "BatchSize": 7, "MaximumBatchingWindowInSeconds": 7}
+  }
+]

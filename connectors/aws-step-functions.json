@@ -1,0 +1,196 @@
+{
+  "format": 1,
+  "id": "aws-step-functions",
+  "name": "AWS Step Functions",
+  "info": "Starts and follows the executions of AWS Step Functions.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `states:StartExecution`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sfn/service/2016-11-23/sfn-2016-11-23.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/step-functions.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/step-functions/latest/apireference/API_Operations.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["states.{region}.amazonaws.com"],
+  "baseUrl": "https://states.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "color": "#f3b5bb",
+  "icon": "switch.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "states", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "execution.start",
+      "name": "Start an execution",
+      "method": "POST",
+      "path": "/",
+      "info": "The response comes before the end of the execution.",
+      "fields": [
+        {"name": "stateMachineArn", "label": "ARN of the state machine", "in": "body", "required": true},
+        {"name": "input", "label": "Input as a JSON text", "in": "body", "placeholder": "{\"id\":42}"},
+        {"name": "name", "label": "Name of the execution", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.StartExecution"}
+    },
+    {
+      "id": "execution.get",
+      "name": "Get an execution",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "executionArn", "label": "ARN of the execution", "in": "body", "required": true}],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.DescribeExecution"}
+    },
+    {
+      "id": "execution.stop",
+      "name": "Stop an execution",
+      "method": "POST",
+      "path": "/",
+      "info": "An execution of an express state machine cannot be stopped.",
+      "fields": [
+        {"name": "executionArn", "label": "ARN of the execution", "in": "body", "required": true},
+        {"name": "error", "label": "Error code", "in": "body"},
+        {"name": "cause", "label": "Cause", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.StopExecution"}
+    },
+    {
+      "id": "execution.redrive",
+      "name": "Continue an execution that failed",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "executionArn", "label": "ARN of the execution", "in": "body", "required": true},
+        {"name": "clientToken", "label": "Idempotency key", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.RedriveExecution"}
+    },
+    {
+      "id": "execution.list",
+      "name": "List the executions",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "stateMachineArn", "label": "ARN of the state machine", "in": "body", "required": true},
+        {
+          "name": "statusFilter",
+          "label": "Status",
+          "in": "body",
+          "options": ["RUNNING", "SUCCEEDED", "FAILED", "TIMED_OUT", "ABORTED", "PENDING_REDRIVE"]
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.ListExecutions"},
+      "result": "executions",
+      "pagination": {"next": {"cursor": {"param": "nextToken", "path": "nextToken"}}, "sizeParam": "maxResults", "maxSize": 1000}
+    },
+    {
+      "id": "execution.history",
+      "name": "List the events of an execution",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "executionArn", "label": "ARN of the execution", "in": "body", "required": true},
+        {"name": "reverseOrder", "label": "The last event first", "in": "body", "type": "boolean"},
+        {"name": "includeExecutionData", "label": "With the input and the output", "in": "body", "type": "boolean"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.GetExecutionHistory"},
+      "result": "events",
+      "pagination": {"next": {"cursor": {"param": "nextToken", "path": "nextToken"}}, "sizeParam": "maxResults", "maxSize": 1000}
+    },
+    {
+      "id": "machine.list",
+      "name": "List the state machines",
+      "method": "POST",
+      "path": "/",
+      "fields": [],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.ListStateMachines"},
+      "body": {},
+      "result": "stateMachines",
+      "pagination": {"next": {"cursor": {"param": "nextToken", "path": "nextToken"}}, "sizeParam": "maxResults", "maxSize": 1000}
+    },
+    {
+      "id": "machine.get",
+      "name": "Get a state machine",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "stateMachineArn", "label": "ARN of the state machine", "in": "body", "required": true}],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.DescribeStateMachine"}
+    },
+    {
+      "id": "task.success",
+      "name": "Give the result of a task",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "taskToken", "label": "Task token", "in": "body", "required": true},
+        {"name": "output", "label": "Result as a JSON text", "in": "body", "required": true, "placeholder": "{\"ok\":true}"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskSuccess"}
+    },
+    {
+      "id": "task.failure",
+      "name": "Report the failure of a task",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "taskToken", "label": "Task token", "in": "body", "required": true},
+        {"name": "error", "label": "Error code", "in": "body"},
+        {"name": "cause", "label": "Cause", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskFailure"}
+    },
+    {
+      "id": "task.heartbeat",
+      "name": "Report that a task continues",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "taskToken", "label": "Task token", "in": "body", "required": true}],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AWSStepFunctions.SendTaskHeartbeat"}
+    }
+  ]
+}

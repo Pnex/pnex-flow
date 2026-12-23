@@ -1,0 +1,260 @@
+{
+  "format": 1,
+  "id": "aws-ses",
+  "name": "Amazon SES",
+  "info": "Sends emails with Amazon SES and works with its contacts and its suppression list.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `ses:SendEmail`. In the sandbox, SES sends only to verified addresses.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sesv2/service/2019-09-27/sesv2-2019-09-27.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/ses.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_Operations.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["email.{region}.amazonaws.com"],
+  "baseUrl": "https://email.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1"
+      ]
+    }
+  ],
+  "color": "#f7e39d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "ses", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/v2/email/outbound-emails",
+      "fields": [
+        {"name": "FromEmailAddress", "label": "Sender", "in": "body", "required": true, "placeholder": "Shop <shop@example.com>"},
+        {
+          "name": "Destination_ToAddresses",
+          "label": "To",
+          "in": "body",
+          "key": "Destination.ToAddresses",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"ann@example.com\"]"
+        },
+        {"name": "Destination_CcAddresses", "label": "Cc", "in": "body", "key": "Destination.CcAddresses", "type": "json"},
+        {"name": "Destination_BccAddresses", "label": "Bcc", "in": "body", "key": "Destination.BccAddresses", "type": "json"},
+        {"name": "Content_Simple_Subject_Data", "label": "Subject", "in": "body", "key": "Content.Simple.Subject.Data", "required": true},
+        {"name": "Content_Simple_Body_Text_Data", "label": "Text", "in": "body", "key": "Content.Simple.Body.Text.Data"},
+        {"name": "Content_Simple_Body_Html_Data", "label": "HTML text", "in": "body", "key": "Content.Simple.Body.Html.Data"},
+        {"name": "ReplyToAddresses", "label": "Reply to", "in": "body", "type": "json", "placeholder": "[\"help@example.com\"]"},
+        {"name": "ConfigurationSetName", "label": "Configuration set", "in": "body"},
+        {"name": "EmailTags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[{\"Name\":\"type\",\"Value\":\"order\"}]"}
+      ],
+      "result": "MessageId"
+    },
+    {
+      "id": "email.send_template",
+      "name": "Send an email with a template",
+      "method": "POST",
+      "path": "/v2/email/outbound-emails",
+      "fields": [
+        {"name": "FromEmailAddress", "label": "Sender", "in": "body", "required": true, "placeholder": "Shop <shop@example.com>"},
+        {
+          "name": "Destination_ToAddresses",
+          "label": "To",
+          "in": "body",
+          "key": "Destination.ToAddresses",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"ann@example.com\"]"
+        },
+        {
+          "name": "Content_Template_TemplateName",
+          "label": "Template",
+          "in": "body",
+          "key": "Content.Template.TemplateName",
+          "required": true
+        },
+        {
+          "name": "Content_Template_TemplateData",
+          "label": "Values as a JSON text",
+          "in": "body",
+          "key": "Content.Template.TemplateData",
+          "placeholder": "{\"name\":\"Ann\"}"
+        },
+        {"name": "ReplyToAddresses", "label": "Reply to", "in": "body", "type": "json"},
+        {"name": "ConfigurationSetName", "label": "Configuration set", "in": "body"}
+      ],
+      "result": "MessageId"
+    },
+    {
+      "id": "template.list",
+      "name": "List the templates",
+      "method": "GET",
+      "path": "/v2/email/templates",
+      "fields": [],
+      "result": "TemplatesMetadata",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "PageSize", "maxSize": 100}
+    },
+    {
+      "id": "identity.list",
+      "name": "List the identities",
+      "method": "POST",
+      "path": "/v2/email/list-identities",
+      "fields": [],
+      "body": {},
+      "result": "EmailIdentities",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "PageSize", "maxSize": 1000}
+    },
+    {
+      "id": "identity.get",
+      "name": "Get an identity",
+      "method": "GET",
+      "path": "/v2/email/identities/{identity}",
+      "fields": [{"name": "identity", "label": "Email or domain", "in": "path", "required": true}]
+    },
+    {
+      "id": "list.list",
+      "name": "List the contact lists",
+      "method": "GET",
+      "path": "/v2/email/contact-lists",
+      "fields": [],
+      "result": "ContactLists",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}}
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/v2/email/contact-lists/{list}/contacts",
+      "fields": [
+        {"name": "list", "label": "Contact list", "in": "path", "required": true},
+        {"name": "EmailAddress", "label": "Email", "in": "body", "required": true},
+        {
+          "name": "TopicPreferences",
+          "label": "Topics",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"TopicName\":\"news\",\"SubscriptionStatus\":\"OPT_IN\"}]"
+        },
+        {"name": "UnsubscribeAll", "label": "Without all the topics", "in": "body", "type": "boolean"},
+        {"name": "AttributesData", "label": "Attributes as a JSON text", "in": "body", "placeholder": "{\"name\":\"Ann\"}"}
+      ]
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/v2/email/contact-lists/{list}/contacts/{email}",
+      "fields": [
+        {"name": "list", "label": "Contact list", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/v2/email/contact-lists/{list}/contacts/{email}",
+      "info": "Give all the topics. The ones that you do not give are removed from the contact.",
+      "fields": [
+        {"name": "list", "label": "Contact list", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "path", "required": true},
+        {"name": "TopicPreferences", "label": "Topics", "in": "body", "type": "json"},
+        {"name": "UnsubscribeAll", "label": "Without all the topics", "in": "body", "type": "boolean"},
+        {"name": "AttributesData", "label": "Attributes as a JSON text", "in": "body"}
+      ]
+    },
+    {
+      "id": "contact.delete",
+      "name": "Delete a contact",
+      "method": "DELETE",
+      "path": "/v2/email/contact-lists/{list}/contacts/{email}",
+      "fields": [
+        {"name": "list", "label": "Contact list", "in": "path", "required": true},
+        {"name": "email", "label": "Email", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts of a list",
+      "method": "POST",
+      "path": "/v2/email/contact-lists/{list}/contacts/list",
+      "fields": [
+        {"name": "list", "label": "Contact list", "in": "path", "required": true},
+        {"name": "Filter", "label": "Filter", "in": "body", "type": "json", "placeholder": "{\"FilteredStatus\":\"OPT_IN\"}"}
+      ],
+      "body": {},
+      "result": "Contacts",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}}
+    },
+    {
+      "id": "suppression.add",
+      "name": "Add an address to the suppression list",
+      "method": "PUT",
+      "path": "/v2/email/suppression/addresses",
+      "fields": [
+        {"name": "EmailAddress", "label": "Email", "in": "body", "required": true},
+        {"name": "Reason", "label": "Reason", "in": "body", "required": true, "options": ["BOUNCE", "COMPLAINT"]}
+      ]
+    },
+    {
+      "id": "suppression.remove",
+      "name": "Remove an address from the suppression list",
+      "method": "DELETE",
+      "path": "/v2/email/suppression/addresses/{email}",
+      "fields": [{"name": "email", "label": "Email", "in": "path", "required": true}]
+    },
+    {
+      "id": "suppression.list",
+      "name": "List the suppression list",
+      "method": "GET",
+      "path": "/v2/email/suppression/addresses",
+      "fields": [
+        {"name": "StartDate", "label": "After", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "EndDate", "label": "Before", "in": "query"}
+      ],
+      "result": "SuppressedDestinationSummaries",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}}
+    },
+    {"id": "account.get", "name": "Get the limits and the state of the account", "method": "GET", "path": "/v2/email/account", "fields": []}
+  ]
+}

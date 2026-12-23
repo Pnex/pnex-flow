@@ -1,0 +1,218 @@
+{
+  "format": 1,
+  "id": "aws-eventbridge",
+  "name": "Amazon EventBridge",
+  "info": "Sends events to Amazon EventBridge and works with its rules.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `events:PutEvents`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/eventbridge/service/2015-10-07/eventbridge-2015-10-07.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/ev.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/eventbridge/latest/APIReference/API_Operations.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["events.{region}.amazonaws.com"],
+  "baseUrl": "https://events.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "color": "#e3c6f1",
+  "icon": "bridge.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "events", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "event.send",
+      "name": "Send 10 events maximum",
+      "method": "POST",
+      "path": "/",
+      "info": "`Detail` is a JSON text. The response can have a part of the events with an `ErrorCode`, and `FailedEntryCount` counts them.",
+      "fields": [
+        {
+          "name": "Entries",
+          "label": "Events",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Source\":\"shop\",\"DetailType\":\"order\",\"Detail\":\"{\\\"id\\\":42}\",\"EventBusName\":\"default\"}]"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutEvents"}
+    },
+    {
+      "id": "bus.list",
+      "name": "List the event buses",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "NamePrefix", "label": "Start of the name", "in": "body"}],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListEventBuses"},
+      "body": {},
+      "result": "EventBuses",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "Limit", "maxSize": 100}
+    },
+    {
+      "id": "rule.list",
+      "name": "List the rules",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"},
+        {"name": "NamePrefix", "label": "Start of the name", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListRules"},
+      "body": {},
+      "result": "Rules",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "Limit", "maxSize": 100}
+    },
+    {
+      "id": "rule.get",
+      "name": "Get a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Name", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DescribeRule"}
+    },
+    {
+      "id": "rule.put",
+      "name": "Create or update a rule",
+      "method": "POST",
+      "path": "/",
+      "info": "Give a schedule, an event pattern, or the two. An update replaces all the values of the rule.",
+      "fields": [
+        {"name": "Name", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"},
+        {"name": "ScheduleExpression", "label": "Schedule", "in": "body", "placeholder": "rate(5 minutes)"},
+        {"name": "EventPattern", "label": "Event pattern as a JSON text", "in": "body", "placeholder": "{\"source\":[\"shop\"]}"},
+        {"name": "State", "label": "State", "in": "body", "options": ["ENABLED", "DISABLED"]},
+        {"name": "Description", "label": "Description", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutRule"},
+      "result": "RuleArn"
+    },
+    {
+      "id": "rule.enable",
+      "name": "Start a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Name", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.EnableRule"}
+    },
+    {
+      "id": "rule.disable",
+      "name": "Stop a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Name", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DisableRule"}
+    },
+    {
+      "id": "rule.delete",
+      "name": "Delete a rule",
+      "method": "POST",
+      "path": "/",
+      "info": "Remove its targets first.",
+      "fields": [
+        {"name": "Name", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.DeleteRule"}
+    },
+    {
+      "id": "target.list",
+      "name": "List the targets of a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Rule", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.ListTargetsByRule"},
+      "result": "Targets",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "Limit", "maxSize": 100}
+    },
+    {
+      "id": "target.put",
+      "name": "Add targets to a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Rule", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"},
+        {
+          "name": "Targets",
+          "label": "Targets",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Id\":\"1\",\"Arn\":\"arn:aws:sqs:eu-west-1:123456789012:orders\"}]"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.PutTargets"}
+    },
+    {
+      "id": "target.remove",
+      "name": "Remove targets from a rule",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "Rule", "label": "Rule", "in": "body", "required": true},
+        {"name": "EventBusName", "label": "Event bus", "in": "body", "placeholder": "default"},
+        {"name": "Ids", "label": "Target ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"1\"]"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSEvents.RemoveTargets"}
+    }
+  ]
+}

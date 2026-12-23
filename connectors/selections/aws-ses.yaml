@@ -1,0 +1,76 @@
+id: aws-ses
+name: Amazon SES
+info: |-
+  Sends emails with Amazon SES and works with its contacts and its suppression list.
+
+  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `ses:SendEmail`. In the sandbox, SES sends only to verified addresses.
+source:
+  - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sesv2/service/2019-09-27/sesv2-2019-09-27.json", license: Apache-2.0}
+  - {url: "https://docs.aws.amazon.com/general/latest/gr/ses.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/ses/latest/APIReference-V2/API_Operations.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+settings:
+  - {name: region, label: Region, default: us-east-1, options: [us-east-1, us-east-2, us-west-1, us-west-2, af-south-1, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, il-central-1, me-central-1, me-south-1, mx-central-1, sa-east-1]}
+hosts: ["email.{region}.amazonaws.com"]
+baseUrl: "https://email.{region}.amazonaws.com"
+color: "#f7e39d"
+icon: envelope.svg
+logins:
+  - {type: aws, label: Secret access key, userLabel: Access key id, service: ses, region: "{region}"}
+errors: {message: message}
+operations:
+  - email.send: POST /v2/email/outbound-emails
+    name: Send an email
+    fields: {FromEmailAddress: "Sender* (Shop <shop@example.com>)", Destination.ToAddresses: 'To* <json> (["ann@example.com"])', Destination.CcAddresses: Cc <json>, Destination.BccAddresses: Bcc <json>, Content.Simple.Subject.Data: Subject*, Content.Simple.Body.Text.Data: Text, Content.Simple.Body.Html.Data: HTML text, ReplyToAddresses: 'Reply to <json> (["help@example.com"])', ConfigurationSetName: Configuration set, EmailTags: 'Tags <json> ([{"Name":"type","Value":"order"}])'}
+    result: MessageId
+  - email.send_template: POST /v2/email/outbound-emails
+    name: Send an email with a template
+    fields: {FromEmailAddress: "Sender* (Shop <shop@example.com>)", Destination.ToAddresses: 'To* <json> (["ann@example.com"])', Content.Template.TemplateName: Template*, Content.Template.TemplateData: 'Values as a JSON text ({"name":"Ann"})', ReplyToAddresses: Reply to <json>, ConfigurationSetName: Configuration set}
+    result: MessageId
+  - template.list: GET /v2/email/templates
+    name: List the templates
+    result: TemplatesMetadata
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}, sizeParam: PageSize, maxSize: 100}
+  - identity.list: POST /v2/email/list-identities
+    name: List the identities
+    body: {}
+    result: EmailIdentities
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}, sizeParam: PageSize, maxSize: 1000}
+  - identity.get: GET /v2/email/identities/{EmailIdentity}
+    name: Get an identity
+    fields: {EmailIdentity: {label: Email or domain, name: identity}}
+  - list.list: GET /v2/email/contact-lists
+    name: List the contact lists
+    result: ContactLists
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}}
+  - contact.create: POST /v2/email/contact-lists/{ContactListName}/contacts
+    name: Create a contact
+    fields: {ContactListName: {label: Contact list, name: list}, EmailAddress: Email*, TopicPreferences: 'Topics <json> ([{"TopicName":"news","SubscriptionStatus":"OPT_IN"}])', UnsubscribeAll: Without all the topics <boolean>, AttributesData: 'Attributes as a JSON text ({"name":"Ann"})'}
+  - contact.get: GET /v2/email/contact-lists/{ContactListName}/contacts/{EmailAddress}
+    name: Get a contact
+    fields: {ContactListName: {label: Contact list, name: list}, EmailAddress: {label: Email, name: email}}
+  - contact.update: PUT /v2/email/contact-lists/{ContactListName}/contacts/{EmailAddress}
+    name: Update a contact
+    info: Give all the topics. The ones that you do not give are removed from the contact.
+    fields: {ContactListName: {label: Contact list, name: list}, EmailAddress: {label: Email, name: email}, TopicPreferences: Topics <json>, UnsubscribeAll: Without all the topics <boolean>, AttributesData: Attributes as a JSON text}
+  - contact.delete: DELETE /v2/email/contact-lists/{ContactListName}/contacts/{EmailAddress}
+    name: Delete a contact
+    fields: {ContactListName: {label: Contact list, name: list}, EmailAddress: {label: Email, name: email}}
+  - contact.list: POST /v2/email/contact-lists/{ContactListName}/contacts/list
+    name: List the contacts of a list
+    fields: {ContactListName: {label: Contact list, name: list}, Filter: 'Filter <json> ({"FilteredStatus":"OPT_IN"})'}
+    body: {}
+    result: Contacts
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}}
+  - suppression.add: PUT /v2/email/suppression/addresses
+    name: Add an address to the suppression list
+    fields: {EmailAddress: Email*, Reason: {label: Reason, options: [BOUNCE, COMPLAINT], required: true}}
+  - suppression.remove: DELETE /v2/email/suppression/addresses/{EmailAddress}
+    name: Remove an address from the suppression list
+    fields: {EmailAddress: {label: Email, name: email}}
+  - suppression.list: GET /v2/email/suppression/addresses
+    name: List the suppression list
+    fields: {StartDate: "After (2026-01-31T00:00:00Z)", EndDate: Before}
+    result: SuppressedDestinationSummaries
+    pagination: {next: {cursor: {param: NextToken, path: NextToken}}}
+  - account.get: GET /v2/email/account
+    name: Get the limits and the state of the account

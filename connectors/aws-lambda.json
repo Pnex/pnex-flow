@@ -1,0 +1,201 @@
+{
+  "format": 1,
+  "id": "aws-lambda",
+  "name": "AWS Lambda",
+  "info": "Calls the functions of AWS Lambda and changes their configuration.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `lambda:InvokeFunction`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/lambda/service/2015-03-31/lambda-2015-03-31.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/lambda-service.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/lambda/latest/api/API_Operations.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {"url": "https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"}
+  ],
+  "hosts": ["lambda.{region}.amazonaws.com"],
+  "baseUrl": "https://lambda.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "color": "#f7cf9d",
+  "icon": "function.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "lambda", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "function.invoke",
+      "name": "Call a function",
+      "method": "POST",
+      "path": "/2015-03-31/functions/{function}/invocations",
+      "info": "The payload is the response of the function. If the code of the function fails, Lambda gives HTTP 200, and the payload has `errorMessage` and `errorType`. Examine these two values.",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "Payload", "label": "Event", "in": "content", "type": "json", "required": true, "placeholder": "{\"id\":42}"},
+        {"name": "Qualifier", "label": "Version or alias", "in": "query"}
+      ],
+      "headers": {"X-Amz-Invocation-Type": "RequestResponse"}
+    },
+    {
+      "id": "function.invoke_async",
+      "name": "Call a function without waiting for its result",
+      "method": "POST",
+      "path": "/2015-03-31/functions/{function}/invocations",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "Payload", "label": "Event", "in": "content", "type": "json", "required": true, "placeholder": "{\"id\":42}"},
+        {"name": "Qualifier", "label": "Version or alias", "in": "query"}
+      ],
+      "headers": {"X-Amz-Invocation-Type": "Event"}
+    },
+    {
+      "id": "function.list",
+      "name": "List the functions",
+      "method": "GET",
+      "path": "/2015-03-31/functions",
+      "fields": [],
+      "result": "Functions",
+      "pagination": {"next": {"cursor": {"param": "Marker", "path": "NextMarker"}}, "sizeParam": "MaxItems", "maxSize": 50}
+    },
+    {
+      "id": "function.get",
+      "name": "Get the configuration of a function",
+      "method": "GET",
+      "path": "/2015-03-31/functions/{function}/configuration",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "Qualifier", "label": "Version or alias", "in": "query"}
+      ]
+    },
+    {
+      "id": "function.update",
+      "name": "Update the configuration of a function",
+      "method": "PUT",
+      "path": "/2015-03-31/functions/{function}/configuration",
+      "info": "The environment variables that you give replace all the variables of the function.",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "Description", "label": "Description", "in": "body"},
+        {"name": "Handler", "label": "Handler", "in": "body"},
+        {"name": "Timeout", "label": "Timeout in seconds", "in": "body", "type": "number"},
+        {"name": "MemorySize", "label": "Memory in MB", "in": "body", "type": "number"},
+        {"name": "Environment", "label": "Environment", "in": "body", "type": "json", "placeholder": "{\"Variables\":{\"STAGE\":\"prod\"}}"},
+        {"name": "Runtime", "label": "Runtime", "in": "body", "placeholder": "python3.12"},
+        {"name": "Role", "label": "ARN of the role", "in": "body"}
+      ]
+    },
+    {
+      "id": "function.publish",
+      "name": "Publish a version of a function",
+      "method": "POST",
+      "path": "/2015-03-31/functions/{function}/versions",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "Description", "label": "Description", "in": "body"},
+        {"name": "CodeSha256", "label": "SHA-256 of the code", "in": "body"}
+      ],
+      "body": {}
+    },
+    {
+      "id": "alias.list",
+      "name": "List the aliases of a function",
+      "method": "GET",
+      "path": "/2015-03-31/functions/{function}/aliases",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "FunctionVersion", "label": "Version", "in": "query"}
+      ],
+      "result": "Aliases",
+      "pagination": {"next": {"cursor": {"param": "Marker", "path": "NextMarker"}}, "sizeParam": "MaxItems", "maxSize": 50}
+    },
+    {
+      "id": "concurrency.get",
+      "name": "Get the reserved concurrency of a function",
+      "method": "GET",
+      "path": "/2019-09-30/functions/{function}/concurrency",
+      "fields": [{"name": "function", "label": "Function name or ARN", "in": "path", "required": true}]
+    },
+    {
+      "id": "concurrency.set",
+      "name": "Set the reserved concurrency of a function",
+      "method": "PUT",
+      "path": "/2017-10-31/functions/{function}/concurrency",
+      "info": "With 0, the function does not run.",
+      "fields": [
+        {"name": "function", "label": "Function name or ARN", "in": "path", "required": true},
+        {"name": "ReservedConcurrentExecutions", "label": "Number of executions", "in": "body", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "concurrency.delete",
+      "name": "Remove the reserved concurrency of a function",
+      "method": "DELETE",
+      "path": "/2017-10-31/functions/{function}/concurrency",
+      "fields": [{"name": "function", "label": "Function name or ARN", "in": "path", "required": true}]
+    },
+    {
+      "id": "source.list",
+      "name": "List the event sources",
+      "method": "GET",
+      "path": "/2015-03-31/event-source-mappings",
+      "fields": [
+        {"name": "FunctionName", "label": "Function name or ARN", "in": "query"},
+        {"name": "EventSourceArn", "label": "ARN of the source", "in": "query"}
+      ],
+      "result": "EventSourceMappings",
+      "pagination": {"next": {"cursor": {"param": "Marker", "path": "NextMarker"}}, "sizeParam": "MaxItems", "maxSize": 50}
+    },
+    {
+      "id": "source.update",
+      "name": "Start, stop or change an event source",
+      "method": "PUT",
+      "path": "/2015-03-31/event-source-mappings/{source}",
+      "fields": [
+        {"name": "source", "label": "Event source id", "in": "path", "required": true},
+        {"name": "Enabled", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "BatchSize", "label": "Maximum number of records in a batch", "in": "body", "type": "number"},
+        {"name": "MaximumBatchingWindowInSeconds", "label": "Seconds to wait for a batch", "in": "body", "type": "number"}
+      ]
+    }
+  ]
+}

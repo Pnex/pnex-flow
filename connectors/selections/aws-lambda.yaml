@@ -1,0 +1,68 @@
+id: aws-lambda
+name: AWS Lambda
+info: |-
+  Calls the functions of AWS Lambda and changes their configuration.
+
+  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `lambda:InvokeFunction`.
+source:
+  - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/lambda/service/2015-03-31/lambda-2015-03-31.json", license: Apache-2.0}
+  - {url: "https://docs.aws.amazon.com/general/latest/gr/lambda-service.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/lambda/latest/api/API_Operations.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+  - {url: "https://docs.aws.amazon.com/lambda/latest/api/API_Invoke.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
+settings:
+  - {name: region, label: Region, default: us-east-1, options: [us-east-1, us-east-2, us-west-1, us-west-2, af-south-1, ap-east-1, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, il-central-1, me-central-1, me-south-1, mx-central-1, sa-east-1, sa-west-1]}
+hosts: ["lambda.{region}.amazonaws.com"]
+baseUrl: "https://lambda.{region}.amazonaws.com"
+color: "#f7cf9d"
+icon: function.svg
+logins:
+  - {type: aws, label: Secret access key, userLabel: Access key id, service: lambda, region: "{region}"}
+errors: {message: message}
+operations:
+  - function.invoke: POST /2015-03-31/functions/{FunctionName}/invocations
+    name: Call a function
+    info: 'The payload is the response of the function. If the code of the function fails, Lambda gives HTTP 200, and the payload has `errorMessage` and `errorType`. Examine these two values.'
+    headers: {X-Amz-Invocation-Type: RequestResponse}
+    fields: {FunctionName: {label: Function name or ARN, name: function}, Payload: 'Event* <json> @content ({"id":42})', Qualifier: Version or alias @query}
+  - function.invoke_async: POST /2015-03-31/functions/{FunctionName}/invocations
+    name: Call a function without waiting for its result
+    headers: {X-Amz-Invocation-Type: Event}
+    fields: {FunctionName: {label: Function name or ARN, name: function}, Payload: 'Event* <json> @content ({"id":42})', Qualifier: Version or alias @query}
+  - function.list: GET /2015-03-31/functions
+    name: List the functions
+    result: Functions
+    pagination: {next: {cursor: {param: Marker, path: NextMarker}}, sizeParam: MaxItems, maxSize: 50}
+  - function.get: GET /2015-03-31/functions/{FunctionName}/configuration
+    name: Get the configuration of a function
+    fields: {FunctionName: {label: Function name or ARN, name: function}, Qualifier: Version or alias}
+  - function.update: PUT /2015-03-31/functions/{FunctionName}/configuration
+    name: Update the configuration of a function
+    info: The environment variables that you give replace all the variables of the function.
+    fields: {FunctionName: {label: Function name or ARN, name: function}, Description: Description, Handler: Handler, Timeout: Timeout in seconds <number>, MemorySize: Memory in MB <number>, Environment: 'Environment <json> ({"Variables":{"STAGE":"prod"}})', Runtime: Runtime (python3.12), Role: ARN of the role}
+  - function.publish: POST /2015-03-31/functions/{FunctionName}/versions
+    name: Publish a version of a function
+    fields: {FunctionName: {label: Function name or ARN, name: function}, Description: Description, CodeSha256: SHA-256 of the code}
+    body: {}
+  - alias.list: GET /2015-03-31/functions/{FunctionName}/aliases
+    name: List the aliases of a function
+    fields: {FunctionName: {label: Function name or ARN, name: function}, FunctionVersion: Version}
+    result: Aliases
+    pagination: {next: {cursor: {param: Marker, path: NextMarker}}, sizeParam: MaxItems, maxSize: 50}
+  - concurrency.get: GET /2019-09-30/functions/{FunctionName}/concurrency
+    name: Get the reserved concurrency of a function
+    fields: {FunctionName: {label: Function name or ARN, name: function}}
+  - concurrency.set: PUT /2017-10-31/functions/{FunctionName}/concurrency
+    name: Set the reserved concurrency of a function
+    info: With 0, the function does not run.
+    fields: {FunctionName: {label: Function name or ARN, name: function}, ReservedConcurrentExecutions: Number of executions* <number>}
+  - concurrency.delete: DELETE /2017-10-31/functions/{FunctionName}/concurrency
+    name: Remove the reserved concurrency of a function
+    fields: {FunctionName: {label: Function name or ARN, name: function}}
+  - source.list: GET /2015-03-31/event-source-mappings
+    name: List the event sources
+    fields: {FunctionName: Function name or ARN, EventSourceArn: ARN of the source}
+    result: EventSourceMappings
+    pagination: {next: {cursor: {param: Marker, path: NextMarker}}, sizeParam: MaxItems, maxSize: 50}
+  - source.update: PUT /2015-03-31/event-source-mappings/{UUID}
+    name: Start, stop or change an event source
+    fields: {UUID: {label: Event source id, name: source}, Enabled: Active <boolean>, BatchSize: Maximum number of records in a batch <number>, MaximumBatchingWindowInSeconds: Seconds to wait for a batch <number>}

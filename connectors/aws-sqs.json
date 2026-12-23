@@ -1,0 +1,258 @@
+{
+  "format": 1,
+  "id": "aws-sqs",
+  "name": "Amazon SQS",
+  "info": "Sends, receives and deletes the messages of Amazon SQS.\n\nThe access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `sqs:SendMessage`. \"Get the URL of a queue\" gives the URL that the other Operations need.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sqs/service/2012-11-05/sqs-2012-11-05.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.aws.amazon.com/general/latest/gr/sqs-service.html", "license": "AWS Site Terms, https://aws.amazon.com/terms/"},
+    {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_Operations.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-making-api-requests-json.html",
+      "license": "AWS Site Terms, https://aws.amazon.com/terms/"
+    }
+  ],
+  "hosts": ["sqs.{region}.amazonaws.com"],
+  "baseUrl": "https://sqs.{region}.amazonaws.com",
+  "settings": [
+    {
+      "name": "region",
+      "label": "Region",
+      "default": "us-east-1",
+      "options": [
+        "us-east-1",
+        "us-east-2",
+        "us-west-1",
+        "us-west-2",
+        "af-south-1",
+        "ap-east-1",
+        "ap-east-2",
+        "ap-northeast-1",
+        "ap-northeast-2",
+        "ap-northeast-3",
+        "ap-south-1",
+        "ap-south-2",
+        "ap-southeast-1",
+        "ap-southeast-2",
+        "ap-southeast-3",
+        "ap-southeast-4",
+        "ap-southeast-5",
+        "ap-southeast-6",
+        "ap-southeast-7",
+        "ca-central-1",
+        "ca-west-1",
+        "eu-central-1",
+        "eu-central-2",
+        "eu-north-1",
+        "eu-south-1",
+        "eu-south-2",
+        "eu-west-1",
+        "eu-west-2",
+        "eu-west-3",
+        "il-central-1",
+        "me-central-1",
+        "me-south-1",
+        "mx-central-1",
+        "sa-east-1",
+        "sa-west-1"
+      ]
+    }
+  ],
+  "color": "#f7cf9d",
+  "icon": "envelope.svg",
+  "logins": [{"type": "aws", "label": "Secret access key", "userLabel": "Access key id", "service": "sqs", "region": "{region}"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {"name": "MessageBody", "label": "Text", "in": "body", "required": true},
+        {"name": "DelaySeconds", "label": "Delay in seconds", "in": "body", "type": "number"},
+        {
+          "name": "MessageAttributes",
+          "label": "Attributes",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"source\":{\"DataType\":\"String\",\"StringValue\":\"shop\"}}"
+        },
+        {"name": "MessageGroupId", "label": "Group of a FIFO queue", "in": "body"},
+        {"name": "MessageDeduplicationId", "label": "Deduplication id of a FIFO queue", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.SendMessage"}
+    },
+    {
+      "id": "message.send_batch",
+      "name": "Send 10 messages maximum",
+      "method": "POST",
+      "path": "/",
+      "info": "The response can have a part of the messages in `Failed`.",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {
+          "name": "Entries",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Id\":\"1\",\"MessageBody\":\"Hello\"}]"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.SendMessageBatch"}
+    },
+    {
+      "id": "message.receive",
+      "name": "Receive messages",
+      "method": "POST",
+      "path": "/",
+      "info": "A message stays in the queue until \"Delete a message\". Without a message, the response has no `Messages`.",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {"name": "MaxNumberOfMessages", "label": "Maximum number of messages", "in": "body", "type": "number", "placeholder": "10"},
+        {"name": "WaitTimeSeconds", "label": "Seconds to wait for a message", "in": "body", "type": "number", "placeholder": "20"},
+        {"name": "VisibilityTimeout", "label": "Seconds before another reader gets them", "in": "body", "type": "number"},
+        {"name": "MessageAttributeNames", "label": "Attributes", "in": "body", "type": "json", "placeholder": "[\"All\"]"},
+        {
+          "name": "MessageSystemAttributeNames",
+          "label": "System attributes",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"SentTimestamp\"]"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ReceiveMessage"}
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "POST",
+      "path": "/",
+      "info": "\"Receive messages\" gives the receipt handle.",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {"name": "ReceiptHandle", "label": "Receipt handle", "in": "body", "required": true}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.DeleteMessage"}
+    },
+    {
+      "id": "message.visibility",
+      "name": "Change the time before a message comes back",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {"name": "ReceiptHandle", "label": "Receipt handle", "in": "body", "required": true},
+        {"name": "VisibilityTimeout", "label": "Time in seconds", "in": "body", "type": "number", "required": true}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ChangeMessageVisibility"}
+    },
+    {
+      "id": "queue.get",
+      "name": "Get the URL of a queue",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "QueueName", "label": "Queue name", "in": "body", "required": true},
+        {"name": "QueueOwnerAWSAccountId", "label": "Account id of the owner", "in": "body"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.GetQueueUrl"},
+      "result": "QueueUrl"
+    },
+    {
+      "id": "queue.attributes",
+      "name": "Get the attributes of a queue",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        },
+        {"name": "AttributeNames", "label": "Attributes", "in": "body", "type": "json", "placeholder": "[\"ApproximateNumberOfMessages\"]"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.GetQueueAttributes"},
+      "result": "Attributes"
+    },
+    {
+      "id": "queue.list",
+      "name": "List the queues",
+      "method": "POST",
+      "path": "/",
+      "fields": [{"name": "QueueNamePrefix", "label": "Start of the name", "in": "body"}],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.ListQueues"},
+      "body": {},
+      "result": "QueueUrls",
+      "pagination": {"next": {"cursor": {"param": "NextToken", "path": "NextToken"}}, "sizeParam": "MaxResults", "maxSize": 1000, "omitsEmpty": true}
+    },
+    {
+      "id": "queue.create",
+      "name": "Create a queue",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {"name": "QueueName", "label": "Queue name", "in": "body", "required": true},
+        {"name": "Attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"VisibilityTimeout\":\"60\"}"}
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.CreateQueue"},
+      "result": "QueueUrl"
+    },
+    {
+      "id": "queue.purge",
+      "name": "Delete all the messages of a queue",
+      "method": "POST",
+      "path": "/",
+      "fields": [
+        {
+          "name": "QueueUrl",
+          "label": "Queue URL",
+          "in": "body",
+          "required": true,
+          "placeholder": "https://sqs.eu-west-1.amazonaws.com/123456789012/orders"
+        }
+      ],
+      "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "AmazonSQS.PurgeQueue"}
+    }
+  ]
+}
