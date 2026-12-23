@@ -437,8 +437,8 @@ impl Executor<'_> {
         Ok(url)
     }
 
-    /// The body and its content type.
-    fn body(&self, parts: &Parts) -> crate::Result<Option<(Vec<u8>, String)>> {
+    /// The body and its content type. `body` has the values of the operation and of the login.
+    fn body(&self, parts: &Parts, body: &Map<String, Value>) -> crate::Result<Option<(Vec<u8>, String)>> {
         let operation = self.operation;
         if !operation.has_body() {
             return Ok(None);
@@ -452,21 +452,21 @@ impl Executor<'_> {
             });
         }
         // Some services refuse a `DELETE` with a body.
-        if operation.method == "DELETE" && parts.body.is_empty() {
+        if operation.method == "DELETE" && body.is_empty() {
             return Ok(None);
         }
         Ok(match operation.body_type.unwrap_or(self.manifest().body_type) {
-            BodyType::Json => json(&serde_json::to_vec(&parts.body)?),
+            BodyType::Json => json(&serde_json::to_vec(body)?),
             BodyType::Form => {
                 let mut pairs = Vec::new();
-                parts.body.iter().for_each(|(name, value)| form_pairs(name.clone(), value, &mut pairs));
+                body.iter().for_each(|(name, value)| form_pairs(name.clone(), value, &mut pairs));
                 let text = url::form_urlencoded::Serializer::new(String::new()).extend_pairs(pairs).finish();
                 Some((text.into_bytes(), "application/x-www-form-urlencoded".to_owned()))
             }
             BodyType::Multipart => {
                 let file = operation.fields.iter().find(|f| f.place == Place::Body && f.kind == Kind::File);
                 let mut payload = Vec::new();
-                for (name, value) in &parts.body {
+                for (name, value) in body {
                     let value = match file.filter(|f| f.key() == name) {
                         Some(_) => {
                             let filename = parts.filename.clone().unwrap_or_else(|| "file".to_owned());
@@ -493,8 +493,14 @@ impl Executor<'_> {
     /// One request with its redirects. Each hop must be a host of the Manifest.
     async fn follow(&self, mut url: Url, token: &str, parts: &Parts) -> crate::Result<Response> {
         let method = self.operation.method.as_str();
-        let body = self.body(parts)?;
-        let auth = self.account.auth(token)?;
+        let mut auth = self.account.auth(token)?;
+        let mut values = parts.body.clone();
+        if self.operation.has_body() {
+            values.extend(auth.body.drain(..).map(|(name, value)| (name, value.into())));
+        } else {
+            auth.query.append(&mut auth.body);
+        }
+        let body = self.body(parts, &values)?;
         let fixed = self.manifest().headers.iter().map(|(n, v)| (n.clone(), v.clone()));
         let mut headers = vec![("User-Agent".to_owned(), USER_AGENT.to_owned())];
         headers.extend(fixed.chain(parts.headers.iter().cloned()));

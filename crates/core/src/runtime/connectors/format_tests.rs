@@ -262,6 +262,53 @@ async fn each_login_puts_the_credentials_at_its_place() {
 }
 
 #[tokio::test]
+async fn a_login_can_be_in_the_body() {
+    let mock = Mock::start().await;
+    let login =
+        json!([{"type": "body", "label": "Key", "userLabel": "Id", "values": {"key": "{token}", "id": "{user}"}}]);
+    let fields = json!([{"name": "to", "label": "To", "in": "body"}]);
+    let mut case = Case::new(json!({"method": "POST", "fields": fields}), json!({"logins": login}));
+    case.fields = json!({"to": text("é")});
+    case.credentials = json!({"token": "SECRET-1", "user": "ID/1"});
+    // The error of the service repeats the two secrets, also as they are in a form.
+    mock.reply(400, vec![], json!({"m": "SECRET-1 ID/1 ID%2F1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 400: {\"m\":\"*** *** ***\"}");
+    assert_eq!(
+        first(&mock, |call| (call.json(), call.target.clone())),
+        (json!({"to": "é", "key": "SECRET-1", "id": "ID/1"}), "/v1/items".into())
+    );
+    case.manifest["operations"][0]["bodyType"] = json!("form");
+    case.run(&mock).await.unwrap();
+    assert_eq!(first(&mock, |call| call.body.clone()), "to=%C3%A9&key=SECRET-1&id=ID%2F1");
+    // Another host does not get the body.
+    let other = Mock::start().await;
+    mock.reply(307, vec![("location", other.url("/steal"))], json!({}));
+    assert!(case.run(&mock).await.unwrap_err().contains("not in the Manifest"));
+    assert_eq!(other.calls().len(), 0);
+
+    // A GET has no body.
+    let mut get = Case::new(json!({}), json!({"logins": login}));
+    get.credentials = case.credentials.clone();
+    get.run(&mock).await.unwrap();
+    assert_eq!(
+        first(&mock, |call| (call.target.clone(), call.body.clone())),
+        ("/v1/items?key=SECRET-1&id=ID%2F1".into(), "".into())
+    );
+
+    // An Operation cannot replace a value of the login.
+    let field =
+        |place: &str, kind: &str, key: &str| json!({"name": "f", "label": "F", "in": place, "type": kind, "key": key});
+    for (operation, wanted) in [
+        (json!({"method": "POST", "fields": [field("body", "string", "key.a")]}), "value of the login"),
+        (json!({"fields": [field("query", "string", "id")]}), "value of the login"),
+        (json!({"method": "POST", "body": {"key": "x"}}), "value of the login"),
+        (json!({"method": "POST", "fields": [field("content", "json", "f")]}), "`content`"),
+    ] {
+        assert!(refused(manifest(operation, json!({"logins": login}))).contains(wanted), "{wanted}");
+    }
+}
+
+#[tokio::test]
 async fn a_client_token_can_be_in_its_own_header() {
     let mock = Mock::start().await;
     let login = json!([{"type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [], "tokenHeader": "X-Token"}]);

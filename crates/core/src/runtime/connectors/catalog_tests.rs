@@ -50,7 +50,9 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
         Login::Header(placed) => {
             placed.values.iter().for_each(|(name, value)| assert_eq!(header(name), fill(value), "{what}"));
         }
-        Login::Query(placed) => {
+        // As in the query for a `GET`. `without_login` checks the body.
+        Login::Body(_) if call.method != "GET" => assert_eq!(header("authorization"), "", "{what}"),
+        Login::Query(placed) | Login::Body(placed) => {
             for (name, value) in &placed.values {
                 let at = query.iter().rposition(|q| q.0 == *name);
                 assert_eq!(at.map(|at| query.remove(at).1), Some(fill(value)), "{what}");
@@ -69,6 +71,17 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
             assert_eq!(header("authorization"), "Bearer SECRET-1", "{what}");
         }
     }
+}
+
+/// The values of a body without the ones of a `body` login, which must be there.
+fn without_login(login: &Login, mut values: Vec<(String, String)>) -> Vec<(String, String)> {
+    let Login::Body(placed) = login else { return values };
+    for (name, value) in &placed.values {
+        let value = value.replace("{token}", "SECRET-1").replace("{user}", "USER-1");
+        let at = values.iter().position(|pair| *pair == (name.clone(), value.clone()));
+        values.remove(at.unwrap_or_else(|| panic!("`{name}` of the login is not in the body")));
+    }
+    values
 }
 
 fn strings(value: &Value) -> Vec<(String, String)> {
@@ -196,17 +209,28 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
             let own_type = case["headers"]["Content-Type"].as_str();
             let kind = call.headers.get("content-type").map_or("", |v| v.to_str().unwrap());
             if let Some(body) = case.get("body") {
-                assert_eq!((kind, &call.json()), (own_type.unwrap_or("application/json"), body), "{what}");
+                let mut sent = call.json();
+                if let Login::Body(placed) = &login {
+                    let object = sent.as_object_mut().unwrap();
+                    let pairs = placed.values.keys().map(|n| (n.clone(), object.remove(n).unwrap_or_default()));
+                    let pairs = pairs.map(|(n, v)| (n, v.as_str().unwrap_or_default().to_owned())).collect();
+                    assert!(without_login(&login, pairs).is_empty(), "{what}");
+                }
+                assert_eq!((kind, &sent), (own_type.unwrap_or("application/json"), body), "{what}");
             } else if let Some(form) = case.get("form") {
                 let sent = url::form_urlencoded::parse(call.body.as_bytes()).into_owned().collect();
                 assert_eq!(
-                    (kind, sorted(sent)),
+                    (kind, sorted(without_login(&login, sent))),
                     ("application/x-www-form-urlencoded", sorted(strings(form))),
                     "{what}"
                 );
             } else if let Some(wanted) = case.get("parts") {
                 let wanted: Vec<(String, Option<String>, String)> = serde_json::from_value(wanted.clone()).unwrap();
-                assert_eq!(parts(call), wanted, "{what}");
+                let (values, files): (Vec<_>, Vec<_>) = parts(call).into_iter().partition(|part| part.1.is_none());
+                let values = without_login(&login, values.into_iter().map(|part| (part.0, part.2)).collect());
+                let (wanted_values, wanted_files): (Vec<_>, Vec<_>) = wanted.into_iter().partition(|p| p.1.is_none());
+                assert_eq!(values, wanted_values.into_iter().map(|p| (p.0, p.2)).collect::<Vec<_>>(), "{what}");
+                assert_eq!(files, wanted_files, "{what}");
             } else if let Some(content) = case.get("content") {
                 match content {
                     Value::String(text) => {

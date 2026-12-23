@@ -46,6 +46,7 @@ pub(super) struct AccountNode {
 pub(super) struct Auth {
     pub headers: Vec<(String, String)>,
     pub query: Vec<(String, String)>,
+    pub body: Vec<(String, String)>,
 }
 
 impl FlowsElement for AccountNode {
@@ -350,6 +351,7 @@ impl AccountNode {
             Login::Path { .. } => Auth::default(),
             Login::Header(placed) => Auth { headers: fill_all(&placed.values), ..Default::default() },
             Login::Query(placed) => Auth { query: fill_all(&placed.values), ..Default::default() },
+            Login::Body(placed) => Auth { body: fill_all(&placed.values), ..Default::default() },
             Login::Basic(basic) => {
                 let user = fill(&basic.user);
                 // RFC 7617 §2: the first `:` ends the user name.

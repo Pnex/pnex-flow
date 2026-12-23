@@ -169,11 +169,12 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 | `bearer` | `Authorization: Bearer <token>` |
 | `path` | `{token}` in `baseUrl` |
 | `header`, `query` | `values`: names of headers or parameters, with `{token}` and `{user}` in their values |
+| `body` | `values`: names of the properties of the body, as for `header`. In a `GET`, they are parameters of the query (D54) |
 | `basic` | `Authorization: Basic`, from `user` (`{user}`) and `password` (`{token}`) |
 | `oauth2` | bearer token of a login in the browser (§3.5) |
 | `client` | bearer token of the client id and the client secret, without a browser. It is in memory only |
 
-`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for `header` and `query`.
+`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for the other logins.
 
 | Pages | Next page |
 |---|---|
@@ -527,6 +528,7 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it. The rule for the Credentials stays.
 
 - **D52 A Manifest says when a service omits an empty list**: `omitsEmpty` makes an empty page of a response without `result`. Without it, this response is an error, so a wrong path is not silent.
+- **D54 A login can be in the body**: the Executor adds its values after the ones of the Operation. The Registry refuses an Operation with a field or a constant of the same name.
 
 ## 6. Interfaces
 
