@@ -1,0 +1,58 @@
+id: mailchimp
+name: Mailchimp
+info: |-
+  Works with the audiences and the campaigns of Mailchimp Marketing.
+
+  The data center is the end of the API key: `us6` for a key that ends with `-us6`. The member id is the MD5 of the email in lowercase, or the email.
+spec:
+  url: https://api.mailchimp.com/schema/3.0/Swagger.json?expand
+  license: "Mailchimp API Use Policy, https://mailchimp.com/legal/api-use/"
+  server: /3.0
+source:
+  - {url: "https://mailchimp.com/developer/marketing/docs/fundamentals/", license: "Mailchimp API Use Policy, https://mailchimp.com/legal/api-use/"}
+settings:
+  - {name: dc, label: Data center, placeholder: us6}
+hosts: ["{dc}.api.mailchimp.com"]
+baseUrl: https://{dc}.api.mailchimp.com/3.0
+color: "#f7e39d"
+icon: envelope.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: detail}
+pagination: {next: {offset: {param: offset}}, sizeParam: count, maxSize: 1000}
+operations:
+  - member.add: POST /lists/{list_id}/members
+    name: Add a member to an audience
+    fields: {list_id: Audience id, email_address: Email, status: {label: State, options: [subscribed, pending, unsubscribed, cleaned, transactional]}, merge_fields: 'Fields <json> ({"FNAME":"Ann"})', tags: 'Tags (["shop"])', language: Language}
+  - member.put: PUT /lists/{list_id}/members/{subscriber_hash}
+    name: Add or update a member
+    fields: {list_id: Audience id, subscriber_hash: {label: Member id or email, name: member}, email_address: Email, status_if_new: {label: State of a new member, options: [subscribed, pending, unsubscribed, cleaned, transactional]}, status: {label: State, options: [subscribed, pending, unsubscribed, cleaned]}, merge_fields: 'Fields <json> ({"FNAME":"Ann"})'}
+  - member.get: GET /lists/{list_id}/members/{subscriber_hash}
+    name: Get a member
+    fields: {list_id: Audience id, subscriber_hash: {label: Member id or email, name: member}}
+  - member.archive: DELETE /lists/{list_id}/members/{subscriber_hash}
+    name: Archive a member
+    fields: {list_id: Audience id, subscriber_hash: {label: Member id or email, name: member}}
+  - member.list: GET /lists/{list_id}/members
+    name: List the members of an audience
+    fields: {list_id: Audience id, status: State, since_last_changed: "Changed after (2026-01-01T00:00:00Z)"}
+    list: members
+  - member.tags: POST /lists/{list_id}/members/{subscriber_hash}/tags
+    name: Change the tags of a member
+    fields: {list_id: Audience id, subscriber_hash: {label: Member id or email, name: member}, tags: 'Tags ([{"name":"shop","status":"active"}])'}
+  - audience.list: GET /lists
+    name: List the audiences
+    list: lists
+  - campaign.create: POST /campaigns
+    name: Create a campaign
+    fields: {type: {label: Type, options: [regular, plaintext]}, recipients.list_id: Audience id, settings.subject_line: Subject, settings.from_name: Name of the sender, settings.reply_to: Address for the answers, settings.title: Title}
+  - campaign.content: PUT /campaigns/{campaign_id}/content
+    name: Write the content of a campaign
+    fields: {campaign_id: Campaign id, html: HTML, plain_text: Text}
+  - campaign.send: POST /campaigns/{campaign_id}/actions/send
+    name: Send a campaign
+    fields: {campaign_id: Campaign id}
+  - campaign.list: GET /campaigns
+    name: List the campaigns
+    fields: {status: State, list_id: Audience id}
+    list: campaigns

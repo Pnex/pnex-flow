@@ -159,6 +159,8 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 | `pagination.sizeParam`, `maxSize` | parameter for the size of a page, and its maximum |
 | `pagination.more` | path of a boolean. The list ends when it is not `true` |
 
+The header `Content-Type` of a `content` file can be a field or a constant. A body in JSON can have another JSON type as a constant.
+
 A path has dots: `errors.0.message`. A key that has dots itself comes first: `@odata.nextLink`.
 
 | Login | Where the Credentials go |
@@ -440,7 +442,7 @@ flowchart LR
 
 #### Add a service
 
-1. Find the official specification: OpenAPI 3, Swagger 2 or a Google discovery document. Read its license and the terms of the API.
+1. Find the official specification: OpenAPI 3, Swagger 2, a Google discovery document or a GraphQL schema. Read its license and the terms of the API.
 2. Show its operations: `uv run python scripts/connector_gen.py look <file> [text]`.
 3. Write the Selection. Copy the form of a service that has the same type of login.
 4. Make the files: `task connectors -- <id>`.
@@ -466,7 +468,8 @@ The tool stops with an error for these cases:
 - a path, a parameter or a property of the body that is not in the specification
 - a required value that has no field
 - another type or another option than in the specification
-- a result, a cursor or a page size that the response or the parameter does not permit.
+- a result, a cursor or a page size that the response or the parameter does not permit
+- a GraphQL query, a variable or a result that is not in the schema.
 
 Without a specification, the Selection has no `spec`. Then the author gives each type, and `source` names each page of the documentation.
 

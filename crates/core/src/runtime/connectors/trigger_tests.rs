@@ -7,8 +7,9 @@ use std::time::{Duration, Instant};
 use axum::body::Body;
 use axum::extract::Request;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
+use super::manifest::insert;
 use super::tests::Mock;
 use super::trigger::is_signed;
 use super::{Manifest, unix_now};
@@ -48,6 +49,16 @@ impl Service {
     where
         F: Future<Output = Answer> + Send + 'static,
     {
+        Self::with(|mock| mock.manifest(connector), answer).await
+    }
+
+    async fn with<F>(
+        manifest: impl FnOnce(Mock) -> Manifest,
+        answer: impl Fn(&str, &Value) -> F + Send + Sync + 'static,
+    ) -> Self
+    where
+        F: Future<Output = Answer> + Send + 'static,
+    {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
         let calls = Calls::default();
@@ -65,7 +76,7 @@ impl Service {
             }
         });
         tokio::spawn(async move { axum::serve(listener, app).await });
-        let manifest = Mock::on(port).manifest(connector);
+        let manifest = manifest(Mock::on(port));
         let registry = RegistryBuilder::default().with_connector(manifest).build().unwrap();
         let dir = std::env::temp_dir().join(format!("pnex-flow-trigger-{}-{port}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -77,9 +88,10 @@ impl Service {
     }
 
     fn try_engine(&self, flows: Value, web: Value) -> crate::Result<Engine> {
-        let credentials = json!({"a1": {"token": self.token}, "a2": {"token": "OTHER"}, "1": {"secret": "SIGN"}});
-        let credentials =
-            if web.get("noSecret").is_some() { json!({"a1": {"token": self.token}}) } else { credentials };
+        // The Connector takes the part of its login.
+        let account = json!({"token": self.token, "accessToken": "AT", "clientId": "ID", "clientSecret": "S"});
+        let credentials = json!({"a1": account, "a2": {"token": "OTHER"}, "1": {"secret": "SIGN"}});
+        let credentials = if web.get("noSecret").is_some() { json!({"a1": account}) } else { credentials };
         Engine::with_json_and_credentials(&self.registry, flows, credentials, Some(self.config(web)))
     }
 
@@ -916,4 +928,167 @@ async fn new_rows_of_a_sheet_come_one_time() {
     run_rows(json!([["a"], ["b"], ["c", 1], [], ["d"]]), &[]).await;
     run_rows(json!([]), &[]).await;
     run_rows(json!([["e"]]), &["1"]).await;
+}
+
+// ---- The triggers of the catalog: each one with an event that its Manifest describes
+
+/// The text of `part` of an event in the headers or the body of a delivery.
+fn place(part: &super::manifest::Part, text: &str, headers: &mut Vec<(String, String)>, body: &mut Map<String, Value>) {
+    match part {
+        super::manifest::Part::Header(name) => headers.push((name.to_lowercase(), text.to_owned())),
+        super::manifest::Part::Body(path) => insert(body, path, json!(text)),
+    }
+}
+
+#[tokio::test]
+async fn each_trigger_of_the_catalog_gives_an_event_one_time() {
+    for (id, text, _) in super::catalog_tests::connectors() {
+        let original = Manifest::parse(&text).unwrap();
+        for trigger in &original.triggers {
+            let what = format!("{id} {}", trigger.id);
+            let mut fields = Map::new();
+            for field in trigger.fields.iter().filter(|f| f.required) {
+                let is_json = field.kind == super::manifest::Kind::Json;
+                let given = field.default.as_ref().map_or("f1".to_owned(), super::executor::text_of);
+                fields.insert(field.name.clone(), value(if is_json { "json" } else { "str" }, &given));
+            }
+            let mut flow = flows(&id, &trigger.id, fields.into());
+            if let Some(webhook) = &trigger.webhook {
+                check_webhook(&what, &text, webhook, flow).await;
+            } else {
+                flow[2]["interval"] = json!("1");
+                check_poll(&what, &text, trigger.poll.as_ref().unwrap(), flow).await;
+            }
+        }
+    }
+}
+
+/// The Manifest on the fake service, and the settings of the Account in the flow.
+async fn catalog_service(
+    text: &str,
+    flow: &mut Value,
+    answer: impl Fn(&str, &Value) -> std::future::Ready<Answer> + Send + Sync + 'static,
+) -> Service {
+    let mut settings = Value::Null;
+    let service = Service::with(
+        |mock| {
+            settings = super::catalog_tests::settings(&Manifest::parse(text).unwrap(), &mock.url(""));
+            mock.redirect(text)
+        },
+        answer,
+    )
+    .await;
+    flow[1]["settings"] = settings;
+    service
+}
+
+async fn check_webhook(what: &str, text: &str, webhook: &super::manifest::Webhook, mut flow: Value) {
+    let register = webhook.register.clone().unwrap_or_else(|| panic!("{what}: add a test for a webhook of the user"));
+    let hooks = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let (list, find) = (hooks.clone(), register.clone());
+    let service = catalog_service(text, &mut flow, move |call, _| {
+        let mut hooks = list.lock().unwrap();
+        let body = if call.starts_with("GET") {
+            match &find.find.result {
+                Some(path) => {
+                    let mut body = Map::new();
+                    insert(&mut body, path, json!(*hooks));
+                    Value::Object(body)
+                }
+                None => json!(*hooks),
+            }
+        } else if call.starts_with("POST") {
+            let mut hook = Map::new();
+            insert(&mut hook, &find.url, json!(HOOK));
+            find.id.iter().for_each(|path| insert(&mut hook, path, json!("H1")));
+            hooks.push(hook.clone().into());
+            Value::Object(hook)
+        } else {
+            hooks.clear();
+            Value::Null
+        };
+        std::future::ready((200, String::new(), body))
+    })
+    .await;
+    let engine = service.engine(flow.clone());
+    start(&engine).await;
+    service.wait("POST ", 1).await;
+    let made = service.body("POST ").to_string();
+    assert!(made.contains(HOOK), "{what}: {made}");
+    // The only long word of the request that is not the address: the secret of the runtime.
+    let secret = made.split('"').find(|t| t.len() == 64 && t.chars().all(|c| c.is_ascii_hexdigit()));
+    let secret = secret.unwrap_or_else(|| panic!("{what}: no secret in {made}"));
+
+    let delivery = |secret: &str, id: &str| {
+        let (mut headers, mut body) = (Vec::new(), Map::new());
+        place(&webhook.id, id, &mut headers, &mut body);
+        webhook.topic.iter().for_each(|topic| place(topic, "topic", &mut headers, &mut body));
+        let body = Value::Object(body).to_string();
+        headers.push(match &webhook.verify {
+            super::manifest::Verify::Hmac(hmac) => {
+                (hmac.header.to_lowercase(), format!("{}{}", hmac.prefix, sign(secret, &body)))
+            }
+            super::manifest::Verify::Token { header } => (header.to_lowercase(), secret.to_owned()),
+        });
+        let headers: Vec<_> = headers.into_iter().map(|(n, v)| (&*Box::leak(n.into_boxed_str()), v)).collect();
+        (headers, body)
+    };
+    let send = async |secret: &str, id: &str| {
+        let (headers, body) = delivery(secret, id);
+        post(&engine, &headers, &body).await.0
+    };
+    assert_eq!(send("other", "D1").await, 401, "{what}");
+    let (msgs, _) = tokio::join!(take(&engine, 2), async {
+        for id in ["D1", "D1", "D2"] {
+            assert_eq!(send(secret, id).await, 200, "{what}");
+        }
+    });
+    assert_eq!(ids(&msgs), ["D1", "D2"], "{what}");
+    until(|| service.state()["hook"].is_object(), what).await;
+    engine.stop().await.unwrap();
+
+    // A restart knows the webhook, and the webhook goes with its node.
+    let engine = service.engine(flow);
+    let searches = service.count("GET ");
+    start(&engine).await;
+    service.wait("GET ", searches + 1).await;
+    engine.redeploy_flows(json!([{"id": "100", "type": "tab"}]), &service.registry, None).await.unwrap();
+    assert_eq!((service.count("POST "), service.count("DELETE ")), (1, 1), "{what}");
+    assert!(hooks.lock().unwrap().is_empty(), "{what}");
+    engine.stop().await.unwrap();
+}
+
+async fn check_poll(what: &str, text: &str, poll: &super::manifest::Poll, mut flow: Value) {
+    let super::manifest::Cursor::Time(cursor) = &poll.cursor else { panic!("{what}: add a test for this cursor") };
+    let events = Arc::new(Mutex::new(Vec::<Value>::new()));
+    let (list, result) = (events.clone(), poll.request.result.clone());
+    let service = catalog_service(text, &mut flow, move |_, _| {
+        let events = json!(*list.lock().unwrap());
+        let body = result.as_ref().map_or(events.clone(), |path| {
+            let mut body = Map::new();
+            insert(&mut body, path, events);
+            body.into()
+        });
+        std::future::ready((200, String::new(), body))
+    })
+    .await;
+    let add = |id: &str, age: i64| {
+        let mut event = Map::new();
+        cursor.id.iter().for_each(|path| insert(&mut event, path, json!(id)));
+        insert(&mut event, &cursor.path, json!(ago(age)));
+        events.lock().unwrap().push(event.into());
+    };
+    add("old", 30);
+    let engine = service.engine(flow.clone());
+    engine.start().await.unwrap();
+    until(|| service.state_file().exists(), what).await;
+    let since = service.calls.lock().unwrap()[0].clone();
+    // The time is in the request, so an old event does not come.
+    assert!(format!("{since:?}").contains(&ago(0)[..10]), "{what}: {since:?}");
+    add("new", 0);
+    let msgs = take(&engine, 1).await;
+    assert_eq!(msgs.len(), 1, "{what}: {msgs:?}");
+    assert!(msgs[0]["eventId"].as_str().unwrap().contains("new"), "{what}: {msgs:?}");
+    engine.stop().await.unwrap();
+    assert!(run(&service.engine(flow), 0).await.is_empty(), "{what}: the event came again");
 }

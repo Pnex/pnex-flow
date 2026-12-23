@@ -1,0 +1,56 @@
+id: microsoft-teams
+name: Microsoft Teams
+info: |-
+  Sends and reads the messages of Microsoft Teams. Microsoft permits only a work or school account.
+
+  Register an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+color: "#c5c6ec"
+icon: comment.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, ChannelMessage.Send, ChannelMessage.Read.All, Channel.ReadBasic.All, Team.ReadBasic.All, Chat.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+operations:
+  - message.send: POST /teams/{team-id}/channels/{channel-id}/messages
+    name: Send a message in a channel
+    body: {"@odata.type": "#microsoft.graph.chatMessage"}
+    fields: {team-id: Team id, channel-id: Channel id, body.content: Text*, body.contentType: {label: Format of the text, type: string, options: [text, html], default: text}, subject: Subject}
+  - message.reply: POST /teams/{team-id}/channels/{channel-id}/messages/{chatMessage-id}/replies
+    name: Answer a message in a channel
+    body: {"@odata.type": "#microsoft.graph.chatMessage"}
+    fields: {team-id: Team id, channel-id: Channel id, chatMessage-id: {label: Message id, name: message_id}, body.content: Text*, body.contentType: {label: Format of the text, type: string, options: [text, html], default: text}}
+  - message.list: GET /teams/{team-id}/channels/{channel-id}/messages
+    name: List the messages of a channel
+    fields: {team-id: Team id, channel-id: Channel id}
+    list: value
+    pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 50}
+  - chat.send: POST /chats/{chat-id}/messages
+    name: Send a message in a chat
+    body: {"@odata.type": "#microsoft.graph.chatMessage"}
+    fields: {chat-id: Chat id, body.content: Text*, body.contentType: {label: Format of the text, type: string, options: [text, html], default: text}}
+  - chat.messages: GET /chats/{chat-id}/messages
+    name: List the messages of a chat
+    fields: {chat-id: Chat id}
+    list: value
+    pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 50}
+  - chat.list: GET /me/chats
+    name: List the chats
+    list: value
+    pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 50}
+  - team.list: GET /me/joinedTeams
+    name: List your teams
+    list: value
+  - channel.list: GET /teams/{team-id}/channels
+    name: List the channels of a team
+    fields: {team-id: Team id}
+    list: value

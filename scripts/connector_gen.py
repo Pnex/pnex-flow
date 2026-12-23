@@ -7,7 +7,7 @@
     connector_gen.py table                  the table of the services in the docs
 
 The input is `connectors/selections/<id>.yaml` and, when it has a `spec`, the official
-specification: OpenAPI 3, Swagger 2 or a Google discovery document. A specification is data: it is
+specification: OpenAPI 3, Swagger 2, a Google discovery document or a GraphQL schema. A specification is data: it is
 in `target/connector-specs/`, not in the repository. `selections/specs.json` records its version,
 date and SHA-256. Without a `spec`, the author gives the type of each field and the pages of the
 documentation (`source`).
@@ -43,6 +43,12 @@ def no_braces(path):
     return re.sub(r"\{[^}]*\}", "{}", path)
 
 
+def below(full, base):
+    """Whether the path `full` is below `base`. A fixed part of `base` can be a parameter: `/users/me`."""
+    pairs = list(zip(no_braces(full).split("/"), no_braces(base).split("/")))
+    return len(pairs) == len(base.split("/")) and all(a in (b, "{}") for a, b in pairs)
+
+
 def split_url(manifest, url):
     """The parts of a URL. A setting can be the address of a server."""
     for setting in manifest.get("settings", []):
@@ -71,7 +77,7 @@ def from_discovery(doc):
 
     def walk(node):
         for method in node.get("methods", {}).values():
-            path = "/" + re.sub(r"\{\+", "{", method["path"])
+            path = "/" + doc["servicePath"] + re.sub(r"\{\+", "{", method["path"])
             parameters = [
                 {"name": name, "in": p["location"], "required": p.get("required", False), "schema": schema(p)}
                 for name, p in {**doc.get("parameters", {}), **method.get("parameters", {})}.items()
@@ -84,15 +90,23 @@ def from_discovery(doc):
                 **({"requestBody": {"content": body}} if body else {}),
                 "responses": {"200": {"content": reply}},
             }
+            upload = method.get("mediaUpload", {}).get("protocols", {}).get("simple")
+            if upload:
+                file = {"*/*": {"schema": {"type": "string", "format": "binary"}}}
+                paths.setdefault(upload["path"], {})[method["httpMethod"].lower()] = {
+                    "summary": method["id"] + " (file)",
+                    "parameters": parameters,
+                    "requestBody": {"content": file},
+                    "responses": {"200": {"content": reply}},
+                }
         for child in node.get("resources", {}).values():
             walk(child)
 
     walk(doc)
-    server = (doc["rootUrl"] + doc["servicePath"]).rstrip("/")
     schemas = {name: schema(value) for name, value in doc.get("schemas", {}).items()}
     return {
         "info": {"version": f"{doc['version']} {doc['revision']}"},
-        "servers": [{"url": server}],
+        "servers": [{"url": doc["rootUrl"].rstrip("/")}],
         "paths": paths,
         "components": {"schemas": schemas},
     }
@@ -255,11 +269,98 @@ class Spec:
         return schema, required
 
 
-def download(url, path):
+def download(url):
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (connector-gen)"})
     with urllib.request.urlopen(request, timeout=180) as reply:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(reply.read())
+        return reply.read()
+
+
+def introspect(url):
+    """The schema of a GraphQL server, from the standard introspection query."""
+    import graphql
+
+    query = json.dumps({"query": graphql.get_introspection_query(descriptions=False)}).encode()
+    headers = {"User-Agent": "Mozilla/5.0 (connector-gen)", "Content-Type": "application/json"}
+    with urllib.request.urlopen(urllib.request.Request(url, query, headers), timeout=180) as reply:
+        return reply.read()
+
+
+class GraphQl:
+    """A GraphQL schema: the text of the schema language, or the result of an introspection."""
+
+    version = "GraphQL"
+
+    def __init__(self, text):
+        import graphql
+
+        self.g = graphql
+        try:
+            if text.lstrip().startswith("{"):
+                data = json.loads(text)
+                self.schema = graphql.build_client_schema(data.get("data", data))
+            else:
+                self.schema = graphql.build_schema(text, assume_valid=True)
+        except (graphql.GraphQLError, TypeError, ValueError) as e:
+            raise Problem(f"not a GraphQL schema: {e}") from e
+
+    def kind(self, type_):
+        type_ = self.g.get_nullable_type(type_)
+        if self.g.is_list_type(type_) or self.g.is_input_object_type(type_):
+            return "json"
+        return {"Int": "number", "Float": "number", "Boolean": "boolean"}.get(type_.name, "string")
+
+    def check(self, operation):
+        """The query, the type of each variable, and the paths of the result and of the pages."""
+        g = self.g
+        try:
+            document = g.parse(operation.get("body", {}).get("query", ""))
+        except g.GraphQLError as e:
+            raise Problem(f"the query: {e.message}") from e
+        if errors := g.validate(self.schema, document):
+            raise Problem(f"the query: {errors[0].message}")
+        query = document.definitions[0]
+        variables = {v.variable.name.value: v for v in query.variable_definitions}
+        types = {name: g.type_from_ast(self.schema, v.type) for name, v in variables.items()}
+        page = operation.get("pagination", {})
+        given = {}
+        for field in operation["fields"]:
+            given[field.get("key", field["name"])] = field
+        pages = [page.get("sizeParam"), page.get("next", {}).get("cursor", {}).get("param")]
+        constants = [f"variables.{name}" for name in operation["body"].get("variables", {})]
+        for key in [*given, *constants, *filter(None, pages)]:
+            head, *path = key.split(".")
+            if head != "variables" or not path or path[0] not in types:
+                raise Problem(f"`{key}` is not a variable of the query")
+            type_ = types[path[0]]
+            for name in path[1:]:
+                type_ = g.get_nullable_type(type_)
+                if not g.is_input_object_type(type_) or name not in type_.fields:
+                    raise Problem(f"`{key}` is not in the schema")
+                type_ = type_.fields[name].type
+            if key in given:
+                field = given[key]
+                if field.get("type", "string") != self.kind(type_):
+                    raise Problem(f"`{key}` has the type `{self.kind(type_)}`")
+                if g.is_non_null_type(type_) and not field.get("required"):
+                    raise Problem(f"`{key}` is required")
+        used = {tuple(key.split(".")[1:]) for key in [*given, *constants, *filter(None, pages)]}
+        for name, type_ in types.items():
+            inner = g.get_nullable_type(type_)
+            wanted = [(name,)] if g.is_non_null_type(type_) and variables[name].default_value is None else []
+            if g.is_input_object_type(inner) and (name,) not in used:
+                wanted = [(name, n) for n, f in inner.fields.items() if g.is_required_input_field(f)]
+            missing = [".".join(w) for w in wanted if not any(u[: len(w)] == w for u in used)]
+            if missing or not any(u[0] == name for u in used):
+                raise Problem(f"these variables have no value: {', '.join(missing) or name}")
+        cursor = page.get("next", {}).get("cursor", {}).get("path")
+        for path in filter(None, [operation.get("result"), operation.get("errorList"), cursor, page.get("more")]):
+            head, *names = path.split(".")
+            node = query if head == "data" else None
+            for name in names:
+                nodes = node.selection_set.selections if node and node.selection_set else []
+                node = next((n for n in nodes if n.kind == "field" and (n.alias or n.name).value == name), None)
+            if node is None:
+                raise Problem(f"`{path}` is not in the query")
 
 
 def read_document(path):
@@ -291,12 +392,19 @@ def specs_of(selection, lock=None):
     """The specifications of a selection. `lock` gets what `specs.json` records."""
     found = []
     entries = selection.get("spec", [])
-    for i, entry in enumerate(entries if isinstance(entries, list) else [entries]):
-        name = hashlib.sha256(entry["url"].encode()).hexdigest()[:16]
+    for entry in entries if isinstance(entries, list) else [entries]:
+        # `parts` are the other files of a specification that its authors join.
+        urls = [entry["url"], *(urllib.parse.urljoin(entry["url"], part) for part in entry.get("parts", []))]
+        name = hashlib.sha256("\n".join(urls).encode()).hexdigest()[:16]
         path = CACHE / f"{selection['id']}-{name}"
         if not path.exists():
-            download(entry["url"], path)
-        spec = Spec(read_document(path), entry.get("server"))
+            text = introspect(urls[0]) if entry.get("graphql") == "introspect" else b"\n".join(map(download, urls))
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(text)
+        if entry.get("graphql"):
+            spec = GraphQl(path.read_text(encoding="utf-8"))
+        else:
+            spec = Spec(read_document(path), entry.get("server"))
         found.append(spec)
         if lock is not None:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -327,6 +435,8 @@ def place_schema(spec, found, key, place, body_type):
     """Where the specification has `key`: the place, the schema and if it is required."""
     _, item, operation = found
     parameters = spec.parameters(item, operation)
+    if place == "header" and key == "Content-Type":
+        return place, {}, False
     if place in (None, "path", "query", "header"):
         for (where, name), (schema, required) in parameters.items():
             # `created[gte]` is a part of the object `created`.
@@ -358,7 +468,10 @@ def make_field(spec, found, method, path, key, text, body_type):
             place, schema, needed = place_schema(spec, found, key, place, body_type)
         except Problem as e:
             raise Problem(f"field `{key}`: {e}") from e
-        required = required or needed
+        # `required: false` is for a value that has an alternative. The `info` must say it.
+        required = given.get("required", needed) or (needed and "required" not in given)
+        # One value of a list is a text in a form and in a query.
+        is_form = "urlencoded" in (spec.body(found[2], body_type)[0] or "")
         if schema:
             kinds = spec.kinds(schema)
             wanted = {
@@ -373,7 +486,7 @@ def make_field(spec, found, method, path, key, text, body_type):
                 if not match:
                     raise Problem(f"field `{key}`: give a type, the specification has {sorted(kinds)}")
                 kind = "file" if kinds == {"binary"} else match[0]
-            elif kinds and not kinds & wanted[kind] and not (place != "body" and kinds & {"array"}):
+            elif kinds and not kinds & wanted[kind] and not ((place != "body" or is_form) and kinds & {"array"}):
                 raise Problem(f"field `{key}`: `{kind}`, but the specification has {sorted(kinds)}")
             if kind == "string":
                 known = spec.options(schema)
@@ -473,7 +586,7 @@ def make_case(manifest, operation, shapes):
     for name, value in in_headers.items():
         headers[name] = json.dumps(value, separators=(",", ":")) if isinstance(value, dict) else str(value)
     base = operation.get("baseUrl", manifest["baseUrl"])
-    case |= {"path": split_url(manifest, base).path.replace("{", "").replace("}", "").rstrip("/") + path, "query": query}
+    case |= {"path": split_url(manifest, base).path.replace("{user}", "USER-1").replace("{", "").replace("}", "").rstrip("/") + path, "query": query}
     if headers:
         case["headers"] = headers
     kind = operation.get("bodyType", manifest.get("bodyType", "json"))
@@ -529,7 +642,7 @@ def check_names(spec, found, operation, manifest):
                 if name not in in_query:
                     raise Problem(f"no query parameter `{name}` for the pages. Known here: {sorted(in_query)}")
                 limit = [p.get("maximum") for p, _ in spec.parts(parameters[("query", name)][0]) if p.get("maximum")]
-                if name == pagination.get("sizeParam") and limit and pagination["maxSize"] > limit[0]:
+                if name == pagination.get("sizeParam") and limit and pagination["maxSize"] > float(limit[0]):
                     raise Problem(f"`{name}` has the maximum {limit[0]}")
             else:
                 spec.descend(schema, name)
@@ -559,6 +672,8 @@ def make_operation(selection, specs, manifest, given):
     if not match:
         raise Problem(f"operation `{id_}`: `{call}` is not `METHOD /path`")
     method, path = match[2], match[3]
+    schemas = [spec for spec in specs if isinstance(spec, GraphQl)]
+    specs = [spec for spec in specs if not isinstance(spec, GraphQl)]
     try:
         found = spec = None
         candidates = [specs[int(match[1])]] if match[1] else specs
@@ -578,8 +693,7 @@ def make_operation(selection, specs, manifest, given):
         if found:
             # `{user}` or a setting of `baseUrl` can be a parameter of the specification.
             size = len(base_path.split("/")) if base_path else 1
-            head = "/".join(full.split("/")[:size])
-            if no_braces(head) != no_braces(base_path):
+            if base_path and not below(full, base_path):
                 raise Problem(f"`{full}` is not below `{base_url}`")
             full = "/" + "/".join(full.split("/")[size:])
         operation = {"id": id_, "name": given.pop("name"), "method": method, "path": full}
@@ -608,6 +722,8 @@ def make_operation(selection, specs, manifest, given):
         operation["fields"] = fields
         if found:
             check_names(spec, found, operation, manifest)
+        for schema in schemas:
+            schema.check(operation)
         # The order of the keys in the files: the fields before the constant parts.
         order = ["id", "name", "method", "path", "baseUrl", "info", "fields", *OPERATION]
         operation = {key: operation[key] for key in dict.fromkeys(order) if key in operation}
@@ -621,11 +737,16 @@ def check_trigger(specs, manifest, trigger):
     requests = [trigger["poll"]["request"]] if "poll" in trigger else []
     register = trigger.get("webhook", {}).get("register", {})
     requests += [register[key] for key in ("find", "create", "update", "remove") if key in register]
-    for request in requests if specs else []:
+    for request in requests if all(isinstance(spec, Spec) for spec in specs) and specs else []:
         base = split_url(manifest, manifest["baseUrl"]).path.rstrip("/")
         for spec in specs:
             path = (base + request["path"]).removeprefix(server_path(spec, manifest["baseUrl"], manifest))
             found = spec.find(request["method"], path)
+            # As for an operation, a fixed part of `baseUrl` can be a parameter.
+            for known in spec.doc["paths"] if not found and base else []:
+                rest = no_braces("/" + "/".join(known.split("/")[len(base.split("/")) :]))
+                if below(known, base) and rest == no_braces(request["path"]):
+                    found = found or spec.find(request["method"], known)
             if found:
                 break
         if not found:

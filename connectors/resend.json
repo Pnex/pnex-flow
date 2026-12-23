@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "id": "resend",
+  "name": "Resend",
+  "info": "Sends emails with Resend and manages its contacts.\n\nThe sender must be in a domain that you verified.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/resend/resend-openapi/fa5aa80419a9c70e360606152cf97a2f379ba728/resend.yaml",
+      "license": "MIT"
+    },
+    {
+      "url": "https://resend.com/docs/api-reference/pagination",
+      "license": "Resend Terms of Service, https://resend.com/legal/terms-of-service"
+    }
+  ],
+  "hosts": ["api.resend.com"],
+  "baseUrl": "https://api.resend.com",
+  "color": "#d5d8dc",
+  "icon": "envelope.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/emails",
+      "fields": [
+        {"name": "from", "label": "Sender", "in": "body", "required": true, "placeholder": "Shop <shop@example.com>"},
+        {"name": "to", "label": "To", "in": "body", "type": "json", "required": true, "placeholder": "[\"ann@example.com\"]"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "html", "label": "HTML", "in": "body"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "cc", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"},
+        {"name": "bcc", "label": "Hidden copy to", "in": "body", "type": "json", "placeholder": "[\"eve@example.com\"]"},
+        {"name": "reply_to", "label": "Address for the answers", "in": "body"},
+        {"name": "scheduled_at", "label": "Time", "in": "body", "placeholder": "2026-01-31T12:00:00Z"},
+        {
+          "name": "attachments",
+          "label": "Attachments",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"filename\":\"a.txt\",\"content\":\"SGk=\"}]"
+        },
+        {"name": "idempotency_key", "label": "Key against double sending", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "email.get",
+      "name": "Get an email",
+      "method": "GET",
+      "path": "/emails/{email_id}",
+      "fields": [{"name": "email_id", "label": "Email id", "in": "path", "required": true}]
+    },
+    {
+      "id": "email.list",
+      "name": "List the emails",
+      "method": "GET",
+      "path": "/emails",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "first_name", "label": "First name", "in": "body"},
+        {"name": "last_name", "label": "Last name", "in": "body"},
+        {"name": "unsubscribed", "label": "Unsubscribed", "in": "body", "type": "boolean"},
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    },
+    {
+      "id": "domain.list",
+      "name": "List the domains",
+      "method": "GET",
+      "path": "/domains",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"last": {"param": "after", "path": "id"}}, "sizeParam": "limit", "maxSize": 100, "more": "has_more"}
+    }
+  ]
+}

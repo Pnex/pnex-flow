@@ -118,12 +118,65 @@ def test_swagger_2_and_google_discovery_are_read():
         "schemas": {"Event": {"type": "object", "properties": {"summary": {"type": "string"}}}},
         "resources": {"events": {"methods": {"insert": {"id": "events.insert", "path": "calendars/{calendarId}/events",
             "httpMethod": "POST", "parameters": {"calendarId": {"type": "string", "location": "path", "required": True}},
-            "request": {"$ref": "Event"}, "response": {"$ref": "Event"}}}}},
+            "request": {"$ref": "Event"}, "response": {"$ref": "Event"},
+            "mediaUpload": {"protocols": {"simple": {"path": "/upload/x/v3/events"}}}}}}},
     }  # fmt: skip
     spec = gen.Spec(discovery)
-    _, item, operation = spec.find("POST", "/calendars/{calendarId}/events")
-    assert spec.servers == ["https://www.example.com/x/v3"]
+    _, item, operation = spec.find("POST", "/x/v3/calendars/{calendarId}/events")
+    assert spec.servers == ["https://www.example.com"]
+    assert spec.body(spec.find("POST", "/upload/x/v3/events")[2])[0] == "*/*"
     assert "summary" in spec.properties(spec.body(operation)[1])[0]
+
+
+GRAPHQL = """
+type Query { items(first: Int, after: String, filter: Filter): Items }
+type Mutation { make(input: MakeInput!): Made }
+type Items { nodes: [Item!]! pageInfo: Page! }
+type Page { hasNextPage: Boolean! endCursor: String }
+type Item { id: ID! title: String }
+type Made { item: Item errors: [String!]! }
+input Filter { title: String }
+input MakeInput { title: String! count: Int tags: [String!] }
+"""
+
+
+def test_a_graphql_query_is_compared_with_the_schema():
+    schema = gen.GraphQl(GRAPHQL)
+    make_query = "mutation($input: MakeInput!) { make(input: $input) { item { id } errors } }"
+    selection = {
+        "id": "g", "name": "G", "source": [{"url": "https://example.com", "license": "MIT"}], "hosts": ["example.com"],
+        "baseUrl": "https://example.com", "logins": [{"type": "bearer", "label": "T"}],
+        "operations": [
+            {"item.make": "POST /graphql", "name": "Make", "body": {"query": make_query}, "result": "data.make.item",
+             "errorList": "data.make.errors",
+             "fields": {"variables.input.title": "Title*", "variables.input.count": "Count <number>"}},
+            {"item.list": "POST /graphql", "name": "List", "list": "data.items.nodes",
+             "body": {"query": "query($first: Int, $after: String) { items(first: $first, after: $after)"
+                               " { nodes { id } pageInfo { hasNextPage endCursor } } }"},
+             "pagination": {"next": {"cursor": {"param": "variables.after", "path": "data.items.pageInfo.endCursor"}},
+                            "more": "data.items.pageInfo.hasNextPage", "sizeParam": "variables.first", "maxSize": 100}},
+        ],
+    }  # fmt: skip
+    manifest, _ = gen.make(selection, [schema])
+    assert manifest["operations"][0]["fields"][0]["key"] == "variables.input.title"
+    for change, wanted in [
+        (lambda o: o[0]["body"].update(query=make_query.replace("id", "color")), "Cannot query field 'color'"),
+        (lambda o: o[0]["body"].update(query="mutation {"), "Syntax Error"),
+        (lambda o: o[0].update(fields={"variables.input.count": "Count <number>"}), "no value: input.title"),
+        (lambda o: o[0]["fields"].update({"variables.input.title": "Title"}), "`variables.input.title` is required"),
+        (lambda o: o[0]["fields"].update({"variables.input.count": "Count"}), "has the type `number`"),
+        (lambda o: o[0]["fields"].update({"variables.input.color": "Color"}), "is not in the schema"),
+        (lambda o: o[0]["fields"].update({"variables.color": "Color"}), "is not a variable"),
+        (lambda o: o[0].update(result="data.make.color"), "is not in the query"),
+        (lambda o: o[1]["pagination"].update(more="data.items.more"), "is not in the query"),
+    ]:
+        wrong = copy.deepcopy(selection)
+        change(wrong["operations"])
+        with pytest.raises(gen.Problem) as error:
+            gen.make(wrong, [schema])
+        assert wanted in str(error.value)
+    with pytest.raises(gen.Problem, match="not a GraphQL schema"):
+        gen.GraphQl("type {")
 
 
 def test_each_selection_of_the_catalog_has_its_files():

@@ -1,0 +1,71 @@
+id: brevo
+name: Brevo
+info: |-
+  Sends emails and text messages with Brevo and manages its contacts.
+
+  Make an API key in the settings `SMTP & API`.
+spec:
+  url: https://api.brevo.com/v3/swagger_definition_v3.yml
+  license: MIT
+source:
+  - {url: "https://developers.brevo.com/docs/getting-started", license: "Brevo Terms of Use, https://www.brevo.com/legal/termsofuse/"}
+hosts: [api.brevo.com]
+baseUrl: https://api.brevo.com/v3
+color: "#b7d7c4"
+icon: envelope.svg
+logins:
+  - {type: header, label: API key, values: {api-key: "{token}"}}
+errors: {message: message}
+operations:
+  - email.send: POST /smtp/email
+    name: Send an email
+    info: Give a subject and a content, or a template.
+    fields:
+      sender: 'Sender ({"email":"shop@example.com","name":"Shop"})'
+      to: 'To ([{"email":"ann@example.com"}])'
+      subject: Subject
+      htmlContent: HTML
+      textContent: Text
+      templateId: Template id
+      params: 'Values of the template ({"name":"Ann"})'
+      cc: 'Copy to ([{"email":"bob@example.com"}])'
+      bcc: 'Hidden copy to ([{"email":"eve@example.com"}])'
+      replyTo: 'Address for the answers ({"email":"help@example.com"})'
+      attachment: 'Attachments ([{"content":"SGk=","name":"a.txt"}])'
+      tags: 'Tags (["order"])'
+      scheduledAt: "Time (2026-01-31T12:00:00Z)"
+  - email.events: GET /smtp/statistics/events
+    name: List the events of the emails
+    fields: {event: Event, email: Email, startDate: From (2026-01-01), endDate: To (2026-01-31), messageId: Message id, tags: Tags}
+    list: events
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - contact.create: POST /contacts
+    name: Create a contact
+    fields: {email: Email, attributes: 'Attributes ({"FIRSTNAME":"Ann"})', listIds: "List ids ([2])", updateEnabled: Update the contact that exists, ext_id: Your id}
+  - contact.get: GET /contacts/{identifier}
+    name: Get a contact
+    fields: {identifier: "Email, phone or id <string>", identifierType: Type of the value}
+  - contact.update: PUT /contacts/{identifier}
+    name: Update a contact
+    fields: {identifier: "Email, phone or id <string>", identifierType: Type of the value, attributes: 'Attributes ({"FIRSTNAME":"Ann"})', listIds: "Lists to add ([2])", unlinkListIds: "Lists to remove ([3])", emailBlacklisted: Block the emails}
+  - contact.delete: DELETE /contacts/{identifier}
+    name: Delete a contact
+    fields: {identifier: "Email, phone or id <string>", identifierType: Type of the value}
+  - contact.list: GET /contacts
+    name: List the contacts
+    fields: {modifiedSince: "Changed after (2026-01-01T00:00:00.000Z)", createdSince: "Created after (2026-01-01T00:00:00.000Z)"}
+    list: contacts
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+  - list.list: GET /contacts/lists
+    name: List the lists
+    list: lists
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 50}
+  - list.add: POST /contacts/lists/{listId}/contacts/add
+    name: Add contacts to a list
+    fields: {listId: List id, emails: 'Emails* <json> (["ann@example.com"])'}
+  - list.remove: POST /contacts/lists/{listId}/contacts/remove
+    name: Remove contacts from a list
+    fields: {listId: List id, emails: 'Emails* <json> (["ann@example.com"])'}
+  - sms.send: POST /transactionalSMS/send
+    name: Send a text message
+    fields: {recipient: To (33612345678), sender: Sender (Shop), content: Text* <string>, type: {label: Type, options: [transactional, marketing]}, tag: Tag <string>}

@@ -1,0 +1,141 @@
+{
+  "format": 1,
+  "id": "microsoft-teams",
+  "name": "Microsoft Teams",
+  "info": "Sends and reads the messages of Microsoft Teams. Microsoft permits only a work or school account.\n\nRegister an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#c5c6ec",
+  "icon": "comment.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "ChannelMessage.Send", "ChannelMessage.Read.All", "Channel.ReadBasic.All", "Team.ReadBasic.All", "Chat.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message in a channel",
+      "method": "POST",
+      "path": "/teams/{team_id}/channels/{channel_id}/messages",
+      "fields": [
+        {"name": "team_id", "label": "Team id", "in": "path", "required": true},
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "body_content", "label": "Text", "in": "body", "key": "body.content", "required": true},
+        {
+          "name": "body_contentType",
+          "label": "Format of the text",
+          "in": "body",
+          "key": "body.contentType",
+          "options": ["text", "html"],
+          "default": "text"
+        },
+        {"name": "subject", "label": "Subject", "in": "body"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.chatMessage"}
+    },
+    {
+      "id": "message.reply",
+      "name": "Answer a message in a channel",
+      "method": "POST",
+      "path": "/teams/{team_id}/channels/{channel_id}/messages/{message_id}/replies",
+      "fields": [
+        {"name": "team_id", "label": "Team id", "in": "path", "required": true},
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "body_content", "label": "Text", "in": "body", "key": "body.content", "required": true},
+        {
+          "name": "body_contentType",
+          "label": "Format of the text",
+          "in": "body",
+          "key": "body.contentType",
+          "options": ["text", "html"],
+          "default": "text"
+        }
+      ],
+      "body": {"@odata.type": "#microsoft.graph.chatMessage"}
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages of a channel",
+      "method": "GET",
+      "path": "/teams/{team_id}/channels/{channel_id}/messages",
+      "fields": [
+        {"name": "team_id", "label": "Team id", "in": "path", "required": true},
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 50}
+    },
+    {
+      "id": "chat.send",
+      "name": "Send a message in a chat",
+      "method": "POST",
+      "path": "/chats/{chat_id}/messages",
+      "fields": [
+        {"name": "chat_id", "label": "Chat id", "in": "path", "required": true},
+        {"name": "body_content", "label": "Text", "in": "body", "key": "body.content", "required": true},
+        {
+          "name": "body_contentType",
+          "label": "Format of the text",
+          "in": "body",
+          "key": "body.contentType",
+          "options": ["text", "html"],
+          "default": "text"
+        }
+      ],
+      "body": {"@odata.type": "#microsoft.graph.chatMessage"}
+    },
+    {
+      "id": "chat.messages",
+      "name": "List the messages of a chat",
+      "method": "GET",
+      "path": "/chats/{chat_id}/messages",
+      "fields": [{"name": "chat_id", "label": "Chat id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 50}
+    },
+    {
+      "id": "chat.list",
+      "name": "List the chats",
+      "method": "GET",
+      "path": "/me/chats",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 50}
+    },
+    {
+      "id": "team.list",
+      "name": "List your teams",
+      "method": "GET",
+      "path": "/me/joinedTeams",
+      "fields": [],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "channel.list",
+      "name": "List the channels of a team",
+      "method": "GET",
+      "path": "/teams/{team_id}/channels",
+      "fields": [{"name": "team_id", "label": "Team id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    }
+  ]
+}

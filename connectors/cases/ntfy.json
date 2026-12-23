@@ -1,0 +1,34 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "topic": {"type": "str", "value": "topic é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "priority": {"type": "num", "value": "7"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "click": {"type": "str", "value": "click é&1"},
+      "attach": {"type": "str", "value": "attach é&1"},
+      "markdown": {"type": "bool", "value": "true"},
+      "delay": {"type": "str", "value": "delay é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "actions": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/",
+    "query": [],
+    "body": {
+      "topic": "topic é&1",
+      "message": "message é&1",
+      "title": "title é&1",
+      "priority": 7,
+      "tags": {"a": ["é", 1]},
+      "click": "click é&1",
+      "attach": "attach é&1",
+      "markdown": true,
+      "delay": "delay é&1",
+      "email": "email é&1",
+      "actions": {"a": ["é", 1]}
+    }
+  }
+]

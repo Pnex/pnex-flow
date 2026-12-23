@@ -1,0 +1,191 @@
+{
+  "format": 1,
+  "id": "outlook",
+  "name": "Outlook",
+  "info": "Works with the mail and the calendar of Microsoft 365 and Outlook.com.\n\nRegister an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#a9c8f5",
+  "icon": "envelope.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Mail.ReadWrite", "Mail.Send", "Calendars.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "mail.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/me/sendMail",
+      "fields": [
+        {"name": "Message_subject", "label": "Subject", "in": "body", "key": "Message.subject", "required": true},
+        {
+          "name": "Message_body_contentType",
+          "label": "Format of the text",
+          "in": "body",
+          "key": "Message.body.contentType",
+          "options": ["text", "html"],
+          "default": "text"
+        },
+        {"name": "Message_body_content", "label": "Text", "in": "body", "key": "Message.body.content", "required": true},
+        {
+          "name": "Message_toRecipients",
+          "label": "To",
+          "in": "body",
+          "key": "Message.toRecipients",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"emailAddress\":{\"address\":\"ann@example.com\"}}]"
+        },
+        {
+          "name": "Message_ccRecipients",
+          "label": "Copy to",
+          "in": "body",
+          "key": "Message.ccRecipients",
+          "type": "json",
+          "placeholder": "[{\"emailAddress\":{\"address\":\"bob@example.com\"}}]"
+        },
+        {"name": "SaveToSentItems", "label": "Keep a copy", "in": "body", "type": "boolean"}
+      ],
+      "body": {"Message": {"@odata.type": "#microsoft.graph.message"}}
+    },
+    {
+      "id": "mail.list",
+      "name": "List the messages",
+      "method": "GET",
+      "path": "/me/messages",
+      "info": "The filter uses the OData language.",
+      "fields": [
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "isRead eq false"},
+        {"name": "search", "label": "Search text", "in": "query", "key": "$search", "placeholder": "\"from:ann\""},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "subject,from,receivedDateTime"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "mail.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/me/messages/{message_id}",
+      "fields": [
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "subject,body"}
+      ]
+    },
+    {
+      "id": "mail.update",
+      "name": "Mark a message",
+      "method": "PATCH",
+      "path": "/me/messages/{message_id}",
+      "fields": [
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "isRead", "label": "Read", "in": "body", "type": "boolean"},
+        {"name": "categories", "label": "Categories", "in": "body", "type": "json", "placeholder": "[\"Orders\"]"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.message"}
+    },
+    {
+      "id": "mail.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/me/messages/{message_id}",
+      "fields": [{"name": "message_id", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "event.create",
+      "name": "Create an event",
+      "method": "POST",
+      "path": "/me/events",
+      "fields": [
+        {"name": "subject", "label": "Title", "in": "body", "required": true},
+        {
+          "name": "start_dateTime",
+          "label": "Start",
+          "in": "body",
+          "key": "start.dateTime",
+          "required": true,
+          "placeholder": "2026-01-31T14:00:00"
+        },
+        {
+          "name": "start_timeZone",
+          "label": "Time zone of the start",
+          "in": "body",
+          "key": "start.timeZone",
+          "required": true,
+          "placeholder": "Europe/Paris"
+        },
+        {
+          "name": "end_dateTime",
+          "label": "End",
+          "in": "body",
+          "key": "end.dateTime",
+          "required": true,
+          "placeholder": "2026-01-31T15:00:00"
+        },
+        {
+          "name": "end_timeZone",
+          "label": "Time zone of the end",
+          "in": "body",
+          "key": "end.timeZone",
+          "required": true,
+          "placeholder": "Europe/Paris"
+        },
+        {"name": "body_content", "label": "Text", "in": "body", "key": "body.content"},
+        {"name": "location_displayName", "label": "Place", "in": "body", "key": "location.displayName"},
+        {
+          "name": "attendees",
+          "label": "Guests",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"emailAddress\":{\"address\":\"ann@example.com\"},\"type\":\"required\"}]"
+        },
+        {"name": "isOnlineMeeting", "label": "Online meeting", "in": "body", "type": "boolean"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.event"}
+    },
+    {
+      "id": "event.list",
+      "name": "List the events between two times",
+      "method": "GET",
+      "path": "/me/calendarView",
+      "fields": [
+        {"name": "startDateTime", "label": "Start", "in": "query", "required": true, "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "endDateTime", "label": "End", "in": "query", "required": true, "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "subject,start,end"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "event.get",
+      "name": "Get an event",
+      "method": "GET",
+      "path": "/me/events/{event_id}",
+      "fields": [{"name": "event_id", "label": "Event id", "in": "path", "required": true}]
+    },
+    {
+      "id": "event.delete",
+      "name": "Delete an event",
+      "method": "DELETE",
+      "path": "/me/events/{event_id}",
+      "fields": [{"name": "event_id", "label": "Event id", "in": "path", "required": true}]
+    }
+  ]
+}

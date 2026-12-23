@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "google-tasks",
+  "name": "Google Tasks",
+  "info": "Works with the lists and the tasks of Google Tasks. The list `@default` is the first list of the user.\n\nEnable the Google Tasks API in the Google Cloud project of the client id.",
+  "source": [
+    {"url": "https://tasks.googleapis.com/$discovery/rest?version=v1", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["tasks.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://tasks.googleapis.com/tasks/v1",
+  "color": "#a9c8f5",
+  "icon": "status.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/tasks"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/lists/{list_id}/tasks",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true, "placeholder": "@default"},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "notes", "label": "Text", "in": "body"},
+        {"name": "due", "label": "Due date", "in": "body", "placeholder": "2026-01-31T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "task.get",
+      "name": "Get a task",
+      "method": "GET",
+      "path": "/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true, "placeholder": "@default"},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "task.update",
+      "name": "Update a task",
+      "method": "PATCH",
+      "path": "/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true, "placeholder": "@default"},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "notes", "label": "Text", "in": "body"},
+        {"name": "due", "label": "Due date", "in": "body", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "status", "label": "State", "in": "body", "options": ["needsAction", "completed"]}
+      ]
+    },
+    {
+      "id": "task.delete",
+      "name": "Delete a task",
+      "method": "DELETE",
+      "path": "/lists/{list_id}/tasks/{task_id}",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true, "placeholder": "@default"},
+        {"name": "task_id", "label": "Task id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/lists/{list_id}/tasks",
+      "fields": [
+        {"name": "list_id", "label": "List id", "in": "path", "required": true, "placeholder": "@default"},
+        {"name": "showCompleted", "label": "With the completed tasks", "in": "query", "type": "boolean"},
+        {"name": "showHidden", "label": "With the hidden tasks", "in": "query", "type": "boolean"},
+        {"name": "dueMax", "label": "Due before", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "updatedMin", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 100}
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists",
+      "method": "GET",
+      "path": "/users/@me/lists",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 1000}
+    },
+    {
+      "id": "list.create",
+      "name": "Create a list",
+      "method": "POST",
+      "path": "/users/@me/lists",
+      "fields": [{"name": "title", "label": "Name", "in": "body", "required": true}]
+    }
+  ]
+}

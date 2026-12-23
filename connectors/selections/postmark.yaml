@@ -1,0 +1,40 @@
+id: postmark
+name: Postmark
+info: |-
+  Sends emails with Postmark and reads their state.
+
+  The sender must be a verified signature or domain. The server API token is in the settings of the Postmark server.
+spec:
+  url: https://postmarkapp.com/swagger/server.yml
+  license: "Postmark Terms of Service, https://postmarkapp.com/terms-of-service"
+source:
+  - {url: "https://postmarkapp.com/developer/api/overview", license: "Postmark Terms of Service, https://postmarkapp.com/terms-of-service"}
+hosts: [api.postmarkapp.com]
+baseUrl: https://api.postmarkapp.com
+color: "#f7e39d"
+icon: envelope.svg
+logins:
+  - {type: header, label: Server API token, values: {X-Postmark-Server-Token: "{token}"}}
+errors: {message: Message}
+operations:
+  - email.send: POST /email
+    name: Send an email
+    fields: {From: Sender* (shop@example.com), To: "To* (ann@example.com,bob@example.com)", Subject: Subject*, TextBody: Text, HtmlBody: HTML, Cc: Copy to, Bcc: Hidden copy to, ReplyTo: Address for the answers, Tag: Tag, TrackOpens: Track the opens, Attachments: 'Attachments ([{"Name":"a.txt","Content":"SGk=","ContentType":"text/plain"}])'}
+  - email.template: POST /email/withTemplate
+    name: Send an email from a template
+    info: Give the id or the alias of the template.
+    fields: {From: Sender (shop@example.com), To: To (ann@example.com), TemplateId: {label: Template id, required: false}, TemplateAlias: {label: Alias of the template, required: false}, TemplateModel: 'Values ({"name":"Ann"})', Cc: Copy to, Bcc: Hidden copy to, ReplyTo: Address for the answers, Tag: Tag}
+  - message.list: GET /messages/outbound
+    name: List the sent emails
+    info: Postmark gives the first 10000 emails only.
+    fields: {recipient: Recipient, tag: Tag, status: State, fromdate: From (2026-01-01), todate: To (2026-01-31)}
+    list: Messages
+    pagination: {next: {offset: {param: offset}}, sizeParam: count, maxSize: 500}
+  - bounce.list: GET /bounces
+    name: List the bounces
+    fields: {type: Type, inactive: Only the inactive addresses, emailFilter: Email, fromdate: From (2026-01-01), todate: To (2026-01-31)}
+    list: Bounces
+    pagination: {next: {offset: {param: offset}}, sizeParam: count, maxSize: 500}
+  - stats.get: GET /stats/outbound
+    name: Get the statistics
+    fields: {tag: Tag, fromdate: From (2026-01-01), todate: To (2026-01-31)}

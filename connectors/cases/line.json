@@ -1,0 +1,54 @@
+[
+  {
+    "operation": "message.push",
+    "fields": {
+      "to": {"type": "str", "value": "to é&1"},
+      "messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "notificationDisabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/bot/message/push",
+    "query": [],
+    "body": {"to": "to é&1", "messages": ["é", {"a": 1}], "notificationDisabled": true}
+  },
+  {
+    "operation": "message.reply",
+    "fields": {
+      "replyToken": {"type": "str", "value": "replyToken é&1"},
+      "messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "notificationDisabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/bot/message/reply",
+    "query": [],
+    "body": {"replyToken": "replyToken é&1", "messages": ["é", {"a": 1}], "notificationDisabled": true}
+  },
+  {
+    "operation": "message.multicast",
+    "fields": {
+      "to": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "notificationDisabled": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/bot/message/multicast",
+    "query": [],
+    "body": {"to": ["é", {"a": 1}], "messages": ["é", {"a": 1}], "notificationDisabled": true}
+  },
+  {
+    "operation": "message.broadcast",
+    "fields": {"messages": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}, "notificationDisabled": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/v2/bot/message/broadcast",
+    "query": [],
+    "body": {"messages": ["é", {"a": 1}], "notificationDisabled": true}
+  },
+  {
+    "operation": "profile.get",
+    "fields": {"userId": {"type": "str", "value": "userId é&1"}},
+    "method": "GET",
+    "path": "/v2/bot/profile/userId%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "quota.get", "fields": {}, "method": "GET", "path": "/v2/bot/message/quota", "query": []}
+]

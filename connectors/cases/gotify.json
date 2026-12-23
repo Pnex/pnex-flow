@@ -1,0 +1,18 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "message": {"type": "str", "value": "message é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "priority": {"type": "num", "value": "7"},
+      "extras": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/message",
+    "query": [],
+    "body": {"message": "message é&1", "title": "title é&1", "priority": 7, "extras": {"a": ["é", 1]}}
+  },
+  {"operation": "message.list", "fields": {}, "method": "GET", "path": "/message", "query": [["limit", "1"]]},
+  {"operation": "message.delete", "fields": {"id": {"type": "num", "value": "7"}}, "method": "DELETE", "path": "/message/7", "query": []},
+  {"operation": "application.list", "fields": {}, "method": "GET", "path": "/application", "query": []}
+]

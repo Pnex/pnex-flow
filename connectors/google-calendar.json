@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "id": "google-calendar",
+  "name": "Google Calendar",
+  "info": "Works with the calendars and the events of Google Calendar. The calendar `primary` is the one of the user.\n\nEnable the Google Calendar API in the Google Cloud project of the client id.",
+  "source": [
+    {"url": "https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["www.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://www.googleapis.com/calendar/v3",
+  "color": "#a9c8f5",
+  "icon": "timer.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/calendar"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "event.create",
+      "name": "Create an event",
+      "method": "POST",
+      "path": "/calendars/{calendarId}/events",
+      "info": "For a full day, give the two dates. Else give the two times.",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "summary", "label": "Title", "in": "body"},
+        {"name": "start_dateTime", "label": "Start", "in": "body", "key": "start.dateTime", "placeholder": "2026-01-31T14:00:00+01:00"},
+        {"name": "end_dateTime", "label": "End", "in": "body", "key": "end.dateTime", "placeholder": "2026-01-31T15:00:00+01:00"},
+        {"name": "start_date", "label": "First day", "in": "body", "key": "start.date", "placeholder": "2026-01-31"},
+        {"name": "end_date", "label": "Day after the last day", "in": "body", "key": "end.date", "placeholder": "2026-02-01"},
+        {"name": "start_timeZone", "label": "Time zone", "in": "body", "key": "start.timeZone", "placeholder": "Europe/Paris"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "location", "label": "Place", "in": "body"},
+        {"name": "attendees", "label": "Guests", "in": "body", "type": "json", "placeholder": "[{\"email\":\"ann@example.com\"}]"},
+        {"name": "recurrence", "label": "Repetition", "in": "body", "type": "json", "placeholder": "[\"RRULE:FREQ=WEEKLY\"]"},
+        {"name": "sendUpdates", "label": "Send emails to", "in": "query", "options": ["all", "externalOnly", "none"]}
+      ]
+    },
+    {
+      "id": "event.get",
+      "name": "Get an event",
+      "method": "GET",
+      "path": "/calendars/{calendarId}/events/{eventId}",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "eventId", "label": "Event id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "event.update",
+      "name": "Update an event",
+      "method": "PATCH",
+      "path": "/calendars/{calendarId}/events/{eventId}",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "eventId", "label": "Event id", "in": "path", "required": true},
+        {"name": "summary", "label": "Title", "in": "body"},
+        {"name": "start_dateTime", "label": "Start", "in": "body", "key": "start.dateTime", "placeholder": "2026-01-31T14:00:00+01:00"},
+        {"name": "end_dateTime", "label": "End", "in": "body", "key": "end.dateTime", "placeholder": "2026-01-31T15:00:00+01:00"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "location", "label": "Place", "in": "body"},
+        {"name": "attendees", "label": "Guests", "in": "body", "type": "json", "placeholder": "[{\"email\":\"ann@example.com\"}]"},
+        {"name": "sendUpdates", "label": "Send emails to", "in": "query", "options": ["all", "externalOnly", "none"]}
+      ]
+    },
+    {
+      "id": "event.delete",
+      "name": "Delete an event",
+      "method": "DELETE",
+      "path": "/calendars/{calendarId}/events/{eventId}",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "eventId", "label": "Event id", "in": "path", "required": true},
+        {"name": "sendUpdates", "label": "Send emails to", "in": "query", "options": ["all", "externalOnly", "none"]}
+      ]
+    },
+    {
+      "id": "event.list",
+      "name": "List the events",
+      "method": "GET",
+      "path": "/calendars/{calendarId}/events",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "timeMin", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "timeMax", "label": "To", "in": "query", "placeholder": "2026-02-01T00:00:00Z"},
+        {"name": "q", "label": "Search text", "in": "query"}
+      ],
+      "query": {"singleEvents": "true", "orderBy": "startTime"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 2500}
+    },
+    {
+      "id": "event.quick_add",
+      "name": "Create an event from a sentence",
+      "method": "POST",
+      "path": "/calendars/{calendarId}/events/quickAdd",
+      "fields": [
+        {"name": "calendarId", "label": "Calendar", "in": "path", "required": true, "placeholder": "primary"},
+        {"name": "text", "label": "Sentence", "in": "query", "required": true, "placeholder": "Lunch with Ann tomorrow at 12"},
+        {"name": "sendUpdates", "label": "Send emails to", "in": "query", "options": ["all", "externalOnly", "none"]}
+      ]
+    },
+    {
+      "id": "calendar.list",
+      "name": "List the calendars",
+      "method": "GET",
+      "path": "/users/me/calendarList",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 250}
+    },
+    {
+      "id": "free_busy.query",
+      "name": "Find the busy times",
+      "method": "POST",
+      "path": "/freeBusy",
+      "fields": [
+        {"name": "timeMin", "label": "From", "in": "body", "required": true, "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "timeMax", "label": "To", "in": "body", "required": true, "placeholder": "2026-01-02T00:00:00Z"},
+        {"name": "items", "label": "Calendars", "in": "body", "type": "json", "required": true, "placeholder": "[{\"id\":\"primary\"}]"}
+      ],
+      "result": "calendars"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "event.changed",
+      "name": "New, changed or cancelled event (polling)",
+      "info": "A cancelled event has the status `cancelled`.",
+      "fields": [{"name": "calendar", "label": "Calendar", "required": true, "placeholder": "primary"}],
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/calendars/{calendar}/events",
+          "query": {"updatedMin": "{cursor}", "orderBy": "updated", "singleEvents": "true"},
+          "result": "items",
+          "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 2500}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "updated", "id": ["id", "updated"], "overlap": 60}}
+      }
+    }
+  ]
+}

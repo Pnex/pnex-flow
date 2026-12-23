@@ -1,0 +1,69 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "team_id": {"type": "str", "value": "team_id é&1"},
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "body_content": {"type": "str", "value": "body_content é&1"},
+      "body_contentType": {"type": "str", "value": "text"},
+      "subject": {"type": "str", "value": "subject é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/teams/team_id%20%C3%A9%261/channels/channel_id%20%C3%A9%261/messages",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.chatMessage",
+      "body": {"content": "body_content é&1", "contentType": "text"},
+      "subject": "subject é&1"
+    }
+  },
+  {
+    "operation": "message.reply",
+    "fields": {
+      "team_id": {"type": "str", "value": "team_id é&1"},
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "message_id": {"type": "str", "value": "message_id é&1"},
+      "body_content": {"type": "str", "value": "body_content é&1"},
+      "body_contentType": {"type": "str", "value": "text"}
+    },
+    "method": "POST",
+    "path": "/v1.0/teams/team_id%20%C3%A9%261/channels/channel_id%20%C3%A9%261/messages/message_id%20%C3%A9%261/replies",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.chatMessage", "body": {"content": "body_content é&1", "contentType": "text"}}
+  },
+  {
+    "operation": "message.list",
+    "fields": {"team_id": {"type": "str", "value": "team_id é&1"}, "channel_id": {"type": "str", "value": "channel_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/teams/team_id%20%C3%A9%261/channels/channel_id%20%C3%A9%261/messages",
+    "query": [["$top", "1"]]
+  },
+  {
+    "operation": "chat.send",
+    "fields": {
+      "chat_id": {"type": "str", "value": "chat_id é&1"},
+      "body_content": {"type": "str", "value": "body_content é&1"},
+      "body_contentType": {"type": "str", "value": "text"}
+    },
+    "method": "POST",
+    "path": "/v1.0/chats/chat_id%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.chatMessage", "body": {"content": "body_content é&1", "contentType": "text"}}
+  },
+  {
+    "operation": "chat.messages",
+    "fields": {"chat_id": {"type": "str", "value": "chat_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/chats/chat_id%20%C3%A9%261/messages",
+    "query": [["$top", "1"]]
+  },
+  {"operation": "chat.list", "fields": {}, "method": "GET", "path": "/v1.0/me/chats", "query": [["$top", "1"]]},
+  {"operation": "team.list", "fields": {}, "method": "GET", "path": "/v1.0/me/joinedTeams", "query": []},
+  {
+    "operation": "channel.list",
+    "fields": {"team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/teams/team_id%20%C3%A9%261/channels",
+    "query": []
+  }
+]

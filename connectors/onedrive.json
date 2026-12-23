@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "onedrive",
+  "name": "OneDrive",
+  "info": "Works with the files of OneDrive and of SharePoint drives. `Get your drive` gives the drive id.\n\nRegister an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant", "default": "common"}],
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "Files.ReadWrite"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {"id": "drive.get", "name": "Get your drive", "method": "GET", "path": "/me/drive", "fields": []},
+    {
+      "id": "file.list",
+      "name": "List a folder",
+      "method": "GET",
+      "path": "/drives/{drive_id}/items/{item_id}/children",
+      "info": "The folder `root` is the first folder of the drive.",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "Folder id", "in": "path", "required": true, "placeholder": "root"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}}
+    },
+    {
+      "id": "file.get",
+      "name": "Get the data of a file",
+      "method": "GET",
+      "path": "/drives/{drive_id}/items/{item_id}",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "File id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/drives/{drive_id}/items/{item_id}/content",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "File id", "in": "path", "required": true}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.update",
+      "name": "Replace the content of a file",
+      "method": "PUT",
+      "path": "/drives/{drive_id}/items/{item_id}/content",
+      "info": "250 MB maximum.",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "File id", "in": "path", "required": true},
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true},
+        {"name": "Content_Type", "label": "Type of the file", "in": "headers", "key": "Content-Type", "placeholder": "text/plain"}
+      ]
+    },
+    {
+      "id": "folder.create",
+      "name": "Create a folder",
+      "method": "POST",
+      "path": "/drives/{drive_id}/items/{item_id}/children",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "Parent folder id", "in": "path", "required": true, "placeholder": "root"},
+        {"name": "name", "label": "Name", "in": "body", "required": true}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.driveItem", "folder": {"@odata.type": "#microsoft.graph.folder"}}
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file or a folder",
+      "method": "DELETE",
+      "path": "/drives/{drive_id}/items/{item_id}",
+      "fields": [
+        {"name": "drive_id", "label": "Drive id", "in": "path", "required": true},
+        {"name": "item_id", "label": "File id", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

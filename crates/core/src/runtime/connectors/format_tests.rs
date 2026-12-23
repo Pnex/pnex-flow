@@ -343,12 +343,14 @@ async fn a_form_a_file_and_a_header_carry_their_values() {
         {"name": "data", "label": "D", "in": "content", "type": "file", "required": true},
         {"name": "path", "label": "P", "in": "headers", "key": "X-Arg.path"},
         {"name": "tag", "label": "T", "in": "headers", "key": "X-Tag"},
+        {"name": "kind", "label": "K", "in": "headers", "key": "Content-Type"},
     ]);
     let mut case = Case::new(
         json!({"method": "POST", "fields": fields, "response": "binary", "query": {"alt": "media"}}),
         json!({}),
     );
-    case.fields = json!({"data": typed("msg", "file"), "path": text("/é😀"), "tag": text("t")});
+    case.fields =
+        json!({"data": typed("msg", "file"), "path": text("/é😀"), "tag": text("t"), "kind": text("text/csv")});
     let engine = case.engine(&mock).unwrap();
     mock.reply(200, vec![], json!("raw"));
     let file = json!({"type": "Buffer", "data": [104, 105]});
@@ -358,11 +360,9 @@ async fn a_form_a_file_and_a_header_carry_their_values() {
     assert_eq!(reply, json!([34, 114, 97, 119, 34]));
     let calls = mock.calls();
     assert_eq!((calls[0].body.as_str(), calls[0].target.as_str()), ("hi", "/v1/items?alt=media"));
+    assert_eq!(calls[0].headers.get_all("content-type").iter().collect::<Vec<_>>(), ["text/csv"]);
     assert_eq!(calls[0].headers["x-arg"], r#"{"path":"/\u00e9\ud83d\ude00"}"#);
-    assert_eq!(
-        (&calls[0].headers["x-tag"], &calls[0].headers["content-type"]),
-        (&"t".parse().unwrap(), &"application/octet-stream".parse().unwrap())
-    );
+    assert_eq!(calls[0].headers["x-tag"], "t");
 }
 
 #[tokio::test]
@@ -417,6 +417,8 @@ fn a_bad_request_shape_is_refused() {
     assert!(post(json!([field("query", "file")]), json!({})).contains("in the body"));
     let mut host = field("headers", "string");
     host["key"] = json!("Host");
+    assert!(post(json!([host]), json!({})).contains("not permitted"));
+    host["key"] = json!("Content-Type");
     assert!(post(json!([host]), json!({})).contains("not permitted"));
     assert!(post(json!([]), json!({"headers": {"Authorization": "x"}})).contains("not permitted"));
     assert!(post(json!([]), json!({"response": "text", "result": "a"})).contains("JSON response"));

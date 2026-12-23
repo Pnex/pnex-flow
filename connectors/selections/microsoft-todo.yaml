@@ -1,0 +1,48 @@
+id: microsoft-todo
+name: Microsoft To Do
+info: |-
+  Works with the lists and the tasks of Microsoft To Do.
+
+  Register an application in Microsoft Entra with a client secret. The tenant is `common`, or the id of your directory when the application is for one directory only.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant, default: common}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+color: "#a9c8f5"
+icon: status.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, Tasks.ReadWrite], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}}
+operations:
+  - task.create: POST /me/todo/lists/{todoTaskList-id}/tasks
+    name: Create a task
+    body: {"@odata.type": "#microsoft.graph.todoTask"}
+    fields: {todoTaskList-id: {label: List id, name: list_id}, title: Title*, body.content: Text, dueDateTime.dateTime: "Due date (2026-01-31T00:00:00)", dueDateTime.timeZone: Time zone of the due date (Europe/Paris), importance: Importance}
+  - task.update: PATCH /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}
+    name: Update a task
+    body: {"@odata.type": "#microsoft.graph.todoTask"}
+    fields: {todoTaskList-id: {label: List id, name: list_id}, todoTask-id: {label: Task id, name: task_id}, title: Title, status: State, importance: Importance}
+  - task.get: GET /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}
+    name: Get a task
+    fields: {todoTaskList-id: {label: List id, name: list_id}, todoTask-id: {label: Task id, name: task_id}}
+  - task.list: GET /me/todo/lists/{todoTaskList-id}/tasks
+    name: List the tasks
+    fields: {todoTaskList-id: {label: List id, name: list_id}, $filter: {label: Filter, name: filter, placeholder: status ne 'completed'}}
+    list: value
+  - task.delete: DELETE /me/todo/lists/{todoTaskList-id}/tasks/{todoTask-id}
+    name: Delete a task
+    fields: {todoTaskList-id: {label: List id, name: list_id}, todoTask-id: {label: Task id, name: task_id}}
+  - list.list: GET /me/todo/lists
+    name: List the lists
+    list: value
+  - list.create: POST /me/todo/lists
+    name: Create a list
+    body: {"@odata.type": "#microsoft.graph.todoTaskList"}
+    fields: {displayName: Name*}

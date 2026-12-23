@@ -1,0 +1,54 @@
+id: gmail
+name: Gmail
+info: |-
+  Works with the messages and the labels of Gmail.
+
+  Enable the Gmail API in the Google Cloud project of the client id.
+spec:
+  url: https://gmail.googleapis.com/$discovery/rest?version=v1
+  license: CC BY 4.0
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [gmail.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://gmail.googleapis.com/gmail/v1/users/me
+color: "#f3b5bb"
+icon: envelope.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/gmail.modify"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - message.send: POST /upload/gmail/v1/users/{userId}/messages/send
+    name: Send an email
+    info: |-
+      The email is the full text of an `.eml` file: the headers, an empty line, then the text. A `template` node makes it:
+
+      `To: ann@example.com`, `Subject: Hello`, `Content-Type: text/plain; charset=utf-8`, an empty line, then the text.
+    baseUrl: https://gmail.googleapis.com/upload/gmail/v1/users/me
+    query: {uploadType: media}
+    headers: {Content-Type: message/rfc822}
+    fields: {email: Email* <file> @content}
+  - message.list: GET /gmail/v1/users/{userId}/messages
+    name: Find messages
+    info: "The result has only the ids. `Get a message` gives the rest."
+    fields: {q: "Search text (is:unread from:ann@example.com)", includeSpamTrash: With the spam and the trash}
+    list: messages
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 500}
+  - message.get: GET /gmail/v1/users/{userId}/messages/{id}
+    name: Get a message
+    fields: {id: Message id, format: Format}
+  - message.labels: POST /gmail/v1/users/{userId}/messages/{id}/modify
+    name: Change the labels of a message
+    info: "To mark a message as read, remove `UNREAD`. To archive it, remove `INBOX`."
+    fields: {id: Message id, addLabelIds: 'Labels to add (["STARRED"])', removeLabelIds: 'Labels to remove (["UNREAD"])'}
+  - message.trash: POST /gmail/v1/users/{userId}/messages/{id}/trash
+    name: Put a message in the trash
+    fields: {id: Message id}
+  - thread.get: GET /gmail/v1/users/{userId}/threads/{id}
+    name: Get a conversation
+    fields: {id: Conversation id, format: Format}
+  - label.list: GET /gmail/v1/users/{userId}/labels
+    name: List the labels
+    result: labels
+  - label.create: POST /gmail/v1/users/{userId}/labels
+    name: Create a label
+    fields: {name: Name*}

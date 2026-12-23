@@ -1,0 +1,36 @@
+id: line
+name: LINE
+info: |-
+  Sends messages with a LINE Official Account.
+
+  Make a Messaging API channel and its long-lived channel access token in the LINE Developers Console.
+spec:
+  url: https://raw.githubusercontent.com/line/line-openapi/fcbb27aa1064a193bb48ac72acaf09629d6251db/messaging-api.yml
+  license: Apache-2.0
+source:
+  - {url: "https://developers.line.biz/en/reference/messaging-api/", license: "LINE Developers Agreement, https://terms2.line.me/LINE_Developers_Agreement"}
+hosts: [api.line.me]
+baseUrl: https://api.line.me
+color: "#b5e0b5"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Channel access token}
+errors: {message: message}
+operations:
+  - message.push: POST /v2/bot/message/push
+    name: Send messages
+    fields: {to: "User, group or room id", messages: 'Messages ([{"type":"text","text":"Hello"}])', notificationDisabled: Silent}
+  - message.reply: POST /v2/bot/message/reply
+    name: Answer with messages
+    fields: {replyToken: Reply token, messages: 'Messages ([{"type":"text","text":"Hello"}])', notificationDisabled: Silent}
+  - message.multicast: POST /v2/bot/message/multicast
+    name: Send messages to many users
+    fields: {to: 'User ids (["U1","U2"])', messages: 'Messages ([{"type":"text","text":"Hello"}])', notificationDisabled: Silent}
+  - message.broadcast: POST /v2/bot/message/broadcast
+    name: Send messages to all the friends
+    fields: {messages: 'Messages ([{"type":"text","text":"Hello"}])', notificationDisabled: Silent}
+  - profile.get: GET /v2/bot/profile/{userId}
+    name: Get the profile of a user
+    fields: {userId: User id}
+  - quota.get: GET /v2/bot/message/quota
+    name: Get the message limit of the month

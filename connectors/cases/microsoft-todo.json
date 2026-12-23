@@ -1,0 +1,67 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "body_content": {"type": "str", "value": "body_content é&1"},
+      "dueDateTime_dateTime": {"type": "str", "value": "dueDateTime_dateTime é&1"},
+      "dueDateTime_timeZone": {"type": "str", "value": "dueDateTime_timeZone é&1"},
+      "importance": {"type": "str", "value": "low"}
+    },
+    "method": "POST",
+    "path": "/v1.0/me/todo/lists/list_id%20%C3%A9%261/tasks",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.todoTask",
+      "title": "title é&1",
+      "body": {"content": "body_content é&1"},
+      "dueDateTime": {"dateTime": "dueDateTime_dateTime é&1", "timeZone": "dueDateTime_timeZone é&1"},
+      "importance": "low"
+    }
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "status": {"type": "str", "value": "notStarted"},
+      "importance": {"type": "str", "value": "low"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/me/todo/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.todoTask", "title": "title é&1", "status": "notStarted", "importance": "low"}
+  },
+  {
+    "operation": "task.get",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/todo/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.list",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/todo/lists/list_id%20%C3%A9%261/tasks",
+    "query": [["$filter", "filter é&1"]]
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/me/todo/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/v1.0/me/todo/lists", "query": []},
+  {
+    "operation": "list.create",
+    "fields": {"displayName": {"type": "str", "value": "displayName é&1"}},
+    "method": "POST",
+    "path": "/v1.0/me/todo/lists",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.todoTaskList", "displayName": "displayName é&1"}
+  }
+]

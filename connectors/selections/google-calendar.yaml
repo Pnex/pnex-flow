@@ -1,0 +1,84 @@
+id: google-calendar
+name: Google Calendar
+info: |-
+  Works with the calendars and the events of Google Calendar. The calendar `primary` is the one of the user.
+
+  Enable the Google Calendar API in the Google Cloud project of the client id.
+spec:
+  url: https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest
+  license: CC BY 4.0
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [www.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://www.googleapis.com/calendar/v3
+color: "#a9c8f5"
+icon: timer.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/calendar"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - event.create: POST /calendar/v3/calendars/{calendarId}/events
+    name: Create an event
+    info: For a full day, give the two dates. Else give the two times.
+    fields:
+      calendarId: Calendar (primary)
+      summary: Title
+      start.dateTime: Start (2026-01-31T14:00:00+01:00)
+      end.dateTime: End (2026-01-31T15:00:00+01:00)
+      start.date: First day (2026-01-31)
+      end.date: Day after the last day (2026-02-01)
+      start.timeZone: Time zone (Europe/Paris)
+      description: Text
+      location: Place
+      attendees: 'Guests ([{"email":"ann@example.com"}])'
+      recurrence: 'Repetition (["RRULE:FREQ=WEEKLY"])'
+      sendUpdates: Send emails to
+  - event.get: GET /calendar/v3/calendars/{calendarId}/events/{eventId}
+    name: Get an event
+    fields: {calendarId: Calendar (primary), eventId: Event id}
+  - event.update: PATCH /calendar/v3/calendars/{calendarId}/events/{eventId}
+    name: Update an event
+    fields:
+      calendarId: Calendar (primary)
+      eventId: Event id
+      summary: Title
+      start.dateTime: Start (2026-01-31T14:00:00+01:00)
+      end.dateTime: End (2026-01-31T15:00:00+01:00)
+      description: Text
+      location: Place
+      attendees: 'Guests ([{"email":"ann@example.com"}])'
+      sendUpdates: Send emails to
+  - event.delete: DELETE /calendar/v3/calendars/{calendarId}/events/{eventId}
+    name: Delete an event
+    fields: {calendarId: Calendar (primary), eventId: Event id, sendUpdates: Send emails to}
+  - event.list: GET /calendar/v3/calendars/{calendarId}/events
+    name: List the events
+    query: {singleEvents: "true", orderBy: startTime}
+    fields: {calendarId: Calendar (primary), timeMin: "From (2026-01-01T00:00:00Z)", timeMax: "To (2026-02-01T00:00:00Z)", q: Search text}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 2500}
+  - event.quick_add: POST /calendar/v3/calendars/{calendarId}/events/quickAdd
+    name: Create an event from a sentence
+    fields: {calendarId: Calendar (primary), text: Sentence (Lunch with Ann tomorrow at 12), sendUpdates: Send emails to}
+  - calendar.list: GET /calendar/v3/users/me/calendarList
+    name: List the calendars
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 250}
+  - free_busy.query: POST /calendar/v3/freeBusy
+    name: Find the busy times
+    fields: {timeMin: "From* (2026-01-01T00:00:00Z)", timeMax: "To* (2026-01-02T00:00:00Z)", items: 'Calendars* ([{"id":"primary"}])'}
+    result: calendars
+triggers:
+  - id: event.changed
+    name: New, changed or cancelled event (polling)
+    info: "A cancelled event has the status `cancelled`."
+    fields: [{name: calendar, label: Calendar, required: true, placeholder: primary}]
+    poll:
+      request:
+        method: GET
+        path: /calendars/{calendar}/events
+        query: {updatedMin: "{cursor}", orderBy: updated, singleEvents: "true"}
+        result: items
+        pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 2500}
+      interval: 60
+      cursor: {time: {path: updated, id: [id, updated], overlap: 60}}

@@ -1,0 +1,210 @@
+{
+  "format": 1,
+  "id": "brevo",
+  "name": "Brevo",
+  "info": "Sends emails and text messages with Brevo and manages its contacts.\n\nMake an API key in the settings `SMTP & API`.",
+  "source": [
+    {"url": "https://api.brevo.com/v3/swagger_definition_v3.yml", "license": "MIT"},
+    {"url": "https://developers.brevo.com/docs/getting-started", "license": "Brevo Terms of Use, https://www.brevo.com/legal/termsofuse/"}
+  ],
+  "hosts": ["api.brevo.com"],
+  "baseUrl": "https://api.brevo.com/v3",
+  "color": "#b7d7c4",
+  "icon": "envelope.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"api-key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "email.send",
+      "name": "Send an email",
+      "method": "POST",
+      "path": "/smtp/email",
+      "info": "Give a subject and a content, or a template.",
+      "fields": [
+        {
+          "name": "sender",
+          "label": "Sender",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"email\":\"shop@example.com\",\"name\":\"Shop\"}"
+        },
+        {"name": "to", "label": "To", "in": "body", "type": "json", "placeholder": "[{\"email\":\"ann@example.com\"}]"},
+        {"name": "subject", "label": "Subject", "in": "body"},
+        {"name": "htmlContent", "label": "HTML", "in": "body"},
+        {"name": "textContent", "label": "Text", "in": "body"},
+        {"name": "templateId", "label": "Template id", "in": "body", "type": "number"},
+        {"name": "params", "label": "Values of the template", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "cc", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[{\"email\":\"bob@example.com\"}]"},
+        {"name": "bcc", "label": "Hidden copy to", "in": "body", "type": "json", "placeholder": "[{\"email\":\"eve@example.com\"}]"},
+        {
+          "name": "replyTo",
+          "label": "Address for the answers",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"email\":\"help@example.com\"}"
+        },
+        {
+          "name": "attachment",
+          "label": "Attachments",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"content\":\"SGk=\",\"name\":\"a.txt\"}]"
+        },
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"order\"]"},
+        {"name": "scheduledAt", "label": "Time", "in": "body", "placeholder": "2026-01-31T12:00:00Z"}
+      ]
+    },
+    {
+      "id": "email.events",
+      "name": "List the events of the emails",
+      "method": "GET",
+      "path": "/smtp/statistics/events",
+      "fields": [
+        {
+          "name": "event",
+          "label": "Event",
+          "in": "query",
+          "options": [
+            "bounces",
+            "hardBounces",
+            "softBounces",
+            "delivered",
+            "spam",
+            "requests",
+            "opened",
+            "clicks",
+            "invalid",
+            "deferred",
+            "blocked",
+            "unsubscribed",
+            "error",
+            "loadedByProxy"
+          ]
+        },
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "startDate", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "endDate", "label": "To", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "messageId", "label": "Message id", "in": "query"},
+        {"name": "tags", "label": "Tags", "in": "query"}
+      ],
+      "result": "events",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"FIRSTNAME\":\"Ann\"}"},
+        {"name": "listIds", "label": "List ids", "in": "body", "type": "json", "placeholder": "[2]"},
+        {"name": "updateEnabled", "label": "Update the contact that exists", "in": "body", "type": "boolean"},
+        {"name": "ext_id", "label": "Your id", "in": "body"}
+      ]
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/contacts/{identifier}",
+      "fields": [
+        {"name": "identifier", "label": "Email, phone or id", "in": "path", "required": true},
+        {
+          "name": "identifierType",
+          "label": "Type of the value",
+          "in": "query",
+          "options": ["email_id", "phone_id", "contact_id", "ext_id", "whatsapp_id", "landline_number_id"]
+        }
+      ]
+    },
+    {
+      "id": "contact.update",
+      "name": "Update a contact",
+      "method": "PUT",
+      "path": "/contacts/{identifier}",
+      "fields": [
+        {"name": "identifier", "label": "Email, phone or id", "in": "path", "required": true},
+        {
+          "name": "identifierType",
+          "label": "Type of the value",
+          "in": "query",
+          "options": ["email_id", "contact_id", "ext_id", "phone_id", "whatsapp_id", "landline_number_id"]
+        },
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"FIRSTNAME\":\"Ann\"}"},
+        {"name": "listIds", "label": "Lists to add", "in": "body", "type": "json", "placeholder": "[2]"},
+        {"name": "unlinkListIds", "label": "Lists to remove", "in": "body", "type": "json", "placeholder": "[3]"},
+        {"name": "emailBlacklisted", "label": "Block the emails", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "contact.delete",
+      "name": "Delete a contact",
+      "method": "DELETE",
+      "path": "/contacts/{identifier}",
+      "fields": [
+        {"name": "identifier", "label": "Email, phone or id", "in": "path", "required": true},
+        {
+          "name": "identifierType",
+          "label": "Type of the value",
+          "in": "query",
+          "options": ["email_id", "contact_id", "ext_id", "phone_id", "whatsapp_id", "landline_number_id"]
+        }
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [
+        {"name": "modifiedSince", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00.000Z"},
+        {"name": "createdSince", "label": "Created after", "in": "query", "placeholder": "2026-01-01T00:00:00.000Z"}
+      ],
+      "result": "contacts",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "list.list",
+      "name": "List the lists",
+      "method": "GET",
+      "path": "/contacts/lists",
+      "fields": [],
+      "result": "lists",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 50}
+    },
+    {
+      "id": "list.add",
+      "name": "Add contacts to a list",
+      "method": "POST",
+      "path": "/contacts/lists/{listId}/contacts/add",
+      "fields": [
+        {"name": "listId", "label": "List id", "in": "path", "type": "number", "required": true},
+        {"name": "emails", "label": "Emails", "in": "body", "type": "json", "required": true, "placeholder": "[\"ann@example.com\"]"}
+      ]
+    },
+    {
+      "id": "list.remove",
+      "name": "Remove contacts from a list",
+      "method": "POST",
+      "path": "/contacts/lists/{listId}/contacts/remove",
+      "fields": [
+        {"name": "listId", "label": "List id", "in": "path", "type": "number", "required": true},
+        {"name": "emails", "label": "Emails", "in": "body", "type": "json", "required": true, "placeholder": "[\"ann@example.com\"]"}
+      ]
+    },
+    {
+      "id": "sms.send",
+      "name": "Send a text message",
+      "method": "POST",
+      "path": "/transactionalSMS/send",
+      "fields": [
+        {"name": "recipient", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {"name": "sender", "label": "Sender", "in": "body", "required": true, "placeholder": "Shop"},
+        {"name": "content", "label": "Text", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "options": ["transactional", "marketing"]},
+        {"name": "tag", "label": "Tag", "in": "body"}
+      ]
+    }
+  ]
+}

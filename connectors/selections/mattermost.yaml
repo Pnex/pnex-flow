@@ -1,0 +1,64 @@
+id: mattermost
+name: Mattermost
+info: |-
+  Works with the posts, the channels and the files of your Mattermost server.
+
+  Make a personal access token or a bot account in Mattermost.
+spec:
+  url: https://raw.githubusercontent.com/mattermost/mattermost/cfff53559be7961acf1ecb3a7dee0c1cbd4a1d7a/api/v4/source/introduction.yaml
+  parts: [users.yaml, teams.yaml, channels.yaml, posts.yaml, files.yaml, reactions.yaml, definitions.yaml]
+  license: "Mattermost license, https://github.com/mattermost/mattermost/blob/master/LICENSE.txt"
+  server: /
+source:
+  - {url: "https://developers.mattermost.com/integrate/reference/personal-access-token/", license: "Mattermost documentation, https://developers.mattermost.com/"}
+settings:
+  - {name: server, label: Server, placeholder: "https://mattermost.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v4"
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: message}
+pagination: {next: {page: {param: page, start: 0}}, sizeParam: per_page, maxSize: 200}
+operations:
+  - post.create: POST /api/v4/posts
+    name: Send a message
+    fields: {channel_id: Channel id, message: Text, root_id: Answer to the message, file_ids: "File ids ([\"a1\"])", props: Properties}
+  - post.get: GET /api/v4/posts/{post_id}
+    name: Get a message
+    fields: {post_id: Message id}
+  - post.update: PUT /api/v4/posts/{post_id}/patch
+    name: Change a message
+    fields: {post_id: Message id, message: Text*}
+  - post.delete: DELETE /api/v4/posts/{post_id}
+    name: Delete a message
+    fields: {post_id: Message id}
+  - reaction.add: POST /api/v4/reactions
+    name: Add a reaction
+    fields: {user_id: User id*, post_id: Message id*, emoji_name: Emoji* (tada)}
+  - file.upload: POST /api/v4/files
+    name: Upload a file
+    info: Give the id of the result to `Send a message`.
+    bodyType: multipart
+    fields: {channel_id: Channel id* <string> @body, files: File* <file> @body, filename: File name @filename (report.pdf)}
+    result: file_infos
+  - channel.create: POST /api/v4/channels
+    name: Create a channel
+    fields: {team_id: Team id, name: Name in the address, display_name: Name, type: {label: Type, options: [O, P]}, purpose: Purpose, header: {label: Header, in: body}}
+  - channel.direct: POST /api/v4/channels/direct
+    name: Open a direct channel
+    fields: {users: 'The two user ids* <json> @content (["a1","b2"])'}
+  - channel.by_name: GET /api/v4/teams/name/{team_name}/channels/name/{channel_name}
+    name: Find a channel
+    fields: {team_name: Team, channel_name: Channel}
+  - channel.list: GET /api/v4/teams/{team_id}/channels
+    name: List the public channels
+    fields: {team_id: Team id}
+    list: true
+  - user.by_name: GET /api/v4/users/username/{username}
+    name: Find a user by name
+    fields: {username: Username}
+  - user.by_email: GET /api/v4/users/email/{email}
+    name: Find a user by email
+    fields: {email: Email}

@@ -1,0 +1,66 @@
+[
+  {
+    "operation": "task.create",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "notes": {"type": "str", "value": "notes é&1"},
+      "due": {"type": "str", "value": "due é&1"}
+    },
+    "method": "POST",
+    "path": "/tasks/v1/lists/list_id%20%C3%A9%261/tasks",
+    "query": [],
+    "body": {"title": "title é&1", "notes": "notes é&1", "due": "due é&1"}
+  },
+  {
+    "operation": "task.get",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "GET",
+    "path": "/tasks/v1/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.update",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "task_id": {"type": "str", "value": "task_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "notes": {"type": "str", "value": "notes é&1"},
+      "due": {"type": "str", "value": "due é&1"},
+      "status": {"type": "str", "value": "needsAction"}
+    },
+    "method": "PATCH",
+    "path": "/tasks/v1/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": [],
+    "body": {"title": "title é&1", "notes": "notes é&1", "due": "due é&1", "status": "needsAction"}
+  },
+  {
+    "operation": "task.delete",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "task_id": {"type": "str", "value": "task_id é&1"}},
+    "method": "DELETE",
+    "path": "/tasks/v1/lists/list_id%20%C3%A9%261/tasks/task_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "task.list",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "showCompleted": {"type": "bool", "value": "true"},
+      "showHidden": {"type": "bool", "value": "true"},
+      "dueMax": {"type": "str", "value": "dueMax é&1"},
+      "updatedMin": {"type": "str", "value": "updatedMin é&1"}
+    },
+    "method": "GET",
+    "path": "/tasks/v1/lists/list_id%20%C3%A9%261/tasks",
+    "query": [["showCompleted", "true"], ["showHidden", "true"], ["dueMax", "dueMax é&1"], ["updatedMin", "updatedMin é&1"], ["maxResults", "1"]]
+  },
+  {"operation": "list.list", "fields": {}, "method": "GET", "path": "/tasks/v1/users/@me/lists", "query": [["maxResults", "1"]]},
+  {
+    "operation": "list.create",
+    "fields": {"title": {"type": "str", "value": "title é&1"}},
+    "method": "POST",
+    "path": "/tasks/v1/users/@me/lists",
+    "query": [],
+    "body": {"title": "title é&1"}
+  }
+]

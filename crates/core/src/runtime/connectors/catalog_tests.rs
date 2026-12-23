@@ -183,14 +183,16 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
             for (name, value) in wanted {
                 let sent = call.headers[name.to_ascii_lowercase()].to_str().unwrap();
                 // A JSON header has only ASCII characters.
-                let same =
-                    sent == value || serde_json::from_str::<Value>(sent).ok() == serde_json::from_str(&value).ok();
+                // The order of the keys of a JSON header is free.
+                let json = |text: &str| serde_json::from_str::<Value>(text).ok();
+                let same = sent == value || (json(sent).is_some() && json(sent) == json(&value));
                 assert!(same && sent.is_ascii(), "{what}: {name}: {sent}");
             }
 
+            let own_type = case["headers"]["Content-Type"].as_str();
             let kind = call.headers.get("content-type").map_or("", |v| v.to_str().unwrap());
             if let Some(body) = case.get("body") {
-                assert_eq!((kind, &call.json()), ("application/json", body), "{what}");
+                assert_eq!((kind, &call.json()), (own_type.unwrap_or("application/json"), body), "{what}");
             } else if let Some(form) = case.get("form") {
                 let sent = url::form_urlencoded::parse(call.body.as_bytes()).into_owned().collect();
                 assert_eq!(
@@ -203,7 +205,9 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
                 assert_eq!(parts(call), wanted, "{what}");
             } else if let Some(content) = case.get("content") {
                 match content {
-                    Value::String(text) => assert_eq!((kind, &call.body), ("application/octet-stream", text), "{what}"),
+                    Value::String(text) => {
+                        assert_eq!((kind, &call.body), (own_type.unwrap_or("application/octet-stream"), text), "{what}")
+                    }
                     json => assert_eq!((kind, &call.json()), ("application/json", json), "{what}"),
                 }
             } else {

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "ntfy",
+  "name": "ntfy",
+  "info": "Sends push messages with ntfy.sh or with your ntfy server.\n\nA topic is like a password: a person who knows its name can read it, if the server does not protect it.",
+  "source": [{"url": "https://docs.ntfy.sh/publish/", "license": "Apache-2.0"}],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Server", "default": "https://ntfy.sh", "server": true}],
+  "color": "#a8dcd9",
+  "icon": "feed.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/",
+      "info": "The priority is 1 (low) to 5 (urgent).",
+      "fields": [
+        {"name": "topic", "label": "Topic", "in": "body", "required": true},
+        {"name": "message", "label": "Text", "in": "body"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "4"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"warning\"]"},
+        {"name": "click", "label": "URL of the click", "in": "body"},
+        {"name": "attach", "label": "URL of an attachment", "in": "body"},
+        {"name": "markdown", "label": "Markdown", "in": "body", "type": "boolean"},
+        {"name": "delay", "label": "Delay", "in": "body", "placeholder": "30min"},
+        {"name": "email", "label": "Email address", "in": "body"},
+        {"name": "actions", "label": "Buttons", "in": "body", "type": "json"}
+      ]
+    }
+  ]
+}

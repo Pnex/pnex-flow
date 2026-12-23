@@ -78,7 +78,7 @@ fn encode_path(name: &str, slashes: bool, value: &str) -> crate::Result<String> 
     Ok(encode(value, if slashes { "/" } else { "" }))
 }
 
-fn text_of(value: &Value) -> String {
+pub(super) fn text_of(value: &Value) -> String {
     value.as_str().map_or_else(|| value.to_string(), str::to_owned)
 }
 
@@ -497,7 +497,9 @@ impl Executor<'_> {
         }
         headers.extend(auth.headers);
         if let Some((body, content_type)) = &body {
-            headers.push(("Content-Type".to_owned(), content_type.clone()));
+            if header(&headers, "content-type").is_none() {
+                headers.push(("Content-Type".to_owned(), content_type.clone()));
+            }
             headers.push(("Content-Length".to_owned(), body.len().to_string()));
         }
         for _ in 0..=MAX_REDIRECTS {

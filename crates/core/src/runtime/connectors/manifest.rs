@@ -901,6 +901,12 @@ impl Operation {
 
     fn check(&self, body_type: BodyType) -> Result<(), String> {
         self.check_request()?;
+        // The type of a file is a value of the user or of the service. A service can have its own JSON type.
+        let has_file = self.fields.iter().any(|f| f.place == Place::Content && f.kind == Kind::File);
+        let check_header = |name: &str, value: &str| {
+            let is_type = name.eq_ignore_ascii_case("content-type") && !value.contains(['\r', '\n']);
+            if is_type && (has_file || value.ends_with("+json")) { Ok(()) } else { check_header(name, value) }
+        };
         self.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
         let multipart = self.body_type.unwrap_or(body_type) == BodyType::Multipart;
         let count = |place| self.fields.iter().filter(|f| f.place == place).count();

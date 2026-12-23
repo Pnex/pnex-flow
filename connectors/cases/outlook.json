@@ -1,0 +1,115 @@
+[
+  {
+    "operation": "mail.send",
+    "fields": {
+      "Message_subject": {"type": "str", "value": "Message_subject é&1"},
+      "Message_body_contentType": {"type": "str", "value": "text"},
+      "Message_body_content": {"type": "str", "value": "Message_body_content é&1"},
+      "Message_toRecipients": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Message_ccRecipients": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "SaveToSentItems": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1.0/me/sendMail",
+    "query": [],
+    "body": {
+      "Message": {
+        "@odata.type": "#microsoft.graph.message",
+        "subject": "Message_subject é&1",
+        "body": {"contentType": "text", "content": "Message_body_content é&1"},
+        "toRecipients": ["é", {"a": 1}],
+        "ccRecipients": ["é", {"a": 1}]
+      },
+      "SaveToSentItems": true
+    }
+  },
+  {
+    "operation": "mail.list",
+    "fields": {
+      "filter": {"type": "str", "value": "filter é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "select": {"type": "str", "value": "select é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/me/messages",
+    "query": [["$filter", "filter é&1"], ["$search", "search é&1"], ["$select", "select é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "mail.get",
+    "fields": {"message_id": {"type": "str", "value": "message_id é&1"}, "select": {"type": "str", "value": "select é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/messages/message_id%20%C3%A9%261",
+    "query": [["$select", "select é&1"]]
+  },
+  {
+    "operation": "mail.update",
+    "fields": {
+      "message_id": {"type": "str", "value": "message_id é&1"},
+      "isRead": {"type": "bool", "value": "true"},
+      "categories": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/me/messages/message_id%20%C3%A9%261",
+    "query": [],
+    "body": {"@odata.type": "#microsoft.graph.message", "isRead": true, "categories": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "mail.delete",
+    "fields": {"message_id": {"type": "str", "value": "message_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/me/messages/message_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "event.create",
+    "fields": {
+      "subject": {"type": "str", "value": "subject é&1"},
+      "start_dateTime": {"type": "str", "value": "start_dateTime é&1"},
+      "start_timeZone": {"type": "str", "value": "start_timeZone é&1"},
+      "end_dateTime": {"type": "str", "value": "end_dateTime é&1"},
+      "end_timeZone": {"type": "str", "value": "end_timeZone é&1"},
+      "body_content": {"type": "str", "value": "body_content é&1"},
+      "location_displayName": {"type": "str", "value": "location_displayName é&1"},
+      "attendees": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "isOnlineMeeting": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1.0/me/events",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.event",
+      "subject": "subject é&1",
+      "start": {"dateTime": "start_dateTime é&1", "timeZone": "start_timeZone é&1"},
+      "end": {"dateTime": "end_dateTime é&1", "timeZone": "end_timeZone é&1"},
+      "body": {"content": "body_content é&1"},
+      "location": {"displayName": "location_displayName é&1"},
+      "attendees": ["é", {"a": 1}],
+      "isOnlineMeeting": true
+    }
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "startDateTime": {"type": "str", "value": "startDateTime é&1"},
+      "endDateTime": {"type": "str", "value": "endDateTime é&1"},
+      "select": {"type": "str", "value": "select é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/me/calendarView",
+    "query": [["startDateTime", "startDateTime é&1"], ["endDateTime", "endDateTime é&1"], ["$select", "select é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "event.get",
+    "fields": {"event_id": {"type": "str", "value": "event_id é&1"}},
+    "method": "GET",
+    "path": "/v1.0/me/events/event_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "event.delete",
+    "fields": {"event_id": {"type": "str", "value": "event_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/me/events/event_id%20%C3%A9%261",
+    "query": []
+  }
+]

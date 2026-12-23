@@ -1,0 +1,127 @@
+[
+  {
+    "operation": "member.add",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "status": {"type": "str", "value": "subscribed"},
+      "merge_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "language": {"type": "str", "value": "language é&1"}
+    },
+    "method": "POST",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members",
+    "query": [],
+    "body": {
+      "email_address": "email_address é&1",
+      "status": "subscribed",
+      "merge_fields": {"a": ["é", 1]},
+      "tags": ["é", {"a": 1}],
+      "language": "language é&1"
+    }
+  },
+  {
+    "operation": "member.put",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "member": {"type": "str", "value": "member é&1"},
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "status_if_new": {"type": "str", "value": "subscribed"},
+      "status": {"type": "str", "value": "subscribed"},
+      "merge_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members/member%20%C3%A9%261",
+    "query": [],
+    "body": {"email_address": "email_address é&1", "status_if_new": "subscribed", "status": "subscribed", "merge_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "member.get",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "member": {"type": "str", "value": "member é&1"}},
+    "method": "GET",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members/member%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "member.archive",
+    "fields": {"list_id": {"type": "str", "value": "list_id é&1"}, "member": {"type": "str", "value": "member é&1"}},
+    "method": "DELETE",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members/member%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "member.list",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "status": {"type": "str", "value": "subscribed"},
+      "since_last_changed": {"type": "str", "value": "since_last_changed é&1"}
+    },
+    "method": "GET",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members",
+    "query": [["status", "subscribed"], ["since_last_changed", "since_last_changed é&1"], ["count", "1"]]
+  },
+  {
+    "operation": "member.tags",
+    "fields": {
+      "list_id": {"type": "str", "value": "list_id é&1"},
+      "member": {"type": "str", "value": "member é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/3.0/lists/list_id%20%C3%A9%261/members/member%20%C3%A9%261/tags",
+    "query": [],
+    "body": {"tags": ["é", {"a": 1}]}
+  },
+  {"operation": "audience.list", "fields": {}, "method": "GET", "path": "/3.0/lists", "query": [["count", "1"]]},
+  {
+    "operation": "campaign.create",
+    "fields": {
+      "type": {"type": "str", "value": "regular"},
+      "recipients_list_id": {"type": "str", "value": "recipients_list_id é&1"},
+      "settings_subject_line": {"type": "str", "value": "settings_subject_line é&1"},
+      "settings_from_name": {"type": "str", "value": "settings_from_name é&1"},
+      "settings_reply_to": {"type": "str", "value": "settings_reply_to é&1"},
+      "settings_title": {"type": "str", "value": "settings_title é&1"}
+    },
+    "method": "POST",
+    "path": "/3.0/campaigns",
+    "query": [],
+    "body": {
+      "type": "regular",
+      "recipients": {"list_id": "recipients_list_id é&1"},
+      "settings": {
+        "subject_line": "settings_subject_line é&1",
+        "from_name": "settings_from_name é&1",
+        "reply_to": "settings_reply_to é&1",
+        "title": "settings_title é&1"
+      }
+    }
+  },
+  {
+    "operation": "campaign.content",
+    "fields": {
+      "campaign_id": {"type": "str", "value": "campaign_id é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "plain_text": {"type": "str", "value": "plain_text é&1"}
+    },
+    "method": "PUT",
+    "path": "/3.0/campaigns/campaign_id%20%C3%A9%261/content",
+    "query": [],
+    "body": {"html": "html é&1", "plain_text": "plain_text é&1"}
+  },
+  {
+    "operation": "campaign.send",
+    "fields": {"campaign_id": {"type": "str", "value": "campaign_id é&1"}},
+    "method": "POST",
+    "path": "/3.0/campaigns/campaign_id%20%C3%A9%261/actions/send",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "campaign.list",
+    "fields": {"status": {"type": "str", "value": "save"}, "list_id": {"type": "str", "value": "list_id é&1"}},
+    "method": "GET",
+    "path": "/3.0/campaigns",
+    "query": [["status", "save"], ["list_id", "list_id é&1"], ["count", "1"]]
+  }
+]

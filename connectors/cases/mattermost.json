@@ -1,0 +1,126 @@
+[
+  {
+    "operation": "post.create",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "root_id": {"type": "str", "value": "root_id é&1"},
+      "file_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "props": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v4/posts",
+    "query": [],
+    "body": {
+      "channel_id": "channel_id é&1",
+      "message": "message é&1",
+      "root_id": "root_id é&1",
+      "file_ids": ["é", {"a": 1}],
+      "props": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "post.get",
+    "fields": {"post_id": {"type": "str", "value": "post_id é&1"}},
+    "method": "GET",
+    "path": "/api/v4/posts/post_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "post.update",
+    "fields": {"post_id": {"type": "str", "value": "post_id é&1"}, "message": {"type": "str", "value": "message é&1"}},
+    "method": "PUT",
+    "path": "/api/v4/posts/post_id%20%C3%A9%261/patch",
+    "query": [],
+    "body": {"message": "message é&1"}
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"post_id": {"type": "str", "value": "post_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v4/posts/post_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "reaction.add",
+    "fields": {
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "post_id": {"type": "str", "value": "post_id é&1"},
+      "emoji_name": {"type": "str", "value": "emoji_name é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/reactions",
+    "query": [],
+    "body": {"user_id": "user_id é&1", "post_id": "post_id é&1", "emoji_name": "emoji_name é&1"}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "files": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/files",
+    "query": [],
+    "parts": [["channel_id", null, "channel_id é&1"], ["files", "filename 1", "file é"]]
+  },
+  {
+    "operation": "channel.create",
+    "fields": {
+      "team_id": {"type": "str", "value": "team_id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "display_name": {"type": "str", "value": "display_name é&1"},
+      "type": {"type": "str", "value": "O"},
+      "purpose": {"type": "str", "value": "purpose é&1"},
+      "header": {"type": "str", "value": "header é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/channels",
+    "query": [],
+    "body": {
+      "team_id": "team_id é&1",
+      "name": "name é&1",
+      "display_name": "display_name é&1",
+      "type": "O",
+      "purpose": "purpose é&1",
+      "header": "header é&1"
+    }
+  },
+  {
+    "operation": "channel.direct",
+    "fields": {"users": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/api/v4/channels/direct",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "channel.by_name",
+    "fields": {"team_name": {"type": "str", "value": "team_name é&1"}, "channel_name": {"type": "str", "value": "channel_name é&1"}},
+    "method": "GET",
+    "path": "/api/v4/teams/name/team_name%20%C3%A9%261/channels/name/channel_name%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "channel.list",
+    "fields": {"team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/api/v4/teams/team_id%20%C3%A9%261/channels",
+    "query": [["per_page", "1"], ["page", "0"]]
+  },
+  {
+    "operation": "user.by_name",
+    "fields": {"username": {"type": "str", "value": "username é&1"}},
+    "method": "GET",
+    "path": "/api/v4/users/username/username%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.by_email",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/api/v4/users/email/email%20%C3%A9%261",
+    "query": []
+  }
+]
