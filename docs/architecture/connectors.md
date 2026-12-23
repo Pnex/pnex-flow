@@ -399,7 +399,7 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C1 (in the code) | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
-| C4 (first part in the code) | Generator, Catalog (§3.9) and the first wave of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
+| C4 (first part in the code) | Generator, Catalog (§3.9) and two waves of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 (in the code) | History, retry and replay of an execution (`executions.md`) | a failed execution runs again from the App |
 
@@ -423,12 +423,15 @@ These are the medians of 7 starts of a release build with the feature `full`, on
 
 | Installed | PSS | Time to the first connection | HTML of `GET /nodes` |
 |---|---|---|---|
-| none | 19.3 MB | 6 ms | 0.78 MB |
-| 5 | 19.8 MB | 7 ms | 0.88 MB |
-| 68, the full Catalog | 23.3 MB | 14 ms | 2.12 MB |
-| 195 | 30.0 MB | 30 ms | 4.62 MB |
+| none | 19.3 MB | 47 ms | 0.78 MB |
+| 5 | 19.8 MB | 59 ms | 0.88 MB |
+| 68 | 23.6 MB | 66 ms | 2.12 MB |
+| 128, the full Catalog | 27.3 MB | 75 ms | 3.34 MB |
+| 195 | 31.1 MB | 76 ms | 4.70 MB |
 
-The 68 Manifests are 0.43 MB of text, so the binary (40.4 MB) would grow by this value at most. The larger costs are the memory and the HTML that each Editor reads: about 20 KB for each Connector. Thus only the installed Connectors are loaded.
+Other programs used the computer during these starts, so compare the times of this table only with each other. On a quiet computer, before the second wave, the start took 6 ms without a Connector and 14 ms with 68.
+
+The 128 Manifests are 0.83 MB of text, so the binary (41.3 MB) would grow by this value at most. The memory and the HTML that each Editor reads cost more. Each Connector adds about 60 KB of memory and 20 KB of HTML. Thus only the installed Connectors are loaded.
 
 #### Files
 

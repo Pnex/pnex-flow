@@ -162,12 +162,42 @@ These services do not fit the format now:
 |---|---|
 | Amazon S3 and the storages with the same API | each request has a signature (SigV4), and the responses are XML |
 | Zoom | the token request needs `account_credentials`, which the `client` login does not have |
+| Ghost | the Admin API needs a JWT that the client signs for each request |
+| Pushover | the token of the application is a value of the body, and a login has no place there |
+| Mixpanel | the service has three hosts for each region, and the address of an Operation cannot contain a setting |
 
-The next wave can have these services:
+For these services, we found no source that the author can use:
 
-| Service | State |
+| Service | Reason |
 |---|---|
-| LaunchDarkly, Nextcloud, Google Docs | we found the official specification |
-| Mailgun, Statuspage, WordPress, New Relic, Better Stack, Webflow, Readwise, OpenWeather | we found no specification at the usual address: the author must read the docs |
+| Vultr, Portainer | the address of the specification gives an error (HTTP 403 or 404) |
+| Salesforce, ServiceNow | the documentation needs a browser with JavaScript |
+| Matomo | the documentation does not permit a copy |
+| Strava | the specification has parts in other files, which the generator does not read |
+| Xero | the official page of the scopes was not readable, so the scopes are not sure |
+
+These parts of the services in the table stay out:
+
+| Service | Part | Reason |
+|---|---|---|
+| Directus | filters of a list | an object in the query with more than one level |
+| Excel | write of a range of cells | the specification does not have it: use the rows of a table |
+| Google Cloud Storage | change of the properties of a file | it needs a scope with full control |
+| Nextcloud | list, make and move of folders | WebDAV has its own methods |
+| UptimeRobot | new monitor | the specification requires headers that it does not explain |
+| Webex | Trigger | the signature uses SHA-1 |
+| Linode, BigCommerce orders | all the pages in one Msg | the documentation does not say what comes after the last page, so a list gives one page |
+
+The next wave can have these services. The author did not examine all their documentation.
+
+| Domain | Services |
+|---|---|
+| Sales and support | Copper, Crisp, Freshservice, Help Scout |
+| Mail and marketing | ActiveCampaign, Amplitude, Mailjet, Segment, SparkPost |
+| Messages and communities | Bird, Bluesky, Facebook Pages, Instagram, LinkedIn, Reddit |
+| Content | Contentful, Sanity, Storyblok, Strapi |
+| Payment and shops | GoCardless, Magento, QuickBooks, Wise |
+| Development and time | Jenkins, New Relic, Toggl, Travis CI |
+| Home | Philips Hue |
 
 Some services of the Catalog have a Webhook that we cannot use as a Trigger. Linear, Sentry, Asana, ClickUp, Calendly and Typeform make the secret or use another form of signature. The Typeform Trigger is a Poll.
