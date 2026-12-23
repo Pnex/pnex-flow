@@ -17,6 +17,8 @@ use tokio_util::sync::CancellationToken;
 
 use super::context::Context;
 use crate::PnexFlowError;
+#[cfg(feature = "executions")]
+use crate::runtime::executions;
 use crate::runtime::flow::*;
 use crate::runtime::hooks::{self, CompleteEvent, HookFlow, HookNodeRef, HookPayload, ReceiveEvent, SendEvent};
 use crate::runtime::model::json::{RedFlowNodeConfig, RedGlobalNodeConfig};
@@ -123,6 +125,20 @@ pub struct BaseFlowNodeState {
     pub on_completed: MsgEventSender,
     pub on_error: MsgEventSender,
     pub metrics: NodeMetrics,
+    /// The history of executions of the engine, when it is on.
+    #[cfg(feature = "executions")]
+    pub executions: Option<std::sync::Weak<executions::Recorder>>,
+}
+
+impl BaseFlowNodeState {
+    /// Whether the history of executions is on.
+    #[inline]
+    pub fn records(&self) -> bool {
+        #[cfg(feature = "executions")]
+        return self.executions.is_some();
+        #[cfg(not(feature = "executions"))]
+        false
+    }
 }
 
 /// Low-overhead counters shared by every flow node.
@@ -456,6 +472,8 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
                 Err(err) => self.report_error_text(err.to_string(), stop_token.clone()).await,
             }
         };
+        #[cfg(feature = "executions")]
+        executions::received(self.get_base(), &msg).await;
         if self.get_base().on_received.receiver_count() > 0 {
             self.get_base().on_received.send(msg.clone())?;
         }
@@ -497,6 +515,8 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
 
     async fn notify_uow_completed(&self, msg: MsgHandle, cancel: CancellationToken) {
         self.get_base().metrics.completed();
+        #[cfg(feature = "executions")]
+        executions::completed(self.get_base(), &msg).await;
         if red_log::metric() {
             self.red_metric("done", &msg).await;
         }
@@ -520,10 +540,10 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
     /// The most common send: one wire with a free slot, and nothing that listens (hook, metric).
     /// It needs no copy of the message, no wait and no cancel token. Else the envelope comes back.
     fn try_fan_out_one(&self, envelope: Envelope) -> Result<(), Envelope> {
-        if hooks::send_active() || red_log::metric() {
+        let base = self.get_base();
+        if hooks::send_active() || red_log::metric() || base.records() {
             return Err(envelope);
         }
-        let base = self.get_base();
         let Some(port) = base.ports.get(envelope.port) else { return Err(envelope) };
         let Envelope { port: index, msg } = envelope;
         port.try_send_single(msg).map_err(|msg| Envelope { port: index, msg })?;
@@ -534,6 +554,8 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
 
     async fn fan_out_one(&self, envelope: Envelope, cancel: CancellationToken) -> crate::Result<()> {
         let Err(envelope) = self.try_fan_out_one(envelope) else { return Ok(()) };
+        #[cfg(feature = "executions")]
+        executions::begin(self, &envelope).await;
         if hooks::send_active() {
             return self.fan_out_with_hooks(SmallVec::from_elem(envelope, 1), cancel).await;
         }
@@ -576,6 +598,10 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
     /// deterministic anymore.
     async fn fan_out_many(&self, envelopes: SmallVec<[Envelope; 4]>, cancel: CancellationToken) -> crate::Result<()> {
         if hooks::send_active() {
+            #[cfg(feature = "executions")]
+            for envelope in &envelopes {
+                executions::begin(self, envelope).await;
+            }
             return self.fan_out_with_hooks(envelopes, cancel).await;
         }
         if self.get_base().ports.is_empty() {
@@ -890,6 +916,8 @@ where
         && let Some(msg) = base.msg_rx.try_recv_msg()
     {
         base.metrics.received();
+        #[cfg(feature = "executions")]
+        executions::received(base, &msg).await;
         return Ok(msg);
     }
     node.recv_msg(stop.clone()).await
@@ -907,6 +935,8 @@ where
         node.notify_uow_completed(msg, cancel.clone()).await;
     } else {
         node.get_base().metrics.completed();
+        #[cfg(feature = "executions")]
+        executions::completed(node.get_base(), &msg).await;
     }
 }
 
@@ -1219,6 +1249,8 @@ mod tests {
             on_completed: MsgEventSender::new(1),
             on_error: MsgEventSender::new(1),
             metrics: NodeMetrics::default(),
+            #[cfg(feature = "executions")]
+            executions: None,
         };
 
         Arc::new(FanOutTestNode { base })

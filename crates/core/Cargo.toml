@@ -112,6 +112,8 @@ nodes_mqtt = ["rumqttc", "dep:rustls", "dep:webpki-roots", "dep:des"]
 nodes_http = ["tokio/net", "dep:des", "dep:rustls", "dep:tokio-rustls", "dep:webpki-roots", "dep:httparse", "dep:mime_guess", "dep:httpdate"]
 # The Connectors: Manifests, Executor, OAuth2 (docs/architecture/connectors.md).
 nodes_connectors = ["nodes_network"]
+# The history of executions, with a new run from the App (docs/architecture/executions.md).
+executions = []
 nodes_tcp = ["tokio/net", "dep:socket2", "dep:rustls", "dep:tokio-rustls", "dep:webpki-roots", "dep:des"]
 nodes_udp = ["tokio/net", "dep:socket2", "dep:if-addrs"]
 nodes_websocket = ["tokio-tungstenite"]

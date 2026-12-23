@@ -121,6 +121,18 @@ pub struct MsgReceiverHolder {
     peeked: std::sync::Mutex<Option<MsgHandle>>,
 }
 
+/// A stopped node loses the messages of its queue: their executions did not reach their end.
+#[cfg(feature = "executions")]
+impl Drop for MsgReceiverHolder {
+    fn drop(&mut self) {
+        while let Some(msg) = self.try_recv_msg() {
+            if let Some(execution) = msg.execution() {
+                execution.interrupt();
+            }
+        }
+    }
+}
+
 impl MsgReceiverHolder {
     pub fn new(rx: MsgReceiver) -> Self {
         MsgReceiverHolder { rx: std::sync::Mutex::new(rx), peeked: std::sync::Mutex::new(None) }

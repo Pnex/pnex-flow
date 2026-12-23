@@ -6,6 +6,8 @@ pub mod debug_channel;
 pub mod engine;
 pub mod engine_events;
 pub mod eval;
+#[cfg(feature = "executions")]
+pub mod executions;
 pub mod flow;
 pub mod flows_module;
 pub mod flows_util;

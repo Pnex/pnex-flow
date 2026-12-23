@@ -104,7 +104,10 @@ struct InnerEngine {
     event_bus: EngineEventBus,
     flows_hash: tokio::sync::RwLock<Vec<u8>>,
     /// Node credentials (upstream `runtime/lib/nodes/credentials.js`), kept out of the flows.
-    credentials: std::sync::Mutex<Credentials>,
+    credentials: Arc<std::sync::Mutex<Credentials>>,
+    /// The history of executions, when `runtime.executions` turns it on.
+    #[cfg(feature = "executions")]
+    executions: Option<Arc<super::executions::Recorder>>,
     /// Where the runtime saves the credentials that it changes itself. The lock also keeps the
     /// writes in order.
     credentials_writer: std::sync::Mutex<Option<CredentialsWriter>>,
@@ -274,6 +277,10 @@ impl Engine {
         // The revision is the hash of the flows without credentials.
         let flows_hash = Self::calculate_flows_hash(&stripped);
 
+        let credentials = Arc::new(std::sync::Mutex::new(credentials));
+        #[cfg(feature = "executions")]
+        let executions = super::executions::Recorder::from_config(elcfg.as_ref(), &credentials)?;
+
         let engine = Self {
             inner: Arc::new(InnerEngine {
                 shutdown: tokio::sync::RwLock::new(true),
@@ -300,7 +307,9 @@ impl Engine {
                 node_log_channel: NodeLogChannel::new(1000),
                 event_bus: EngineEventBus::new(100),
                 flows_hash: tokio::sync::RwLock::new(flows_hash.clone()),
-                credentials: std::sync::Mutex::new(credentials),
+                credentials,
+                #[cfg(feature = "executions")]
+                executions,
                 credentials_writer: Default::default(),
 
                 #[cfg(any(test, feature = "pymod"))]
@@ -368,6 +377,18 @@ impl Engine {
     fn write_credentials(&self, write: impl FnOnce(&serde_json::Value) -> crate::Result<()>) -> crate::Result<()> {
         let Some(credentials) = self.export_credentials_if_dirty()? else { return Ok(()) };
         write(&credentials).inspect_err(|_| self.inner.credentials.lock().expect("credentials lock").set_dirty())
+    }
+
+    /// The history of executions, when `runtime.executions` turns it on.
+    #[cfg(feature = "executions")]
+    pub fn executions(&self) -> Option<&Arc<super::executions::Recorder>> {
+        self.inner.executions.as_ref()
+    }
+
+    /// The token that stops the running flows.
+    #[cfg(feature = "executions")]
+    pub(crate) async fn stop_token(&self) -> CancellationToken {
+        self.inner.stop_token.read().await.child_token()
     }
 
     /// The registry of the engine.

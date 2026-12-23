@@ -83,6 +83,8 @@ impl Engine {
             && !diff.global_config_changed
             && self.is_running();
         let result = if partial {
+            #[cfg(feature = "executions")]
+            let _stopping = crate::runtime::executions::Recorder::stop_window(self.executions());
             self.redeploy_partial(json, reg, elcfg, deployment_type, &diff).await
         } else {
             self.redeploy_full(json, reg, elcfg, true, false).await

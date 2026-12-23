@@ -8,7 +8,7 @@
 
 ## 1. Summary
 
-A Connector gives the Nodes of an online service. The cargo feature `nodes_connectors` adds the Executor and five Connectors: GitHub, Google Sheets, Notion, Slack and Telegram. Each of the five also has a trigger Node, which starts a Flow when something happens in the service (§3.6). The databases and the mail are in `databases.md`. The next lots add more services, AI and the history of executions (§3.8). The code is new, in Rust, under the Apache License 2.0. The Node-RED contract does not change: same `flows.json`, same Editor, same Admin API routes, same Msg. A Flow that runs today must run in the same way after each lot.
+A Connector gives the Nodes of an online service. The cargo feature `nodes_connectors` adds the Executor and five Connectors: GitHub, Google Sheets, Notion, Slack and Telegram. Each of the five also has a trigger Node, which starts a Flow when something happens in the service (§3.6). The databases and the mail are in `databases.md`. The next lots add more services, AI and the history of executions (§3.8, `executions.md`). The code is new, in Rust, under the Apache License 2.0. The Node-RED contract does not change: same `flows.json`, same Editor, same Admin API routes, same Msg. A Flow that runs today must run in the same way after each lot.
 
 ## 2. Concepts
 
@@ -53,7 +53,7 @@ These sizes are not exact.
 | Local logic and data | about 50 functions | the Node-RED Nodes first, then new Nodes for what they do not do |
 | AI: models, agents, memory, vector stores, MCP | about 120 Nodes | a Plug-in |
 | Triggers | about 100 Nodes | Webhook and Poll in the Manifest. The `inject` Node has the schedule |
-| History, retry, replay of an execution | one store | a Hook fills the store |
+| History, retry, replay of an execution | one store | a Recorder in the runtime (`executions.md`) |
 
 ### 3.2 One Msg through a Connector
 
@@ -349,7 +349,7 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
 | C4 | Generator, then the other services | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
-| C6 | History, retry and replay of an execution | a failed execution runs again from the App |
+| C6 (in the code) | History, retry and replay of an execution (`executions.md`) | a failed execution runs again from the App |
 
 Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughput and latency. When we compare with an engine that does not read `flows.json`, each Scenario needs an equivalent workflow. The two responses must be equal.
 

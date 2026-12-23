@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `ai.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `ai.md`, `executions.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -30,6 +30,7 @@ This section is the project lexicon. All the docs use these words with these mea
 - **Plug-in**: a Node crate in `node-plugins/`, linked at build time.
 - **Connector**: the Nodes of one online service, described by a Manifest (`connectors.md`).
 - **Trigger**: a source of Events in an online service, by Webhook or by Poll (`connectors.md` §3.6).
+- **Execution**: all that one start Msg causes in the Flows (`executions.md`).
 - **Node set**: a group of Node types of one module, `<module>/<set>`. The Admin API enables and disables Node sets (`palette.md`).
 - **Module list**: the modules of the Registry with their Node sets, as Upstream `registry.js` (`TypeRegistry`, `palette.md`).
 - **Subflow module**: a package whose Node is a Subflow in a JSON file (`palette.md`).
@@ -241,6 +242,7 @@ The Storage writes each file in the same way: it copies the old file to `.<name>
 | Sessions | `.sessions.json` |
 | Library | `lib/<type>/` |
 | Position and waiting Events of a trigger Node | `connectors-state/<node id>.json`, without a backup (`connectors.md` §3.6) |
+| History of the Executions, off by default | `executions/executions.jsonl` and `executions.1.jsonl`, without a backup (`executions.md` §3.2) |
 
 The Storage moves an old `.config.json` to the four settings files. It keeps the old file. Only the setting `storageModule = "localfilesystem"` is valid. A module object needs Node.js.
 
@@ -390,7 +392,11 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D46 A Tool is a Flow that ends at a `link out` Node**: an Agent calls it as a `link call` Node does. Thus all the Nodes and Connectors can be in a Tool without a change (`ai.md`).
 
-Next free number: **D47**.
+- **D49 An Execution follows the delivery token, never a property of a Msg**: a Flow sees no difference, and the Recorder belongs to one Engine. A Msg that a Node makes outside its unit of work starts another Execution (`executions.md`).
+
+- **D50 The History is an append-only file, off by default, with the start Msg only**: two files of JSON lines that rotate. The cargo feature `executions` is not in the default build (D1). See `executions.md`.
+
+D47 and D48 are for the lot C4 of `connectors.md`. Next free number: **D51**.
 
 ## 6. Remaining work
 

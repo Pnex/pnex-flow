@@ -18,6 +18,8 @@ use super::group::{Group, GroupParent};
 use super::registry::RegistryHandle;
 use super::subflow::SubflowState;
 use crate::PnexFlowError;
+#[cfg(feature = "executions")]
+use crate::runtime::executions;
 use crate::runtime::model::json::*;
 use crate::runtime::model::*;
 use crate::runtime::nodes::*;
@@ -1117,6 +1119,8 @@ impl Flow {
             on_completed: MsgEventSender::new(1),
             on_error: MsgEventSender::new(1),
             metrics: NodeMetrics::default(),
+            #[cfg(feature = "executions")]
+            executions: engine.executions().map(Arc::downgrade),
         })
     }
 
@@ -1167,6 +1171,22 @@ impl Flow {
     }
 
     pub async fn handle_error(
+        &self,
+        node: &dyn FlowNodeBehavior,
+        log_message: &str,
+        msg: Option<MsgHandle>,
+        reporting_node: Option<&dyn FlowNodeBehavior>,
+        cancel: CancellationToken,
+    ) -> crate::Result<bool> {
+        #[cfg(feature = "executions")]
+        let token = executions::token(node.get_base(), msg.as_ref()).await;
+        let handled = self.give_to_catch_nodes(node, log_message, msg, reporting_node, cancel).await;
+        #[cfg(feature = "executions")]
+        executions::failed(node.get_base(), token, log_message, matches!(handled, Ok(true)));
+        handled
+    }
+
+    async fn give_to_catch_nodes(
         &self,
         node: &dyn FlowNodeBehavior,
         log_message: &str,
@@ -1296,7 +1316,8 @@ impl Flow {
         // Upstream `Subflow#handleError`: an error no catch node of the subflow takes goes to the
         // parent flow, with the subflow instance as the reporting node.
         if !handled && let Some((instance, parent)) = self.subflow_instance_and_parent() {
-            handled = Box::pin(parent.handle_error(node, log_message, msg, Some(instance.as_ref()), cancel)).await?;
+            handled =
+                Box::pin(parent.give_to_catch_nodes(node, log_message, msg, Some(instance.as_ref()), cancel)).await?;
         }
         Ok(handled)
     }

@@ -446,6 +446,12 @@ impl MsgHandle {
         Arc::as_ptr(&self.inner) as usize
     }
 
+    /// The execution of the history, when nobody changes the message now.
+    #[cfg(feature = "executions")]
+    pub(crate) fn execution(&self) -> Option<Arc<crate::runtime::executions::Execution>> {
+        self.inner.try_read().ok()?.delivery()?.execution().cloned()
+    }
+
     pub async fn read(&self) -> tokio::sync::RwLockReadGuard<'_, Msg> {
         self.inner.read().await
     }

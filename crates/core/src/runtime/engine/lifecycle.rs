@@ -48,6 +48,10 @@ impl Engine {
         }
 
         self.inner.request_sessions.reopen();
+        #[cfg(feature = "executions")]
+        if let Some(recorder) = self.executions() {
+            recorder.started();
+        }
         let stop_token = {
             let mut token = self.inner.stop_token.write().await;
             *token = CancellationToken::new();
@@ -79,6 +83,10 @@ impl Engine {
         }
         crate::runtime::red_log::info("Stopping flows");
 
+        #[cfg(feature = "executions")]
+        if let Some(recorder) = self.executions() {
+            recorder.stop_begins();
+        }
         self.inner.stop_token.read().await.cancel();
         self.inner.request_sessions.close_all();
         // Upstream logs the close errors. The nodes are cancelled: an early return would leave an engine
@@ -98,6 +106,11 @@ impl Engine {
         }
         if let Err(e) = self.inner.context_manager.close_all().await {
             crate::runtime::red_log::error(format!("Error closing context: {e:#}"));
+        }
+
+        #[cfg(feature = "executions")]
+        if let Some(recorder) = self.executions() {
+            recorder.stopped().await;
         }
 
         *shutdown_lock = true;

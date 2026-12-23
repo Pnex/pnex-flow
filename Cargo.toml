@@ -183,9 +183,10 @@ version = "5.0.12-beta.1"
 identifier = "io.pnex.flow"
 
 [features]
-full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_postgres", "nodes_mysql", "nodes_redis", "nodes_mongodb", "nodes_mail", "nodes_connectors", "nodes_ai"]
+full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_postgres", "nodes_mysql", "nodes_redis", "nodes_mongodb", "nodes_mail", "nodes_connectors", "nodes_ai", "executions"]
 default = ["core", "app_ui", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_connectors = ["pnex-flow-core/nodes_connectors"]
+executions = ["pnex-flow-core/executions"]
 nodes_ai = ["dep:pnex-flow-nodes-ai", "nodes_network"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]

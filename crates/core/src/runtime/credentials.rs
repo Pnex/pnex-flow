@@ -316,6 +316,25 @@ impl Credentials {
         self.cache.get(id)
     }
 
+    /// The secret values of all the nodes: all but the user names, which are often common words.
+    #[cfg(feature = "executions")]
+    pub(crate) fn secrets(&self) -> Vec<String> {
+        fn collect(values: &Map<String, Value>, found: &mut Vec<String>) {
+            for (name, value) in values {
+                match value {
+                    Value::String(text) if !text.is_empty() && !matches!(name.as_str(), "user" | "username") => {
+                        found.push(text.clone())
+                    }
+                    Value::Object(values) => collect(values, found),
+                    _ => {}
+                }
+            }
+        }
+        let mut found = Vec::new();
+        self.cache.values().filter_map(Value::as_object).for_each(|values| collect(values, &mut found));
+        found
+    }
+
     /// The id in the store of a node. The store keeps the ids as the flows file writes them.
     #[cfg(feature = "nodes_connectors")]
     pub(crate) fn key_of(&self, id: &crate::runtime::model::ElementId) -> Option<String> {

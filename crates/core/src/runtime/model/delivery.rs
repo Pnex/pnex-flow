@@ -2,6 +2,9 @@ use std::fmt;
 use std::future::Future;
 use std::sync::Arc;
 
+#[cfg(feature = "executions")]
+use crate::runtime::executions::Execution;
+
 tokio::task_local! {
     static CURRENT: Delivery;
 }
@@ -17,11 +20,15 @@ tokio::task_local! {
 #[derive(Clone)]
 pub struct Delivery(#[allow(dead_code)] Arc<OnDone>);
 
-struct OnDone(Option<Box<dyn FnOnce() + Send + Sync>>);
+struct OnDone {
+    on_done: Option<Box<dyn FnOnce() + Send + Sync>>,
+    #[cfg(feature = "executions")]
+    execution: Option<Arc<Execution>>,
+}
 
 impl Drop for OnDone {
     fn drop(&mut self) {
-        if let Some(on_done) = self.0.take() {
+        if let Some(on_done) = self.on_done.take() {
             on_done();
         }
     }
@@ -35,7 +42,22 @@ impl fmt::Debug for Delivery {
 
 impl Delivery {
     pub fn new(on_done: impl FnOnce() + Send + Sync + 'static) -> Self {
-        Self(Arc::new(OnDone(Some(Box::new(on_done)))))
+        Self(Arc::new(OnDone {
+            on_done: Some(Box::new(on_done)),
+            #[cfg(feature = "executions")]
+            execution: None,
+        }))
+    }
+
+    /// The token of an execution of the history. `on_done` holds the token of the source, if any.
+    #[cfg(feature = "executions")]
+    pub(crate) fn of_execution(execution: Arc<Execution>, on_done: impl FnOnce() + Send + Sync + 'static) -> Self {
+        Self(Arc::new(OnDone { on_done: Some(Box::new(on_done)), execution: Some(execution) }))
+    }
+
+    #[cfg(feature = "executions")]
+    pub(crate) fn execution(&self) -> Option<&Arc<Execution>> {
+        self.0.execution.as_ref()
     }
 
     /// The token of the message that this task handles.
