@@ -4,8 +4,8 @@
   "name": "Shodan",
   "info": "Finds the devices and the services of the internet with Shodan.\n\nThe API key is on the account page. A search with a filter and each page after the first one use a query credit.",
   "source": [
-    {"url": "https://developer.shodan.io/api/openapi.json", "license": "Shodan terms, https://www.shodan.io/terms-of-service"},
-    {"url": "https://developer.shodan.io/api", "license": "Shodan terms, https://www.shodan.io/terms-of-service"}
+    {"url": "https://developer.shodan.io/api/openapi.json", "license": "Shodan Terms, https://account.shodan.io/tos"},
+    {"url": "https://developer.shodan.io/api", "license": "Shodan Terms, https://account.shodan.io/tos"}
   ],
   "hosts": ["api.shodan.io"],
   "baseUrl": "https://api.shodan.io",

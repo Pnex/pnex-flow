@@ -6,7 +6,7 @@ info: |-
   Make the API token in "Settings > Your account > API tokens".
 spec:
   url: https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json
-  license: "Shortcut API terms, https://www.shortcut.com/api-terms-of-service"
+  license: "Shortcut Terms, https://www.shortcut.com/terms"
 hosts: [api.app.shortcut.com]
 baseUrl: https://api.app.shortcut.com/api/v3
 color: "#b9bdf5"

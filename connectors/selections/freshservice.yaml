@@ -5,7 +5,7 @@ info: |-
 
   The API key is in the profile settings of an agent. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).
 source:
-  - {url: "https://api.freshservice.com/", license: "Freshworks API Terms, https://www.freshworks.com/api-terms/"}
+  - {url: "https://api.freshservice.com/", license: "Freshworks Terms, https://www.freshworks.com/terms/"}
 settings:
   - {name: domain, label: Name of the account, placeholder: my-company}
 hosts: ["{domain}.freshservice.com"]

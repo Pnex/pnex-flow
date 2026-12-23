@@ -9,12 +9,7 @@
   "icon": "batch.svg",
   "logins": [{"type": "header", "label": "API token", "values": {"Shortcut-Token": "{token}"}}],
   "errors": {"message": "message"},
-  "source": [
-    {
-      "url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json",
-      "license": "Shortcut API terms, https://www.shortcut.com/api-terms-of-service"
-    }
-  ],
+  "source": [{"url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json", "license": "Shortcut Terms, https://www.shortcut.com/terms"}],
   "operations": [
     {
       "id": "story.create",
