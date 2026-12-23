@@ -42,7 +42,7 @@ class TestApiIndex:
 
         @pytest.mark.it('exposes the editor')
         def test_exposes_the_editor(self, server):
-            assert server.get('/').status == 200
+            assert server.get('/?editor').status == 200
 
         @pytest.mark.it('exposes the admin api')
         def test_exposes_the_admin_api(self, server):

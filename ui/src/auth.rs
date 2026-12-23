@@ -158,7 +158,7 @@ pub fn Login() -> Element {
                     button { class: ui::BTN_PRIMARY, r#type: "submit", disabled: sending(), {t!("login-submit")} }
                 } else {
                     p { class: "text-sm text-slate", {t!("login-editor")} }
-                    a { class: ui::BTN_PRIMARY, href: "{api::root()}/", {t!("nav-editor")} }
+                    a { class: ui::BTN_PRIMARY, href: "{api::root()}/?editor", {t!("nav-editor")} }
                 }
             }
         }

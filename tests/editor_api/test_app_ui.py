@@ -29,3 +29,14 @@ def test_app_at_the_root_is_the_file(tmp_path):
     with RedServer(tmp_path, static_files=STATIC) as server:
         assert server.get('/app/').text == PAGE
         assert server.get('/app/editor').text == PAGE
+
+
+@pytest.mark.parametrize('root', ['', '/red'])
+def test_the_app_is_the_default_editor(tmp_path, root):
+    with RedServer(tmp_path, settings={"httpAdminRoot": root or "/"}, static_files=STATIC) as server:
+        res = server.get(f'{root}/')
+        assert (res.status, res.headers['location']) == (302, 'app/')
+        for query in ('editor', 'access_token=1'):
+            page = server.get(f'{root}/?{query}')
+            assert page.status == 200
+            assert 'red/red.min.js' in page.text

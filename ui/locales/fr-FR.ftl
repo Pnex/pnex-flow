@@ -1,7 +1,7 @@
 app-name = PNeX Flow
 nav-flows = Flows
 nav-nodes = Nœuds
-nav-editor = Éditeur de flows
+nav-editor = Éditeur Node-RED
 nav-collapse = Réduire le menu
 nav-expand = Déplier le menu
 theme-auto = Thème : automatique
@@ -25,7 +25,6 @@ flows-kind-tab = Flow
 flows-kind-subflow = Sous-flow
 flows-disabled = Désactivé
 flows-enabled = Activé
-flows-open = Ouvrir dans l'éditeur
 flows-empty = Aucun flow n'est déployé. Créez le premier avec le bouton Nouveau flow.
 flows-config-nodes = { $count ->
     [one] { $count } nœud de configuration

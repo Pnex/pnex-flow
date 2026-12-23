@@ -24,10 +24,6 @@ pub fn Flows() -> Element {
                 icons::RefreshCw { class: "h-4 w-4" }
                 {t!("action-refresh")}
             }
-            a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/",
-                icons::ExternalLink { class: "h-4 w-4" }
-                {t!("nav-editor")}
-            }
             Link { class: ui::BTN_PRIMARY_SM, to: Route::Editor { flow: flow::NEW_FLOW.to_owned() },
                 icons::Plus { class: "h-4 w-4" }
                 {t!("editor-new-flow")}
@@ -129,8 +125,8 @@ pub fn Flows() -> Element {
                                                 }
                                                 a {
                                                     class: ui::BTN_GHOST,
-                                                    href: "{api::root()}/#flow/{f.id}",
-                                                    {t!("flows-open")}
+                                                    href: "{api::root()}/?editor#flow/{f.id}",
+                                                    {t!("nav-editor")}
                                                 }
                                             }
                                         }

@@ -35,10 +35,9 @@ flowchart LR
 | Compatibility | serial test on a device | `compatibility.md` §7 |
 | Streaming | NATS tests in CI, SASL and TLS tests | `streaming.md` §7 |
 | Performance | threads of a `function` Node that reads the Context | `performance.md` §6 |
-| UI | port the pnex-rust flow editor (`crates/pnex-frontend/src/components/flow_editor`) to the Admin API: `GET /flows`, `POST /flows` with `rev`, the `debug` messages of `/comms`, `POST /inject/{id}`, `POST /flows/state` | `ui.md` |
+| UI | the canvas with the keyboard, tables for the other lists of the property form | `ui.md` §7 |
 | Licensing | legal check | `licensing.md` §6 |
 
 ## 4. Open choices for the user
 
-- App: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback (`ui.md`).
 - Detach the GitHub repository from the `oldrev/edgelinkd` fork network.

@@ -319,13 +319,13 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D6 JavaScript only in the `function` node**: QuickJS. All other Nodes are native Rust.
 - **D7 Spec tests are the contract**: test titles are the Upstream `describe()` and `it()` titles, character for character (`compatibility.md`).
 - **D8 Fail loudly**: an unsupported configuration returns `PnexFlowError::NotSupported` or a Node error. Never a warning, a silent no-op or a fabricated value.
-- **D9 Node-RED Editor for flow design**: the Editor is the user interface of PNeX Flow today (`ui.md`).
+- **D9 Node-RED Editor for flow design**: replaced by D35.
 - **D10 Dioxus App in the pnex-rust style**: the application UI is a Dioxus 0.8 web App in `ui/` (`ui.md`).
 - **D11 Docs in English, ASD-STE100 and Mermaid**: same rules as pnex-geo (`CLAUDE.md`).
 - **D12 Upgrade with Upstream**: we move `3rd-party/node-red` to each Node-RED release, then port the new Spec tests (`compatibility.md`).
 
 - **D13 The App copies the pnex-rust Primitives**: a dependency on pnex-rust is circular (`ui.md`).
-- **D14 Two paths, one address**: the Editor at `/`, the App at `/app`, the Admin API at the root (`ui.md`).
+- **D14 Two paths, one address**: the App at `/app`, the Editor and the Admin API at the root (`ui.md`).
 
 - **D15 Credentials as Upstream, crypto of pnex-rust**: `flows_cred.json` in the Upstream format (AES-256-CTR). The cipher comes from `aws-lc-rs`, the crypto library of pnex-rust. It is in all builds.
 
@@ -363,7 +363,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D34 `mimalloc` is the allocator of the binary on Linux**: with the allocator of glibc, JSON work costs about 50 % more CPU. Four threads then give little more than one. `mimalloc` also serves QuickJS. It adds 0.3 MB to the binary and 0.4 MB of memory at rest. The feature `no_thp` is necessary: huge pages add 12 MB to each process. To build without it, remove the Cargo feature `mimalloc`. An embedder of `pnex-flow-core` selects its own allocator.
 
-Next free number: **D35**.
+- **D35 The App is the default flow editor**: `/` opens the App. The Editor stays at `/?editor`, as it comes with the Node-RED release. We do not extend it (`ui.md`).
+
+Next free number: **D36**.
 
 ## 6. Remaining work
 

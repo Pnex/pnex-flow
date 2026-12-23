@@ -49,7 +49,7 @@ class TestEditorUi:
 
         @pytest.mark.it('does not redirect if the path ends in a slash')
         def test_does_not_redirect_with_slash(self, rooted):
-            assert rooted.get('/foo/').status == 200
+            assert rooted.get('/foo/?editor').status == 200
 
     @pytest.mark.describe('icon handler')
     class TestIconHandler:
@@ -89,7 +89,7 @@ class TestEditorUi:
 
         @pytest.mark.it('serves the editor')
         def test_serves_the_editor(self, server):
-            res = server.get('/')
+            res = server.get('/?editor')
             assert res.status == 200
             assert '<title>PNeX Flow</title>' in res.text
 

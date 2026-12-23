@@ -60,7 +60,7 @@ pub fn Shell() -> Element {
                     // The Node-RED editor is served at the root, outside this app.
                     a {
                         class: "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate hover:bg-surface hover:text-ink",
-                        href: "{api::root()}/",
+                        href: "{api::root()}/?editor",
                         title: t!("nav-editor"),
                         icons::Pencil { class: "h-5 w-5 shrink-0" }
                         if !rail() {
