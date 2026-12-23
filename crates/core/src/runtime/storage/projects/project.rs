@@ -11,7 +11,7 @@ use super::auth::Auth;
 use super::git::GitUser;
 use crate::runtime::red_log;
 use crate::runtime::storage::util::{
-    backup_filename, credentials_filename, is_inside, node_join, parse_json, to_json_pretty, write_file,
+    credentials_filename, is_inside, node_join, parse_json, to_json_pretty, write_file,
 };
 use crate::runtime::storage::{SResult, StorageError};
 
@@ -838,16 +838,8 @@ impl Project {
         self.paths.flow_file.as_ref().map(|f| node_join(&self.path, f))
     }
 
-    pub fn flow_file_backup(&self) -> Option<PathBuf> {
-        self.flow_file().map(|f| backup_filename(&f))
-    }
-
     pub fn credentials_file(&self) -> Option<PathBuf> {
         self.paths.credentials_file.as_ref().map(|f| node_join(&self.path, f))
-    }
-
-    pub fn credentials_file_backup(&self) -> Option<PathBuf> {
-        self.credentials_file().map(|f| backup_filename(&f))
     }
 
     /// The key of the credentials, as the engine takes it: `None` for no encryption.

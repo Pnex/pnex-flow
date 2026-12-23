@@ -136,7 +136,7 @@ The first two points apply with more than one thread (D30). A Run must confirm e
 | A Msg that goes to another thread wakes it. On more than one core, this can cost more CPU than the work of the Node | D4, `function/mod.rs` `run` | S2, S3, S5, one core against four |
 | With more than one thread, each `function` Node has its own OS thread. It always has its own QuickJS runtime | `function/mod.rs` `run`, `run_js` | S4 |
 | Each call of a `function` Node converts the Msg to JavaScript, then back. A large value is converted only when the script reads it | `function/mod.rs` `run_js`, `model/variant/js_lazy.rs` | S3, S6 |
-| A `function` Node that reads the Context starts more threads (16 to 20 in the Run). The probable cause is `block_in_place` | `utils/async_util.rs` | S8 |
+| A `function` Node that reads the Context starts more threads (16 to 20 in the Run). The probable cause is `block_in_place`. The Context read no longer uses it when only the tokio budget is spent: measure again | `utils/async_util.rs` | S8 |
 | QuickJS is an interpreter, V8 compiles the hot code | D6 | S3, CPU loop |
 | All the JSONata evaluations take one global lock to get the parsed expression | `jsonata/mod.rs` `parse_expression` | S6, all the cores |
 | Each Wire after the first one gets a copy of the Msg. The objects are shared until one side changes them | `model/msg.rs` `fan_copies` | S7 |

@@ -1,7 +1,7 @@
 use std::fmt;
+use std::sync::Arc;
 #[cfg(feature = "metrics")]
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Weak};
 #[cfg(feature = "metrics")]
 use std::time::Instant;
 

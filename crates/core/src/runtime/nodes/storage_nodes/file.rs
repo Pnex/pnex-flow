@@ -297,12 +297,6 @@ impl FileNode {
         self.publish_node_log("WARN", key.to_string());
     }
 
-    fn error_event(&self, key: &str, err: &dyn std::fmt::Display) {
-        let message = format!("{key}: {err}");
-        log::error!("[file:{}] {message}", self.name());
-        self.publish_node_log("ERROR", message);
-    }
-
     /// Write (or append) one message's payload, without any of the node's own bookkeeping.
     async fn write_payload(&self, filename: &str, payload: &Variant, append: bool, msg: &Msg) -> crate::Result<()> {
         // Prepare data (Node-RED: object/array -> JSON, bool/number -> string, bytes -> as-is)
@@ -387,23 +381,22 @@ impl FlowNodeBehavior for FileNode {
                 CancellationToken::new()
             };
             let node = self.clone();
-            with_uow(node.as_ref(), cancel, |node, msg| async move {
+            with_uow(node.as_ref(), cancel.clone(), |node, msg| async move {
+                // Upstream `node.error(err, msg); done()`: the catch nodes get the error, and the message completes.
                 // Node-RED: queue/serialize file operations using Mutex
                 let _guard = node.state.lock().await;
 
                 let (filename, payload) = {
                     let msg_guard = msg.read().await;
-                    let filename = match node.evaluated_filename(&msg_guard).await {
-                        Ok(filename) => filename.unwrap_or_default(),
-                        Err(err) => {
-                            // `evaluateNodeProperty` failed: Node-RED reports it and drops the msg.
-                            node.publish_node_log("ERROR", format!("{err:#}"));
-                            return Ok(());
-                        }
-                    };
-                    // `msg.filename` is the evaluated name, before the working directory is applied.
-                    let payload = msg_guard.get("payload").cloned();
-                    (filename, payload)
+                    (node.evaluated_filename(&msg_guard).await, msg_guard.get("payload").cloned())
+                };
+                // `msg.filename` is the evaluated name, before the working directory is applied.
+                let filename = match filename {
+                    Ok(filename) => filename.unwrap_or_default(),
+                    Err(err) => {
+                        node.report_error(format!("{err:#}"), msg, cancel).await;
+                        return Ok(());
+                    }
                 };
 
                 {
@@ -420,7 +413,7 @@ impl FlowNodeBehavior for FileNode {
                 match node.config.overwrite_file {
                     OverwriteFile::Delete => {
                         if let Err(err) = tokio::fs::remove_file(&full_filename).await {
-                            node.error_event("file.errors.deletefail", &err);
+                            node.report_error(format!("file.errors.deletefail: {err}"), msg, cancel).await;
                             return Ok(());
                         }
                         log::debug!("[file:{}] Deleted file: {full_filename}", node.name());
@@ -437,7 +430,7 @@ impl FlowNodeBehavior for FileNode {
                             && let Some(parent) = Path::new(&full_filename).parent()
                             && let Err(err) = tokio::fs::create_dir_all(parent).await
                         {
-                            node.error_event("file.errors.createfail", &err);
+                            node.report_error(format!("file.errors.createfail: {err}"), msg, cancel).await;
                             return Ok(());
                         }
 
@@ -446,7 +439,7 @@ impl FlowNodeBehavior for FileNode {
                             node.write_payload(&full_filename, payload, append, &msg_guard).await
                         };
                         if let Err(err) = write_result {
-                            node.error_event(failure_key, &err);
+                            node.report_error(format!("{failure_key}: {err}"), msg, cancel).await;
                             return Ok(());
                         }
                     }
@@ -455,6 +448,44 @@ impl FlowNodeBehavior for FileNode {
                 node.fan_out_one(Envelope { port: 0, msg }, CancellationToken::new()).await
             })
             .await;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::runtime::engine::build_test_engine;
+    use crate::runtime::model::{ElementId, Msg};
+    use serde::Deserialize;
+    use serde_json::json;
+    use std::time::Duration;
+
+    #[tokio::test]
+    async fn the_errors_reach_the_catch_node() {
+        // A directory: no node can write to it, read it as a file or delete it as a file.
+        let dir = std::env::temp_dir().to_string_lossy().into_owned();
+        let out = |overwrite: &str| json!({"type": "file", "appendNewline": false, "overwriteFile": overwrite});
+        for (mut node, expected) in [
+            (out("false"), "file.errors.appendfail"),
+            (out("true"), "file.errors.writefail"),
+            (out("delete"), "file.errors.deletefail"),
+            (json!({"type": "file in", "format": "utf8", "sendError": false}), "Error"),
+        ] {
+            node["id"] = json!("1");
+            node["z"] = json!("100");
+            node["filename"] = json!(dir);
+            node["filenameType"] = json!("str");
+            let flows = json!([
+                {"id": "100", "type": "tab"},
+                node,
+                {"id": "2", "z": "100", "type": "catch", "scope": ["1"], "wires": [["3"]]},
+                {"id": "3", "z": "100", "type": "test-once"}
+            ]);
+            let engine = build_test_engine(flows).unwrap();
+            let msgs = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": "x"}]])).unwrap();
+            let msgs = engine.run_once_with_inject(1, Duration::from_secs(2), msgs).await.unwrap();
+            let error = serde_json::to_value(&msgs[0]["error"]).unwrap();
+            assert!(error["message"].as_str().unwrap().starts_with(expected), "{error}");
         }
     }
 }

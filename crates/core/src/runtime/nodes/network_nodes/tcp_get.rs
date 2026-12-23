@@ -1,13 +1,13 @@
 use dashmap::DashMap;
 use std::sync::Arc;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 use tokio::time::{Duration, timeout};
 use tokio_util::sync::CancellationToken;
 
 use serde::Deserialize;
 
+use super::tcp_stream::{TcpIo, TcpTls, payload_bytes};
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
@@ -106,6 +106,7 @@ struct TcpGetNode {
     reconnect_time: u64,
     socket_timeout: Option<u64>,
     msg_queue_size: usize,
+    tls: TcpTls,
 }
 
 impl TcpGetNode {
@@ -151,6 +152,7 @@ impl TcpGetNode {
         let socket_timeout = None;
         // Node-RED caps the per-connection queues with its `tcpMsgQueueSize` setting.
         let msg_queue_size = _flow.settings().tcp_msg_queue_size;
+        let tls = TcpTls::new(_flow, tcp_config.tls.as_deref());
         let node = TcpGetNode {
             base: state,
             config: tcp_config,
@@ -158,6 +160,7 @@ impl TcpGetNode {
             reconnect_time,
             socket_timeout,
             msg_queue_size,
+            tls,
         };
         Ok(Box::new(node))
     }
@@ -193,6 +196,9 @@ struct TcpGetNodeConfig {
     /// Connection timeout in milliseconds
     #[serde(default = "default_timeout")]
     timeout: u64,
+
+    /// The `tls-config` node
+    tls: Option<String>,
 }
 
 fn default_timeout() -> u64 {
@@ -200,46 +206,6 @@ fn default_timeout() -> u64 {
 }
 
 impl TcpGetNode {
-    async fn get_payload_bytes(&self, payload: &Variant) -> crate::Result<Vec<u8>> {
-        match payload {
-            Variant::String(s) => Ok(s.as_bytes().to_vec()),
-            Variant::Array(arr) => {
-                // Convert array of numbers to bytes (Node.js Buffer format)
-                let mut bytes = Vec::new();
-                for item in arr {
-                    if let Some(num) = item.as_number() {
-                        if let Some(b) = num.as_u64() {
-                            if b <= 255 {
-                                bytes.push(b as u8);
-                            } else {
-                                return Err(crate::PnexFlowError::InvalidOperation(
-                                    "Array contains numbers > 255".to_string(),
-                                )
-                                .into());
-                            }
-                        } else {
-                            return Err(crate::PnexFlowError::InvalidOperation(
-                                "Array contains non-integer numbers".to_string(),
-                            )
-                            .into());
-                        }
-                    } else {
-                        return Err(crate::PnexFlowError::InvalidOperation(
-                            "Array contains non-numeric items".to_string(),
-                        )
-                        .into());
-                    }
-                }
-                Ok(bytes)
-            }
-            _ => {
-                // Convert other types to string and then bytes
-                let s = format!("{payload:?}");
-                Ok(s.into_bytes())
-            }
-        }
-    }
-
     fn parse_split_config(&self) -> (u32, u8) {
         let splitc = self.config.splitc.as_deref().unwrap_or("0");
 
@@ -308,13 +274,13 @@ impl TcpGetNode {
         }
     }
 
-    async fn read_response(&self, stream: &mut TcpStream, _split_count: u32, split_char: u8) -> crate::Result<Vec<u8>> {
+    async fn read_response(&self, stream: &mut TcpIo, _split_count: u32, split_char: u8) -> crate::Result<Vec<u8>> {
         match self.config.mode {
             TcpGetMode::Immediate => self.read_immediate().await,
             TcpGetMode::Time => self.read_time(stream).await,
             TcpGetMode::Count => self.read_count(stream).await,
             TcpGetMode::Char => self.read_char(stream, split_char).await,
-            TcpGetMode::Sit => self.read_sit(stream).await,
+            TcpGetMode::Sit => unreachable!("`sit_worker` reads"),
         }
     }
 
@@ -329,7 +295,7 @@ impl TcpGetNode {
     /// Upstream does this with `setTimeout(..., node.splitc)` started on the first byte: a response
     /// the server writes in several packets is collected in full, rather than being truncated to
     /// whatever the first `read()` happened to return.
-    async fn read_time(&self, stream: &mut TcpStream) -> crate::Result<Vec<u8>> {
+    async fn read_time(&self, stream: &mut TcpIo) -> crate::Result<Vec<u8>> {
         let window_ms = self.config.splitc.as_deref().unwrap_or("0").parse::<u64>().unwrap_or(0);
         let timeout_duration = Duration::from_millis(self.config.timeout);
         let mut buffer = Vec::new();
@@ -361,7 +327,7 @@ impl TcpGetNode {
         Ok(buffer)
     }
 
-    async fn read_count(&self, stream: &mut TcpStream) -> crate::Result<Vec<u8>> {
+    async fn read_count(&self, stream: &mut TcpIo) -> crate::Result<Vec<u8>> {
         let timeout_duration = Duration::from_millis(self.config.timeout);
         let count = self.config.splitc.as_deref().unwrap_or("0").parse::<usize>().unwrap_or(0);
         let read_len = if count == 0 { 1 } else { count };
@@ -376,7 +342,7 @@ impl TcpGetNode {
         Ok(buffer)
     }
 
-    async fn read_char(&self, stream: &mut TcpStream, split_char: u8) -> crate::Result<Vec<u8>> {
+    async fn read_char(&self, stream: &mut TcpIo, split_char: u8) -> crate::Result<Vec<u8>> {
         let timeout_duration = Duration::from_millis(self.config.timeout);
         let mut buffer = Vec::new();
         let mut temp_buf = [0u8; 1];
@@ -401,28 +367,6 @@ impl TcpGetNode {
         Ok(buffer)
     }
 
-    async fn read_sit(&self, stream: &mut TcpStream) -> crate::Result<Vec<u8>> {
-        let timeout_duration = Duration::from_millis(self.config.timeout);
-        let mut buffer = Vec::new();
-        let mut temp_buf = [0u8; 4096];
-        loop {
-            match timeout(timeout_duration, stream.read(&mut temp_buf)).await {
-                Ok(Ok(0)) => break, // EOF, connection closed
-                Ok(Ok(n)) => {
-                    if n > 0 {
-                        buffer.extend_from_slice(&temp_buf[..n]);
-                        break; // Return as soon as there is data
-                    }
-                }
-                Ok(Err(e)) => {
-                    return Err(crate::PnexFlowError::InvalidOperation(format!("Read error: {e}")).into());
-                }
-                Err(_) => return Err(crate::PnexFlowError::InvalidOperation("Read timeout".to_string()).into()),
-            }
-        }
-        Ok(buffer)
-    }
-
     async fn handle_message(self: Arc<Self>, msg: MsgHandle, stop_token: CancellationToken) -> crate::Result<()> {
         let msg_guard = msg.read().await;
 
@@ -431,12 +375,17 @@ impl TcpGetNode {
             if let Some(reset_str) = reset.as_str() {
                 if reset_str.contains(':') {
                     // Reset specific connection
-                    self.clients.remove(reset_str);
+                    if let Some((_, client)) = self.clients.remove(reset_str) {
+                        client.queue.notify.notify_one();
+                    }
                     log::info!("TCP request: Connection {reset_str} reset");
                     return Ok(());
                 }
             } else if reset.as_bool().unwrap_or(false) {
+                let clients: Vec<_> = self.clients.iter().map(|client| client.queue.clone()).collect();
                 self.clients.clear();
+                // Each worker sees that its entry is gone, and closes its connection.
+                clients.iter().for_each(|queue| queue.notify.notify_one());
                 log::info!("TCP request: All connections reset");
                 return Ok(());
             }
@@ -446,8 +395,10 @@ impl TcpGetNode {
         let host = msg_guard
             .get("host")
             .and_then(|v| v.as_str())
-            .or_else(|| self.config.server.as_deref())
-            .unwrap_or("localhost");
+            .filter(|host| !host.is_empty())
+            .or(self.config.server.as_deref())
+            .unwrap_or("localhost")
+            .to_string();
 
         let port = msg_guard
             .get("port")
@@ -457,17 +408,20 @@ impl TcpGetNode {
             .or(self.config.port)
             .unwrap_or(0);
 
+        if host.is_empty() {
+            return Err(crate::PnexFlowError::InvalidOperation("tcpin.errors.no-host".to_string()).into());
+        }
+
         if port == 0 {
             return Err(crate::PnexFlowError::InvalidOperation("Port must be specified".to_string()).into());
         }
 
-        let connection_key = format!("{host}:{port}");
         let (split_count, split_char) = self.parse_split_config();
 
         if matches!(self.config.mode, TcpGetMode::Sit) {
-            self.handle_sit_message(msg.clone(), stop_token, connection_key, split_count, split_char).await
+            self.handle_sit_message(msg.clone(), stop_token, &host, port).await
         } else {
-            self.handle_queue_message(msg.clone(), stop_token, connection_key, split_count, split_char).await
+            self.handle_queue_message(msg.clone(), stop_token, &host, port, split_count, split_char).await
         }
     }
 
@@ -475,10 +429,12 @@ impl TcpGetNode {
         self: Arc<Self>,
         msg: MsgHandle,
         stop_token: CancellationToken,
-        connection_key: String,
+        host: &str,
+        port: u16,
         split_count: u32,
         split_char: u8,
     ) -> crate::Result<()> {
+        let connection_key = format!("{host}:{port}");
         let queue = if let Some(entry) = self.clients.get(&connection_key) {
             match entry.value().kind {
                 TcpClientKind::Queue => entry.value().queue.clone(),
@@ -489,11 +445,11 @@ impl TcpGetNode {
             self.clients
                 .insert(connection_key.clone(), TcpClientEntry { kind: TcpClientKind::Queue, queue: queue.clone() });
             let node = Arc::clone(&self);
-            let key = connection_key.clone();
+            let address = (host.to_owned(), port);
             let worker_queue = queue.clone();
             let worker_stop = stop_token.clone();
             tokio::spawn(async move {
-                TcpGetNode::queue_worker(node, key, worker_queue, worker_stop, split_count, split_char).await;
+                TcpGetNode::queue_worker(node, address, worker_queue, worker_stop, split_count, split_char).await;
             });
             queue
         };
@@ -503,12 +459,13 @@ impl TcpGetNode {
 
     async fn queue_worker(
         self: Arc<Self>,
-        connection_key: String,
+        (host, port): (String, u16),
         queue: MessageQueue,
         stop_token: CancellationToken,
         split_count: u32,
         split_char: u8,
     ) {
+        let connection_key = format!("{host}:{port}");
         loop {
             if stop_token.is_cancelled() {
                 break;
@@ -532,7 +489,7 @@ impl TcpGetNode {
                 for (msg, stop_token) in &pending_msgs {
                     let msg_guard = msg.read().await;
                     if let Some(payload) = msg_guard.get("payload") {
-                        match self.get_payload_bytes(payload).await {
+                        match payload_bytes(payload) {
                             Ok(bytes) => merged_payload.extend(bytes),
                             Err(e) => {
                                 self.report_error(format!("Failed to parse payload: {e}"), stop_token.clone()).await;
@@ -541,8 +498,8 @@ impl TcpGetNode {
                     }
                     last_msg = Some((msg.clone(), stop_token.clone()));
                 }
-                match TcpStream::connect(&connection_key).await {
-                    Ok(mut stream) => {
+                match self.tls.connect(&host, port, &stop_token).await {
+                    Ok((mut stream, _)) => {
                         if !merged_payload.is_empty() {
                             if let Err(e) = stream.write_all(&merged_payload).await {
                                 self.report_error(
@@ -627,20 +584,15 @@ impl TcpGetNode {
         self: Arc<Self>,
         msg: MsgHandle,
         stop_token: CancellationToken,
-        connection_key: String,
-        split_count: u32,
-        split_char: u8,
+        host: &str,
+        port: u16,
     ) -> crate::Result<()> {
-        let sit_conn = if let Some(entry_ref) = self.clients.get(&connection_key) {
-            let entry = entry_ref.value();
-            match entry.kind {
-                TcpClientKind::Sit => entry_ref,
-                _ => unreachable!(),
-            }
-        } else {
-            match TcpStream::connect(&connection_key).await {
-                Ok(new_stream) => {
-                    let stream_arc = Arc::new(Mutex::new(new_stream));
+        let connection_key = format!("{host}:{port}");
+        let existing = self.clients.get(&connection_key).map(|entry| entry.queue.clone());
+        let queue = match existing {
+            Some(queue) => queue,
+            None => match self.tls.connect(host, port, &stop_token).await {
+                Ok((stream, _)) => {
                     let queue = MessageQueue::new(self.msg_queue_size);
                     self.clients.insert(
                         connection_key.clone(),
@@ -649,18 +601,8 @@ impl TcpGetNode {
                     log::info!("TCP request: Connected to {connection_key}");
                     let count = self.clients.len();
                     self.report_status("Connected".to_string(), Some(count), stop_token.clone()).await;
-                    let node = Arc::clone(&self);
-                    let key = connection_key.clone();
-                    let worker_stop = stop_token.clone();
-                    tokio::spawn(async move {
-                        TcpGetNode::sit_worker(node, key, stream_arc, queue, worker_stop, split_count, split_char)
-                            .await;
-                    });
-                    self.clients.get(&connection_key).ok_or_else(|| {
-                        crate::PnexFlowError::InvalidOperation(format!(
-                            "TCP sit connection not found for {connection_key}"
-                        ))
-                    })?
+                    tokio::spawn(self.clone().sit_worker(connection_key, stream, queue.clone(), stop_token.clone()));
+                    queue
                 }
                 Err(e) => {
                     self.report_error(format!("Failed to connect: {e}"), stop_token.clone()).await;
@@ -669,130 +611,104 @@ impl TcpGetNode {
                     ))
                     .into());
                 }
-            }
+            },
         };
-        sit_conn.queue.push(PendingMsg { msg: msg.clone(), stop_token: stop_token.clone() }).await;
+        queue.push(PendingMsg { msg, stop_token }).await;
         Ok(())
     }
 
+    /// `out: sit`: the connection stays until the server closes it, a `reset` or the end of the node.
+    /// As upstream, all the server sends goes out, also when no request waits for it.
     async fn sit_worker(
         self: Arc<Self>,
         connection_key: String,
-        stream: Arc<Mutex<TcpStream>>,
+        mut stream: TcpIo,
         queue: MessageQueue,
         stop_token: CancellationToken,
-        split_count: u32,
-        split_char: u8,
     ) {
         // The unterminated tail of the last read, kept for the next one.
         let mut chunk = String::new();
+        let mut last_msg = MsgHandle::default();
+        let mut buffer = [0u8; 4096];
         loop {
-            if stop_token.is_cancelled() {
-                break;
-            }
-            let pending_msgs: Vec<(MsgHandle, CancellationToken)> =
-                queue.drain().await.into_iter().map(|pending| (pending.msg, pending.stop_token)).collect();
-            if pending_msgs.is_empty() {
-                if !self.has_client_queue(&connection_key, &queue) {
-                    break;
-                }
-                tokio::select! {
-                    _ = stop_token.cancelled() => break,
-                    _ = queue.wait_for_item() => continue,
-                }
-            }
-            let mut merged_payload = Vec::new();
-            let mut last_msg = None;
-            for (msg, stop_token) in &pending_msgs {
-                let msg_guard = msg.read().await;
-                if let Some(payload) = msg_guard.get("payload") {
-                    match self.get_payload_bytes(payload).await {
-                        Ok(bytes) => merged_payload.extend(bytes),
-                        Err(e) => {
-                            self.report_error(format!("Failed to parse payload: {e}"), stop_token.clone()).await;
-                        }
+            tokio::select! {
+                _ = stop_token.cancelled() => break,
+                _ = queue.wait_for_item() => {
+                    if !self.has_client_queue(&connection_key, &queue) {
+                        break; // reset
                     }
-                }
-                last_msg = Some((msg.clone(), stop_token.clone()));
-            }
-            let mut stream = stream.lock().await;
-            if !merged_payload.is_empty() {
-                if let Err(e) = stream.write_all(&merged_payload).await {
-                    self.report_error(
-                        format!("Failed to send data: {e}"),
-                        last_msg.as_ref().map(|(_, t)| t.clone()).unwrap_or_default(),
-                    )
-                    .await;
-                    self.clients.remove(&connection_key);
-                    return;
-                }
-                if let Err(e) = stream.flush().await {
-                    log::warn!("TCP request: Failed to flush: {e}");
-                }
-            }
-            let response_data = match self.read_response(&mut stream, split_count, split_char).await {
-                Ok(data) => data,
-                Err(e) => {
-                    self.report_error(
-                        format!("Read error: {e}"),
-                        last_msg.as_ref().map(|(_, t)| t.clone()).unwrap_or_default(),
-                    )
-                    .await;
-                    self.clients.remove(&connection_key);
-                    return;
-                }
-            };
-            if !response_data.is_empty() {
-                // `ret: string` with a newline separator: upstream splits everything received
-                // so far, emits every complete segment and keeps the unterminated tail for the
-                // next read, so a delimiter split across packets is still honoured.
-                if self.config.return_type == ReturnType::String
-                    && let Some(newline) = &self.config.newline
-                    && !newline.is_empty()
-                {
-                    chunk.push_str(&String::from_utf8_lossy(&response_data));
-                    let parts: Vec<&str> = chunk.split(newline).collect();
-                    let complete_count = parts.len() - 1;
-
-                    if let Some((msg, _)) = pending_msgs.last() {
-                        for part in &parts[..complete_count] {
-                            let mut payload = (*part).to_string();
-                            if self.config.trim {
-                                payload.push_str(newline);
-                            }
-                            let original_guard = msg.read().await;
-                            let mut body = VariantObjectMap::new();
-                            for (key, value) in original_guard.as_variant_object().iter() {
-                                body.insert(key.clone(), value.clone());
-                            }
-                            body.insert("payload".to_string(), Variant::String(payload));
-                            drop(original_guard);
-                            let response_msg = MsgHandle::with_properties(body);
-                            if let Err(e) =
-                                self.fan_out_one(Envelope { port: 0, msg: response_msg }, stop_token.clone()).await
-                            {
-                                log::error!("TCP request: Failed to send response message: {e}");
-                                self.report_error(format!("Send error: {e}"), stop_token.clone()).await;
+                    let mut merged_payload = Vec::new();
+                    for pending in queue.drain().await {
+                        if let Some(payload) = pending.msg.read().await.get("payload") {
+                            match payload_bytes(payload) {
+                                Ok(bytes) => merged_payload.extend(bytes),
+                                Err(e) => {
+                                    self.report_error(format!("Failed to parse payload: {e}"), pending.stop_token.clone())
+                                        .await;
+                                }
                             }
                         }
+                        last_msg = pending.msg;
                     }
-
-                    chunk = parts[parts.len() - 1].to_string();
-                    continue;
+                    let sent = match stream.write_all(&merged_payload).await {
+                        Ok(()) => stream.flush().await,
+                        Err(e) => Err(e),
+                    };
+                    if let Err(e) = sent {
+                        self.report_error(format!("Failed to send data: {e}"), stop_token.clone()).await;
+                        break;
+                    }
                 }
-                if let Some((msg, stop_token)) = pending_msgs.last() {
-                    let response_msg = self.create_response_message(&response_data, msg).await;
-                    if let Err(e) = self.fan_out_one(Envelope { port: 0, msg: response_msg }, stop_token.clone()).await
-                    {
-                        log::error!("TCP request: Failed to send response message: {e}");
-                        self.report_error(format!("Send error: {e}"), stop_token.clone()).await;
+                read = stream.read(&mut buffer) => match read {
+                    Ok(0) => {
+                        log::info!("TCP request: {connection_key} closed the connection");
+                        break;
+                    }
+                    Ok(count) => self.send_sit_data(&buffer[..count], &mut chunk, &last_msg, &stop_token).await,
+                    Err(e) => {
+                        self.report_error(format!("Read error: {e}"), stop_token.clone()).await;
+                        break;
                     }
                 }
             }
         }
-        // Channel closed, clean up connection
-        self.clients.remove(&connection_key);
+        // After a reset, the entry can be the one of a new connection.
+        if self.has_client_queue(&connection_key, &queue) {
+            self.clients.remove(&connection_key);
+        }
+        let _ = timeout(Duration::from_secs(1), stream.shutdown()).await;
         log::info!("TCP sit worker for {connection_key} exited");
+    }
+
+    async fn send_sit_data(
+        &self,
+        data: &[u8],
+        chunk: &mut String,
+        last_msg: &MsgHandle,
+        stop_token: &CancellationToken,
+    ) {
+        let mut msgs = Vec::new();
+        // `ret: string` with a newline separator: upstream splits everything received
+        // so far, emits every complete segment and keeps the unterminated tail for the
+        // next read, so a delimiter split across packets is still honoured.
+        if self.config.return_type == ReturnType::String
+            && let Some(newline) = self.config.newline.as_deref().filter(|newline| !newline.is_empty())
+        {
+            chunk.push_str(&String::from_utf8_lossy(data));
+            while let Some((part, tail)) = chunk.split_once(newline) {
+                let end = if self.config.trim { newline } else { "" };
+                msgs.push(self.create_response_message(format!("{part}{end}").as_bytes(), last_msg).await);
+                *chunk = tail.to_owned();
+            }
+        } else {
+            msgs.push(self.create_response_message(data, last_msg).await);
+        }
+        for msg in msgs {
+            if let Err(e) = self.fan_out_one(Envelope { port: 0, msg }, stop_token.clone()).await {
+                log::error!("TCP request: Failed to send response message: {e}");
+                self.report_error(format!("Send error: {e}"), stop_token.clone()).await;
+            }
+        }
     }
 }
 
@@ -870,5 +786,46 @@ mod tests {
 
         assert_eq!(msgs.len(), 1, "expected one response: {msgs:?}");
         assert_eq!(msgs[0].as_variant_object().get("payload").unwrap().as_str().unwrap(), "ACK:split-response");
+    }
+
+    /// `out: sit` as the editor saves it, over TLS: the silence is longer than `timeout`, then the server
+    /// sends twice without a request.
+    #[tokio::test]
+    async fn a_connection_that_stays_receives_at_any_time() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = tokio::spawn(async move {
+            let (socket, _) = listener.accept().await.unwrap();
+            let acceptor = super::super::tcp_stream::test_tls::acceptor();
+            let mut socket = acceptor.accept(socket).await.unwrap();
+            let mut request = [0u8; 64];
+            let count = socket.read(&mut request).await.unwrap();
+            for text in ["one", "two"] {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+                socket.write_all(text.as_bytes()).await.unwrap();
+                socket.flush().await.unwrap();
+            }
+            // The connection stays: the node ends it.
+            let _ = socket.read(&mut [0u8; 1]).await;
+            request[..count].to_vec()
+        });
+        let engine = build_test_engine(json!([
+            {"id": "100", "type": "tab"},
+            super::super::tcp_stream::test_tls::node(),
+            {"id": "1", "z": "100", "type": "tcp request", "server": "", "port": "", "out": "sit", "ret": "string",
+             "splitc": " ", "newline": "", "trim": false, "timeout": 10, "tls": "9", "wires": [["2"]]},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]))
+        .unwrap();
+        let mut msg = Msg::default();
+        msg.set("payload".into(), Variant::Bytes(b"ping".to_vec()));
+        msg.set("host".into(), Variant::String("127.0.0.1".into()));
+        msg.set("port".into(), Variant::from(json!(port)));
+        let msgs = vec![("1".parse().unwrap(), msg)];
+        let msgs = engine.run_once_with_inject(2, Duration::from_secs(5), msgs).await.unwrap();
+        assert_eq!(msgs[0]["payload"], Variant::String("one".into()));
+        assert_eq!(msgs[1]["payload"], Variant::String("two".into()));
+        let request = tokio::time::timeout(Duration::from_secs(5), server).await.expect("the node closes").unwrap();
+        assert_eq!(request, b"ping");
     }
 }

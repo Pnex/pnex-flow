@@ -82,11 +82,6 @@ impl LocalFileSystem {
         self.inner.get().map(|i| i.user_dir.as_path())
     }
 
-    /// The flows store and the Projects feature, enabled or not.
-    pub fn flows_store(&self) -> Option<&Projects> {
-        self.inner.get().map(|i| &i.projects)
-    }
-
     fn read_only(&self) -> bool {
         self.settings.local().get("readOnly") == Some(&Value::Bool(true))
     }

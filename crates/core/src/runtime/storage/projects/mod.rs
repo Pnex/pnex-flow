@@ -127,7 +127,6 @@ impl Tools {
 }
 
 struct State {
-    enabled: bool,
     log_messages: Vec<String>,
     projects_dir: PathBuf,
     active_name: Option<String>,
@@ -147,6 +146,8 @@ pub struct Projects {
     tools: Arc<Tools>,
     user_dir: PathBuf,
     read_only: bool,
+    /// Outside the lock: each request reads it, and a git command holds the lock while it runs.
+    enabled: bool,
     state: Mutex<State>,
 }
 
@@ -275,8 +276,8 @@ impl Projects {
             tools,
             user_dir: user_dir.to_owned(),
             read_only,
+            enabled,
             state: Mutex::new(State {
-                enabled,
                 log_messages,
                 projects_dir,
                 active_name,
@@ -299,7 +300,7 @@ impl Projects {
 
     /// The feature is enabled (and `git` can run).
     pub fn enabled(&self) -> bool {
-        self.state().enabled
+        self.enabled
     }
 
     pub fn tools(&self) -> &Arc<Tools> {
@@ -623,6 +624,10 @@ impl Projects {
             }
             Self::project_path(&state, &name)?
         };
+        // Before the credentials of the runtime get the key of the new project.
+        if path.exists() {
+            return Err(StorageError::coded("project_exists", "NLS: Project already exists"));
+        }
         if metadata.get("migrateFiles").is_some_and(truthy) {
             // The credentials of the runtime, encrypted with the key of the new project.
             let runtime = self.runtime()?;
@@ -645,9 +650,6 @@ impl Projects {
         credentials: Option<Value>,
     ) -> SResult<()> {
         let username = settings_username(user).to_owned();
-        if path.exists() {
-            return Err(StorageError::coded("project_exists", "NLS: Project already exists"));
-        }
         let result = (|| {
             std::fs::create_dir_all(path)?;
             let mut projects = self.tools.global_projects();
@@ -774,7 +776,7 @@ impl Projects {
         if !state.initial_load_complete {
             state.initial_load_complete = true;
             red_log::info(format!("User directory : {}", self.user_dir.display()));
-            if state.enabled {
+            if self.enabled {
                 red_log::info(format!("Projects directory: {}", state.projects_dir.display()));
             }
             if let Some(name) = state.active_name.clone() {
@@ -789,7 +791,7 @@ impl Projects {
                 red_log::info(format!("Active project : {name}"));
                 red_log::info(format!("Flows file     : {}", state.flows_full_path.display()));
             } else {
-                if state.enabled {
+                if self.enabled {
                     red_log::warn("No active project : using default flows file");
                 } else {
                     for message in &state.log_messages {
@@ -841,19 +843,25 @@ impl Projects {
         pretty == Some(Value::Bool(true)) || (state.active.is_some() && pretty != Some(Value::Bool(false)))
     }
 
+    /// The active project takes a deploy: it has no unmerged changes.
+    pub fn check_deploy(&self) -> SResult<()> {
+        if !self.read_only && self.state().active.as_ref().is_some_and(Project::is_merging) {
+            return Err(StorageError::coded(
+                "git_merge_conflict",
+                "Project has unmerged changes. Cannot deploy new flows",
+            ));
+        }
+        Ok(())
+    }
+
     /// Upstream `saveFlows(flows, user)`: write the flows file; in the `auto` workflow, commit the
     /// flow files when they changed.
     pub fn save_flows(&self, flows: &Value, user: Option<&str>) -> SResult<()> {
         if self.read_only {
             return Ok(());
         }
+        self.check_deploy()?;
         let mut state = self.state();
-        if state.active.as_ref().is_some_and(Project::is_merging) {
-            return Err(StorageError::coded(
-                "git_merge_conflict",
-                "Project has unmerged changes. Cannot deploy new flows",
-            ));
-        }
         state.flows_file_exists = true;
         let data = if self.pretty(&state) { to_json_pretty(flows) } else { flows.to_string() };
         Self::check_project_files(&state, [&state.flows_full_path, &state.flows_backup])?;
@@ -933,4 +941,66 @@ pub fn load(tools: &Arc<Tools>, projects_dir: &Path, path: &Path) -> SResult<Pro
     let mut project = Project::new(tools.clone(), path.to_owned());
     project.load()?;
     Ok(project)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    fn projects(dir: &Path) -> Projects {
+        std::fs::create_dir_all(dir.join("projects")).unwrap();
+        let settings = Arc::new(Settings::new(Default::default()));
+        Projects::init(settings, dir, Git::default(), ssh::Keygen::default()).unwrap()
+    }
+
+    fn temp_dir(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("pnex-flow-{name}-{}", uuid::Uuid::new_v4().simple()))
+    }
+
+    /// A git command holds the lock of the state while it runs, and each request asks `enabled`.
+    #[test]
+    fn enabled_does_not_wait_for_a_git_command() {
+        let dir = temp_dir("projects-lock");
+        let projects = Arc::new(projects(&dir));
+        let git_command = projects.state();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let other = projects.clone();
+        std::thread::spawn(move || tx.send(other.enabled()));
+        assert_eq!(rx.recv_timeout(std::time::Duration::from_secs(2)), Ok(false));
+        drop(git_command);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[derive(Default)]
+    struct KeyRuntime(AtomicBool);
+
+    impl ProjectsRuntime for KeyRuntime {
+        fn reload_flows(&self, _clear_context: bool) -> SResult<()> {
+            Ok(())
+        }
+        fn set_credential_secret(&self, _key: Option<&str>) {
+            self.0.store(true, Ordering::SeqCst);
+        }
+        fn clear_credentials(&self) {}
+        fn export_credentials(&self) -> SResult<Value> {
+            Ok(json!({}))
+        }
+        fn emit(&self, _id: &str, _payload: Option<Value>, _retain: bool) {}
+    }
+
+    #[test]
+    fn a_refused_project_does_not_change_the_key_of_the_credentials() {
+        let dir = temp_dir("projects-key");
+        let projects = projects(&dir);
+        let runtime = Arc::new(KeyRuntime::default());
+        projects.set_runtime(runtime.clone());
+        std::fs::create_dir(dir.join("projects").join("p1")).unwrap();
+        let error = projects
+            .create_project(None, &json!({"name": "p1", "migrateFiles": true, "credentialSecret": "new"}))
+            .unwrap_err();
+        assert_eq!(error.code.as_deref(), Some("project_exists"));
+        assert!(!runtime.0.load(Ordering::SeqCst), "the runtime keeps its key");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

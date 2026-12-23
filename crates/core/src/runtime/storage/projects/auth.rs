@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{Arc, Mutex};
 
 use serde_json::Value;
 
@@ -101,19 +101,9 @@ impl AuthCache {
     }
 }
 
-/// The program that git runs as `askpass`: the runtime binary, unless an embedder sets another one.
-static ASKPASS_PROGRAM: RwLock<Option<PathBuf>> = RwLock::new(None);
-
-/// Set the program that answers the git prompts. It must call [`askpass_main`] at its start.
-pub fn set_askpass_program(path: PathBuf) {
-    *ASKPASS_PROGRAM.write().expect("askpass program") = Some(path);
-}
-
+/// The program that git runs as `askpass`: the runtime binary, which calls [`askpass_main`] at its start.
 #[cfg(unix)]
 fn askpass_program() -> SResult<PathBuf> {
-    if let Some(path) = ASKPASS_PROGRAM.read().expect("askpass program").clone() {
-        return Ok(path);
-    }
     Ok(std::env::current_exe()?)
 }
 

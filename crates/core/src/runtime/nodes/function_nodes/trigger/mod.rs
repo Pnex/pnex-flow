@@ -2,6 +2,7 @@ use crate::runtime::eval;
 use crate::runtime::flow::Flow;
 use crate::runtime::model::RedPropertyType;
 use crate::runtime::nodes::{with_uow, *};
+use crate::text::js::timer_period;
 use pnex_flow_macro::*;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -580,7 +581,9 @@ impl TriggerNode {
             }
         }
 
-        let should_block = mut_state.events.contains_key(&topic) && !self.config.extend;
+        // Upstream `node.loop`: a new message replaces the one that repeats.
+        let loop_mode = self.config.duration < 0.0;
+        let should_block = mut_state.events.contains_key(&topic) && !self.config.extend && !loop_mode;
         if should_block {
             return Ok(());
         }
@@ -588,30 +591,23 @@ impl TriggerNode {
         // Re-triggering an active sequence restarts its timer but does not repeat the first
         // edge: upstream only sends op1 when the topic had no timer running.
         let mut is_extend = false;
-        if self.config.extend
+        if (self.config.extend || loop_mode)
             && let Some(event) = mut_state.events.remove(&topic)
         {
             event.cancel_token.cancel();
-            is_extend = true;
+            is_extend = !loop_mode;
         }
 
-        let mut loop_mode = false;
         // `msg.delay` is in milliseconds, exactly as upstream hands it to `setTimeout`; the
         // configured `duration` is the one that goes through the units conversion.
-        let mut duration_ms =
-            if let Some(override_val) = delay_override { override_val } else { self.config.get_duration_in_ms() };
-        if duration_ms < 0.0 {
-            loop_mode = true;
-            duration_ms = -duration_ms;
-        }
+        let duration_ms = delay_override.unwrap_or_else(|| self.config.get_duration_in_ms().abs());
 
         let msg_snapshot = msg.read().await.clone();
 
         if !loop_mode {
             // A duration of 0 keeps the topic active without ever firing the second edge,
             // which is upstream's `tout = 0`.
-            let deadline = (duration_ms > 0.0)
-                .then(|| tokio::time::Instant::now() + std::time::Duration::from_millis(duration_ms as u64));
+            let deadline = (duration_ms != 0.0).then(|| tokio::time::Instant::now() + timer_period(duration_ms));
             let seq = mut_state.next_seq;
             mut_state.next_seq += 1;
             mut_state.events.insert(
@@ -632,56 +628,46 @@ impl TriggerNode {
             let _ = self.timer_wakeup.send(());
         }
 
+        let mut repeated = None;
         if !is_extend && self.config.op1_type != PayloadType::NoOutput {
             let op1_payload = self.evaluate_payload(self.config.op1_type, &self.config.op1, &msg_snapshot).await?;
             if let Some(payload) = op1_payload {
                 let mut new_msg_data = msg_snapshot.as_variant_object().clone();
                 new_msg_data.insert("payload".to_string(), payload);
-                let op1_msg = MsgHandle::with_properties(new_msg_data);
+                let op1_msg = MsgHandle::with_properties(new_msg_data.clone());
+                repeated = Some(new_msg_data);
                 self.fan_out_one(Envelope { port: 0, msg: op1_msg }, cancel.clone()).await?;
             }
         }
 
-        if duration_ms > 0.0 && loop_mode {
+        if duration_ms != 0.0
+            && loop_mode
+            && let Some(mut msg_data) = repeated
+        {
             let node = Arc::clone(&self);
-            let cancel_clone = cancel.clone();
-            let op1_type = self.config.op1_type;
-            let op1_value = self.config.op1.clone();
-            let msg_data_loop = msg_snapshot.as_variant_object().clone();
-            let msg_for_template = msg_snapshot.clone();
-            let topic_loop = topic.clone();
             let token = CancellationToken::new();
-            let child_token = token.child_token();
-            let _task_handle = mut_state.loop_tasks.spawn(async move {
-                let mut interval = tokio::time::interval(std::time::Duration::from_millis(duration_ms as u64));
+            let cancel_loop = cancel.clone();
+            let loop_token = token.clone();
+            // A `JoinSet` keeps its finished tasks until someone joins them.
+            while mut_state.loop_tasks.try_join_next().is_some() {}
+            mut_state.loop_tasks.spawn(async move {
+                let mut interval = tokio::time::interval(timer_period(duration_ms));
                 // `setInterval` waits a full period before its first repeat; tokio's first
                 // tick is immediate, and the edge has already been sent once by now.
                 interval.tick().await;
                 loop {
                     tokio::select! {
+                        biased;
+                        _ = loop_token.cancelled() => break,
                         _ = interval.tick() => {
-                            let op1_payload = match node.evaluate_payload(op1_type, &op1_value, &msg_for_template).await {
-                                Ok(payload) => payload,
-                                Err(e) => {
-                                    log::error!("Failed to evaluate the repeated value: {e}");
-                                    continue;
-                                }
-                            };
-                            if let Some(payload) = op1_payload {
-                                let mut new_msg_data = msg_data_loop.clone();
-                                new_msg_data.insert("payload".to_string(), payload);
-                                let op1_msg = MsgHandle::with_properties(new_msg_data);
-                                let _ = node.fan_out_one(Envelope { port: 0, msg: op1_msg }, cancel_clone.clone()).await;
+                            if node.config.op1_type == PayloadType::Date {
+                                msg_data.insert("payload".to_string(), chrono::Utc::now().timestamp_millis().into());
                             }
-                        }
-                        _ = child_token.cancelled() => {
-                            break;
-
+                            let op1_msg = MsgHandle::with_properties(msg_data.clone());
+                            let _ = node.fan_out_one(Envelope { port: 0, msg: op1_msg }, cancel_loop.clone()).await;
                         }
                     }
                 }
-                let mut mut_state = node.mut_state.lock().await;
-                mut_state.events.remove(&topic_loop);
             });
             let seq = mut_state.next_seq;
             mut_state.next_seq += 1;
@@ -693,7 +679,7 @@ impl TriggerNode {
                     deadline: None,
                     msg: msg_snapshot,
                     payl_msg: None,
-                    cancel_token: token.clone(),
+                    cancel_token: token,
                 },
             );
         }

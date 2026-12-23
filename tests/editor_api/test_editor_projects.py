@@ -8,9 +8,12 @@ no known property, and the refusal of a remote URL that holds a user name and a 
 """
 
 
+import subprocess
+import time
+
 import pytest
 
-from tests.editor_api import RedServer
+from tests.editor_api import RedServer, wait_for
 
 pytestmark = pytest.mark.timeout(60)
 
@@ -42,3 +45,32 @@ class TestEditorProjects:
             assert res.json() == {"error": "unexpected_error",
                                   "message": "Git http url must not include username/password"}
             assert server.get('/projects/p1/remotes').json() == {"remotes": []}
+
+
+@pytest.mark.describe('projects and the runtime')
+class TestProjectsRuntime:
+
+    @pytest.mark.it('starts the flows of the project only, and refuses a deploy during a merge')
+    def test_start_and_merge(self, tmp_path):
+        with _server(tmp_path) as server:
+            res = server.post('/projects', {"name": "p1", "files": {"flow": "flow.json"}, "credentialSecret": False})
+            assert res.status == 200
+            assert server.post('/flows', [{"id": "f1", "type": "tab", "label": "of the project"}]).status == 204
+
+        with _server(tmp_path) as server:
+            assert wait_for(lambda: 'Started flows' in server.log(), timeout=10)
+            time.sleep(1)
+            assert server.log().count('Started flows') == 1
+            assert 'already started' not in server.log()
+            assert [n['id'] for n in server.get('/flows').json()] == ['f1']
+
+            project = server.user_dir / 'projects' / 'p1'
+            head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=project, capture_output=True, text=True, check=True)
+            (project / '.git' / 'MERGE_HEAD').write_text(head.stdout)
+            assert server.get('/projects/p1/status').json()['merging'] is True
+            v2 = {'Node-RED-API-Version': 'v2'}
+            rev = server.get('/flows', v2).json()['rev']
+            res = server.post('/flows', [{"id": "f2", "type": "tab", "label": "other"}])
+            assert res.status == 400
+            assert res.json()['code'] == 'git_merge_conflict'
+            assert server.get('/flows', v2).json()['rev'] == rev

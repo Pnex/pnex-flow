@@ -200,6 +200,10 @@ struct OpenElement {
     cdata: bool,
 }
 
+/// shortcut: the readers of a `Variant` (drop, serialization, the function nodes) recurse on it, so a deep
+/// document would overflow their stack. Upstream has no limit: raise it if a real document needs more.
+const MAX_DEPTH: usize = 256;
+
 fn sax_error(message: &str) -> anyhow::Error {
     PnexFlowError::InvalidOperation(format!("Error: {message}")).into()
 }
@@ -222,7 +226,10 @@ fn xml_to_variant(xml_string: &str, options: &Xml2jsOptions) -> crate::Result<Va
             *existing = Variant::Array(vec![first, value]);
         }
     };
-    let open = |e: &BytesStart| -> crate::Result<OpenElement> {
+    let open = |e: &BytesStart, depth: usize| -> crate::Result<OpenElement> {
+        if depth >= MAX_DEPTH {
+            return Err(sax_error(&format!("The document has more than {MAX_DEPTH} nested elements")));
+        }
         let mut obj = VariantObjectMap::new();
         obj.insert(options.charkey.clone(), Variant::String(String::new()));
         if !options.ignore_attrs {
@@ -309,11 +316,11 @@ fn xml_to_variant(xml_string: &str, options: &Xml2jsOptions) -> crate::Result<Va
         })?;
         match event {
             Event::Start(ref e) => {
-                let element = open(e)?;
+                let element = open(e, stack.len())?;
                 stack.push(element);
             }
             Event::Empty(ref e) => {
-                let element = open(e)?;
+                let element = open(e, stack.len())?;
                 stack.push(element);
                 if let Some(result) = close(&mut stack) {
                     return Ok(result);
@@ -632,6 +639,17 @@ mod tests {
             let options = BuilderOptions::from_msg(options.as_ref()).unwrap();
             let xml = build_xml(&Variant::from(case[0].clone()), &options).unwrap();
             assert_eq!(xml, case[2].as_str().unwrap(), "{case}");
+        }
+    }
+
+    #[test]
+    fn a_document_nested_too_deep_is_refused() {
+        let nested = |depth: usize| format!("{}{}", "<a>".repeat(depth), "</a>".repeat(depth));
+        let options = Xml2jsOptions::default();
+        assert!(xml_to_variant(&nested(MAX_DEPTH), &options).is_ok());
+        for depth in [MAX_DEPTH + 1, 100_000] {
+            let error = xml_to_variant(&nested(depth), &options).unwrap_err();
+            assert!(error.to_string().contains("nested elements"), "{error}");
         }
     }
 

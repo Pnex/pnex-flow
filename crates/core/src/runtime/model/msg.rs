@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::fmt;
 use std::ops::{Index, IndexMut};
 #[cfg(feature = "js")]
@@ -175,6 +176,13 @@ impl Msg {
         } else {
             self.get_nav(trimmed_expr)
         }
+    }
+
+    /// `get_nav_stripped`, with the properties that JavaScript computes (`payload.length`).
+    pub fn get_nav_value(&self, expr: &str) -> Option<Cow<'_, Variant>> {
+        let trimmed_expr = expr.trim_ascii();
+        let expr = trimmed_expr.strip_prefix("msg.").unwrap_or(trimmed_expr);
+        self.body.get_nav_value(expr, &[PropexEnv::ThisRef("msg")])
     }
 
     pub fn set(&mut self, prop: String, value: Variant) {

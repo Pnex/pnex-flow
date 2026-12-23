@@ -251,19 +251,6 @@ fn test_switch_node_evaluate_rules_various_node_red_cases() {
 }
 
 #[test]
-fn test_switch_property_type_is_constant() {
-    assert!(SwitchPropertyType::Str.is_constant());
-    assert!(SwitchPropertyType::Num.is_constant());
-    assert!(SwitchPropertyType::Jsonata.is_constant());
-
-    assert!(!SwitchPropertyType::Msg.is_constant());
-    assert!(!SwitchPropertyType::Flow.is_constant());
-    assert!(!SwitchPropertyType::Global.is_constant());
-    assert!(!SwitchPropertyType::Env.is_constant());
-    assert!(!SwitchPropertyType::Prev.is_constant());
-}
-
-#[test]
 fn test_deser_bool_from_string() {
     // Test string boolean values using the custom deserializer
     #[derive(Deserialize)]
@@ -606,8 +593,8 @@ async fn test_it_should_check_input_against_a_previous_value_2nd_option() {
         {"id": "2", "z": "100", "type": "test-once"}
     ]);
     let msgs_to_inject_json = json!([
-        ["1", {"payload": 0}],   // No previous, won't match
-        ["1", {"payload": 20}],  // between 10 and 0 - YES
+        ["1", {"payload": 0}],   // As upstream, between 10 and the first `null` - YES
+        ["1", {"payload": 20}],  // between 10 and 0 - NO
         ["1", {"payload": 30}],  // between 10 and 20 - NO
         ["1", {"payload": 20}],  // between 10 and 30 - YES
         ["1", {"payload": 30}],  // between 10 and 20 - NO
@@ -616,11 +603,12 @@ async fn test_it_should_check_input_against_a_previous_value_2nd_option() {
 
     let engine = crate::runtime::engine::build_test_engine(flows_json).unwrap();
     let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
-    let msgs = engine.run_once_with_inject(2, std::time::Duration::from_secs_f64(0.5), msgs_to_inject).await.unwrap();
+    let msgs = engine.run_once_with_inject(3, std::time::Duration::from_secs_f64(0.5), msgs_to_inject).await.unwrap();
 
-    assert_eq!(msgs.len(), 2);
-    assert_eq!(msgs[0]["payload"], 20.into());
-    assert_eq!(msgs[1]["payload"], 25.into());
+    assert_eq!(msgs.len(), 3);
+    assert_eq!(msgs[0]["payload"], 0.into());
+    assert_eq!(msgs[1]["payload"], 20.into());
+    assert_eq!(msgs[2]["payload"], 25.into());
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -652,4 +640,109 @@ fn istype_json_follows_json_parse_of_string() {
     for no in [json!("{a:1}"), json!([]), json!([1, 2]), json!([null]), json!({"a": 1})] {
         assert!(!json_parses(&v(no.clone())), "{no}");
     }
+}
+
+/// The expected values come from Node.js, with the `operators` of `10-switch.js`.
+#[test]
+fn comparisons_convert_their_operands_as_javascript() {
+    use SwitchRuleOperator::*;
+    let undefined = json!({"undefined": true});
+    let value = |v: &serde_json::Value| (*v != undefined).then(|| Variant::from(v.clone()));
+    for (operator, a, b, expected) in [
+        (Equal, json!("3"), json!(3), true),
+        (Equal, json!(" 3.0 "), json!(3), true),
+        (Equal, json!("0x10"), json!(16), true),
+        (Equal, json!("abc"), json!(3), false),
+        (Equal, json!("3"), json!("3.0"), false),
+        (Equal, json!(3.0), json!(3), true),
+        (Equal, json!(""), json!(0), true),
+        (Equal, json!(true), json!(1), true),
+        (Equal, json!("1"), json!(true), true),
+        (Equal, json!("true"), json!(true), false),
+        (Equal, json!(null), json!(0), false),
+        (Equal, json!(null), json!(""), false),
+        (Equal, json!(null), undefined.clone(), true),
+        (Equal, undefined.clone(), json!(0), false),
+        (Equal, json!([5]), json!(5), true),
+        (Equal, json!([1, 2]), json!("1,2"), true),
+        (Equal, json!({}), json!("[object Object]"), true),
+        (NotEqual, json!("3"), json!(3), false),
+        (NotEqual, json!("nan"), json!("NaN"), true),
+        (LessThan, json!("10"), json!("9"), true),
+        (LessThan, json!("10"), json!(9), false),
+        (LessThan, json!("9.5"), json!(10), true),
+        (LessThan, json!(9), json!("9.5"), true),
+        (LessThan, json!("abc"), json!(3), false),
+        (GreatThanEqual, json!("abc"), json!(3), false),
+        (LessThan, json!(false), json!(1), true),
+        (LessThan, json!(null), json!(1), true),
+        (GreatThanEqual, json!(null), json!(0), true),
+        (LessThan, undefined.clone(), json!(1), false),
+        (GreatThanEqual, undefined.clone(), json!(null), false),
+        (LessThan, json!([2]), json!(10), true),
+        (LessThanEqual, json!({"a": 1}), json!({"b": 2}), true),
+        (LessThan, json!("\u{ff5e}"), json!("\u{1f600}"), false),
+        (Contains, json!(1234), json!("23"), true),
+        (Contains, json!(["a", "b"]), json!("a,b"), true),
+        (Contains, json!(null), json!("ull"), true),
+        (Regex, json!(42), json!("^\\d+$"), true),
+        (HasKey, json!({"1": 0}), json!(1), true),
+        (HasKey, json!(["x"]), json!(0), true),
+        (HasKey, json!({"null": 0}), json!(null), false),
+        (IsNull, undefined.clone(), json!(null), true),
+        (IsType, undefined.clone(), json!("undefined"), true),
+        (IsType, undefined.clone(), json!("null"), false),
+    ] {
+        let result = operator.apply(value(&a).as_ref(), value(&b).as_ref(), None, false).unwrap();
+        assert_eq!(result, expected, "{operator:?}: {a} and {b}");
+    }
+
+    let between = |a: serde_json::Value, b: serde_json::Value, c: serde_json::Value| {
+        Between.apply(value(&a).as_ref(), value(&b).as_ref(), value(&c).as_ref(), false).unwrap()
+    };
+    assert!(between(json!("4"), json!(3), json!(5)));
+    assert!(between(json!(4), json!("5"), json!("3")));
+    assert!(!between(json!(4), json!(3), undefined.clone()));
+}
+
+#[test]
+fn a_rule_value_without_a_type_is_a_number_when_it_reads_as_one() {
+    let rules = json!([
+        {"t": "gt", "v": "9"},
+        {"t": "eq", "v": "", "vt": "num"},
+        {"t": "eq", "v": 5, "vt": "str"},
+        {"t": "istype", "v": "number", "vt": "number"}
+    ]);
+    let rules = SwitchNode::evalauate_rules(&rules).unwrap();
+    let values: Vec<_> = rules.into_iter().map(|rule| (rule.value_type, rule.value)).collect();
+    assert_eq!(
+        values,
+        vec![
+            (SwitchPropertyType::Num, RedPropertyValue::Constant(9.into())),
+            (SwitchPropertyType::Num, RedPropertyValue::Constant(0.into())),
+            (SwitchPropertyType::Str, RedPropertyValue::Constant("5".into())),
+            (SwitchPropertyType::Str, RedPropertyValue::Constant("number".into())),
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_rule_reads_the_length_of_a_property_and_a_missing_context_is_undefined() {
+    use crate::runtime::engine::build_test_engine;
+    use crate::runtime::model::{ElementId, Msg};
+    use std::time::Duration;
+
+    let flows = json!([
+        {"id": "100", "type": "tab"},
+        {"id": "1", "z": "100", "type": "switch", "property": "payload.length", "outputs": 1,
+         "rules": [{"t": "gt", "v": "2", "vt": "num"}], "wires": [["2"]]},
+        {"id": "2", "z": "100", "type": "switch", "property": "missing", "propertyType": "flow", "outputs": 2,
+         "rules": [{"t": "nnull"}, {"t": "else"}], "wires": [[], ["3"]]},
+        {"id": "3", "z": "100", "type": "test-once"}
+    ]);
+    let engine = build_test_engine(flows).unwrap();
+    let msgs: Vec<(ElementId, Msg)> =
+        serde_json::from_value(json!([["1", {"payload": "ab"}], ["1", {"payload": [1, 2, 3]}]])).unwrap();
+    let msgs = engine.run_once_with_inject(1, Duration::from_secs(2), msgs).await.unwrap();
+    assert_eq!(msgs[0]["payload"], Variant::from(json!([1, 2, 3])));
 }

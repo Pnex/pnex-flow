@@ -548,7 +548,15 @@ pub async fn websocket_upgrade(app: &HttpNodeApp, engine: &Engine, request: Requ
                     }
                 } => {},
                 _ = async move {
-                    while let Ok(message) = outgoing.recv().await {
+                    loop {
+                        let message = match outgoing.recv().await {
+                            Ok(message) => message,
+                            Err(tokio::sync::broadcast::error::RecvError::Lagged(missed)) => {
+                                log::warn!("A slow websocket client missed {missed} messages");
+                                continue;
+                            }
+                            Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+                        };
                         if message.session_id.as_ref().is_some_and(|id| id != &session_id) {
                             continue;
                         }

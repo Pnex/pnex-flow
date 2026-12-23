@@ -285,6 +285,8 @@ impl InnerStore {
 
     /// Write every scope that changed since the last flush back to disk.
     async fn flush_pending_writes(&self) -> crate::Result<()> {
+        // First: a close must wait for the flush under way, which has taken its scopes already.
+        let _guard = self.write_chain.lock().await;
         // Detach the schedule before taking the scopes, so a write landing during the flush
         // schedules its own. Dropping the handle never cancels it: when the timer fired, this *is*
         // that task.
@@ -299,7 +301,6 @@ impl InnerStore {
         }
 
         let snapshot = cache.export().await;
-        let _guard = self.write_chain.lock().await;
         let mut scopes = scopes.into_iter();
         while let Some(scope) = scopes.next() {
             let value = snapshot.get(&scope).cloned().unwrap_or_else(Variant::empty_object);
@@ -413,6 +414,10 @@ impl ContextStore for LocalFileSystemContextStore {
                 _ => Variant::empty_object(),
             };
             let scope = file.scope();
+            // A close that failed to write this scope left the newer values in the cache.
+            if self.inner.pending_writes.lock().await.contains(&scope) {
+                continue;
+            }
             let Variant::Object(values) = value else {
                 return Err(PnexFlowError::InvalidOperation(format!(
                     "The context file '{}' does not hold an object",
@@ -431,7 +436,6 @@ impl ContextStore for LocalFileSystemContextStore {
         }
         // Node-RED writes the pending context out on close instead of waiting for the flush
         // interval to expire.
-        let _ = self.inner.pending_flush.lock().await.take();
         self.inner.flush_pending_writes().await
     }
 
@@ -635,6 +639,28 @@ mod tests {
 
     async fn get(store: &dyn ContextStore, scope: &str, key: &str) -> Option<Variant> {
         store.get_one(scope, &propex::parse(key).unwrap()).await.ok()
+    }
+
+    /// A flush takes its scopes, then writes them: a close in between must wait for the files.
+    #[tokio::test]
+    async fn close_waits_for_the_flush_under_way() {
+        let dir = std::env::temp_dir().join(format!("pnex-flow-localfs-{}", uuid::Uuid::new_v4().simple()));
+        let store = LocalFileSystemContextStore {
+            inner: Arc::new(InnerStore {
+                name: "file".to_owned(),
+                storage_base_dir: dir.clone(),
+                cache: Some(MemoryContextStore::create("file".to_owned())),
+                flush_interval: Duration::from_secs(3600),
+                pending_writes: Mutex::new(HashSet::new()),
+                pending_flush: Mutex::new(None),
+                write_chain: Mutex::new(()),
+            }),
+        };
+        let writing = store.inner.write_chain.lock().await;
+        assert!(tokio::time::timeout(Duration::from_millis(50), store.close()).await.is_err());
+        drop(writing);
+        store.close().await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test]

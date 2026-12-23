@@ -72,8 +72,8 @@ pub async fn evaluate_raw_node_property(
 
         RedPropertyType::Msg => {
             if let Some(msg) = msg {
-                if let Some(pv) = msg.get_nav_stripped(value) {
-                    Ok(pv.clone())
+                if let Some(pv) = msg.get_nav_value(value) {
+                    Ok(pv.into_owned())
                 } else {
                     Err(PnexFlowError::BadArgument("value"))
                         .with_context(|| format!("Cannot get the property(s) from `msg`: {value}"))
@@ -168,7 +168,7 @@ pub async fn evaluate_node_property_value(
         (RedPropertyType::Msg, RedPropertyValue::Constant(Variant::String(ref prop)))
         | (RedPropertyType::Msg, RedPropertyValue::Runtime(ref prop)) => {
             if let Some(msg) = msg {
-                if let Some(pv) = msg.get_nav_stripped(prop.as_str()) { pv.clone() } else { Variant::Null }
+                msg.get_nav_value(prop).map_or(Variant::Null, |value| value.into_owned())
             } else {
                 return Err(PnexFlowError::BadArgument("msg")).with_context(|| "`msg` is required".to_owned());
             }

@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
 use serde_json::{Map, Value};
 
@@ -76,6 +76,14 @@ struct NodeSettings {
     /// By type, in the order of registration.
     types: Vec<(String, Map<String, Value>)>,
     disabled: HashMap<String, bool>,
+}
+
+/// One change of the global settings at a time: a change reads them all, then writes them all, and
+/// several `Settings` can have the same user directory.
+static CHANGE_LOCK: Mutex<()> = Mutex::new(());
+
+fn change_lock() -> MutexGuard<'static, ()> {
+    CHANGE_LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 /// The storage and the global settings it gave.
@@ -151,6 +159,7 @@ impl Settings {
         if self.local.read().expect("settings lock").contains_key(prop) {
             return Err(SettingsError::ReadOnly(prop.to_owned()));
         }
+        let _guard = change_lock();
         let (storage, mut global) = self.global()?;
         if global.get(prop) == Some(&value) {
             return Ok(());
@@ -164,6 +173,7 @@ impl Settings {
         if self.local.read().expect("settings lock").contains_key(prop) {
             return Err(SettingsError::ReadOnly(prop.to_owned()));
         }
+        let _guard = change_lock();
         let (storage, mut global) = self.global()?;
         if global.shift_remove(prop).is_some() {
             storage.save_settings(&global).map_err(SettingsError::Storage)?;
@@ -178,6 +188,7 @@ impl Settings {
 
     /// Upstream `settings.setUserSettings(username, settings)`.
     pub fn set_user_settings(&self, username: &str, settings: Value) -> Result<(), SettingsError> {
+        let _guard = change_lock();
         let (storage, mut global) = self.global()?;
         let users = global.entry("users").or_insert_with(|| Value::Object(Map::new()));
         if !users.is_object() {
@@ -385,6 +396,31 @@ mod tests {
         assert_eq!(settings.get_user_settings("_").unwrap(), Some(json!({"a": 1})));
         settings.delete("_credentialSecret").unwrap();
         assert_eq!(settings.get("_credentialSecret").unwrap(), None);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The engine and the web server have their own `Settings` on the same user directory.
+    #[test]
+    fn changes_at_the_same_time_are_all_kept() {
+        let dir = std::env::temp_dir().join(format!("pnex-settings-race-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let open = || {
+            let settings = Settings::new(Map::new());
+            settings.load(Arc::new(LocalSettingsStorage::new(&dir))).unwrap();
+            settings
+        };
+        std::thread::scope(|s| {
+            for t in 0..4 {
+                let settings = open();
+                s.spawn(move || {
+                    for i in 0..10 {
+                        settings.set(&format!("key{t}_{i}"), json!(i)).unwrap();
+                    }
+                });
+            }
+        });
+        let saved = open().global().unwrap().1;
+        assert_eq!(saved.len(), 40, "{saved:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

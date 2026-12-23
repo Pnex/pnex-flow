@@ -24,7 +24,6 @@ use crate::runtime::nodes::*;
 use crate::runtime::red_env::*;
 use crate::runtime::registry::Registry;
 
-pub type FlowNodeTask = tokio::task::JoinHandle<()>;
 pub type NodeCandidates = SmallVec<[(usize, Arc<dyn FlowNodeBehavior>); 8]>;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -106,6 +105,12 @@ impl Default for FlowSettings {
             function_thread: default_function_thread(),
         }
     }
+}
+
+/// The input queue of a node, without a reference to the node: when a deploy drops the node, a send that
+/// waits on its full queue ends with an error.
+pub(crate) fn queue_of(node: &Arc<dyn FlowNodeBehavior>) -> PortWire {
+    PortWire { target: node.id(), msg_sender: node.get_base().msg_tx.clone() }
 }
 
 /// A node that [`Flow::get_node`] finds: a flow node or a config node.
@@ -318,6 +323,7 @@ impl Flow {
         flow_config: RedFlowConfig,
         reg: &RegistryHandle,
         options: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<Flow> {
         let flow_kind = FlowKind::from_str(flow_config.type_name.as_str())?;
 
@@ -409,7 +415,7 @@ impl Flow {
         let flow = Flow { inner: Arc::new(inner_flow) };
 
         flow.populate_groups(&flow_config)?;
-        flow.populate_nodes(&flow_config, reg.as_ref(), engine, options)?;
+        flow.populate_nodes(&flow_config, reg.as_ref(), engine, options, skip_failed)?;
 
         if let Some(subflow_state) = &flow.inner.subflow_state {
             subflow_state.populate_in_nodes(&flow, &flow_config)?;
@@ -467,7 +473,7 @@ impl Flow {
         // that did not change and build the others.
         self.inner.groups.retain(|id, _| !changed.contains(id) && flow_config.groups.iter().any(|g| g.id == *id));
         self.populate_groups(flow_config)?;
-        let new_nodes = self.populate_nodes(flow_config, reg, engine, settings)?;
+        let new_nodes = self.populate_nodes(flow_config, reg, engine, settings, false)?;
         for cfg in flow_config.nodes.iter().filter(|cfg| kept.contains(&cfg.id)) {
             if let Some(node) = self.inner.nodes.get(&cfg.id).map(|x| x.value().clone()) {
                 for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine, true)?) {
@@ -507,14 +513,16 @@ impl Flow {
         Ok(())
     }
 
+    /// With `skip_failed`, a node that cannot be built is logged and left out, and the wires to it are ignored.
     fn populate_nodes(
         &self,
         flow_config: &RedFlowConfig,
         reg: &dyn Registry,
         engine: &Engine,
         settings: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<Vec<Arc<dyn FlowNodeBehavior>>> {
-        self.populate_config_nodes(flow_config, reg, engine, settings)?;
+        self.populate_config_nodes(flow_config, reg, engine, settings, skip_failed)?;
         let mut new_nodes = Vec::new();
         let is_config = |n: &RedFlowNodeConfig| {
             reg.get(&n.type_name).is_some_and(|meta| matches!(meta.factory, NodeFactory::Global(_)))
@@ -554,6 +562,9 @@ impl Flow {
                                 "Node JSON:\n{}",
                                 serde_json::to_string_pretty(&node_config.rest).expect("invalid JSON")
                             );
+                            if skip_failed {
+                                continue;
+                            }
                             return Err(err);
                         }
                     }
@@ -577,7 +588,7 @@ impl Flow {
         // All the nodes exist now: give each new node its complete wires.
         for node in new_nodes.iter() {
             if let Some(cfg) = flow_config.nodes.iter().find(|cfg| cfg.id == node.id()) {
-                for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine, true)?) {
+                for (port, wires) in node.get_base().ports.iter().zip(self.compute_wires(cfg, engine, !skip_failed)?) {
                     port.set_wires(wires);
                 }
             }
@@ -595,6 +606,7 @@ impl Flow {
         reg: &dyn Registry,
         engine: &Engine,
         settings: Option<&config::Config>,
+        skip_failed: bool,
     ) -> crate::Result<()> {
         let configs: Vec<(&RedFlowNodeConfig, GlobalNodeFactoryFn)> = flow_config
             .nodes
@@ -606,7 +618,7 @@ impl Flow {
             })
             .sorted_by_key(|(n, _)| n.source_index)
             .collect();
-        let config_ids: Vec<&str> = configs.iter().map(|(n, _)| n.red_id.as_str()).collect();
+        let mut config_ids: Vec<&str> = configs.iter().map(|(n, _)| n.red_id.as_str()).collect();
         let mut pending: std::collections::VecDeque<_> = configs
             .iter()
             .filter(|(n, _)| engine.find_global_node_by_id(&n.id).is_none())
@@ -647,7 +659,16 @@ impl Flow {
                 ordering: mapped.ordering,
                 rest: mapped.rest,
             };
-            let node: Arc<dyn GlobalNodeBehavior> = Arc::from(factory(engine, &global_config, settings)?);
+            let node: Arc<dyn GlobalNodeBehavior> = match factory(engine, &global_config, settings) {
+                Ok(node) => Arc::from(node),
+                Err(e) if skip_failed => {
+                    log::error!("Failed to build config node(id='{}'): {e}", node_config.red_id);
+                    // The config nodes that refer to it wait no more.
+                    config_ids.retain(|id| *id != node_config.red_id);
+                    continue;
+                }
+                Err(e) => return Err(e),
+            };
             engine.register_flow_config_node(node.clone());
             self.inner.config_nodes.lock().expect("config nodes lock").push(node.clone());
             self.inner.config_nodes_to_start.lock().expect("config nodes lock").push(node);
@@ -929,15 +950,15 @@ impl Flow {
     }
 
     pub async fn notify_node_uow_completed(&self, emitter_id: &ElementId, msg: MsgHandle, cancel: CancellationToken) {
-        if let Some(complete_nodes) = self.inner.complete_nodes_map.get(emitter_id) {
-            for complete_node in complete_nodes.iter() {
-                let to_send = msg.deep_clone(true).await;
-                match complete_node.inject_msg(to_send, cancel.child_token()).await {
-                    Ok(()) => {}
-                    Err(err) => {
-                        log::warn!("Failed to inject msg in notify_node_completed(): {err}");
-                    }
-                }
+        // The map guard ends here: it would block the deploys while a queue is full.
+        let targets: Vec<PortWire> = match self.inner.complete_nodes_map.get(emitter_id) {
+            Some(complete_nodes) => complete_nodes.iter().map(queue_of).collect(),
+            None => return,
+        };
+        for target in targets {
+            let to_send = msg.deep_clone(true).await;
+            if let Err(err) = target.tx(to_send, cancel.child_token()).await {
+                log::warn!("Failed to inject msg in notify_node_completed(): {err}");
             }
         }
     }
@@ -1108,9 +1129,10 @@ impl Flow {
     ) -> crate::Result<()> {
         let status_nodes = self.inner.status_nodes.read().expect("`status_nodes` read lock").clone();
         let candidates = self.find_candidate_nodes::<StatusNode>(node, reporting_node, &status_nodes)?;
+        let targets: Vec<PortWire> = candidates.iter().map(|(_, n)| queue_of(n)).collect();
+        drop((candidates, status_nodes));
 
-        for candidate in candidates.iter() {
-            let status_node = candidate.1.as_any().downcast_ref::<StatusNode>().unwrap();
+        for target in targets.iter() {
             // TODO FIXME
             let mut status_jv = serde_json::json!({ "status":  serde_json::to_value(status_obj)? });
             status_jv["status"]["source"] = serde_json::json!({
@@ -1119,12 +1141,12 @@ impl Flow {
                     "name": node.name(),
             });
             let msg = MsgHandle::with_body(Variant::from(status_jv));
-            status_node.inject_msg(msg, cancel.clone()).await?;
+            target.tx(msg, cancel.clone()).await?;
         }
         // Upstream `Subflow#handleStatus`: a status no status node of the subflow takes goes to the
         // parent flow, with the subflow instance as the reporting node, unless the subflow has its
         // own status output.
-        if candidates.is_empty()
+        if targets.is_empty()
             && let Some((instance, parent)) = self.subflow_instance_and_parent()
             && (!self.has_status_output() || node.id() == instance.id())
         {
@@ -1227,11 +1249,16 @@ impl Flow {
         candidates.sort_by(|a, b| a.0.cmp(&b.0));
         */
 
+        let targets: Vec<(bool, PortWire)> = candidates
+            .iter()
+            .map(|(_, n)| (n.as_any().downcast_ref::<CatchNode>().is_some_and(|c| c.uncaught), queue_of(n)))
+            .collect();
+        drop((candidates, catch_nodes));
+
         let mut handled = false;
         let mut handled_by_uncaught = false;
-        for candidate in candidates.iter() {
-            let catch_node = candidate.1.as_any().downcast_ref::<CatchNode>().unwrap();
-            if catch_node.uncaught && !handled_by_uncaught {
+        for (uncaught, target) in targets {
+            if uncaught && !handled_by_uncaught {
                 if handled {
                     return Ok(true);
                 }
@@ -1262,7 +1289,7 @@ impl Flow {
             }
             error_msg.set("error".into(), error_object);
             let error_msg = MsgHandle::new(error_msg);
-            catch_node.inject_msg(error_msg, cancel.clone()).await?;
+            target.tx(error_msg, cancel.clone()).await?;
 
             handled = true;
         }

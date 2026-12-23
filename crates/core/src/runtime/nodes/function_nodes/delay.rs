@@ -9,6 +9,8 @@ use tokio_util::sync::CancellationToken;
 
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+use crate::text::js::timer_period;
+use crate::text::parsing::parse_float_lossy;
 use pnex_flow_macro::*;
 
 // Helper function to deserialize string or number as f64
@@ -65,6 +67,7 @@ struct DelayNode {
     // For rate mode: timer for processing buffer
     rate_timer: Mutex<Option<tokio::task::JoinHandle<()>>>,
     // Dynamic rate and timeout tracking
+    /// Upstream `node.rate`: the interval between two messages, in milliseconds.
     current_rate: Mutex<f64>,
     current_timeout: Mutex<f64>,
     /// Node-RED's `nodeMessageBufferMaxLength`: how many messages the rate queue may hold
@@ -271,8 +274,8 @@ impl DelayNodeConfig {
         Duration::from_millis(total_millis as u64)
     }
 
-    #[allow(dead_code)]
-    fn rate_interval(&self) -> Duration {
+    /// Upstream `node.fixedrate`: the interval between two messages, in milliseconds.
+    fn rate_millis(&self) -> f64 {
         let seconds_per_unit = match self.rate_units {
             RateUnits::Second => 1.0,
             RateUnits::Minute => 60.0,
@@ -280,23 +283,7 @@ impl DelayNodeConfig {
             RateUnits::Day => 86400.0,
         };
 
-        // If we allow 'rate' messages per 'nb_rate_units' time units,
-        // then the interval between messages is: (nb_rate_units * seconds_per_unit) / rate seconds
-        let interval_seconds = (self.nb_rate_units as f64 * seconds_per_unit) / self.rate;
-        Duration::from_millis((interval_seconds * 1000.0) as u64)
-    }
-
-    // Dynamic rate control methods
-    fn dynamic_rate_interval(&self, current_rate: f64) -> Duration {
-        let seconds_per_unit = match self.rate_units {
-            RateUnits::Second => 1.0,
-            RateUnits::Minute => 60.0,
-            RateUnits::Hour => 3600.0,
-            RateUnits::Day => 86400.0,
-        };
-
-        let interval_seconds = (self.nb_rate_units as f64 * seconds_per_unit) / current_rate;
-        Duration::from_millis((interval_seconds * 1000.0) as u64)
+        seconds_per_unit * 1000.0 / self.rate * self.nb_rate_units.max(1) as f64
     }
 
     fn dynamic_timeout_duration(&self, current_timeout: f64) -> Duration {
@@ -312,6 +299,18 @@ impl DelayNodeConfig {
 }
 
 impl DelayNode {
+    /// `msg.rate`, in milliseconds, when the node lets a message change the rate.
+    async fn msg_rate(&self, msg: &MsgHandle) -> Option<f64> {
+        if !self.config.allow_rate {
+            return None;
+        }
+        // `!isNaN(parseFloat(msg.rate))`
+        match msg.read().await.get("rate")? {
+            Variant::String(text) => parse_float_lossy(text),
+            value => value.as_f64().filter(|rate| !rate.is_nan()),
+        }
+    }
+
     async fn report_depth(&self, count: usize, cancel: &CancellationToken) {
         self.report_status(
             StatusObject {
@@ -357,7 +356,7 @@ impl DelayNode {
             queue_timer: Mutex::new(None),
             rate_buffer: Mutex::new(VecDeque::new()),
             rate_timer: Mutex::new(None),
-            current_rate: Mutex::new(config.rate),
+            current_rate: Mutex::new(config.rate_millis()),
             current_timeout: Mutex::new(config.timeout),
             max_kept_msgs: flow_settings.node_message_buffer_max_length,
             burst_state: Mutex::new(BurstState::default()),
@@ -674,11 +673,7 @@ impl DelayNode {
     ) -> crate::Result<()> {
         // Check for control messages and dynamic rate changes
         let (is_reset, is_flush, flush_count, is_data) = Self::control_flags(&msg).await;
-        let msg_rate = if self.config.allow_rate {
-            msg.read().await.get("rate").and_then(|v| v.as_number()).map(|n| n.as_f64().unwrap_or(self.config.rate))
-        } else {
-            None
-        };
+        let msg_rate = self.msg_rate(&msg).await;
 
         if self.config.drop {
             // Drop mode: a dynamic rate simply replaces the current one, and `flush` is
@@ -691,10 +686,10 @@ impl DelayNode {
             if is_data && !is_reset {
                 let mut last_sent = self.last_sent.lock().await;
                 let now = std::time::Instant::now();
-                let current_interval = self.get_current_rate_interval().await;
+                let current_interval = *self.current_rate.lock().await;
 
                 let can_send = if let Some(last_time) = *last_sent {
-                    now.duration_since(last_time) >= current_interval
+                    now.duration_since(last_time).as_secs_f64() * 1000.0 > current_interval
                 } else {
                     true // First message can always be sent
                 };
@@ -842,7 +837,7 @@ impl DelayNode {
             }
 
             // Reset rate to config default
-            self.update_rate(self.config.rate).await;
+            self.update_rate(self.config.rate_millis()).await;
         }
 
         // The reset or bare-flush message itself always completes; a buffered message was
@@ -859,8 +854,9 @@ impl DelayNode {
         cancel: CancellationToken,
         completion: Arc<DelayCompletion>,
     ) -> crate::Result<()> {
-        let (is_reset, is_flush, flush_count, topic, msg_rate, _msg_timeout) = {
-            let msg_guard = msg.read().await;
+        let msg_rate = self.msg_rate(&msg).await;
+        let (is_reset, is_flush, flush_count, topic) = {
+            let mut msg_guard = msg.write().await;
             let is_reset = msg_guard.contains("reset");
             let is_flush = msg_guard.contains("flush");
             let flush_count = if is_flush {
@@ -868,18 +864,11 @@ impl DelayNode {
             } else {
                 None
             };
-            let topic = msg_guard.get("topic").and_then(|v| v.as_str()).unwrap_or("_none_").to_string();
-            let rate = if self.config.allow_rate {
-                msg_guard.get("rate").and_then(|v| v.as_number()).map(|n| n.as_f64().unwrap_or(self.config.rate))
-            } else {
-                None
-            };
-            let timeout = if self.config.allow_rate {
-                msg_guard.get("timeout").and_then(|v| v.as_number()).map(|n| n.as_f64().unwrap_or(self.config.timeout))
-            } else {
-                None
-            };
-            (is_reset, is_flush, flush_count, topic, rate, timeout)
+            // Upstream writes the default topic in the message: the messages without a topic share one entry.
+            if !msg_guard.contains("topic") {
+                msg_guard.set("topic".to_owned(), Variant::from("_none_"));
+            }
+            (is_reset, is_flush, flush_count, msg_guard.get("topic").cloned())
         };
 
         // Handle a dynamic rate change for queue/timed modes: the interval is the rate interval,
@@ -920,7 +909,7 @@ impl DelayNode {
             drop(timer);
 
             // Reset rate and timeout to config defaults
-            self.update_rate(self.config.rate).await;
+            self.update_rate(self.config.rate_millis()).await;
             self.update_timeout(self.config.timeout).await;
             completion.complete(self).await;
             return Ok(());
@@ -959,9 +948,7 @@ impl DelayNode {
             let mut buffer = self.queue_buffer.lock().await;
             let mut existing_pos = None;
             for (i, info) in buffer.iter().enumerate() {
-                let guard = info.msg.read().await;
-                let msg_topic = guard.get("topic").and_then(|v| v.as_str()).unwrap_or("");
-                if msg_topic == topic {
+                if info.msg.read().await.get("topic") == topic.as_ref() {
                     existing_pos = Some(i);
                     break;
                 }
@@ -1115,8 +1102,7 @@ impl DelayNode {
 
     // Helper methods for dynamic rate control
     async fn get_current_rate_interval(&self) -> Duration {
-        let rate = *self.current_rate.lock().await;
-        self.config.dynamic_rate_interval(rate)
+        timer_period(*self.current_rate.lock().await)
     }
 
     async fn get_current_timeout_duration(&self) -> Duration {
@@ -1216,9 +1202,7 @@ mod tests {
             allow_rate: false,
         };
 
-        let interval = config.rate_interval();
-        println!("Calculated interval: {interval:?}");
-        assert_eq!(interval, Duration::from_millis(2000));
+        assert_eq!(config.rate_millis(), 2000.0);
 
         // Test case from test_0011: rate=2, rateUnits="second", nbRateUnits=1
         let config2 = DelayNodeConfig {
@@ -1236,9 +1220,46 @@ mod tests {
             allow_rate: false,
         };
 
-        let interval2 = config2.rate_interval();
-        println!("Calculated interval2: {interval2:?}");
-        assert_eq!(interval2, Duration::from_millis(500));
+        assert_eq!(config2.rate_millis(), 500.0);
+    }
+
+    async fn run_delay(config: serde_json::Value, count: usize, msgs: serde_json::Value) -> Vec<Variant> {
+        use crate::runtime::engine::build_test_engine;
+        use crate::runtime::model::{ElementId, Msg};
+        use serde_json::json;
+
+        let mut node = json!({"id": "1", "z": "100", "type": "delay", "wires": [["2"]]});
+        node.as_object_mut().unwrap().extend(config.as_object().unwrap().clone());
+        let flows = json!([{"id": "100", "type": "tab"}, node, {"id": "2", "z": "100", "type": "test-once"}]);
+        let msgs = msgs.as_array().unwrap().iter();
+        let msgs =
+            msgs.map(|msg| ("1".parse::<ElementId>().unwrap(), serde_json::from_value::<Msg>(msg.clone()).unwrap()));
+        let engine = build_test_engine(flows).unwrap();
+        let received = engine.run_once_with_inject(count, Duration::from_millis(1500), msgs.collect()).await.unwrap();
+        received.iter().map(|msg| msg["payload"].clone()).collect()
+    }
+
+    /// `msg.rate` is an interval in milliseconds, whatever the unit of the node is.
+    #[tokio::test]
+    async fn msg_rate_is_in_milliseconds_and_can_be_zero() {
+        use serde_json::json;
+
+        for rate in [json!(100), json!("100"), json!(0)] {
+            let config = json!({"pauseType": "rate", "rate": "1", "rateUnits": "minute", "allowrate": true});
+            let msgs = json!([{"payload": 1, "rate": rate}, {"payload": 2}, {"payload": 3}]);
+            assert_eq!(run_delay(config, 3, msgs).await, [1, 2, 3].map(Variant::from), "{rate}");
+        }
+    }
+
+    #[tokio::test]
+    async fn queue_mode_keeps_one_message_for_each_topic_of_any_type() {
+        use serde_json::json;
+
+        let config = json!({"pauseType": "queue", "rate": "5", "rateUnits": "second"});
+        let msgs = json!([
+            {"payload": 1}, {"payload": 2}, {"payload": 3, "topic": 7}, {"payload": 4, "topic": 7}, {"payload": 5, "topic": ""}
+        ]);
+        assert_eq!(run_delay(config, 3, msgs).await, [2, 4, 5].map(Variant::from));
     }
 
     /// `nodeMessageBufferMaxLength` caps the rate queue: once the backlog reaches the limit,
@@ -1340,7 +1361,7 @@ mod tests {
         let msgs_to_inject_json = json!([
             ["1001", {"payload": "msg1"}],
             ["1001", {"payload": "msg2"}],
-            ["1001", {"payload": "msg3", "rate": 2.0}], // Dynamic rate change
+            ["1001", {"payload": "msg3", "rate": 500}], // Dynamic rate change
             ["1001", {"payload": "msg4"}],
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
@@ -1391,7 +1412,7 @@ mod tests {
         let msgs_to_inject_json = json!([
             ["2001", {"payload": "msg1"}],
             ["2001", {"payload": "msg2"}],
-            ["2001", {"payload": "msg3", "rate": 4.0}], // Increase rate
+            ["2001", {"payload": "msg3", "rate": 250}], // Increase rate
             ["2001", {"payload": "msg4"}],
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
@@ -1445,7 +1466,7 @@ mod tests {
         let msgs_to_inject_json = json!([
             ["1001", {"payload": "msg1"}],  // Should pass immediately
             ["1001", {"payload": "msg2"}],  // Should be queued (1 msg/sec)
-            ["1001", {"payload": "msg3", "rate": 3.0}],  // Change rate to 3 msg/sec
+            ["1001", {"payload": "msg3", "rate": 333}],  // Change rate to 3 msg/sec
             ["1001", {"payload": "msg4"}],  // Should process faster now
             ["1001", {"payload": "msg5"}],
         ]);
@@ -1612,7 +1633,7 @@ mod tests {
             ["5001", {"payload": "msg1", "topic": "sensor1"}],
             ["5001", {"payload": "msg2", "topic": "sensor1"}], // Should replace msg1
             ["5001", {"payload": "msg3", "topic": "sensor2"}],
-            ["5001", {"payload": "msg4", "rate": 5.0}], // Dynamic rate change
+            ["5001", {"payload": "msg4", "rate": 200}], // Dynamic rate change
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
 
@@ -1664,9 +1685,9 @@ mod tests {
         // `msg.timeout` has no effect on the queue/timed modes: their interval is the rate
         // interval, so the messages are released on the first tick a second in.
         let msgs_to_inject_json = json!([
-            ["1001", {"payload": "msg1"}],
-            ["1001", {"payload": "msg2", "timeout": 0.1}],
-            ["1001", {"payload": "msg3"}],
+            ["1001", {"payload": "msg1", "topic": "a"}],
+            ["1001", {"payload": "msg2", "topic": "b", "timeout": 0.1}],
+            ["1001", {"payload": "msg3", "topic": "c"}],
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
 
@@ -1721,7 +1742,7 @@ mod tests {
         let msgs_to_inject_json = json!([
             ["3001", {"payload": "msg1"}],  // Should pass (first message)
             ["3001", {"payload": "msg2"}],  // Should be dropped (too fast)
-            ["3001", {"payload": "msg3", "rate": 10.0}],  // Change to very fast rate, should pass
+            ["3001", {"payload": "msg3", "rate": 100}],  // Change to very fast rate, should pass
             ["3001", {"payload": "msg4"}],  // Should pass now (fast rate)
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
@@ -1842,11 +1863,11 @@ mod tests {
 
         // Test messages with both rate and timeout changes
         let msgs_to_inject_json = json!([
-            ["5001", {"payload": "msg1"}],
-            ["5001", {"payload": "msg2"}],
-            ["5001", {"payload": "msg3", "rate": 5.0, "timeout": 0.1}],  // Speed up dramatically
-            ["5001", {"payload": "msg4"}],
-            ["5001", {"payload": "msg5"}],
+            ["5001", {"payload": "msg1", "topic": "a"}],
+            ["5001", {"payload": "msg2", "topic": "b"}],
+            ["5001", {"payload": "msg3", "topic": "c", "rate": 200, "timeout": 0.1}],  // Speed up dramatically
+            ["5001", {"payload": "msg4", "topic": "d"}],
+            ["5001", {"payload": "msg5", "topic": "e"}],
         ]);
         let msgs_to_inject = Vec::<(ElementId, Msg)>::deserialize(msgs_to_inject_json).unwrap();
 
@@ -1904,7 +1925,7 @@ mod tests {
             ["6001", {"payload": "msg1"}],  // Should pass immediately
             ["6001", {"payload": "msg2"}],  // Should be queued (slow rate)
             ["6001", {"payload": "msg3"}],  // Should be queued
-            ["6001", {"payload": "msg4", "rate": 10.0}],  // Speed up and queue
+            ["6001", {"payload": "msg4", "rate": 100}],  // Speed up and queue
             ["6001", {"flush": 2}],         // Flush 2 messages immediately
             ["6001", {"payload": "msg5"}],  // Should process with fast rate
             ["6001", {"reset": true}],      // Reset everything
@@ -1971,14 +1992,14 @@ mod tests {
 
         // Test rapid rate changes
         let msgs_to_inject_json = json!([
-            ["7001", {"payload": "base", "rate": 2.0}],    // 2 msg/sec
-            ["7001", {"payload": "faster", "rate": 5.0}],  // 5 msg/sec
-            ["7001", {"payload": "fastest", "rate": 20.0}], // 20 msg/sec
-            ["7001", {"payload": "slow_down", "rate": 1.0}], // Back to 1 msg/sec
+            ["7001", {"payload": "base", "rate": 500}],    // 2 msg/sec
+            ["7001", {"payload": "faster", "rate": 200}],  // 5 msg/sec
+            ["7001", {"payload": "fastest", "rate": 50}], // 20 msg/sec
+            ["7001", {"payload": "slow_down", "rate": 1000}], // Back to 1 msg/sec
             ["7001", {"payload": "msg1"}],
             ["7001", {"payload": "msg2"}],
             ["7001", {"payload": "msg3"}],
-            ["7001", {"payload": "turbo", "rate": 50.0}],  // Very fast
+            ["7001", {"payload": "turbo", "rate": 20}],  // Very fast
             ["7001", {"payload": "msg4"}],
             ["7001", {"payload": "msg5"}],
         ]);
