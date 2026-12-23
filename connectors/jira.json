@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "id": "jira",
+  "name": "Jira",
+  "info": "Works with the issues and the projects of Jira Cloud.\n\nMake an API token in the security settings of your Atlassian account. The site is the first part of the address: `acme` for `acme.atlassian.net`.",
+  "source": [
+    {"url": "https://developer.atlassian.com/cloud/jira/platform/swagger.v3.json", "license": "Apache-2.0"},
+    {
+      "url": "https://developer.atlassian.com/cloud/jira/platform/basic-auth-for-rest-apis/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    }
+  ],
+  "hosts": ["{site}.atlassian.net"],
+  "baseUrl": "https://{site}.atlassian.net/rest/api/2",
+  "settings": [{"name": "site", "label": "Site", "placeholder": "acme"}],
+  "color": "#a9c8f5",
+  "icon": "bridge.svg",
+  "logins": [{"type": "basic", "label": "Email and API token", "userLabel": "Email"}],
+  "errors": {"message": "errorMessages.0"},
+  "operations": [
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/issue",
+      "info": "\"Other fields\" needs the names of the Jira fields, for example `customfield_10010`.",
+      "fields": [
+        {
+          "name": "fields_project_key",
+          "label": "Project key",
+          "in": "body",
+          "key": "fields.project.key",
+          "required": true,
+          "placeholder": "ABC"
+        },
+        {
+          "name": "fields_issuetype_name",
+          "label": "Issue type",
+          "in": "body",
+          "key": "fields.issuetype.name",
+          "required": true,
+          "placeholder": "Task"
+        },
+        {"name": "fields_summary", "label": "Summary", "in": "body", "key": "fields.summary", "required": true},
+        {"name": "fields_description", "label": "Text", "in": "body", "key": "fields.description"},
+        {"name": "fields_labels", "label": "Labels", "in": "body", "key": "fields.labels", "type": "json", "placeholder": "[\"bug\"]"},
+        {"name": "fields_priority_name", "label": "Priority", "in": "body", "key": "fields.priority.name", "placeholder": "High"},
+        {"name": "fields_assignee_id", "label": "Assignee account id", "in": "body", "key": "fields.assignee.id"},
+        {"name": "fields_parent_key", "label": "Parent issue", "in": "body", "key": "fields.parent.key", "placeholder": "ABC-1"},
+        {"name": "fields_duedate", "label": "Due date", "in": "body", "key": "fields.duedate", "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/issue/{issue}",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "fields", "label": "Fields", "in": "query", "placeholder": "summary,status"},
+        {"name": "expand", "label": "Expand", "in": "query", "placeholder": "changelog"}
+      ]
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "PUT",
+      "path": "/issue/{issue}",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "fields", "label": "Fields", "in": "body", "type": "json", "required": true, "placeholder": "{\"summary\":\"New\"}"},
+        {"name": "notifyUsers", "label": "Send emails", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "issue.delete",
+      "name": "Delete an issue",
+      "method": "DELETE",
+      "path": "/issue/{issue}",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "deleteSubtasks", "label": "Delete the subtasks", "in": "query", "options": ["true", "false"]}
+      ]
+    },
+    {
+      "id": "issue.search",
+      "name": "Search issues",
+      "method": "POST",
+      "path": "/search/jql",
+      "info": "The JQL text must have a limit, for example `project = ABC`.",
+      "fields": [
+        {"name": "jql", "label": "JQL", "in": "body", "required": true, "placeholder": "project = ABC ORDER BY created"},
+        {"name": "fields", "label": "Fields", "in": "body", "type": "json", "placeholder": "[\"summary\",\"status\"]"},
+        {"name": "expand", "label": "Expand", "in": "body"}
+      ],
+      "result": "issues",
+      "pagination": {"next": {"cursor": {"param": "nextPageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 100}
+    },
+    {
+      "id": "issue.assign",
+      "name": "Assign an issue",
+      "method": "PUT",
+      "path": "/issue/{issue}/assignee",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "accountId", "label": "Account id", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "transition.list",
+      "name": "List the transitions of an issue",
+      "method": "GET",
+      "path": "/issue/{issue}/transitions",
+      "fields": [{"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"}],
+      "result": "transitions"
+    },
+    {
+      "id": "issue.transition",
+      "name": "Change the status of an issue",
+      "method": "POST",
+      "path": "/issue/{issue}/transitions",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "transition_id", "label": "Transition id", "in": "body", "key": "transition.id", "required": true}
+      ]
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on an issue",
+      "method": "POST",
+      "path": "/issue/{issue}/comment",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "body", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of an issue",
+      "method": "GET",
+      "path": "/issue/{issue}/comment",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "orderBy", "label": "Sort by", "in": "query", "options": ["created", "-created"]}
+      ],
+      "result": "comments",
+      "pagination": {"next": {"offset": {"param": "startAt"}}, "sizeParam": "maxResults", "maxSize": 100}
+    },
+    {
+      "id": "attachment.add",
+      "name": "Attach a file",
+      "method": "POST",
+      "path": "/issue/{issue}/attachments",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "ABC-1"},
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "File name", "in": "filename", "placeholder": "report.pdf"}
+      ],
+      "headers": {"X-Atlassian-Token": "no-check"},
+      "bodyType": "multipart"
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/project/search",
+      "fields": [{"name": "query", "label": "Search text", "in": "query"}],
+      "result": "values",
+      "pagination": {"next": {"offset": {"param": "startAt"}}, "sizeParam": "maxResults", "maxSize": 50}
+    },
+    {
+      "id": "user.search",
+      "name": "Find users",
+      "method": "GET",
+      "path": "/user/search",
+      "fields": [{"name": "query", "label": "Name or email", "in": "query", "required": true}],
+      "pagination": {"next": {"offset": {"param": "startAt"}}, "sizeParam": "maxResults", "maxSize": 50}
+    }
+  ]
+}

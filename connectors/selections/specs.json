@@ -1,0 +1,98 @@
+{
+ "bitbucket": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d93bf2cecf5159b205974c178647fc03d5c22dac605fb477a9dd53c4ea82e04d",
+   "url": "https://api.bitbucket.org/swagger.json",
+   "version": "2.0"
+  }
+ ],
+ "circleci": [
+  {
+   "date": "2026-12-23",
+   "sha256": "39027b2fbc3b7245063c534d53cd254d05ed82c01e11963c23e4babf1e997354",
+   "url": "https://circleci.com/api/v2/openapi.json",
+   "version": "v2"
+  }
+ ],
+ "cloudflare": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d19ec3eff668fee73a1168042426d10bb878131d977c14200f3b51ea51b4cdf0",
+   "url": "https://raw.githubusercontent.com/cloudflare/api-schemas/194ec6f335455631b89ae8d33a1ceb991831076b/openapi.json",
+   "version": "4.0.0"
+  }
+ ],
+ "confluence": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3955b88ad4e11bedb3c1bbdc366ffd3d274a1f1a4937c1aa32831b13dbfe1319",
+   "url": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+   "version": "2.0.0"
+  }
+ ],
+ "digitalocean": [
+  {
+   "date": "2026-12-23",
+   "sha256": "98d4ca4258f71c2e961d02f835756e437f4e7f6fe22e92c1b00a982a057eac7a",
+   "url": "https://api-engineering.nyc3.cdn.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml",
+   "version": "2.0"
+  }
+ ],
+ "discord": [
+  {
+   "date": "2026-12-23",
+   "sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+   "url": "https://raw.githubusercontent.com/discord/discord-api-spec/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json",
+   "version": "10"
+  }
+ ],
+ "figma": [
+  {
+   "date": "2026-12-23",
+   "sha256": "490cc17e98f72b8e5eff8f3cfcf8df2e059a67d89993c607761c2e9d6234fb7f",
+   "url": "https://raw.githubusercontent.com/figma/rest-api-spec/af027cd20aca8326a41115e4d15bbdf875158e81/openapi/openapi.yaml",
+   "version": "0.47.0"
+  }
+ ],
+ "gitea": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d3bbe85d9e6f33322ef1d1c0d2f11e62fe50c41c334c284be5b71fd9ce11e22f",
+   "url": "https://gitea.com/swagger.v1.json",
+   "version": "29.0.0+dev-661-gf2968818eb"
+  }
+ ],
+ "gitlab": [
+  {
+   "date": "2026-12-23",
+   "sha256": "98374a8e87dfc13e1d68e0926fe3fc568be2f61d39e77a60d165d8bcddfce825",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/d2a866305776325dabfd96c6622853f61cea0f09/doc/api/openapi/openapi_v3.yaml",
+   "version": "19.8"
+  }
+ ],
+ "jira": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0d022feb4b87d23bd36eb1bd5684dcfbb341d34a19650886051a0ac9a2d2332e",
+   "url": "https://developer.atlassian.com/cloud/jira/platform/swagger.v3.json",
+   "version": "1001.0.0-SNAPSHOT-b645a4b125af27868e93be51f0205cb9f3c1026d"
+  }
+ ],
+ "netlify": [
+  {
+   "date": "2026-12-23",
+   "sha256": "20f5ec8ad8cd19e388d1836a0ff4232b9096389bd580ea191051b61414b31f44",
+   "url": "https://open-api.netlify.com/swagger.json",
+   "version": "3.2.0"
+  }
+ ],
+ "sentry": [
+  {
+   "date": "2026-12-23",
+   "sha256": "bd867f48620577e4e95447d87e2cb8e14aeeeb860f5ffc40d5b45adfee6e1115",
+   "url": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/d8e95f7f3c95b8aa5f60983f6f2239b71ac529d6/openapi-derefed.json",
+   "version": "v0"
+  }
+ ]
+}

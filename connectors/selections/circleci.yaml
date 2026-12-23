@@ -1,0 +1,48 @@
+id: circleci
+name: CircleCI
+info: |-
+  Works with the pipelines and the workflows of CircleCI.
+
+  A project is `gh/owner/repository`, or the text that the project settings give. Make a personal API token in the user settings.
+spec:
+  url: https://circleci.com/api/v2/openapi.json
+  license: MIT
+source:
+  - {url: "https://circleci.com/docs/guides/toolkit/api-developers-guide/", license: CC BY-NC-SA 4.0}
+hosts: [circleci.com]
+baseUrl: https://circleci.com/api/v2
+color: "#b7d7c4"
+icon: cog.svg
+logins:
+  - {type: header, label: Personal API token, values: {Circle-Token: "{token}"}}
+errors: {message: message}
+pagination: {next: {cursor: {param: page-token, path: next_page_token}}}
+operations:
+  - pipeline.run: POST /project/{project-slug}/pipeline
+    name: Run a pipeline
+    info: Give a branch or a tag, not the two.
+    fields: {project-slug: {label: Project, name: project, slashes: true, placeholder: gh/owner/repository}, branch: Branch, tag: Tag, parameters: 'Parameters ({"deploy":true})'}
+  - pipeline.get: GET /pipeline/{pipeline-id}
+    name: Get a pipeline
+    fields: {pipeline-id: Pipeline id}
+  - pipeline.list: GET /project/{project-slug}/pipeline
+    name: List the pipelines of a project
+    fields: {project-slug: {label: Project, name: project, slashes: true, placeholder: gh/owner/repository}, branch: Branch}
+    list: items
+  - pipeline.workflows: GET /pipeline/{pipeline-id}/workflow
+    name: List the workflows of a pipeline
+    fields: {pipeline-id: Pipeline id}
+    list: items
+  - workflow.get: GET /workflow/{id}
+    name: Get a workflow
+    fields: {id: Workflow id}
+  - workflow.jobs: GET /workflow/{id}/job
+    name: List the jobs of a workflow
+    fields: {id: Workflow id}
+    result: items
+  - workflow.cancel: POST /workflow/{id}/cancel
+    name: Cancel a workflow
+    fields: {id: Workflow id}
+  - workflow.rerun: POST /workflow/{id}/rerun
+    name: Run a workflow again
+    fields: {id: Workflow id, from_failed: Only the failed jobs}

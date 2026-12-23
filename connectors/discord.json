@@ -1,0 +1,169 @@
+{
+  "format": 1,
+  "id": "discord",
+  "name": "Discord",
+  "info": "Sends and reads the messages of a Discord server with a bot.\n\nCopy the token from the page of the bot in the Discord developer portal, then invite the bot to the server. To copy the id of a channel, a server or a user, turn on the developer mode of the Discord app.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/discord/discord-api-spec/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json",
+      "license": "MIT"
+    },
+    {
+      "url": "https://docs.discord.com/developers/reference",
+      "license": "Discord Developer Terms of Service, https://support-dev.discord.com/hc/en-us/articles/8562894815383"
+    }
+  ],
+  "hosts": ["discord.com"],
+  "baseUrl": "https://discord.com/api/v10",
+  "color": "#b9bdf5",
+  "icon": "comment.svg",
+  "logins": [{"type": "header", "label": "Bot token", "values": {"Authorization": "Bot {token}"}}],
+  "errors": {"message": "message", "retryAfter": "retry_after"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages",
+      "info": "Give a text, or embeds.",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "content", "label": "Text", "in": "body"},
+        {"name": "embeds", "label": "Embeds", "in": "body", "type": "json", "placeholder": "[{\"title\":\"Hello\"}]"},
+        {"name": "message_reference_message_id", "label": "Reply to message", "in": "body", "key": "message_reference.message_id"},
+        {"name": "tts", "label": "Read aloud", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "file.send",
+      "name": "Send a file",
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "file", "label": "File", "in": "body", "key": "files[0]", "type": "file", "required": true},
+        {"name": "filename", "label": "File name", "in": "filename", "placeholder": "photo.png"},
+        {"name": "content", "label": "Text", "in": "body"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages",
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages",
+      "info": "The newest message is the first one.",
+      "fields": [{"name": "channel_id", "label": "Channel id", "in": "path", "required": true}],
+      "pagination": {"next": {"last": {"param": "before", "path": "id"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "message.update",
+      "name": "Change a message",
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "content", "label": "Text", "in": "body"},
+        {"name": "embeds", "label": "Embeds", "in": "body", "type": "json", "placeholder": "[{\"title\":\"Hello\"}]"}
+      ]
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "reaction.add",
+      "name": "Add a reaction",
+      "method": "PUT",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me",
+      "info": "The emoji is the character, or `name:id` for an emoji of the server.",
+      "fields": [
+        {"name": "channel_id", "label": "Channel id", "in": "path", "required": true},
+        {"name": "message_id", "label": "Message id", "in": "path", "required": true},
+        {"name": "emoji_name", "label": "Emoji", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "channel.get",
+      "name": "Get a channel",
+      "method": "GET",
+      "path": "/channels/{channel_id}",
+      "fields": [{"name": "channel_id", "label": "Channel id", "in": "path", "required": true}]
+    },
+    {
+      "id": "channel.list",
+      "name": "List the channels",
+      "method": "GET",
+      "path": "/guilds/{guild_id}/channels",
+      "fields": [{"name": "guild_id", "label": "Server id", "in": "path", "required": true}]
+    },
+    {
+      "id": "channel.create",
+      "name": "Create a channel",
+      "method": "POST",
+      "path": "/guilds/{guild_id}/channels",
+      "fields": [
+        {"name": "guild_id", "label": "Server id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "topic", "label": "Topic", "in": "body"},
+        {"name": "parent_id", "label": "Category id", "in": "body"}
+      ]
+    },
+    {
+      "id": "direct.open",
+      "name": "Open a direct channel",
+      "method": "POST",
+      "path": "/users/@me/channels",
+      "info": "The `id` of the result is the channel for the messages to this user.",
+      "fields": [{"name": "recipient_id", "label": "User id", "in": "body", "required": true}]
+    },
+    {
+      "id": "member.list",
+      "name": "List the members",
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members",
+      "info": "The bot needs the \"Server Members\" intent.",
+      "fields": [{"name": "guild_id", "label": "Server id", "in": "path", "required": true}],
+      "pagination": {"next": {"last": {"param": "after", "path": "user.id"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "role.add",
+      "name": "Give a role to a member",
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "fields": [
+        {"name": "guild_id", "label": "Server id", "in": "path", "required": true},
+        {"name": "user_id", "label": "User id", "in": "path", "required": true},
+        {"name": "role_id", "label": "Role id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "role.remove",
+      "name": "Remove a role from a member",
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "fields": [
+        {"name": "guild_id", "label": "Server id", "in": "path", "required": true},
+        {"name": "user_id", "label": "User id", "in": "path", "required": true},
+        {"name": "role_id", "label": "Role id", "in": "path", "required": true}
+      ]
+    }
+  ]
+}

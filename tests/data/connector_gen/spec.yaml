@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info: {title: Shelf, version: "2.1"}
+servers:
+  - url: https://api.example.com/v1
+paths:
+  /shelves/{shelf-id}/books:
+    parameters:
+      - {name: shelf-id, in: path, required: true, schema: {type: string}}
+    get:
+      summary: List the books
+      parameters:
+        - {name: state, in: query, schema: {type: string, enum: [new, "on"]}}
+        - {name: tags, in: query, schema: {type: array, items: {type: string}}}
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: per_page, in: query, schema: {type: integer, maximum: 50}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: {type: object, properties: {books: {type: array, items: {$ref: "#/components/schemas/Book"}}}}
+                  more: {type: boolean}
+    post:
+      summary: Add a book
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/Book"
+                - {type: object, required: [title], properties: {copies: {type: integer, nullable: true}}}
+      responses: {"201": {description: made}}
+  /covers:
+    put:
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {type: object, required: [image], properties: {image: {type: string, format: binary}, size: {type: integer}}}
+      responses: {"204": {description: ok}}
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        title: {type: string}
+        lent: {type: boolean}
+        author: {type: object, required: [name], properties: {name: {type: string}, born: {type: string}}}
+        labels: {type: array, items: {type: string}}
+        parent: {$ref: "#/components/schemas/Book"}

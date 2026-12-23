@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "id": "confluence",
+  "name": "Confluence",
+  "info": "Works with the pages, the spaces and the comments of Confluence Cloud.\n\nMake an API token in the security settings of your Atlassian account. The site is the first part of the address: `acme` for `acme.atlassian.net`.",
+  "source": [
+    {
+      "url": "https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    }
+  ],
+  "hosts": ["{site}.atlassian.net"],
+  "baseUrl": "https://{site}.atlassian.net/wiki/api/v2",
+  "settings": [{"name": "site", "label": "Site", "placeholder": "acme"}],
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [{"type": "basic", "label": "Email and API token", "userLabel": "Email"}],
+  "errors": {"message": "errors.0.title"},
+  "operations": [
+    {
+      "id": "page.create",
+      "name": "Create a page",
+      "method": "POST",
+      "path": "/pages",
+      "info": "The text is in the Confluence storage format, which is a form of HTML.",
+      "fields": [
+        {"name": "spaceId", "label": "Space id", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "body_value", "label": "Text", "in": "body", "key": "body.value", "required": true, "placeholder": "<p>Hello</p>"},
+        {"name": "parentId", "label": "Parent page id", "in": "body"},
+        {"name": "status", "label": "State", "in": "body", "options": ["current", "draft"]}
+      ],
+      "body": {"body": {"representation": "storage"}}
+    },
+    {
+      "id": "page.get",
+      "name": "Get a page",
+      "method": "GET",
+      "path": "/pages/{id}",
+      "fields": [
+        {"name": "id", "label": "Page id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "body_format",
+          "label": "Format of the text",
+          "in": "query",
+          "key": "body-format",
+          "options": ["storage", "atlas_doc_format", "view", "export_view", "anonymous_export_view", "styled_view", "editor"]
+        },
+        {"name": "version", "label": "Version", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "page.update",
+      "name": "Update a page",
+      "method": "PUT",
+      "path": "/pages/{id}",
+      "info": "The version is the current version of the page plus one.",
+      "fields": [
+        {"name": "id", "label": "Page id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "body_value", "label": "Text", "in": "body", "key": "body.value", "required": true, "placeholder": "<p>Hello</p>"},
+        {
+          "name": "version_number",
+          "label": "Version",
+          "in": "body",
+          "key": "version.number",
+          "type": "number",
+          "required": true,
+          "placeholder": "2"
+        },
+        {"name": "version_message", "label": "Message about the change", "in": "body", "key": "version.message"},
+        {"name": "status", "label": "State", "in": "body", "required": true, "options": ["current", "draft"]}
+      ],
+      "body": {"body": {"representation": "storage"}}
+    },
+    {
+      "id": "page.delete",
+      "name": "Delete a page",
+      "method": "DELETE",
+      "path": "/pages/{id}",
+      "fields": [{"name": "id", "label": "Page id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "page.list",
+      "name": "List the pages",
+      "method": "GET",
+      "path": "/pages",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "query"},
+        {"name": "space_id", "label": "Space ids", "in": "query", "key": "space-id", "placeholder": "1,2"},
+        {"name": "status", "label": "States", "in": "query", "placeholder": "current,archived"},
+        {
+          "name": "body_format",
+          "label": "Format of the text",
+          "in": "query",
+          "key": "body-format",
+          "options": ["storage", "atlas_doc_format"]
+        },
+        {
+          "name": "sort",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["id", "-id", "created-date", "-created-date", "modified-date", "-modified-date", "title", "-title"]
+        }
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "_links.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "space.list",
+      "name": "List the spaces",
+      "method": "GET",
+      "path": "/spaces",
+      "fields": [
+        {"name": "keys", "label": "Keys", "in": "query", "placeholder": "ABC,DEF"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "query",
+          "options": ["global", "collaboration", "knowledge_base", "personal", "system", "onboarding", "xflow_sample_space"]
+        },
+        {"name": "status", "label": "State", "in": "query", "options": ["current", "archived", "trashed"]}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "_links.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "space.pages",
+      "name": "List the pages of a space",
+      "method": "GET",
+      "path": "/spaces/{id}/pages",
+      "fields": [
+        {"name": "id", "label": "Space id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "query"},
+        {"name": "depth", "label": "Depth", "in": "query", "options": ["all", "root"]},
+        {
+          "name": "body_format",
+          "label": "Format of the text",
+          "in": "query",
+          "key": "body-format",
+          "options": ["storage", "atlas_doc_format"]
+        }
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "_links.next"}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on a page",
+      "method": "POST",
+      "path": "/footer-comments",
+      "fields": [
+        {"name": "pageId", "label": "Page id", "in": "body", "required": true},
+        {"name": "body_value", "label": "Text", "in": "body", "key": "body.value", "required": true, "placeholder": "<p>Hello</p>"},
+        {"name": "parentCommentId", "label": "Answer to the comment", "in": "body"}
+      ],
+      "body": {"body": {"representation": "storage"}}
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a page",
+      "method": "GET",
+      "path": "/pages/{id}/footer-comments",
+      "fields": [
+        {"name": "id", "label": "Page id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "body_format",
+          "label": "Format of the text",
+          "in": "query",
+          "key": "body-format",
+          "options": ["storage", "atlas_doc_format"]
+        }
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "_links.next"}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

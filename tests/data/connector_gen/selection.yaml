@@ -1,0 +1,28 @@
+id: shelf
+name: Shelf
+spec: {url: "https://example.com/openapi.yaml", license: MIT}
+hosts: [api.example.com]
+baseUrl: https://api.example.com/v1
+logins:
+  - {type: bearer, label: Token}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 50, more: more}
+operations:
+  - book.list: GET /shelves/{shelf-id}/books
+    name: List the books
+    fields: {shelf-id: Shelf, state: State, tags: "Tags (a,b)"}
+    list: data.books
+  - book.create: POST /shelves/{shelf-id}/books
+    name: Add a book
+    info: The title is the only required value.
+    fields: {shelf-id: Shelf, title: Title, author.name: Author, labels: 'Labels (["a"])', copies: Copies, lent: Lent}
+  - cover.put: PUT /covers
+    name: Send a cover
+    fields: {image: Image, filename: "File name @filename (a.png)", size: Size}
+triggers:
+  - id: book.added
+    name: New book (polling)
+    fields: [{name: shelf, label: Shelf, required: true}]
+    poll:
+      request: {method: GET, path: "/shelves/{shelf}/books", query: {state: new}, result: data.books}
+      interval: 60
+      cursor: {time: {path: created, id: [id], overlap: 60}}

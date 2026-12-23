@@ -208,6 +208,7 @@ dependencies = [
     { name = "pytest-it" },
     { name = "pytest-json-report" },
     { name = "pytest-timeout" },
+    { name = "pyyaml" },
     { name = "tomlkit" },
     { name = "websockets" },
 ]
@@ -222,6 +223,7 @@ requires-dist = [
     { name = "pytest-it", specifier = "==0.1.5" },
     { name = "pytest-json-report", specifier = "==1.5.0" },
     { name = "pytest-timeout", specifier = "==2.4.0" },
+    { name = "pyyaml", specifier = "==6.0.4" },
     { name = "tomlkit", specifier = "==0.13.3" },
     { name = "websockets", specifier = "==15.0.1" },
 ]

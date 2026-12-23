@@ -1,0 +1,139 @@
+{
+  "format": 1,
+  "id": "digitalocean",
+  "name": "DigitalOcean",
+  "info": "Works with the Droplets, the domains and the apps of DigitalOcean.\n\nSome of these operations cost money or delete data. Make a personal access token with only the scopes that you need.",
+  "source": [
+    {"url": "https://api-engineering.nyc3.cdn.digitaloceanspaces.com/spec-ci/DigitalOcean-public.v2.yaml", "license": "Apache-2.0"},
+    {
+      "url": "https://docs.digitalocean.com/reference/api/",
+      "license": "DigitalOcean Terms of Service, https://www.digitalocean.com/legal/terms-of-service-agreement"
+    }
+  ],
+  "hosts": ["api.digitalocean.com"],
+  "baseUrl": "https://api.digitalocean.com",
+  "color": "#a9c8f5",
+  "icon": "white-globe.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "droplet.list",
+      "name": "List the Droplets",
+      "method": "GET",
+      "path": "/v2/droplets",
+      "fields": [{"name": "tag_name", "label": "Tag", "in": "query"}, {"name": "name", "label": "Name", "in": "query"}],
+      "result": "droplets",
+      "pagination": {"next": {"url": "links.pages.next"}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "droplet.get",
+      "name": "Get a Droplet",
+      "method": "GET",
+      "path": "/v2/droplets/{droplet_id}",
+      "fields": [{"name": "droplet_id", "label": "Droplet id", "in": "path", "type": "number", "required": true}],
+      "result": "droplet"
+    },
+    {
+      "id": "droplet.create",
+      "name": "Create a Droplet",
+      "method": "POST",
+      "path": "/v2/droplets",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "region", "label": "Region", "in": "body", "placeholder": "fra1"},
+        {"name": "size", "label": "Size", "in": "body", "required": true, "placeholder": "s-1vcpu-1gb"},
+        {"name": "image", "label": "Image", "in": "body", "required": true, "placeholder": "ubuntu-24-04-x64"},
+        {"name": "ssh_keys", "label": "SSH keys", "in": "body", "type": "json", "placeholder": "[289794]"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"},
+        {"name": "user_data", "label": "User data", "in": "body"},
+        {"name": "monitoring", "label": "Monitoring", "in": "body", "type": "boolean"},
+        {"name": "backups", "label": "Backups", "in": "body", "type": "boolean"},
+        {"name": "ipv6", "label": "IPv6", "in": "body", "type": "boolean"}
+      ],
+      "result": "droplet"
+    },
+    {
+      "id": "droplet.delete",
+      "name": "Delete a Droplet",
+      "method": "DELETE",
+      "path": "/v2/droplets/{droplet_id}",
+      "fields": [{"name": "droplet_id", "label": "Droplet id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "droplet.action",
+      "name": "Start, stop or restart a Droplet",
+      "method": "POST",
+      "path": "/v2/droplets/{droplet_id}/actions",
+      "fields": [
+        {"name": "droplet_id", "label": "Droplet id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "type",
+          "label": "Action",
+          "in": "body",
+          "required": true,
+          "options": ["power_on", "shutdown", "power_off", "reboot", "power_cycle"]
+        }
+      ],
+      "result": "action"
+    },
+    {
+      "id": "record.list",
+      "name": "List the records of a domain",
+      "method": "GET",
+      "path": "/v2/domains/{domain_name}/records",
+      "fields": [
+        {"name": "domain_name", "label": "Domain", "in": "path", "required": true},
+        {"name": "name", "label": "Full name", "in": "query", "placeholder": "www.example.com"},
+        {"name": "type", "label": "Type", "in": "query", "options": ["A", "AAAA", "CAA", "CNAME", "MX", "NS", "SOA", "SRV", "TXT"]}
+      ],
+      "result": "domain_records",
+      "pagination": {"next": {"url": "links.pages.next"}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "record.create",
+      "name": "Create a record of a domain",
+      "method": "POST",
+      "path": "/v2/domains/{domain_name}/records",
+      "fields": [
+        {"name": "domain_name", "label": "Domain", "in": "path", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "placeholder": "A"},
+        {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www"},
+        {"name": "data", "label": "Value", "in": "body", "required": true, "placeholder": "203.0.113.7"},
+        {"name": "ttl", "label": "TTL in seconds", "in": "body", "type": "number"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"}
+      ],
+      "result": "domain_record"
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record of a domain",
+      "method": "DELETE",
+      "path": "/v2/domains/{domain_name}/records/{domain_record_id}",
+      "fields": [
+        {"name": "domain_name", "label": "Domain", "in": "path", "required": true},
+        {"name": "domain_record_id", "label": "Record id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "app.list",
+      "name": "List the apps",
+      "method": "GET",
+      "path": "/v2/apps",
+      "fields": [],
+      "result": "apps",
+      "pagination": {"next": {"url": "links.pages.next"}, "sizeParam": "per_page", "maxSize": 200}
+    },
+    {
+      "id": "app.deploy",
+      "name": "Deploy an app",
+      "method": "POST",
+      "path": "/v2/apps/{app_id}/deployments",
+      "fields": [
+        {"name": "app_id", "label": "App id", "in": "path", "required": true},
+        {"name": "force_build", "label": "Build again", "in": "body", "type": "boolean"}
+      ],
+      "result": "deployment"
+    }
+  ]
+}

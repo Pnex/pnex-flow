@@ -1,0 +1,214 @@
+//! The Manifests of the catalog (`connectors/`) against the mock server. `scripts/connector_gen.py`
+//! makes the cases from the specification of the service: they say what each request must be.
+
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
+
+use serde_json::{Map, Value, json};
+
+use super::Manifest;
+use super::manifest::{Login, Next, ResponseType, insert};
+use super::tests::{Call, Mock, engine_with, flows, run};
+
+fn catalog() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../connectors")
+}
+
+/// The id, the Manifest and the cases of each Connector of the catalog.
+pub(super) fn connectors() -> Vec<(String, String, Vec<Value>)> {
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(catalog()).unwrap().map(|e| e.unwrap().path()).collect();
+    paths.retain(|path| path.extension().is_some_and(|e| e == "json"));
+    paths.sort();
+    let read = |path: PathBuf| std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    paths
+        .into_iter()
+        .map(|path| {
+            let id = path.file_stem().unwrap().to_str().unwrap().to_owned();
+            let cases = serde_json::from_str(&read(catalog().join(format!("cases/{id}.json")))).unwrap();
+            (id, read(path), cases)
+        })
+        .collect()
+}
+
+/// The settings of an Account of `manifest` on the mock server.
+pub(super) fn settings(manifest: &Manifest, server: &str) -> Value {
+    let value = |s: &super::manifest::Setting| match s.options.first() {
+        _ if s.server => server.to_owned(),
+        Some(option) => option.clone(),
+        // As in the cases: the place without its braces.
+        None => s.name.clone(),
+    };
+    manifest.settings.iter().map(|s| (s.name.clone(), Value::String(value(s)))).collect::<Map<_, _>>().into()
+}
+
+/// What the request must have for the login: the credentials, and only at their place.
+fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, what: &str) {
+    let fill = |text: &str| text.replace("{token}", "SECRET-1").replace("{user}", "USER-1");
+    let header = |name: &str| call.headers.get(name).map_or("", |v| v.to_str().unwrap()).to_owned();
+    match login {
+        Login::Path { .. } => assert_eq!(header("authorization"), "", "{what}"),
+        Login::Header(placed) => {
+            placed.values.iter().for_each(|(name, value)| assert_eq!(header(name), fill(value), "{what}"));
+        }
+        Login::Query(placed) => {
+            for (name, value) in &placed.values {
+                assert_eq!(query.pop_if(|q| q.0 == *name).map(|q| q.1), Some(fill(value)), "{what}");
+            }
+        }
+        Login::Basic(basic) => {
+            use base64::Engine as _;
+            let pair = format!("{}:{}", fill(&basic.user), fill(&basic.password));
+            let pair = base64::engine::general_purpose::STANDARD.encode(pair);
+            assert_eq!(header("authorization"), format!("Basic {pair}"), "{what}");
+        }
+        Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
+            assert_eq!(header("authorization"), "Bearer SECRET-1", "{what}");
+        }
+    }
+}
+
+fn strings(value: &Value) -> Vec<(String, String)> {
+    serde_json::from_value(value.clone()).unwrap_or_default()
+}
+
+/// The parts of a `multipart/form-data` body: the name, the name of the file and the text.
+fn parts(call: &Call) -> Vec<(String, Option<String>, String)> {
+    let kind = call.headers["content-type"].to_str().unwrap();
+    let boundary = kind.strip_prefix("multipart/form-data; boundary=").unwrap();
+    let quoted = |head: &str, name: &str| {
+        let text = head.split(&format!("; {name}=\"")).nth(1)?;
+        Some(text.split('"').next().unwrap().to_owned())
+    };
+    let inner = call.body.strip_suffix(&format!("--{boundary}--\r\n")).unwrap();
+    let line = format!("--{boundary}\r\n");
+    inner
+        .split(&line)
+        .skip(1)
+        .map(|part| {
+            let (head, text) = part.split_once("\r\n\r\n").unwrap();
+            (quoted(head, "name").unwrap(), quoted(head, "filename"), text.strip_suffix("\r\n").unwrap().to_owned())
+        })
+        .collect()
+}
+
+/// A response in the shape that the Manifest declares, with one element or none for a list.
+fn response(manifest: &Manifest, id: &str, element: Option<Value>) -> Value {
+    let operation = manifest.operation(id).unwrap();
+    let mut out = match (&operation.result, &operation.pagination) {
+        (None, Some(_)) => return element.into_iter().collect(),
+        (Some(path), Some(_)) => object(path, element.into_iter().collect()),
+        (Some(path), None) => object(path, json!({"id": 1})),
+        (None, None) => json!({"id": 1}),
+    };
+    if let Some(flag) = &manifest.errors.flag {
+        insert(out.as_object_mut().unwrap(), flag, json!(true));
+    }
+    out
+}
+
+fn object(path: &str, value: Value) -> Value {
+    let mut out = Map::new();
+    insert(&mut out, path, value);
+    out.into()
+}
+
+#[tokio::test]
+async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() {
+    let mock = Mock::start().await;
+    let ids: Vec<String> = connectors().into_iter().map(|c| c.0).collect();
+    assert!(!ids.is_empty());
+    for (id, text, cases) in connectors() {
+        let original = Manifest::parse(&text).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(original.id, id, "the file name is the id");
+        assert!(!Manifest::builtins().any(|m| m.id == id), "{id} is also in the binary");
+        let names: HashSet<&str> = cases.iter().map(|c| c["operation"].as_str().unwrap()).collect();
+        let wanted: HashSet<&str> = original.operations.iter().map(|o| o.id.as_str()).collect();
+        assert_eq!(names, wanted, "{id}: each Operation has a test");
+
+        for case in &cases {
+            let operation = case["operation"].as_str().unwrap();
+            let what = format!("{id} {operation}");
+            let manifest = mock.redirect(&text);
+            let shape = manifest.operation(operation).unwrap().clone();
+            let login = manifest.logins[0].clone();
+            let is_list = shape.pagination.is_some();
+
+            // The element has what the pagination can read.
+            let mut element = json!({"id": 1});
+            if let Some(Next::Last { path, .. }) = shape.pagination.as_ref().map(|p| &p.next) {
+                element = object(path, json!("L"));
+            }
+            let mut reply = response(&manifest, operation, Some(element.clone()));
+            mock.calls().clear();
+            let credentials = match &login {
+                Login::Oauth2(_) => json!({"accessToken": "SECRET-1"}),
+                Login::Client(_) => {
+                    mock.reply(200, vec![], json!({"access_token": "SECRET-1", "expires_in": 3600}));
+                    json!({"clientId": "ID", "clientSecret": "SECRET-2"})
+                }
+                _ => json!({"token": "SECRET-1", "user": "USER-1"}),
+            };
+            if shape.response != ResponseType::Json {
+                reply = json!("text");
+            }
+            mock.reply(200, vec![], reply.clone());
+            let extra = if is_list { json!({"limit": "1"}) } else { json!({}) };
+            let mut nodes = flows(&id, operation, case["fields"].clone(), extra);
+            nodes[1]["settings"] = settings(&manifest, &mock.url(""));
+            nodes[1]["auth"] = json!(login.kind());
+            let engine = engine_with(manifest, nodes, credentials).unwrap_or_else(|e| panic!("{what}: {e:#}"));
+            let payload = run(&engine, json!({"payload": 0})).await.unwrap_or_else(|e| panic!("{what}: {e}"));
+            if is_list {
+                assert_eq!(payload, json!([element]), "{what}");
+            }
+
+            let mut calls = mock.calls();
+            if matches!(login, Login::Client(_)) {
+                assert!(calls.remove(0).body.contains("client_credentials"), "{what}");
+            }
+            assert_eq!(calls.len(), 1, "{what}");
+            let call = &calls[0];
+            assert_eq!(call.method, case["method"].as_str().unwrap(), "{what}");
+            let url = url::Url::parse(&mock.url(&call.target)).unwrap();
+            assert_eq!(url.path(), case["path"].as_str().unwrap(), "{what}");
+            let mut query: Vec<(String, String)> = url.query_pairs().into_owned().collect();
+            check_login(&login, call, &mut query, &what);
+            let sorted = |mut list: Vec<(String, String)>| {
+                list.sort();
+                list
+            };
+            assert_eq!(sorted(query), sorted(strings(&case["query"])), "{what}");
+            let wanted: HashMap<String, String> =
+                serde_json::from_value(case.get("headers").cloned().unwrap_or(json!({}))).unwrap();
+            for (name, value) in wanted {
+                let sent = call.headers[name.to_ascii_lowercase()].to_str().unwrap();
+                // A JSON header has only ASCII characters.
+                let same =
+                    sent == value || serde_json::from_str::<Value>(sent).ok() == serde_json::from_str(&value).ok();
+                assert!(same && sent.is_ascii(), "{what}: {name}: {sent}");
+            }
+
+            let kind = call.headers.get("content-type").map_or("", |v| v.to_str().unwrap());
+            if let Some(body) = case.get("body") {
+                assert_eq!((kind, &call.json()), ("application/json", body), "{what}");
+            } else if let Some(form) = case.get("form") {
+                let sent = url::form_urlencoded::parse(call.body.as_bytes()).into_owned().collect();
+                assert_eq!(
+                    (kind, sorted(sent)),
+                    ("application/x-www-form-urlencoded", sorted(strings(form))),
+                    "{what}"
+                );
+            } else if let Some(wanted) = case.get("parts") {
+                let wanted: Vec<(String, Option<String>, String)> = serde_json::from_value(wanted.clone()).unwrap();
+                assert_eq!(parts(call), wanted, "{what}");
+            } else if let Some(content) = case.get("content") {
+                match content {
+                    Value::String(text) => assert_eq!((kind, &call.body), ("application/octet-stream", text), "{what}"),
+                    json => assert_eq!((kind, &call.json()), ("application/json", json), "{what}"),
+                }
+            } else {
+                assert_eq!((kind, call.body.as_str()), ("", ""), "{what}");
+            }
+        }
+    }
+}

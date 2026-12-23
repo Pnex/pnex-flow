@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "circleci",
+  "name": "CircleCI",
+  "info": "Works with the pipelines and the workflows of CircleCI.\n\nA project is `gh/owner/repository`, or the text that the project settings give. Make a personal API token in the user settings.",
+  "source": [
+    {"url": "https://circleci.com/api/v2/openapi.json", "license": "MIT"},
+    {"url": "https://circleci.com/docs/guides/toolkit/api-developers-guide/", "license": "CC BY-NC-SA 4.0"}
+  ],
+  "hosts": ["circleci.com"],
+  "baseUrl": "https://circleci.com/api/v2",
+  "color": "#b7d7c4",
+  "icon": "cog.svg",
+  "logins": [{"type": "header", "label": "Personal API token", "values": {"Circle-Token": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "pipeline.run",
+      "name": "Run a pipeline",
+      "method": "POST",
+      "path": "/project/{project}/pipeline",
+      "info": "Give a branch or a tag, not the two.",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true, "placeholder": "gh/owner/repository", "slashes": true},
+        {"name": "branch", "label": "Branch", "in": "body"},
+        {"name": "tag", "label": "Tag", "in": "body"},
+        {"name": "parameters", "label": "Parameters", "in": "body", "type": "json", "placeholder": "{\"deploy\":true}"}
+      ]
+    },
+    {
+      "id": "pipeline.get",
+      "name": "Get a pipeline",
+      "method": "GET",
+      "path": "/pipeline/{pipeline_id}",
+      "fields": [{"name": "pipeline_id", "label": "Pipeline id", "in": "path", "required": true}]
+    },
+    {
+      "id": "pipeline.list",
+      "name": "List the pipelines of a project",
+      "method": "GET",
+      "path": "/project/{project}/pipeline",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true, "placeholder": "gh/owner/repository", "slashes": true},
+        {"name": "branch", "label": "Branch", "in": "query"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "page-token", "path": "next_page_token"}}}
+    },
+    {
+      "id": "pipeline.workflows",
+      "name": "List the workflows of a pipeline",
+      "method": "GET",
+      "path": "/pipeline/{pipeline_id}/workflow",
+      "fields": [{"name": "pipeline_id", "label": "Pipeline id", "in": "path", "required": true}],
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "page-token", "path": "next_page_token"}}}
+    },
+    {
+      "id": "workflow.get",
+      "name": "Get a workflow",
+      "method": "GET",
+      "path": "/workflow/{id}",
+      "fields": [{"name": "id", "label": "Workflow id", "in": "path", "required": true}]
+    },
+    {
+      "id": "workflow.jobs",
+      "name": "List the jobs of a workflow",
+      "method": "GET",
+      "path": "/workflow/{id}/job",
+      "fields": [{"name": "id", "label": "Workflow id", "in": "path", "required": true}],
+      "result": "items"
+    },
+    {
+      "id": "workflow.cancel",
+      "name": "Cancel a workflow",
+      "method": "POST",
+      "path": "/workflow/{id}/cancel",
+      "fields": [{"name": "id", "label": "Workflow id", "in": "path", "required": true}]
+    },
+    {
+      "id": "workflow.rerun",
+      "name": "Run a workflow again",
+      "method": "POST",
+      "path": "/workflow/{id}/rerun",
+      "fields": [
+        {"name": "id", "label": "Workflow id", "in": "path", "required": true},
+        {"name": "from_failed", "label": "Only the failed jobs", "in": "body", "type": "boolean"}
+      ]
+    }
+  ]
+}

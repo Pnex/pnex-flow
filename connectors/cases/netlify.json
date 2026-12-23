@@ -1,0 +1,49 @@
+[
+  {
+    "operation": "site.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "filter": {"type": "str", "value": "all"}},
+    "method": "GET",
+    "path": "/api/v1/sites",
+    "query": [["name", "name é&1"], ["filter", "all"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "site.get",
+    "fields": {"site_id": {"type": "str", "value": "site_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/sites/site_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "deploy.list",
+    "fields": {
+      "site_id": {"type": "str", "value": "site_id é&1"},
+      "state": {"type": "str", "value": "new"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "production": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/sites/site_id%20%C3%A9%261/deploys",
+    "query": [["state", "new"], ["branch", "branch é&1"], ["production", "true"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "deploy.get",
+    "fields": {"deploy_id": {"type": "str", "value": "deploy_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/deploys/deploy_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "form.list",
+    "fields": {"site_id": {"type": "str", "value": "site_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/sites/site_id%20%C3%A9%261/forms",
+    "query": []
+  },
+  {
+    "operation": "submission.list",
+    "fields": {"form_id": {"type": "str", "value": "form_id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/forms/form_id%20%C3%A9%261/submissions",
+    "query": [["per_page", "1"], ["page", "1"]]
+  }
+]

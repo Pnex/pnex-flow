@@ -1,0 +1,391 @@
+{
+  "format": 1,
+  "id": "gitlab",
+  "name": "GitLab",
+  "info": "Works with the projects, the issues, the merge requests and the pipelines of GitLab.com or of your own GitLab server.\n\nA project is its number, or its full path, for example `group/project`.",
+  "source": [
+    {
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/raw/d2a866305776325dabfd96c6622853f61cea0f09/doc/api/openapi/openapi_v3.yaml",
+      "license": "CC BY-SA 4.0"
+    },
+    {"url": "https://docs.gitlab.com/api/rest/authentication/", "license": "CC BY-SA 4.0"},
+    {"url": "https://docs.gitlab.com/api/rest/", "license": "CC BY-SA 4.0"},
+    {"url": "https://docs.gitlab.com/user/project/integrations/webhooks/", "license": "CC BY-SA 4.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v4",
+  "settings": [{"name": "server", "label": "Server", "default": "https://gitlab.com", "server": true}],
+  "color": "#f7c6a3",
+  "icon": "bridge.svg",
+  "logins": [
+    {"type": "header", "label": "Access token", "values": {"PRIVATE-TOKEN": "{token}"}},
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "{server}/oauth/authorize",
+      "tokenUrl": "{server}/oauth/token",
+      "scopes": ["api"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/projects/{project}/issues",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"bug\"]"},
+        {"name": "assignee_ids", "label": "Assignee ids", "in": "body", "type": "json", "placeholder": "[42]"},
+        {"name": "due_date", "label": "Due date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "confidential", "label": "Confidential", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/projects/{project}/issues/{issue_iid}",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "issue_iid", "label": "Issue number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "PUT",
+      "path": "/projects/{project}/issues/{issue_iid}",
+      "info": "`labels` and `assignee_ids` replace the lists of the issue.",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "issue_iid", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "state_event", "label": "Change the state", "in": "body", "options": ["close", "reopen"]},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"bug\"]"},
+        {"name": "assignee_ids", "label": "Assignee ids", "in": "body", "type": "json", "placeholder": "[42]"},
+        {"name": "due_date", "label": "Due date", "in": "body", "placeholder": "2026-01-31"}
+      ]
+    },
+    {
+      "id": "issue.list",
+      "name": "List the issues",
+      "method": "GET",
+      "path": "/projects/{project}/issues",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["opened", "closed", "all"]},
+        {"name": "labels", "label": "Labels", "in": "query", "placeholder": "bug,urgent"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "assignee_username", "label": "Assignee", "in": "query"},
+        {"name": "updated_after", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {
+          "name": "order_by",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "created_at",
+            "due_date",
+            "label_priority",
+            "milestone_due",
+            "popularity",
+            "priority",
+            "relative_position",
+            "title",
+            "updated_at",
+            "weight"
+          ]
+        },
+        {"name": "sort", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "note.create",
+      "name": "Comment on an issue",
+      "method": "POST",
+      "path": "/projects/{project}/issues/{issue_iid}/notes",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "issue_iid", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true},
+        {"name": "internal", "label": "Internal", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "note.list",
+      "name": "List the comments of an issue",
+      "method": "GET",
+      "path": "/projects/{project}/issues/{issue_iid}/notes",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "issue_iid", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "activity_filter", "label": "Show", "in": "query", "options": ["all_notes", "only_comments", "only_activity"]},
+        {"name": "sort", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "merge_request.create",
+      "name": "Create a merge request",
+      "method": "POST",
+      "path": "/projects/{project}/merge_requests",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "source_branch", "label": "Source branch", "in": "body", "required": true},
+        {"name": "target_branch", "label": "Target branch", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "reviewer_ids", "label": "Reviewer ids", "in": "body", "type": "json", "placeholder": "[42]"},
+        {"name": "remove_source_branch", "label": "Remove the branch", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "merge_request.get",
+      "name": "Get a merge request",
+      "method": "GET",
+      "path": "/projects/{project}/merge_requests/{merge_request_iid}",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "merge_request_iid", "label": "Number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "merge_request.list",
+      "name": "List the merge requests",
+      "method": "GET",
+      "path": "/projects/{project}/merge_requests",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["opened", "closed", "locked", "merged", "all"]},
+        {"name": "target_branch", "label": "Target branch", "in": "query"},
+        {"name": "labels", "label": "Labels", "in": "query", "placeholder": "bug,urgent"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "updated_after", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "merge_request.merge",
+      "name": "Merge a merge request",
+      "method": "PUT",
+      "path": "/projects/{project}/merge_requests/{merge_request_iid}/merge",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "merge_request_iid", "label": "Number", "in": "path", "type": "number", "required": true},
+        {"name": "squash", "label": "Squash", "in": "body", "type": "boolean"},
+        {"name": "should_remove_source_branch", "label": "Remove the branch", "in": "body", "type": "boolean"},
+        {"name": "auto_merge", "label": "Merge when the checks pass", "in": "body", "type": "boolean"},
+        {"name": "sha", "label": "SHA of the head", "in": "body"}
+      ]
+    },
+    {
+      "id": "project.get",
+      "name": "Get a project",
+      "method": "GET",
+      "path": "/projects/{project}",
+      "fields": [{"name": "project", "label": "Project", "in": "path", "required": true}]
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [
+        {"name": "membership", "label": "Only my projects", "in": "query", "type": "boolean"},
+        {"name": "search", "label": "Search text", "in": "query"},
+        {
+          "name": "order_by",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "id",
+            "name",
+            "path",
+            "created_at",
+            "updated_at",
+            "last_activity_at",
+            "similarity",
+            "star_count",
+            "storage_size",
+            "repository_size",
+            "wiki_size",
+            "packages_size"
+          ]
+        },
+        {"name": "sort", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "pipeline.run",
+      "name": "Run a pipeline",
+      "method": "POST",
+      "path": "/projects/{project}/pipeline",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "ref", "label": "Branch or tag", "in": "body", "required": true},
+        {"name": "variables", "label": "Variables", "in": "body", "type": "json", "placeholder": "[{\"key\":\"A\",\"value\":\"1\"}]"}
+      ]
+    },
+    {
+      "id": "pipeline.get",
+      "name": "Get a pipeline",
+      "method": "GET",
+      "path": "/projects/{project}/pipelines/{pipeline_id}",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "pipeline_id", "label": "Pipeline id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "pipeline.list",
+      "name": "List the pipelines",
+      "method": "GET",
+      "path": "/projects/{project}/pipelines",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "query",
+          "options": [
+            "created",
+            "waiting_for_resource",
+            "preparing",
+            "waiting_for_callback",
+            "pending",
+            "running",
+            "success",
+            "failed",
+            "canceling",
+            "canceled",
+            "skipped",
+            "manual",
+            "scheduled"
+          ]
+        },
+        {"name": "ref", "label": "Branch or tag", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "file.get",
+      "name": "Get a file",
+      "method": "GET",
+      "path": "/projects/{project}/repository/files/{file_path}",
+      "info": "`payload.content` is the content in Base64.",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "file_path", "label": "Path", "in": "path", "required": true, "placeholder": "src/main.rs"},
+        {"name": "ref", "label": "Branch or tag", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "file.create",
+      "name": "Create a file",
+      "method": "POST",
+      "path": "/projects/{project}/repository/files/{file_path}",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "file_path", "label": "Path", "in": "path", "required": true, "placeholder": "src/main.rs"},
+        {"name": "branch", "label": "Branch", "in": "body", "required": true},
+        {"name": "commit_message", "label": "Commit message", "in": "body", "required": true},
+        {"name": "content", "label": "Content", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "file.update",
+      "name": "Update a file",
+      "method": "PUT",
+      "path": "/projects/{project}/repository/files/{file_path}",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "file_path", "label": "Path", "in": "path", "required": true, "placeholder": "src/main.rs"},
+        {"name": "branch", "label": "Branch", "in": "body", "required": true},
+        {"name": "commit_message", "label": "Commit message", "in": "body", "required": true},
+        {"name": "content", "label": "Content", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "release.create",
+      "name": "Create a release",
+      "method": "POST",
+      "path": "/projects/{project}/releases",
+      "fields": [
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "tag_name", "label": "Tag", "in": "body", "required": true, "placeholder": "v1.0.0"},
+        {"name": "name", "label": "Title", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "ref", "label": "Branch or commit of a new tag", "in": "body"}
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "project.event",
+      "name": "Project event",
+      "info": "Makes a webhook in the project. The token must have the role Maintainer or Owner in the project.",
+      "fields": [
+        {"name": "project", "label": "Project", "required": true, "placeholder": "group/project"},
+        {"name": "push_events", "label": "Push", "type": "boolean", "default": true},
+        {"name": "issues_events", "label": "Issues", "type": "boolean"},
+        {"name": "merge_requests_events", "label": "Merge requests", "type": "boolean"},
+        {"name": "note_events", "label": "Comments", "type": "boolean"},
+        {"name": "tag_push_events", "label": "Tags", "type": "boolean"},
+        {"name": "pipeline_events", "label": "Pipelines", "type": "boolean"},
+        {"name": "releases_events", "label": "Releases", "type": "boolean"}
+      ],
+      "webhook": {
+        "verify": {"token": {"header": "X-Gitlab-Token"}},
+        "id": {"header": "Idempotency-Key"},
+        "topic": {"header": "X-Gitlab-Event"},
+        "register": {
+          "find": {
+            "method": "GET",
+            "path": "/projects/{project}/hooks",
+            "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+          },
+          "url": "url",
+          "id": "id",
+          "create": {
+            "method": "POST",
+            "path": "/projects/{project}/hooks",
+            "body": {
+              "url": "{url}",
+              "token": "{secret}",
+              "push_events": "{push_events}",
+              "issues_events": "{issues_events}",
+              "merge_requests_events": "{merge_requests_events}",
+              "note_events": "{note_events}",
+              "tag_push_events": "{tag_push_events}",
+              "pipeline_events": "{pipeline_events}",
+              "releases_events": "{releases_events}"
+            }
+          },
+          "update": {
+            "method": "PUT",
+            "path": "/projects/{project}/hooks/{hook}",
+            "body": {
+              "url": "{url}",
+              "token": "{secret}",
+              "push_events": "{push_events}",
+              "issues_events": "{issues_events}",
+              "merge_requests_events": "{merge_requests_events}",
+              "note_events": "{note_events}",
+              "tag_push_events": "{tag_push_events}",
+              "pipeline_events": "{pipeline_events}",
+              "releases_events": "{releases_events}"
+            }
+          },
+          "remove": {"method": "DELETE", "path": "/projects/{project}/hooks/{hook}"}
+        }
+      }
+    }
+  ]
+}

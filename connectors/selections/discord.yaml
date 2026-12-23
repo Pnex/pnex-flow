@@ -1,0 +1,71 @@
+id: discord
+name: Discord
+info: |-
+  Sends and reads the messages of a Discord server with a bot.
+
+  Copy the token from the page of the bot in the Discord developer portal, then invite the bot to the server. To copy the id of a channel, a server or a user, turn on the developer mode of the Discord app.
+spec:
+  url: https://raw.githubusercontent.com/discord/discord-api-spec/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json
+  license: MIT
+source:
+  - {url: "https://docs.discord.com/developers/reference", license: "Discord Developer Terms of Service, https://support-dev.discord.com/hc/en-us/articles/8562894815383"}
+hosts: [discord.com]
+baseUrl: https://discord.com/api/v10
+color: "#b9bdf5"
+icon: comment.svg
+logins:
+  - {type: header, label: Bot token, values: {Authorization: "Bot {token}"}}
+errors: {message: message, retryAfter: retry_after}
+operations:
+  - message.send: POST /channels/{channel_id}/messages
+    name: Send a message
+    info: Give a text, or embeds.
+    fields: {channel_id: Channel id, content: Text, embeds: 'Embeds ([{"title":"Hello"}])', message_reference.message_id: Reply to message, tts: Read aloud}
+  - file.send: POST /channels/{channel_id}/messages
+    name: Send a file
+    bodyType: multipart
+    fields: {channel_id: Channel id, "files[0]": {label: File, type: file, required: true, in: body, name: file}, filename: "File name @filename (photo.png)", content: Text}
+  - message.get: GET /channels/{channel_id}/messages/{message_id}
+    name: Get a message
+    fields: {channel_id: Channel id, message_id: Message id}
+  - message.list: GET /channels/{channel_id}/messages
+    name: List the messages
+    info: The newest message is the first one.
+    fields: {channel_id: Channel id}
+    list: true
+    pagination: {next: {last: {param: before, path: id}}, sizeParam: limit, maxSize: 100}
+  - message.update: PATCH /channels/{channel_id}/messages/{message_id}
+    name: Change a message
+    fields: {channel_id: Channel id, message_id: Message id, content: Text, embeds: 'Embeds ([{"title":"Hello"}])'}
+  - message.delete: DELETE /channels/{channel_id}/messages/{message_id}
+    name: Delete a message
+    fields: {channel_id: Channel id, message_id: Message id}
+  - reaction.add: PUT /channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me
+    name: Add a reaction
+    info: "The emoji is the character, or `name:id` for an emoji of the server."
+    fields: {channel_id: Channel id, message_id: Message id, emoji_name: Emoji}
+  - channel.get: GET /channels/{channel_id}
+    name: Get a channel
+    fields: {channel_id: Channel id}
+  - channel.list: GET /guilds/{guild_id}/channels
+    name: List the channels
+    fields: {guild_id: Server id}
+  - channel.create: POST /guilds/{guild_id}/channels
+    name: Create a channel
+    fields: {guild_id: Server id, name: Name, topic: Topic, parent_id: Category id}
+  - direct.open: POST /users/@me/channels
+    name: Open a direct channel
+    info: "The `id` of the result is the channel for the messages to this user."
+    fields: {recipient_id: User id*}
+  - member.list: GET /guilds/{guild_id}/members
+    name: List the members
+    info: The bot needs the "Server Members" intent.
+    fields: {guild_id: Server id}
+    list: true
+    pagination: {next: {last: {param: after, path: user.id}}, sizeParam: limit, maxSize: 1000}
+  - role.add: PUT /guilds/{guild_id}/members/{user_id}/roles/{role_id}
+    name: Give a role to a member
+    fields: {guild_id: Server id, user_id: User id, role_id: Role id}
+  - role.remove: DELETE /guilds/{guild_id}/members/{user_id}/roles/{role_id}
+    name: Remove a role from a member
+    fields: {guild_id: Server id, user_id: User id, role_id: Role id}

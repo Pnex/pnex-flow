@@ -14,6 +14,8 @@ use crate::runtime::engine::Engine;
 use crate::runtime::nodes::{MetaNode, NodeFactory, NodeKind};
 
 mod account;
+#[cfg(test)]
+mod catalog_tests;
 mod editor;
 mod executor;
 #[cfg(test)]

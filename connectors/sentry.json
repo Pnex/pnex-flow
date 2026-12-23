@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "sentry",
+  "name": "Sentry",
+  "info": "Works with the issues, the events and the releases of Sentry.\n\nThe organization is the first part of the address in Sentry. Make an organization token or a personal token with the scopes `event:read`, `event:write`, `project:read` and `project:releases`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/d8e95f7f3c95b8aa5f60983f6f2239b71ac529d6/openapi-derefed.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://docs.sentry.io/api/auth/", "license": "FSL-1.1-Apache-2.0"},
+    {"url": "https://docs.sentry.io/api/pagination/", "license": "FSL-1.1-Apache-2.0"}
+  ],
+  "hosts": ["{region}.sentry.io"],
+  "baseUrl": "https://{region}.sentry.io/api/0",
+  "settings": [{"name": "region", "label": "Region", "options": ["us", "de"], "default": "us"}],
+  "color": "#c9b8e8",
+  "icon": "alert.svg",
+  "logins": [{"type": "bearer", "label": "Token"}],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "issue.list",
+      "name": "List the issues",
+      "method": "GET",
+      "path": "/organizations/{organization}/issues/",
+      "info": "Without a search text, Sentry gives the unresolved issues.",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "query", "label": "Search text", "in": "query", "placeholder": "is:unresolved level:error"},
+        {"name": "statsPeriod", "label": "Period", "in": "query", "placeholder": "24h"},
+        {"name": "sort", "label": "Sort by", "in": "query", "options": ["date", "freq", "inbox", "new", "recommended", "trends", "user"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/organizations/{organization}/issues/{issue_id}/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "issue_id", "label": "Issue id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "PUT",
+      "path": "/organizations/{organization}/issues/{issue_id}/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "issue_id", "label": "Issue id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "body",
+          "options": ["resolved", "unresolved", "ignored", "resolvedInNextRelease", "muted"]
+        },
+        {"name": "assignedTo", "label": "Assignee", "in": "body", "placeholder": "user:1, team:2 or an email"},
+        {"name": "priority", "label": "Priority", "in": "body", "options": ["low", "medium", "high"]},
+        {"name": "isBookmarked", "label": "Bookmark", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "issue.events",
+      "name": "List the events of an issue",
+      "method": "GET",
+      "path": "/organizations/{organization}/issues/{issue_id}/events/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "issue_id", "label": "Issue id", "in": "path", "required": true},
+        {"name": "statsPeriod", "label": "Period", "in": "query", "placeholder": "24h"},
+        {"name": "full", "label": "With the stack trace", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"link": true}}
+    },
+    {
+      "id": "event.list",
+      "name": "List the error events of a project",
+      "method": "GET",
+      "path": "/projects/{organization}/{project}/events/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "project", "label": "Project", "in": "path", "required": true},
+        {"name": "statsPeriod", "label": "Period", "in": "query", "placeholder": "24h"},
+        {"name": "full", "label": "With the stack trace", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"link": true}}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/organizations/{organization}/projects/",
+      "fields": [{"name": "organization", "label": "Organization", "in": "path", "required": true}],
+      "pagination": {"next": {"link": true}}
+    },
+    {
+      "id": "release.create",
+      "name": "Create a release",
+      "method": "POST",
+      "path": "/organizations/{organization}/releases/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "version", "label": "Version", "in": "body", "required": true},
+        {"name": "projects", "label": "Projects", "in": "body", "type": "json", "required": true, "placeholder": "[\"web\"]"},
+        {"name": "ref", "label": "Commit", "in": "body"},
+        {"name": "url", "label": "URL", "in": "body"},
+        {"name": "dateReleased", "label": "Date", "in": "body", "placeholder": "2026-01-31T12:00:00Z"}
+      ]
+    },
+    {
+      "id": "release.list",
+      "name": "List the releases",
+      "method": "GET",
+      "path": "/organizations/{organization}/releases/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "query", "label": "Start of the version", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}}
+    },
+    {
+      "id": "deploy.create",
+      "name": "Record a deploy",
+      "method": "POST",
+      "path": "/organizations/{organization}/releases/{version}/deploys/",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true},
+        {"name": "version", "label": "Version", "in": "path", "required": true},
+        {"name": "environment", "label": "Environment", "in": "body", "required": true, "placeholder": "production"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "url", "label": "URL", "in": "body"}
+      ]
+    }
+  ]
+}

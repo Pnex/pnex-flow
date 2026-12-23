@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "id": "shelf",
+  "name": "Shelf",
+  "hosts": ["api.example.com"],
+  "baseUrl": "https://api.example.com/v1",
+  "logins": [{"type": "bearer", "label": "Token"}],
+  "source": [{"url": "https://example.com/openapi.yaml", "license": "MIT"}],
+  "operations": [
+    {
+      "id": "book.list",
+      "name": "List the books",
+      "method": "GET",
+      "path": "/shelves/{shelf_id}/books",
+      "fields": [
+        {"name": "shelf_id", "label": "Shelf", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["new", "on"]},
+        {"name": "tags", "label": "Tags", "in": "query", "placeholder": "a,b"}
+      ],
+      "result": "data.books",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50, "more": "more"}
+    },
+    {
+      "id": "book.create",
+      "name": "Add a book",
+      "method": "POST",
+      "path": "/shelves/{shelf_id}/books",
+      "info": "The title is the only required value.",
+      "fields": [
+        {"name": "shelf_id", "label": "Shelf", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "author_name", "label": "Author", "in": "body", "key": "author.name"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"a\"]"},
+        {"name": "copies", "label": "Copies", "in": "body", "type": "number"},
+        {"name": "lent", "label": "Lent", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "cover.put",
+      "name": "Send a cover",
+      "method": "PUT",
+      "path": "/covers",
+      "fields": [
+        {"name": "image", "label": "Image", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "File name", "in": "filename", "placeholder": "a.png"},
+        {"name": "size", "label": "Size", "in": "body", "type": "number"}
+      ],
+      "bodyType": "multipart"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "book.added",
+      "name": "New book (polling)",
+      "fields": [{"name": "shelf", "label": "Shelf", "required": true}],
+      "poll": {
+        "request": {"method": "GET", "path": "/shelves/{shelf}/books", "query": {"state": "new"}, "result": "data.books"},
+        "interval": 60,
+        "cursor": {"time": {"path": "created", "id": ["id"], "overlap": 60}}
+      }
+    }
+  ]
+}

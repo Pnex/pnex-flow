@@ -16,7 +16,8 @@ PNeX Flow is a flow runtime in Rust, compatible with Node-RED, with the Node-RED
 | `node-plugins/` | statically linked node plug-ins (`pnex-flow-nodes-*`) |
 | `tests/` | pytest port of Node-RED's mocha spec suite |
 | `ui/` | the Dioxus 0.8 App in the pnex-rust style: separate workspace, `stable` toolchain (`docs/architecture/ui.md`) |
-| `scripts/` | build and packaging helpers, spec coverage audit |
+| `scripts/` | build and packaging helpers, spec coverage audit, Connector generator |
+| `connectors/` | the Catalog of Connectors: selections (by hand), Manifests and test cases (generated) |
 | `3rd-party/node-red/` | pinned Node-RED checkout (submodule, v5.0.12), the behaviour reference |
 | `docs/architecture/` | one doc per domain |
 | `docs/journal/` | dated records: audits, decisions, tests |
@@ -72,7 +73,7 @@ The spec coverage report is an **audit of what we support, not a target**. Read 
 1. **A supported node is not done without its spec tests.** Implement it in Rust *and* port the upstream `it()` tests to pytest, then register the pair in `scripts/specs_diff.json`. Start from the `port-node-red-node` skill (`.claude/skills/port-node-red-node/SKILL.md`). Do not port specs of out-of-scope behaviour to lift the numbers.
 2. **Test titles are a contract** (D7). `@pytest.mark.describe` / `@pytest.mark.it` texts must be equal to the upstream `describe()` / `it()` titles, character for character.
 3. **A `skip` means "out of scope", never "not fixed yet".** `specs_diff.py` collects with `-p no:skip`, so the `reason=` string is the only record of the gap. It must name the unsupported feature and why it is out of scope.
-4. **Never edit generated files by hand**: `tests/REDNODES-SPECS-DIFF.md` (use `task specs`) and `Cargo.lock` (let `cargo` update it).
+4. **Never edit generated files by hand**: `tests/REDNODES-SPECS-DIFF.md` (use `task specs`), `connectors/*.json`, `connectors/cases/` and the table of `docs/architecture/connectors-catalog.md` (use `task connectors`), and `Cargo.lock` (let `cargo` update it).
 5. **Run `cargo fmt` before you commit.** Root `rustfmt.toml`: 120 columns, `use_small_heuristics = "Max"`.
 6. **Keep clippy clean.** `cargo clippy -p pnex-flow-core --tests` is a fast local check.
 7. **Commits**: English, present tense, imperative, subject of 72 characters maximum. Do not mix unrelated changes in one commit.
@@ -113,7 +114,7 @@ Change to an existing doc:
 ## Organisation of `docs/`
 
 - `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `performance`, `ui`, `palette`, `streaming`, `databases`, `connectors`, `ai`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
-- Decisions Dn are global and never reused. Next free number: **D47**.
+- Decisions Dn are global and never reused. Next free number: **D51** (D49 and D50 are for lot C6).
 - `docs/journal/`: dated records (`YYYY-MM-DD-topic.md`): audits, decisions, benchmarks, field tests. Do not rewrite them. Add new ones.
 - `roadmap.md` says only what comes next.
 - If a code change changes a behaviour in `docs/`, update the doc in the same commit.

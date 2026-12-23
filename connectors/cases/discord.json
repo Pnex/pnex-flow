@@ -1,0 +1,145 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "embeds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "message_reference_message_id": {"type": "str", "value": "message_reference_message_id é&1"},
+      "tts": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages",
+    "query": [],
+    "body": {
+      "content": "content é&1",
+      "embeds": ["é", {"a": 1}],
+      "message_reference": {"message_id": "message_reference_message_id é&1"},
+      "tts": true
+    }
+  },
+  {
+    "operation": "file.send",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"},
+      "content": {"type": "str", "value": "content é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages",
+    "query": [],
+    "parts": [["files[0]", "filename 1", "file é"], ["content", null, "content é&1"]]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"channel_id": {"type": "str", "value": "channel_id é&1"}, "message_id": {"type": "str", "value": "message_id é&1"}},
+    "method": "GET",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages/message_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "message.list",
+    "fields": {"channel_id": {"type": "str", "value": "channel_id é&1"}},
+    "method": "GET",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "message.update",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "message_id": {"type": "str", "value": "message_id é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "embeds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages/message_id%20%C3%A9%261",
+    "query": [],
+    "body": {"content": "content é&1", "embeds": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"channel_id": {"type": "str", "value": "channel_id é&1"}, "message_id": {"type": "str", "value": "message_id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages/message_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "reaction.add",
+    "fields": {
+      "channel_id": {"type": "str", "value": "channel_id é&1"},
+      "message_id": {"type": "str", "value": "message_id é&1"},
+      "emoji_name": {"type": "str", "value": "emoji_name é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261/messages/message_id%20%C3%A9%261/reactions/emoji_name%20%C3%A9%261/@me",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "channel.get",
+    "fields": {"channel_id": {"type": "str", "value": "channel_id é&1"}},
+    "method": "GET",
+    "path": "/api/v10/channels/channel_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "channel.list",
+    "fields": {"guild_id": {"type": "str", "value": "guild_id é&1"}},
+    "method": "GET",
+    "path": "/api/v10/guilds/guild_id%20%C3%A9%261/channels",
+    "query": []
+  },
+  {
+    "operation": "channel.create",
+    "fields": {
+      "guild_id": {"type": "str", "value": "guild_id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "parent_id": {"type": "str", "value": "parent_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v10/guilds/guild_id%20%C3%A9%261/channels",
+    "query": [],
+    "body": {"name": "name é&1", "topic": "topic é&1", "parent_id": "parent_id é&1"}
+  },
+  {
+    "operation": "direct.open",
+    "fields": {"recipient_id": {"type": "str", "value": "recipient_id é&1"}},
+    "method": "POST",
+    "path": "/api/v10/users/@me/channels",
+    "query": [],
+    "body": {"recipient_id": "recipient_id é&1"}
+  },
+  {
+    "operation": "member.list",
+    "fields": {"guild_id": {"type": "str", "value": "guild_id é&1"}},
+    "method": "GET",
+    "path": "/api/v10/guilds/guild_id%20%C3%A9%261/members",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "role.add",
+    "fields": {
+      "guild_id": {"type": "str", "value": "guild_id é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "role_id": {"type": "str", "value": "role_id é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v10/guilds/guild_id%20%C3%A9%261/members/user_id%20%C3%A9%261/roles/role_id%20%C3%A9%261",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "role.remove",
+    "fields": {
+      "guild_id": {"type": "str", "value": "guild_id é&1"},
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "role_id": {"type": "str", "value": "role_id é&1"}
+    },
+    "method": "DELETE",
+    "path": "/api/v10/guilds/guild_id%20%C3%A9%261/members/user_id%20%C3%A9%261/roles/role_id%20%C3%A9%261",
+    "query": []
+  }
+]

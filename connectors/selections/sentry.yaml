@@ -1,0 +1,57 @@
+id: sentry
+name: Sentry
+info: |-
+  Works with the issues, the events and the releases of Sentry.
+
+  The organization is the first part of the address in Sentry. Make an organization token or a personal token with the scopes `event:read`, `event:write`, `project:read` and `project:releases`.
+spec:
+  url: https://raw.githubusercontent.com/getsentry/sentry-api-schema/d8e95f7f3c95b8aa5f60983f6f2239b71ac529d6/openapi-derefed.json
+  license: Apache-2.0
+source:
+  - {url: "https://docs.sentry.io/api/auth/", license: FSL-1.1-Apache-2.0}
+  - {url: "https://docs.sentry.io/api/pagination/", license: FSL-1.1-Apache-2.0}
+settings:
+  - {name: region, label: Region, options: [us, de], default: us}
+hosts: ["{region}.sentry.io"]
+baseUrl: https://{region}.sentry.io/api/0
+color: "#c9b8e8"
+icon: alert.svg
+logins:
+  - {type: bearer, label: Token}
+errors: {message: detail}
+pagination: {next: {link: true}}
+operations:
+  - issue.list: GET /organizations/{organization_id_or_slug}/issues/
+    name: List the issues
+    info: Without a search text, Sentry gives the unresolved issues.
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, query: "Search text (is:unresolved level:error)", statsPeriod: Period (24h), sort: Sort by}
+    list: true
+    pagination: {next: {link: true}, sizeParam: limit, maxSize: 100}
+  - issue.get: GET /organizations/{organization_id_or_slug}/issues/{issue_id}/
+    name: Get an issue
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, issue_id: Issue id}
+  - issue.update: PUT /organizations/{organization_id_or_slug}/issues/{issue_id}/
+    name: Update an issue
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, issue_id: Issue id, status: State, assignedTo: "Assignee (user:1, team:2 or an email)", priority: Priority, isBookmarked: Bookmark}
+  - issue.events: GET /organizations/{organization_id_or_slug}/issues/{issue_id}/events/
+    name: List the events of an issue
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, issue_id: Issue id, statsPeriod: Period (24h), full: With the stack trace}
+    list: true
+  - event.list: GET /projects/{organization_id_or_slug}/{project_id_or_slug}/events/
+    name: List the error events of a project
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, project_id_or_slug: {label: Project, name: project}, statsPeriod: Period (24h), full: With the stack trace}
+    list: true
+  - project.list: GET /organizations/{organization_id_or_slug}/projects/
+    name: List the projects
+    fields: {organization_id_or_slug: {label: Organization, name: organization}}
+    list: true
+  - release.create: POST /organizations/{organization_id_or_slug}/releases/
+    name: Create a release
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, version: Version, projects: 'Projects (["web"])', ref: Commit, url: URL, dateReleased: Date (2026-01-31T12:00:00Z)}
+  - release.list: GET /organizations/{organization_id_or_slug}/releases/
+    name: List the releases
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, query: Start of the version}
+    list: true
+  - deploy.create: POST /organizations/{organization_id_or_slug}/releases/{version}/deploys/
+    name: Record a deploy
+    fields: {organization_id_or_slug: {label: Organization, name: organization}, version: Version, environment: Environment (production), name: Name, url: URL}

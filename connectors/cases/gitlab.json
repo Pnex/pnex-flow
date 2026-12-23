@@ -1,0 +1,274 @@
+[
+  {
+    "operation": "issue.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "assignee_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "due_date": {"type": "str", "value": "due_date é&1"},
+      "confidential": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "description": "description é&1",
+      "labels": ["é", {"a": 1}],
+      "assignee_ids": ["é", {"a": 1}],
+      "due_date": "due_date é&1",
+      "confidential": true
+    }
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "issue_iid": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues/7",
+    "query": []
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "issue_iid": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "state_event": {"type": "str", "value": "close"},
+      "labels": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "assignee_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "due_date": {"type": "str", "value": "due_date é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues/7",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "description": "description é&1",
+      "state_event": "close",
+      "labels": ["é", {"a": 1}],
+      "assignee_ids": ["é", {"a": 1}],
+      "due_date": "due_date é&1"
+    }
+  },
+  {
+    "operation": "issue.list",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "state": {"type": "str", "value": "opened"},
+      "labels": {"type": "str", "value": "labels é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "assignee_username": {"type": "str", "value": "assignee_username é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"},
+      "order_by": {"type": "str", "value": "created_at"},
+      "sort": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues",
+    "query": [
+      ["state", "opened"],
+      ["labels", "labels é&1"],
+      ["search", "search é&1"],
+      ["assignee_username", "assignee_username é&1"],
+      ["updated_after", "updated_after é&1"],
+      ["order_by", "created_at"],
+      ["sort", "asc"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "note.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "issue_iid": {"type": "num", "value": "7"},
+      "body": {"type": "str", "value": "body é&1"},
+      "internal": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues/7/notes",
+    "query": [],
+    "body": {"body": "body é&1", "internal": true}
+  },
+  {
+    "operation": "note.list",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "issue_iid": {"type": "num", "value": "7"},
+      "activity_filter": {"type": "str", "value": "all_notes"},
+      "sort": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/issues/7/notes",
+    "query": [["activity_filter", "all_notes"], ["sort", "asc"], ["per_page", "1"]]
+  },
+  {
+    "operation": "merge_request.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "source_branch": {"type": "str", "value": "source_branch é&1"},
+      "target_branch": {"type": "str", "value": "target_branch é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "reviewer_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "remove_source_branch": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/merge_requests",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "source_branch": "source_branch é&1",
+      "target_branch": "target_branch é&1",
+      "description": "description é&1",
+      "reviewer_ids": ["é", {"a": 1}],
+      "remove_source_branch": true
+    }
+  },
+  {
+    "operation": "merge_request.get",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "merge_request_iid": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/merge_requests/7",
+    "query": []
+  },
+  {
+    "operation": "merge_request.list",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "state": {"type": "str", "value": "opened"},
+      "target_branch": {"type": "str", "value": "target_branch é&1"},
+      "labels": {"type": "str", "value": "labels é&1"},
+      "search": {"type": "str", "value": "search é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/merge_requests",
+    "query": [
+      ["state", "opened"],
+      ["target_branch", "target_branch é&1"],
+      ["labels", "labels é&1"],
+      ["search", "search é&1"],
+      ["updated_after", "updated_after é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "merge_request.merge",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "merge_request_iid": {"type": "num", "value": "7"},
+      "squash": {"type": "bool", "value": "true"},
+      "should_remove_source_branch": {"type": "bool", "value": "true"},
+      "auto_merge": {"type": "bool", "value": "true"},
+      "sha": {"type": "str", "value": "sha é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v4/projects/project%20%C3%A9%261/merge_requests/7/merge",
+    "query": [],
+    "body": {"squash": true, "should_remove_source_branch": true, "auto_merge": true, "sha": "sha é&1"}
+  },
+  {
+    "operation": "project.get",
+    "fields": {"project": {"type": "str", "value": "project é&1"}},
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "project.list",
+    "fields": {
+      "membership": {"type": "bool", "value": "true"},
+      "search": {"type": "str", "value": "search é&1"},
+      "order_by": {"type": "str", "value": "id"},
+      "sort": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects",
+    "query": [["membership", "true"], ["search", "search é&1"], ["order_by", "id"], ["sort", "asc"], ["per_page", "1"]]
+  },
+  {
+    "operation": "pipeline.run",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "ref": {"type": "str", "value": "ref é&1"},
+      "variables": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/pipeline",
+    "query": [],
+    "body": {"ref": "ref é&1", "variables": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "pipeline.get",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "pipeline_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/pipelines/7",
+    "query": []
+  },
+  {
+    "operation": "pipeline.list",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "status": {"type": "str", "value": "created"},
+      "ref": {"type": "str", "value": "ref é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/pipelines",
+    "query": [["status", "created"], ["ref", "ref é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "file_path": {"type": "str", "value": "file_path é&1"},
+      "ref": {"type": "str", "value": "ref é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v4/projects/project%20%C3%A9%261/repository/files/file_path%20%C3%A9%261",
+    "query": [["ref", "ref é&1"]]
+  },
+  {
+    "operation": "file.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "file_path": {"type": "str", "value": "file_path é&1"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "commit_message": {"type": "str", "value": "commit_message é&1"},
+      "content": {"type": "str", "value": "content é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/repository/files/file_path%20%C3%A9%261",
+    "query": [],
+    "body": {"branch": "branch é&1", "commit_message": "commit_message é&1", "content": "content é&1"}
+  },
+  {
+    "operation": "file.update",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "file_path": {"type": "str", "value": "file_path é&1"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "commit_message": {"type": "str", "value": "commit_message é&1"},
+      "content": {"type": "str", "value": "content é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/v4/projects/project%20%C3%A9%261/repository/files/file_path%20%C3%A9%261",
+    "query": [],
+    "body": {"branch": "branch é&1", "commit_message": "commit_message é&1", "content": "content é&1"}
+  },
+  {
+    "operation": "release.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "tag_name": {"type": "str", "value": "tag_name é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "ref": {"type": "str", "value": "ref é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/projects/project%20%C3%A9%261/releases",
+    "query": [],
+    "body": {"tag_name": "tag_name é&1", "name": "name é&1", "description": "description é&1", "ref": "ref é&1"}
+  }
+]

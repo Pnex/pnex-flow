@@ -1,0 +1,103 @@
+[
+  {
+    "operation": "droplet.list",
+    "fields": {"tag_name": {"type": "str", "value": "tag_name é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v2/droplets",
+    "query": [["tag_name", "tag_name é&1"], ["name", "name é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "droplet.get",
+    "fields": {"droplet_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v2/droplets/7",
+    "query": []
+  },
+  {
+    "operation": "droplet.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "region": {"type": "str", "value": "region é&1"},
+      "size": {"type": "str", "value": "size é&1"},
+      "image": {"type": "str", "value": "image é&1"},
+      "ssh_keys": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "user_data": {"type": "str", "value": "user_data é&1"},
+      "monitoring": {"type": "bool", "value": "true"},
+      "backups": {"type": "bool", "value": "true"},
+      "ipv6": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/droplets",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "region": "region é&1",
+      "size": "size é&1",
+      "image": "image é&1",
+      "ssh_keys": ["é", {"a": 1}],
+      "tags": ["é", {"a": 1}],
+      "user_data": "user_data é&1",
+      "monitoring": true,
+      "backups": true,
+      "ipv6": true
+    }
+  },
+  {
+    "operation": "droplet.delete",
+    "fields": {"droplet_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v2/droplets/7",
+    "query": []
+  },
+  {
+    "operation": "droplet.action",
+    "fields": {"droplet_id": {"type": "num", "value": "7"}, "type": {"type": "str", "value": "power_on"}},
+    "method": "POST",
+    "path": "/v2/droplets/7/actions",
+    "query": [],
+    "body": {"type": "power_on"}
+  },
+  {
+    "operation": "record.list",
+    "fields": {
+      "domain_name": {"type": "str", "value": "domain_name é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "A"}
+    },
+    "method": "GET",
+    "path": "/v2/domains/domain_name%20%C3%A9%261/records",
+    "query": [["name", "name é&1"], ["type", "A"], ["per_page", "1"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "domain_name": {"type": "str", "value": "domain_name é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "data": {"type": "str", "value": "data é&1"},
+      "ttl": {"type": "num", "value": "7"},
+      "priority": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v2/domains/domain_name%20%C3%A9%261/records",
+    "query": [],
+    "body": {"type": "type é&1", "name": "name é&1", "data": "data é&1", "ttl": 7, "priority": 7}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"domain_name": {"type": "str", "value": "domain_name é&1"}, "domain_record_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v2/domains/domain_name%20%C3%A9%261/records/7",
+    "query": []
+  },
+  {"operation": "app.list", "fields": {}, "method": "GET", "path": "/v2/apps", "query": [["per_page", "1"]]},
+  {
+    "operation": "app.deploy",
+    "fields": {"app_id": {"type": "str", "value": "app_id é&1"}, "force_build": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/v2/apps/app_id%20%C3%A9%261/deployments",
+    "query": [],
+    "body": {"force_build": true}
+  }
+]

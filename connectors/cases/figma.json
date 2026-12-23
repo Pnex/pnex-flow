@@ -1,0 +1,65 @@
+[
+  {
+    "operation": "file.get",
+    "fields": {
+      "file_key": {"type": "str", "value": "file_key é&1"},
+      "ids": {"type": "str", "value": "ids é&1"},
+      "depth": {"type": "num", "value": "7"},
+      "version": {"type": "str", "value": "version é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/files/file_key%20%C3%A9%261",
+    "query": [["ids", "ids é&1"], ["depth", "7"], ["version", "version é&1"]]
+  },
+  {
+    "operation": "file.nodes",
+    "fields": {
+      "file_key": {"type": "str", "value": "file_key é&1"},
+      "ids": {"type": "str", "value": "ids é&1"},
+      "depth": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/files/file_key%20%C3%A9%261/nodes",
+    "query": [["ids", "ids é&1"], ["depth", "7"]]
+  },
+  {
+    "operation": "image.render",
+    "fields": {
+      "file_key": {"type": "str", "value": "file_key é&1"},
+      "ids": {"type": "str", "value": "ids é&1"},
+      "format": {"type": "str", "value": "jpg"},
+      "scale": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/images/file_key%20%C3%A9%261",
+    "query": [["ids", "ids é&1"], ["format", "jpg"], ["scale", "7"]]
+  },
+  {
+    "operation": "version.list",
+    "fields": {"file_key": {"type": "str", "value": "file_key é&1"}},
+    "method": "GET",
+    "path": "/v1/files/file_key%20%C3%A9%261/versions",
+    "query": [["page_size", "1"]]
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"file_key": {"type": "str", "value": "file_key é&1"}, "as_md": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v1/files/file_key%20%C3%A9%261/comments",
+    "query": [["as_md", "true"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "file_key": {"type": "str", "value": "file_key é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "comment_id": {"type": "str", "value": "comment_id é&1"},
+      "client_meta": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/files/file_key%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"message": "message é&1", "comment_id": "comment_id é&1", "client_meta": {"a": ["é", 1]}}
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/v1/me", "query": []}
+]

@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "netlify",
+  "name": "Netlify",
+  "info": "Works with the sites, the deploys and the forms of Netlify.\n\nMake a personal access token in the user settings.",
+  "source": [
+    {"url": "https://open-api.netlify.com/swagger.json", "license": "MIT"},
+    {"url": "https://docs.netlify.com/api/get-started/", "license": "Netlify Terms of Use, https://www.netlify.com/legal/terms-of-use/"}
+  ],
+  "hosts": ["api.netlify.com"],
+  "baseUrl": "https://api.netlify.com/api/v1",
+  "color": "#a8dcd9",
+  "icon": "white-globe.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "site.list",
+      "name": "List the sites",
+      "method": "GET",
+      "path": "/sites",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "filter", "label": "Show", "in": "query", "options": ["all", "owner", "guest"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "site.get",
+      "name": "Get a site",
+      "method": "GET",
+      "path": "/sites/{site_id}",
+      "fields": [{"name": "site_id", "label": "Site id or domain", "in": "path", "required": true}]
+    },
+    {
+      "id": "deploy.list",
+      "name": "List the deploys of a site",
+      "method": "GET",
+      "path": "/sites/{site_id}/deploys",
+      "fields": [
+        {"name": "site_id", "label": "Site id or domain", "in": "path", "required": true},
+        {
+          "name": "state",
+          "label": "State",
+          "in": "query",
+          "options": [
+            "new",
+            "pending_review",
+            "accepted",
+            "rejected",
+            "enqueued",
+            "building",
+            "uploading",
+            "uploaded",
+            "preparing",
+            "prepared",
+            "processing",
+            "processed",
+            "ready",
+            "error",
+            "retrying"
+          ]
+        },
+        {"name": "branch", "label": "Branch", "in": "query"},
+        {"name": "production", "label": "Only production", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "deploy.get",
+      "name": "Get a deploy",
+      "method": "GET",
+      "path": "/deploys/{deploy_id}",
+      "fields": [{"name": "deploy_id", "label": "Deploy id", "in": "path", "required": true}]
+    },
+    {
+      "id": "form.list",
+      "name": "List the forms of a site",
+      "method": "GET",
+      "path": "/sites/{site_id}/forms",
+      "fields": [{"name": "site_id", "label": "Site id or domain", "in": "path", "required": true}]
+    },
+    {
+      "id": "submission.list",
+      "name": "List the submissions of a form",
+      "method": "GET",
+      "path": "/forms/{form_id}/submissions",
+      "fields": [{"name": "form_id", "label": "Form id", "in": "path", "required": true}],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}
