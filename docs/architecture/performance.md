@@ -4,7 +4,7 @@
 |---|---|
 | Lexicon, message path | `overview.md` §2, §3.2 |
 | Build features | `compatibility.md` §3.3 |
-| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md`, `docs/journal/2026-12-16-benchmark-lot2.md`, `docs/journal/2026-12-23-benchmark-5.0.12.md` |
+| Results | `docs/journal/2026-12-15-benchmark-lot1.md`, `docs/journal/2026-12-16-benchmark-one-thread.md`, `docs/journal/2026-12-16-benchmark-lot2.md`, `docs/journal/2026-12-23-benchmark-5.0.12.md`, `docs/journal/2026-12-23-benchmark-connectors.md` |
 | Raw results | `bench/results/` |
 
 ## 1. Summary

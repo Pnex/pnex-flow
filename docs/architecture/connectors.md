@@ -550,6 +550,6 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - Decide if a server of the local network can use plain HTTP. Now the address must use HTTPS, also for Home Assistant.
 - Install a Connector from the App, without a copy of the file.
 - Make the next waves of services (`connectors-catalog.md` §3).
-- Run the benchmarks of the lots C1 and C3.
+- Measure a Flow that calls a Connector. `docs/journal/2026-12-23-benchmark-connectors.md` measures the engine only.
 - Decide if the Webhook address must be free of `httpNodeAuth`. Now the deploy refuses the two together.
 - Remove the Webhook of a Node that was deleted while the runtime was stopped.
