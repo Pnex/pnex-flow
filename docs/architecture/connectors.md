@@ -171,6 +171,7 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 | `header`, `query` | `values`: names of headers or parameters, with `{token}` and `{user}` in their values |
 | `body` | `values`: names of the properties of the body, as for `header`. In a `GET`, they are parameters of the query (D54) |
 | `basic` | `Authorization: Basic`, from `user` (`{user}`) and `password` (`{token}`) |
+| `jwt` | `Authorization: <scheme> <JWT>`. The runtime signs the JWT for each request (D56) |
 | `oauth2` | bearer token of a login in the browser (§3.5) |
 | `client` | bearer token of the client id and the client secret, without a browser. It is in memory only |
 
@@ -188,6 +189,8 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
 
 A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`. `tokenParams` gives more parameters of the token request. A `{name}` in their values is a setting. A `grant_type` there replaces `client_credentials`, for example with `account_credentials` (D55).
+
+A `jwt` login has `scheme` and `audience`. The token of the Account is `id:secret`, with the secret in hexadecimal. The JWT uses HS256, has the id in `kid` and ends after 5 minutes.
 
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
 
@@ -530,6 +533,7 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - **D52 A Manifest says when a service omits an empty list**: `omitsEmpty` makes an empty page of a response without `result`. Without it, this response is an error, so a wrong path is not silent.
 - **D54 A login can be in the body**: the Executor adds its values after the ones of the Operation. The Registry refuses an Operation with a field or a constant of the same name.
 - **D55 A `client` login can have another grant**: the Manifest gives constant parameters and settings for the token request. The client id, the client secret and the scopes stay out of `tokenParams`.
+- **D56 The runtime signs a JWT with a short life**: only HS256, from an id and a secret in one value. The service gets the JWT, not the secret.
 
 ## 6. Interfaces
 

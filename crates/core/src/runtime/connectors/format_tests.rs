@@ -383,6 +383,36 @@ async fn a_client_login_can_have_another_grant_and_a_setting() {
     assert!(refused(manifest(json!({}), wrong)).contains("only a `client` login"));
 }
 
+#[tokio::test]
+async fn a_jwt_login_signs_a_token_for_each_request() {
+    use base64::Engine as _;
+    let mock = Mock::start().await;
+    let login = json!([{"type": "jwt", "label": "Admin key", "scheme": "Ghost", "audience": "/admin/"}]);
+    let mut case = Case::new(json!({}), json!({"logins": login}));
+    case.credentials = json!({"token": "key1:5ec4e7"});
+    let now = super::unix_now();
+    case.run(&mock).await.unwrap();
+    let token = first(&mock, |call| call.auth().strip_prefix("Ghost ").unwrap().to_owned());
+    let part = |i: usize| -> Value {
+        let bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(token.split('.').nth(i).unwrap()).unwrap();
+        serde_json::from_slice(&bytes).unwrap()
+    };
+    assert_eq!(part(0), json!({"alg": "HS256", "typ": "JWT", "kid": "key1"}));
+    let (issued, ends) = (part(1)["iat"].as_u64().unwrap(), part(1)["exp"].as_u64().unwrap());
+    assert!((now..now + 10).contains(&issued) && ends == issued + 300 && part(1)["aud"] == "/admin/");
+    mock.reply(401, vec![], json!({"m": "secret 5ec4e7"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 401: {\"m\":\"secret ***\"}");
+    // The error of a bad key does not show it.
+    for key in ["5ec4e7", "key1:xyz", "key1:", ":5ec4e7"] {
+        case.credentials = json!({"token": key});
+        let error = case.run(&mock).await.unwrap_err();
+        assert_eq!(error, "Example: the token is not `id:secret` with a hexadecimal secret", "{key}");
+    }
+    assert_eq!(mock.calls().len(), 0);
+    let bad = json!([{"type": "jwt", "label": "K", "scheme": "A\r\nB", "audience": "x"}]);
+    assert!(refused(manifest(json!({}), json!({"logins": bad}))).contains("`scheme`"));
+}
+
 // ---- Bodies and responses
 
 fn text(value: &str) -> Value {

@@ -184,7 +184,12 @@ impl AccountNode {
             {
                 return Err(error(format!("{}: the Account has no value for `{label}`", self.manifest.name)));
             }
-            return Ok(self.token.clone());
+            return match self.login() {
+                Login::Jwt(jwt) => signed_jwt(&self.token, &jwt.audience, unix_now()).ok_or_else(|| {
+                    error(format!("{}: the token is not `id:secret` with a hexadecimal secret", self.manifest.name))
+                }),
+                _ => Ok(self.token.clone()),
+            };
         }
         if self.is_client() {
             return self.client_token("").await;
@@ -369,6 +374,10 @@ impl AccountNode {
             Login::Client(OAuth2 { token_header: Some(name), .. }) => {
                 Auth { headers: vec![(name.clone(), token.to_owned())], ..Default::default() }
             }
+            Login::Jwt(jwt) => Auth {
+                headers: vec![("Authorization".to_owned(), format!("{} {token}", jwt.scheme))],
+                ..Default::default()
+            },
             Login::Bearer { .. } | Login::Oauth2(_) | Login::Client(_) => {
                 Auth { headers: vec![("Authorization".to_owned(), format!("Bearer {token}"))], ..Default::default() }
             }
@@ -388,6 +397,10 @@ impl AccountNode {
     /// `text` without the credentials of the Account: a service can repeat them in an error.
     pub fn redact(&self, text: &str, token: &str) -> String {
         let mut secrets: Vec<String> = [token, &self.token, &self.client_secret].map(str::to_owned).into();
+        // The JWT hides the secret, but a service can repeat the parts of the value of the user.
+        if matches!(self.login(), Login::Jwt(_)) {
+            secrets.extend(self.token.split_once(':').map(|(_, secret)| secret.to_owned()));
+        }
         // The user name of a `basic` login is not a secret, but the header of the login is.
         match self.login() {
             Login::Basic(_) => {
@@ -405,6 +418,29 @@ impl AccountNode {
     }
 }
 
+/// The life of a JWT in seconds.
+const JWT_LIFE: u64 = 300;
+
+/// The JWT of a `jwt` login (RFC 7519, RFC 7515) for `id:secret`.
+fn signed_jwt(token: &str, audience: &str, now: u64) -> Option<String> {
+    let (id, secret) = token.split_once(':')?;
+    let secret = hex::decode(secret).ok().filter(|secret| !secret.is_empty() && !id.is_empty())?;
+    let header = json!({"alg": "HS256", "typ": "JWT", "kid": id});
+    Some(sign_jwt(
+        &header.to_string(),
+        &json!({"iat": now, "exp": now + JWT_LIFE, "aud": audience}).to_string(),
+        &secret,
+    ))
+}
+
+fn sign_jwt(header: &str, claims: &str, secret: &[u8]) -> String {
+    use base64::Engine as _;
+    let encode = |bytes: &[u8]| base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes);
+    let text = format!("{}.{}", encode(header.as_bytes()), encode(claims.as_bytes()));
+    let key = aws_lc_rs::hmac::Key::new(aws_lc_rs::hmac::HMAC_SHA256, secret);
+    format!("{text}.{}", encode(aws_lc_rs::hmac::sign(&key, text.as_bytes()).as_ref()))
+}
+
 fn base64(text: &str) -> String {
     use base64::Engine as _;
     base64::engine::general_purpose::STANDARD.encode(text)
@@ -416,4 +452,23 @@ fn refresh_lock(id: &ElementId) -> Arc<tokio::sync::Mutex<()>> {
     static LOCKS: OnceLock<Mutex<HashMap<ElementId, Arc<tokio::sync::Mutex<()>>>>> = OnceLock::new();
     let mut locks = LOCKS.get_or_init(Default::default).lock().expect("refresh locks");
     locks.entry(*id).or_default().clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// RFC 7515, appendix A.1.
+    #[test]
+    fn a_jwt_has_the_signature_of_the_rfc() {
+        use base64::Engine as _;
+        let key = "AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow";
+        let key = base64::engine::general_purpose::URL_SAFE_NO_PAD.decode(key).unwrap();
+        let header = "{\"typ\":\"JWT\",\r\n \"alg\":\"HS256\"}";
+        let claims = "{\"iss\":\"joe\",\r\n \"exp\":1300819380,\r\n \"http://example.com/is_root\":true}";
+        assert_eq!(
+            sign_jwt(header, claims, &key),
+            "eyJ0eXAiOiJKV1QiLA0KICJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJqb2UiLA0KICJleHAiOjEzMDA4MTkzODAsDQogImh0dHA6Ly9leGFtcGxlLmNvbS9pc19yb290Ijp0cnVlfQ.dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        );
+    }
 }

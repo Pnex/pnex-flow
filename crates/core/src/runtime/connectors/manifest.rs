@@ -118,6 +118,8 @@ pub enum Login {
     Body(Placed),
     /// `Authorization: Basic` (RFC 7617).
     Basic(Basic),
+    /// A JWT with a short life, which the runtime signs for each request.
+    Jwt(Jwt),
     /// The authorization code grant (RFC 6749 §4.1).
     Oauth2(OAuth2),
     /// The client credentials grant (RFC 6749 §4.4): no login in the browser.
@@ -151,6 +153,16 @@ fn default_user() -> String {
 
 fn default_password() -> String {
     "{token}".to_owned()
+}
+
+/// `Authorization: <scheme> <JWT>`, signed with HS256. The token of the Account is `id:secret`, with
+/// the secret in hexadecimal.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Jwt {
+    pub label: String,
+    pub scheme: String,
+    pub audience: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -214,6 +226,7 @@ impl Login {
             Login::Query(_) => "query",
             Login::Body(_) => "body",
             Login::Basic(_) => "basic",
+            Login::Jwt(_) => "jwt",
             Login::Oauth2(_) => "oauth2",
             Login::Client(_) => "client",
         }
@@ -242,6 +255,7 @@ impl Login {
             Login::Bearer { label } | Login::Path { label } => label,
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => &placed.label,
             Login::Basic(basic) => &basic.label,
+            Login::Jwt(jwt) => &jwt.label,
             Login::Oauth2(oauth2) | Login::Client(oauth2) => &oauth2.label,
         }
     }
@@ -874,6 +888,7 @@ impl Manifest {
                     let names = placed.values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
                     names.into_iter().try_for_each(|(name, value)| check_header(name, value))?;
                 }
+                Login::Jwt(jwt) if !is_name(&jwt.scheme, "-") => return Err("login `jwt`: bad `scheme`".to_owned()),
                 Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
                     return Err("a `client` login has no `authorizeUrl` and no `pkce`".to_owned());
                 }

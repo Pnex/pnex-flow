@@ -64,6 +64,11 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
             let pair = base64::engine::general_purpose::STANDARD.encode(pair);
             assert_eq!(header("authorization"), format!("Basic {pair}"), "{what}");
         }
+        Login::Jwt(jwt) => {
+            let token = header("authorization");
+            let token = token.strip_prefix(&format!("{} ", jwt.scheme)).unwrap_or_else(|| panic!("{what}: {token}"));
+            assert_eq!(token.split('.').count(), 3, "{what}");
+        }
         Login::Client(super::manifest::OAuth2 { token_header: Some(name), .. }) => {
             assert_eq!((header(name), header("authorization")), ("SECRET-1".to_owned(), String::new()), "{what}");
         }
@@ -163,6 +168,7 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
                     mock.reply(200, vec![], json!({"access_token": "SECRET-1", "expires_in": 3600}));
                     json!({"clientId": "ID", "clientSecret": "SECRET-2"})
                 }
+                Login::Jwt(_) => json!({"token": "ID:5ec4e7"}),
                 _ => json!({"token": "SECRET-1", "user": "USER-1"}),
             };
             if shape.response != ResponseType::Json {

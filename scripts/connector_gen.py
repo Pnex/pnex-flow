@@ -918,7 +918,7 @@ def look(source, text):
 
 
 LOGINS = {
-    "bearer": "token", "path": "token", "header": "key", "query": "key", "body": "key", "basic": "user and password",
+    "bearer": "token", "path": "token", "header": "key", "query": "key", "body": "key", "jwt": "key", "basic": "user and password",
     "oauth2": "OAuth2", "client": "OAuth2 client",
 }  # fmt: skip
 
