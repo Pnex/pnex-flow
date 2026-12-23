@@ -154,12 +154,12 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 | `source` | URL and license of each page that the author read |
 | `hosts` | hosts that can get the Credentials: `host`, or `host:port`. `{name}` is a setting |
 | `settings` | values of the Account that are not secret: `name`, `label`, `default`, `options`, `placeholder`, `server` |
-| `bodyType` | `json` (default), `form` or `multipart`. An Operation can have another one |
-| `headers`, `info`, `color`, `icon` | fixed request headers, help text, look of the Node |
+| `bodyType` | `json` (default), `form`, `multipart` or `none`. An Operation can have another one |
+| `headers`, `info`, `color`, `icon` | fixed request headers (`{date}` is the time of the request), help text, look of the Node |
 | `logins` | see the next table |
 | `errors` | paths in the response: `flag` (`false` is an error), `list` (an element is an error), `message`, `retryAfter` |
 | `operations[].baseUrl`, `query`, `headers`, `body` | another address, and the constant parts of the request |
-| `operations[].response` | `json` (default), `text`, or `binary`: the payload is then a buffer |
+| `operations[].response` | `json` (default), `xml` (see below), `text`, or `binary`: the payload is then a buffer |
 | `operations[].errorList` | one more path as `errors.list` |
 | `fields[].in` | `path`, `query`, `body`, `headers`, `content` (the value is the full body) or `filename` (of a `multipart` body) |
 | `fields[].type` | `string` (default), `number`, `boolean`, `json` or `file` (the last two in the body only) |
@@ -171,7 +171,14 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 | `pagination.omitsEmpty` | `true`: the service omits an empty list, so a response without `result` is an empty page (D52) |
 | `pagination.more` | path of a boolean. The list ends when it is not `true`, or not `false` for `!path` |
 
-The header `Content-Type` of a `content` file can be a field or a constant. A body in JSON can have another JSON type as a constant.
+The header `Content-Type` of a `content` value can be a field or a constant. A body in JSON can have another JSON type as a constant, for example `application/json-patch+json`.
+
+The Executor changes an `xml` response to JSON with these rules (D58). They are the ones of the `xml` Node with `explicitArray` and `explicitRoot` off:
+
+1. The response is the content of the root element.
+2. An element with a text only is a text, also when it is a number. An empty element is an empty text.
+3. An element with attributes is an object: `$` has the attributes, and `_` has the text.
+4. An element that comes more than one time is an array. In a list with `pagination`, one element is also an array.
 
 A path has dots: `errors.0.message`. A key that has dots itself comes first: `@odata.nextLink`.
 
@@ -184,10 +191,12 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 | `basic` | `Authorization: Basic`, from `user` (`{user}`) and `password` (`{token}`) |
 | `jwt` | `Authorization: <scheme> <JWT>`. The runtime signs the JWT for each request (D56) |
 | `aws` | `Authorization` with an AWS Signature Version 4, from the access key id and the secret access key (D57) |
+| `session` | the runtime sends the Credentials to `url` one time and gets a token. `values` are the headers with this token (D59) |
+| `none` | the service has no login. The Account has no Credentials (D59) |
 | `oauth2` | bearer token of a login in the browser (§3.5) |
 | `client` | bearer token of the client id and the client secret, without a browser. It is in memory only |
 
-`userLabel` is the label of the second value of an Account. It is an open text for `basic`, and a password for the other logins.
+`userLabel` is the label of the second value of an Account. It is an open text for `basic` and `session`, and a password for the other logins.
 
 | Pages | Next page |
 |---|---|
@@ -198,13 +207,17 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 | `offset` | `param` counts the elements |
 | `last` | `param` gets the value at `path` of the last element |
 
-An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
+An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`). It can have `headers` with `{extra}` or `{clientId}`. `extraLabel` is the label of the third value of the Account, for example a developer token (D59).
 
 A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`. `tokenParams` gives more parameters of the token request. A `{name}` in their values is a setting. A `grant_type` there replaces `client_credentials`, for example with `account_credentials` (D55).
 
 A `jwt` login has `scheme` and `audience`. The token of the Account is `id:secret`, with the secret in hexadecimal. The JWT uses HS256, has the id in `kid` and ends after 5 minutes.
 
-An `aws` login has `userLabel`, `service` (the name of the service in the signature) and `region` (a constant or a setting). The Executor signs each URL after the check of its host, so a redirect has its own signature. The secret access key never leaves the machine. Temporary keys, which have a session token, and Amazon S3 are not supported.
+An `aws` login has `userLabel`, `service` (the name of the service in the signature) and `region` (a constant or a setting). The Executor signs each URL after the check of its host, so a redirect has its own signature. The secret access key never leaves the machine. The third value of the Account is the session token of a temporary key. The user can leave it empty (D59).
+
+For the service `s3`, the signature encodes the path one time only, and `x-amz-content-sha256` has the hash of the body (D58). The Manifests put the bucket in the path, not in the host.
+
+A `session` login has `url`, `body` (JSON, with `{token}` and `{user}`), `token` (the path of the token in the response) and `values`. The token is in memory only. The Executor makes a new session after an HTTP 401. If the token is a JWT, it also makes one before its end. This request follows no redirect.
 
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
 
@@ -417,7 +430,7 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C1 (in the code) | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
-| C4 (first part in the code) | Generator, Catalog (§3.9) and three waves of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
+| C4 (first part in the code) | Generator, Catalog (§3.9) and four waves of services (`connectors-catalog.md`), then the services of its §3 | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 (in the code) | History, retry and replay of an execution (`executions.md`) | a failed execution runs again from the App |
 
@@ -506,7 +519,9 @@ The tool stops with an error for these cases:
 - a result, a cursor or a page size that the response or the parameter does not permit
 - a GraphQL query, a variable or a result that is not in the schema.
 
-Some specifications do not show the next page. Others do not have the parameter that selects a page. Then the author reads the docs and puts the paths and the parameters in `documented`.
+Some specifications do not show the next page. Others do not have the parameter that selects a page. Then the author reads the docs and puts the paths, the parameters and the headers in `documented`. An Operation that only the docs have starts with `docs:`, for example `docs:GET /v1/search`.
+
+An entry of `spec` can have `files: true`: the specification has parts in other files of the same server, and the tool puts them in one document. `server` gives the address of the server when the specification does not have it.
 
 Without a specification, the Selection has no `spec`. Then the author gives each type, and `source` names each page of the documentation.
 
@@ -549,6 +564,8 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - **D55 A `client` login can have another grant**: the Manifest gives constant parameters and settings for the token request. The client id, the client secret and the scopes stay out of `tokenParams`.
 - **D56 The runtime signs a JWT with a short life**: only HS256, from an id and a secret in one value. The service gets the JWT, not the secret.
 - **D57 The Executor signs the requests of AWS**: Signature Version 4 for the services with JSON. The vectors of the AWS test suite check it. The regions are the options of a setting, so the hosts stay in the Manifest.
+- **D58 The Executor reads XML and signs for S3**: the `xml` Node already has the parser and the rule, so no dependency is added. The examples of the S3 documentation check the signature.
+- **D59 A login can start a session, have a third value or have no value**: the Credentials of a session go to one URL. A Manifest without a login must say so with `none`.
 
 ## 6. Interfaces
 
@@ -577,7 +594,7 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - Upload a photo or a file to Telegram: the format permits it now.
 - Decide if a server of the local network can use plain HTTP. Now the address must use HTTPS, also for Home Assistant.
 - Install a Connector from the App, without a copy of the file.
-- Make the next waves of services (`connectors-catalog.md` §3).
+- Add the services that stay out for now (`connectors-catalog.md` §3).
 - Measure a Flow that calls a Connector. `docs/journal/2026-12-23-benchmark-connectors.md` measures the engine only.
 - Decide if the Webhook address must be free of `httpNodeAuth`. Now the deploy refuses the two together.
 - Remove the Webhook of a Node that was deleted while the runtime was stopped.

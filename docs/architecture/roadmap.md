@@ -37,7 +37,7 @@ flowchart LR
 | Compatibility | serial test on a device | `compatibility.md` §7 |
 | Streaming | NATS tests in CI, SASL and TLS tests | `streaming.md` §7 |
 | Databases and mail | benchmark, OAuth2 for mail | `databases.md` §7 |
-| Connectors | benchmark of a Flow that calls a Connector, next waves of lot C4 | `connectors.md` §3.8 |
+| Connectors | benchmark of a Flow that calls a Connector, the services of lot C4 that stay out for now | `connectors.md` §3.8 |
 | Performance | threads of a `function` Node that reads the Context | `performance.md` §6 |
 | UI | the canvas with the keyboard, tables for the other lists of the property form | `ui.md` §7 |
 | Licensing | legal check | `licensing.md` §6 |

@@ -209,7 +209,7 @@ fn sax_error(message: &str) -> anyhow::Error {
 }
 
 /// The `parseString` of xml2js 0.6: `onopentag`, `ontext`, `oncdata` and `onclosetag` of its parser.
-fn xml_to_variant(xml_string: &str, options: &Xml2jsOptions) -> crate::Result<Variant> {
+pub(crate) fn xml_to_variant(xml_string: &str, options: &Xml2jsOptions) -> crate::Result<Variant> {
     let mut reader = Reader::from_reader(xml_string.as_bytes());
     let mut stack: Vec<OpenElement> = Vec::new();
 

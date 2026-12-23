@@ -1,6 +1,5 @@
-//! AWS Signature Version 4 for a service with JSON
+//! AWS Signature Version 4
 //! (<https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-create-signed-request.html>).
-//! Not for Amazon S3, which encodes its path one time only.
 
 use aws_lc_rs::hmac;
 use sha2::{Digest, Sha256};
@@ -13,6 +12,14 @@ pub(super) struct Scope<'a> {
     pub secret: &'a str,
     pub region: &'a str,
     pub service: &'a str,
+}
+
+/// The `service` of Amazon S3 and of the storages with the same API.
+pub(super) const S3: &str = "s3";
+
+/// The SHA-256 in hexadecimal.
+pub(super) fn hash(bytes: &[u8]) -> String {
+    hex::encode(Sha256::digest(bytes))
 }
 
 /// The query in the order and the encoding of the signature. The request must have the same text.
@@ -40,8 +47,9 @@ pub(super) fn authorization(
     let time = headers.iter().find(|(name, _)| name == "x-amz-date").map_or("", |(_, time)| time.as_str());
     let signed = headers.iter().map(|(name, _)| name.as_str()).collect::<Vec<_>>().join(";");
     let lines: String = headers.iter().map(|(name, value)| format!("{name}:{value}\n")).collect();
-    let hash = |bytes: &[u8]| hex::encode(Sha256::digest(bytes));
-    let request = format!("{method}\n{}\n{query}\n{lines}\n{signed}\n{}", encode(path, "/"), hash(body));
+    // All the services but Amazon S3 encode the path a second time.
+    let path = if scope.service == S3 { path.to_owned() } else { encode(path, "/") };
+    let request = format!("{method}\n{path}\n{query}\n{lines}\n{signed}\n{}", hash(body));
 
     let day = time.split('T').next().unwrap_or_default();
     let place = format!("{day}/{}/{}/aws4_request", scope.region, scope.service);
@@ -263,6 +271,57 @@ mod tests {
             let query = canonical_query(url::form_urlencoded::parse(query.as_bytes()).into_owned());
             let header = authorization(&scope, method, path, &query, &headers, body.as_bytes());
             assert_eq!(header.split("Signature=").nth(1), Some(wanted), "{name}");
+        }
+    }
+
+    /// The four examples of the Amazon S3 documentation ("Signature Calculations for the Authorization Header:
+    /// Transferring Payload in a Single Chunk").
+    #[test]
+    fn the_signatures_are_those_of_the_s3_documentation() {
+        for (method, path, query, headers, body, wanted) in [
+            (
+                "GET",
+                "/test.txt",
+                "",
+                &[("Range", "bytes=0-9")][..],
+                "",
+                "f0e8bdb87c964420e857bd35b5d6ed310bd44f0170aba48dd91039c6036bdb41",
+            ),
+            (
+                "PUT",
+                "/test$file.text",
+                "",
+                &[("Date", "Fri, 24 May 2013 00:00:00 GMT"), ("x-amz-storage-class", "REDUCED_REDUNDANCY")][..],
+                "Welcome to Amazon S3.",
+                "98ad721746da40c64f1a55b78f14c238d841ea1380cd77a1b5971af0ece108bd",
+            ),
+            ("GET", "/", "lifecycle", &[][..], "", "fea454ca298b7da1c68078a5d1bdbfbbe0d65c699e0f91ac7a200a0136783543"),
+            (
+                "GET",
+                "/",
+                "max-keys=2&prefix=J",
+                &[][..],
+                "",
+                "34b48302e7b5fa45bde8084f4b7868a86f0a534bc59db6670ed5711ef69dc6f7",
+            ),
+        ] {
+            let scope = Scope {
+                key_id: "AKIAIOSFODNN7EXAMPLE",
+                secret: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+                region: "us-east-1",
+                service: S3,
+            };
+            let hash = hash(body.as_bytes());
+            let fixed = [
+                ("Host", "examplebucket.s3.amazonaws.com"),
+                ("X-Amz-Date", "20130524T000000Z"),
+                ("X-Amz-Content-Sha256", &hash),
+            ];
+            let headers: Vec<_> =
+                fixed.iter().chain(headers).map(|(n, v)| ((*n).to_owned(), (*v).to_owned())).collect();
+            let query = canonical_query(url::form_urlencoded::parse(query.as_bytes()).into_owned());
+            let header = authorization(&scope, method, &encode(path, "/"), &query, &headers, body.as_bytes());
+            assert_eq!(header.split("Signature=").nth(1), Some(wanted), "{method} {path}?{query}");
         }
     }
 }

@@ -43,6 +43,7 @@ pub struct Manifest {
     /// How the requests carry their `body` fields.
     #[serde(default)]
     pub body_type: BodyType,
+    /// `{date}` is the time of the request (RFC 9110 §5.6.7).
     #[serde(default)]
     pub headers: IndexMap<String, String>,
     #[serde(default = "default_color")]
@@ -100,12 +101,16 @@ pub enum BodyType {
     Form,
     /// `multipart/form-data`, for a `file` field.
     Multipart,
+    /// No body. Without values, the other types send an empty object or an empty form.
+    None,
 }
 
 /// A way to log in. An Account selects one with its `auth` property.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(tag = "type", deny_unknown_fields, rename_all = "lowercase", rename_all_fields = "camelCase")]
 pub enum Login {
+    /// The service is open: the Account has no credentials.
+    None { label: String },
     /// `Authorization: Bearer <token>`.
     Bearer { label: String },
     /// The token is in the path of `baseUrl`.
@@ -118,7 +123,7 @@ pub enum Login {
     Body(Placed),
     /// `Authorization: Basic` (RFC 7617).
     Basic(Basic),
-    /// AWS Signature Version 4 of each request, for a service with JSON.
+    /// AWS Signature Version 4 of each request.
     Aws(Aws),
     /// A JWT with a short life, which the runtime signs for each request.
     Jwt(Jwt),
@@ -126,6 +131,8 @@ pub enum Login {
     Oauth2(OAuth2),
     /// The client credentials grant (RFC 6749 §4.4): no login in the browser.
     Client(OAuth2),
+    /// A first request with the credentials gives a token for the next ones. It is in memory only.
+    Session(Session),
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -181,6 +188,22 @@ pub struct Jwt {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Session {
+    pub label: String,
+    pub user_label: Option<String>,
+    /// The first request is a `POST` to this URL.
+    pub url: String,
+    /// Its JSON body: `{token}` and `{user}` are the credentials of the Account.
+    pub body: IndexMap<String, String>,
+    /// The path of the token in the response. A new login comes after an HTTP 401, or before the end of
+    /// a token that is a JWT.
+    pub token: String,
+    /// The headers of the next requests: `{token}` is the token of the session.
+    pub values: IndexMap<String, String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct OAuth2 {
     pub label: String,
     /// Only for the authorization code grant.
@@ -207,6 +230,11 @@ pub struct OAuth2 {
     /// Only for `client`: the header that has the token, in place of `Authorization: Bearer`.
     #[serde(default)]
     pub token_header: Option<String>,
+    /// More headers of each request: `{extra}` is the third value of the Account, `{clientId}` its client id.
+    #[serde(default)]
+    pub headers: IndexMap<String, String>,
+    /// The label of the third value.
+    pub extra_label: Option<String>,
 }
 
 fn default_separator() -> String {
@@ -234,6 +262,7 @@ impl Login {
     /// The `type` in the Manifest, and the `auth` of an Account.
     pub fn kind(&self) -> &'static str {
         match self {
+            Login::None { .. } => "none",
             Login::Bearer { .. } => "bearer",
             Login::Path { .. } => "path",
             Login::Header(_) => "header",
@@ -244,6 +273,7 @@ impl Login {
             Login::Jwt(_) => "jwt",
             Login::Oauth2(_) => "oauth2",
             Login::Client(_) => "client",
+            Login::Session(_) => "session",
         }
     }
 
@@ -253,6 +283,21 @@ impl Login {
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => placed.user_label.as_deref(),
             Login::Basic(basic) => basic.user_label.as_deref(),
             Login::Aws(aws) => Some(&aws.user_label),
+            Login::Session(session) => session.user_label.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// Whether the second value is the name of a user, which is not a secret.
+    pub fn has_user_name(&self) -> bool {
+        self.user_label().is_some() && matches!(self, Login::Basic(_) | Login::Session(_))
+    }
+
+    /// The label of the third value of the Account. The one of `aws` can be empty: a key of an IAM user has none.
+    pub fn extra_label(&self) -> Option<&str> {
+        match self {
+            Login::Aws(_) => Some("Session token, for a temporary key"),
+            Login::Oauth2(oauth2) | Login::Client(oauth2) => oauth2.extra_label.as_deref(),
             _ => None,
         }
     }
@@ -262,18 +307,20 @@ impl Login {
         match self {
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => placed.values.values().collect(),
             Login::Basic(basic) => vec![&basic.user, &basic.password],
+            Login::Session(session) => session.body.values().collect(),
             _ => Vec::new(),
         }
     }
 
     pub fn label(&self) -> &str {
         match self {
-            Login::Bearer { label } | Login::Path { label } => label,
+            Login::None { label } | Login::Bearer { label } | Login::Path { label } => label,
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => &placed.label,
             Login::Basic(basic) => &basic.label,
             Login::Aws(aws) => &aws.label,
             Login::Jwt(jwt) => &jwt.label,
             Login::Oauth2(oauth2) | Login::Client(oauth2) => &oauth2.label,
+            Login::Session(session) => &session.label,
         }
     }
 }
@@ -328,6 +375,9 @@ pub struct Operation {
 pub enum ResponseType {
     #[default]
     Json,
+    /// As JSON: the root element is the response, and each value is a text. The rule is the one of the
+    /// `xml` node with `explicitArray` and `explicitRoot` off.
+    Xml,
     Text,
     /// A file: the payload is a buffer.
     Binary,
@@ -623,6 +673,13 @@ pub struct TimeCursor {
     pub delay: u64,
 }
 
+impl ResponseType {
+    /// Whether the payload is an answer with paths, not a text or a file.
+    pub fn is_data(self) -> bool {
+        matches!(self, ResponseType::Json | ResponseType::Xml)
+    }
+}
+
 impl Field {
     pub fn key(&self) -> &str {
         self.key.as_deref().unwrap_or(&self.name)
@@ -760,6 +817,9 @@ impl Manifest {
                 if let Login::Aws(aws) = login {
                     fill(&mut aws.region, &value);
                 }
+                if let Login::Session(session) = login {
+                    fill(&mut session.url, &value);
+                }
                 if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
                     fill(&mut oauth2.authorize_url, &value);
                     fill(&mut oauth2.token_url, &value);
@@ -774,6 +834,9 @@ impl Manifest {
     fn check_urls(&self) -> Result<(), String> {
         self.check_url("baseUrl", &self.base_url.replace("{token}", "token").replace("{user}", "user"))?;
         for login in &self.logins {
+            if let Login::Session(session) = login {
+                self.check_url("the `url` of the session", &session.url)?;
+            }
             if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
                 self.check_url("tokenUrl", &oauth2.token_url)?;
                 if matches!(login, Login::Oauth2(_)) {
@@ -901,12 +964,17 @@ impl Manifest {
                 return Err(format!("login `{}`: `userLabel` and `{{user}}` do not agree", login.kind()));
             }
             match login {
-                Login::Header(_) | Login::Query(_) | Login::Body(_) | Login::Basic(_) if !used("{token}") => {
+                Login::Header(_) | Login::Query(_) | Login::Body(_) | Login::Basic(_) | Login::Session(_)
+                    if !used("{token}") =>
+                {
                     return Err(format!("login `{}`: `{{token}}` is missing", login.kind()));
                 }
+                Login::Session(session) if !session.values.values().any(|value| value.contains("{token}")) => {
+                    return Err("login `session`: `{token}` is not in `values`".to_owned());
+                }
                 // The Executor sets the other ones of the request.
-                Login::Header(placed) => {
-                    let names = placed.values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
+                Login::Header(Placed { values, .. }) | Login::Session(Session { values, .. }) => {
+                    let names = values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
                     names.into_iter().try_for_each(|(name, value)| check_header(name, value))?;
                 }
                 Login::Aws(aws) => {
@@ -939,9 +1007,18 @@ impl Manifest {
                 _ => {}
             }
         }
+        for login in &self.logins {
+            let (Login::Oauth2(oauth2) | Login::Client(oauth2)) = login else { continue };
+            oauth2.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
+            let places: Vec<&str> = oauth2.headers.values().flat_map(|value| placeholders(value)).collect();
+            if places.iter().any(|place| !["extra", "clientId"].contains(place))
+                || places.contains(&"extra") != oauth2.extra_label.is_some()
+            {
+                return Err(format!("login `{}`: `extraLabel` and `{{extra}}` do not agree", login.kind()));
+            }
+        }
         // The Account has one place for `{user}`: a name that the editor shows, or a secret.
-        let user =
-            |basic| self.logins.iter().any(|l| l.user_label().is_some() && matches!(l, Login::Basic(_)) == basic);
+        let user = |name| self.logins.iter().any(|l| l.user_label().is_some() && l.has_user_name() == name);
         if user(true) && user(false) {
             return Err("a `basic` login and another login cannot both have a `userLabel`".to_owned());
         }
@@ -1012,8 +1089,11 @@ impl Operation {
         if !self.has_body() && !self.body.is_empty() {
             return Err("a GET request has no body".to_owned());
         }
-        if self.response != ResponseType::Json && (self.result.is_some() || self.pagination.is_some()) {
-            return Err("only a JSON response has a `result` or a `pagination`".to_owned());
+        if self.body_type == Some(BodyType::None) && (count(Place::Body) > 0 || !self.body.is_empty()) {
+            return Err("the `bodyType` is `none`".to_owned());
+        }
+        if !self.response.is_data() && (self.result.is_some() || self.pagination.is_some()) {
+            return Err("only a JSON response or an XML one has a `result` or a `pagination`".to_owned());
         }
         let mut names = HashSet::new();
         for field in &self.fields {

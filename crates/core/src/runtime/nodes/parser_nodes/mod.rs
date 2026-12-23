@@ -2,6 +2,6 @@ mod csv;
 mod html;
 mod json;
 
-mod xml;
+pub(crate) mod xml;
 
 mod yaml;

@@ -63,6 +63,9 @@ pub struct Login {
     /// The label of the credential `user`.
     #[serde(default)]
     pub user: Option<String>,
+    /// The label of the credential `extra`.
+    #[serde(default)]
+    pub extra: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -171,9 +174,13 @@ impl Connector {
         }
         let Some(login) = self.login(node) else { return Vec::new() };
         let user = login.user.clone().map(|label| ("user", Some(label)));
-        let keys: &[_] =
-            if matches!(login.kind.as_str(), "oauth2" | "client") { &["clientId", "clientSecret"] } else { &["token"] };
-        user.into_iter().chain(keys.iter().map(|key| (*key, None))).collect()
+        let extra = login.extra.clone().map(|label| ("extra", Some(label)));
+        let keys: &[_] = match login.kind.as_str() {
+            "none" => &[],
+            "oauth2" | "client" => &["clientId", "clientSecret"],
+            _ => &["token"],
+        };
+        user.into_iter().chain(keys.iter().map(|key| (*key, None))).chain(extra).collect()
     }
 
     /// Makes the properties that the form of the Editor writes. Until then, the draft keeps the
@@ -339,7 +346,9 @@ mod tests {
             "logins": [
                 {"kind": "basic", "label": "Key", "user": "Email"},
                 {"kind": "bearer", "label": "Token", "user": null},
-                {"kind": "oauth2", "label": "OAuth2"}
+                {"kind": "oauth2", "label": "OAuth2"},
+                {"kind": "client", "label": "App", "extra": "Developer token"},
+                {"kind": "none", "label": "No login"}
             ],
             "settings": [
                 {"name": "site", "label": "Site", "default": "", "server": false},
@@ -351,6 +360,9 @@ mod tests {
         assert_eq!(keys("basic"), [("user", Some("Email".to_owned())), ("token", None)]);
         assert_eq!(keys("bearer"), [("token", None)]);
         assert_eq!(keys("oauth2"), [("clientId", None), ("clientSecret", None)]);
+        let extra = ("extra", Some("Developer token".to_owned()));
+        assert_eq!(keys("client"), [("clientId", None), ("clientSecret", None), extra]);
+        assert_eq!(keys("none"), []);
         let mut node = map(json!({"name": "", "auth": "bearer", "settings": {"site": " a "}}));
         account.finish(&mut node);
         assert_eq!(

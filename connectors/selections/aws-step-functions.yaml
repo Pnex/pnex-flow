@@ -3,7 +3,7 @@ name: AWS Step Functions
 info: |-
   Starts and follows the executions of AWS Step Functions.
 
-  The access key comes from an IAM user. A temporary key does not work, because it has a session token. The IAM policy gives the actions, for example `states:StartExecution`.
+  The access key comes from an IAM user, or is a temporary key with its session token. The IAM policy gives the actions, for example `states:StartExecution`.
 source:
   - {url: "https://raw.githubusercontent.com/aws/api-models-aws/2db75858fb106a3570a7f936172e785c7b2f12c1/models/sfn/service/2016-11-23/sfn-2016-11-23.json", license: Apache-2.0}
   - {url: "https://docs.aws.amazon.com/general/latest/gr/step-functions.html", license: "AWS Site Terms, https://aws.amazon.com/terms/"}
