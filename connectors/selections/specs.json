@@ -115,6 +115,14 @@
    "version": "3.0.0"
   }
  ],
+ "cal-com": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b2b30e54b53018452761c9a16451eea016f92f708348bca984e2bc4aefb2367a",
+   "url": "https://cal.com/docs/api-reference/v2/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
  "calendly": [
   {
    "date": "2026-12-23",
@@ -385,6 +393,14 @@
    "sha256": "39a74b2c688d5fbea72e947ab20a04a422c816995759c2a7b826c6cecb675f46",
    "url": "https://tasks.googleapis.com/$discovery/rest?version=v1",
    "version": "v1 20261220"
+  }
+ ],
+ "google-translate": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a5f062b06f6f9ef4aaf487986a1159e0dead250c7927f64188364c6e88f40e5e",
+   "url": "https://translation.googleapis.com/$discovery/rest?version=v2",
+   "version": "v2 20170525"
   }
  ],
  "gotify": [
@@ -921,6 +937,14 @@
    "sha256": "8bdd3eed04b338540a88ed47ee55e3730b78458dc039db436ced59e0d793270f",
    "url": "https://raw.githubusercontent.com/sumup/sumup-openapi/6dd79ee268dd0bb9bbdd4055012c63afa26a1ef2/openapi.json",
    "version": "1.0.0"
+  }
+ ],
+ "telnyx": [
+  {
+   "date": "2026-12-23",
+   "sha256": "750c74832748d331080b2a53ce96c55e992ab937b1cdd4734ef4b93b21d39c8a",
+   "url": "https://raw.githubusercontent.com/team-telnyx/openapi/875428ee331503fe563110997bcfa095cc147276/openapi/spec3.json",
+   "version": "2.0.0"
   }
  ],
  "todoist": [

@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "google-translate",
+  "name": "Google Translate",
+  "info": "Translates texts with the Cloud Translation API (basic edition).\n\nTurn on the API in a Google Cloud project, then make an API key.",
+  "source": [
+    {"url": "https://translation.googleapis.com/$discovery/rest?version=v2", "license": "CC BY 4.0"},
+    {"url": "https://cloud.google.com/translate/docs/reference/rest/v2/translate", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["translation.googleapis.com"],
+  "baseUrl": "https://translation.googleapis.com/language/translate",
+  "color": "#a9c8f5",
+  "icon": "bridge.svg",
+  "logins": [{"type": "query", "label": "API key", "values": {"key": "{token}"}}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "text.translate",
+      "name": "Translate texts",
+      "method": "POST",
+      "path": "/v2",
+      "info": "The texts are in `payload.data.translations`. Google finds the source language when you do not give it.",
+      "fields": [
+        {"name": "q", "label": "Texts", "in": "body", "type": "json", "required": true, "placeholder": "[\"Hello\"]"},
+        {"name": "target", "label": "Target language", "in": "body", "required": true, "placeholder": "fr"},
+        {"name": "source", "label": "Source language", "in": "body", "placeholder": "en"},
+        {"name": "format", "label": "Format", "in": "body", "options": ["text", "html"], "default": "text"}
+      ]
+    },
+    {
+      "id": "text.detect",
+      "name": "Find the language of texts",
+      "method": "POST",
+      "path": "/v2/detect",
+      "info": "The languages are in `payload.data.detections`.",
+      "fields": [{"name": "q", "label": "Texts", "in": "body", "type": "json", "required": true, "placeholder": "[\"Hello\"]"}]
+    },
+    {
+      "id": "language.list",
+      "name": "List the languages",
+      "method": "GET",
+      "path": "/v2/languages",
+      "info": "The languages are in `payload.data.languages`.",
+      "fields": [{"name": "target", "label": "Language of the names", "in": "query", "placeholder": "fr"}]
+    }
+  ]
+}

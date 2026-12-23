@@ -1,0 +1,221 @@
+{
+  "format": 1,
+  "id": "telnyx",
+  "name": "Telnyx",
+  "info": "Sends messages, makes calls and checks phone numbers with Telnyx.\n\nMake the API key in the portal. A phone number has the form `+33612345678`.",
+  "hosts": ["api.telnyx.com"],
+  "baseUrl": "https://api.telnyx.com/v2",
+  "color": "#b7d7c4",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "errors.0.detail"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/team-telnyx/openapi/875428ee331503fe563110997bcfa095cc147276/openapi/spec3.json",
+      "license": "MIT, https://github.com/team-telnyx/openapi"
+    }
+  ],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send an SMS or an MMS",
+      "method": "POST",
+      "path": "/messages",
+      "fields": [
+        {"name": "from", "label": "Sender", "in": "body", "placeholder": "+33644630000"},
+        {"name": "messaging_profile_id", "label": "Messaging profile id", "in": "body"},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "media_urls", "label": "Files", "in": "body", "type": "json", "placeholder": "[\\\"https://example.com/a.png\\\"]"},
+        {"name": "subject", "label": "Subject of an MMS", "in": "body"},
+        {"name": "type", "label": "Type", "in": "body", "options": ["SMS", "MMS"]},
+        {"name": "send_at", "label": "Send at", "in": "body", "placeholder": "2026-01-31T12:00:00Z"},
+        {"name": "webhook_url", "label": "Address for the reports", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\\\"shop\\\"]"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/messages/{id}",
+      "fields": [{"name": "id", "label": "Message id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "message.cancel",
+      "name": "Cancel a scheduled message",
+      "method": "DELETE",
+      "path": "/messages/{id}",
+      "fields": [{"name": "id", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "call.create",
+      "name": "Make a call",
+      "method": "POST",
+      "path": "/calls",
+      "info": "`payload.call_control_id` identifies the call.",
+      "fields": [
+        {"name": "connection_id", "label": "Connection id", "in": "body", "required": true},
+        {"name": "from", "label": "Caller", "in": "body", "required": true, "placeholder": "+33644630000"},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "+33612345678"},
+        {"name": "audio_url", "label": "Audio file to play", "in": "body"},
+        {"name": "timeout_secs", "label": "Seconds to wait for an answer", "in": "body", "type": "number"},
+        {"name": "webhook_url", "label": "Address for the events", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "call.speak",
+      "name": "Read a text in a call",
+      "method": "POST",
+      "path": "/calls/{call_control_id}/actions/speak",
+      "fields": [
+        {"name": "call_control_id", "label": "Call id", "in": "path", "required": true},
+        {"name": "payload", "label": "Text", "in": "body", "required": true},
+        {"name": "voice", "label": "Voice", "in": "body", "required": true, "placeholder": "female"},
+        {
+          "name": "language",
+          "label": "Language",
+          "in": "body",
+          "options": [
+            "arb",
+            "cmn-CN",
+            "cy-GB",
+            "da-DK",
+            "de-DE",
+            "en-AU",
+            "en-GB",
+            "en-GB-WLS",
+            "en-IN",
+            "en-US",
+            "es-ES",
+            "es-MX",
+            "es-US",
+            "fr-CA",
+            "fr-FR",
+            "hi-IN",
+            "is-IS",
+            "it-IT",
+            "ja-JP",
+            "ko-KR",
+            "nb-NO",
+            "nl-NL",
+            "pl-PL",
+            "pt-BR",
+            "pt-PT",
+            "ro-RO",
+            "ru-RU",
+            "sv-SE",
+            "tr-TR"
+          ],
+          "placeholder": "fr-FR"
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "call.transfer",
+      "name": "Transfer a call",
+      "method": "POST",
+      "path": "/calls/{call_control_id}/actions/transfer",
+      "fields": [
+        {"name": "call_control_id", "label": "Call id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true},
+        {"name": "from", "label": "Caller", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "call.hangup",
+      "name": "End a call",
+      "method": "POST",
+      "path": "/calls/{call_control_id}/actions/hangup",
+      "fields": [{"name": "call_control_id", "label": "Call id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "fax.send",
+      "name": "Send a fax",
+      "method": "POST",
+      "path": "/faxes",
+      "fields": [
+        {"name": "connection_id", "label": "Connection id", "in": "body", "required": true},
+        {"name": "from", "label": "From", "in": "body", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true},
+        {"name": "media_url", "label": "Address of the PDF", "in": "body"},
+        {"name": "quality", "label": "Quality", "in": "body", "options": ["normal", "high", "very_high", "ultra_light", "ultra_dark"]}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "number.list",
+      "name": "List your phone numbers",
+      "method": "GET",
+      "path": "/phone_numbers",
+      "fields": [
+        {"name": "number", "label": "Part of the number", "in": "query", "key": "filter[phone_number]"},
+        {"name": "tag", "label": "Tag", "in": "query", "key": "filter[tag]"},
+        {
+          "name": "sort",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["purchased_at", "phone_number", "connection_name", "usage_payment_method", "tags", "-tags"]
+        }
+      ],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page[number]", "start": 1}}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {
+      "id": "number.lookup",
+      "name": "Get the data of a phone number",
+      "method": "GET",
+      "path": "/number_lookup/{phone_number}",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number", "in": "path", "required": true, "placeholder": "+33612345678"},
+        {
+          "name": "type",
+          "label": "Data to add",
+          "in": "query",
+          "options": ["carrier", "caller-name", "caller-identity", "enhanced-caller-name"]
+        }
+      ],
+      "result": "data"
+    },
+    {
+      "id": "code.send",
+      "name": "Send a verification code",
+      "method": "POST",
+      "path": "/verifications/sms",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number", "in": "body", "required": true},
+        {"name": "verify_profile_id", "label": "Verify profile id", "in": "body", "required": true},
+        {"name": "timeout_secs", "label": "Life of the code in seconds", "in": "body", "type": "number"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "code.check",
+      "name": "Check a verification code",
+      "method": "POST",
+      "path": "/verifications/by_phone_number/{phone_number}/actions/verify",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number", "in": "path", "required": true},
+        {"name": "code", "label": "Code", "in": "body", "required": true},
+        {"name": "verify_profile_id", "label": "Verify profile id", "in": "body", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "profile.list",
+      "name": "List the messaging profiles",
+      "method": "GET",
+      "path": "/messaging_profiles",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"page": {"param": "page[number]", "start": 1}}, "sizeParam": "page[size]", "maxSize": 100}
+    },
+    {"id": "balance.get", "name": "Get the balance", "method": "GET", "path": "/balance", "fields": [], "result": "data"}
+  ]
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "operation": "text.translate",
+    "fields": {
+      "q": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "target": {"type": "str", "value": "target é&1"},
+      "source": {"type": "str", "value": "source é&1"},
+      "format": {"type": "str", "value": "text"}
+    },
+    "method": "POST",
+    "path": "/language/translate/v2",
+    "query": [],
+    "body": {"q": ["é", {"a": 1}], "target": "target é&1", "source": "source é&1", "format": "text"}
+  },
+  {
+    "operation": "text.detect",
+    "fields": {"q": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/language/translate/v2/detect",
+    "query": [],
+    "body": {"q": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "language.list",
+    "fields": {"target": {"type": "str", "value": "target é&1"}},
+    "method": "GET",
+    "path": "/language/translate/v2/languages",
+    "query": [["target", "target é&1"]]
+  }
+]

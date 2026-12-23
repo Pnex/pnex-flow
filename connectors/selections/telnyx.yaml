@@ -1,0 +1,72 @@
+id: telnyx
+name: Telnyx
+info: |-
+  Sends messages, makes calls and checks phone numbers with Telnyx.
+
+  Make the API key in the portal. A phone number has the form `+33612345678`.
+spec:
+  url: https://raw.githubusercontent.com/team-telnyx/openapi/875428ee331503fe563110997bcfa095cc147276/openapi/spec3.json
+  license: "MIT, https://github.com/team-telnyx/openapi"
+hosts: [api.telnyx.com]
+baseUrl: https://api.telnyx.com/v2
+color: "#b7d7c4"
+icon: comment.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: errors.0.detail}
+pagination: {next: {page: {param: "page[number]", start: 1}}, sizeParam: "page[size]", maxSize: 100}
+operations:
+  - message.send: POST /messages
+    name: Send an SMS or an MMS
+    fields: {from: "Sender (+33644630000)", messaging_profile_id: Messaging profile id, to: "To <string> (+33612345678)", text: Text, media_urls: 'Files ([\"https://example.com/a.png\"])', subject: Subject of an MMS, type: Type, send_at: "Send at (2026-01-31T12:00:00Z)", webhook_url: Address for the reports, tags: 'Tags ([\"shop\"])'}
+    result: data
+  - message.get: GET /messages/{id}
+    name: Get a message
+    fields: {id: Message id}
+    result: data
+  - message.cancel: DELETE /messages/{id}
+    name: Cancel a scheduled message
+    fields: {id: Message id}
+  - call.create: POST /calls
+    name: Make a call
+    info: "`payload.call_control_id` identifies the call."
+    fields: {connection_id: Connection id, from: "Caller (+33644630000)", to: "To <string> (+33612345678)", audio_url: Audio file to play, timeout_secs: Seconds to wait for an answer, webhook_url: Address for the events}
+    result: data
+  - call.speak: POST /calls/{call_control_id}/actions/speak
+    name: Read a text in a call
+    fields: {call_control_id: Call id, payload: Text, voice: Voice (female), language: Language (fr-FR)}
+    result: data
+  - call.transfer: POST /calls/{call_control_id}/actions/transfer
+    name: Transfer a call
+    fields: {call_control_id: Call id, to: To, from: Caller}
+    result: data
+  - call.hangup: POST /calls/{call_control_id}/actions/hangup
+    name: End a call
+    fields: {call_control_id: Call id}
+    result: data
+  - fax.send: POST /faxes
+    name: Send a fax
+    fields: {connection_id: Connection id, from: From, to: To, media_url: Address of the PDF, quality: Quality}
+    result: data
+  - number.list: GET /phone_numbers
+    name: List your phone numbers
+    fields: {"filter[phone_number]": {label: Part of the number, name: number}, "filter[tag]": {label: Tag, name: tag}, sort: Sort by}
+    list: data
+  - number.lookup: GET /number_lookup/{phone_number}
+    name: Get the data of a phone number
+    fields: {phone_number: Phone number (+33612345678), type: Data to add}
+    result: data
+  - code.send: POST /verifications/sms
+    name: Send a verification code
+    fields: {phone_number: Phone number, verify_profile_id: Verify profile id, timeout_secs: Life of the code in seconds}
+    result: data
+  - code.check: POST /verifications/by_phone_number/{phone_number}/actions/verify
+    name: Check a verification code
+    fields: {phone_number: Phone number, code: Code, verify_profile_id: Verify profile id}
+    result: data
+  - profile.list: GET /messaging_profiles
+    name: List the messaging profiles
+    list: data
+  - balance.get: GET /balance
+    name: Get the balance
+    result: data

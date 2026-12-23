@@ -1,0 +1,204 @@
+{
+  "format": 1,
+  "id": "cal-com",
+  "name": "Cal.com",
+  "info": "Works with the bookings and the event types of Cal.com.\n\nMake the API key in \"Settings > Security\". It starts with `cal_`.",
+  "source": [
+    {"url": "https://cal.com/docs/api-reference/v2/openapi.json", "license": "Cal.com terms, https://cal.com/terms"},
+    {"url": "https://cal.com/docs/api-reference/v2/introduction", "license": "Cal.com terms, https://cal.com/terms"}
+  ],
+  "hosts": ["api.cal.com"],
+  "baseUrl": "https://api.cal.com/v2",
+  "color": "#d5d8dc",
+  "icon": "timer.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "booking.create",
+      "name": "Create a booking",
+      "method": "POST",
+      "path": "/bookings",
+      "info": "Give the id of the event type, or its slug with a user name.",
+      "fields": [
+        {"name": "start", "label": "Start in UTC", "in": "body", "required": true, "placeholder": "2026-01-31T09:00:00Z"},
+        {
+          "name": "attendee",
+          "label": "Attendee",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Ann\",\"email\":\"ann@example.com\",\"timeZone\":\"Europe/Paris\"}"
+        },
+        {"name": "eventTypeId", "label": "Event type id", "in": "body", "type": "number"},
+        {"name": "eventTypeSlug", "label": "Slug of the event type", "in": "body"},
+        {"name": "username", "label": "User name of the host", "in": "body"},
+        {"name": "guests", "label": "Guests", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"},
+        {
+          "name": "location",
+          "label": "Location",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"type\":\"integration\",\"integration\":\"cal-video\"}"
+        },
+        {"name": "lengthInMinutes", "label": "Length in minutes", "in": "body", "type": "number"},
+        {
+          "name": "bookingFieldsResponses",
+          "label": "Answers to your fields",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"notes\":\"Hello\"}"
+        },
+        {"name": "metadata", "label": "Your own values", "in": "body", "type": "json", "placeholder": "{\"order\":\"12\"}"}
+      ],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "booking.get",
+      "name": "Get a booking",
+      "method": "GET",
+      "path": "/bookings/{booking}",
+      "fields": [{"name": "booking", "label": "Booking uid", "in": "path", "required": true}],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "booking.list",
+      "name": "List the bookings",
+      "method": "GET",
+      "path": "/bookings",
+      "fields": [
+        {
+          "name": "status",
+          "label": "States",
+          "in": "query",
+          "options": ["upcoming", "recurring", "past", "cancelled", "unconfirmed"],
+          "placeholder": "upcoming,past"
+        },
+        {"name": "attendeeEmail", "label": "Email of an attendee", "in": "query"},
+        {"name": "eventTypeId", "label": "Event type id", "in": "query"},
+        {"name": "afterStart", "label": "Starts after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "beforeEnd", "label": "Ends before", "in": "query"},
+        {"name": "afterUpdatedAt", "label": "Changed after", "in": "query"},
+        {"name": "sortStart", "label": "Sort by the start", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "headers": {"cal-api-version": "2026-05-01"},
+      "result": "data",
+      "pagination": {
+        "next": {"cursor": {"param": "cursor", "path": "pagination.nextCursor"}},
+        "more": "pagination.hasMore",
+        "sizeParam": "limit",
+        "maxSize": 100
+      }
+    },
+    {
+      "id": "booking.reschedule",
+      "name": "Move a booking",
+      "method": "POST",
+      "path": "/bookings/{booking}/reschedule",
+      "fields": [
+        {"name": "booking", "label": "Booking uid", "in": "path", "required": true},
+        {"name": "start", "label": "New start in UTC", "in": "body", "required": true, "placeholder": "2026-01-31T09:00:00Z"},
+        {"name": "reschedulingReason", "label": "Reason", "in": "body"},
+        {"name": "rescheduledBy", "label": "Email of the person who moves it", "in": "body"}
+      ],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "booking.cancel",
+      "name": "Cancel a booking",
+      "method": "POST",
+      "path": "/bookings/{booking}/cancel",
+      "fields": [
+        {"name": "booking", "label": "Booking uid", "in": "path", "required": true},
+        {"name": "cancellationReason", "label": "Reason", "in": "body"},
+        {"name": "cancelSubsequentBookings", "label": "Also cancel the next ones of a series", "in": "body", "type": "boolean"}
+      ],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "booking.confirm",
+      "name": "Confirm a booking",
+      "method": "POST",
+      "path": "/bookings/{booking}/confirm",
+      "fields": [{"name": "booking", "label": "Booking uid", "in": "path", "required": true}],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "booking.decline",
+      "name": "Decline a booking",
+      "method": "POST",
+      "path": "/bookings/{booking}/decline",
+      "fields": [{"name": "booking", "label": "Booking uid", "in": "path", "required": true}, {"name": "reason", "label": "Reason", "in": "body"}],
+      "headers": {"cal-api-version": "2026-02-25"},
+      "result": "data"
+    },
+    {
+      "id": "slot.list",
+      "name": "List the free slots of an event type",
+      "method": "GET",
+      "path": "/slots",
+      "fields": [
+        {"name": "start", "label": "From in UTC", "in": "query", "required": true, "placeholder": "2026-01-31"},
+        {"name": "end", "label": "To in UTC", "in": "query", "required": true, "placeholder": "2026-02-07"},
+        {"name": "eventTypeId", "label": "Event type id", "in": "query", "type": "number"},
+        {"name": "eventTypeSlug", "label": "Slug of the event type", "in": "query"},
+        {"name": "username", "label": "User name of the host", "in": "query"},
+        {"name": "timeZone", "label": "Time zone of the result", "in": "query", "placeholder": "Europe/Paris"},
+        {"name": "duration", "label": "Length in minutes", "in": "query", "type": "number"}
+      ],
+      "headers": {"cal-api-version": "2024-09-04"},
+      "result": "data"
+    },
+    {
+      "id": "event_type.list",
+      "name": "List the event types",
+      "method": "GET",
+      "path": "/event-types",
+      "info": "Without a user name, the result has your own event types.",
+      "fields": [{"name": "username", "label": "User name", "in": "query"}, {"name": "eventSlug", "label": "Slug", "in": "query"}],
+      "headers": {"cal-api-version": "2026-06-12"},
+      "result": "data"
+    },
+    {
+      "id": "event_type.get",
+      "name": "Get an event type",
+      "method": "GET",
+      "path": "/event-types/{eventTypeId}",
+      "fields": [{"name": "eventTypeId", "label": "Event type id", "in": "path", "required": true}],
+      "headers": {"cal-api-version": "2026-06-12"},
+      "result": "data"
+    },
+    {
+      "id": "schedule.list",
+      "name": "List your schedules",
+      "method": "GET",
+      "path": "/schedules",
+      "fields": [],
+      "headers": {"cal-api-version": "2024-06-11"},
+      "result": "data"
+    },
+    {"id": "user.me", "name": "Get your profile", "method": "GET", "path": "/me", "fields": [], "result": "data"}
+  ],
+  "triggers": [
+    {
+      "id": "booking.created",
+      "name": "New booking (polling)",
+      "poll": {
+        "request": {
+          "method": "GET",
+          "path": "/bookings",
+          "query": {"afterCreatedAt": "{cursor}", "sortCreated": "asc", "limit": "100"},
+          "result": "data",
+          "pagination": {"next": {"cursor": {"param": "cursor", "path": "pagination.nextCursor"}}, "more": "pagination.hasMore"}
+        },
+        "interval": 60,
+        "cursor": {"time": {"path": "createdAt", "id": ["uid"], "overlap": 120}}
+      }
+    }
+  ]
+}

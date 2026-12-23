@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-140 services, 1473 Operations.
+143 services, 1502 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -37,6 +37,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Box | `box` | OAuth2 | `folder.items`, `folder.create`, `folder.delete`, `file.get`, `file.download`, `file.update`, `file.copy`, `file.delete`, `content.search`, `user.me` | - | specification, 2026-12-23 |
 | Brevo | `brevo` | key | `email.send`, `email.events`, `contact.create`, `contact.get`, `contact.update`, `contact.delete`, `contact.list`, `list.list`, `list.add`, `list.remove`, `sms.send` | - | specification, 2026-12-23 |
 | Buildkite | `buildkite` | token | `build.create`, `build.get`, `build.list`, `build.list_all`, `build.cancel`, `build.rebuild`, `pipeline.list`, `pipeline.get`, `artifact.list`, `annotation.create`, `agent.list` | - | documentation |
+| Cal.com | `cal-com` | token | `booking.create`, `booking.get`, `booking.list`, `booking.reschedule`, `booking.cancel`, `booking.confirm`, `booking.decline`, `slot.list`, `event_type.list`, `event_type.get`, `schedule.list`, `user.me` | `booking.created` | specification, 2026-12-23 |
 | Calendly | `calendly` | token | `user.me`, `event.list`, `event.get`, `event.invitees`, `event.cancel`, `event_type.list`, `link.create` | - | specification, 2026-12-23 |
 | Chargebee | `chargebee` | user and password | `customer.create`, `customer.get`, `customer.update`, `customer.list`, `subscription.create`, `subscription.get`, `subscription.cancel`, `subscription.list`, `invoice.get`, `invoice.list`, `invoice.pdf`, `invoice.void`, `checkout.create`, `price.list` | - | specification, 2026-12-23 |
 | CircleCI | `circleci` | key | `pipeline.run`, `pipeline.get`, `pipeline.list`, `pipeline.workflows`, `workflow.get`, `workflow.jobs`, `workflow.cancel`, `workflow.rerun` | - | specification, 2026-12-23 |
@@ -73,6 +74,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Google Forms | `google-forms` | OAuth2 | `form.create`, `form.get`, `form.update`, `response.list`, `response.get` | - | specification, 2026-12-23 |
 | Google Slides | `google-slides` | OAuth2 | `presentation.create`, `presentation.get`, `presentation.update`, `page.get`, `page.thumbnail` | - | specification, 2026-12-23 |
 | Google Tasks | `google-tasks` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `list.list`, `list.create` | - | specification, 2026-12-23 |
+| Google Translate | `google-translate` | key | `text.translate`, `text.detect`, `language.list` | - | specification, 2026-12-23 |
 | Gotify | `gotify` | key | `message.send`, `message.list`, `message.delete`, `application.list` | - | specification, 2026-12-23 |
 | Grafana | `grafana` | token | `annotation.create`, `annotation.list`, `annotation.update`, `annotation.delete`, `dashboard.search`, `dashboard.get`, `dashboard.save`, `dashboard.delete`, `datasource.list`, `folder.list` | - | specification, 2026-12-23 |
 | Grist | `grist` | token | `record.list`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `table.list`, `table.create`, `column.list`, `query.run`, `file.upload`, `document.get`, `workspace.list`, `site.list` | - | specification, 2026-12-23 |
@@ -144,6 +146,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Stripe | `stripe` | token | `customer.create`, `customer.get`, `customer.update`, `customer.list`, `payment.create`, `payment.list`, `payment_link.create`, `refund.create`, `product.create`, `product.list`, `price.list`, `invoice_item.create`, `invoice.create`, `invoice.finalize`, `invoice.send`, `invoice.list`, `subscription.create`, `subscription.cancel`, `subscription.list`, `event.list`, `balance.get` | - | specification, 2026-12-23 |
 | SumUp | `sumup` | token | `checkout.create`, `checkout.get`, `checkout.list`, `checkout.deactivate`, `customer.create`, `customer.get`, `customer.update`, `transaction.list`, `transaction.get`, `transaction.refund`, `payout.list`, `reader.list` | - | specification, 2026-12-23 |
 | Supabase | `supabase` | key | `row.list`, `row.create`, `row.upsert`, `row.update`, `row.delete`, `function.call`, `file.upload`, `file.download`, `file.list`, `file.delete` | - | documentation |
+| Telnyx | `telnyx` | token | `message.send`, `message.get`, `message.cancel`, `call.create`, `call.speak`, `call.transfer`, `call.hangup`, `fax.send`, `number.list`, `number.lookup`, `code.send`, `code.check`, `profile.list`, `balance.get` | - | specification, 2026-12-23 |
 | Todoist | `todoist` | token | `task.create`, `task.quick_add`, `task.get`, `task.update`, `task.close`, `task.reopen`, `task.delete`, `task.list`, `task.filter`, `project.list`, `project.create`, `comment.create` | - | specification, 2026-12-23 |
 | Trello | `trello` | key | `card.create`, `card.get`, `card.update`, `card.delete`, `card.comment`, `card.attach`, `board.list`, `board.lists`, `board.cards`, `list.create`, `list.cards`, `search.query` | - | specification, 2026-12-23 |
 | Twilio | `twilio` | user and password | `message.send`, `message.get`, `message.list`, `call.create`, `call.get`, `call.end`, `call.list`, `number.list` | - | specification, 2026-12-23 |

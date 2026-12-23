@@ -1,0 +1,29 @@
+id: google-translate
+name: Google Translate
+info: |-
+  Translates texts with the Cloud Translation API (basic edition).
+
+  Turn on the API in a Google Cloud project, then make an API key.
+spec: {url: "https://translation.googleapis.com/$discovery/rest?version=v2", license: CC BY 4.0}
+source:
+  - {url: "https://cloud.google.com/translate/docs/reference/rest/v2/translate", license: CC BY 4.0}
+hosts: [translation.googleapis.com]
+baseUrl: https://translation.googleapis.com/language/translate
+color: "#a9c8f5"
+icon: bridge.svg
+logins:
+  - {type: query, label: API key, values: {key: "{token}"}}
+errors: {message: error.message}
+operations:
+  - text.translate: POST /language/translate/v2
+    name: Translate texts
+    info: "The texts are in `payload.data.translations`. Google finds the source language when you do not give it."
+    fields: {q: 'Texts* (["Hello"])', target: Target language* (fr), source: Source language (en), format: {label: Format, options: [text, html], default: text}}
+  - text.detect: POST /language/translate/v2/detect
+    name: Find the language of texts
+    info: "The languages are in `payload.data.detections`."
+    fields: {q: 'Texts* (["Hello"])'}
+  - language.list: GET /language/translate/v2/languages
+    name: List the languages
+    info: "The languages are in `payload.data.languages`."
+    fields: {target: Language of the names (fr)}
