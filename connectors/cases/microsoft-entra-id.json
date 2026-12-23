@@ -1,0 +1,177 @@
+[
+  {
+    "operation": "user.create",
+    "fields": {
+      "displayName": {"type": "str", "value": "displayName é&1"},
+      "userPrincipalName": {"type": "str", "value": "userPrincipalName é&1"},
+      "mailNickname": {"type": "str", "value": "mailNickname é&1"},
+      "accountEnabled": {"type": "bool", "value": "true"},
+      "passwordProfile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "givenName": {"type": "str", "value": "givenName é&1"},
+      "surname": {"type": "str", "value": "surname é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "department": {"type": "str", "value": "department é&1"},
+      "usageLocation": {"type": "str", "value": "usageLocation é&1"},
+      "mobilePhone": {"type": "str", "value": "mobilePhone é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/users",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.user",
+      "displayName": "displayName é&1",
+      "userPrincipalName": "userPrincipalName é&1",
+      "mailNickname": "mailNickname é&1",
+      "accountEnabled": true,
+      "passwordProfile": {"a": ["é", 1]},
+      "givenName": "givenName é&1",
+      "surname": "surname é&1",
+      "jobTitle": "jobTitle é&1",
+      "department": "department é&1",
+      "usageLocation": "usageLocation é&1",
+      "mobilePhone": "mobilePhone é&1"
+    }
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}, "select": {"type": "str", "value": "select é&1"}},
+    "method": "GET",
+    "path": "/v1.0/users/user%20%C3%A9%261",
+    "query": [["$select", "select é&1"]]
+  },
+  {
+    "operation": "user.update",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "displayName": {"type": "str", "value": "displayName é&1"},
+      "accountEnabled": {"type": "bool", "value": "true"},
+      "givenName": {"type": "str", "value": "givenName é&1"},
+      "surname": {"type": "str", "value": "surname é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "department": {"type": "str", "value": "department é&1"},
+      "usageLocation": {"type": "str", "value": "usageLocation é&1"},
+      "mobilePhone": {"type": "str", "value": "mobilePhone é&1"},
+      "passwordProfile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1.0/users/user%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.user",
+      "displayName": "displayName é&1",
+      "accountEnabled": true,
+      "givenName": "givenName é&1",
+      "surname": "surname é&1",
+      "jobTitle": "jobTitle é&1",
+      "department": "department é&1",
+      "usageLocation": "usageLocation é&1",
+      "mobilePhone": "mobilePhone é&1",
+      "passwordProfile": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.list",
+    "fields": {
+      "filter": {"type": "str", "value": "filter é&1"},
+      "select": {"type": "str", "value": "select é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/v1.0/users",
+    "query": [["$filter", "filter é&1"], ["$select", "select é&1"], ["$orderby", "order é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "user.groups",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/v1.0/users/user%20%C3%A9%261/memberOf",
+    "query": [["$top", "1"]]
+  },
+  {
+    "operation": "user.license",
+    "fields": {
+      "user": {"type": "str", "value": "user é&1"},
+      "addLicenses": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "removeLicenses": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1.0/users/user%20%C3%A9%261/assignLicense",
+    "query": [],
+    "body": {"addLicenses": ["é", {"a": 1}], "removeLicenses": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "user.sign_out",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "POST",
+    "path": "/v1.0/users/user%20%C3%A9%261/revokeSignInSessions",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "group.create",
+    "fields": {
+      "displayName": {"type": "str", "value": "displayName é&1"},
+      "mailNickname": {"type": "str", "value": "mailNickname é&1"},
+      "mailEnabled": {"type": "bool", "value": "true"},
+      "securityEnabled": {"type": "bool", "value": "true"},
+      "groupTypes": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v1.0/groups",
+    "query": [],
+    "body": {
+      "@odata.type": "#microsoft.graph.group",
+      "displayName": "displayName é&1",
+      "mailNickname": "mailNickname é&1",
+      "mailEnabled": true,
+      "securityEnabled": true,
+      "groupTypes": ["é", {"a": 1}],
+      "description": "description é&1"
+    }
+  },
+  {
+    "operation": "group.get",
+    "fields": {"group": {"type": "str", "value": "group é&1"}, "select": {"type": "str", "value": "select é&1"}},
+    "method": "GET",
+    "path": "/v1.0/groups/group%20%C3%A9%261",
+    "query": [["$select", "select é&1"]]
+  },
+  {
+    "operation": "group.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}, "select": {"type": "str", "value": "select é&1"}},
+    "method": "GET",
+    "path": "/v1.0/groups",
+    "query": [["$filter", "filter é&1"], ["$select", "select é&1"], ["$top", "1"]]
+  },
+  {
+    "operation": "group.members",
+    "fields": {"group": {"type": "str", "value": "group é&1"}},
+    "method": "GET",
+    "path": "/v1.0/groups/group%20%C3%A9%261/members",
+    "query": [["$top", "1"]]
+  },
+  {
+    "operation": "group.add",
+    "fields": {"group": {"type": "str", "value": "group é&1"}, "member": {"type": "str", "value": "member é&1"}},
+    "method": "POST",
+    "path": "/v1.0/groups/group%20%C3%A9%261/members/$ref",
+    "query": [],
+    "body": {"@odata": {"id": "member é&1"}}
+  },
+  {
+    "operation": "group.remove",
+    "fields": {"group": {"type": "str", "value": "group é&1"}, "member": {"type": "str", "value": "member é&1"}},
+    "method": "DELETE",
+    "path": "/v1.0/groups/group%20%C3%A9%261/members/member%20%C3%A9%261/$ref",
+    "query": []
+  },
+  {"operation": "license.list", "fields": {}, "method": "GET", "path": "/v1.0/subscribedSkus", "query": []}
+]

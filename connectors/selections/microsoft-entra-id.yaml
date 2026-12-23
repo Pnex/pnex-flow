@@ -1,0 +1,81 @@
+id: microsoft-entra-id
+name: Microsoft Entra ID
+info: |-
+  Works with the users, the groups and the licenses of a Microsoft Entra ID tenant.
+
+  Register an app in Microsoft Entra ID. For a login without a person, give it the application permissions `User.ReadWrite.All` and `Group.ReadWrite.All`, then an administrator accepts them. For the login of a person, give it the same delegated permissions.
+spec:
+  url: https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml
+  license: MIT
+source:
+  - {url: "https://learn.microsoft.com/en-us/graph/auth-v2-service", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/paging", license: CC BY 4.0}
+  - {url: "https://learn.microsoft.com/en-us/graph/aad-advanced-queries", license: CC BY 4.0}
+settings:
+  - {name: tenant, label: Tenant id or domain, placeholder: contoso.onmicrosoft.com}
+hosts: [graph.microsoft.com, login.microsoftonline.com]
+baseUrl: https://graph.microsoft.com/v1.0
+logins:
+  - {type: client, label: App without a person, tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: ["https://graph.microsoft.com/.default"]}
+  - {type: oauth2, label: Login of a person, authorizeUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize", tokenUrl: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token", scopes: [offline_access, User.ReadWrite.All, Group.ReadWrite.All], pkce: true}
+errors: {message: error.message}
+pagination: {next: {url: "@odata.nextLink"}, sizeParam: $top, maxSize: 999}
+color: "#a9c8f5"
+icon: user.svg
+operations:
+  - user.create: POST /users
+    name: Create a user
+    body: {"@odata.type": "#microsoft.graph.user"}
+    fields: {displayName: Name*, userPrincipalName: "Login* (ann@contoso.com)", mailNickname: Email alias* (ann), accountEnabled: Active* <boolean>, passwordProfile: 'Password* ({"password":"...","forceChangePasswordNextSignIn":true})', givenName: First name, surname: Last name, jobTitle: Job, department: Department, usageLocation: Country (FR), mobilePhone: Mobile phone}
+  - user.get: GET /users/{user-id}
+    name: Get a user
+    fields: {user-id: &u {label: User id or login, name: user}, $select: &s {label: Properties, name: select, placeholder: "id,displayName,accountEnabled"}}
+  - user.update: PATCH /users/{user-id}
+    name: Update a user
+    body: {"@odata.type": "#microsoft.graph.user"}
+    fields: {user-id: *u, displayName: Name, accountEnabled: Active, givenName: First name, surname: Last name, jobTitle: Job, department: Department, usageLocation: Country (FR), mobilePhone: Mobile phone, passwordProfile: Password}
+  - user.delete: DELETE /users/{user-id}
+    name: Delete a user
+    info: The user stays 30 days in the deleted items.
+    fields: {user-id: *u}
+  - user.list: GET /users
+    name: List the users
+    fields: {$filter: &f {label: Filter, name: filter, placeholder: "startswith(displayName,'Ann')"}, $select: *s, $orderby: {label: Sort by, name: order, placeholder: displayName}}
+    list: value
+  - user.groups: GET /users/{user-id}/memberOf
+    name: List the groups of a user
+    fields: {user-id: *u}
+    list: value
+  - user.license: POST /users/{user-id}/assignLicense
+    name: Add or remove licenses of a user
+    info: Give the two lists. A list can be empty. The user needs a country.
+    fields: {user-id: *u, addLicenses: 'Licenses to add* ([{"skuId":"<sku id>"}])', removeLicenses: "Licenses to remove* ([])"}
+  - user.sign_out: POST /users/{user-id}/revokeSignInSessions
+    name: End the sessions of a user
+    fields: {user-id: *u}
+  - group.create: POST /groups
+    name: Create a group
+    info: For a Microsoft 365 group, the types are ["Unified"] and the email is active.
+    body: {"@odata.type": "#microsoft.graph.group"}
+    fields: {displayName: Name*, mailNickname: Email alias*, mailEnabled: With an email* <boolean>, securityEnabled: Security group* <boolean>, groupTypes: 'Types (["Unified"])', description: Description}
+  - group.get: GET /groups/{group-id}
+    name: Get a group
+    fields: {group-id: &g {label: Group id, name: group}, $select: *s}
+  - group.list: GET /groups
+    name: List the groups
+    fields: {$filter: *f, $select: *s}
+    list: value
+  - group.members: GET /groups/{group-id}/members
+    name: List the members of a group
+    fields: {group-id: *g}
+    list: value
+  - group.add: POST /groups/{group-id}/members/$ref
+    name: Add a member to a group
+    fields: {group-id: *g, "@odata.id": {label: Address of the member, name: member, required: true, placeholder: "https://graph.microsoft.com/v1.0/directoryObjects/<user id>"}}
+  - group.remove: DELETE /groups/{group-id}/members/{directoryObject-id}/$ref
+    name: Remove a member from a group
+    fields: {group-id: *g, directoryObject-id: {label: User id, name: member}}
+  - license.list: GET /subscribedSkus
+    name: List the licenses of the tenant
+    result: value

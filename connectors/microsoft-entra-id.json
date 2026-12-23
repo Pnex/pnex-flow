@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "id": "microsoft-entra-id",
+  "name": "Microsoft Entra ID",
+  "info": "Works with the users, the groups and the licenses of a Microsoft Entra ID tenant.\n\nRegister an app in Microsoft Entra ID. For a login without a person, give it the application permissions `User.ReadWrite.All` and `Group.ReadWrite.All`, then an administrator accepts them. For the login of a person, give it the same delegated permissions.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+      "license": "MIT"
+    },
+    {"url": "https://learn.microsoft.com/en-us/graph/auth-v2-service", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/paging", "license": "CC BY 4.0"},
+    {"url": "https://learn.microsoft.com/en-us/graph/aad-advanced-queries", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["graph.microsoft.com", "login.microsoftonline.com"],
+  "baseUrl": "https://graph.microsoft.com/v1.0",
+  "settings": [{"name": "tenant", "label": "Tenant id or domain", "placeholder": "contoso.onmicrosoft.com"}],
+  "color": "#a9c8f5",
+  "icon": "user.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "App without a person",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["https://graph.microsoft.com/.default"]
+    },
+    {
+      "type": "oauth2",
+      "label": "Login of a person",
+      "authorizeUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize",
+      "tokenUrl": "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+      "scopes": ["offline_access", "User.ReadWrite.All", "Group.ReadWrite.All"],
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users",
+      "fields": [
+        {"name": "displayName", "label": "Name", "in": "body", "required": true},
+        {"name": "userPrincipalName", "label": "Login", "in": "body", "required": true, "placeholder": "ann@contoso.com"},
+        {"name": "mailNickname", "label": "Email alias", "in": "body", "required": true, "placeholder": "ann"},
+        {"name": "accountEnabled", "label": "Active", "in": "body", "type": "boolean", "required": true},
+        {
+          "name": "passwordProfile",
+          "label": "Password",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"password\":\"...\",\"forceChangePasswordNextSignIn\":true}"
+        },
+        {"name": "givenName", "label": "First name", "in": "body"},
+        {"name": "surname", "label": "Last name", "in": "body"},
+        {"name": "jobTitle", "label": "Job", "in": "body"},
+        {"name": "department", "label": "Department", "in": "body"},
+        {"name": "usageLocation", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "mobilePhone", "label": "Mobile phone", "in": "body"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.user"}
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{user}",
+      "fields": [
+        {"name": "user", "label": "User id or login", "in": "path", "required": true},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "id,displayName,accountEnabled"}
+      ]
+    },
+    {
+      "id": "user.update",
+      "name": "Update a user",
+      "method": "PATCH",
+      "path": "/users/{user}",
+      "fields": [
+        {"name": "user", "label": "User id or login", "in": "path", "required": true},
+        {"name": "displayName", "label": "Name", "in": "body"},
+        {"name": "accountEnabled", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "givenName", "label": "First name", "in": "body"},
+        {"name": "surname", "label": "Last name", "in": "body"},
+        {"name": "jobTitle", "label": "Job", "in": "body"},
+        {"name": "department", "label": "Department", "in": "body"},
+        {"name": "usageLocation", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "mobilePhone", "label": "Mobile phone", "in": "body"},
+        {"name": "passwordProfile", "label": "Password", "in": "body", "type": "json"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.user"}
+    },
+    {
+      "id": "user.delete",
+      "name": "Delete a user",
+      "method": "DELETE",
+      "path": "/users/{user}",
+      "info": "The user stays 30 days in the deleted items.",
+      "fields": [{"name": "user", "label": "User id or login", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "startswith(displayName,'Ann')"},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "id,displayName,accountEnabled"},
+        {"name": "order", "label": "Sort by", "in": "query", "key": "$orderby", "placeholder": "displayName"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 999}
+    },
+    {
+      "id": "user.groups",
+      "name": "List the groups of a user",
+      "method": "GET",
+      "path": "/users/{user}/memberOf",
+      "fields": [{"name": "user", "label": "User id or login", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 999}
+    },
+    {
+      "id": "user.license",
+      "name": "Add or remove licenses of a user",
+      "method": "POST",
+      "path": "/users/{user}/assignLicense",
+      "info": "Give the two lists. A list can be empty. The user needs a country.",
+      "fields": [
+        {"name": "user", "label": "User id or login", "in": "path", "required": true},
+        {
+          "name": "addLicenses",
+          "label": "Licenses to add",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"skuId\":\"<sku id>\"}]"
+        },
+        {"name": "removeLicenses", "label": "Licenses to remove", "in": "body", "type": "json", "required": true, "placeholder": "[]"}
+      ]
+    },
+    {
+      "id": "user.sign_out",
+      "name": "End the sessions of a user",
+      "method": "POST",
+      "path": "/users/{user}/revokeSignInSessions",
+      "fields": [{"name": "user", "label": "User id or login", "in": "path", "required": true}]
+    },
+    {
+      "id": "group.create",
+      "name": "Create a group",
+      "method": "POST",
+      "path": "/groups",
+      "info": "For a Microsoft 365 group, the types are [\"Unified\"] and the email is active.",
+      "fields": [
+        {"name": "displayName", "label": "Name", "in": "body", "required": true},
+        {"name": "mailNickname", "label": "Email alias", "in": "body", "required": true},
+        {"name": "mailEnabled", "label": "With an email", "in": "body", "type": "boolean", "required": true},
+        {"name": "securityEnabled", "label": "Security group", "in": "body", "type": "boolean", "required": true},
+        {"name": "groupTypes", "label": "Types", "in": "body", "type": "json", "placeholder": "[\"Unified\"]"},
+        {"name": "description", "label": "Description", "in": "body"}
+      ],
+      "body": {"@odata.type": "#microsoft.graph.group"}
+    },
+    {
+      "id": "group.get",
+      "name": "Get a group",
+      "method": "GET",
+      "path": "/groups/{group}",
+      "fields": [
+        {"name": "group", "label": "Group id", "in": "path", "required": true},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "id,displayName,accountEnabled"}
+      ]
+    },
+    {
+      "id": "group.list",
+      "name": "List the groups",
+      "method": "GET",
+      "path": "/groups",
+      "fields": [
+        {"name": "filter", "label": "Filter", "in": "query", "key": "$filter", "placeholder": "startswith(displayName,'Ann')"},
+        {"name": "select", "label": "Properties", "in": "query", "key": "$select", "placeholder": "id,displayName,accountEnabled"}
+      ],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 999}
+    },
+    {
+      "id": "group.members",
+      "name": "List the members of a group",
+      "method": "GET",
+      "path": "/groups/{group}/members",
+      "fields": [{"name": "group", "label": "Group id", "in": "path", "required": true}],
+      "result": "value",
+      "pagination": {"next": {"url": "@odata.nextLink"}, "sizeParam": "$top", "maxSize": 999}
+    },
+    {
+      "id": "group.add",
+      "name": "Add a member to a group",
+      "method": "POST",
+      "path": "/groups/{group}/members/$ref",
+      "fields": [
+        {"name": "group", "label": "Group id", "in": "path", "required": true},
+        {
+          "name": "member",
+          "label": "Address of the member",
+          "in": "body",
+          "key": "@odata.id",
+          "required": true,
+          "placeholder": "https://graph.microsoft.com/v1.0/directoryObjects/<user id>"
+        }
+      ]
+    },
+    {
+      "id": "group.remove",
+      "name": "Remove a member from a group",
+      "method": "DELETE",
+      "path": "/groups/{group}/members/{member}/$ref",
+      "fields": [
+        {"name": "group", "label": "Group id", "in": "path", "required": true},
+        {"name": "member", "label": "User id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "license.list",
+      "name": "List the licenses of the tenant",
+      "method": "GET",
+      "path": "/subscribedSkus",
+      "fields": [],
+      "result": "value"
+    }
+  ]
+}

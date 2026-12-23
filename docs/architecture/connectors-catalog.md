@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-166 services, 1804 Operations.
+169 services, 1838 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -95,6 +95,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Home Assistant | `home-assistant` | token | `action.call`, `action.ask`, `state.get`, `state.list`, `state.set`, `event.fire`, `template.render`, `history.get`, `calendar.events`, `camera.image`, `config.get` | - | documentation |
 | HubSpot | `hubspot` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `company.create`, `company.get`, `company.update`, `company.search`, `deal.create`, `deal.get`, `deal.update`, `deal.search`, `ticket.create`, `ticket.get`, `ticket.update`, `ticket.search`, `contact.delete`, `note.create`, `association.create` | - | specification, 2026-12-23 |
 | Immich | `immich` | key | `asset.upload`, `asset.get`, `asset.download`, `asset.thumbnail`, `asset.delete`, `asset.search`, `asset.search_text`, `album.list`, `album.get`, `album.create`, `album.add_assets`, `album.remove_assets`, `person.list`, `server.statistics` | - | specification, 2026-12-23 |
+| Infobip | `infobip` | key | `sms.send`, `sms.preview`, `sms.received`, `sms.reports`, `sms.log`, `bulk.get`, `bulk.move`, `bulk.state` | - | specification, 2026-12-23 |
 | Intercom | `intercom` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `contact.note`, `contact.tag`, `conversation.get`, `conversation.search`, `conversation.reply`, `conversation.close`, `ticket.create`, `tag.list`, `admin.list` | - | specification, 2026-12-23 |
 | Iterable | `iterable` | key | `user.get`, `user.get_id`, `user.update`, `user.delete`, `user.subscriptions`, `event.track`, `event.list`, `email.send`, `sms.send`, `push.send`, `list.list`, `list.subscribe`, `list.unsubscribe`, `campaign.list`, `campaign.trigger` | - | specification, 2026-12-23 |
 | Jira | `jira` | user and password | `issue.create`, `issue.get`, `issue.update`, `issue.delete`, `issue.search`, `issue.assign`, `transition.list`, `issue.transition`, `comment.create`, `comment.list`, `attachment.add`, `project.list`, `user.search` | - | specification, 2026-12-23 |
@@ -114,7 +115,9 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
 | Meilisearch | `meilisearch` | token | `document.search`, `document.list`, `document.get`, `document.put`, `document.update`, `document.delete`, `document.delete_filter`, `index.list`, `index.create`, `index.delete`, `settings.get`, `settings.update`, `task.get` | - | specification, 2026-12-23 |
 | Metabase | `metabase` | key | `question.run`, `question.csv`, `question.get`, `question.list`, `dashboard.get`, `dashboard.create`, `collection.list`, `collection.create`, `database.list`, `user.create`, `user.list`, `content.search` | - | specification, 2026-12-23 |
+| Microsoft Entra ID | `microsoft-entra-id` | OAuth2 client, OAuth2 | `user.create`, `user.get`, `user.update`, `user.delete`, `user.list`, `user.groups`, `user.license`, `user.sign_out`, `group.create`, `group.get`, `group.list`, `group.members`, `group.add`, `group.remove`, `license.list` | - | specification, 2026-12-23 |
 | Microsoft Excel | `microsoft-excel` | OAuth2 | `sheet.list`, `sheet.create`, `sheet.delete`, `range.get`, `range.used`, `range.clear`, `table.list`, `table.create`, `column.list`, `row.list`, `row.add` | - | specification, 2026-12-23 |
+| Microsoft OneNote | `microsoft-onenote` | OAuth2 | `page.create`, `page.get`, `page.content`, `page.delete`, `page.copy`, `page.list`, `page.search`, `section.create`, `section.list`, `notebook.create`, `notebook.list` | - | documentation |
 | Microsoft Planner | `microsoft-planner` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.details`, `task.describe`, `task.list`, `task.mine`, `bucket.list`, `bucket.create`, `plan.list`, `team.list` | - | specification, 2026-12-23 |
 | Microsoft Teams | `microsoft-teams` | OAuth2 | `message.send`, `message.reply`, `message.list`, `chat.send`, `chat.messages`, `chat.list`, `team.list`, `channel.list` | - | specification, 2026-12-23 |
 | Microsoft To Do | `microsoft-todo` | OAuth2 | `task.create`, `task.update`, `task.get`, `task.list`, `task.delete`, `list.list`, `list.create` | - | specification, 2026-12-23 |

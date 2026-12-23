@@ -513,6 +513,14 @@
    "version": "4.0.1"
   }
  ],
+ "infobip": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0b6eb576d73d727a9cab4d4b81c7da1a364b24efbcf75c4750227b2c6d59a85f",
+   "url": "https://api.infobip.com/platform/1/openapi/sms",
+   "version": "3.295.2"
+  }
+ ],
  "intercom": [
   {
    "date": "2026-12-23",
@@ -647,6 +655,14 @@
    "sha256": "07e8de5f389e444d95b104ca02529ddf1fd2e22418f63bf133a562680e82ed44",
    "url": "https://www.metabase.com/docs/latest/api.json",
    "version": ""
+  }
+ ],
+ "microsoft-entra-id": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
+   "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
+   "version": "v1.0"
   }
  ],
  "microsoft-excel": [
