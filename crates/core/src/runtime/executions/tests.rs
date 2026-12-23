@@ -385,7 +385,8 @@ fn the_age_has_a_limit() {
 #[tokio::test]
 async fn a_message_that_is_not_whole_does_not_run_again() {
     let big = inject(json!("x".repeat(3000)));
-    let secret = inject(json!({"user": {"Api-Key": "abc", "name": "Ann"}, "token": null}));
+    // Not hexadecimal: the random ids of the file can contain `abc`.
+    let secret = inject(json!({"user": {"Api-Key": "S3CRET", "name": "Ann"}, "token": null}));
     for (start, limits, blocked) in
         [(big, json!({"max_msg_size": 2000}), Blocked::Size), (secret.clone(), json!({}), Blocked::Redacted)]
     {
@@ -402,7 +403,7 @@ async fn a_message_that_is_not_whole_does_not_run_again() {
             }
         }
         engine.stop().await.unwrap();
-        assert!(!home.file(CURRENT).contains("abc") && !home.file(CURRENT).contains("xxxx"));
+        assert!(!home.file(CURRENT).contains("S3CRET") && !home.file(CURRENT).contains("xxxx"));
     }
     // The user takes the responsibility.
     let home = Home::new();
