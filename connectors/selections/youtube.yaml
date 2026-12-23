@@ -58,3 +58,51 @@ operations:
     fields: {videoId: Video id*, order: Sort by}
     list: items
     pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 100}
+  - video.popular: GET /youtube/v3/videos
+    name: List the most popular videos
+    query: {part: "snippet,contentDetails,statistics", chart: mostPopular}
+    fields: {regionCode: Country (FR), videoCategoryId: Category id}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 50}
+  - video.update: PUT /youtube/v3/videos
+    name: Change the data of a video
+    info: YouTube deletes the description and the tags if you do not give them.
+    query: {part: snippet}
+    fields: {id: Video id*, snippet.title: Title*, snippet.categoryId: Category id* (22), snippet.description: Description, snippet.tags: 'Tags (["travel"])'}
+  - video.privacy: PUT /youtube/v3/videos
+    name: Change who can see a video
+    query: {part: status}
+    fields: {id: Video id*, status.privacyStatus: {label: Visible for, required: true, options: [public, unlisted, private]}}
+  - video.rate: POST /youtube/v3/videos/rate
+    name: Rate a video
+    fields: {id: Video id, rating: Rating}
+    bodyType: none
+  - video.delete: DELETE /youtube/v3/videos
+    name: Delete a video
+    fields: {id: Video id}
+  - thumbnail.set: POST /upload/youtube/v3/thumbnails/set
+    name: Set the thumbnail of a video
+    fields: {videoId: Video id, file: File* <file> @content, Content-Type: {label: Content type, in: header, required: true, placeholder: image/jpeg}}
+  - channel.mine: GET /youtube/v3/channels
+    name: Get your channel
+    query: {part: "snippet,contentDetails,statistics", mine: "true"}
+    result: items.0
+  - playlist.delete: DELETE /youtube/v3/playlists
+    name: Delete a playlist
+    fields: {id: Playlist id}
+  - playlist.remove: DELETE /youtube/v3/playlistItems
+    name: Remove a video from a playlist
+    fields: {id: Id of the item in the playlist}
+  - comment.create: POST /youtube/v3/commentThreads
+    name: Write a comment on a video
+    query: {part: snippet}
+    fields: {snippet.videoId: Video id*, snippet.topLevelComment.snippet.textOriginal: Text*}
+  - comment.reply: POST /youtube/v3/comments
+    name: Answer a comment
+    query: {part: snippet}
+    fields: {snippet.parentId: Comment id*, snippet.textOriginal: Text*}
+  - subscription.list: GET /youtube/v3/subscriptions
+    name: List your subscriptions
+    query: {part: snippet, mine: "true"}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 50}

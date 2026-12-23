@@ -1,0 +1,110 @@
+id: twitch
+name: Twitch
+info: |-
+  Reads the streams, the channels and the clips of Twitch, sends chat messages, and manages polls and channel points.
+
+  Make an application in the Twitch developer console, then enter its client id and secret. Most Operations want user ids: "Get a user" gives them. Your account must be the broadcaster or a moderator of the channel.
+source:
+  - {url: "https://dev.twitch.tv/docs/api/reference/", license: "Twitch Developer Services Agreement, https://legal.twitch.com/en/legal/developer-agreement/"}
+  - {url: "https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/", license: "Twitch Developer Services Agreement, https://legal.twitch.com/en/legal/developer-agreement/"}
+hosts: [api.twitch.tv, id.twitch.tv]
+baseUrl: https://api.twitch.tv/helix
+color: "#c9b3f0"
+icon: feed.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://id.twitch.tv/oauth2/authorize", tokenUrl: "https://id.twitch.tv/oauth2/token", headers: {Client-Id: "{clientId}"}, scopes: ["user:write:chat", "user:read:follows", "clips:edit", "channel:manage:broadcast", "channel:manage:polls", "channel:manage:redemptions", "channel:read:subscriptions", "moderator:read:followers", "moderator:read:chatters", "moderator:manage:announcements", "moderator:manage:banned_users", "moderator:manage:chat_messages"]}
+errors: {message: message}
+pagination: {next: {cursor: {param: after, path: pagination.cursor}}, sizeParam: first, maxSize: 100}
+operations:
+  - user.get: GET /users
+    name: Get a user
+    info: Without a value, the result is your own user.
+    fields: {login: User name, id: User id}
+    result: data
+  - stream.list: GET /streams
+    name: List the live streams
+    fields: {user_login: User name, user_id: User id, game_id: Game id, language: Language (en)}
+    list: data
+  - stream.followed: GET /streams/followed
+    name: List the live streams that you follow
+    fields: {user_id: Your user id*}
+    list: data
+  - stream.mark: POST /streams/markers
+    name: Put a marker in a stream
+    fields: {user_id: Id of the broadcaster*, description: Description}
+    result: data
+  - channel.get: GET /channels
+    name: Get a channel
+    fields: {broadcaster_id: &b Id of the broadcaster*}
+    result: data
+  - channel.update: PATCH /channels
+    name: Change the title or the game of a channel
+    fields: {broadcaster_id: *b, title: Title, game_id: Game id, broadcaster_language: Language (en), tags: 'Tags <json> (["English"])'}
+  - follower.list: GET /channels/followers
+    name: List the followers of a channel
+    fields: {broadcaster_id: *b, user_id: Only this user}
+    list: data
+  - subscription.list: GET /subscriptions
+    name: List the subscribers of a channel
+    fields: {broadcaster_id: *b, user_id: Only this user}
+    list: data
+  - message.send: POST /chat/messages
+    name: Send a chat message
+    fields: {broadcaster_id: *b, sender_id: Your user id*, message: Message*, reply_parent_message_id: Answer to the message}
+    result: data
+  - message.delete: DELETE /moderation/chat
+    name: Delete a chat message
+    info: Without a message id, Twitch deletes all the messages of the chat.
+    fields: {broadcaster_id: *b, moderator_id: &m Your user id*, message_id: Message id}
+  - announcement.send: POST /chat/announcements
+    name: Send an announcement to the chat
+    fields: {broadcaster_id: *b, moderator_id: *m, message: Message*, color: Color (blue)}
+  - chatter.list: GET /chat/chatters
+    name: List the users in the chat
+    fields: {broadcaster_id: *b, moderator_id: *m}
+    list: data
+  - user.unban: DELETE /moderation/bans
+    name: Remove a ban
+    fields: {broadcaster_id: *b, moderator_id: *m, user_id: User id*}
+  - clip.list: GET /clips
+    name: List the clips
+    info: Give one of the three ids.
+    fields: {broadcaster_id: Id of the broadcaster, game_id: Game id, id: Clip id, started_at: "From (2026-01-31T00:00:00Z)", ended_at: Until}
+    list: data
+  - clip.create: POST /clips
+    name: Create a clip of a live stream
+    fields: {broadcaster_id: *b, title: Title}
+    result: data
+  - video.list: GET /videos
+    name: List the videos
+    info: Give one of the three ids.
+    fields: {user_id: User id, game_id: Game id, id: Video id}
+    list: data
+  - reward.list: GET /channel_points/custom_rewards
+    name: List the rewards of a channel
+    fields: {broadcaster_id: *b, only_manageable_rewards: Only the ones of this application <boolean>}
+    result: data
+  - reward.create: POST /channel_points/custom_rewards
+    name: Create a reward
+    fields: {broadcaster_id: *b, title: Title*, cost: Cost in points* <number>, prompt: Text for the user, is_enabled: Active <boolean>}
+    result: data
+  - poll.list: GET /polls
+    name: List the polls
+    fields: {broadcaster_id: *b, id: Poll id}
+    list: data
+  - poll.create: POST /polls
+    name: Start a poll
+    fields: {broadcaster_id: *b, title: Question*, choices: 'Choices* <json> ([{"title":"Yes"},{"title":"No"}])', duration: Seconds* <number> (120)}
+    result: data
+  - poll.end: PATCH /polls
+    name: End a poll
+    fields: {broadcaster_id: *b, id: Poll id*, status: {label: Result, required: true, options: [TERMINATED, ARCHIVED]}}
+    result: data
+  - channel.search: GET /search/channels
+    name: Search the channels
+    fields: {query: Text to find*, live_only: Only the live ones <boolean>}
+    list: data
+  - game.search: GET /search/categories
+    name: Search the games and the categories
+    fields: {query: Text to find*}
+    list: data

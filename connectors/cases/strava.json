@@ -1,0 +1,112 @@
+[
+  {"operation": "athlete.get", "fields": {}, "method": "GET", "path": "/api/v3/athlete", "query": []},
+  {
+    "operation": "athlete.stats",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v3/athletes/id%20%C3%A9%261/stats",
+    "query": []
+  },
+  {
+    "operation": "activity.list",
+    "fields": {"after": {"type": "num", "value": "7"}, "before": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/athlete/activities",
+    "query": [["after", "7"], ["before", "7"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "activity.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "include_all_efforts": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/activities/id%20%C3%A9%261",
+    "query": [["include_all_efforts", "true"]]
+  },
+  {
+    "operation": "activity.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "sport_type": {"type": "str", "value": "sport_type é&1"},
+      "start_date_local": {"type": "str", "value": "start_date_local é&1"},
+      "elapsed_time": {"type": "num", "value": "7"},
+      "description": {"type": "str", "value": "description é&1"},
+      "distance": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/v3/activities",
+    "query": [],
+    "form": [
+      ["name", "name é&1"],
+      ["sport_type", "sport_type é&1"],
+      ["start_date_local", "start_date_local é&1"],
+      ["elapsed_time", "7"],
+      ["description", "description é&1"],
+      ["distance", "7"]
+    ]
+  },
+  {
+    "operation": "activity.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "sport_type": {"type": "str", "value": "AlpineSki"},
+      "description": {"type": "str", "value": "description é&1"},
+      "gear_id": {"type": "str", "value": "gear_id é&1"},
+      "commute": {"type": "bool", "value": "true"},
+      "hide_from_home": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/v3/activities/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "sport_type": "AlpineSki",
+      "description": "description é&1",
+      "gear_id": "gear_id é&1",
+      "commute": true,
+      "hide_from_home": true
+    }
+  },
+  {
+    "operation": "activity.laps",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v3/activities/id%20%C3%A9%261/laps",
+    "query": []
+  },
+  {
+    "operation": "activity.kudos",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v3/activities/id%20%C3%A9%261/kudos",
+    "query": [["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "route.list",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/athletes/7/routes",
+    "query": [["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "route.gpx",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v3/routes/id%20%C3%A9%261/export_gpx",
+    "query": []
+  },
+  {"operation": "club.list", "fields": {}, "method": "GET", "path": "/api/v3/athlete/clubs", "query": [["per_page", "1"], ["page", "1"]]},
+  {
+    "operation": "gear.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v3/gear/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "segment.starred",
+    "fields": {},
+    "method": "GET",
+    "path": "/api/v3/segments/starred",
+    "query": [["per_page", "1"], ["page", "1"]]
+  }
+]

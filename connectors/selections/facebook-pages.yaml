@@ -1,0 +1,50 @@
+id: facebook-pages
+name: Facebook Pages
+info: |-
+  Publishes and reads the posts and the comments of a Facebook Page.
+
+  The token is the one of the Page, not the one of the person. Get a long-lived token of the person with the permissions `pages_show_list`, `pages_manage_posts`, `pages_read_engagement`, `pages_read_user_content` and `pages_manage_engagement`. Then `GET /me/accounts` in the Graph API Explorer gives the token of each Page.
+source:
+  - {url: "https://developers.facebook.com/docs/pages-api/getting-started", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/pages-api/posts", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/pages-api/comments-mentions", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/graph-api/reference/page/feed", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/graph-api/results", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+  - {url: "https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived", license: "Meta Platform Terms, https://developers.facebook.com/terms/"}
+hosts: [graph.facebook.com]
+baseUrl: https://graph.facebook.com/v27.0
+color: "#a9c8f5"
+icon: feed.svg
+logins:
+  - {type: query, label: Page access token, values: {access_token: "{token}"}}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: after, path: paging.cursors.after}}, sizeParam: limit, maxSize: 100}
+operations:
+  - page.get: GET /{page}
+    name: Get the Page
+    fields: {page: &p "Page id* @path (110000000000000)", fields: "Properties (id,name,link,fan_count)"}
+  - post.create: POST /{page}/feed
+    name: Publish a post
+    info: For a later time, give the time and set "Publish now" to false.
+    fields: {page: *p, message: Text, link: "Address of a page (https://example.com)", published: Publish now <boolean>, scheduled_publish_time: Unix time in seconds <number>}
+  - photo.create: POST /{page}/photos
+    name: Publish a photo
+    fields: {page: *p, url: "Address of the photo* (https://example.com/cat.jpg)", message: Text}
+  - post.list: GET /{page}/feed
+    name: List the posts
+    fields: {page: *p, fields: "Properties (id,message,created_time,permalink_url)"}
+    list: data
+  - post.update: POST /{post}
+    name: Change the text of a post
+    info: An app can change only the posts that it made.
+    fields: {post: &o Post id* @path, message: Text*}
+  - post.delete: DELETE /{post}
+    name: Delete a post
+    fields: {post: *o}
+  - comment.list: GET /{post}/comments
+    name: List the comments of a post
+    fields: {post: *o, fields: "Properties (id,from,message,created_time)"}
+    list: data
+  - comment.create: POST /{post}/comments
+    name: Write a comment on a post
+    fields: {post: *o, message: Text*}

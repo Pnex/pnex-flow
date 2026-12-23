@@ -1,0 +1,72 @@
+[
+  {
+    "operation": "page.get",
+    "fields": {"page": {"type": "str", "value": "page é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/v27.0/page%20%C3%A9%261",
+    "query": [["fields", "fields é&1"]]
+  },
+  {
+    "operation": "post.create",
+    "fields": {
+      "page": {"type": "str", "value": "page é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "link": {"type": "str", "value": "link é&1"},
+      "published": {"type": "bool", "value": "true"},
+      "scheduled_publish_time": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v27.0/page%20%C3%A9%261/feed",
+    "query": [],
+    "body": {"message": "message é&1", "link": "link é&1", "published": true, "scheduled_publish_time": 7}
+  },
+  {
+    "operation": "photo.create",
+    "fields": {
+      "page": {"type": "str", "value": "page é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "message": {"type": "str", "value": "message é&1"}
+    },
+    "method": "POST",
+    "path": "/v27.0/page%20%C3%A9%261/photos",
+    "query": [],
+    "body": {"url": "url é&1", "message": "message é&1"}
+  },
+  {
+    "operation": "post.list",
+    "fields": {"page": {"type": "str", "value": "page é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/v27.0/page%20%C3%A9%261/feed",
+    "query": [["fields", "fields é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "post.update",
+    "fields": {"post": {"type": "str", "value": "post é&1"}, "message": {"type": "str", "value": "message é&1"}},
+    "method": "POST",
+    "path": "/v27.0/post%20%C3%A9%261",
+    "query": [],
+    "body": {"message": "message é&1"}
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"post": {"type": "str", "value": "post é&1"}},
+    "method": "DELETE",
+    "path": "/v27.0/post%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"post": {"type": "str", "value": "post é&1"}, "fields": {"type": "str", "value": "fields é&1"}},
+    "method": "GET",
+    "path": "/v27.0/post%20%C3%A9%261/comments",
+    "query": [["fields", "fields é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {"post": {"type": "str", "value": "post é&1"}, "message": {"type": "str", "value": "message é&1"}},
+    "method": "POST",
+    "path": "/v27.0/post%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"message": "message é&1"}
+  }
+]
