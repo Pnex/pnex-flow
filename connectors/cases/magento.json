@@ -1,0 +1,224 @@
+[
+  {
+    "operation": "order.list",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1"},
+      "condition": {"type": "str", "value": "condition é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "direction": {"type": "str", "value": "ASC"}
+    },
+    "method": "GET",
+    "path": "/rest/store/V1/orders",
+    "query": [
+      ["searchCriteria[filterGroups][0][filters][0][field]", "property é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][conditionType]", "condition é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][value]", "value é&1"],
+      ["searchCriteria[sortOrders][0][field]", "sort é&1"],
+      ["searchCriteria[sortOrders][0][direction]", "ASC"],
+      ["searchCriteria[pageSize]", "1"],
+      ["searchCriteria[currentPage]", "1"]
+    ]
+  },
+  {
+    "operation": "order.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/store/V1/orders/7",
+    "query": []
+  },
+  {
+    "operation": "order.comment",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "statusHistory_comment": {"type": "str", "value": "statusHistory_comment é&1"},
+      "statusHistory_status": {"type": "str", "value": "statusHistory_status é&1"},
+      "statusHistory_is_customer_notified": {"type": "num", "value": "7"},
+      "statusHistory_is_visible_on_front": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/rest/store/V1/orders/7/comments",
+    "query": [],
+    "body": {
+      "statusHistory": {
+        "entity_name": "order",
+        "comment": "statusHistory_comment é&1",
+        "status": "statusHistory_status é&1",
+        "is_customer_notified": 7,
+        "is_visible_on_front": 7
+      }
+    }
+  },
+  {
+    "operation": "order.cancel",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/rest/store/V1/orders/7/cancel",
+    "query": []
+  },
+  {
+    "operation": "order.hold",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/rest/store/V1/orders/7/hold",
+    "query": []
+  },
+  {
+    "operation": "order.invoice",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "capture": {"type": "bool", "value": "true"},
+      "notify": {"type": "bool", "value": "true"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/rest/store/V1/order/7/invoice",
+    "query": [],
+    "body": {"capture": true, "notify": true, "items": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "order.ship",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "notify": {"type": "bool", "value": "true"},
+      "items": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tracks": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/rest/store/V1/order/7/ship",
+    "query": [],
+    "body": {"notify": true, "items": ["é", {"a": 1}], "tracks": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "invoice.list",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1"},
+      "condition": {"type": "str", "value": "condition é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "direction": {"type": "str", "value": "ASC"}
+    },
+    "method": "GET",
+    "path": "/rest/store/V1/invoices",
+    "query": [
+      ["searchCriteria[filterGroups][0][filters][0][field]", "property é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][conditionType]", "condition é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][value]", "value é&1"],
+      ["searchCriteria[sortOrders][0][field]", "sort é&1"],
+      ["searchCriteria[sortOrders][0][direction]", "ASC"],
+      ["searchCriteria[pageSize]", "1"],
+      ["searchCriteria[currentPage]", "1"]
+    ]
+  },
+  {
+    "operation": "product.list",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1"},
+      "condition": {"type": "str", "value": "condition é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "direction": {"type": "str", "value": "ASC"}
+    },
+    "method": "GET",
+    "path": "/rest/store/V1/products",
+    "query": [
+      ["searchCriteria[filterGroups][0][filters][0][field]", "property é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][conditionType]", "condition é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][value]", "value é&1"],
+      ["searchCriteria[sortOrders][0][field]", "sort é&1"],
+      ["searchCriteria[sortOrders][0][direction]", "ASC"],
+      ["searchCriteria[pageSize]", "1"],
+      ["searchCriteria[currentPage]", "1"]
+    ]
+  },
+  {
+    "operation": "product.get",
+    "fields": {"sku": {"type": "str", "value": "sku é&1"}, "storeId": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/store/V1/products/sku%20%C3%A9%261",
+    "query": [["storeId", "7"]]
+  },
+  {
+    "operation": "product.create",
+    "fields": {"product": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/rest/store/V1/products",
+    "query": [],
+    "body": {"product": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "product.update",
+    "fields": {"sku": {"type": "str", "value": "sku é&1"}, "product": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/rest/store/V1/products/sku%20%C3%A9%261",
+    "query": [],
+    "body": {"product": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "product.delete",
+    "fields": {"sku": {"type": "str", "value": "sku é&1"}},
+    "method": "DELETE",
+    "path": "/rest/store/V1/products/sku%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "stock.set",
+    "fields": {"sourceItems": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/rest/store/V1/inventory/source-items",
+    "query": [],
+    "body": {"sourceItems": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "customer.list",
+    "fields": {
+      "property": {"type": "str", "value": "property é&1"},
+      "condition": {"type": "str", "value": "condition é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "direction": {"type": "str", "value": "ASC"}
+    },
+    "method": "GET",
+    "path": "/rest/store/V1/customers/search",
+    "query": [
+      ["searchCriteria[filterGroups][0][filters][0][field]", "property é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][conditionType]", "condition é&1"],
+      ["searchCriteria[filterGroups][0][filters][0][value]", "value é&1"],
+      ["searchCriteria[sortOrders][0][field]", "sort é&1"],
+      ["searchCriteria[sortOrders][0][direction]", "ASC"],
+      ["searchCriteria[pageSize]", "1"],
+      ["searchCriteria[currentPage]", "1"]
+    ]
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/store/V1/customers/7",
+    "query": []
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "customer_email": {"type": "str", "value": "customer_email é&1"},
+      "customer_firstname": {"type": "str", "value": "customer_firstname é&1"},
+      "customer_lastname": {"type": "str", "value": "customer_lastname é&1"},
+      "password": {"type": "str", "value": "password é&1"}
+    },
+    "method": "POST",
+    "path": "/rest/store/V1/customers",
+    "query": [],
+    "body": {
+      "customer": {"email": "customer_email é&1", "firstname": "customer_firstname é&1", "lastname": "customer_lastname é&1"},
+      "password": "password é&1"
+    }
+  },
+  {
+    "operation": "category.list",
+    "fields": {"rootCategoryId": {"type": "num", "value": "7"}, "depth": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/store/V1/categories",
+    "query": [["rootCategoryId", "7"], ["depth", "7"]]
+  },
+  {"operation": "store.list", "fields": {}, "method": "GET", "path": "/rest/store/V1/store/storeViews", "query": []}
+]

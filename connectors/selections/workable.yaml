@@ -1,0 +1,84 @@
+id: workable
+name: Workable
+info: |-
+  Works with the jobs, the candidates and the employees of Workable.
+
+  Make an access token in `Settings`, `Integrations`, `Apps`. The account is the first part of the address `example.workable.com`. The operations that change a candidate need the id of a member: use "List the members".
+spec:
+  - {url: "https://workable.readme.io/reference/jobs", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/jobsshortcode", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/job-stages", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/job-candidates-index", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/job-candidates-show", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/job-candidates-create", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/comment-on-candidate", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/move-candidate", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/disqualify-candidate", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/members", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/events", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/employees", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/departments", license: "Workable Terms, https://www.workable.com/terms"}
+  - {url: "https://workable.readme.io/reference/requisitions", license: "Workable Terms, https://www.workable.com/terms"}
+settings:
+  - {name: subdomain, label: Account, placeholder: example}
+hosts: ["{subdomain}.workable.com", www.workable.com]
+baseUrl: https://{subdomain}.workable.com/spi/v3
+color: "#b7e4d8"
+icon: file.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error}
+documented: [candidate, comment.body, paging.next]
+operations:
+  - job.list: 0:GET /jobs
+    name: List the jobs
+    fields: {state: 'State (published)', updated_after: &u "Changed after (2026-01-31T00:00:00Z)", include_fields: "More properties (description,requirements)"}
+    list: jobs
+    pagination: &g {next: {url: paging.next}, sizeParam: limit, maxSize: 100}
+  - job.get: 1:GET /jobs/{shortcode}
+    name: Get a job
+    fields: {shortcode: &j {label: Job, name: job, placeholder: GROOV003}}
+  - job.stages: 2:GET /jobs/{shortcode}/stages
+    name: List the stages of a job
+    fields: {shortcode: *j}
+    result: stages
+  - candidate.list: 3:GET /candidates
+    name: List the candidates
+    fields: {email: Email, shortcode: {label: Job, name: job, placeholder: GROOV003}, stage: Stage, created_after: Created after, updated_after: *u}
+    list: candidates
+    pagination: *g
+  - candidate.get: 4:GET /candidates/{id}
+    name: Get a candidate
+    fields: {id: &c Candidate id}
+    result: candidate
+  - candidate.create: 5:POST /jobs/{shortcode}/candidates
+    name: Add a candidate to a job
+    fields: {shortcode: *j, stage: Stage, candidate: 'Candidate <json> ({"name":"Ann Example","email":"ann@example.com"})', sourced: The company found this person}
+  - candidate.comment: 6:POST /candidates/{id}/comments
+    name: Write a comment on a candidate
+    fields: {id: *c, member_id: &m Member id, comment.body: Text*}
+  - candidate.move: 7:POST /candidates/{id}/move
+    name: Move a candidate to a stage
+    fields: {id: *c, member_id: *m, target_stage: Stage}
+  - candidate.disqualify: 8:POST /candidates/{id}/disqualify
+    name: Disqualify a candidate
+    fields: {id: *c, member_id: *m, disqualify_reason_id: Reason id, disqualify_note: Text, withdrew: The candidate withdrew}
+  - member.list: 9:GET /members
+    name: List the members
+    fields: {role: Role, shortcode: {label: Job, name: job, placeholder: GROOV003}, email: Email, limit: Maximum number}
+    result: members
+  - event.list: 10:GET /events
+    name: List the interviews and the calls
+    fields: {type: Type (interview), start_date: After (2026-01-31), end_date: Before, candidate_id: Candidate id, include_cancelled: With the cancelled ones, limit: Maximum number}
+    result: events
+  - employee.list: 11:GET /employees
+    name: List the employees
+    fields: {query: Text to find, order_by: Sort by, limit: Maximum number, offset: Start after}
+    result: employees
+  - department.list: 12:GET /departments
+    name: List the departments
+  - requisition.list: 13:GET /requisitions
+    name: List the requisitions
+    fields: {state: State, updated_after: *u}
+    list: requisitions
+    pagination: *g

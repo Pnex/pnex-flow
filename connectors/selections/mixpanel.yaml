@@ -1,0 +1,54 @@
+id: mixpanel
+name: Mixpanel
+info: |-
+  Reads the reports, the funnels and the users of Mixpanel. To send events, use "Mixpanel events".
+
+  Make a service account in the settings of the organization, `Service Accounts`. The project id is in the settings of the project. The server is `mixpanel.com` in the United States, `eu.mixpanel.com` in Europe and `in.mixpanel.com` in India.
+spec:
+  - {url: "https://docs.mixpanel.com/openapi/query.openapi.yaml", license: "Mixpanel Terms of Use, https://mixpanel.com/legal/terms-of-use", server: "https://{query}/api/query"}
+settings:
+  - {name: query, label: Server, options: [mixpanel.com, eu.mixpanel.com, in.mixpanel.com], default: mixpanel.com}
+hosts: ["{query}"]
+baseUrl: https://{query}/api/query
+color: "#d6c9f0"
+icon: feed.svg
+logins:
+  - {type: basic, label: Secret of the service account, userLabel: Name of the service account}
+errors: {message: error}
+operations:
+  - event.count: GET /events
+    name: Count events by time
+    fields: {project_id: &p {label: Project id, name: project}, event: 'Events (["Signup"])', type: Type, unit: Unit, from_date: "First day (2026-01-01)", to_date: "Last day (2026-01-31)"}
+  - event.names: GET /events/names
+    name: List the names of the events
+    fields: {project_id: *p, type: Type, limit: Maximum number}
+  - event.properties: GET /events/properties/top
+    name: List the properties of an event
+    fields: {project_id: *p, event: Event (Signup), limit: Maximum number}
+  - report.segmentation: GET /segmentation
+    name: Count an event by the values of a property
+    fields: {project_id: *p, event: Event (Signup), from_date: "First day (2026-01-01)", to_date: "Last day (2026-01-31)", "on": 'Property (properties["country"])', unit: Unit, where: Condition, type: Type}
+  - report.insight: GET /insights
+    name: Get a saved report
+    fields: {project_id: *p, bookmark_id: Report id}
+  - funnel.list: GET /funnels/list
+    name: List the funnels
+    fields: {project_id: *p}
+  - funnel.get: GET /funnels
+    name: Get the data of a funnel
+    fields: {project_id: *p, funnel_id: Funnel id, from_date: "First day (2026-01-01)", to_date: "Last day (2026-01-31)", unit: Unit}
+  - report.retention: GET /retention
+    name: Get the retention
+    fields: {project_id: *p, from_date: "First day (2026-01-01)", to_date: "Last day (2026-01-31)", born_event: First event, event: Next event, unit: Unit}
+  - cohort.list: POST /cohorts/list
+    name: List the cohorts
+    bodyType: none
+    fields: {project_id: *p}
+  - profile.activity: GET /stream/query
+    name: List the events of users
+    fields: {project_id: *p, distinct_ids: 'Users (["user-1"])', from_date: "First day (2026-01-01)", to_date: "Last day (2026-01-31)"}
+  - profile.find: POST /engage
+    name: Find user profiles
+    bodyType: form
+    fields: {project_id: *p, distinct_id: User, where: 'Condition (properties["$last_seen"] > "2026-01-01T00:00:00")', output_properties: 'Properties (["$last_name"])'}
+    result: results

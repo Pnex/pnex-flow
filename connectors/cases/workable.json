@@ -1,0 +1,163 @@
+[
+  {
+    "operation": "job.list",
+    "fields": {
+      "state": {"type": "str", "value": "state é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"},
+      "include_fields": {"type": "str", "value": "include_fields é&1"}
+    },
+    "method": "GET",
+    "path": "/spi/v3/jobs",
+    "query": [["state", "state é&1"], ["updated_after", "updated_after é&1"], ["include_fields", "include_fields é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "job.get",
+    "fields": {"job": {"type": "str", "value": "job é&1"}},
+    "method": "GET",
+    "path": "/spi/v3/jobs/job%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "job.stages",
+    "fields": {"job": {"type": "str", "value": "job é&1"}},
+    "method": "GET",
+    "path": "/spi/v3/jobs/job%20%C3%A9%261/stages",
+    "query": []
+  },
+  {
+    "operation": "candidate.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "job": {"type": "str", "value": "job é&1"},
+      "stage": {"type": "str", "value": "stage é&1"},
+      "created_after": {"type": "str", "value": "created_after é&1"},
+      "updated_after": {"type": "str", "value": "updated_after é&1"}
+    },
+    "method": "GET",
+    "path": "/spi/v3/candidates",
+    "query": [
+      ["email", "email é&1"],
+      ["shortcode", "job é&1"],
+      ["stage", "stage é&1"],
+      ["created_after", "created_after é&1"],
+      ["updated_after", "updated_after é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "candidate.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/spi/v3/candidates/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "candidate.create",
+    "fields": {
+      "job": {"type": "str", "value": "job é&1"},
+      "stage": {"type": "str", "value": "stage é&1"},
+      "candidate": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sourced": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/spi/v3/jobs/job%20%C3%A9%261/candidates",
+    "query": [["stage", "stage é&1"]],
+    "body": {"candidate": {"a": ["é", 1]}, "sourced": true}
+  },
+  {
+    "operation": "candidate.comment",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "member_id": {"type": "str", "value": "member_id é&1"},
+      "comment_body": {"type": "str", "value": "comment_body é&1"}
+    },
+    "method": "POST",
+    "path": "/spi/v3/candidates/id%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"member_id": "member_id é&1", "comment": {"body": "comment_body é&1"}}
+  },
+  {
+    "operation": "candidate.move",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "member_id": {"type": "str", "value": "member_id é&1"},
+      "target_stage": {"type": "str", "value": "target_stage é&1"}
+    },
+    "method": "POST",
+    "path": "/spi/v3/candidates/id%20%C3%A9%261/move",
+    "query": [],
+    "body": {"member_id": "member_id é&1", "target_stage": "target_stage é&1"}
+  },
+  {
+    "operation": "candidate.disqualify",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "member_id": {"type": "str", "value": "member_id é&1"},
+      "disqualify_reason_id": {"type": "str", "value": "disqualify_reason_id é&1"},
+      "disqualify_note": {"type": "str", "value": "disqualify_note é&1"},
+      "withdrew": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/spi/v3/candidates/id%20%C3%A9%261/disqualify",
+    "query": [],
+    "body": {
+      "member_id": "member_id é&1",
+      "disqualify_reason_id": "disqualify_reason_id é&1",
+      "disqualify_note": "disqualify_note é&1",
+      "withdrew": true
+    }
+  },
+  {
+    "operation": "member.list",
+    "fields": {
+      "role": {"type": "str", "value": "role é&1"},
+      "job": {"type": "str", "value": "job é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/spi/v3/members",
+    "query": [["role", "role é&1"], ["shortcode", "job é&1"], ["email", "email é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "start_date": {"type": "str", "value": "start_date é&1"},
+      "end_date": {"type": "str", "value": "end_date é&1"},
+      "candidate_id": {"type": "str", "value": "candidate_id é&1"},
+      "include_cancelled": {"type": "bool", "value": "true"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/spi/v3/events",
+    "query": [
+      ["type", "type é&1"],
+      ["start_date", "start_date é&1"],
+      ["end_date", "end_date é&1"],
+      ["candidate_id", "candidate_id é&1"],
+      ["include_cancelled", "true"],
+      ["limit", "7"]
+    ]
+  },
+  {
+    "operation": "employee.list",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "order_by": {"type": "str", "value": "division"},
+      "limit": {"type": "num", "value": "7"},
+      "offset": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/spi/v3/employees",
+    "query": [["query", "query é&1"], ["order_by", "division"], ["limit", "7"], ["offset", "7"]]
+  },
+  {"operation": "department.list", "fields": {}, "method": "GET", "path": "/spi/v3/departments", "query": []},
+  {
+    "operation": "requisition.list",
+    "fields": {"state": {"type": "str", "value": "state é&1"}, "updated_after": {"type": "str", "value": "updated_after é&1"}},
+    "method": "GET",
+    "path": "/spi/v3/requisitions",
+    "query": [["state", "state é&1"], ["updated_after", "updated_after é&1"], ["limit", "1"]]
+  }
+]

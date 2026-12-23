@@ -1,0 +1,301 @@
+{
+  "format": 1,
+  "id": "xero",
+  "name": "Xero",
+  "info": "Works with the contacts, the invoices, the payments and the reports of Xero.\n\nMake an app in the Xero developer portal, then enter its client id and secret. Each Operation wants the id of an organisation: \"List the organisations\" gives it as `tenantId`. Xero also accepts more properties in the JSON values.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml",
+      "license": "MIT, https://github.com/XeroAPI/Xero-OpenAPI/blob/master/LICENSE"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero-identity.yaml",
+      "license": "MIT, https://github.com/XeroAPI/Xero-OpenAPI/blob/master/LICENSE"
+    },
+    {
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "license": "Xero Developer Platform Terms, https://developer.xero.com/xero-developer-platform-terms-conditions"
+    },
+    {
+      "url": "https://developer.xero.com/documentation/guides/oauth2/scopes",
+      "license": "Xero Developer Platform Terms, https://developer.xero.com/xero-developer-platform-terms-conditions"
+    }
+  ],
+  "hosts": ["api.xero.com", "login.xero.com", "identity.xero.com"],
+  "baseUrl": "https://api.xero.com/api.xro/2.0",
+  "color": "#a9dff5",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://login.xero.com/identity/connect/authorize",
+      "tokenUrl": "https://identity.xero.com/connect/token",
+      "clientAuth": "basic",
+      "scopes": [
+        "offline_access",
+        "accounting.contacts",
+        "accounting.invoices",
+        "accounting.payments",
+        "accounting.banktransactions.read",
+        "accounting.settings",
+        "accounting.reports.profitandloss.read",
+        "accounting.reports.balancesheet.read"
+      ]
+    }
+  ],
+  "errors": {"message": "Message"},
+  "operations": [
+    {
+      "id": "organisation.list",
+      "name": "List the organisations",
+      "method": "GET",
+      "path": "/Connections",
+      "baseUrl": "https://api.xero.com",
+      "info": "The other Operations use \"tenantId\" of the results.",
+      "fields": []
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/Contacts",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "searchTerm", "label": "Text to find", "in": "query"},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "EmailAddress==\"ann@example.com\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Name ASC"},
+        {"name": "includeArchived", "label": "Also the archived ones", "in": "query", "type": "boolean"}
+      ],
+      "result": "Contacts",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "contact.get",
+      "name": "Get a contact",
+      "method": "GET",
+      "path": "/Contacts/{ContactID}",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "ContactID", "label": "Contact id", "in": "path", "required": true}
+      ],
+      "result": "Contacts.0"
+    },
+    {
+      "id": "contact.save",
+      "name": "Create or change contacts",
+      "method": "POST",
+      "path": "/Contacts",
+      "info": "A contact with a \"ContactID\" is changed. A contact without one is created.",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {
+          "name": "Contacts",
+          "label": "Contacts",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Name\":\"Example Ltd\",\"EmailAddress\":\"ann@example.com\"}]"
+        },
+        {"name": "Idempotency_Key", "label": "Key against a double request", "in": "headers", "key": "Idempotency-Key"}
+      ],
+      "result": "Contacts"
+    },
+    {
+      "id": "invoice.list",
+      "name": "List the invoices and the bills",
+      "method": "GET",
+      "path": "/Invoices",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "searchTerm", "label": "Text to find", "in": "query"},
+        {"name": "Statuses", "label": "Statuses", "in": "query", "placeholder": "AUTHORISED,PAID"},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Type==\"ACCREC\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Date DESC"}
+      ],
+      "result": "Invoices",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "invoice.get",
+      "name": "Get an invoice or a bill",
+      "method": "GET",
+      "path": "/Invoices/{InvoiceID}",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "InvoiceID", "label": "Invoice id", "in": "path", "required": true}
+      ],
+      "result": "Invoices.0"
+    },
+    {
+      "id": "invoice.save",
+      "name": "Create or change invoices and bills",
+      "method": "POST",
+      "path": "/Invoices",
+      "info": "The type is `ACCREC` for an invoice to a client, and `ACCPAY` for a bill of a supplier.",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {
+          "name": "Invoices",
+          "label": "Invoices",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Type\":\"ACCREC\",\"Contact\":{\"ContactID\":\"...\"},\"DueDate\":\"2026-02-28\",\"LineItems\":[{\"Description\":\"Work\",\"Quantity\":1,\"UnitAmount\":100,\"AccountCode\":\"200\"}],\"Status\":\"DRAFT\"}]"
+        },
+        {"name": "Idempotency_Key", "label": "Key against a double request", "in": "headers", "key": "Idempotency-Key"}
+      ],
+      "result": "Invoices"
+    },
+    {
+      "id": "invoice.send",
+      "name": "Send an invoice by email",
+      "method": "POST",
+      "path": "/Invoices/{InvoiceID}/Email",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "InvoiceID", "label": "Invoice id", "in": "path", "required": true},
+        {"name": "Idempotency_Key", "label": "Key against a double request", "in": "headers", "key": "Idempotency-Key"}
+      ]
+    },
+    {
+      "id": "invoice.link",
+      "name": "Get the public link of an invoice",
+      "method": "GET",
+      "path": "/Invoices/{InvoiceID}/OnlineInvoice",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "InvoiceID", "label": "Invoice id", "in": "path", "required": true}
+      ],
+      "result": "OnlineInvoices.0"
+    },
+    {
+      "id": "payment.list",
+      "name": "List the payments",
+      "method": "GET",
+      "path": "/Payments",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Status==\"AUTHORISED\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Date DESC"}
+      ],
+      "result": "Payments",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "payment.create",
+      "name": "Create payments",
+      "method": "PUT",
+      "path": "/Payments",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {
+          "name": "Payments",
+          "label": "Payments",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Invoice\":{\"InvoiceID\":\"...\"},\"Account\":{\"Code\":\"090\"},\"Date\":\"2026-01-31\",\"Amount\":100}]"
+        },
+        {"name": "Idempotency_Key", "label": "Key against a double request", "in": "headers", "key": "Idempotency-Key"}
+      ],
+      "result": "Payments"
+    },
+    {
+      "id": "creditNote.list",
+      "name": "List the credit notes",
+      "method": "GET",
+      "path": "/CreditNotes",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Status==\"AUTHORISED\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Date DESC"}
+      ],
+      "result": "CreditNotes",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "transaction.list",
+      "name": "List the bank transactions",
+      "method": "GET",
+      "path": "/BankTransactions",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Type==\"SPEND\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Date DESC"}
+      ],
+      "result": "BankTransactions",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 1000}
+    },
+    {
+      "id": "account.list",
+      "name": "List the accounts of the ledger",
+      "method": "GET",
+      "path": "/Accounts",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Type==\"BANK\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Code ASC"}
+      ],
+      "result": "Accounts"
+    },
+    {
+      "id": "item.list",
+      "name": "List the products and the services",
+      "method": "GET",
+      "path": "/Items",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "Code==\"ABC\""},
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "Code ASC"}
+      ],
+      "result": "Items"
+    },
+    {
+      "id": "item.save",
+      "name": "Create or change products and services",
+      "method": "POST",
+      "path": "/Items",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {
+          "name": "Items",
+          "label": "Items",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Code\":\"ABC\",\"Name\":\"Example\",\"SalesDetails\":{\"UnitPrice\":10}}]"
+        },
+        {"name": "Idempotency_Key", "label": "Key against a double request", "in": "headers", "key": "Idempotency-Key"}
+      ],
+      "result": "Items"
+    },
+    {
+      "id": "report.profit",
+      "name": "Get the profit and loss report",
+      "method": "GET",
+      "path": "/Reports/ProfitAndLoss",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "fromDate", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "toDate", "label": "Until", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "periods", "label": "Number of periods", "in": "query", "type": "number"},
+        {"name": "timeframe", "label": "Period", "in": "query", "options": ["MONTH", "QUARTER", "YEAR"]}
+      ],
+      "result": "Reports.0"
+    },
+    {
+      "id": "report.balance",
+      "name": "Get the balance sheet",
+      "method": "GET",
+      "path": "/Reports/BalanceSheet",
+      "fields": [
+        {"name": "organisation", "label": "Organisation id", "in": "headers", "key": "xero-tenant-id", "required": true},
+        {"name": "date", "label": "Date", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "periods", "label": "Number of periods", "in": "query", "type": "number"},
+        {"name": "timeframe", "label": "Period", "in": "query", "options": ["MONTH", "QUARTER", "YEAR"]}
+      ],
+      "result": "Reports.0"
+    }
+  ]
+}

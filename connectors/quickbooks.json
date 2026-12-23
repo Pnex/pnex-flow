@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "id": "quickbooks",
+  "name": "QuickBooks Online",
+  "info": "Works with the customers, the invoices and the payments of QuickBooks Online.\n\nMake an app on the developer site of Intuit with the scope `com.intuit.quickbooks.accounting`, then connect the Account. The company id is the value `realmId` in the address when Intuit sends you back to PNeX Flow. It is also in the settings of the company. To change a record, give its present `SyncToken`: get the record first.",
+  "source": [
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/authentication-and-authorization/oauth-2.0",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/learn/explore-the-quickbooks-online-api/data-queries",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/troubleshooting/handling-common-errors",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/companyinfo",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/customer",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/invoice",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/item",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/bill",
+      "license": "Intuit Developer Terms, https://developer.intuit.com/app/developer/qbo/docs/legal-agreements/intuit-terms-of-service-for-intuit-developer-services"
+    }
+  ],
+  "hosts": ["{server}.api.intuit.com", "appcenter.intuit.com", "oauth.platform.intuit.com"],
+  "baseUrl": "https://{server}.api.intuit.com/v3/company/{company}",
+  "settings": [
+    {"name": "server", "label": "Server", "options": ["quickbooks", "sandbox-quickbooks"], "default": "quickbooks"},
+    {"name": "company", "label": "Company id", "placeholder": "1234567890"}
+  ],
+  "color": "#c8e6c0",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://appcenter.intuit.com/connect/oauth2",
+      "tokenUrl": "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
+      "clientAuth": "basic",
+      "scopes": ["com.intuit.quickbooks.accounting"]
+    }
+  ],
+  "errors": {"message": "Fault.Error.0.Message"},
+  "operations": [
+    {
+      "id": "query.run",
+      "name": "Find records",
+      "method": "GET",
+      "path": "/query",
+      "info": "A query reads one type of record and gives 1000 records at most. Use `STARTPOSITION` and `MAXRESULTS` for the next ones.",
+      "fields": [
+        {
+          "name": "query",
+          "label": "Query",
+          "in": "query",
+          "required": true,
+          "placeholder": "select * from Invoice where Balance > '0' startposition 1 maxresults 100"
+        }
+      ],
+      "result": "QueryResponse"
+    },
+    {
+      "id": "company.get",
+      "name": "Get the company",
+      "method": "GET",
+      "path": "/companyinfo/{id}",
+      "fields": [{"name": "id", "label": "Company id", "in": "path", "required": true}],
+      "result": "CompanyInfo"
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customer/{id}",
+      "fields": [{"name": "id", "label": "Customer id", "in": "path", "required": true}],
+      "result": "Customer"
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customer",
+      "fields": [
+        {"name": "DisplayName", "label": "Name", "in": "body", "required": true},
+        {"name": "GivenName", "label": "First name", "in": "body"},
+        {"name": "FamilyName", "label": "Last name", "in": "body"},
+        {"name": "CompanyName", "label": "Company", "in": "body"},
+        {"name": "PrimaryEmailAddr_Address", "label": "Email", "in": "body", "key": "PrimaryEmailAddr.Address"},
+        {"name": "PrimaryPhone_FreeFormNumber", "label": "Phone", "in": "body", "key": "PrimaryPhone.FreeFormNumber"},
+        {
+          "name": "BillAddr",
+          "label": "Address",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"Line1\":\"1 Main Street\",\"City\":\"Lyon\",\"PostalCode\":\"69001\",\"Country\":\"France\"}"
+        },
+        {"name": "Notes", "label": "Notes", "in": "body"}
+      ],
+      "result": "Customer"
+    },
+    {
+      "id": "customer.update",
+      "name": "Change a customer",
+      "method": "POST",
+      "path": "/customer",
+      "fields": [
+        {"name": "Id", "label": "Customer id", "in": "body", "required": true},
+        {"name": "SyncToken", "label": "SyncToken", "in": "body", "required": true},
+        {"name": "DisplayName", "label": "Name", "in": "body"},
+        {"name": "CompanyName", "label": "Company", "in": "body"},
+        {"name": "PrimaryEmailAddr_Address", "label": "Email", "in": "body", "key": "PrimaryEmailAddr.Address"},
+        {"name": "PrimaryPhone_FreeFormNumber", "label": "Phone", "in": "body", "key": "PrimaryPhone.FreeFormNumber"},
+        {"name": "Notes", "label": "Notes", "in": "body"}
+      ],
+      "body": {"sparse": true},
+      "result": "Customer"
+    },
+    {
+      "id": "invoice.get",
+      "name": "Get an invoice",
+      "method": "GET",
+      "path": "/invoice/{id}",
+      "fields": [{"name": "id", "label": "Invoice id", "in": "path", "required": true}],
+      "result": "Invoice"
+    },
+    {
+      "id": "invoice.create",
+      "name": "Create an invoice",
+      "method": "POST",
+      "path": "/invoice",
+      "fields": [
+        {"name": "CustomerRef_value", "label": "Customer id", "in": "body", "key": "CustomerRef.value", "required": true},
+        {
+          "name": "Line",
+          "label": "Lines",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"DetailType\":\"SalesItemLineDetail\",\"Amount\":100,\"SalesItemLineDetail\":{\"ItemRef\":{\"value\":\"1\"}}}]"
+        },
+        {"name": "DueDate", "label": "Last day", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "DocNumber", "label": "Number", "in": "body"},
+        {"name": "BillEmail_Address", "label": "Email", "in": "body", "key": "BillEmail.Address"}
+      ],
+      "result": "Invoice"
+    },
+    {
+      "id": "invoice.void",
+      "name": "Void an invoice",
+      "method": "POST",
+      "path": "/invoice",
+      "fields": [
+        {"name": "Id", "label": "Invoice id", "in": "body", "required": true},
+        {"name": "SyncToken", "label": "SyncToken", "in": "body", "required": true}
+      ],
+      "query": {"operation": "void"},
+      "result": "Invoice"
+    },
+    {
+      "id": "invoice.pdf",
+      "name": "Download an invoice",
+      "method": "GET",
+      "path": "/invoice/{id}/pdf",
+      "fields": [{"name": "id", "label": "Invoice id", "in": "path", "required": true}],
+      "response": "binary"
+    },
+    {
+      "id": "payment.create",
+      "name": "Record a payment",
+      "method": "POST",
+      "path": "/payment",
+      "fields": [
+        {"name": "CustomerRef_value", "label": "Customer id", "in": "body", "key": "CustomerRef.value", "required": true},
+        {"name": "TotalAmt", "label": "Amount", "in": "body", "type": "number", "required": true},
+        {"name": "TxnDate", "label": "Date", "in": "body", "placeholder": "2026-01-31"},
+        {
+          "name": "Line",
+          "label": "Invoices",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"Amount\":100,\"LinkedTxn\":[{\"TxnId\":\"129\",\"TxnType\":\"Invoice\"}]}]"
+        }
+      ],
+      "result": "Payment"
+    },
+    {
+      "id": "item.get",
+      "name": "Get a product or a service",
+      "method": "GET",
+      "path": "/item/{id}",
+      "fields": [{"name": "id", "label": "Item id", "in": "path", "required": true}],
+      "result": "Item"
+    },
+    {
+      "id": "bill.create",
+      "name": "Record a bill of a supplier",
+      "method": "POST",
+      "path": "/bill",
+      "fields": [
+        {"name": "VendorRef_value", "label": "Supplier id", "in": "body", "key": "VendorRef.value", "required": true},
+        {
+          "name": "Line",
+          "label": "Lines",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"DetailType\":\"AccountBasedExpenseLineDetail\",\"Amount\":200,\"AccountBasedExpenseLineDetail\":{\"AccountRef\":{\"value\":\"7\"}}}]"
+        },
+        {"name": "DueDate", "label": "Last day", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "DocNumber", "label": "Number", "in": "body"}
+      ],
+      "result": "Bill"
+    }
+  ]
+}

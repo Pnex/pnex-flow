@@ -1,0 +1,102 @@
+id: wrike
+name: Wrike
+info: |-
+  Works with the tasks, the folders and the time entries of Wrike.
+
+  Make a permanent access token on the page `Apps & Integrations`, `API`. The server is the first part of the address of your account, for example `app-eu` for an account in Europe.
+spec:
+  - {url: "https://developers.wrike.com/reference/gettasksempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getfolderssingletasks", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/gettasksmulti", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/postfolderssingletasks", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/puttaskssingle", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/deletetaskssingle", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/gettaskssinglecomments", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/posttaskssinglecomments", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/gettaskssingletimelogs", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/posttaskssingletimelogs", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getfoldersempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/postfolderssinglefolders", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getspacesempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getcontactsempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getworkflowsempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+  - {url: "https://developers.wrike.com/reference/getcustomfieldsempty", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/", server: "https://{server}.wrike.com/api/v4"}
+source:
+  - {url: "https://developers.wrike.com/docs/oauth-20-authorization", license: "Wrike Developer Terms, https://www.wrike.com/wrike-api-agreement/"}
+settings:
+  - {name: server, label: Server, options: [www, app-eu, app-us2], default: www}
+hosts: ["{server}.wrike.com"]
+baseUrl: https://{server}.wrike.com/api/v4
+color: "#c8e6c0"
+icon: status.svg
+logins:
+  - {type: bearer, label: Permanent access token}
+errors: {message: errorDescription}
+documented: [nextPageToken]
+operations:
+  - task.list: 0:GET /tasks
+    name: List the tasks
+    fields: {title: Text in the title, importance: Importance, permalink: Address of the task, sortField: Sort by, sortOrder: Order, responsibles: 'Persons in charge (["KUAAAAAA"])', status: 'Statuses (["Active"])', fields: 'More properties (["description"])'}
+    list: data
+    pagination: &g {next: {cursor: {param: nextPageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 100}
+  - task.listFolder: 1:GET /folders/{folderId}/tasks
+    name: List the tasks of a folder
+    fields: {folderId: &f {label: Folder id, name: folder}, descendants: With the folders below, title: Text in the title, status: 'Statuses (["Active"])', sortField: Sort by, sortOrder: Order}
+    list: data
+    pagination: *g
+  - task.get: 2:GET /tasks/{taskIds}
+    name: Get a task
+    fields: {taskIds: {label: Task id, name: task}, descriptionFormat: Format of the text, fields: 'More properties (["attachmentCount"])'}
+    result: data.0
+  - task.create: 3:POST /folders/{folderId}/tasks
+    name: Create a task
+    fields: {folderId: *f, title: Title, description: Text, status: Status, importance: Importance, dates: 'Dates ({"start":"2026-01-31","due":"2026-02-01"})', responsibles: 'Persons in charge (["KUAAAAAA"])'}
+    result: data.0
+  - task.update: 4:PUT /tasks/{taskId}
+    name: Change a task
+    fields: {taskId: &t {label: Task id, name: task}, title: Title, description: Text, status: Status, importance: Importance, dates: 'Dates ({"start":"2026-01-31","due":"2026-02-01"})', addResponsibles: 'Persons to add (["KUAAAAAA"])', removeResponsibles: 'Persons to remove (["KUAAAAAA"])'}
+    result: data.0
+  - task.delete: 5:DELETE /tasks/{taskId}
+    name: Delete a task
+    fields: {taskId: *t}
+    result: data.0
+  - comment.list: 6:GET /tasks/{taskId}/comments
+    name: List the comments of a task
+    fields: {taskId: *t, plainText: Without HTML}
+    result: data
+  - comment.create: 7:POST /tasks/{taskId}/comments
+    name: Write a comment on a task
+    fields: {taskId: *t, text: Text, plainText: Without HTML}
+    result: data.0
+  - time.list: 8:GET /tasks/{taskId}/timelogs
+    name: List the time entries of a task
+    fields: {taskId: *t, me: Only yours, plainText: Without HTML}
+    list: data
+    pagination: *g
+  - time.create: 9:POST /tasks/{taskId}/timelogs
+    name: Create a time entry
+    fields: {taskId: *t, hours: Hours, trackedDate: Date (2026-01-31), comment: Text, plainText: Without HTML}
+    result: data.0
+  - folder.list: 10:GET /folders
+    name: List the folders and the projects
+    fields: {title: Text in the title, project: Only the projects, permalink: Address of the folder}
+    result: data
+  - folder.create: 11:POST /folders/{folderId}/folders
+    name: Create a folder
+    fields: {folderId: {label: Folder above, name: folder}, title: Title, description: Text}
+    result: data.0
+  - space.list: 12:GET /spaces
+    name: List the spaces
+    fields: {title: Text in the title, withArchived: With the archived ones}
+    result: data
+  - contact.list: 13:GET /contacts
+    name: List the persons
+    fields: {name: Name, me: Only you, active: Only the active ones}
+    result: data
+  - workflow.list: 14:GET /workflows
+    name: List the workflows and their statuses
+    result: data
+  - field.list: 15:GET /customfields
+    name: List the custom fields
+    fields: {title: Text in the title}
+    result: data

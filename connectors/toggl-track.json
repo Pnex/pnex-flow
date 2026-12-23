@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "id": "toggl-track",
+  "name": "Toggl Track",
+  "info": "Starts and stops the time entries of Toggl Track, and works with projects and clients.\n\nThe API token is at the bottom of the page `Profile settings`. Most Operations want a workspace id: \"List the workspaces\" gives it.",
+  "source": [
+    {"url": "https://engineering.toggl.com/docs/track/authentication", "license": "Toggl Terms, https://toggl.com/legal/terms/"},
+    {"url": "https://engineering.toggl.com/docs/track/api/me", "license": "Toggl Terms, https://toggl.com/legal/terms/"},
+    {"url": "https://engineering.toggl.com/docs/track/api/time_entries", "license": "Toggl Terms, https://toggl.com/legal/terms/"},
+    {"url": "https://engineering.toggl.com/docs/track/api/projects", "license": "Toggl Terms, https://toggl.com/legal/terms/"},
+    {"url": "https://engineering.toggl.com/docs/track/api/clients", "license": "Toggl Terms, https://toggl.com/legal/terms/"},
+    {"url": "https://engineering.toggl.com/docs/track/api/workspaces", "license": "Toggl Terms, https://toggl.com/legal/terms/"}
+  ],
+  "hosts": ["api.track.toggl.com"],
+  "baseUrl": "https://api.track.toggl.com/api/v9",
+  "color": "#f3b6d3",
+  "icon": "timer.svg",
+  "logins": [{"type": "basic", "label": "API token", "user": "{token}", "password": "api_token"}],
+  "operations": [
+    {"id": "user.get", "name": "Get your user", "method": "GET", "path": "/me", "fields": []},
+    {"id": "workspace.list", "name": "List the workspaces", "method": "GET", "path": "/me/workspaces", "fields": []},
+    {
+      "id": "entry.current",
+      "name": "Get the time entry that runs",
+      "method": "GET",
+      "path": "/me/time_entries/current",
+      "info": "The result is empty if no time entry runs.",
+      "fields": []
+    },
+    {
+      "id": "entry.list",
+      "name": "List your time entries",
+      "method": "GET",
+      "path": "/me/time_entries",
+      "info": "Give the two dates together.",
+      "fields": [
+        {"name": "start_date", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "end_date", "label": "Until", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "since", "label": "Changed after this Unix time", "in": "query", "type": "number"},
+        {"name": "meta", "label": "With the names of the project and the client", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "entry.start",
+      "name": "Start a time entry",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/time_entries",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "start", "label": "Start", "in": "body", "required": true, "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "project_id", "label": "Project id", "in": "body", "type": "number"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "billable", "label": "Billable", "in": "body", "type": "boolean"}
+      ],
+      "body": {"duration": -1, "created_with": "pnex-flow"}
+    },
+    {
+      "id": "entry.create",
+      "name": "Create a complete time entry",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/time_entries",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "start", "label": "Start", "in": "body", "required": true, "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "duration", "label": "Duration in seconds", "in": "body", "type": "number", "required": true, "placeholder": "3600"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "project_id", "label": "Project id", "in": "body", "type": "number"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "billable", "label": "Billable", "in": "body", "type": "boolean"}
+      ],
+      "body": {"created_with": "pnex-flow"}
+    },
+    {
+      "id": "entry.stop",
+      "name": "Stop a time entry",
+      "method": "PATCH",
+      "path": "/workspaces/{workspace}/time_entries/{entry}/stop",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "entry", "label": "Time entry id", "in": "path", "required": true}
+      ],
+      "bodyType": "none"
+    },
+    {
+      "id": "entry.update",
+      "name": "Change a time entry",
+      "method": "PUT",
+      "path": "/workspaces/{workspace}/time_entries/{entry}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "entry", "label": "Time entry id", "in": "path", "required": true},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "project_id", "label": "Project id", "in": "body", "type": "number"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "billable", "label": "Billable", "in": "body", "type": "boolean"},
+        {"name": "start", "label": "Start", "in": "body"},
+        {"name": "stop", "label": "End", "in": "body"}
+      ]
+    },
+    {
+      "id": "entry.delete",
+      "name": "Delete a time entry",
+      "method": "DELETE",
+      "path": "/workspaces/{workspace}/time_entries/{entry}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "entry", "label": "Time entry id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "project.list",
+      "name": "List your projects",
+      "method": "GET",
+      "path": "/me/projects",
+      "fields": [{"name": "include_archived", "label": "Also the archived ones", "in": "query", "options": ["true", "false"]}]
+    },
+    {
+      "id": "project.create",
+      "name": "Create a project",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/projects",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "client_id", "label": "Client id", "in": "body", "type": "number"},
+        {"name": "color", "label": "Color", "in": "body", "placeholder": "#06aaf5"},
+        {"name": "is_private", "label": "Private", "in": "body", "type": "boolean"},
+        {"name": "active", "label": "Active", "in": "body", "type": "boolean"},
+        {"name": "start_date", "label": "First day", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "end_date", "label": "Last day", "in": "body"}
+      ]
+    },
+    {
+      "id": "project.delete",
+      "name": "Delete a project",
+      "method": "DELETE",
+      "path": "/workspaces/{workspace}/projects/{project}",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "project", "label": "Project id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "client.list",
+      "name": "List the clients",
+      "method": "GET",
+      "path": "/workspaces/{workspace}/clients",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "status", "label": "Status", "in": "query", "options": ["active", "archived", "both"]}
+      ]
+    },
+    {
+      "id": "client.create",
+      "name": "Create a client",
+      "method": "POST",
+      "path": "/workspaces/{workspace}/clients",
+      "fields": [
+        {"name": "workspace", "label": "Workspace id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "notes", "label": "Notes", "in": "body"}
+      ]
+    }
+  ]
+}

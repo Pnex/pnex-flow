@@ -1,0 +1,142 @@
+[
+  {
+    "operation": "event.count",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "event": {"type": "str", "value": "event é&1"},
+      "type": {"type": "str", "value": "general"},
+      "unit": {"type": "str", "value": "minute"},
+      "from_date": {"type": "str", "value": "from_date é&1"},
+      "to_date": {"type": "str", "value": "to_date é&1"}
+    },
+    "method": "GET",
+    "path": "/api/query/events",
+    "query": [
+      ["project_id", "7"],
+      ["event", "event é&1"],
+      ["type", "general"],
+      ["unit", "minute"],
+      ["from_date", "from_date é&1"],
+      ["to_date", "to_date é&1"]
+    ]
+  },
+  {
+    "operation": "event.names",
+    "fields": {"project": {"type": "num", "value": "7"}, "type": {"type": "str", "value": "general"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/query/events/names",
+    "query": [["project_id", "7"], ["type", "general"], ["limit", "7"]]
+  },
+  {
+    "operation": "event.properties",
+    "fields": {"project": {"type": "num", "value": "7"}, "event": {"type": "str", "value": "event é&1"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/query/events/properties/top",
+    "query": [["project_id", "7"], ["event", "event é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "report.segmentation",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "event": {"type": "str", "value": "event é&1"},
+      "from_date": {"type": "str", "value": "from_date é&1"},
+      "to_date": {"type": "str", "value": "to_date é&1"},
+      "on": {"type": "str", "value": "on é&1"},
+      "unit": {"type": "str", "value": "minute"},
+      "where": {"type": "str", "value": "where é&1"},
+      "type": {"type": "str", "value": "general"}
+    },
+    "method": "GET",
+    "path": "/api/query/segmentation",
+    "query": [
+      ["project_id", "7"],
+      ["event", "event é&1"],
+      ["from_date", "from_date é&1"],
+      ["to_date", "to_date é&1"],
+      ["on", "on é&1"],
+      ["unit", "minute"],
+      ["where", "where é&1"],
+      ["type", "general"]
+    ]
+  },
+  {
+    "operation": "report.insight",
+    "fields": {"project": {"type": "num", "value": "7"}, "bookmark_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/query/insights",
+    "query": [["project_id", "7"], ["bookmark_id", "7"]]
+  },
+  {
+    "operation": "funnel.list",
+    "fields": {"project": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/query/funnels/list",
+    "query": [["project_id", "7"]]
+  },
+  {
+    "operation": "funnel.get",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "funnel_id": {"type": "num", "value": "7"},
+      "from_date": {"type": "str", "value": "from_date é&1"},
+      "to_date": {"type": "str", "value": "to_date é&1"},
+      "unit": {"type": "str", "value": "day"}
+    },
+    "method": "GET",
+    "path": "/api/query/funnels",
+    "query": [["project_id", "7"], ["funnel_id", "7"], ["from_date", "from_date é&1"], ["to_date", "to_date é&1"], ["unit", "day"]]
+  },
+  {
+    "operation": "report.retention",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "from_date": {"type": "str", "value": "from_date é&1"},
+      "to_date": {"type": "str", "value": "to_date é&1"},
+      "born_event": {"type": "str", "value": "born_event é&1"},
+      "event": {"type": "str", "value": "event é&1"},
+      "unit": {"type": "str", "value": "day"}
+    },
+    "method": "GET",
+    "path": "/api/query/retention",
+    "query": [
+      ["project_id", "7"],
+      ["from_date", "from_date é&1"],
+      ["to_date", "to_date é&1"],
+      ["born_event", "born_event é&1"],
+      ["event", "event é&1"],
+      ["unit", "day"]
+    ]
+  },
+  {
+    "operation": "cohort.list",
+    "fields": {"project": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/query/cohorts/list",
+    "query": [["project_id", "7"]]
+  },
+  {
+    "operation": "profile.activity",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "distinct_ids": {"type": "str", "value": "distinct_ids é&1"},
+      "from_date": {"type": "str", "value": "from_date é&1"},
+      "to_date": {"type": "str", "value": "to_date é&1"}
+    },
+    "method": "GET",
+    "path": "/api/query/stream/query",
+    "query": [["project_id", "7"], ["distinct_ids", "distinct_ids é&1"], ["from_date", "from_date é&1"], ["to_date", "to_date é&1"]]
+  },
+  {
+    "operation": "profile.find",
+    "fields": {
+      "project": {"type": "num", "value": "7"},
+      "distinct_id": {"type": "str", "value": "distinct_id é&1"},
+      "where": {"type": "str", "value": "where é&1"},
+      "output_properties": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/query/engage",
+    "query": [["project_id", "7"]],
+    "form": [["distinct_id", "distinct_id é&1"], ["where", "where é&1"], ["output_properties[0]", "é"], ["output_properties[1][a]", "1"]]
+  }
+]

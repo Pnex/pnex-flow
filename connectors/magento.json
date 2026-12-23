@@ -1,0 +1,335 @@
+{
+  "format": 1,
+  "id": "magento",
+  "name": "Adobe Commerce (Magento)",
+  "info": "Works with the orders, the products and the customers of a store with Adobe Commerce or Magento Open Source (2.4).\n\nMake an integration in `System`, `Integrations` and use its access token. Magento accepts this token only when \"Allow OAuth Access Tokens to be used as standalone Bearer tokens\" is on. The address is the one of the store, for example `https://shop.example.com`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/AdobeDocs/commerce-webapi/main/src/openapi/admin-schema-2.4.9.yaml",
+      "license": "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.adobe.com/commerce/webapi/get-started/authentication/gs-authentication-token",
+      "license": "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE"
+    },
+    {
+      "url": "https://developer.adobe.com/commerce/webapi/rest/use-rest/performing-searches/",
+      "license": "Apache-2.0, https://github.com/AdobeDocs/commerce-webapi/blob/main/LICENSE"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/rest/{store}",
+  "settings": [
+    {"name": "server", "label": "Address of the store", "placeholder": "https://shop.example.com", "server": true},
+    {"name": "store", "label": "Store view", "default": "default"}
+  ],
+  "color": "#f7bfa0",
+  "icon": "batch.svg",
+  "logins": [{"type": "bearer", "label": "Access token of the integration"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "order.list",
+      "name": "List the orders",
+      "method": "GET",
+      "path": "/V1/orders",
+      "fields": [
+        {
+          "name": "property",
+          "label": "Filter: property",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][field]",
+          "placeholder": "status"
+        },
+        {
+          "name": "condition",
+          "label": "Filter: condition",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][conditionType]",
+          "placeholder": "eq"
+        },
+        {"name": "value", "label": "Filter: value", "in": "query", "key": "searchCriteria[filterGroups][0][filters][0][value]"},
+        {"name": "sort", "label": "Sort by", "in": "query", "key": "searchCriteria[sortOrders][0][field]", "placeholder": "created_at"},
+        {
+          "name": "direction",
+          "label": "Order",
+          "in": "query",
+          "key": "searchCriteria[sortOrders][0][direction]",
+          "options": ["ASC", "DESC"]
+        }
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "searchCriteria[currentPage]", "start": 1}}, "sizeParam": "searchCriteria[pageSize]", "maxSize": 100}
+    },
+    {
+      "id": "order.get",
+      "name": "Get an order",
+      "method": "GET",
+      "path": "/V1/orders/{id}",
+      "fields": [{"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "order.comment",
+      "name": "Write a comment on an order",
+      "method": "POST",
+      "path": "/V1/orders/{id}/comments",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "statusHistory_comment", "label": "Text", "in": "body", "key": "statusHistory.comment", "required": true},
+        {"name": "statusHistory_status", "label": "Status", "in": "body", "key": "statusHistory.status", "placeholder": "processing"},
+        {
+          "name": "statusHistory_is_customer_notified",
+          "label": "Tell the customer, 1 or 0",
+          "in": "body",
+          "key": "statusHistory.is_customer_notified",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "statusHistory_is_visible_on_front",
+          "label": "Visible in the store, 1 or 0",
+          "in": "body",
+          "key": "statusHistory.is_visible_on_front",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "body": {"statusHistory": {"entity_name": "order"}}
+    },
+    {
+      "id": "order.cancel",
+      "name": "Cancel an order",
+      "method": "POST",
+      "path": "/V1/orders/{id}/cancel",
+      "fields": [{"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true}],
+      "bodyType": "none"
+    },
+    {
+      "id": "order.hold",
+      "name": "Put an order on hold",
+      "method": "POST",
+      "path": "/V1/orders/{id}/hold",
+      "fields": [{"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true}],
+      "bodyType": "none"
+    },
+    {
+      "id": "order.invoice",
+      "name": "Make the invoice of an order",
+      "method": "POST",
+      "path": "/V1/order/{id}/invoice",
+      "info": "Without products, the invoice has all of them.",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "capture", "label": "Take the payment", "in": "body", "type": "boolean"},
+        {"name": "notify", "label": "Send an email", "in": "body", "type": "boolean"},
+        {"name": "items", "label": "Products", "in": "body", "type": "json", "placeholder": "[{\"order_item_id\":1,\"qty\":1}]"}
+      ]
+    },
+    {
+      "id": "order.ship",
+      "name": "Make the shipment of an order",
+      "method": "POST",
+      "path": "/V1/order/{id}/ship",
+      "fields": [
+        {"name": "id", "label": "Order id", "in": "path", "type": "number", "required": true},
+        {"name": "notify", "label": "Send an email", "in": "body", "type": "boolean"},
+        {"name": "items", "label": "Products", "in": "body", "type": "json", "placeholder": "[{\"order_item_id\":1,\"qty\":1}]"},
+        {
+          "name": "tracks",
+          "label": "Tracking",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"track_number\":\"123\",\"title\":\"Example\",\"carrier_code\":\"custom\"}]"
+        }
+      ]
+    },
+    {
+      "id": "invoice.list",
+      "name": "List the invoices",
+      "method": "GET",
+      "path": "/V1/invoices",
+      "fields": [
+        {
+          "name": "property",
+          "label": "Filter: property",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][field]",
+          "placeholder": "status"
+        },
+        {
+          "name": "condition",
+          "label": "Filter: condition",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][conditionType]",
+          "placeholder": "eq"
+        },
+        {"name": "value", "label": "Filter: value", "in": "query", "key": "searchCriteria[filterGroups][0][filters][0][value]"},
+        {"name": "sort", "label": "Sort by", "in": "query", "key": "searchCriteria[sortOrders][0][field]", "placeholder": "created_at"},
+        {
+          "name": "direction",
+          "label": "Order",
+          "in": "query",
+          "key": "searchCriteria[sortOrders][0][direction]",
+          "options": ["ASC", "DESC"]
+        }
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "searchCriteria[currentPage]", "start": 1}}, "sizeParam": "searchCriteria[pageSize]", "maxSize": 100}
+    },
+    {
+      "id": "product.list",
+      "name": "List the products",
+      "method": "GET",
+      "path": "/V1/products",
+      "fields": [
+        {
+          "name": "property",
+          "label": "Filter: property",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][field]",
+          "placeholder": "status"
+        },
+        {
+          "name": "condition",
+          "label": "Filter: condition",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][conditionType]",
+          "placeholder": "eq"
+        },
+        {"name": "value", "label": "Filter: value", "in": "query", "key": "searchCriteria[filterGroups][0][filters][0][value]"},
+        {"name": "sort", "label": "Sort by", "in": "query", "key": "searchCriteria[sortOrders][0][field]", "placeholder": "created_at"},
+        {
+          "name": "direction",
+          "label": "Order",
+          "in": "query",
+          "key": "searchCriteria[sortOrders][0][direction]",
+          "options": ["ASC", "DESC"]
+        }
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "searchCriteria[currentPage]", "start": 1}}, "sizeParam": "searchCriteria[pageSize]", "maxSize": 100}
+    },
+    {
+      "id": "product.get",
+      "name": "Get a product",
+      "method": "GET",
+      "path": "/V1/products/{sku}",
+      "fields": [
+        {"name": "sku", "label": "SKU", "in": "path", "required": true},
+        {"name": "storeId", "label": "Store id", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "product.create",
+      "name": "Create a product",
+      "method": "POST",
+      "path": "/V1/products",
+      "fields": [
+        {
+          "name": "product",
+          "label": "Product",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"sku\":\"mug\",\"name\":\"Mug\",\"price\":10,\"attribute_set_id\":4,\"type_id\":\"simple\"}"
+        }
+      ]
+    },
+    {
+      "id": "product.update",
+      "name": "Change a product",
+      "method": "PUT",
+      "path": "/V1/products/{sku}",
+      "fields": [
+        {"name": "sku", "label": "SKU", "in": "path", "required": true},
+        {"name": "product", "label": "Product", "in": "body", "type": "json", "required": true, "placeholder": "{\"price\":12}"}
+      ]
+    },
+    {
+      "id": "product.delete",
+      "name": "Delete a product",
+      "method": "DELETE",
+      "path": "/V1/products/{sku}",
+      "fields": [{"name": "sku", "label": "SKU", "in": "path", "required": true}]
+    },
+    {
+      "id": "stock.set",
+      "name": "Set the stock of products",
+      "method": "POST",
+      "path": "/V1/inventory/source-items",
+      "fields": [
+        {
+          "name": "sourceItems",
+          "label": "Stock",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"sku\":\"mug\",\"source_code\":\"default\",\"quantity\":5,\"status\":1}]"
+        }
+      ]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/V1/customers/search",
+      "fields": [
+        {
+          "name": "property",
+          "label": "Filter: property",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][field]",
+          "placeholder": "status"
+        },
+        {
+          "name": "condition",
+          "label": "Filter: condition",
+          "in": "query",
+          "key": "searchCriteria[filterGroups][0][filters][0][conditionType]",
+          "placeholder": "eq"
+        },
+        {"name": "value", "label": "Filter: value", "in": "query", "key": "searchCriteria[filterGroups][0][filters][0][value]"},
+        {"name": "sort", "label": "Sort by", "in": "query", "key": "searchCriteria[sortOrders][0][field]", "placeholder": "created_at"},
+        {
+          "name": "direction",
+          "label": "Order",
+          "in": "query",
+          "key": "searchCriteria[sortOrders][0][direction]",
+          "options": ["ASC", "DESC"]
+        }
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "searchCriteria[currentPage]", "start": 1}}, "sizeParam": "searchCriteria[pageSize]", "maxSize": 100}
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/V1/customers/{id}",
+      "fields": [{"name": "id", "label": "Customer id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/V1/customers",
+      "fields": [
+        {"name": "customer_email", "label": "Email", "in": "body", "key": "customer.email", "required": true},
+        {"name": "customer_firstname", "label": "First name", "in": "body", "key": "customer.firstname", "required": true},
+        {"name": "customer_lastname", "label": "Last name", "in": "body", "key": "customer.lastname", "required": true},
+        {"name": "password", "label": "Password", "in": "body"}
+      ]
+    },
+    {
+      "id": "category.list",
+      "name": "Get the tree of the categories",
+      "method": "GET",
+      "path": "/V1/categories",
+      "fields": [
+        {"name": "rootCategoryId", "label": "First category", "in": "query", "type": "number"},
+        {"name": "depth", "label": "Levels", "in": "query", "type": "number"}
+      ]
+    },
+    {"id": "store.list", "name": "List the store views", "method": "GET", "path": "/V1/store/storeViews", "fields": []}
+  ]
+}

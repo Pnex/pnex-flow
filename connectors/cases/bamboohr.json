@@ -1,0 +1,178 @@
+[
+  {
+    "operation": "employee.directory",
+    "fields": {"onlyCurrent": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v1/employees/directory",
+    "query": [["onlyCurrent", "true"]]
+  },
+  {
+    "operation": "employee.get",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "fields": {"type": "str", "value": "fields é&1"},
+      "onlyCurrent": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/employees/id%20%C3%A9%261",
+    "query": [["fields", "fields é&1"], ["onlyCurrent", "true"]]
+  },
+  {
+    "operation": "employee.create",
+    "fields": {
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "workEmail": {"type": "str", "value": "workEmail é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "department": {"type": "str", "value": "department é&1"},
+      "hireDate": {"type": "str", "value": "hireDate é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/employees",
+    "query": [],
+    "body": {
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "workEmail": "workEmail é&1",
+      "jobTitle": "jobTitle é&1",
+      "department": "department é&1",
+      "hireDate": "hireDate é&1"
+    }
+  },
+  {
+    "operation": "employee.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "workEmail": {"type": "str", "value": "workEmail é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "department": {"type": "str", "value": "department é&1"},
+      "division": {"type": "str", "value": "division é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "mobilePhone": {"type": "str", "value": "mobilePhone é&1"},
+      "workPhone": {"type": "str", "value": "workPhone é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/employees/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "workEmail": "workEmail é&1",
+      "jobTitle": "jobTitle é&1",
+      "department": "department é&1",
+      "division": "division é&1",
+      "location": "location é&1",
+      "mobilePhone": "mobilePhone é&1",
+      "workPhone": "workPhone é&1"
+    }
+  },
+  {
+    "operation": "employee.changed",
+    "fields": {"since": {"type": "str", "value": "since é&1"}, "type": {"type": "str", "value": "inserted"}},
+    "method": "GET",
+    "path": "/api/v1/employees/changed",
+    "query": [["since", "since é&1"], ["type", "inserted"]]
+  },
+  {"operation": "field.list", "fields": {}, "method": "GET", "path": "/api/v1/meta/fields", "query": []},
+  {"operation": "user.list", "fields": {}, "method": "GET", "path": "/api/v1/meta/users", "query": []},
+  {
+    "operation": "timeOff.list",
+    "fields": {
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "employeeId": {"type": "str", "value": "employeeId é&1"},
+      "status": {"type": "str", "value": "status é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/time_off/requests",
+    "query": [["start", "start é&1"], ["end", "end é&1"], ["employeeId", "employeeId é&1"], ["status", "status é&1"]]
+  },
+  {
+    "operation": "timeOff.out",
+    "fields": {"start": {"type": "str", "value": "start é&1"}, "end": {"type": "str", "value": "end é&1"}},
+    "method": "GET",
+    "path": "/api/v1/time_off/whos_out",
+    "query": [["start", "start é&1"], ["end", "end é&1"]]
+  },
+  {
+    "operation": "timeOff.create",
+    "fields": {
+      "employeeId": {"type": "num", "value": "7"},
+      "categoryId": {"type": "num", "value": "7"},
+      "startDate": {"type": "str", "value": "startDate é&1"},
+      "endDate": {"type": "str", "value": "endDate é&1"},
+      "employeeNote": {"type": "str", "value": "employeeNote é&1"},
+      "amount": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/v1/time-off/requests",
+    "query": [],
+    "body": {
+      "employeeId": 7,
+      "categoryId": 7,
+      "startDate": "startDate é&1",
+      "endDate": "endDate é&1",
+      "employeeNote": "employeeNote é&1",
+      "amount": 7
+    }
+  },
+  {
+    "operation": "timeOff.approve",
+    "fields": {"id": {"type": "num", "value": "7"}, "managerNote": {"type": "str", "value": "managerNote é&1"}},
+    "method": "POST",
+    "path": "/api/v1/time-off/requests/7/approvals",
+    "query": [],
+    "body": {"managerNote": "managerNote é&1"}
+  },
+  {
+    "operation": "timeOff.deny",
+    "fields": {"id": {"type": "num", "value": "7"}, "managerNote": {"type": "str", "value": "managerNote é&1"}},
+    "method": "POST",
+    "path": "/api/v1/time-off/requests/7/denials",
+    "query": [],
+    "body": {"managerNote": "managerNote é&1"}
+  },
+  {
+    "operation": "job.list",
+    "fields": {"statusGroups": {"type": "str", "value": "statusGroups é&1"}},
+    "method": "GET",
+    "path": "/api/v1/applicant_tracking/jobs",
+    "query": [["statusGroups", "statusGroups é&1"]]
+  },
+  {
+    "operation": "application.list",
+    "fields": {
+      "jobId": {"type": "num", "value": "7"},
+      "searchString": {"type": "str", "value": "searchString é&1"},
+      "newSince": {"type": "str", "value": "newSince é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/applicant_tracking/applications",
+    "query": [["jobId", "7"], ["searchString", "searchString é&1"], ["newSince", "newSince é&1"]]
+  },
+  {
+    "operation": "application.get",
+    "fields": {"application": {"type": "str", "value": "application é&1"}},
+    "method": "GET",
+    "path": "/api/v1/applicant_tracking/applications/application%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "application.comment",
+    "fields": {"application": {"type": "str", "value": "application é&1"}, "comment": {"type": "str", "value": "comment é&1"}},
+    "method": "POST",
+    "path": "/api/v1/applicant_tracking/applications/application%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"comment": "comment é&1"}
+  },
+  {
+    "operation": "application.move",
+    "fields": {"application": {"type": "num", "value": "7"}, "status": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/v1/applicant_tracking/applications/7/status",
+    "query": [],
+    "body": {"status": 7}
+  }
+]

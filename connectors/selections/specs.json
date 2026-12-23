@@ -159,6 +159,14 @@
    "version": "2.0"
   }
  ],
+ "bamboohr": [
+  {
+   "date": "2026-12-23",
+   "sha256": "471357b1d7d65dff7ac38df17ee673bd743b11f52dc66075ace25923f046d7bd",
+   "url": "https://openapi.bamboohr.io/main/latest/docs/openapi/public-openapi.yaml",
+   "version": "1.0"
+  }
+ ],
  "baserow": [
   {
    "date": "2026-12-23",
@@ -379,6 +387,14 @@
    "version": "latest"
   }
  ],
+ "docker-hub": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7c280db399f81e7eaaf40c86b7cdfd9317c819b7589353e3a26e78d6a5a8d373",
+   "url": "https://docs.docker.com/reference/api/hub/latest.yaml",
+   "version": "2-beta"
+  }
+ ],
  "elasticsearch": [
   {
    "date": "2026-12-23",
@@ -441,6 +457,14 @@
    "sha256": "f7a45a03815b298698b015beec64864331f6eaec112ed7dc8badc7692a6b2616",
    "url": "https://docs.gocardless.com/openapi-schema-public.json",
    "version": "2015-07-06"
+  }
+ ],
+ "google-ads": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b5b6b5e5b2701faea6fac00a85441148deee54da373e8de8a4eb70be2ef5ce13",
+   "url": "https://googleads.googleapis.com/$discovery/rest?version=v24",
+   "version": "v24 20261216"
   }
  ],
  "google-analytics": [
@@ -709,6 +733,14 @@
    "version": "2.0"
   }
  ],
+ "lemlist": [
+  {
+   "date": "2026-12-23",
+   "sha256": "130005cb41e82dd0a19784fc059377280b8e01c27bc7d54e1322347bf63e55be",
+   "url": "https://developer.lemlist.com/api-reference/openapi/v2.json",
+   "version": "1.0.0"
+  }
+ ],
  "line": [
   {
    "date": "2026-12-23",
@@ -731,6 +763,14 @@
    "sha256": "77ffaa0c472848f103b401623b20298907970b21592182fc9a71b836d6332ca4",
    "url": "https://raw.githubusercontent.com/linode/linode-api-openapi/b3f41f52cbaefa59d7b0140373b08d3a1de1a323/openapi.json",
    "version": "4.229.1"
+  }
+ ],
+ "magento": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c5c6dbc3d4995f3ee136cc49dbb74d5c323477a8954df0b213e65e1bae9bea6d",
+   "url": "https://raw.githubusercontent.com/AdobeDocs/commerce-webapi/main/src/openapi/admin-schema-2.4.9.yaml",
+   "version": "2.4.9"
   }
  ],
  "mailchimp": [
@@ -829,6 +869,22 @@
    "version": "v1.0"
   }
  ],
+ "mixpanel": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1de069c92d0986655b219cda02369ec2cd8047a86d3979488c292d2de6f179e2",
+   "url": "https://docs.mixpanel.com/openapi/query.openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
+ "mixpanel-events": [
+  {
+   "date": "2026-12-23",
+   "sha256": "64dcce08cdfd9d28b79355b4a0eb1e5535e2e68ae402a7062ac89316e2217f78",
+   "url": "https://docs.mixpanel.com/openapi/ingestion.openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "mollie": [
   {
    "date": "2026-12-23",
@@ -893,6 +949,38 @@
    "version": "v1.0"
   }
  ],
+ "open-meteo": [
+  {
+   "date": "2026-12-23",
+   "sha256": "19cf8b43174a67d1964772e566fa7d438bb4d0a0d810a75a1f07a2c71d42a066",
+   "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/forecast.yml",
+   "version": "1.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "c4243a505032e44ef80a32044c47605e1a28579d2a1146f91aa67eac29f40d77",
+   "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/historical-weather.yml",
+   "version": "1.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e614b50a40457e51876ee092b6be74599a1fd87f24dce24493c94becf4c61f03",
+   "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/air-quality.yml",
+   "version": "1.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "48ebec274d0cd097a3aa293831807a87125cd948c87a5fecc650896cb5fb456c",
+   "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/marine.yml",
+   "version": "1.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "26ad2d84fa1fe7ff866a61fa665871eef9e351bd5560adfef905c471af90f7ca",
+   "url": "https://raw.githubusercontent.com/open-meteo/open-meteo/main/openapi/elevation.yml",
+   "version": "1.0"
+  }
+ ],
  "outlook": [
   {
    "date": "2026-12-23",
@@ -937,6 +1025,22 @@
    "version": "2.6"
   }
  ],
+ "personio": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d5b229a80709c44468eb99e3bb9783945c36f78eafb06800eaea958eddecb4d9",
+   "url": "https://raw.githubusercontent.com/personio/api-docs/master/personio-personnel-data-api-oa3.yaml",
+   "version": "1.0"
+  }
+ ],
+ "pi-hole": [
+  {
+   "date": "2026-12-23",
+   "sha256": "fa2cba8334cc1fa9a19ba96c86193f50969c816d5eebfa82b462a39a7e89a71f",
+   "url": "https://raw.githubusercontent.com/pi-hole/FTL/master/src/api/docs/content/specs/main.yaml",
+   "version": "6.0"
+  }
+ ],
  "pinecone": [
   {
    "date": "2026-12-23",
@@ -977,6 +1081,14 @@
    "sha256": "bd162695493dc8faf3a020229ae4c683c10ddc471f706d026a1b1e8d1c158c8b",
    "url": "https://raw.githubusercontent.com/plaid/plaid-openapi/92608f27be925d4ca7e22544db7a91348cb2732d/2020-09-14.yml",
    "version": "2020-09-14_1.851.3"
+  }
+ ],
+ "portainer": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c0745fe34e5d4c99edb887166206a2e88d401c410bc7127fed17526f9e7c177f",
+   "url": "https://api-docs.portainer.io/versions/ce/2.45.6/openapi.yaml",
+   "version": "2.45.6"
   }
  ],
  "posthog": [
@@ -1111,6 +1223,14 @@
    "version": "2.0.0"
   }
  ],
+ "snowflake": [
+  {
+   "date": "2026-12-23",
+   "sha256": "28b780dd056961e975b4e1ccffe72b04d96d713ad3aaf378d5a6dc0316586dce",
+   "url": "https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/sqlapi.yaml",
+   "version": "2.0.0"
+  }
+ ],
  "snyk": [
   {
    "date": "2026-12-23",
@@ -1149,6 +1269,14 @@
    "sha256": "c1108f5c766dd77299f4917f49924d50985f07745ce51cd20068d405b08d08b6",
    "url": "https://developer.statuspage.io/",
    "version": "1.0.0"
+  }
+ ],
+ "strava": [
+  {
+   "date": "2026-12-23",
+   "sha256": "bcfda938e524a821c383ee28238c57e8d3b51f9dec5684fe8bee6deb073a1698",
+   "url": "https://developers.strava.com/swagger/swagger.json",
+   "version": "3.0.0"
   }
  ],
  "stripe": [
@@ -1373,12 +1501,204 @@
    "version": "v23.0"
   }
  ],
+ "wikipedia": [
+  {
+   "date": "2026-12-23",
+   "sha256": "637303d93a91d3f0f8b3c16de5ab84618ab3f5d27363cca1f73c10457b38a2cb",
+   "url": "https://en.wikipedia.org/w/rest.php/specs/v0/module/-",
+   "version": "0.1.0"
+  }
+ ],
  "wise": [
   {
    "date": "2026-12-23",
    "sha256": "834dd92905eae79e1c57aa369af7d11158255b217d837cbc6c6915c0935e21c5",
    "url": "https://docs.wise.com/_bundle/api-reference/@latest/index.yaml",
    "version": "2026Q4"
+  }
+ ],
+ "workable": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ee7c7614b0b4c48e6bc1cf2672086babe02765c3a5f53b71ac79962f85de1677",
+   "url": "https://workable.readme.io/reference/jobs",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "0e3ac670d70358456ee1c45507163445a67a82c5e81a6292fea69db8c0a7f624",
+   "url": "https://workable.readme.io/reference/jobsshortcode",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ef65d7497557db746a0a3a6db9f8eeafb05c124d9c21741984d2afa9b080c0a9",
+   "url": "https://workable.readme.io/reference/job-stages",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e4e65c399a16ecf2b61e56644a4f027138ebdb22dc609b2df43f0e961d3de562",
+   "url": "https://workable.readme.io/reference/job-candidates-index",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ef7b421e58ee97ef6502d568847743ff5aa589632d82b940ba830c6ffdbd2912",
+   "url": "https://workable.readme.io/reference/job-candidates-show",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "8dcac364ef632b5163db9370bd97796afb1e8fbc32091f5de58421f40e2aa64b",
+   "url": "https://workable.readme.io/reference/job-candidates-create",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "028f8d80229e628371fcb050d14ba0a38f941e949bfc09f26dc7a2067222c1be",
+   "url": "https://workable.readme.io/reference/comment-on-candidate",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "50d5c6af8d15799a12553b00000825d9c6c60e7175669dad9a27b6dda127202a",
+   "url": "https://workable.readme.io/reference/move-candidate",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "d804e947298208ceda43cfb7db0d6cb41d0dca8c50d1a0fbc3795b3e0eb6e59a",
+   "url": "https://workable.readme.io/reference/disqualify-candidate",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "4090adc788354fad1b191d1ee977c716fb2e74c5c08566a85682895275e87951",
+   "url": "https://workable.readme.io/reference/members",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "76d5fd8c1126c5113d30c151a5983aabb7d1a45fea994b33d11a66a43f0403bc",
+   "url": "https://workable.readme.io/reference/events",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "c02fb432508b00ace6bcdf3d299aa8f9d91fa1b9341e898a088a717e30de859b",
+   "url": "https://workable.readme.io/reference/employees",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "c330138f3107d23d9cefb14f77dd0bda15c5354ee996aa317539ea585953c0b3",
+   "url": "https://workable.readme.io/reference/departments",
+   "version": "3.16.2"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "b84810f176f3a96aefc1061217185b242ad77cb4e5378487ffea1c547677542b",
+   "url": "https://workable.readme.io/reference/requisitions",
+   "version": "3.16.2"
+  }
+ ],
+ "wrike": [
+  {
+   "date": "2026-12-23",
+   "sha256": "83c5b80685a04341db85713eb18ef51c74fad12ba28feedbe7390e9a33c95ed4",
+   "url": "https://developers.wrike.com/reference/gettasksempty",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "b4755710391faa30850a031f15398255905c254719a9315be66246897e3e367a",
+   "url": "https://developers.wrike.com/reference/getfolderssingletasks",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f9b0caee514596d5008cb7c1f22b2ea11e53ff521d625e4e627839d98353c2da",
+   "url": "https://developers.wrike.com/reference/gettasksmulti",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ba8fc652817c082ea635f2d4a6e3910fbf80318dd28e60566160f094c8e67a23",
+   "url": "https://developers.wrike.com/reference/postfolderssingletasks",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7de9a3748b9358ea7824cc17cd1659423a7eb9c5ed38fdb6adfdca4fbcc2599c",
+   "url": "https://developers.wrike.com/reference/puttaskssingle",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "b3f5e3383d03136c59d0ad3006cc40fa9dc58828287dfde21571ac4a594373e4",
+   "url": "https://developers.wrike.com/reference/deletetaskssingle",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "d51c42726af85392849ab1da8968b8005b75c00fbe477ebc9a890862f5c72fc1",
+   "url": "https://developers.wrike.com/reference/gettaskssinglecomments",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "945169e2b31679a1a48a7cf306e548ace91d968b5151727e43bf840b213500c7",
+   "url": "https://developers.wrike.com/reference/posttaskssinglecomments",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ba78a58f3f039da10aa754202f93e10dca3a5095fd27d0eb2ef4dce0352362ae",
+   "url": "https://developers.wrike.com/reference/gettaskssingletimelogs",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f150e9cafe1b41f2606ce18989f8773459953afc0b85a1b184f754c49843b81f",
+   "url": "https://developers.wrike.com/reference/posttaskssingletimelogs",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "bb5fa990cb9e935e803a6a0b9c68928cb56e1c56aa355d5ec98460b3c6c7d20d",
+   "url": "https://developers.wrike.com/reference/getfoldersempty",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "84efe60c5dab51ea3bf51a53f9e5cbf8bdb8fd6399d5895f2849c6ba9d2804c5",
+   "url": "https://developers.wrike.com/reference/postfolderssinglefolders",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e7a080dcec087fec70c2f525bf57778d844635d2b363c403f3a15e0205aa0ffd",
+   "url": "https://developers.wrike.com/reference/getspacesempty",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "0c391beb3672d7c3be5f80fce0edf7a8e0e4d6986c9e809ca08ed44e78fb01da",
+   "url": "https://developers.wrike.com/reference/getcontactsempty",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6d76552a24d543a065cfc6956dc4df5cc3791c9ce686dca3adce4a5dab27291e",
+   "url": "https://developers.wrike.com/reference/getworkflowsempty",
+   "version": "4.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "5fcea2f5f824b6eb3396c67aeff65c50dcd9e2dab82ce3b1172e5dc293deb403",
+   "url": "https://developers.wrike.com/reference/getcustomfieldsempty",
+   "version": "4.0"
   }
  ],
  "x": [
@@ -1389,10 +1709,24 @@
    "version": "2.175"
   }
  ],
+ "xero": [
+  {
+   "date": "2026-12-23",
+   "sha256": "723234a2435bf02aaf33372a357dd7e7a47589dfcf67653145894a751357d541",
+   "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero_accounting.yaml",
+   "version": "21.0.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "3d19481febfc55c534a09c44e68943a449c51bbf278be7105432e2b3c8e8b38f",
+   "url": "https://raw.githubusercontent.com/XeroAPI/Xero-OpenAPI/master/xero-identity.yaml",
+   "version": "21.0.0"
+  }
+ ],
  "youtube": [
   {
    "date": "2026-12-23",
-   "sha256": "b839aecaf1df4a250071d774c67f4d258d90abb5d81f1167590d2a78de407287",
+   "sha256": "854a66856614d24b4aa55d26ab35e726441a20e858e127583948ba2edb99dbd4",
    "url": "https://youtube.googleapis.com/$discovery/rest?version=v3",
    "version": "v3 20261222"
   }
