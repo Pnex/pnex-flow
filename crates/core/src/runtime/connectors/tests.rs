@@ -34,13 +34,18 @@ struct Reply(u16, Vec<(&'static str, String)>, Value);
 
 /// A server that keeps the requests and gives the replies in order, then `{}`.
 #[derive(Clone, Default)]
-struct Mock {
+pub(super) struct Mock {
     port: u16,
     calls: Arc<Mutex<Vec<Call>>>,
     replies: Arc<Mutex<VecDeque<Reply>>>,
 }
 
 impl Mock {
+    /// Only for `manifest`: another server listens on `port`.
+    pub fn on(port: u16) -> Self {
+        Mock { port, ..Default::default() }
+    }
+
     async fn start() -> Self {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let mock = Mock { port: listener.local_addr().unwrap().port(), ..Default::default() };
@@ -75,7 +80,7 @@ impl Mock {
     }
 
     /// The Manifest of the binary, with all its hosts replaced by this server.
-    fn manifest(&self, id: &str) -> Manifest {
+    pub fn manifest(&self, id: &str) -> Manifest {
         let mut json: Value = serde_json::from_str(match id {
             "github" => include_str!("../../../connectors/github.json"),
             "google-sheets" => include_str!("../../../connectors/google-sheets.json"),

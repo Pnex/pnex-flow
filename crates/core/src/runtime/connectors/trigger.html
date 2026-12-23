@@ -1,0 +1,29 @@
+<script type="text/html" data-template-name="__TRIGGER_TYPE__">
+    <div class="form-row">
+        <label for="node-input-account"><i class="fa fa-user"></i> Account</label>
+        <input type="text" id="node-input-account">
+    </div>
+    <div class="form-row">
+        <label for="node-input-trigger"><i class="fa fa-bolt"></i> Trigger</label>
+        <select id="node-input-trigger" style="width:70%"></select>
+        <div class="connector-info" style="margin:6px 0 0 105px; white-space:pre-line"></div>
+    </div>
+    <div class="connector-fields"></div>
+    <div class="form-row connector-interval">
+        <label for="node-input-interval"><i class="fa fa-clock-o"></i> Interval (s)</label>
+        <input type="number" min="1" id="node-input-interval" style="width:70%">
+    </div>
+    <div class="form-row connector-webhook">
+        <label for="connector-webhook"><i class="fa fa-globe"></i> Address</label>
+        <input type="text" id="connector-webhook" readonly style="width:70%">
+    </div>
+    <div class="form-row connector-secret">
+        <label for="node-input-secret"></label>
+        <input type="__SECRET_INPUT__" id="node-input-secret" style="width:70%">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name">
+    </div>
+</script>
+<script type="text/markdown" data-help-name="__TRIGGER_TYPE__">__TRIGGER_HELP__</script>

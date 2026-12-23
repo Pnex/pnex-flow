@@ -4,7 +4,7 @@
 |---|---|
 | Lexicon | `overview.md` §2 |
 | Build features | `compatibility.md` §3.3 |
-| Lots of the Connectors | `connectors.md` §3.5 |
+| Lots of the Connectors | `connectors.md` §3.8 |
 
 ## 1. Summary
 
@@ -268,6 +268,6 @@ The tests run with PostgreSQL 18, MySQL 8.4, MariaDB 11.8, Redis 8, MongoDB 8, D
 
 - OAuth2 login (`XOAUTH2`) for Gmail and Microsoft 365. Today these servers need an application password, or do not work.
 - `mongodb+srv` addresses. They need a DNS client.
-- The benchmark of the lot C2 (`connectors.md` §3.5).
+- The benchmark of the lot C2 (`connectors.md` §3.8).
 
 Open choices for the user: `LISTEN` of PostgreSQL, Redis Streams, change streams of MongoDB, and an action on a mail that was read (move or delete).

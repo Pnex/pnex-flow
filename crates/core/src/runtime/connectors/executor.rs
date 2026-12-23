@@ -8,7 +8,7 @@ use url::Url;
 
 use super::account::AccountNode;
 use super::error;
-use super::manifest::{Field, Login, Manifest, Next, Operation, Pagination, Place, insert, lookup};
+use super::manifest::{Field, Login, Manifest, Next, Operation, Pagination, Place, Request, insert, lookup};
 use crate::PnexFlowError;
 use crate::runtime::nodes::network_nodes::http_request;
 
@@ -57,12 +57,53 @@ fn encode(text: &str, keep: &str) -> String {
 
 /// A value of the path. The URL parser removes a `.` or `..` segment, so such a value would call
 /// another URL.
-fn encode_path(field: &Field, value: &str) -> crate::Result<String> {
+fn encode_path(name: &str, slashes: bool, value: &str) -> crate::Result<String> {
     if value.is_empty() || value.split('/').any(|segment| segment == "." || segment == "..") {
-        return Err(error(format!("field `{}`: `{value}` is not permitted in a path", field.name)));
+        return Err(error(format!("field `{}`: `{value}` is not permitted in a path", name)));
     }
-    Ok(encode(value, if field.slashes { "/" } else { "" }))
+    Ok(encode(value, if slashes { "/" } else { "" }))
 }
+
+fn text_of(value: &Value) -> String {
+    value.as_str().map_or_else(|| value.to_string(), str::to_owned)
+}
+
+/// The path of a trigger request.
+pub(super) fn template_path(path: &str, values: &Map<String, Value>) -> crate::Result<String> {
+    let mut path = path.to_owned();
+    for (name, value) in values {
+        let place = format!("{{{name}}}");
+        if path.contains(&place) {
+            path = path.replace(&place, &encode_path(name, false, &text_of(value))?);
+        }
+    }
+    if path.contains('{') {
+        return Err(error(format!("a value of the path `{path}` is missing")));
+    }
+    Ok(path)
+}
+
+/// The JSON of a template, or `None` for a `{name}` without a value.
+fn fill(template: &Value, values: &Map<String, Value>) -> Option<Value> {
+    match template {
+        Value::String(text) => match text.strip_prefix('{').and_then(|t| t.strip_suffix('}')) {
+            Some(name) => values.get(name).filter(|value| !value.is_null()).cloned(),
+            None => Some(template.clone()),
+        },
+        Value::Array(items) => Some(items.iter().filter_map(|item| fill(item, values)).collect()),
+        Value::Object(items) => Some(Value::Object(fill_object(items, values))),
+        value => Some(value.clone()),
+    }
+}
+
+pub(super) fn fill_object(template: &Map<String, Value>, values: &Map<String, Value>) -> Map<String, Value> {
+    template.iter().filter_map(|(name, item)| Some((name.clone(), fill(item, values)?))).collect()
+}
+
+/// The service answered with this HTTP status: the cause of an error.
+#[derive(Debug, thiserror::Error)]
+#[error("HTTP {0}")]
+pub(super) struct Refused(pub u16);
 
 /// The seconds of a `Retry-After` header: a number or a date.
 fn retry_after(value: &str) -> Option<u64> {
@@ -93,23 +134,48 @@ impl Executor<'_> {
         error(format!("{}: {text}", self.manifest().name))
     }
 
+    /// Run a request of a trigger: `values` are the `{name}` of its templates.
+    pub async fn run_template(
+        &self,
+        request: &Request,
+        values: &Map<String, Value>,
+        limit: Option<usize>,
+    ) -> crate::Result<Value> {
+        let path = template_path(&request.path, values)?;
+        let query = fill_object(&request.query, values).into_iter().map(|(name, value)| (name, text_of(&value)));
+        self.send(&path, query.collect(), fill_object(&request.body, values), limit).await
+    }
+
     /// Run the Operation with the values of its fields. The result is `msg.payload`.
     pub async fn run(&self, values: &[(&Field, Value)], limit: Option<usize>) -> crate::Result<Value> {
         let mut path = self.operation.path.clone();
         let mut query: Vec<(String, String)> = Vec::new();
         let mut body = Map::new();
         for (field, value) in values {
-            let text = || value.as_str().map_or_else(|| value.to_string(), str::to_owned);
             match field.place {
-                Place::Path => path = path.replace(&format!("{{{}}}", field.name), &encode_path(field, &text())?),
-                Place::Query => query.push((field.key().to_owned(), text())),
+                Place::Path => {
+                    let value = encode_path(&field.name, field.slashes, &text_of(value))?;
+                    path = path.replace(&format!("{{{}}}", field.name), &value);
+                }
+                Place::Query => query.push((field.key().to_owned(), text_of(value))),
                 Place::Body => insert(&mut body, field.key(), value.clone()),
+                Place::Unset => unreachable!("the Manifest check refuses it"),
             }
         }
+        self.send(&path, query, body, limit).await
+    }
+
+    async fn send(
+        &self,
+        path: &str,
+        query: Vec<(String, String)>,
+        body: Map<String, Value>,
+        limit: Option<usize>,
+    ) -> crate::Result<Value> {
         match &self.operation.pagination {
-            Some(pagination) => self.pages(pagination, &path, query, body, limit).await,
+            Some(pagination) => self.pages(pagination, path, query, body, limit).await,
             None => {
-                let reply = self.call(&Target::Path { path: &path, query: &query }, &body).await?;
+                let reply = self.call(&Target::Path { path, query: &query }, &body).await?;
                 self.result(reply.body)
             }
         }
@@ -136,7 +202,7 @@ impl Executor<'_> {
                 body.insert(name.to_owned(), value);
             } else {
                 query.retain(|(n, _)| n != name);
-                query.push((name.to_owned(), value.as_str().map_or_else(|| value.to_string(), str::to_owned)));
+                query.push((name.to_owned(), text_of(&value)));
             }
             body.clone()
         };
@@ -226,7 +292,9 @@ impl Executor<'_> {
                 // First without the credentials, then short: a cut credential would stay in the text.
                 let message = self.account.redact(message.unwrap_or("no message"), &token);
                 let message: String = message.chars().take(500).collect();
-                return Err(self.fail(format!("HTTP {status}: {message}")));
+                let text =
+                    PnexFlowError::InvalidOperation(format!("{}: HTTP {status}: {message}", self.manifest().name));
+                return Err(anyhow::Error::new(Refused(status)).context(text));
             }
             return Ok(Reply { headers: response.headers, body: json });
         }

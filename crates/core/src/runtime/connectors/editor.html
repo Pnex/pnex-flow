@@ -55,34 +55,77 @@
     </div>
 </script>
 <script type="text/markdown" data-help-name="__ACCOUNT__">The login of a service. The runtime keeps it with the credentials of the flows.</script>
-<script type="text/javascript">
+__TRIGGER__<script type="text/javascript">
 (function() {
     const M = __DATA__;
     const operation = id => M.operations.find(o => o.id === id);
+    const trigger = id => M.triggers.find(t => t.id === id);
     const CONSTANTS = { string: 'str', number: 'num', boolean: 'bool', json: 'json' };
     const choice = (type, values) => ({
         value: type, label: 'choice', icon: 'fa fa-list',
         options: [{ value: '', label: '-' }].concat(values.map(v => ({ value: v, label: v })))
     });
 
-    function inputTypes(field) {
+    const RUNTIME = ['msg', 'flow', 'global', 'jsonata', 'env'];
+
+    function inputTypes(field, more) {
         let constant = CONSTANTS[field.type];
         if (field.options) { constant = choice('str', field.options); }
         if (field.type === 'boolean') { constant = choice('bool', ['true', 'false']); }
-        return [constant, 'msg', 'flow', 'global', 'jsonata', 'env'];
+        return [constant].concat(more);
     }
 
     function defaults(field) {
         return { type: CONSTANTS[field.type], value: field.default === undefined ? '' : String(field.default) };
     }
 
-    function validFields(fields) {
-        const op = operation(this.operation);
+    const validFields = find => function(fields) {
+        const op = find(this);
         if (!op) { return false; }
         return op.fields.every(f => {
             const input = (fields || {})[f.name] || defaults(f);
             return !f.required || input.value !== '';
         });
+    };
+
+    // The selection of an operation or of a trigger, and the fields of the selected one.
+    function prepareFields(node, select, items, selected, types, shown) {
+        // The values stay when the user looks at another one.
+        const values = node.connectorValues = Object.assign({}, node.fields);
+        const box = $('.connector-fields');
+        items.forEach(o => $('<option>').val(o.id).text(o.name).appendTo(select));
+        select.val(selected);
+        const show = () => {
+            box.empty();
+            const op = items.find(o => o.id === select.val());
+            $('.connector-info').text(op ? op.info.replace(/`/g, '') : '');
+            shown(op);
+            (op ? op.fields : []).forEach(field => {
+                const id = 'connector-field-' + field.name;
+                const row = $('<div class="form-row">').appendTo(box);
+                $('<label>').attr('for', id).text(field.label + (field.required ? ' *' : '')).appendTo(row);
+                const input = $('<input type="text" style="width:70%">').attr({ id: id, placeholder: field.placeholder || '' }).appendTo(row);
+                const value = values[field.name] || defaults(field);
+                input.typedInput({ types: inputTypes(field, types), default: value.type });
+                input.typedInput('type', value.type);
+                input.typedInput('value', value.value);
+                input.on('change', () => {
+                    values[field.name] = { type: input.typedInput('type'), value: input.typedInput('value') };
+                });
+            });
+        };
+        select.on('change', show);
+        show();
+    }
+
+    function saveFields(node, op) {
+        const fields = {};
+        (op ? op.fields : []).forEach(field => {
+            const input = node.connectorValues[field.name] || defaults(field);
+            if (input.value !== '') { fields[field.name] = { type: input.type, value: String(input.value) }; }
+        });
+        node.fields = fields;
+        delete node.connectorValues;
     }
 
     RED.nodes.registerType(M.type, {
@@ -92,7 +135,7 @@
             name: { value: '' },
             account: { type: M.accountType, required: true },
             operation: { value: M.operations[0].id, required: true, validate: v => !!operation(v) },
-            fields: { value: {}, validate: validFields },
+            fields: { value: {}, validate: validFields(node => operation(node.operation)) },
             limit: { value: '' }
         },
         inputs: 1,
@@ -105,47 +148,58 @@
         },
         labelStyle: function() { return this.name ? 'node_label_italic' : ''; },
         oneditprepare: function() {
-            // The values stay when the user looks at another operation.
-            const values = this.connectorValues = Object.assign({}, this.fields);
-            const box = $('.connector-fields');
-            const select = $('#node-input-operation');
-            M.operations.forEach(o => $('<option>').val(o.id).text(o.name).appendTo(select));
-            select.val(this.operation);
-            const show = () => {
-                box.empty();
-                const op = operation(select.val());
-                $('.connector-info').text(op ? op.info.replace(/`/g, '') : '');
-                $('.connector-limit').toggle(!!op && op.list);
-                (op ? op.fields : []).forEach(field => {
-                    const id = 'connector-field-' + field.name;
-                    const row = $('<div class="form-row">').appendTo(box);
-                    $('<label>').attr('for', id).text(field.label + (field.required ? ' *' : '')).appendTo(row);
-                    const input = $('<input type="text" style="width:70%">').attr({ id: id, placeholder: field.placeholder || '' }).appendTo(row);
-                    const value = values[field.name] || defaults(field);
-                    input.typedInput({ types: inputTypes(field), default: value.type });
-                    input.typedInput('type', value.type);
-                    input.typedInput('value', value.value);
-                    input.on('change', () => {
-                        values[field.name] = { type: input.typedInput('type'), value: input.typedInput('value') };
-                    });
-                });
-            };
-            select.on('change', show);
-            show();
+            prepareFields(this, $('#node-input-operation'), M.operations, this.operation, RUNTIME,
+                op => $('.connector-limit').toggle(!!op && op.list));
         },
         oneditsave: function() {
             const op = operation($('#node-input-operation').val());
-            const fields = {};
-            (op ? op.fields : []).forEach(field => {
-                const input = this.connectorValues[field.name] || defaults(field);
-                if (input.value !== '') { fields[field.name] = { type: input.type, value: String(input.value) }; }
-            });
-            this.fields = fields;
+            saveFields(this, op);
             if (!op || !op.list) { $('#node-input-limit').val(''); }
-            delete this.connectorValues;
         },
         oneditcancel: function() { delete this.connectorValues; }
     });
+
+    if (M.triggers.length) {
+        RED.nodes.registerType(M.triggerType, {
+            category: 'connectors',
+            color: M.color,
+            defaults: {
+                name: { value: '' },
+                account: { type: M.accountType, required: true },
+                trigger: { value: M.triggers[0].id, required: true, validate: v => !!trigger(v) },
+                fields: { value: {}, validate: validFields(node => trigger(node.trigger)) },
+                interval: { value: '' }
+            },
+            credentials: { secret: { type: M.secretType } },
+            inputs: 0,
+            outputs: 1,
+            icon: M.icon,
+            paletteLabel: M.name + ' trigger',
+            label: function() {
+                const t = trigger(this.trigger);
+                return this.name || M.name + (t ? ': ' + t.name : ' trigger');
+            },
+            labelStyle: function() { return this.name ? 'node_label_italic' : ''; },
+            oneditprepare: function() {
+                const root = String(RED.settings.httpNodeRoot || '/').replace(/^\/|\/$/g, '');
+                const local = location.origin + (root ? '/' + root : '');
+                const base = String(RED.settings.connectorPublicUrl || local).replace(/\/$/, '');
+                $('#connector-webhook').val(base + '/connectors/webhook/' + this.id);
+                prepareFields(this, $('#node-input-trigger'), M.triggers, this.trigger, ['env'], t => {
+                    $('.connector-interval').toggle(!!t && !!t.interval);
+                    $('#node-input-interval').attr('placeholder', t && t.interval);
+                    $('.connector-webhook').toggle(!!t && !t.interval);
+                    $('.connector-secret').toggle(!!t && !!t.secret).find('label').text(t && t.secret || '');
+                });
+            },
+            oneditsave: function() {
+                const t = trigger($('#node-input-trigger').val());
+                saveFields(this, t);
+                if (!t || !t.interval) { $('#node-input-interval').val(''); }
+            },
+            oneditcancel: function() { delete this.connectorValues; }
+        });
+    }
 
     RED.nodes.registerType(M.accountType, {
         category: 'config',

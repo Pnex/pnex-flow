@@ -4,7 +4,9 @@
   "name": "Telegram",
   "info": "Sends messages with a Telegram bot. BotFather gives the token of the bot.\n\nThe bot cannot send the first message of a private chat: the user must start the bot.",
   "source": [
-    {"url": "https://core.telegram.org/bots/api", "license": "Telegram Bot Platform Developer Terms of Service, https://telegram.org/tos/bot-developers"}
+    {"url": "https://core.telegram.org/bots/api", "license": "Telegram Bot Platform Developer Terms of Service, https://telegram.org/tos/bot-developers"},
+    {"url": "https://core.telegram.org/bots/faq", "license": "Telegram Bot Platform Developer Terms of Service, https://telegram.org/tos/bot-developers"},
+    {"url": "https://core.telegram.org/bots/webhooks", "license": "Telegram Bot Platform Developer Terms of Service, https://telegram.org/tos/bot-developers"}
   ],
   "hosts": ["api.telegram.org"],
   "baseUrl": "https://api.telegram.org/bot{token}",
@@ -124,6 +126,51 @@
         {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"}
       ],
       "result": "result"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "update.poll",
+      "name": "Update of the bot (polling)",
+      "info": "The runtime asks Telegram for the updates. It needs no public address. A bot has one receiver: do not use the bot in another trigger or program. The interval is the time that Telegram keeps a request open: an update comes at once.",
+      "fields": [
+        {"name": "updates", "label": "Update types", "type": "json", "required": true, "default": "[]", "placeholder": "[\"message\", \"callback_query\"], [] for the default"}
+      ],
+      "exclusive": true,
+      "poll": {
+        "request": {
+          "method": "POST",
+          "path": "/getUpdates",
+          "body": {"offset": "{cursor}", "timeout": "{wait}", "allowed_updates": "{updates}"},
+          "result": "result"
+        },
+        "interval": 50,
+        "long": true,
+        "cursor": {"offset": "update_id"}
+      }
+    },
+    {
+      "id": "update.webhook",
+      "name": "Update of the bot (webhook)",
+      "info": "The runtime gives its address to Telegram, and removes it with this node. Telegram accepts `https` on the ports 443, 80, 88 and 8443 only. A bot has one receiver: do not use the bot in another trigger or program.",
+      "fields": [
+        {"name": "updates", "label": "Update types", "type": "json", "required": true, "default": "[]", "placeholder": "[\"message\", \"callback_query\"], [] for the default"}
+      ],
+      "exclusive": true,
+      "webhook": {
+        "verify": {"token": {"header": "x-telegram-bot-api-secret-token"}},
+        "id": {"body": "update_id"},
+        "register": {
+          "find": {"method": "POST", "path": "/getWebhookInfo", "result": "result"},
+          "url": "url",
+          "create": {
+            "method": "POST",
+            "path": "/setWebhook",
+            "body": {"url": "{url}", "secret_token": "{secret}", "allowed_updates": "{updates}", "drop_pending_updates": "{first}"}
+          },
+          "remove": {"method": "POST", "path": "/deleteWebhook"}
+        }
+      }
     }
   ]
 }

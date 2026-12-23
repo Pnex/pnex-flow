@@ -46,6 +46,9 @@ pub struct Manifest {
     #[serde(default)]
     pub errors: Errors,
     pub operations: Vec<Operation>,
+    /// The events of the service, for the node `connector-<id>-trigger`.
+    #[serde(default)]
+    pub triggers: Vec<Trigger>,
 }
 
 fn default_color() -> String {
@@ -167,7 +170,8 @@ pub struct Operation {
 pub struct Field {
     pub name: String,
     pub label: String,
-    #[serde(rename = "in")]
+    /// Required in an Operation. A trigger names its fields in the templates of its requests.
+    #[serde(rename = "in", default)]
     pub place: Place,
     /// The name in the request, when it is not `name`. In a body, dots make objects: `a.b`.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -191,9 +195,12 @@ pub struct Field {
     pub slashes: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Place {
+    #[default]
+    #[serde(skip_deserializing)]
+    Unset,
     Path,
     Query,
     Body,
@@ -228,6 +235,184 @@ pub enum Next {
     Cursor { param: String, path: String },
     /// The `rel="next"` URL of the `Link` header (RFC 8288). The value must be `true`.
     Link(bool),
+}
+
+/// Something that happens in the service and starts a flow: a `webhook` or a `poll`, not both.
+///
+/// The requests are templates: a text `{name}` is the value of a field or of the runtime. In a
+/// body or a query, a `{name}` without a value is not in the request.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Trigger {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub info: String,
+    #[serde(default)]
+    pub fields: Vec<Field>,
+    /// The service gives its events to one receiver of a token only.
+    #[serde(default)]
+    pub exclusive: bool,
+    pub webhook: Option<Webhook>,
+    pub poll: Option<Poll>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Request {
+    pub method: String,
+    pub path: String,
+    #[serde(default)]
+    pub query: Map<String, Value>,
+    #[serde(default)]
+    pub body: Map<String, Value>,
+    pub result: Option<String>,
+    pub pagination: Option<Pagination>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Webhook {
+    pub verify: Verify,
+    /// The label of the secret that the user copies from the service. Without it, the runtime
+    /// makes the secret and gives it in `register`.
+    pub secret: Option<String>,
+    /// The unique id of the event: a delivery with a known id is a duplicate.
+    pub id: Part,
+    /// `msg.topic`.
+    pub topic: Option<Part>,
+    /// Topics that are not events of the user, for example a ping.
+    #[serde(default)]
+    pub ignore: Vec<String>,
+    pub challenge: Option<Challenge>,
+    /// The body path of the secret, in the first request of a service that sends it unsigned.
+    pub handshake: Option<String>,
+    /// The body path of `msg.payload`. Without it, the payload is the whole body.
+    pub result: Option<String>,
+    pub register: Option<Register>,
+}
+
+/// How a request proves that it comes from the service.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "lowercase")]
+pub enum Verify {
+    /// The header is `prefix` and the hexadecimal HMAC-SHA256 of the raw body.
+    Hmac(Hmac),
+    /// The header `header` is the secret itself.
+    Token { header: String },
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Hmac {
+    pub header: String,
+    #[serde(default)]
+    pub prefix: String,
+    pub timestamp: Option<Timestamp>,
+}
+
+/// The time of the request is in the signature: `<before><time>:<body>`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Timestamp {
+    pub header: String,
+    pub before: String,
+    /// The largest difference with the local clock, in seconds.
+    pub tolerance: u64,
+}
+
+/// A part of a webhook request: a header, or a path in the JSON body.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "lowercase")]
+pub enum Part {
+    Header(String),
+    Body(String),
+}
+
+/// A value of a response or a request that has a meaning: `path` has the text `is`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Test {
+    pub path: String,
+    pub is: String,
+}
+
+/// A signed request that asks for a text of its body.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Challenge {
+    pub when: Test,
+    pub reply: String,
+}
+
+/// The API of the webhooks of the service. `{url}`, `{secret}` and `{hook}` are the values of the
+/// runtime, `{first}` is `true` when the node has no state yet.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Register {
+    /// The webhooks that exist: a list, or one object.
+    pub find: Request,
+    /// The path of the address, and of the id, in an element of `find`.
+    pub url: String,
+    pub id: Option<String>,
+    pub create: Request,
+    /// Without it, `create` also changes a webhook.
+    pub update: Option<Request>,
+    pub remove: Request,
+    pub recover: Option<Recover>,
+}
+
+/// Ask again for the deliveries that failed, for a service that does not repeat them itself.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Recover {
+    pub list: Request,
+    /// The path of the id that all the deliveries of one event share.
+    pub event: String,
+    /// The path of the id of the delivery: `{delivery}` in `again`.
+    pub delivery: String,
+    pub success: Test,
+    pub again: Request,
+    /// The seconds before the service knows that a delivery failed.
+    pub delay: u64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Poll {
+    pub request: Request,
+    /// The first value in the form, in seconds.
+    pub interval: u64,
+    /// The service keeps the request open for `{wait}` seconds: no wait between two requests.
+    #[serde(default)]
+    pub long: bool,
+    pub cursor: Cursor,
+}
+
+/// How the runtime knows the events that it has.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "lowercase")]
+pub enum Cursor {
+    /// `{cursor}` is the number at this path of the last event, plus 1. It confirms the events
+    /// before it. The first request has `-1`: the last event only.
+    Offset(String),
+    /// `{cursor}` is a time. The events are in the order of their time.
+    Time(TimeCursor),
+    /// The number of rows of the list at this path. The service omits an empty list.
+    Count(String),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct TimeCursor {
+    pub path: String,
+    /// The paths that make one id for the event.
+    pub id: Vec<String>,
+    /// The seconds that each request reads again: the service can show an event late.
+    pub overlap: u64,
+    /// The age of an event in seconds before the flow gets it, for a time that is not exact.
+    #[serde(default)]
+    pub delay: u64,
 }
 
 impl Field {
@@ -270,7 +455,7 @@ fn placeholders(path: &str) -> Vec<&str> {
     path.split('{').skip(1).filter_map(|part| part.split_once('}').map(|(name, _)| name)).collect()
 }
 
-fn is_loopback(url: &url::Url) -> bool {
+pub fn is_loopback(url: &url::Url) -> bool {
     match url.host() {
         Some(url::Host::Domain(name)) => name == "localhost",
         Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
@@ -297,6 +482,10 @@ impl Manifest {
 
     pub fn account_type(&self) -> String {
         format!("connector-{}-account", self.id)
+    }
+
+    pub fn trigger_type(&self) -> String {
+        format!("connector-{}-trigger", self.id)
     }
 
     pub fn operation(&self, id: &str) -> Option<&Operation> {
@@ -326,8 +515,8 @@ impl Manifest {
         if self.format != FORMAT {
             return Err(format!("format {} is not supported, this build reads format {FORMAT}", self.format));
         }
-        if !is_name(&self.id, "-") || self.id.ends_with("-account") {
-            return Err("`id` must have letters, digits and `-`, without `-account` at its end".to_owned());
+        if !is_name(&self.id, "-") || self.id.ends_with("-account") || self.id.ends_with("-trigger") {
+            return Err("`id` must have letters, digits and `-`, without `-account` or `-trigger` at its end".into());
         }
         if self.source.is_empty() || self.source.iter().any(|s| s.url.is_empty() || s.license.is_empty()) {
             return Err("`source` must give a `url` and a `license`".to_owned());
@@ -352,6 +541,13 @@ impl Manifest {
                 return Err(format!("operation `{}`: bad or double id", operation.id));
             }
             operation.check().map_err(|e| format!("operation `{}`: {e}", operation.id))?;
+        }
+        let mut ids = HashSet::new();
+        for trigger in &self.triggers {
+            if !is_name(&trigger.id, "-_.") || !ids.insert(&trigger.id) {
+                return Err(format!("trigger `{}`: bad or double id", trigger.id));
+            }
+            trigger.check().map_err(|e| format!("trigger `{}`: {e}", trigger.id))?;
         }
         Ok(())
     }
@@ -378,18 +574,29 @@ impl Manifest {
 }
 
 impl Operation {
-    fn check(&self) -> Result<(), String> {
+    fn check_request(&self) -> Result<(), String> {
         if !matches!(self.method.as_str(), "GET" | "POST" | "PUT" | "PATCH" | "DELETE") {
             return Err(format!("method `{}` is not supported", self.method));
         }
         if !self.path.starts_with('/') || self.path.contains(['?', '#']) {
             return Err("`path` must start with `/`, without a query".to_owned());
         }
+        if self.pagination.as_ref().is_some_and(|p| p.max_size == 0 || matches!(p.next, Next::Link(false))) {
+            return Err("bad pagination".to_owned());
+        }
+        Ok(())
+    }
+
+    fn check(&self) -> Result<(), String> {
+        self.check_request()?;
         let mut names = HashSet::new();
         for field in &self.fields {
             let error = |text: &str| Err(format!("field `{}`: {text}", field.name));
             if !is_name(&field.name, "_") || !names.insert(&field.name) {
                 return error("bad or double name");
+            }
+            if field.place == Place::Unset {
+                return error("`in` is missing");
             }
             if field.place == Place::Body && !self.has_body() {
                 return error("a GET request has no body");
@@ -413,9 +620,6 @@ impl Operation {
             return Err("the `path` fields and the names in `path` are not the same".to_owned());
         }
         if let Some(pagination) = &self.pagination {
-            if pagination.max_size == 0 || matches!(pagination.next, Next::Link(false)) {
-                return Err("bad pagination".to_owned());
-            }
             let cursor = match &pagination.next {
                 Next::Cursor { param, .. } => Some(param),
                 Next::Link(_) => None,
@@ -428,6 +632,103 @@ impl Operation {
         Ok(())
     }
 }
+
+/// The names of the `{name}` texts of a template.
+fn template_names<'a>(value: &'a Value, names: &mut Vec<&'a str>) {
+    match value {
+        Value::String(text) => {
+            names.extend(text.strip_prefix('{').and_then(|t| t.strip_suffix('}')).filter(|t| is_name(t, "_")))
+        }
+        Value::Array(items) => items.iter().for_each(|item| template_names(item, names)),
+        Value::Object(items) => items.values().for_each(|item| template_names(item, names)),
+        _ => {}
+    }
+}
+
+impl Request {
+    fn check(&self, known: &[&str]) -> Result<(), String> {
+        self.operation().check_request()?;
+        if self.method == "GET" && !self.body.is_empty() {
+            return Err("a GET request has no body".to_owned());
+        }
+        let mut names = placeholders(&self.path);
+        self.query.values().chain(self.body.values()).for_each(|value| template_names(value, &mut names));
+        match names.into_iter().find(|name| !known.contains(name)) {
+            Some(name) => Err(format!("`{{{name}}}` is not known here")),
+            None => Ok(()),
+        }
+    }
+
+    /// The Operation that the Executor runs. The path and the body come from the template.
+    pub fn operation(&self) -> Operation {
+        Operation {
+            id: String::new(),
+            name: String::new(),
+            info: String::new(),
+            method: self.method.clone(),
+            path: self.path.clone(),
+            fields: Vec::new(),
+            result: self.result.clone(),
+            pagination: self.pagination.clone(),
+        }
+    }
+}
+
+impl Trigger {
+    fn check(&self) -> Result<(), String> {
+        const RUNTIME: [&str; 7] = ["url", "secret", "hook", "first", "delivery", "cursor", "wait"];
+        let mut names = HashSet::new();
+        for field in &self.fields {
+            let error = |text: &str| Err(format!("field `{}`: {text}", field.name));
+            if !is_name(&field.name, "_") || RUNTIME.contains(&&*field.name) || !names.insert(field.name.as_str()) {
+                return error("bad or double name");
+            }
+            if field.place != Place::Unset || field.key.is_some() || field.base64 || field.slashes {
+                return error("a trigger has no `in`, `key`, `base64` or `slashes`");
+            }
+            if field.kind != Kind::String && !field.options.is_empty() {
+                return error("only a string can have `options`");
+            }
+        }
+        let known =
+            |more: &[&'static str]| -> Vec<&str> { names.iter().copied().chain(more.iter().copied()).collect() };
+        match (&self.webhook, &self.poll) {
+            (Some(webhook), None) => {
+                if webhook.secret.is_some() == webhook.register.is_some() {
+                    return Err("a webhook has a `secret` of the user or a `register`, not both".to_owned());
+                }
+                if webhook.handshake.is_some() && webhook.secret.is_none() {
+                    return Err("a `handshake` needs a `secret`".to_owned());
+                }
+                let Some(register) = &webhook.register else { return Ok(()) };
+                register.find.check(&known(&[]))?;
+                register.create.check(&known(&["url", "secret", "first"]))?;
+                let mut hook = vec![];
+                hook.extend(register.id.is_some().then_some("hook"));
+                register.remove.check(&known(&hook))?;
+                if let Some(recover) = &register.recover {
+                    recover.list.check(&known(&hook))?;
+                    recover.again.check(&known(&[hook.as_slice(), &["delivery"]].concat()))?;
+                }
+                hook.extend(["url", "secret", "first"]);
+                register.update.as_ref().map_or(Ok(()), |update| update.check(&known(&hook)))
+            }
+            (None, Some(poll)) => {
+                if poll.interval == 0 || (poll.long && poll.interval > MAX_LONG_POLL) {
+                    return Err("bad `interval`".to_owned());
+                }
+                if matches!(&poll.cursor, Cursor::Time(time) if time.id.is_empty()) {
+                    return Err("the cursor has no `id`".to_owned());
+                }
+                poll.request.check(&known(&["cursor", "wait"]))
+            }
+            _ => Err("a trigger has a `webhook` or a `poll`".to_owned()),
+        }
+    }
+}
+
+/// The longest wait of a long poll in seconds: shorter than the time limit of an HTTP exchange.
+pub const MAX_LONG_POLL: u64 = 50;
 
 /// The Manifests of a directory (`<userDir>/connectors`). A file that is not valid is in the
 /// Node-RED log, and its node types are missing types for the flows.
