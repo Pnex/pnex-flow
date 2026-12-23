@@ -1,0 +1,54 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "channel": {"type": "str", "value": "viber_service"},
+      "to": {"type": "str", "value": "to é&1"},
+      "from": {"type": "str", "value": "from é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "client_ref": {"type": "str", "value": "client_ref é&1"},
+      "webhook_url": {"type": "str", "value": "webhook_url é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/messages",
+    "query": [],
+    "body": {
+      "message_type": "text",
+      "channel": "viber_service",
+      "to": "to é&1",
+      "from": "from é&1",
+      "text": "text é&1",
+      "client_ref": "client_ref é&1",
+      "webhook_url": "webhook_url é&1"
+    }
+  },
+  {
+    "operation": "verify.start",
+    "fields": {
+      "brand": {"type": "str", "value": "brand é&1"},
+      "workflow": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "code_length": {"type": "num", "value": "7"},
+      "locale": {"type": "str", "value": "locale é&1"},
+      "channel_timeout": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v2/verify/",
+    "query": [],
+    "body": {"brand": "brand é&1", "workflow": ["é", {"a": 1}], "code_length": 7, "locale": "locale é&1", "channel_timeout": 7}
+  },
+  {
+    "operation": "verify.check",
+    "fields": {"request_id": {"type": "str", "value": "request_id é&1"}, "code": {"type": "str", "value": "code é&1"}},
+    "method": "POST",
+    "path": "/v2/verify/request_id%20%C3%A9%261",
+    "query": [],
+    "body": {"code": "code é&1"}
+  },
+  {
+    "operation": "verify.cancel",
+    "fields": {"request_id": {"type": "str", "value": "request_id é&1"}},
+    "method": "DELETE",
+    "path": "/v2/verify/request_id%20%C3%A9%261",
+    "query": []
+  }
+]

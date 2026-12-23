@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "id": "mastodon",
+  "name": "Mastodon",
+  "info": "Publishes and reads posts on a Mastodon server.\n\nMake an application in the settings, below Development. It gives an access token. The scopes are `read`, `write:statuses`, `write:media`, `write:favourites` and `write:follows`.",
+  "source": [
+    {"url": "https://docs.joinmastodon.org/methods/statuses/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"},
+    {"url": "https://docs.joinmastodon.org/methods/media/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"},
+    {"url": "https://docs.joinmastodon.org/methods/accounts/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"},
+    {"url": "https://docs.joinmastodon.org/methods/timelines/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"},
+    {"url": "https://docs.joinmastodon.org/methods/notifications/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"},
+    {"url": "https://docs.joinmastodon.org/methods/search/", "license": "GFDL 1.3, https://github.com/mastodon/documentation"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://mastodon.social", "server": true}],
+  "color": "#c9b8e8",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "post.create",
+      "name": "Publish a post",
+      "method": "POST",
+      "path": "/v1/statuses",
+      "fields": [
+        {"name": "status", "label": "Text", "in": "body"},
+        {"name": "media_ids", "label": "Media ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"},
+        {"name": "visibility", "label": "Visibility", "in": "body", "options": ["public", "unlisted", "private", "direct"]},
+        {"name": "in_reply_to_id", "label": "Post to answer", "in": "body"},
+        {"name": "spoiler_text", "label": "Warning before the text", "in": "body"},
+        {"name": "sensitive", "label": "Sensitive media", "in": "body", "type": "boolean"},
+        {"name": "language", "label": "Language", "in": "body", "placeholder": "en"},
+        {"name": "scheduled_at", "label": "Publish at", "in": "body", "placeholder": "2026-01-31T14:00:00Z"}
+      ]
+    },
+    {
+      "id": "post.get",
+      "name": "Get a post",
+      "method": "GET",
+      "path": "/v1/statuses/{id}",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.context",
+      "name": "Get the answers of a post",
+      "method": "GET",
+      "path": "/v1/statuses/{id}/context",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.update",
+      "name": "Update a post",
+      "method": "PUT",
+      "path": "/v1/statuses/{id}",
+      "fields": [
+        {"name": "id", "label": "Post id", "in": "path", "required": true},
+        {"name": "status", "label": "Text", "in": "body", "required": true},
+        {"name": "spoiler_text", "label": "Warning before the text", "in": "body"},
+        {"name": "media_ids", "label": "Media ids", "in": "body", "type": "json", "placeholder": "[\"12\"]"}
+      ]
+    },
+    {
+      "id": "post.delete",
+      "name": "Delete a post",
+      "method": "DELETE",
+      "path": "/v1/statuses/{id}",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.boost",
+      "name": "Boost a post",
+      "method": "POST",
+      "path": "/v1/statuses/{id}/reblog",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.favourite",
+      "name": "Add a post to the favourites",
+      "method": "POST",
+      "path": "/v1/statuses/{id}/favourite",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "media.upload",
+      "name": "Upload a media",
+      "method": "POST",
+      "path": "/v2/media",
+      "fields": [
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "Name of the file", "in": "filename", "placeholder": "a.png"},
+        {"name": "description", "label": "Description", "in": "body"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "timeline.home",
+      "name": "List the posts of my home timeline",
+      "method": "GET",
+      "path": "/v1/timelines/home",
+      "fields": [],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 40}
+    },
+    {
+      "id": "timeline.tag",
+      "name": "List the posts of a hashtag",
+      "method": "GET",
+      "path": "/v1/timelines/tag/{hashtag}",
+      "fields": [{"name": "hashtag", "label": "Hashtag", "in": "path", "required": true, "placeholder": "rust"}],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 40}
+    },
+    {
+      "id": "account.posts",
+      "name": "List the posts of an account",
+      "method": "GET",
+      "path": "/v1/accounts/{id}/statuses",
+      "fields": [
+        {"name": "id", "label": "Account id", "in": "path", "required": true},
+        {"name": "exclude_replies", "label": "Without the answers", "in": "query", "type": "boolean"},
+        {"name": "exclude_reblogs", "label": "Without the boosts", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 40}
+    },
+    {
+      "id": "account.find",
+      "name": "Find an account",
+      "method": "GET",
+      "path": "/v1/accounts/lookup",
+      "fields": [{"name": "acct", "label": "Address", "in": "query", "required": true, "placeholder": "ann@mastodon.social"}]
+    },
+    {
+      "id": "account.follow",
+      "name": "Follow an account",
+      "method": "POST",
+      "path": "/v1/accounts/{id}/follow",
+      "fields": [{"name": "id", "label": "Account id", "in": "path", "required": true}]
+    },
+    {"id": "account.me", "name": "Get my account", "method": "GET", "path": "/v1/accounts/verify_credentials", "fields": []},
+    {
+      "id": "notification.list",
+      "name": "List my notifications",
+      "method": "GET",
+      "path": "/v1/notifications",
+      "fields": [],
+      "pagination": {"next": {"link": true}, "sizeParam": "limit", "maxSize": 80}
+    },
+    {
+      "id": "content.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/v2/search",
+      "fields": [
+        {"name": "q", "label": "Search text", "in": "query", "required": true},
+        {"name": "type", "label": "Type", "in": "query", "options": ["accounts", "hashtags", "statuses"]},
+        {"name": "resolve", "label": "Search on the other servers", "in": "query", "type": "boolean"},
+        {"name": "limit", "label": "Number of results", "in": "query", "type": "number", "placeholder": "40"}
+      ]
+    }
+  ]
+}

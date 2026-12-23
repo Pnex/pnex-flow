@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-110 services, 1111 Operations.
+120 services, 1227 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -50,6 +50,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | DigitalOcean | `digitalocean` | token | `droplet.list`, `droplet.get`, `droplet.create`, `droplet.delete`, `droplet.action`, `record.list`, `record.create`, `record.delete`, `app.list`, `app.deploy` | - | specification, 2026-12-23 |
 | Directus | `directus` | token | `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `user.list`, `user.get`, `user.me`, `file.list`, `file.get`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
 | Discord | `discord` | key | `message.send`, `file.send`, `message.get`, `message.list`, `message.update`, `message.delete`, `reaction.add`, `channel.get`, `channel.list`, `channel.create`, `direct.open`, `member.list`, `role.add`, `role.remove` | - | specification, 2026-12-23 |
+| Discourse | `discourse` | key | `topic.create`, `post.create`, `message.send`, `post.get`, `post.update`, `topic.get`, `topic.update`, `topic.status`, `topic.delete`, `topic.latest`, `content.search`, `category.list`, `user.get`, `user.create`, `invite.create` | `forum.event` | specification, 2026-12-23 |
 | Dropbox | `dropbox` | OAuth2 | `folder.list`, `folder.list_next`, `file.upload`, `file.download`, `folder.create`, `file.metadata`, `file.link`, `file.move`, `file.copy`, `file.delete`, `file.search` | - | documentation |
 | Elasticsearch | `elasticsearch` | key, user and password | `document.create`, `document.put`, `document.get`, `document.update`, `document.delete`, `document.search`, `document.count`, `document.delete_query`, `index.create`, `index.delete`, `index.list`, `cluster.health` | - | specification, 2026-12-23 |
 | Figma | `figma` | key | `file.get`, `file.nodes`, `image.render`, `version.list`, `comment.list`, `comment.create`, `user.me` | - | specification, 2026-12-23 |
@@ -86,6 +87,8 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Mailchimp | `mailchimp` | token | `member.add`, `member.put`, `member.get`, `member.archive`, `member.list`, `member.tags`, `audience.list`, `campaign.create`, `campaign.content`, `campaign.send`, `campaign.list` | - | specification, 2026-12-23 |
 | MailerLite | `mailerlite` | token | `subscriber.put`, `subscriber.get`, `subscriber.update`, `subscriber.delete`, `subscriber.list`, `group.list`, `group.create`, `group.subscribers`, `group.add`, `group.remove`, `campaign.list`, `campaign.create`, `campaign.schedule`, `field.list` | - | documentation |
 | Mailgun | `mailgun` | user and password | `email.send`, `email.send_file`, `event.list`, `bounce.delete`, `unsubscribe.delete`, `domain.list`, `list.list`, `list.create`, `member.list`, `member.add`, `member.update`, `member.delete` | - | specification, 2026-12-23 |
+| Mastodon | `mastodon` | token | `post.create`, `post.get`, `post.context`, `post.update`, `post.delete`, `post.boost`, `post.favourite`, `media.upload`, `timeline.home`, `timeline.tag`, `account.posts`, `account.find`, `account.follow`, `account.me`, `notification.list`, `content.search` | - | documentation |
+| Matrix | `matrix` | token | `message.send`, `message.list`, `message.redact`, `room.list`, `room.create`, `room.join`, `room.leave`, `room.find`, `room.members`, `state.set`, `file.upload`, `user.get`, `user.me` | - | specification, 2026-12-23 |
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
 | Meilisearch | `meilisearch` | token | `document.search`, `document.list`, `document.get`, `document.put`, `document.update`, `document.delete`, `document.delete_filter`, `index.list`, `index.create`, `index.delete`, `settings.get`, `settings.update`, `task.get` | - | specification, 2026-12-23 |
 | Microsoft Excel | `microsoft-excel` | OAuth2 | `sheet.list`, `sheet.create`, `sheet.delete`, `range.get`, `range.used`, `range.clear`, `table.list`, `table.create`, `column.list`, `row.list`, `row.add` | - | specification, 2026-12-23 |
@@ -96,6 +99,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | monday.com | `monday` | key | `item.create`, `item.get`, `item.update`, `item.move`, `item.archive`, `item.delete`, `subitem.create`, `update.create`, `board.items`, `board.get`, `board.list` | - | specification, 2026-12-23 |
 | NetBox | `netbox` | token, key | `device.list`, `device.get`, `device.create`, `device.update`, `device.delete`, `site.list`, `address.list`, `address.create`, `address.update`, `address.delete`, `prefix.list`, `prefix.free`, `vlan.list`, `machine.list`, `machine.create` | - | specification, 2026-12-23 |
 | Netlify | `netlify` | token | `site.list`, `site.get`, `deploy.list`, `deploy.get`, `form.list`, `submission.list` | - | specification, 2026-12-23 |
+| Nextcloud | `nextcloud` | user and password | `share.create`, `share.list`, `share.delete`, `file.link`, `status.get`, `status.set`, `status.message`, `user.list`, `user.get`, `user.create`, `group.list` | - | specification, 2026-12-23 |
 | NocoDB | `nocodb` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `record.count`, `table.list` | - | specification, 2026-12-23 |
 | ntfy | `ntfy` | token | `message.send` | - | documentation |
 | OneDrive | `onedrive` | OAuth2 | `drive.get`, `file.list`, `file.get`, `file.download`, `file.update`, `folder.create`, `file.delete` | - | specification, 2026-12-23 |
@@ -109,8 +113,10 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | PocketBase | `pocketbase` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `file.download` | - | documentation |
 | PostHog | `posthog` | token | `query.run`, `flag.list`, `flag.get`, `flag.create`, `flag.update`, `person.list`, `person.get`, `annotation.create`, `annotation.list`, `insight.list`, `insight.get`, `cohort.list` | - | specification, 2026-12-23 |
 | Postmark | `postmark` | key | `email.send`, `email.template`, `message.list`, `bounce.list`, `stats.get` | - | specification, 2026-12-23 |
+| Pushbullet | `pushbullet` | key | `push.note`, `push.link`, `push.list`, `push.dismiss`, `push.delete`, `device.list`, `user.me` | - | documentation |
 | Qdrant | `qdrant` | key | `point.query`, `point.upsert`, `point.get`, `point.scroll`, `point.count`, `point.delete`, `collection.create`, `collection.get`, `collection.list` | - | specification, 2026-12-23 |
 | Resend | `resend` | token | `email.send`, `email.get`, `email.list`, `contact.create`, `contact.list`, `domain.list` | - | specification, 2026-12-23 |
+| Rocket.Chat | `rocket-chat` | key | `message.send`, `message.update`, `message.delete`, `message.get`, `message.react`, `message.search`, `channel.list`, `channel.get`, `channel.create`, `channel.invite`, `user.list`, `user.get`, `user.create`, `user.status` | - | specification, 2026-12-23 |
 | SendGrid | `sendgrid` | token | `mail.send`, `mail.template` | - | specification, 2026-12-23 |
 | Sentry | `sentry` | token | `issue.list`, `issue.get`, `issue.update`, `issue.events`, `event.list`, `project.list`, `release.create`, `release.list`, `deploy.create` | - | specification, 2026-12-23 |
 | Microsoft SharePoint | `sharepoint` | OAuth2 | `site.search`, `site.get`, `list.list`, `column.list`, `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `drive.list` | - | specification, 2026-12-23 |
@@ -127,12 +133,16 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Typesense | `typesense` | key | `document.search`, `document.create`, `document.get`, `document.update`, `document.delete`, `document.delete_filter`, `collection.list`, `collection.get`, `collection.create`, `collection.delete` | - | specification, 2026-12-23 |
 | UptimeRobot | `uptimerobot` | token | `monitor.list`, `monitor.get`, `monitor.update`, `monitor.pause`, `monitor.start`, `monitor.delete`, `incident.list`, `maintenance.list`, `maintenance.create`, `page.list`, `user.me` | - | specification, 2026-12-23 |
 | Vercel | `vercel` | token | `deployment.list`, `deployment.get`, `deployment.redeploy`, `deployment.cancel`, `project.list`, `project.get`, `variable.list`, `variable.create` | - | specification, 2026-12-23 |
+| Vonage | `vonage` | user and password | `message.send`, `verify.start`, `verify.check`, `verify.cancel` | - | specification, 2026-12-23 |
 | Weaviate | `weaviate` | token | `object.create`, `object.batch`, `object.get`, `object.update`, `object.delete`, `object.list`, `query.run`, `collection.list`, `collection.get`, `collection.create`, `collection.delete` | - | specification, 2026-12-23 |
+| Cisco Webex | `webex` | token | `message.send`, `message.list`, `message.get`, `message.update`, `message.delete`, `room.list`, `room.get`, `room.create`, `room.delete`, `member.list`, `member.add`, `member.delete`, `person.list`, `person.me` | - | specification, 2026-12-23 |
+| WhatsApp Business | `whatsapp` | token | `message.send`, `message.template`, `message.image`, `message.document`, `message.location`, `message.interactive`, `message.react`, `media.get`, `template.list`, `number.list` | - | specification, 2026-12-23 |
 | WooCommerce | `woocommerce` | user and password | `order.list`, `order.get`, `order.create`, `order.update`, `order.note`, `product.list`, `product.get`, `product.create`, `product.update`, `customer.list`, `customer.create` | - | documentation |
 | X | `x` | OAuth2 | `post.create`, `post.get`, `post.delete`, `post.search`, `user.posts`, `user.get`, `user.me` | - | specification, 2026-12-23 |
 | YouTube | `youtube` | OAuth2 | `video.search`, `video.get`, `channel.get`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create`, `comment.list` | - | specification, 2026-12-23 |
 | Zendesk | `zendesk` | user and password, token | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.comment`, `ticket.list`, `ticket.comments`, `search.query`, `user.put`, `user.search` | - | specification, 2026-12-23 |
 | Zoho CRM | `zoho-crm` | OAuth2 | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `note.create`, `note.delete`, `user.list`, `module.list` | - | specification, 2026-12-23 |
+| Zulip | `zulip` | user and password | `message.send`, `message.list`, `message.get`, `message.update`, `message.delete`, `reaction.add`, `channel.list`, `channel.subscribe`, `channel.leave`, `topic.list`, `user.list`, `user.get` | - | specification, 2026-12-23 |
 <!-- end -->
 <!-- vale on -->
 

@@ -1,0 +1,63 @@
+id: nextcloud
+name: Nextcloud
+info: |-
+  Works with the shares, the users and the status of Nextcloud.
+
+  Make an app password in the security settings. "Nextcloud Files" sends and gets the files.
+spec: {url: "https://docs.nextcloud.com/server/latest/developer_manual/_static/openapi.json", license: AGPL-3.0, server: /}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://cloud.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/ocs/v2.php"
+headers: {OCS-APIRequest: "true"}
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: basic, label: User name and app password, userLabel: User name}
+errors: {message: ocs.meta.message}
+operations:
+  - share.create: POST /ocs/v2.php/apps/files_sharing/api/v1/shares
+    name: Share a file or a folder
+    info: "The type is 0 for a user, 1 for a group, 3 for a public link and 4 for an email. The address of a link is `payload.url`."
+    fields: {path: Path* (/Documents/a.pdf), shareType: Type*, shareWith: User or group or email, permissions: "Permissions (1)", password: Password, expireDate: End (2026-12-31), note: Note, label: Label}
+    result: ocs.data
+  - share.list: GET /ocs/v2.php/apps/files_sharing/api/v1/shares
+    name: List the shares
+    fields: {path: Path (/Documents), shared_with_me: 'With me only (true)', subfiles: 'Files of the folder (true)'}
+    result: ocs.data
+  - share.delete: DELETE /ocs/v2.php/apps/files_sharing/api/v1/shares/{id}
+    name: Delete a share
+    fields: {id: Share id}
+  - file.link: POST /ocs/v2.php/apps/dav/api/v1/direct
+    name: Get a direct link to a file
+    fields: {fileId: File id, expirationTime: Seconds before the end}
+    result: ocs.data
+  - status.get: GET /ocs/v2.php/apps/user_status/api/v1/user_status
+    name: Get my status
+    result: ocs.data
+  - status.set: PUT /ocs/v2.php/apps/user_status/api/v1/user_status/status
+    name: Change my status
+    fields: {statusType: Status (dnd)}
+    result: ocs.data
+  - status.message: PUT /ocs/v2.php/apps/user_status/api/v1/user_status/message/custom
+    name: Change the message of my status
+    fields: {message: Text, statusIcon: Emoji, clearAt: End (Unix time)}
+    result: ocs.data
+  - user.list: GET /ocs/v2.php/cloud/users
+    name: List the users
+    fields: {search: Search text}
+    list: ocs.data.users
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+  - user.get: GET /ocs/v2.php/cloud/users/{userId}
+    name: Get a user
+    fields: {userId: {label: User id, name: user}}
+    result: ocs.data
+  - user.create: POST /ocs/v2.php/cloud/users
+    name: Create a user
+    fields: {userid: User id, password: Password, displayName: Name, email: Email, groups: 'Groups (["staff"])', quota: Quota (5 GB)}
+    result: ocs.data
+  - group.list: GET /ocs/v2.php/cloud/groups
+    name: List the groups
+    fields: {search: Search text}
+    list: ocs.data.groups
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}

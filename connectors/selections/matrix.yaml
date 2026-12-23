@@ -1,0 +1,66 @@
+id: matrix
+name: Matrix
+info: |-
+  Sends and reads messages in the rooms of a Matrix server.
+
+  The access token is in the settings of the client, for example Element. Use an account for the bot. Encrypted rooms are not supported: the service gives only the encrypted text, and a message is sent as clear text.
+spec:
+  url: https://spec.matrix.org/latest/client-server-api/api.json
+  license: Apache-2.0
+  server: /
+source:
+  - {url: "https://spec.matrix.org/latest/client-server-api/", license: Apache-2.0}
+settings:
+  - {name: server, label: Server, placeholder: "https://matrix.org", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/_matrix"
+color: "#c8e6c0"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error}
+operations:
+  - message.send: PUT /_matrix/client/v3/rooms/{roomId}/send/{eventType}/{txnId}
+    name: Send a message
+    info: "A second message with the same request id is not sent. Use a new id for each message, for example `msg._msgid`."
+    fields: {roomId: &r {label: Room id, name: room, placeholder: "!abc:example.org"}, eventType: {label: Type of the event, name: type, default: m.room.message}, txnId: {label: Request id, name: request_id}, content: 'Content* <json> @content ({"msgtype":"m.text","body":"Hello"})'}
+  - message.list: GET /_matrix/client/v3/rooms/{roomId}/messages
+    name: List the last messages of a room
+    query: {dir: b}
+    fields: {roomId: *r}
+    list: chunk
+    pagination: {next: {cursor: {param: from, path: end}}, sizeParam: limit, maxSize: 100}
+  - message.redact: PUT /_matrix/client/v3/rooms/{roomId}/redact/{eventId}/{txnId}
+    name: Remove a message
+    fields: {roomId: *r, eventId: {label: Event id, name: event}, txnId: {label: Request id, name: request_id}, reason: Reason}
+  - room.list: GET /_matrix/client/v3/joined_rooms
+    name: List my rooms
+    result: joined_rooms
+  - room.create: POST /_matrix/client/v3/createRoom
+    name: Create a room
+    fields: {name: Name, topic: Topic, preset: Access, invite: 'Users to invite (["@ann:example.org"])', room_alias_name: Alias (team), is_direct: Direct chat}
+  - room.join: POST /_matrix/client/v3/join/{roomIdOrAlias}
+    name: Join a room
+    fields: {roomIdOrAlias: {label: Room id or alias, name: room, placeholder: "#team:example.org"}, reason: Reason}
+  - room.leave: POST /_matrix/client/v3/rooms/{roomId}/leave
+    name: Leave a room
+    fields: {roomId: *r, reason: Reason}
+  - room.find: GET /_matrix/client/v3/directory/room/{roomAlias}
+    name: Get the room id of an alias
+    fields: {roomAlias: {label: Alias, name: alias, placeholder: "#team:example.org"}}
+  - room.members: GET /_matrix/client/v3/rooms/{roomId}/joined_members
+    name: Get the members of a room
+    fields: {roomId: *r}
+    result: joined
+  - state.set: PUT /_matrix/client/v3/rooms/{roomId}/state/{eventType}/{stateKey}
+    name: Change the state of a room
+    fields: {roomId: *r, eventType: {label: Type of the event, name: type, placeholder: m.room.pinned_events}, stateKey: {label: Key, name: key}, content: 'Content* <json> @content ({"pinned":["$event"]})'}
+  - file.upload: POST /_matrix/media/v3/upload
+    name: Upload a file
+    info: "`payload.content_uri` is the `url` of a message with the type `m.file` or `m.image`."
+    fields: {file: File* <file> @content, filename: Name of the file (a.png), Content-Type: Type of the file @header (image/png)}
+  - user.get: GET /_matrix/client/v3/profile/{userId}
+    name: Get the profile of a user
+    fields: {userId: {label: User id, name: user, placeholder: "@ann:example.org"}}
+  - user.me: GET /_matrix/client/v3/account/whoami
+    name: Get my account

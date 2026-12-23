@@ -1,0 +1,77 @@
+id: mastodon
+name: Mastodon
+info: |-
+  Publishes and reads posts on a Mastodon server.
+
+  Make an application in the settings, below Development. It gives an access token. The scopes are `read`, `write:statuses`, `write:media`, `write:favourites` and `write:follows`.
+source:
+  - {url: "https://docs.joinmastodon.org/methods/statuses/", license: &l "GFDL 1.3, https://github.com/mastodon/documentation"}
+  - {url: "https://docs.joinmastodon.org/methods/media/", license: *l}
+  - {url: "https://docs.joinmastodon.org/methods/accounts/", license: *l}
+  - {url: "https://docs.joinmastodon.org/methods/timelines/", license: *l}
+  - {url: "https://docs.joinmastodon.org/methods/notifications/", license: *l}
+  - {url: "https://docs.joinmastodon.org/methods/search/", license: *l}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://mastodon.social", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#c9b8e8"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error}
+operations:
+  - post.create: POST /v1/statuses
+    name: Publish a post
+    fields: {status: Text, media_ids: 'Media ids <json> (["12"])', visibility: {label: Visibility, options: [public, unlisted, private, direct]}, in_reply_to_id: Post to answer, spoiler_text: Warning before the text, sensitive: Sensitive media <boolean>, language: Language (en), scheduled_at: "Publish at (2026-01-31T14:00:00Z)"}
+  - post.get: GET /v1/statuses/{id}
+    name: Get a post
+    fields: {id: &i Post id}
+  - post.context: GET /v1/statuses/{id}/context
+    name: Get the answers of a post
+    fields: {id: *i}
+  - post.update: PUT /v1/statuses/{id}
+    name: Update a post
+    fields: {id: *i, status: Text*, spoiler_text: Warning before the text, media_ids: 'Media ids <json> (["12"])'}
+  - post.delete: DELETE /v1/statuses/{id}
+    name: Delete a post
+    fields: {id: *i}
+  - post.boost: POST /v1/statuses/{id}/reblog
+    name: Boost a post
+    fields: {id: *i}
+  - post.favourite: POST /v1/statuses/{id}/favourite
+    name: Add a post to the favourites
+    fields: {id: *i}
+  - media.upload: POST /v2/media
+    name: Upload a media
+    bodyType: multipart
+    fields: {file: File* <file>, filename: Name of the file @filename (a.png), description: Description}
+  - timeline.home: GET /v1/timelines/home
+    name: List the posts of my home timeline
+    list: true
+    pagination: &p {next: {link: true}, sizeParam: limit, maxSize: 40}
+  - timeline.tag: GET /v1/timelines/tag/{hashtag}
+    name: List the posts of a hashtag
+    fields: {hashtag: Hashtag (rust)}
+    list: true
+    pagination: *p
+  - account.posts: GET /v1/accounts/{id}/statuses
+    name: List the posts of an account
+    fields: {id: &a Account id, exclude_replies: Without the answers <boolean>, exclude_reblogs: Without the boosts <boolean>}
+    list: true
+    pagination: *p
+  - account.find: GET /v1/accounts/lookup
+    name: Find an account
+    fields: {acct: Address* (ann@mastodon.social)}
+  - account.follow: POST /v1/accounts/{id}/follow
+    name: Follow an account
+    fields: {id: *a}
+  - account.me: GET /v1/accounts/verify_credentials
+    name: Get my account
+  - notification.list: GET /v1/notifications
+    name: List my notifications
+    list: true
+    pagination: {next: {link: true}, sizeParam: limit, maxSize: 80}
+  - content.search: GET /v2/search
+    name: Search
+    fields: {q: Search text*, type: {label: Type, options: [accounts, hashtags, statuses]}, resolve: Search on the other servers <boolean>, limit: Number of results <number> (40)}

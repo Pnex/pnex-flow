@@ -1,0 +1,70 @@
+{
+  "format": 1,
+  "id": "vonage",
+  "name": "Vonage",
+  "info": "Sends messages and checks phone numbers with Vonage.\n\nThe API key and the secret are in the dashboard. \"Send a message\" uses the Messages API.",
+  "hosts": ["api.nexmo.com"],
+  "baseUrl": "https://api.nexmo.com",
+  "color": "#c9b8e8",
+  "icon": "comment.svg",
+  "logins": [{"type": "basic", "label": "API key and secret", "userLabel": "API key"}],
+  "errors": {"message": "detail"},
+  "source": [
+    {"url": "https://developer.vonage.com/api/v1/developer/api/file/messages?format=json", "license": "Apache-2.0"},
+    {"url": "https://developer.vonage.com/api/v1/developer/api/file/verify.v2?format=json", "license": "Apache-2.0"}
+  ],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a text",
+      "method": "POST",
+      "path": "/v1/messages",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "body", "required": true, "options": ["viber_service", "email"], "placeholder": "sms"},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {"name": "from", "label": "From", "in": "body", "required": true, "placeholder": "Example"},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "client_ref", "label": "Reference", "in": "body"},
+        {"name": "webhook_url", "label": "Address for the status", "in": "body"}
+      ],
+      "body": {"message_type": "text"}
+    },
+    {
+      "id": "verify.start",
+      "name": "Send a code to a person",
+      "method": "POST",
+      "path": "/v2/verify/",
+      "fields": [
+        {"name": "brand", "label": "Name of your service", "in": "body", "required": true},
+        {
+          "name": "workflow",
+          "label": "Channels",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"channel\":\"sms\",\"to\":\"33612345678\"}]"
+        },
+        {"name": "code_length", "label": "Number of digits", "in": "body", "type": "number"},
+        {"name": "locale", "label": "Language", "in": "body"},
+        {"name": "channel_timeout", "label": "Seconds before the next channel", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "verify.check",
+      "name": "Check a code",
+      "method": "POST",
+      "path": "/v2/verify/{request_id}",
+      "fields": [
+        {"name": "request_id", "label": "Request id", "in": "path", "required": true},
+        {"name": "code", "label": "Code", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "verify.cancel",
+      "name": "Cancel a request",
+      "method": "DELETE",
+      "path": "/v2/verify/{request_id}",
+      "fields": [{"name": "request_id", "label": "Request id", "in": "path", "required": true}]
+    }
+  ]
+}

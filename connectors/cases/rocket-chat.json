@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "channel": {"type": "str", "value": "channel é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "alias": {"type": "str", "value": "alias é&1"},
+      "emoji": {"type": "str", "value": "emoji é&1"},
+      "tmid": {"type": "str", "value": "tmid é&1"},
+      "attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/v1/chat.postMessage",
+    "query": [],
+    "body": {
+      "channel": "channel é&1",
+      "text": "text é&1",
+      "alias": "alias é&1",
+      "emoji": "emoji é&1",
+      "tmid": "tmid é&1",
+      "attachments": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "message.update",
+    "fields": {
+      "roomId": {"type": "str", "value": "roomId é&1"},
+      "msgId": {"type": "str", "value": "msgId é&1"},
+      "text": {"type": "str", "value": "text é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/chat.update",
+    "query": [],
+    "body": {"roomId": "roomId é&1", "msgId": "msgId é&1", "text": "text é&1"}
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"roomId": {"type": "str", "value": "roomId é&1"}, "msgId": {"type": "str", "value": "msgId é&1"}},
+    "method": "POST",
+    "path": "/api/v1/chat.delete",
+    "query": [],
+    "body": {"roomId": "roomId é&1", "msgId": "msgId é&1"}
+  },
+  {
+    "operation": "message.get",
+    "fields": {"msgId": {"type": "str", "value": "msgId é&1"}},
+    "method": "GET",
+    "path": "/api/v1/chat.getMessage",
+    "query": [["msgId", "msgId é&1"]]
+  },
+  {
+    "operation": "message.react",
+    "fields": {"messageId": {"type": "str", "value": "messageId é&1"}, "emoji": {"type": "str", "value": "emoji é&1"}},
+    "method": "POST",
+    "path": "/api/v1/chat.react",
+    "query": [],
+    "body": {"messageId": "messageId é&1", "emoji": "emoji é&1"}
+  },
+  {
+    "operation": "message.search",
+    "fields": {"roomId": {"type": "str", "value": "roomId é&1"}, "searchText": {"type": "str", "value": "searchText é&1"}},
+    "method": "GET",
+    "path": "/api/v1/chat.search",
+    "query": [["roomId", "roomId é&1"], ["searchText", "searchText é&1"], ["count", "1"]]
+  },
+  {"operation": "channel.list", "fields": {}, "method": "GET", "path": "/api/v1/channels.list", "query": [["count", "1"]]},
+  {
+    "operation": "channel.get",
+    "fields": {"roomName": {"type": "str", "value": "roomName é&1"}, "roomId": {"type": "str", "value": "roomId é&1"}},
+    "method": "GET",
+    "path": "/api/v1/channels.info",
+    "query": [["roomName", "roomName é&1"], ["roomId", "roomId é&1"]]
+  },
+  {
+    "operation": "channel.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "members": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "readOnly": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/channels.create",
+    "query": [],
+    "body": {"name": "name é&1", "members": ["é", {"a": 1}], "readOnly": true}
+  },
+  {
+    "operation": "channel.invite",
+    "fields": {"roomId": {"type": "str", "value": "roomId é&1"}, "userId": {"type": "str", "value": "userId é&1"}},
+    "method": "POST",
+    "path": "/api/v1/channels.invite",
+    "query": [],
+    "body": {"roomId": "roomId é&1", "userId": "userId é&1"}
+  },
+  {"operation": "user.list", "fields": {}, "method": "GET", "path": "/api/v1/users.list", "query": [["count", "1"]]},
+  {
+    "operation": "user.get",
+    "fields": {"username": {"type": "str", "value": "username é&1"}, "userId": {"type": "str", "value": "userId é&1"}},
+    "method": "GET",
+    "path": "/api/v1/users.info",
+    "query": [["username", "username é&1"], ["userId", "userId é&1"]]
+  },
+  {
+    "operation": "user.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "username": {"type": "str", "value": "username é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "roles": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "sendWelcomeEmail": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/users.create",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "email": "email é&1",
+      "username": "username é&1",
+      "password": "password é&1",
+      "roles": ["é", {"a": 1}],
+      "sendWelcomeEmail": true
+    }
+  },
+  {
+    "operation": "user.status",
+    "fields": {"message": {"type": "str", "value": "message é&1"}, "status": {"type": "str", "value": "status é&1"}},
+    "method": "POST",
+    "path": "/api/v1/users.setStatus",
+    "query": [],
+    "body": {"message": "message é&1", "status": "status é&1"}
+  }
+]

@@ -1,0 +1,30 @@
+id: vonage
+name: Vonage
+info: |-
+  Sends messages and checks phone numbers with Vonage.
+
+  The API key and the secret are in the dashboard. "Send a message" uses the Messages API.
+spec:
+  - {url: "https://developer.vonage.com/api/v1/developer/api/file/messages?format=json", license: Apache-2.0, server: /v1}
+  - {url: "https://developer.vonage.com/api/v1/developer/api/file/verify.v2?format=json", license: Apache-2.0, server: /v2/verify}
+hosts: [api.nexmo.com]
+baseUrl: https://api.nexmo.com
+color: "#c9b8e8"
+icon: comment.svg
+logins:
+  - {type: basic, label: API key and secret, userLabel: API key}
+errors: {message: detail}
+operations:
+  - message.send: POST /messages
+    name: Send a text
+    body: {message_type: text}
+    fields: {channel: "Channel* (sms)", to: To* (33612345678), from: From* (Example), text: Text*, client_ref: Reference, webhook_url: Address for the status}
+  - verify.start: 1:POST /
+    name: Send a code to a person
+    fields: {brand: Name of your service*, workflow: 'Channels* ([{"channel":"sms","to":"33612345678"}])', code_length: Number of digits, locale: Language, channel_timeout: Seconds before the next channel}
+  - verify.check: 1:POST /{request_id}
+    name: Check a code
+    fields: {request_id: &r Request id, code: Code*}
+  - verify.cancel: 1:DELETE /{request_id}
+    name: Cancel a request
+    fields: {request_id: *r}

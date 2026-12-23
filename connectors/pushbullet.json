@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "pushbullet",
+  "name": "Pushbullet",
+  "info": "Sends notes and links to your devices with Pushbullet, and reads them.\n\nThe access token is in the account settings.",
+  "source": [{"url": "https://docs.pushbullet.com/", "license": "Pushbullet terms, https://www.pushbullet.com/tos"}],
+  "hosts": ["api.pushbullet.com"],
+  "baseUrl": "https://api.pushbullet.com/v2",
+  "color": "#c8e6c0",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "Access token", "values": {"Access-Token": "{token}"}}],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "push.note",
+      "name": "Send a note",
+      "method": "POST",
+      "path": "/pushes",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "device_iden", "label": "Device id", "in": "body"},
+        {"name": "email", "label": "Or an email", "in": "body"},
+        {"name": "channel_tag", "label": "Or a channel", "in": "body"}
+      ],
+      "body": {"type": "note"}
+    },
+    {
+      "id": "push.link",
+      "name": "Send a link",
+      "method": "POST",
+      "path": "/pushes",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "device_iden", "label": "Device id", "in": "body"},
+        {"name": "email", "label": "Or an email", "in": "body"},
+        {"name": "channel_tag", "label": "Or a channel", "in": "body"},
+        {"name": "url", "label": "Address", "in": "body", "required": true}
+      ],
+      "body": {"type": "link"}
+    },
+    {
+      "id": "push.list",
+      "name": "List the pushes",
+      "method": "GET",
+      "path": "/pushes",
+      "fields": [
+        {"name": "modified_after", "label": "Changed after", "in": "query", "placeholder": "Unix time"},
+        {"name": "active", "label": "Without the deleted ones", "in": "query", "options": ["true"]}
+      ],
+      "result": "pushes",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "push.dismiss",
+      "name": "Dismiss a push",
+      "method": "POST",
+      "path": "/pushes/{iden}",
+      "fields": [{"name": "iden", "label": "Push id", "in": "path", "required": true}],
+      "body": {"dismissed": true}
+    },
+    {
+      "id": "push.delete",
+      "name": "Delete a push",
+      "method": "DELETE",
+      "path": "/pushes/{iden}",
+      "fields": [{"name": "iden", "label": "Push id", "in": "path", "required": true}]
+    },
+    {
+      "id": "device.list",
+      "name": "List the devices",
+      "method": "GET",
+      "path": "/devices",
+      "fields": [],
+      "result": "devices",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/users/me", "fields": []}
+  ]
+}

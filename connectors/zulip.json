@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "id": "zulip",
+  "name": "Zulip",
+  "info": "Sends and reads messages in Zulip.\n\nMake a bot in the settings of Zulip. It gives the email and the API key.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v1",
+  "settings": [{"name": "server", "label": "Address of the organization", "placeholder": "https://example.zulipchat.com", "server": true}],
+  "color": "#b9bdf5",
+  "icon": "comment.svg",
+  "logins": [{"type": "basic", "label": "Email and API key", "userLabel": "Email of the bot"}],
+  "errors": {"message": "msg"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/zulip/zulip/4351355c35c139fbd771f07add41c1a3fc371883/zerver/openapi/zulip.yaml",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/messages",
+      "info": "For a direct message, give the type `direct` and the user ids, for example `[9,10]`.",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["channel", "direct"], "default": "channel"},
+        {"name": "to", "label": "Channel or users", "in": "body", "required": true, "placeholder": "general"},
+        {"name": "topic", "label": "Topic", "in": "body"},
+        {"name": "content", "label": "Text", "in": "body", "required": true}
+      ],
+      "bodyType": "form"
+    },
+    {
+      "id": "message.list",
+      "name": "List the last messages",
+      "method": "GET",
+      "path": "/messages",
+      "info": "The oldest message is the first.",
+      "fields": [
+        {"name": "num_before", "label": "Number of messages", "in": "query", "type": "number", "default": 100},
+        {
+          "name": "narrow",
+          "label": "Filter",
+          "in": "query",
+          "required": true,
+          "placeholder": "[{\"operator\":\"channel\",\"operand\":\"general\"}]"
+        },
+        {"name": "apply_markdown", "label": "HTML text", "in": "query", "type": "boolean"}
+      ],
+      "query": {"anchor": "newest", "num_after": "0"},
+      "result": "messages"
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/messages/{message_id}",
+      "fields": [
+        {"name": "message_id", "label": "Message id", "in": "path", "type": "number", "required": true},
+        {"name": "apply_markdown", "label": "HTML text", "in": "query", "type": "boolean"}
+      ],
+      "result": "message"
+    },
+    {
+      "id": "message.update",
+      "name": "Update a message",
+      "method": "PATCH",
+      "path": "/messages/{message_id}",
+      "fields": [
+        {"name": "message_id", "label": "Message id", "in": "path", "type": "number", "required": true},
+        {"name": "content", "label": "Text", "in": "body"},
+        {"name": "topic", "label": "Topic", "in": "body"},
+        {
+          "name": "propagate_mode",
+          "label": "Messages that get the topic",
+          "in": "body",
+          "options": ["change_one", "change_later", "change_all"]
+        }
+      ],
+      "bodyType": "form"
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/messages/{message_id}",
+      "fields": [{"name": "message_id", "label": "Message id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "reaction.add",
+      "name": "Add a reaction",
+      "method": "POST",
+      "path": "/messages/{message_id}/reactions",
+      "fields": [
+        {"name": "message_id", "label": "Message id", "in": "path", "type": "number", "required": true},
+        {"name": "emoji_name", "label": "Emoji", "in": "body", "required": true, "placeholder": "octopus"}
+      ],
+      "bodyType": "form"
+    },
+    {"id": "channel.list", "name": "List the channels", "method": "GET", "path": "/streams", "fields": [], "result": "streams"},
+    {
+      "id": "channel.subscribe",
+      "name": "Create or join a channel",
+      "method": "POST",
+      "path": "/users/me/subscriptions",
+      "fields": [
+        {
+          "name": "subscriptions",
+          "label": "Channels",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"name\":\"general\",\"description\":\"All\"}]"
+        },
+        {"name": "principals", "label": "Users", "in": "body", "type": "json", "placeholder": "[\"ann@example.com\"]"},
+        {"name": "invite_only", "label": "Private", "in": "body", "type": "boolean"}
+      ],
+      "bodyType": "form"
+    },
+    {
+      "id": "channel.leave",
+      "name": "Leave a channel",
+      "method": "DELETE",
+      "path": "/users/me/subscriptions",
+      "fields": [{"name": "subscriptions", "label": "Channels", "in": "body", "type": "json", "required": true, "placeholder": "[\"general\"]"}],
+      "bodyType": "form"
+    },
+    {
+      "id": "topic.list",
+      "name": "List the topics of a channel",
+      "method": "GET",
+      "path": "/users/me/{stream_id}/topics",
+      "fields": [{"name": "stream_id", "label": "Channel id", "in": "path", "type": "number", "required": true}],
+      "result": "topics"
+    },
+    {"id": "user.list", "name": "List the users", "method": "GET", "path": "/users", "fields": [], "result": "members"},
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{user_id}",
+      "fields": [{"name": "user_id", "label": "User id", "in": "path", "type": "number", "required": true}],
+      "result": "user"
+    }
+  ]
+}

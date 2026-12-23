@@ -1,0 +1,84 @@
+id: discourse
+name: Discourse
+info: |-
+  Works with the topics, the posts and the users of a Discourse forum.
+
+  An administrator makes the API key in the settings of the forum. The user is the one that writes the posts.
+spec:
+  url: https://docs.discourse.org/openapi.json
+  license: MIT
+  server: /
+source:
+  - {url: "https://meta.discourse.org/t/configure-webhooks-that-trigger-on-discourse-events/49045", license: "CC BY-NC-SA 3.0, https://meta.discourse.org/tos"}
+settings:
+  - {name: server, label: Address of the forum, placeholder: "https://forum.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#f7e39d"
+icon: comment.svg
+logins:
+  - {type: header, label: API key and user, userLabel: User name, values: {Api-Key: "{token}", Api-Username: "{user}"}}
+errors: {message: errors.0}
+operations:
+  - topic.create: POST /posts.json
+    name: Create a topic
+    fields: {title: Title*, raw: Text, category: Category id, created_at: "Date (2026-01-31T14:00:00Z)"}
+  - post.create: POST /posts.json
+    name: Answer in a topic
+    fields: {topic_id: Topic id*, raw: Text, reply_to_post_number: Number of the post to answer}
+  - message.send: POST /posts.json
+    name: Send a private message
+    body: {archetype: private_message}
+    fields: {title: Title*, raw: Text, target_recipients: "Users* (ann,bob)"}
+  - post.get: GET /posts/{id}.json
+    name: Get a post
+    fields: {id: Post id}
+  - post.update: PUT /posts/{id}.json
+    name: Update a post
+    fields: {id: Post id, post.raw: Text, post.edit_reason: Reason}
+    result: post
+  - topic.get: GET /t/{id}.json
+    name: Get a topic with its first posts
+    fields: {id: Topic id}
+  - topic.update: PUT /t/-/{id}.json
+    name: Change the title or the category of a topic
+    fields: {id: Topic id, topic.title: Title, topic.category_id: Category id}
+  - topic.status: PUT /t/{id}/status.json
+    name: Close, pin or archive a topic
+    fields: {id: Topic id, status: Status, enabled: "On", until: "Until (2030-12-31)"}
+  - topic.delete: DELETE /t/{id}.json
+    name: Delete a topic
+    fields: {id: Topic id}
+  - topic.latest: GET /latest.json
+    name: List the latest topics
+    info: One page of 100 topics at most.
+    fields: {order: Sort by (created), ascending: {label: Direction, options: ["true"]}, per_page: Number of topics}
+    result: topic_list.topics
+  - content.search: GET /search.json
+    name: Search
+    info: One page of results.
+    fields: {q: "Search text* (hello @ann #support after:2026-01-01)", page: Page}
+  - category.list: GET /categories.json
+    name: List the categories
+    fields: {include_subcategories: With the subcategories}
+    result: category_list.categories
+  - user.get: GET /u/{username}.json
+    name: Get a user
+    fields: {username: User name}
+    result: user
+  - user.create: POST /users.json
+    name: Create a user
+    fields: {name: Name, email: Email, username: User name, password: Password, active: Active without the email, approved: Approved}
+  - invite.create: POST /invites.json
+    name: Invite a user
+    fields: {email: Email, custom_message: Text, skip_email: Do not send the email, topic_id: Topic id, group_names: "Groups (team)", expires_at: "End (2026-12-31)"}
+triggers:
+  - id: forum.event
+    name: Forum event
+    info: "Make a webhook in the administration of the forum, with the address of this node, the content type `application/json` and a secret. Copy the secret here."
+    fields: []
+    webhook:
+      verify: {hmac: {header: X-Discourse-Event-Signature, prefix: "sha256="}}
+      secret: Secret of the webhook
+      id: {header: X-Discourse-Event-Id}
+      topic: {header: X-Discourse-Event}

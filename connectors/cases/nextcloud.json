@@ -1,0 +1,118 @@
+[
+  {
+    "operation": "share.create",
+    "fields": {
+      "path": {"type": "str", "value": "path é&1"},
+      "shareType": {"type": "num", "value": "7"},
+      "shareWith": {"type": "str", "value": "shareWith é&1"},
+      "permissions": {"type": "num", "value": "7"},
+      "password": {"type": "str", "value": "password é&1"},
+      "expireDate": {"type": "str", "value": "expireDate é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "label": {"type": "str", "value": "label é&1"}
+    },
+    "method": "POST",
+    "path": "/ocs/v2.php/apps/files_sharing/api/v1/shares",
+    "query": [],
+    "body": {
+      "path": "path é&1",
+      "shareType": 7,
+      "shareWith": "shareWith é&1",
+      "permissions": 7,
+      "password": "password é&1",
+      "expireDate": "expireDate é&1",
+      "note": "note é&1",
+      "label": "label é&1"
+    }
+  },
+  {
+    "operation": "share.list",
+    "fields": {
+      "path": {"type": "str", "value": "path é&1"},
+      "shared_with_me": {"type": "str", "value": "shared_with_me é&1"},
+      "subfiles": {"type": "str", "value": "subfiles é&1"}
+    },
+    "method": "GET",
+    "path": "/ocs/v2.php/apps/files_sharing/api/v1/shares",
+    "query": [["path", "path é&1"], ["shared_with_me", "shared_with_me é&1"], ["subfiles", "subfiles é&1"]]
+  },
+  {
+    "operation": "share.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/ocs/v2.php/apps/files_sharing/api/v1/shares/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.link",
+    "fields": {"fileId": {"type": "num", "value": "7"}, "expirationTime": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/ocs/v2.php/apps/dav/api/v1/direct",
+    "query": [],
+    "body": {"fileId": 7, "expirationTime": 7}
+  },
+  {"operation": "status.get", "fields": {}, "method": "GET", "path": "/ocs/v2.php/apps/user_status/api/v1/user_status", "query": []},
+  {
+    "operation": "status.set",
+    "fields": {"statusType": {"type": "str", "value": "statusType é&1"}},
+    "method": "PUT",
+    "path": "/ocs/v2.php/apps/user_status/api/v1/user_status/status",
+    "query": [],
+    "body": {"statusType": "statusType é&1"}
+  },
+  {
+    "operation": "status.message",
+    "fields": {
+      "message": {"type": "str", "value": "message é&1"},
+      "statusIcon": {"type": "str", "value": "statusIcon é&1"},
+      "clearAt": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/ocs/v2.php/apps/user_status/api/v1/user_status/message/custom",
+    "query": [],
+    "body": {"message": "message é&1", "statusIcon": "statusIcon é&1", "clearAt": 7}
+  },
+  {
+    "operation": "user.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/ocs/v2.php/cloud/users",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/ocs/v2.php/cloud/users/user%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.create",
+    "fields": {
+      "userid": {"type": "str", "value": "userid é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "displayName": {"type": "str", "value": "displayName é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "groups": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "quota": {"type": "str", "value": "quota é&1"}
+    },
+    "method": "POST",
+    "path": "/ocs/v2.php/cloud/users",
+    "query": [],
+    "body": {
+      "userid": "userid é&1",
+      "password": "password é&1",
+      "displayName": "displayName é&1",
+      "email": "email é&1",
+      "groups": ["é", {"a": 1}],
+      "quota": "quota é&1"
+    }
+  },
+  {
+    "operation": "group.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/ocs/v2.php/cloud/groups",
+    "query": [["search", "search é&1"], ["limit", "1"]]
+  }
+]

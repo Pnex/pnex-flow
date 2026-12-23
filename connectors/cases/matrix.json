@@ -1,0 +1,122 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "room": {"type": "str", "value": "room é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "request_id": {"type": "str", "value": "request_id é&1"},
+      "content": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/send/type%20%C3%A9%261/request_id%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "message.list",
+    "fields": {"room": {"type": "str", "value": "room é&1"}},
+    "method": "GET",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/messages",
+    "query": [["dir", "b"], ["limit", "1"]]
+  },
+  {
+    "operation": "message.redact",
+    "fields": {
+      "room": {"type": "str", "value": "room é&1"},
+      "event": {"type": "str", "value": "event é&1"},
+      "request_id": {"type": "str", "value": "request_id é&1"},
+      "reason": {"type": "str", "value": "reason é&1"}
+    },
+    "method": "PUT",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/redact/event%20%C3%A9%261/request_id%20%C3%A9%261",
+    "query": [],
+    "body": {"reason": "reason é&1"}
+  },
+  {"operation": "room.list", "fields": {}, "method": "GET", "path": "/_matrix/client/v3/joined_rooms", "query": []},
+  {
+    "operation": "room.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "preset": {"type": "str", "value": "private_chat"},
+      "invite": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "room_alias_name": {"type": "str", "value": "room_alias_name é&1"},
+      "is_direct": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/_matrix/client/v3/createRoom",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "topic": "topic é&1",
+      "preset": "private_chat",
+      "invite": ["é", {"a": 1}],
+      "room_alias_name": "room_alias_name é&1",
+      "is_direct": true
+    }
+  },
+  {
+    "operation": "room.join",
+    "fields": {"room": {"type": "str", "value": "room é&1"}, "reason": {"type": "str", "value": "reason é&1"}},
+    "method": "POST",
+    "path": "/_matrix/client/v3/join/room%20%C3%A9%261",
+    "query": [],
+    "body": {"reason": "reason é&1"}
+  },
+  {
+    "operation": "room.leave",
+    "fields": {"room": {"type": "str", "value": "room é&1"}, "reason": {"type": "str", "value": "reason é&1"}},
+    "method": "POST",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/leave",
+    "query": [],
+    "body": {"reason": "reason é&1"}
+  },
+  {
+    "operation": "room.find",
+    "fields": {"alias": {"type": "str", "value": "alias é&1"}},
+    "method": "GET",
+    "path": "/_matrix/client/v3/directory/room/alias%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "room.members",
+    "fields": {"room": {"type": "str", "value": "room é&1"}},
+    "method": "GET",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/joined_members",
+    "query": []
+  },
+  {
+    "operation": "state.set",
+    "fields": {
+      "room": {"type": "str", "value": "room é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "key": {"type": "str", "value": "key é&1"},
+      "content": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/_matrix/client/v3/rooms/room%20%C3%A9%261/state/type%20%C3%A9%261/key%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename é&1"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"}
+    },
+    "method": "POST",
+    "path": "/_matrix/media/v3/upload",
+    "query": [["filename", "filename é&1"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "user.get",
+    "fields": {"user": {"type": "str", "value": "user é&1"}},
+    "method": "GET",
+    "path": "/_matrix/client/v3/profile/user%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/_matrix/client/v3/account/whoami", "query": []}
+]

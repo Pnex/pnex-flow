@@ -1,0 +1,74 @@
+id: rocket-chat
+name: Rocket.Chat
+info: |-
+  Sends and reads messages in Rocket.Chat.
+
+  Make a personal access token in your profile, for example for a bot. It gives the token and the user id.
+spec:
+  - {url: "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/messaging.yaml", license: "Rocket.Chat terms, https://www.rocket.chat/terms", server: /}
+  - {url: "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/rooms.yaml", license: "Rocket.Chat terms, https://www.rocket.chat/terms", server: /}
+  - {url: "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/user-management.yaml", license: "Rocket.Chat terms, https://www.rocket.chat/terms", server: /}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://chat.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v1"
+color: "#f3b5bb"
+icon: comment.svg
+logins:
+  - {type: header, label: Personal access token, userLabel: User id, values: {X-Auth-Token: "{token}", X-User-Id: "{user}"}}
+errors: {flag: success, message: error}
+operations:
+  - message.send: POST /api/v1/chat.postMessage
+    name: Send a message
+    fields: {channel: "Channel or user* <string> (#general)", text: Text, alias: Name of the sender, emoji: "Emoji of the sender (:robot:)", tmid: Message to answer, attachments: 'Attachments ([{"title":"Log","text":"Hello"}])'}
+    result: message
+  - message.update: POST /api/v1/chat.update
+    name: Update a message
+    fields: {roomId: Room id, msgId: Message id, text: Text}
+    result: message
+  - message.delete: POST /api/v1/chat.delete
+    name: Delete a message
+    fields: {roomId: Room id*, msgId: Message id*}
+  - message.get: GET /api/v1/chat.getMessage
+    name: Get a message
+    fields: {msgId: Message id}
+    result: message
+  - message.react: POST /api/v1/chat.react
+    name: Add a reaction
+    fields: {messageId: Message id, emoji: "Emoji* (:thumbsup:)"}
+  - message.search: GET /api/v1/chat.search
+    name: Search messages in a room
+    fields: {roomId: Room id, searchText: Search text}
+    list: messages
+    pagination: &p {next: {offset: {param: offset}}, sizeParam: count, maxSize: 50}
+  - channel.list: GET /api/v1/channels.list
+    name: List the public channels
+    list: channels
+    pagination: *p
+  - channel.get: GET /api/v1/channels.info
+    name: Get a public channel
+    fields: {roomName: Name, roomId: Or the room id}
+    result: channel
+  - channel.create: POST /api/v1/channels.create
+    name: Create a public channel
+    fields: {name: Name, members: 'User names (["ann"])', readOnly: Read only}
+    result: channel
+  - channel.invite: POST /api/v1/channels.invite
+    name: Add a user to a public channel
+    fields: {roomId: Room id*, userId: User id*}
+    result: channel
+  - user.list: GET /api/v1/users.list
+    name: List the users
+    list: users
+    pagination: *p
+  - user.get: GET /api/v1/users.info
+    name: Get a user
+    fields: {username: User name, userId: Or the user id}
+    result: user
+  - user.create: POST /api/v1/users.create
+    name: Create a user
+    fields: {name: Name, email: Email, username: User name, password: Password, roles: 'Roles (["user"])', sendWelcomeEmail: Send the first email}
+    result: user
+  - user.status: POST /api/v1/users.setStatus
+    name: Change my status
+    fields: {message: Text*, status: Status}

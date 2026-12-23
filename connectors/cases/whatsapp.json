@@ -1,0 +1,121 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "text_body": {"type": "str", "value": "text_body é&1"},
+      "text_preview_url": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "type": "text",
+      "to": "to é&1",
+      "text": {"body": "text_body é&1", "preview_url": true}
+    }
+  },
+  {
+    "operation": "message.template",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "template": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "template", "to": "to é&1", "template": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.image",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "image": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "image", "to": "to é&1", "image": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.document",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "document": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "document", "to": "to é&1", "document": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.location",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "location": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "location", "to": "to é&1", "location": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.interactive",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "interactive": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "interactive", "to": "to é&1", "interactive": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "message.react",
+    "fields": {
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "reaction_message_id": {"type": "str", "value": "reaction_message_id é&1"},
+      "reaction_emoji": {"type": "str", "value": "reaction_emoji é&1"}
+    },
+    "method": "POST",
+    "path": "/v23.0/phone_number%20%C3%A9%261/messages",
+    "query": [],
+    "body": {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "type": "reaction",
+      "to": "to é&1",
+      "reaction": {"message_id": "reaction_message_id é&1", "emoji": "reaction_emoji é&1"}
+    }
+  },
+  {
+    "operation": "media.get",
+    "fields": {"media": {"type": "str", "value": "media é&1"}, "phone_number_id": {"type": "str", "value": "phone_number_id é&1"}},
+    "method": "GET",
+    "path": "/v23.0/media%20%C3%A9%261",
+    "query": [["phone_number_id", "phone_number_id é&1"]]
+  },
+  {
+    "operation": "template.list",
+    "fields": {"account": {"type": "str", "value": "account é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v23.0/account%20%C3%A9%261/message_templates",
+    "query": [["name", "name é&1"]]
+  },
+  {
+    "operation": "number.list",
+    "fields": {"account": {"type": "str", "value": "account é&1"}},
+    "method": "GET",
+    "path": "/v23.0/account%20%C3%A9%261/phone_numbers",
+    "query": [["limit", "1"]]
+  }
+]

@@ -1,0 +1,141 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "roomId": {"type": "str", "value": "roomId é&1"},
+      "toPersonEmail": {"type": "str", "value": "toPersonEmail é&1"},
+      "toPersonId": {"type": "str", "value": "toPersonId é&1"},
+      "markdown": {"type": "str", "value": "markdown é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "parentId": {"type": "str", "value": "parentId é&1"},
+      "files": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "attachments": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1/messages",
+    "query": [],
+    "body": {
+      "roomId": "roomId é&1",
+      "toPersonEmail": "toPersonEmail é&1",
+      "toPersonId": "toPersonId é&1",
+      "markdown": "markdown é&1",
+      "text": "text é&1",
+      "parentId": "parentId é&1",
+      "files": ["é", {"a": 1}],
+      "attachments": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "roomId": {"type": "str", "value": "roomId é&1"},
+      "mentionedPeople": {"type": "str", "value": "mentionedPeople é&1"},
+      "before": {"type": "str", "value": "before é&1"},
+      "parentId": {"type": "str", "value": "parentId é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/messages",
+    "query": [
+      ["roomId", "roomId é&1"],
+      ["mentionedPeople", "mentionedPeople é&1"],
+      ["before", "before é&1"],
+      ["parentId", "parentId é&1"],
+      ["max", "1"]
+    ]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"message": {"type": "str", "value": "message é&1"}},
+    "method": "GET",
+    "path": "/v1/messages/message%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "message.update",
+    "fields": {
+      "message": {"type": "str", "value": "message é&1"},
+      "roomId": {"type": "str", "value": "roomId é&1"},
+      "markdown": {"type": "str", "value": "markdown é&1"},
+      "text": {"type": "str", "value": "text é&1"}
+    },
+    "method": "PUT",
+    "path": "/v1/messages/message%20%C3%A9%261",
+    "query": [],
+    "body": {"roomId": "roomId é&1", "markdown": "markdown é&1", "text": "text é&1"}
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"message": {"type": "str", "value": "message é&1"}},
+    "method": "DELETE",
+    "path": "/v1/messages/message%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "room.list",
+    "fields": {"type": {"type": "str", "value": "direct"}, "teamId": {"type": "str", "value": "teamId é&1"}, "sortBy": {"type": "str", "value": "id"}},
+    "method": "GET",
+    "path": "/v1/rooms",
+    "query": [["type", "direct"], ["teamId", "teamId é&1"], ["sortBy", "id"], ["max", "1"]]
+  },
+  {
+    "operation": "room.get",
+    "fields": {"room": {"type": "str", "value": "room é&1"}},
+    "method": "GET",
+    "path": "/v1/rooms/room%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "room.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "teamId": {"type": "str", "value": "teamId é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/rooms",
+    "query": [],
+    "body": {"title": "title é&1", "teamId": "teamId é&1", "description": "description é&1"}
+  },
+  {
+    "operation": "room.delete",
+    "fields": {"room": {"type": "str", "value": "room é&1"}},
+    "method": "DELETE",
+    "path": "/v1/rooms/room%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "member.list",
+    "fields": {"roomId": {"type": "str", "value": "roomId é&1"}},
+    "method": "GET",
+    "path": "/v1/memberships",
+    "query": [["roomId", "roomId é&1"], ["max", "1"]]
+  },
+  {
+    "operation": "member.add",
+    "fields": {
+      "roomId": {"type": "str", "value": "roomId é&1"},
+      "personEmail": {"type": "str", "value": "personEmail é&1"},
+      "personId": {"type": "str", "value": "personId é&1"},
+      "isModerator": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/memberships",
+    "query": [],
+    "body": {"roomId": "roomId é&1", "personEmail": "personEmail é&1", "personId": "personId é&1", "isModerator": true}
+  },
+  {
+    "operation": "member.delete",
+    "fields": {"membership": {"type": "str", "value": "membership é&1"}},
+    "method": "DELETE",
+    "path": "/v1/memberships/membership%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}, "displayName": {"type": "str", "value": "displayName é&1"}},
+    "method": "GET",
+    "path": "/v1/people",
+    "query": [["email", "email é&1"], ["displayName", "displayName é&1"], ["max", "1"]]
+  },
+  {"operation": "person.me", "fields": {}, "method": "GET", "path": "/v1/people/me", "query": []}
+]

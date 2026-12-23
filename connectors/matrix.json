@@ -1,0 +1,150 @@
+{
+  "format": 1,
+  "id": "matrix",
+  "name": "Matrix",
+  "info": "Sends and reads messages in the rooms of a Matrix server.\n\nThe access token is in the settings of the client, for example Element. Use an account for the bot. Encrypted rooms are not supported: the service gives only the encrypted text, and a message is sent as clear text.",
+  "source": [
+    {"url": "https://spec.matrix.org/latest/client-server-api/api.json", "license": "Apache-2.0"},
+    {"url": "https://spec.matrix.org/latest/client-server-api/", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/_matrix",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://matrix.org", "server": true}],
+  "color": "#c8e6c0",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "PUT",
+      "path": "/client/v3/rooms/{room}/send/{type}/{request_id}",
+      "info": "A second message with the same request id is not sent. Use a new id for each message, for example `msg._msgid`.",
+      "fields": [
+        {"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"},
+        {"name": "type", "label": "Type of the event", "in": "path", "required": true, "default": "m.room.message"},
+        {"name": "request_id", "label": "Request id", "in": "path", "required": true},
+        {
+          "name": "content",
+          "label": "Content",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"msgtype\":\"m.text\",\"body\":\"Hello\"}"
+        }
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the last messages of a room",
+      "method": "GET",
+      "path": "/client/v3/rooms/{room}/messages",
+      "fields": [{"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"}],
+      "query": {"dir": "b"},
+      "result": "chunk",
+      "pagination": {"next": {"cursor": {"param": "from", "path": "end"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "message.redact",
+      "name": "Remove a message",
+      "method": "PUT",
+      "path": "/client/v3/rooms/{room}/redact/{event}/{request_id}",
+      "fields": [
+        {"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"},
+        {"name": "event", "label": "Event id", "in": "path", "required": true},
+        {"name": "request_id", "label": "Request id", "in": "path", "required": true},
+        {"name": "reason", "label": "Reason", "in": "body"}
+      ]
+    },
+    {"id": "room.list", "name": "List my rooms", "method": "GET", "path": "/client/v3/joined_rooms", "fields": [], "result": "joined_rooms"},
+    {
+      "id": "room.create",
+      "name": "Create a room",
+      "method": "POST",
+      "path": "/client/v3/createRoom",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "topic", "label": "Topic", "in": "body"},
+        {"name": "preset", "label": "Access", "in": "body", "options": ["private_chat", "public_chat", "trusted_private_chat"]},
+        {"name": "invite", "label": "Users to invite", "in": "body", "type": "json", "placeholder": "[\"@ann:example.org\"]"},
+        {"name": "room_alias_name", "label": "Alias", "in": "body", "placeholder": "team"},
+        {"name": "is_direct", "label": "Direct chat", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "room.join",
+      "name": "Join a room",
+      "method": "POST",
+      "path": "/client/v3/join/{room}",
+      "fields": [
+        {"name": "room", "label": "Room id or alias", "in": "path", "required": true, "placeholder": "#team:example.org"},
+        {"name": "reason", "label": "Reason", "in": "body"}
+      ]
+    },
+    {
+      "id": "room.leave",
+      "name": "Leave a room",
+      "method": "POST",
+      "path": "/client/v3/rooms/{room}/leave",
+      "fields": [
+        {"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"},
+        {"name": "reason", "label": "Reason", "in": "body"}
+      ]
+    },
+    {
+      "id": "room.find",
+      "name": "Get the room id of an alias",
+      "method": "GET",
+      "path": "/client/v3/directory/room/{alias}",
+      "fields": [{"name": "alias", "label": "Alias", "in": "path", "required": true, "placeholder": "#team:example.org"}]
+    },
+    {
+      "id": "room.members",
+      "name": "Get the members of a room",
+      "method": "GET",
+      "path": "/client/v3/rooms/{room}/joined_members",
+      "fields": [{"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"}],
+      "result": "joined"
+    },
+    {
+      "id": "state.set",
+      "name": "Change the state of a room",
+      "method": "PUT",
+      "path": "/client/v3/rooms/{room}/state/{type}/{key}",
+      "fields": [
+        {"name": "room", "label": "Room id", "in": "path", "required": true, "placeholder": "!abc:example.org"},
+        {"name": "type", "label": "Type of the event", "in": "path", "required": true, "placeholder": "m.room.pinned_events"},
+        {"name": "key", "label": "Key", "in": "path", "required": true},
+        {
+          "name": "content",
+          "label": "Content",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"pinned\":[\"$event\"]}"
+        }
+      ]
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/media/v3/upload",
+      "info": "`payload.content_uri` is the `url` of a message with the type `m.file` or `m.image`.",
+      "fields": [
+        {"name": "file", "label": "File", "in": "content", "type": "file", "required": true},
+        {"name": "filename", "label": "Name of the file", "in": "query", "placeholder": "a.png"},
+        {"name": "Content_Type", "label": "Type of the file", "in": "headers", "key": "Content-Type", "placeholder": "image/png"}
+      ]
+    },
+    {
+      "id": "user.get",
+      "name": "Get the profile of a user",
+      "method": "GET",
+      "path": "/client/v3/profile/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true, "placeholder": "@ann:example.org"}]
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/client/v3/account/whoami", "fields": []}
+  ]
+}

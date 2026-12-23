@@ -1,0 +1,166 @@
+[
+  {
+    "operation": "topic.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "raw": {"type": "str", "value": "raw é&1"},
+      "category": {"type": "num", "value": "7"},
+      "created_at": {"type": "str", "value": "created_at é&1"}
+    },
+    "method": "POST",
+    "path": "/posts.json",
+    "query": [],
+    "body": {"title": "title é&1", "raw": "raw é&1", "category": 7, "created_at": "created_at é&1"}
+  },
+  {
+    "operation": "post.create",
+    "fields": {
+      "topic_id": {"type": "num", "value": "7"},
+      "raw": {"type": "str", "value": "raw é&1"},
+      "reply_to_post_number": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/posts.json",
+    "query": [],
+    "body": {"topic_id": 7, "raw": "raw é&1", "reply_to_post_number": 7}
+  },
+  {
+    "operation": "message.send",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "raw": {"type": "str", "value": "raw é&1"},
+      "target_recipients": {"type": "str", "value": "target_recipients é&1"}
+    },
+    "method": "POST",
+    "path": "/posts.json",
+    "query": [],
+    "body": {"archetype": "private_message", "title": "title é&1", "raw": "raw é&1", "target_recipients": "target_recipients é&1"}
+  },
+  {
+    "operation": "post.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/posts/id%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "post.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "post_raw": {"type": "str", "value": "post_raw é&1"},
+      "post_edit_reason": {"type": "str", "value": "post_edit_reason é&1"}
+    },
+    "method": "PUT",
+    "path": "/posts/id%20%C3%A9%261.json",
+    "query": [],
+    "body": {"post": {"raw": "post_raw é&1", "edit_reason": "post_edit_reason é&1"}}
+  },
+  {
+    "operation": "topic.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/t/id%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "topic.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "topic_title": {"type": "str", "value": "topic_title é&1"},
+      "topic_category_id": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/t/-/id%20%C3%A9%261.json",
+    "query": [],
+    "body": {"topic": {"title": "topic_title é&1", "category_id": 7}}
+  },
+  {
+    "operation": "topic.status",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "status": {"type": "str", "value": "closed"},
+      "enabled": {"type": "str", "value": "true"},
+      "until": {"type": "str", "value": "until é&1"}
+    },
+    "method": "PUT",
+    "path": "/t/id%20%C3%A9%261/status.json",
+    "query": [],
+    "body": {"status": "closed", "enabled": "true", "until": "until é&1"}
+  },
+  {
+    "operation": "topic.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/t/id%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "topic.latest",
+    "fields": {
+      "order": {"type": "str", "value": "order é&1"},
+      "ascending": {"type": "str", "value": "true"},
+      "per_page": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/latest.json",
+    "query": [["order", "order é&1"], ["ascending", "true"], ["per_page", "7"]]
+  },
+  {
+    "operation": "content.search",
+    "fields": {"q": {"type": "str", "value": "q é&1"}, "page": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/search.json",
+    "query": [["q", "q é&1"], ["page", "7"]]
+  },
+  {
+    "operation": "category.list",
+    "fields": {"include_subcategories": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/categories.json",
+    "query": [["include_subcategories", "true"]]
+  },
+  {
+    "operation": "user.get",
+    "fields": {"username": {"type": "str", "value": "username é&1"}},
+    "method": "GET",
+    "path": "/u/username%20%C3%A9%261.json",
+    "query": []
+  },
+  {
+    "operation": "user.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "username": {"type": "str", "value": "username é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "active": {"type": "bool", "value": "true"},
+      "approved": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/users.json",
+    "query": [],
+    "body": {"name": "name é&1", "email": "email é&1", "username": "username é&1", "password": "password é&1", "active": true, "approved": true}
+  },
+  {
+    "operation": "invite.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "custom_message": {"type": "str", "value": "custom_message é&1"},
+      "skip_email": {"type": "bool", "value": "true"},
+      "topic_id": {"type": "num", "value": "7"},
+      "group_names": {"type": "str", "value": "group_names é&1"},
+      "expires_at": {"type": "str", "value": "expires_at é&1"}
+    },
+    "method": "POST",
+    "path": "/invites.json",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "custom_message": "custom_message é&1",
+      "skip_email": true,
+      "topic_id": 7,
+      "group_names": "group_names é&1",
+      "expires_at": "expires_at é&1"
+    }
+  }
+]

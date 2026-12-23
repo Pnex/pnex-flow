@@ -1,0 +1,201 @@
+{
+  "format": 1,
+  "id": "discourse",
+  "name": "Discourse",
+  "info": "Works with the topics, the posts and the users of a Discourse forum.\n\nAn administrator makes the API key in the settings of the forum. The user is the one that writes the posts.",
+  "source": [
+    {"url": "https://docs.discourse.org/openapi.json", "license": "MIT"},
+    {
+      "url": "https://meta.discourse.org/t/configure-webhooks-that-trigger-on-discourse-events/49045",
+      "license": "CC BY-NC-SA 3.0, https://meta.discourse.org/tos"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the forum", "placeholder": "https://forum.example.com", "server": true}],
+  "color": "#f7e39d",
+  "icon": "comment.svg",
+  "logins": [{"type": "header", "label": "API key and user", "userLabel": "User name", "values": {"Api-Key": "{token}", "Api-Username": "{user}"}}],
+  "errors": {"message": "errors.0"},
+  "operations": [
+    {
+      "id": "topic.create",
+      "name": "Create a topic",
+      "method": "POST",
+      "path": "/posts.json",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "raw", "label": "Text", "in": "body", "required": true},
+        {"name": "category", "label": "Category id", "in": "body", "type": "number"},
+        {"name": "created_at", "label": "Date", "in": "body", "placeholder": "2026-01-31T14:00:00Z"}
+      ]
+    },
+    {
+      "id": "post.create",
+      "name": "Answer in a topic",
+      "method": "POST",
+      "path": "/posts.json",
+      "fields": [
+        {"name": "topic_id", "label": "Topic id", "in": "body", "type": "number", "required": true},
+        {"name": "raw", "label": "Text", "in": "body", "required": true},
+        {"name": "reply_to_post_number", "label": "Number of the post to answer", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "message.send",
+      "name": "Send a private message",
+      "method": "POST",
+      "path": "/posts.json",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "raw", "label": "Text", "in": "body", "required": true},
+        {"name": "target_recipients", "label": "Users", "in": "body", "required": true, "placeholder": "ann,bob"}
+      ],
+      "body": {"archetype": "private_message"}
+    },
+    {
+      "id": "post.get",
+      "name": "Get a post",
+      "method": "GET",
+      "path": "/posts/{id}.json",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}]
+    },
+    {
+      "id": "post.update",
+      "name": "Update a post",
+      "method": "PUT",
+      "path": "/posts/{id}.json",
+      "fields": [
+        {"name": "id", "label": "Post id", "in": "path", "required": true},
+        {"name": "post_raw", "label": "Text", "in": "body", "key": "post.raw"},
+        {"name": "post_edit_reason", "label": "Reason", "in": "body", "key": "post.edit_reason"}
+      ],
+      "result": "post"
+    },
+    {
+      "id": "topic.get",
+      "name": "Get a topic with its first posts",
+      "method": "GET",
+      "path": "/t/{id}.json",
+      "fields": [{"name": "id", "label": "Topic id", "in": "path", "required": true}]
+    },
+    {
+      "id": "topic.update",
+      "name": "Change the title or the category of a topic",
+      "method": "PUT",
+      "path": "/t/-/{id}.json",
+      "fields": [
+        {"name": "id", "label": "Topic id", "in": "path", "required": true},
+        {"name": "topic_title", "label": "Title", "in": "body", "key": "topic.title"},
+        {"name": "topic_category_id", "label": "Category id", "in": "body", "key": "topic.category_id", "type": "number"}
+      ]
+    },
+    {
+      "id": "topic.status",
+      "name": "Close, pin or archive a topic",
+      "method": "PUT",
+      "path": "/t/{id}/status.json",
+      "fields": [
+        {"name": "id", "label": "Topic id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "required": true,
+          "options": ["closed", "pinned", "pinned_globally", "archived", "visible"]
+        },
+        {"name": "enabled", "label": "On", "in": "body", "required": true, "options": ["true", "false"]},
+        {"name": "until", "label": "Until", "in": "body", "placeholder": "2030-12-31"}
+      ]
+    },
+    {
+      "id": "topic.delete",
+      "name": "Delete a topic",
+      "method": "DELETE",
+      "path": "/t/{id}.json",
+      "fields": [{"name": "id", "label": "Topic id", "in": "path", "required": true}]
+    },
+    {
+      "id": "topic.latest",
+      "name": "List the latest topics",
+      "method": "GET",
+      "path": "/latest.json",
+      "info": "One page of 100 topics at most.",
+      "fields": [
+        {"name": "order", "label": "Sort by", "in": "query", "placeholder": "created"},
+        {"name": "ascending", "label": "Direction", "in": "query", "options": ["true"]},
+        {"name": "per_page", "label": "Number of topics", "in": "query", "type": "number"}
+      ],
+      "result": "topic_list.topics"
+    },
+    {
+      "id": "content.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search.json",
+      "info": "One page of results.",
+      "fields": [
+        {"name": "q", "label": "Search text", "in": "query", "required": true, "placeholder": "hello @ann #support after:2026-01-01"},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "category.list",
+      "name": "List the categories",
+      "method": "GET",
+      "path": "/categories.json",
+      "fields": [{"name": "include_subcategories", "label": "With the subcategories", "in": "query", "type": "boolean"}],
+      "result": "category_list.categories"
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/u/{username}.json",
+      "fields": [{"name": "username", "label": "User name", "in": "path", "required": true}],
+      "result": "user"
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users.json",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "username", "label": "User name", "in": "body", "required": true},
+        {"name": "password", "label": "Password", "in": "body", "required": true},
+        {"name": "active", "label": "Active without the email", "in": "body", "type": "boolean"},
+        {"name": "approved", "label": "Approved", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "invite.create",
+      "name": "Invite a user",
+      "method": "POST",
+      "path": "/invites.json",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "custom_message", "label": "Text", "in": "body"},
+        {"name": "skip_email", "label": "Do not send the email", "in": "body", "type": "boolean"},
+        {"name": "topic_id", "label": "Topic id", "in": "body", "type": "number"},
+        {"name": "group_names", "label": "Groups", "in": "body", "placeholder": "team"},
+        {"name": "expires_at", "label": "End", "in": "body", "placeholder": "2026-12-31"}
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "forum.event",
+      "name": "Forum event",
+      "info": "Make a webhook in the administration of the forum, with the address of this node, the content type `application/json` and a secret. Copy the secret here.",
+      "fields": [],
+      "webhook": {
+        "verify": {"hmac": {"header": "X-Discourse-Event-Signature", "prefix": "sha256="}},
+        "secret": "Secret of the webhook",
+        "id": {"header": "X-Discourse-Event-Id"},
+        "topic": {"header": "X-Discourse-Event"}
+      }
+    }
+  ]
+}

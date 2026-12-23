@@ -1,0 +1,138 @@
+[
+  {
+    "operation": "post.create",
+    "fields": {
+      "status": {"type": "str", "value": "status é&1"},
+      "media_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "visibility": {"type": "str", "value": "public"},
+      "in_reply_to_id": {"type": "str", "value": "in_reply_to_id é&1"},
+      "spoiler_text": {"type": "str", "value": "spoiler_text é&1"},
+      "sensitive": {"type": "bool", "value": "true"},
+      "language": {"type": "str", "value": "language é&1"},
+      "scheduled_at": {"type": "str", "value": "scheduled_at é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/statuses",
+    "query": [],
+    "body": {
+      "status": "status é&1",
+      "media_ids": {"a": ["é", 1]},
+      "visibility": "public",
+      "in_reply_to_id": "in_reply_to_id é&1",
+      "spoiler_text": "spoiler_text é&1",
+      "sensitive": true,
+      "language": "language é&1",
+      "scheduled_at": "scheduled_at é&1"
+    }
+  },
+  {
+    "operation": "post.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/statuses/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "post.context",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/statuses/id%20%C3%A9%261/context",
+    "query": []
+  },
+  {
+    "operation": "post.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "spoiler_text": {"type": "str", "value": "spoiler_text é&1"},
+      "media_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/statuses/id%20%C3%A9%261",
+    "query": [],
+    "body": {"status": "status é&1", "spoiler_text": "spoiler_text é&1", "media_ids": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/statuses/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "post.boost",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/statuses/id%20%C3%A9%261/reblog",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "post.favourite",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/statuses/id%20%C3%A9%261/favourite",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "media.upload",
+    "fields": {
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/media",
+    "query": [],
+    "parts": [["file", "filename 1", "file é"], ["description", null, "description é&1"]]
+  },
+  {"operation": "timeline.home", "fields": {}, "method": "GET", "path": "/api/v1/timelines/home", "query": [["limit", "1"]]},
+  {
+    "operation": "timeline.tag",
+    "fields": {"hashtag": {"type": "str", "value": "hashtag é&1"}},
+    "method": "GET",
+    "path": "/api/v1/timelines/tag/hashtag%20%C3%A9%261",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "account.posts",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "exclude_replies": {"type": "bool", "value": "true"},
+      "exclude_reblogs": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/accounts/id%20%C3%A9%261/statuses",
+    "query": [["exclude_replies", "true"], ["exclude_reblogs", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "account.find",
+    "fields": {"acct": {"type": "str", "value": "acct é&1"}},
+    "method": "GET",
+    "path": "/api/v1/accounts/lookup",
+    "query": [["acct", "acct é&1"]]
+  },
+  {
+    "operation": "account.follow",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "POST",
+    "path": "/api/v1/accounts/id%20%C3%A9%261/follow",
+    "query": [],
+    "body": {}
+  },
+  {"operation": "account.me", "fields": {}, "method": "GET", "path": "/api/v1/accounts/verify_credentials", "query": []},
+  {"operation": "notification.list", "fields": {}, "method": "GET", "path": "/api/v1/notifications", "query": [["limit", "1"]]},
+  {
+    "operation": "content.search",
+    "fields": {
+      "q": {"type": "str", "value": "q é&1"},
+      "type": {"type": "str", "value": "accounts"},
+      "resolve": {"type": "bool", "value": "true"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/v2/search",
+    "query": [["q", "q é&1"], ["type", "accounts"], ["resolve", "true"], ["limit", "7"]]
+  }
+]

@@ -1,0 +1,60 @@
+id: zulip
+name: Zulip
+info: |-
+  Sends and reads messages in Zulip.
+
+  Make a bot in the settings of Zulip. It gives the email and the API key.
+spec: {url: "https://raw.githubusercontent.com/zulip/zulip/4351355c35c139fbd771f07add41c1a3fc371883/zerver/openapi/zulip.yaml", license: Apache-2.0, server: /api/v1}
+settings:
+  - {name: server, label: Address of the organization, placeholder: "https://example.zulipchat.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v1"
+color: "#b9bdf5"
+icon: comment.svg
+logins:
+  - {type: basic, label: Email and API key, userLabel: Email of the bot}
+errors: {message: msg}
+operations:
+  - message.send: POST /messages
+    name: Send a message
+    info: "For a direct message, give the type `direct` and the user ids, for example `[9,10]`."
+    fields: {type: {label: Type, options: [channel, direct], default: channel}, to: Channel or users <string> (general), topic: Topic, content: Text}
+  - message.list: GET /messages
+    name: List the last messages
+    info: The oldest message is the first.
+    query: {anchor: newest, num_after: "0"}
+    fields: {num_before: {label: Number of messages, default: 100}, narrow: 'Filter* <string> ([{"operator":"channel","operand":"general"}])', apply_markdown: HTML text}
+    result: messages
+  - message.get: GET /messages/{message_id}
+    name: Get a message
+    fields: {message_id: Message id, apply_markdown: HTML text}
+    result: message
+  - message.update: PATCH /messages/{message_id}
+    name: Update a message
+    fields: {message_id: Message id, content: Text, topic: Topic, propagate_mode: Messages that get the topic}
+  - message.delete: DELETE /messages/{message_id}
+    name: Delete a message
+    fields: {message_id: Message id}
+  - reaction.add: POST /messages/{message_id}/reactions
+    name: Add a reaction
+    fields: {message_id: Message id, emoji_name: Emoji (octopus)}
+  - channel.list: GET /streams
+    name: List the channels
+    result: streams
+  - channel.subscribe: POST /users/me/subscriptions
+    name: Create or join a channel
+    fields: {subscriptions: 'Channels ([{"name":"general","description":"All"}])', principals: 'Users (["ann@example.com"])', invite_only: Private}
+  - channel.leave: DELETE /users/me/subscriptions
+    name: Leave a channel
+    fields: {subscriptions: 'Channels (["general"])'}
+  - topic.list: GET /users/me/{stream_id}/topics
+    name: List the topics of a channel
+    fields: {stream_id: Channel id}
+    result: topics
+  - user.list: GET /users
+    name: List the users
+    result: members
+  - user.get: GET /users/{user_id}
+    name: Get a user
+    fields: {user_id: User id}
+    result: user

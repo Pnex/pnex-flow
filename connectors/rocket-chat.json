@@ -1,0 +1,188 @@
+{
+  "format": 1,
+  "id": "rocket-chat",
+  "name": "Rocket.Chat",
+  "info": "Sends and reads messages in Rocket.Chat.\n\nMake a personal access token in your profile, for example for a bot. It gives the token and the user id.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v1",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://chat.example.com", "server": true}],
+  "color": "#f3b5bb",
+  "icon": "comment.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "Personal access token",
+      "userLabel": "User id",
+      "values": {"X-Auth-Token": "{token}", "X-User-Id": "{user}"}
+    }
+  ],
+  "errors": {"flag": "success", "message": "error"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/messaging.yaml",
+      "license": "Rocket.Chat terms, https://www.rocket.chat/terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/rooms.yaml",
+      "license": "Rocket.Chat terms, https://www.rocket.chat/terms"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/user-management.yaml",
+      "license": "Rocket.Chat terms, https://www.rocket.chat/terms"
+    }
+  ],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/chat.postMessage",
+      "fields": [
+        {"name": "channel", "label": "Channel or user", "in": "body", "required": true, "placeholder": "#general"},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "alias", "label": "Name of the sender", "in": "body"},
+        {"name": "emoji", "label": "Emoji of the sender", "in": "body", "placeholder": ":robot:"},
+        {"name": "tmid", "label": "Message to answer", "in": "body"},
+        {
+          "name": "attachments",
+          "label": "Attachments",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"title\":\"Log\",\"text\":\"Hello\"}]"
+        }
+      ],
+      "result": "message"
+    },
+    {
+      "id": "message.update",
+      "name": "Update a message",
+      "method": "POST",
+      "path": "/chat.update",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "body", "required": true},
+        {"name": "msgId", "label": "Message id", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true}
+      ],
+      "result": "message"
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "POST",
+      "path": "/chat.delete",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "body", "required": true},
+        {"name": "msgId", "label": "Message id", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/chat.getMessage",
+      "fields": [{"name": "msgId", "label": "Message id", "in": "query", "required": true}],
+      "result": "message"
+    },
+    {
+      "id": "message.react",
+      "name": "Add a reaction",
+      "method": "POST",
+      "path": "/chat.react",
+      "fields": [
+        {"name": "messageId", "label": "Message id", "in": "body", "required": true},
+        {"name": "emoji", "label": "Emoji", "in": "body", "required": true, "placeholder": ":thumbsup:"}
+      ]
+    },
+    {
+      "id": "message.search",
+      "name": "Search messages in a room",
+      "method": "GET",
+      "path": "/chat.search",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "query", "required": true},
+        {"name": "searchText", "label": "Search text", "in": "query", "required": true}
+      ],
+      "result": "messages",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 50}
+    },
+    {
+      "id": "channel.list",
+      "name": "List the public channels",
+      "method": "GET",
+      "path": "/channels.list",
+      "fields": [],
+      "result": "channels",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 50}
+    },
+    {
+      "id": "channel.get",
+      "name": "Get a public channel",
+      "method": "GET",
+      "path": "/channels.info",
+      "fields": [{"name": "roomName", "label": "Name", "in": "query"}, {"name": "roomId", "label": "Or the room id", "in": "query"}],
+      "result": "channel"
+    },
+    {
+      "id": "channel.create",
+      "name": "Create a public channel",
+      "method": "POST",
+      "path": "/channels.create",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "members", "label": "User names", "in": "body", "type": "json", "placeholder": "[\"ann\"]"},
+        {"name": "readOnly", "label": "Read only", "in": "body", "type": "boolean"}
+      ],
+      "result": "channel"
+    },
+    {
+      "id": "channel.invite",
+      "name": "Add a user to a public channel",
+      "method": "POST",
+      "path": "/channels.invite",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "body", "required": true},
+        {"name": "userId", "label": "User id", "in": "body", "required": true}
+      ],
+      "result": "channel"
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users.list",
+      "fields": [],
+      "result": "users",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "count", "maxSize": 50}
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users.info",
+      "fields": [{"name": "username", "label": "User name", "in": "query"}, {"name": "userId", "label": "Or the user id", "in": "query"}],
+      "result": "user"
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users.create",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "username", "label": "User name", "in": "body", "required": true},
+        {"name": "password", "label": "Password", "in": "body", "required": true},
+        {"name": "roles", "label": "Roles", "in": "body", "type": "json", "placeholder": "[\"user\"]"},
+        {"name": "sendWelcomeEmail", "label": "Send the first email", "in": "body", "type": "boolean"}
+      ],
+      "result": "user"
+    },
+    {
+      "id": "user.status",
+      "name": "Change my status",
+      "method": "POST",
+      "path": "/users.setStatus",
+      "fields": [{"name": "message", "label": "Text", "in": "body", "required": true}, {"name": "status", "label": "Status", "in": "body"}]
+    }
+  ]
+}

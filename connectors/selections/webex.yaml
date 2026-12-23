@@ -1,0 +1,65 @@
+id: webex
+name: Cisco Webex
+info: |-
+  Works with the messages and the rooms of Webex.
+
+  Use the access token of a bot. The bot sees only the rooms where it is a member, and in a group room only the messages that mention it.
+spec: {url: "https://raw.githubusercontent.com/webex/webex-openapi-specs/2fbab35852b52840422e0024b709208b0afc9036/public-spec/webex-messaging.json", license: CC BY 4.0, server: /v1}
+source:
+  - {url: "https://developer.webex.com/docs/basics", license: "Webex developer terms, https://developer.webex.com/terms-of-service"}
+hosts: [webexapis.com]
+baseUrl: https://webexapis.com/v1
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Bot access token}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: max, maxSize: 100}
+operations:
+  - message.send: POST /messages
+    name: Send a message
+    info: Give a room, a person id or an email.
+    fields: {roomId: Room id, toPersonEmail: Or the email of a person, toPersonId: Or the id of a person, markdown: Text in Markdown, text: Text without a format, parentId: Message to answer, files: 'Address of a file (["https://example.com/a.png"])', attachments: 'Card ([{"contentType":"application/vnd.microsoft.card.adaptive","content":{}}])'}
+  - message.list: GET /messages
+    name: List the messages of a room
+    info: "In a group room, a bot must give `me` for the mentioned person."
+    fields: {roomId: Room id, mentionedPeople: {label: Mentioned person, placeholder: me}, before: "Before (2026-01-31T14:00:00.000Z)", parentId: Message of the thread}
+    list: items
+  - message.get: GET /messages/{messageId}
+    name: Get a message
+    fields: {messageId: {label: Message id, name: message}}
+  - message.update: PUT /messages/{messageId}
+    name: Update a message
+    fields: {messageId: {label: Message id, name: message}, roomId: Room id, markdown: Text in Markdown, text: Text without a format}
+  - message.delete: DELETE /messages/{messageId}
+    name: Delete a message
+    fields: {messageId: {label: Message id, name: message}}
+  - room.list: GET /rooms
+    name: List the rooms
+    fields: {type: Type, teamId: Team id, sortBy: Sort by}
+    list: items
+  - room.get: GET /rooms/{roomId}
+    name: Get a room
+    fields: {roomId: {label: Room id, name: room}}
+  - room.create: POST /rooms
+    name: Create a room
+    fields: {title: Name, teamId: Team id, description: Text}
+  - room.delete: DELETE /rooms/{roomId}
+    name: Delete a room
+    fields: {roomId: {label: Room id, name: room}}
+  - member.list: GET /memberships
+    name: List the members of a room
+    fields: {roomId: Room id*}
+    list: items
+  - member.add: POST /memberships
+    name: Add a member to a room
+    fields: {roomId: Room id, personEmail: Email, personId: Or the id of a person, isModerator: Moderator}
+  - member.delete: DELETE /memberships/{membershipId}
+    name: Remove a member from a room
+    fields: {membershipId: {label: Membership id, name: membership}}
+  - person.list: GET /people
+    name: Find people
+    fields: {email: Email, displayName: Name}
+    list: items
+  - person.me: GET /people/me
+    name: Get my account

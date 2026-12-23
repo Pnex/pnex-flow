@@ -1,0 +1,70 @@
+[
+  {
+    "operation": "push.note",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "device_iden": {"type": "str", "value": "device_iden é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "channel_tag": {"type": "str", "value": "channel_tag é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/pushes",
+    "query": [],
+    "body": {
+      "type": "note",
+      "title": "title é&1",
+      "body": "body é&1",
+      "device_iden": "device_iden é&1",
+      "email": "email é&1",
+      "channel_tag": "channel_tag é&1"
+    }
+  },
+  {
+    "operation": "push.link",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "device_iden": {"type": "str", "value": "device_iden é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "channel_tag": {"type": "str", "value": "channel_tag é&1"},
+      "url": {"type": "str", "value": "url é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/pushes",
+    "query": [],
+    "body": {
+      "type": "link",
+      "title": "title é&1",
+      "body": "body é&1",
+      "device_iden": "device_iden é&1",
+      "email": "email é&1",
+      "channel_tag": "channel_tag é&1",
+      "url": "url é&1"
+    }
+  },
+  {
+    "operation": "push.list",
+    "fields": {"modified_after": {"type": "str", "value": "modified_after é&1"}, "active": {"type": "str", "value": "true"}},
+    "method": "GET",
+    "path": "/v2/pushes",
+    "query": [["modified_after", "modified_after é&1"], ["active", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "push.dismiss",
+    "fields": {"iden": {"type": "str", "value": "iden é&1"}},
+    "method": "POST",
+    "path": "/v2/pushes/iden%20%C3%A9%261",
+    "query": [],
+    "body": {"dismissed": true}
+  },
+  {
+    "operation": "push.delete",
+    "fields": {"iden": {"type": "str", "value": "iden é&1"}},
+    "method": "DELETE",
+    "path": "/v2/pushes/iden%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "device.list", "fields": {}, "method": "GET", "path": "/v2/devices", "query": [["limit", "1"]]},
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/v2/users/me", "query": []}
+]

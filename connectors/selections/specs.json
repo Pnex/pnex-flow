@@ -219,6 +219,14 @@
    "version": "10"
   }
  ],
+ "discourse": [
+  {
+   "date": "2026-12-23",
+   "sha256": "510a5f279cc6447d7db68e0fb3e2b8b077e2780140fae5ffae60d47a19caca9b",
+   "url": "https://docs.discourse.org/openapi.json",
+   "version": "latest"
+  }
+ ],
  "elasticsearch": [
   {
    "date": "2026-12-23",
@@ -505,6 +513,14 @@
    "version": "3.0.0"
   }
  ],
+ "matrix": [
+  {
+   "date": "2026-12-23",
+   "sha256": "85f64a5ea1dd83e09242941babb7905e742d261267ea88e6452ceafdc2187537",
+   "url": "https://spec.matrix.org/latest/client-server-api/api.json",
+   "version": "v1.20"
+  }
+ ],
  "mattermost": [
   {
    "date": "2026-12-23",
@@ -583,6 +599,14 @@
    "sha256": "20f5ec8ad8cd19e388d1836a0ff4232b9096389bd580ea191051b61414b31f44",
    "url": "https://open-api.netlify.com/swagger.json",
    "version": "3.2.0"
+  }
+ ],
+ "nextcloud": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f070310548aa6a2033b7a435500bfe8e5cc6e709d9cc641e665484e49494cba2",
+   "url": "https://docs.nextcloud.com/server/latest/developer_manual/_static/openapi.json",
+   "version": "0.0.1"
   }
  ],
  "nocodb": [
@@ -711,6 +735,26 @@
    "version": "1.5.1"
   }
  ],
+ "rocket-chat": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3f9d71c860ec9dfa07e5e9fc9098161a919281dabb2216f6814885765c7e154a",
+   "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/messaging.yaml",
+   "version": "1.0.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "59b38bf350b9f33e21f23bf952d674f4455b0a67d41c6a85b04472257fc056c3",
+   "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/rooms.yaml",
+   "version": "1.0.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "8c7a1ff6b1875bca352a47e610450c3d47c01ff9384a285e4ebf8ebf096e7170",
+   "url": "https://raw.githubusercontent.com/RocketChat/Rocket.Chat-Open-API/f64cd828f97d25e750cbf412232c05ebe40640a3/user-management.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "sendgrid": [
   {
    "date": "2026-12-23",
@@ -831,12 +875,42 @@
    "version": "0.0.1"
   }
  ],
+ "vonage": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1ac2e6d282b6477f271ce68071b4342ddec8178660b90931faf9bed6d61aae16",
+   "url": "https://developer.vonage.com/api/v1/developer/api/file/messages?format=json",
+   "version": "1.22.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "63fbcdb50b23b36f238fad30e2f59ea114e61a8f0e37dbb153233610495d627f",
+   "url": "https://developer.vonage.com/api/v1/developer/api/file/verify.v2?format=json",
+   "version": "2.1.1"
+  }
+ ],
  "weaviate": [
   {
    "date": "2026-12-23",
    "sha256": "30f28c7f52e585f652f052bdecc2bd8c3b717820f9830c1505eda8cdc6e882d8",
    "url": "https://raw.githubusercontent.com/weaviate/weaviate/734db69ad8ba4443d7675790ba2caddfc3531255/openapi-specs/schema.json",
    "version": "1.42.0-dev"
+  }
+ ],
+ "webex": [
+  {
+   "date": "2026-12-23",
+   "sha256": "96647027c52d73dd03907052e65f025cce7007ac9230eaa228235e80942c98ed",
+   "url": "https://raw.githubusercontent.com/webex/webex-openapi-specs/2fbab35852b52840422e0024b709208b0afc9036/public-spec/webex-messaging.json",
+   "version": "1.0.0"
+  }
+ ],
+ "whatsapp": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5c1973265369944b7cdfa3fa690985713575249042e2b7edd46be3ef9bd9b09d",
+   "url": "https://raw.githubusercontent.com/facebook/openapi/e96a1c9dbf240c2937b6a95920685230458e346b/business-messaging-api_v23.0.yaml",
+   "version": "v23.0"
   }
  ],
  "x": [
@@ -887,6 +961,14 @@
    "sha256": "2f4a73b7c5ee7e3fbd3657a6f735f7839d3e14f7b785430e66b8672c05bb8541",
    "url": "https://raw.githubusercontent.com/zoho/crm-oas/6a539a0f4d58193cd570740344e1a82965881c62/v8.0/modules/modules.yaml",
    "version": "8"
+  }
+ ],
+ "zulip": [
+  {
+   "date": "2026-12-23",
+   "sha256": "99c7e412701f7564bab6ba5600044d6b722822300e931e4958420df63cb55d69",
+   "url": "https://raw.githubusercontent.com/zulip/zulip/4351355c35c139fbd771f07add41c1a3fc371883/zerver/openapi/zulip.yaml",
+   "version": "1.0.0"
   }
  ]
 }

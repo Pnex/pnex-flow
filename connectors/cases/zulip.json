@@ -1,0 +1,91 @@
+[
+  {
+    "operation": "message.send",
+    "fields": {
+      "type": {"type": "str", "value": "channel"},
+      "to": {"type": "str", "value": "to é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "content": {"type": "str", "value": "content é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/messages",
+    "query": [],
+    "form": [["type", "channel"], ["to", "to é&1"], ["topic", "topic é&1"], ["content", "content é&1"]]
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "num_before": {"type": "num", "value": "7"},
+      "narrow": {"type": "str", "value": "narrow é&1"},
+      "apply_markdown": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/messages",
+    "query": [["anchor", "newest"], ["num_after", "0"], ["num_before", "7"], ["narrow", "narrow é&1"], ["apply_markdown", "true"]]
+  },
+  {
+    "operation": "message.get",
+    "fields": {"message_id": {"type": "num", "value": "7"}, "apply_markdown": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v1/messages/7",
+    "query": [["apply_markdown", "true"]]
+  },
+  {
+    "operation": "message.update",
+    "fields": {
+      "message_id": {"type": "num", "value": "7"},
+      "content": {"type": "str", "value": "content é&1"},
+      "topic": {"type": "str", "value": "topic é&1"},
+      "propagate_mode": {"type": "str", "value": "change_one"}
+    },
+    "method": "PATCH",
+    "path": "/api/v1/messages/7",
+    "query": [],
+    "form": [["content", "content é&1"], ["topic", "topic é&1"], ["propagate_mode", "change_one"]]
+  },
+  {
+    "operation": "message.delete",
+    "fields": {"message_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/v1/messages/7",
+    "query": []
+  },
+  {
+    "operation": "reaction.add",
+    "fields": {"message_id": {"type": "num", "value": "7"}, "emoji_name": {"type": "str", "value": "emoji_name é&1"}},
+    "method": "POST",
+    "path": "/api/v1/messages/7/reactions",
+    "query": [],
+    "form": [["emoji_name", "emoji_name é&1"]]
+  },
+  {"operation": "channel.list", "fields": {}, "method": "GET", "path": "/api/v1/streams", "query": []},
+  {
+    "operation": "channel.subscribe",
+    "fields": {
+      "subscriptions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "principals": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "invite_only": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/users/me/subscriptions",
+    "query": [],
+    "form": [["subscriptions[0]", "é"], ["subscriptions[1][a]", "1"], ["principals[0]", "é"], ["principals[1][a]", "1"], ["invite_only", "true"]]
+  },
+  {
+    "operation": "channel.leave",
+    "fields": {"subscriptions": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "DELETE",
+    "path": "/api/v1/users/me/subscriptions",
+    "query": [],
+    "form": [["subscriptions[0]", "é"], ["subscriptions[1][a]", "1"]]
+  },
+  {
+    "operation": "topic.list",
+    "fields": {"stream_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v1/users/me/7/topics",
+    "query": []
+  },
+  {"operation": "user.list", "fields": {}, "method": "GET", "path": "/api/v1/users", "query": []},
+  {"operation": "user.get", "fields": {"user_id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v1/users/7", "query": []}
+]

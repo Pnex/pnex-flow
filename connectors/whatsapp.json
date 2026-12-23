@@ -1,0 +1,178 @@
+{
+  "format": 1,
+  "id": "whatsapp",
+  "name": "WhatsApp Business",
+  "info": "Sends messages with the WhatsApp Business Cloud API.\n\nUse a token of a system user. You can send a free text only in the 24 hours after a message of the person. Before that, send a template.",
+  "hosts": ["graph.facebook.com"],
+  "baseUrl": "https://graph.facebook.com/v23.0",
+  "color": "#c8e6c0",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Access token"}],
+  "errors": {"message": "error.message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/facebook/openapi/e96a1c9dbf240c2937b6a95920685230458e346b/business-messaging-api_v23.0.yaml",
+      "license": "Meta Platform Terms, https://developers.facebook.com/terms"
+    }
+  ],
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a text",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {"name": "text_body", "label": "Text", "in": "body", "key": "text.body", "required": true},
+        {"name": "text_preview_url", "label": "Show a preview of the link", "in": "body", "key": "text.preview_url", "type": "boolean"}
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "text"}
+    },
+    {
+      "id": "message.template",
+      "name": "Send a template",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "template",
+          "label": "Template",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"hello_world\",\"language\":{\"code\":\"en_US\"}}"
+        }
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "template"}
+    },
+    {
+      "id": "message.image",
+      "name": "Send an image",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "image",
+          "label": "Image",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"link\":\"https://example.com/a.png\",\"caption\":\"Hello\"}"
+        }
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "image"}
+    },
+    {
+      "id": "message.document",
+      "name": "Send a document",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "document",
+          "label": "Document",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"link\":\"https://example.com/a.pdf\",\"filename\":\"a.pdf\"}"
+        }
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "document"}
+    },
+    {
+      "id": "message.location",
+      "name": "Send a location",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "location",
+          "label": "Location",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"latitude\":48.85,\"longitude\":2.35,\"name\":\"Paris\"}"
+        }
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "location"}
+    },
+    {
+      "id": "message.interactive",
+      "name": "Send buttons or a list",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "interactive",
+          "label": "Content",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"type\":\"button\",\"body\":{\"text\":\"Yes?\"},\"action\":{\"buttons\":[]}}"
+        }
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "interactive"}
+    },
+    {
+      "id": "message.react",
+      "name": "Add a reaction",
+      "method": "POST",
+      "path": "/{phone_number}/messages",
+      "fields": [
+        {"name": "phone_number", "label": "Phone number id", "in": "path", "required": true},
+        {"name": "to", "label": "To", "in": "body", "required": true, "placeholder": "33612345678"},
+        {
+          "name": "reaction_message_id",
+          "label": "Message id",
+          "in": "body",
+          "key": "reaction.message_id",
+          "required": true,
+          "placeholder": "wamid.1"
+        },
+        {"name": "reaction_emoji", "label": "Emoji", "in": "body", "key": "reaction.emoji", "required": true}
+      ],
+      "body": {"messaging_product": "whatsapp", "recipient_type": "individual", "type": "reaction"}
+    },
+    {
+      "id": "media.get",
+      "name": "Get the address of a media",
+      "method": "GET",
+      "path": "/{media}",
+      "fields": [
+        {"name": "media", "label": "Media id", "in": "path", "required": true},
+        {"name": "phone_number_id", "label": "Phone number id", "in": "query"}
+      ]
+    },
+    {
+      "id": "template.list",
+      "name": "List the templates",
+      "method": "GET",
+      "path": "/{account}/message_templates",
+      "fields": [
+        {"name": "account", "label": "Business account id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "query"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "number.list",
+      "name": "List the phone numbers",
+      "method": "GET",
+      "path": "/{account}/phone_numbers",
+      "fields": [{"name": "account", "label": "Business account id", "in": "path", "required": true}],
+      "result": "data",
+      "pagination": {"next": {"cursor": {"param": "after", "path": "paging.cursors.after"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

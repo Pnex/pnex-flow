@@ -1,0 +1,55 @@
+id: whatsapp
+name: WhatsApp Business
+info: |-
+  Sends messages with the WhatsApp Business Cloud API.
+
+  Use a token of a system user. You can send a free text only in the 24 hours after a message of the person. Before that, send a template.
+spec: {url: "https://raw.githubusercontent.com/facebook/openapi/e96a1c9dbf240c2937b6a95920685230458e346b/business-messaging-api_v23.0.yaml", license: "Meta Platform Terms, https://developers.facebook.com/terms", server: /}
+hosts: [graph.facebook.com]
+baseUrl: https://graph.facebook.com/v23.0
+color: "#c8e6c0"
+icon: comment.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+operations:
+  - message.send: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send a text
+    body: {messaging_product: whatsapp, recipient_type: individual, type: text}
+    fields: {Phone-Number-ID: &p {label: Phone number id, name: phone_number}, to: To* (33612345678), text.body: Text*, text.preview_url: Show a preview of the link}
+  - message.template: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send a template
+    body: {messaging_product: whatsapp, recipient_type: individual, type: template}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), template: 'Template* ({"name":"hello_world","language":{"code":"en_US"}})'}
+  - message.image: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send an image
+    body: {messaging_product: whatsapp, recipient_type: individual, type: image}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), image: 'Image* ({"link":"https://example.com/a.png","caption":"Hello"})'}
+  - message.document: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send a document
+    body: {messaging_product: whatsapp, recipient_type: individual, type: document}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), document: 'Document* ({"link":"https://example.com/a.pdf","filename":"a.pdf"})'}
+  - message.location: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send a location
+    body: {messaging_product: whatsapp, recipient_type: individual, type: location}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), location: 'Location* ({"latitude":48.85,"longitude":2.35,"name":"Paris"})'}
+  - message.interactive: POST /{Version}/{Phone-Number-ID}/messages
+    name: Send buttons or a list
+    body: {messaging_product: whatsapp, recipient_type: individual, type: interactive}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), interactive: 'Content* ({"type":"button","body":{"text":"Yes?"},"action":{"buttons":[]}})'}
+  - message.react: POST /{Version}/{Phone-Number-ID}/messages
+    name: Add a reaction
+    body: {messaging_product: whatsapp, recipient_type: individual, type: reaction}
+    fields: {Phone-Number-ID: *p, to: To* (33612345678), reaction.message_id: Message id* (wamid.1), reaction.emoji: Emoji*}
+  - media.get: GET /{Version}/{Media-ID}
+    name: Get the address of a media
+    fields: {Media-ID: {label: Media id, name: media}, phone_number_id: Phone number id}
+  - template.list: GET /{Version}/{WABA-ID}/message_templates
+    name: List the templates
+    fields: {WABA-ID: &w {label: Business account id, name: account}, name: Name}
+    result: data
+  - number.list: GET /{Version}/{WABA-ID}/phone_numbers
+    name: List the phone numbers
+    fields: {WABA-ID: *w}
+    list: data
+    pagination: {next: {cursor: {param: after, path: paging.cursors.after}}, sizeParam: limit, maxSize: 100}

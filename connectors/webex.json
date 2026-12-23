@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "id": "webex",
+  "name": "Cisco Webex",
+  "info": "Works with the messages and the rooms of Webex.\n\nUse the access token of a bot. The bot sees only the rooms where it is a member, and in a group room only the messages that mention it.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/webex/webex-openapi-specs/2fbab35852b52840422e0024b709208b0afc9036/public-spec/webex-messaging.json",
+      "license": "CC BY 4.0"
+    },
+    {"url": "https://developer.webex.com/docs/basics", "license": "Webex developer terms, https://developer.webex.com/terms-of-service"}
+  ],
+  "hosts": ["webexapis.com"],
+  "baseUrl": "https://webexapis.com/v1",
+  "color": "#a9c8f5",
+  "icon": "comment.svg",
+  "logins": [{"type": "bearer", "label": "Bot access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/messages",
+      "info": "Give a room, a person id or an email.",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "body"},
+        {"name": "toPersonEmail", "label": "Or the email of a person", "in": "body"},
+        {"name": "toPersonId", "label": "Or the id of a person", "in": "body"},
+        {"name": "markdown", "label": "Text in Markdown", "in": "body"},
+        {"name": "text", "label": "Text without a format", "in": "body"},
+        {"name": "parentId", "label": "Message to answer", "in": "body"},
+        {"name": "files", "label": "Address of a file", "in": "body", "type": "json", "placeholder": "[\"https://example.com/a.png\"]"},
+        {
+          "name": "attachments",
+          "label": "Card",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"contentType\":\"application/vnd.microsoft.card.adaptive\",\"content\":{}}]"
+        }
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages of a room",
+      "method": "GET",
+      "path": "/messages",
+      "info": "In a group room, a bot must give `me` for the mentioned person.",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "query", "required": true},
+        {"name": "mentionedPeople", "label": "Mentioned person", "in": "query", "placeholder": "me"},
+        {"name": "before", "label": "Before", "in": "query", "placeholder": "2026-01-31T14:00:00.000Z"},
+        {"name": "parentId", "label": "Message of the thread", "in": "query"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"link": true}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "message.get",
+      "name": "Get a message",
+      "method": "GET",
+      "path": "/messages/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "message.update",
+      "name": "Update a message",
+      "method": "PUT",
+      "path": "/messages/{message}",
+      "fields": [
+        {"name": "message", "label": "Message id", "in": "path", "required": true},
+        {"name": "roomId", "label": "Room id", "in": "body", "required": true},
+        {"name": "markdown", "label": "Text in Markdown", "in": "body"},
+        {"name": "text", "label": "Text without a format", "in": "body"}
+      ]
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "DELETE",
+      "path": "/messages/{message}",
+      "fields": [{"name": "message", "label": "Message id", "in": "path", "required": true}]
+    },
+    {
+      "id": "room.list",
+      "name": "List the rooms",
+      "method": "GET",
+      "path": "/rooms",
+      "fields": [
+        {"name": "type", "label": "Type", "in": "query", "options": ["direct", "group"]},
+        {"name": "teamId", "label": "Team id", "in": "query"},
+        {"name": "sortBy", "label": "Sort by", "in": "query", "options": ["id", "lastactivity", "created"]}
+      ],
+      "result": "items",
+      "pagination": {"next": {"link": true}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "room.get",
+      "name": "Get a room",
+      "method": "GET",
+      "path": "/rooms/{room}",
+      "fields": [{"name": "room", "label": "Room id", "in": "path", "required": true}]
+    },
+    {
+      "id": "room.create",
+      "name": "Create a room",
+      "method": "POST",
+      "path": "/rooms",
+      "fields": [
+        {"name": "title", "label": "Name", "in": "body", "required": true},
+        {"name": "teamId", "label": "Team id", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "room.delete",
+      "name": "Delete a room",
+      "method": "DELETE",
+      "path": "/rooms/{room}",
+      "fields": [{"name": "room", "label": "Room id", "in": "path", "required": true}]
+    },
+    {
+      "id": "member.list",
+      "name": "List the members of a room",
+      "method": "GET",
+      "path": "/memberships",
+      "fields": [{"name": "roomId", "label": "Room id", "in": "query", "required": true}],
+      "result": "items",
+      "pagination": {"next": {"link": true}, "sizeParam": "max", "maxSize": 100}
+    },
+    {
+      "id": "member.add",
+      "name": "Add a member to a room",
+      "method": "POST",
+      "path": "/memberships",
+      "fields": [
+        {"name": "roomId", "label": "Room id", "in": "body", "required": true},
+        {"name": "personEmail", "label": "Email", "in": "body"},
+        {"name": "personId", "label": "Or the id of a person", "in": "body"},
+        {"name": "isModerator", "label": "Moderator", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "member.delete",
+      "name": "Remove a member from a room",
+      "method": "DELETE",
+      "path": "/memberships/{membership}",
+      "fields": [{"name": "membership", "label": "Membership id", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.list",
+      "name": "Find people",
+      "method": "GET",
+      "path": "/people",
+      "fields": [{"name": "email", "label": "Email", "in": "query"}, {"name": "displayName", "label": "Name", "in": "query"}],
+      "result": "items",
+      "pagination": {"next": {"link": true}, "sizeParam": "max", "maxSize": 100}
+    },
+    {"id": "person.me", "name": "Get my account", "method": "GET", "path": "/people/me", "fields": []}
+  ]
+}

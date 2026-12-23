@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "id": "nextcloud",
+  "name": "Nextcloud",
+  "info": "Works with the shares, the users and the status of Nextcloud.\n\nMake an app password in the security settings. \"Nextcloud Files\" sends and gets the files.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/ocs/v2.php",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://cloud.example.com", "server": true}],
+  "headers": {"OCS-APIRequest": "true"},
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [{"type": "basic", "label": "User name and app password", "userLabel": "User name"}],
+  "errors": {"message": "ocs.meta.message"},
+  "source": [{"url": "https://docs.nextcloud.com/server/latest/developer_manual/_static/openapi.json", "license": "AGPL-3.0"}],
+  "operations": [
+    {
+      "id": "share.create",
+      "name": "Share a file or a folder",
+      "method": "POST",
+      "path": "/apps/files_sharing/api/v1/shares",
+      "info": "The type is 0 for a user, 1 for a group, 3 for a public link and 4 for an email. The address of a link is `payload.url`.",
+      "fields": [
+        {"name": "path", "label": "Path", "in": "body", "required": true, "placeholder": "/Documents/a.pdf"},
+        {"name": "shareType", "label": "Type", "in": "body", "type": "number", "required": true},
+        {"name": "shareWith", "label": "User or group or email", "in": "body"},
+        {"name": "permissions", "label": "Permissions", "in": "body", "type": "number", "placeholder": "1"},
+        {"name": "password", "label": "Password", "in": "body"},
+        {"name": "expireDate", "label": "End", "in": "body", "placeholder": "2026-12-31"},
+        {"name": "note", "label": "Note", "in": "body"},
+        {"name": "label", "label": "Label", "in": "body"}
+      ],
+      "result": "ocs.data"
+    },
+    {
+      "id": "share.list",
+      "name": "List the shares",
+      "method": "GET",
+      "path": "/apps/files_sharing/api/v1/shares",
+      "fields": [
+        {"name": "path", "label": "Path", "in": "query", "placeholder": "/Documents"},
+        {"name": "shared_with_me", "label": "With me only", "in": "query", "placeholder": "true"},
+        {"name": "subfiles", "label": "Files of the folder", "in": "query", "placeholder": "true"}
+      ],
+      "result": "ocs.data"
+    },
+    {
+      "id": "share.delete",
+      "name": "Delete a share",
+      "method": "DELETE",
+      "path": "/apps/files_sharing/api/v1/shares/{id}",
+      "fields": [{"name": "id", "label": "Share id", "in": "path", "required": true}]
+    },
+    {
+      "id": "file.link",
+      "name": "Get a direct link to a file",
+      "method": "POST",
+      "path": "/apps/dav/api/v1/direct",
+      "fields": [
+        {"name": "fileId", "label": "File id", "in": "body", "type": "number", "required": true},
+        {"name": "expirationTime", "label": "Seconds before the end", "in": "body", "type": "number"}
+      ],
+      "result": "ocs.data"
+    },
+    {
+      "id": "status.get",
+      "name": "Get my status",
+      "method": "GET",
+      "path": "/apps/user_status/api/v1/user_status",
+      "fields": [],
+      "result": "ocs.data"
+    },
+    {
+      "id": "status.set",
+      "name": "Change my status",
+      "method": "PUT",
+      "path": "/apps/user_status/api/v1/user_status/status",
+      "fields": [{"name": "statusType", "label": "Status", "in": "body", "required": true, "placeholder": "dnd"}],
+      "result": "ocs.data"
+    },
+    {
+      "id": "status.message",
+      "name": "Change the message of my status",
+      "method": "PUT",
+      "path": "/apps/user_status/api/v1/user_status/message/custom",
+      "fields": [
+        {"name": "message", "label": "Text", "in": "body"},
+        {"name": "statusIcon", "label": "Emoji", "in": "body"},
+        {"name": "clearAt", "label": "End", "in": "body", "type": "number", "placeholder": "Unix time"}
+      ],
+      "result": "ocs.data"
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/cloud/users",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "result": "ocs.data.users",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/cloud/users/{user}",
+      "fields": [{"name": "user", "label": "User id", "in": "path", "required": true}],
+      "result": "ocs.data"
+    },
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/cloud/users",
+      "fields": [
+        {"name": "userid", "label": "User id", "in": "body", "required": true},
+        {"name": "password", "label": "Password", "in": "body"},
+        {"name": "displayName", "label": "Name", "in": "body"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "groups", "label": "Groups", "in": "body", "type": "json", "placeholder": "[\"staff\"]"},
+        {"name": "quota", "label": "Quota", "in": "body", "placeholder": "5 GB"}
+      ],
+      "result": "ocs.data"
+    },
+    {
+      "id": "group.list",
+      "name": "List the groups",
+      "method": "GET",
+      "path": "/cloud/groups",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "result": "ocs.data.groups",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

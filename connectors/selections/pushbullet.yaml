@@ -1,0 +1,42 @@
+id: pushbullet
+name: Pushbullet
+info: |-
+  Sends notes and links to your devices with Pushbullet, and reads them.
+
+  The access token is in the account settings.
+source:
+  - {url: "https://docs.pushbullet.com/", license: "Pushbullet terms, https://www.pushbullet.com/tos"}
+hosts: [api.pushbullet.com]
+baseUrl: https://api.pushbullet.com/v2
+color: "#c8e6c0"
+icon: alert.svg
+logins:
+  - {type: header, label: Access token, values: {Access-Token: "{token}"}}
+errors: {message: error.message}
+operations:
+  - push.note: POST /pushes
+    name: Send a note
+    body: {type: note}
+    fields: &n {title: Title, body: Text, device_iden: Device id, email: Or an email, channel_tag: Or a channel}
+  - push.link: POST /pushes
+    name: Send a link
+    body: {type: link}
+    fields: {<<: *n, url: Address*}
+  - push.list: GET /pushes
+    name: List the pushes
+    fields: {modified_after: Changed after (Unix time), active: {label: Without the deleted ones, options: ["true"]}}
+    list: pushes
+    pagination: &p {next: {cursor: {param: cursor, path: cursor}}, sizeParam: limit, maxSize: 100}
+  - push.dismiss: POST /pushes/{iden}
+    name: Dismiss a push
+    body: {dismissed: true}
+    fields: {iden: Push id}
+  - push.delete: DELETE /pushes/{iden}
+    name: Delete a push
+    fields: {iden: Push id}
+  - device.list: GET /devices
+    name: List the devices
+    list: devices
+    pagination: *p
+  - user.me: GET /users/me
+    name: Get my account
