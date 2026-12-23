@@ -7,6 +7,8 @@
     not(all(target_os = "linux", any(target_arch = "arm", target_arch = "aarch64")))
 ))]
 
+mod common;
+
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -97,7 +99,7 @@ impl Server {
             .unwrap();
         let mut server = Server { process, port, dir: dir.to_owned() };
         let deadline = Instant::now() + Duration::from_secs(30);
-        while TcpStream::connect(("127.0.0.1", port)).is_err() {
+        while !common::answers(port) {
             assert!(server.process.try_wait().unwrap().is_none(), "exited: {}", server.log());
             assert!(Instant::now() < deadline, "no answer: {}", server.log());
             std::thread::sleep(Duration::from_millis(50));
