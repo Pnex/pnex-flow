@@ -1,0 +1,70 @@
+id: launchdarkly
+name: LaunchDarkly
+info: |-
+  Works with the feature flags of LaunchDarkly.
+
+  Select the address of your account. An access token with the role Reader can only read.
+spec:
+  url: https://app.launchdarkly.com/api/v2/openapi.json
+  license: Apache-2.0
+  server: /
+settings:
+  - {name: host, label: Host, options: [app.launchdarkly.com, app.eu.launchdarkly.com, app.launchdarkly.us], default: app.launchdarkly.com}
+hosts: ["{host}"]
+baseUrl: https://{host}/api/v2
+color: "#c9b8e8"
+icon: switch.svg
+logins:
+  - {type: header, label: Access token, values: {Authorization: "{token}"}}
+errors: {message: message}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 20}
+operations:
+  - flag.list: GET /api/v2/flags/{projectKey}
+    name: List the flags
+    fields: {projectKey: {label: Project key, name: project}, env: Environment key (production), tag: Tag, filter: "Filter (state:live)", sort: Sort by (-creationDate), archived: Archived flags}
+    list: items
+  - flag.get: GET /api/v2/flags/{projectKey}/{featureFlagKey}
+    name: Get a flag
+    fields: {projectKey: {label: Project key, name: project}, featureFlagKey: {label: Flag key, name: flag}, env: Environment key (production)}
+  - flag.create: POST /api/v2/flags/{projectKey}
+    name: Create a flag
+    info: Without variations, the flag is `true` or `false`.
+    fields: {projectKey: {label: Project key, name: project}, name: Name, key: Flag key (new-page), description: Text, tags: 'Tags (["web"])', temporary: Temporary flag, variations: 'Variations ([{"value":"a"},{"value":"b"}])', isFlagOn: On}
+  - flag.update: PATCH /api/v2/flags/{projectKey}/{featureFlagKey}
+    name: Change a flag
+    info: "The changes are a JSON Patch (RFC 6902). The example puts the flag on in the environment `production`."
+    fields: {projectKey: {label: Project key, name: project}, featureFlagKey: {label: Flag key, name: flag}, patch: 'Changes ([{"op":"replace","path":"/environments/production/on","value":true}])', comment: Comment}
+  - flag.delete: DELETE /api/v2/flags/{projectKey}/{featureFlagKey}
+    name: Delete a flag
+    info: This deletes the flag in all the environments.
+    fields: {projectKey: {label: Project key, name: project}, featureFlagKey: {label: Flag key, name: flag}}
+  - flag.statuses: GET /api/v2/flag-statuses/{projectKey}/{environmentKey}
+    name: List the status of the flags
+    fields: {projectKey: {label: Project key, name: project}, environmentKey: {label: Environment key, name: environment}}
+    result: items
+  - project.list: GET /api/v2/projects
+    name: List the projects
+    fields: {filter: "Filter (query:web)"}
+    list: items
+  - environment.list: GET /api/v2/projects/{projectKey}/environments
+    name: List the environments
+    fields: {projectKey: {label: Project key, name: project}}
+    list: items
+  - segment.list: GET /api/v2/segments/{projectKey}/{environmentKey}
+    name: List the segments
+    fields: {projectKey: {label: Project key, name: project}, environmentKey: {label: Environment key, name: environment}}
+    list: items
+  - member.list: GET /api/v2/members
+    name: List the members
+    fields: {filter: "Filter (query:ann)"}
+    list: items
+triggers:
+  - id: change.event
+    name: Change in LaunchDarkly
+    info: "Make a webhook in the integrations of LaunchDarkly, with the address of this node and the option to sign it. Copy its secret here."
+    fields: []
+    webhook:
+      verify: {hmac: {header: X-LD-Signature}}
+      secret: Secret of the webhook
+      id: {body: _id}
+      topic: {body: kind}

@@ -31,6 +31,14 @@
    "version": "3.0.2"
   }
  ],
+ "better-stack": [
+  {
+   "date": "2026-12-23",
+   "sha256": "4ce246e66b38a99af6d26a012d61602ba6bdc76f018d0e7d39e4bbbe67667a71",
+   "url": "https://betterstack.com/openapi/latest/incidents.json",
+   "version": "3.1.30"
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
@@ -271,6 +279,14 @@
    "version": "0.0.1"
   }
  ],
+ "hetzner-cloud": [
+  {
+   "date": "2026-12-23",
+   "sha256": "e0d3fd939e2594d3f68a599f9f8776eea873a9b16e591e19e58ed07c132a83e4",
+   "url": "https://docs.hetzner.cloud/cloud.spec.json",
+   "version": "1.0.0"
+  }
+ ],
  "hubspot": [
   {
    "date": "2026-12-23",
@@ -333,6 +349,14 @@
    "version": "2026-10-15"
   }
  ],
+ "launchdarkly": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b6253725427eadc519c7d45a8fbdf031f52fcd6507674081c76aed92acb78f87",
+   "url": "https://app.launchdarkly.com/api/v2/openapi.json",
+   "version": "2.0"
+  }
+ ],
  "line": [
   {
    "date": "2026-12-23",
@@ -347,6 +371,14 @@
    "sha256": "c9392e267aef8f743afbbcf6113001612f877e436b7917149c9381c61cba481c",
    "url": "https://raw.githubusercontent.com/linear/linear/aacef3137086c3c57fd854227919e997e58f62dc/packages/sdk/src/schema.graphql",
    "version": "GraphQL"
+  }
+ ],
+ "linode": [
+  {
+   "date": "2026-12-23",
+   "sha256": "77ffaa0c472848f103b401623b20298907970b21592182fc9a71b836d6332ca4",
+   "url": "https://raw.githubusercontent.com/linode/linode-api-openapi/b3f41f52cbaefa59d7b0140373b08d3a1de1a323/openapi.json",
+   "version": "4.229.1"
   }
  ],
  "mailchimp": [
@@ -403,6 +435,14 @@
    "sha256": "e6fd2d3d972dadb7481a3fce480264c1b7d5dd7fae40eecb1260c6c31b542794",
    "url": "https://api.monday.com/v2/get_schema?format=sdl&version=2026-10",
    "version": "GraphQL"
+  }
+ ],
+ "netbox": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5152f38721ec4b8b5e24dccb48aff34509ded5ef9e4a753f5e142933bfad524b",
+   "url": "https://demo.netbox.dev/api/schema/?format=json",
+   "version": "4.7.8 (4.7)"
   }
  ],
  "netlify": [
@@ -551,6 +591,14 @@
    "version": "2.0"
   }
  ],
+ "statuspage": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c1108f5c766dd77299f4917f49924d50985f07745ce51cd20068d405b08d08b6",
+   "url": "https://developer.statuspage.io/",
+   "version": "1.0.0"
+  }
+ ],
  "stripe": [
   {
    "date": "2026-12-23",
@@ -589,6 +637,14 @@
    "sha256": "9f153be487e0b728667cc8a80a1efda320be91f38c5872e1ff36a8e0ca1c451d",
    "url": "https://www.typeform.com/developers/openapi.json",
    "version": "3.26.20"
+  }
+ ],
+ "uptimerobot": [
+  {
+   "date": "2026-12-23",
+   "sha256": "216ddf0e436f0b8a5507e3cc163a618088fff70f77343b3f8134ee6156d41cda",
+   "url": "https://cdn.uptimerobot.com/api/openapi.yaml",
+   "version": "3.0"
   }
  ],
  "vercel": [

@@ -1,0 +1,158 @@
+[
+  {
+    "operation": "incident.create",
+    "fields": {
+      "page_id": {"type": "str", "value": "page_id é&1"},
+      "incident_name": {"type": "str", "value": "incident_name é&1"},
+      "incident_status": {"type": "str", "value": "investigating"},
+      "incident_impact_override": {"type": "str", "value": "none"},
+      "incident_body": {"type": "str", "value": "incident_body é&1"},
+      "incident_components": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "incident_component_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "incident_deliver_notifications": {"type": "bool", "value": "true"},
+      "incident_scheduled_for": {"type": "str", "value": "incident_scheduled_for é&1"},
+      "incident_scheduled_until": {"type": "str", "value": "incident_scheduled_until é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents",
+    "query": [],
+    "body": {
+      "incident": {
+        "name": "incident_name é&1",
+        "status": "investigating",
+        "impact_override": "none",
+        "body": "incident_body é&1",
+        "components": {"a": ["é", 1]},
+        "component_ids": ["é", {"a": 1}],
+        "deliver_notifications": true,
+        "scheduled_for": "incident_scheduled_for é&1",
+        "scheduled_until": "incident_scheduled_until é&1"
+      }
+    }
+  },
+  {
+    "operation": "incident.update",
+    "fields": {
+      "page_id": {"type": "str", "value": "page_id é&1"},
+      "incident_id": {"type": "str", "value": "incident_id é&1"},
+      "incident_status": {"type": "str", "value": "investigating"},
+      "incident_body": {"type": "str", "value": "incident_body é&1"},
+      "incident_name": {"type": "str", "value": "incident_name é&1"},
+      "incident_impact_override": {"type": "str", "value": "none"},
+      "incident_components": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "incident_deliver_notifications": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents/incident_id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "incident": {
+        "status": "investigating",
+        "body": "incident_body é&1",
+        "name": "incident_name é&1",
+        "impact_override": "none",
+        "components": {"a": ["é", 1]},
+        "deliver_notifications": true
+      }
+    }
+  },
+  {
+    "operation": "incident.get",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}, "incident_id": {"type": "str", "value": "incident_id é&1"}},
+    "method": "GET",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents/incident_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "incident.list",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}, "q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents",
+    "query": [["q", "q é&1"], ["limit", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "incident.unresolved",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}},
+    "method": "GET",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents/unresolved",
+    "query": [["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "incident.delete",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}, "incident_id": {"type": "str", "value": "incident_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1/pages/page_id%20%C3%A9%261/incidents/incident_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "component.list",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}},
+    "method": "GET",
+    "path": "/v1/pages/page_id%20%C3%A9%261/components",
+    "query": [["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "component.create",
+    "fields": {
+      "page_id": {"type": "str", "value": "page_id é&1"},
+      "component_name": {"type": "str", "value": "component_name é&1"},
+      "component_description": {"type": "str", "value": "component_description é&1"},
+      "component_status": {"type": "str", "value": "operational"},
+      "component_group_id": {"type": "str", "value": "component_group_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/pages/page_id%20%C3%A9%261/components",
+    "query": [],
+    "body": {
+      "component": {
+        "name": "component_name é&1",
+        "description": "component_description é&1",
+        "status": "operational",
+        "group_id": "component_group_id é&1"
+      }
+    }
+  },
+  {
+    "operation": "component.update",
+    "fields": {
+      "page_id": {"type": "str", "value": "page_id é&1"},
+      "component_id": {"type": "str", "value": "component_id é&1"},
+      "component_status": {"type": "str", "value": "operational"},
+      "component_name": {"type": "str", "value": "component_name é&1"},
+      "component_description": {"type": "str", "value": "component_description é&1"}
+    },
+    "method": "PATCH",
+    "path": "/v1/pages/page_id%20%C3%A9%261/components/component_id%20%C3%A9%261",
+    "query": [],
+    "body": {"component": {"status": "operational", "name": "component_name é&1", "description": "component_description é&1"}}
+  },
+  {
+    "operation": "subscriber.create",
+    "fields": {
+      "page_id": {"type": "str", "value": "page_id é&1"},
+      "subscriber_email": {"type": "str", "value": "subscriber_email é&1"},
+      "subscriber_phone_number": {"type": "str", "value": "subscriber_phone_number é&1"},
+      "subscriber_phone_country": {"type": "str", "value": "subscriber_phone_country é&1"},
+      "subscriber_skip_confirmation_notification": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/pages/page_id%20%C3%A9%261/subscribers",
+    "query": [],
+    "body": {
+      "subscriber": {
+        "email": "subscriber_email é&1",
+        "phone_number": "subscriber_phone_number é&1",
+        "phone_country": "subscriber_phone_country é&1",
+        "skip_confirmation_notification": true
+      }
+    }
+  },
+  {
+    "operation": "subscriber.delete",
+    "fields": {"page_id": {"type": "str", "value": "page_id é&1"}, "subscriber_id": {"type": "str", "value": "subscriber_id é&1"}},
+    "method": "DELETE",
+    "path": "/v1/pages/page_id%20%C3%A9%261/subscribers/subscriber_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "page.list", "fields": {}, "method": "GET", "path": "/v1/pages", "query": []}
+]

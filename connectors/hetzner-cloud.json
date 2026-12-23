@@ -1,0 +1,190 @@
+{
+  "format": 1,
+  "id": "hetzner-cloud",
+  "name": "Hetzner Cloud",
+  "info": "Works with the servers and the DNS zones of Hetzner Cloud.\n\nAn API token is for one project. It needs the permission `Read & Write` for a change.",
+  "hosts": ["api.hetzner.cloud"],
+  "baseUrl": "https://api.hetzner.cloud/v1",
+  "color": "#f3b5bb",
+  "icon": "cog.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "error.message"},
+  "source": [
+    {
+      "url": "https://docs.hetzner.cloud/cloud.spec.json",
+      "license": "Hetzner terms and conditions, https://www.hetzner.com/legal/terms-and-conditions/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "server.list",
+      "name": "List the servers",
+      "method": "GET",
+      "path": "/servers",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "label_selector", "label": "Labels", "in": "query", "placeholder": "env=prod"}
+      ],
+      "result": "servers",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "server.get",
+      "name": "Get a server",
+      "method": "GET",
+      "path": "/servers/{id}",
+      "fields": [{"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true}],
+      "result": "server"
+    },
+    {
+      "id": "server.create",
+      "name": "Create a server",
+      "method": "POST",
+      "path": "/servers",
+      "info": "Without an SSH key, `payload.root_password` is the password of the server.",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "web-1"},
+        {"name": "server_type", "label": "Type", "in": "body", "required": true, "placeholder": "cx23"},
+        {"name": "image", "label": "Image", "in": "body", "required": true, "placeholder": "ubuntu-24.04"},
+        {"name": "location", "label": "Location", "in": "body", "placeholder": "nbg1"},
+        {"name": "ssh_keys", "label": "SSH keys", "in": "body", "type": "json", "placeholder": "[\"my-key\"]"},
+        {"name": "user_data", "label": "Cloud-init", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "{\"env\":\"prod\"}"}
+      ]
+    },
+    {
+      "id": "server.update",
+      "name": "Change the name or the labels of a server",
+      "method": "PUT",
+      "path": "/servers/{id}",
+      "fields": [
+        {"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "{\"env\":\"prod\"}"}
+      ],
+      "result": "server"
+    },
+    {
+      "id": "server.delete",
+      "name": "Delete a server",
+      "method": "DELETE",
+      "path": "/servers/{id}",
+      "fields": [{"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true}],
+      "result": "action"
+    },
+    {
+      "id": "server.start",
+      "name": "Start a server",
+      "method": "POST",
+      "path": "/servers/{id}/actions/poweron",
+      "fields": [{"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true}],
+      "result": "action"
+    },
+    {
+      "id": "server.shutdown",
+      "name": "Shut down a server",
+      "method": "POST",
+      "path": "/servers/{id}/actions/shutdown",
+      "fields": [{"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true}],
+      "result": "action"
+    },
+    {
+      "id": "server.reboot",
+      "name": "Restart a server",
+      "method": "POST",
+      "path": "/servers/{id}/actions/reboot",
+      "fields": [{"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true}],
+      "result": "action"
+    },
+    {
+      "id": "server.image",
+      "name": "Make a snapshot of a server",
+      "method": "POST",
+      "path": "/servers/{id}/actions/create_image",
+      "fields": [
+        {"name": "id", "label": "Server id", "in": "path", "type": "number", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "type", "label": "Type", "in": "body", "options": ["snapshot", "backup"]},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "{\"env\":\"prod\"}"}
+      ]
+    },
+    {
+      "id": "action.get",
+      "name": "Get the state of an action",
+      "method": "GET",
+      "path": "/actions/{id}",
+      "fields": [{"name": "id", "label": "Action id", "in": "path", "type": "number", "required": true}],
+      "result": "action"
+    },
+    {
+      "id": "image.list",
+      "name": "List the images",
+      "method": "GET",
+      "path": "/images",
+      "fields": [{"name": "type", "label": "Type", "in": "query", "placeholder": "snapshot"}, {"name": "name", "label": "Name", "in": "query"}],
+      "result": "images",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "zone.list",
+      "name": "List the DNS zones",
+      "method": "GET",
+      "path": "/zones",
+      "fields": [{"name": "name", "label": "Name", "in": "query", "placeholder": "example.com"}],
+      "result": "zones",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "record.list",
+      "name": "List the DNS records",
+      "method": "GET",
+      "path": "/zones/{zone}/rrsets",
+      "fields": [
+        {"name": "zone", "label": "Zone", "in": "path", "required": true, "placeholder": "example.com"},
+        {"name": "name", "label": "Name", "in": "query", "placeholder": "www"},
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "A"}
+      ],
+      "result": "rrsets",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "record.create",
+      "name": "Create a DNS record",
+      "method": "POST",
+      "path": "/zones/{zone}/rrsets",
+      "fields": [
+        {"name": "zone", "label": "Zone", "in": "path", "required": true, "placeholder": "example.com"},
+        {"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "www"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["A", "AAAA", "CAA", "CNAME", "DS", "HINFO", "HTTPS", "MX", "NS", "PTR", "RP", "SOA", "SRV", "SVCB", "TLSA", "TXT"]
+        },
+        {"name": "records", "label": "Values", "in": "body", "type": "json", "required": true, "placeholder": "[{\"value\":\"192.0.2.1\"}]"},
+        {"name": "ttl", "label": "Seconds in the cache", "in": "body", "type": "number"}
+      ],
+      "result": "rrset"
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a DNS record",
+      "method": "DELETE",
+      "path": "/zones/{zone}/rrsets/{name}/{type}",
+      "fields": [
+        {"name": "zone", "label": "Zone", "in": "path", "required": true, "placeholder": "example.com"},
+        {"name": "name", "label": "Name", "in": "path", "required": true, "placeholder": "www"},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "path",
+          "required": true,
+          "options": ["A", "AAAA", "CAA", "CNAME", "DS", "HINFO", "HTTPS", "MX", "NS", "PTR", "RP", "SOA", "SRV", "SVCB", "TLSA", "TXT"],
+          "placeholder": "A"
+        }
+      ],
+      "result": "action"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "id": "launchdarkly",
+  "name": "LaunchDarkly",
+  "info": "Works with the feature flags of LaunchDarkly.\n\nSelect the address of your account. An access token with the role Reader can only read.",
+  "hosts": ["{host}"],
+  "baseUrl": "https://{host}/api/v2",
+  "settings": [
+    {
+      "name": "host",
+      "label": "Host",
+      "options": ["app.launchdarkly.com", "app.eu.launchdarkly.com", "app.launchdarkly.us"],
+      "default": "app.launchdarkly.com"
+    }
+  ],
+  "color": "#c9b8e8",
+  "icon": "switch.svg",
+  "logins": [{"type": "header", "label": "Access token", "values": {"Authorization": "{token}"}}],
+  "errors": {"message": "message"},
+  "source": [{"url": "https://app.launchdarkly.com/api/v2/openapi.json", "license": "Apache-2.0"}],
+  "operations": [
+    {
+      "id": "flag.list",
+      "name": "List the flags",
+      "method": "GET",
+      "path": "/flags/{project}",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "env", "label": "Environment key", "in": "query", "placeholder": "production"},
+        {"name": "tag", "label": "Tag", "in": "query"},
+        {"name": "filter", "label": "Filter", "in": "query", "placeholder": "state:live"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-creationDate"},
+        {"name": "archived", "label": "Archived flags", "in": "query", "type": "boolean"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 20}
+    },
+    {
+      "id": "flag.get",
+      "name": "Get a flag",
+      "method": "GET",
+      "path": "/flags/{project}/{flag}",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "flag", "label": "Flag key", "in": "path", "required": true},
+        {"name": "env", "label": "Environment key", "in": "query", "placeholder": "production"}
+      ]
+    },
+    {
+      "id": "flag.create",
+      "name": "Create a flag",
+      "method": "POST",
+      "path": "/flags/{project}",
+      "info": "Without variations, the flag is `true` or `false`.",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "key", "label": "Flag key", "in": "body", "required": true, "placeholder": "new-page"},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"},
+        {"name": "temporary", "label": "Temporary flag", "in": "body", "type": "boolean"},
+        {"name": "variations", "label": "Variations", "in": "body", "type": "json", "placeholder": "[{\"value\":\"a\"},{\"value\":\"b\"}]"},
+        {"name": "isFlagOn", "label": "True", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "flag.update",
+      "name": "Change a flag",
+      "method": "PATCH",
+      "path": "/flags/{project}/{flag}",
+      "info": "The changes are a JSON Patch (RFC 6902). The example puts the flag on in the environment `production`.",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "flag", "label": "Flag key", "in": "path", "required": true},
+        {
+          "name": "patch",
+          "label": "Changes",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"op\":\"replace\",\"path\":\"/environments/production/on\",\"value\":true}]"
+        },
+        {"name": "comment", "label": "Comment", "in": "body"}
+      ]
+    },
+    {
+      "id": "flag.delete",
+      "name": "Delete a flag",
+      "method": "DELETE",
+      "path": "/flags/{project}/{flag}",
+      "info": "This deletes the flag in all the environments.",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "flag", "label": "Flag key", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "flag.statuses",
+      "name": "List the status of the flags",
+      "method": "GET",
+      "path": "/flag-statuses/{project}/{environment}",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "environment", "label": "Environment key", "in": "path", "required": true}
+      ],
+      "result": "items"
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [{"name": "filter", "label": "Filter", "in": "query", "placeholder": "query:web"}],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 20}
+    },
+    {
+      "id": "environment.list",
+      "name": "List the environments",
+      "method": "GET",
+      "path": "/projects/{project}/environments",
+      "fields": [{"name": "project", "label": "Project key", "in": "path", "required": true}],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 20}
+    },
+    {
+      "id": "segment.list",
+      "name": "List the segments",
+      "method": "GET",
+      "path": "/segments/{project}/{environment}",
+      "fields": [
+        {"name": "project", "label": "Project key", "in": "path", "required": true},
+        {"name": "environment", "label": "Environment key", "in": "path", "required": true}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 20}
+    },
+    {
+      "id": "member.list",
+      "name": "List the members",
+      "method": "GET",
+      "path": "/members",
+      "fields": [{"name": "filter", "label": "Filter", "in": "query", "placeholder": "query:ann"}],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 20}
+    }
+  ],
+  "triggers": [
+    {
+      "id": "change.event",
+      "name": "Change in LaunchDarkly",
+      "info": "Make a webhook in the integrations of LaunchDarkly, with the address of this node and the option to sign it. Copy its secret here.",
+      "fields": [],
+      "webhook": {
+        "verify": {"hmac": {"header": "X-LD-Signature"}},
+        "secret": "Secret of the webhook",
+        "id": {"body": "_id"},
+        "topic": {"body": "kind"}
+      }
+    }
+  ]
+}

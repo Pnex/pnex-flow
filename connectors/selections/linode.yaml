@@ -1,0 +1,64 @@
+id: linode
+name: Linode
+info: |-
+  Works with the servers, the domains and the volumes of Linode (Akamai).
+
+  Use a personal access token with the scopes of the Operations. A list gives one page.
+spec: {url: "https://raw.githubusercontent.com/linode/linode-api-openapi/b3f41f52cbaefa59d7b0140373b08d3a1de1a323/openapi.json", license: Apache-2.0}
+hosts: [api.linode.com]
+baseUrl: https://api.linode.com/v4
+color: "#c8e6c0"
+icon: cog.svg
+logins:
+  - {type: bearer, label: Personal access token}
+errors: {message: errors.0.reason}
+operations:
+  - instance.list: GET /{apiVersion}/linode/instances
+    name: List the servers
+    fields: {page: Page, page_size: Number of elements (500)}
+    result: data
+  - instance.get: GET /{apiVersion}/linode/instances/{linodeId}
+    name: Get a server
+    fields: {linodeId: &l {label: Server id, name: instance}}
+  - instance.create: POST /{apiVersion}/linode/instances
+    name: Create a server
+    fields: {region: Region (us-east), type: Type (g6-nanode-1), label: Name, image: Image (linode/debian12), root_pass: Root password, authorized_keys: 'SSH keys (["ssh-ed25519 AAAA"])', tags: 'Tags (["web"])', booted: Start it}
+  - instance.delete: DELETE /{apiVersion}/linode/instances/{linodeId}
+    name: Delete a server
+    fields: {linodeId: *l}
+  - instance.boot: POST /{apiVersion}/linode/instances/{linodeId}/boot
+    name: Start a server
+    fields: {linodeId: *l}
+  - instance.reboot: POST /{apiVersion}/linode/instances/{linodeId}/reboot
+    name: Restart a server
+    fields: {linodeId: *l}
+  - instance.shutdown: POST /{apiVersion}/linode/instances/{linodeId}/shutdown
+    name: Stop a server
+    fields: {linodeId: *l}
+  - domain.list: GET /{apiVersion}/domains
+    name: List the domains
+    fields: {page: Page, page_size: Number of elements (500)}
+    result: data
+  - record.list: GET /{apiVersion}/domains/{domainId}/records
+    name: List the records of a domain
+    fields: {domainId: &d {label: Domain id, name: domain}, page: Page, page_size: Number of elements (500)}
+    result: data
+  - record.create: POST /{apiVersion}/domains/{domainId}/records
+    name: Create a record
+    fields: {domainId: *d, type: Type, name: Name (www), target: Target (192.0.2.10), ttl_sec: Seconds in the cache, priority: Priority}
+  - record.update: PUT /{apiVersion}/domains/{domainId}/records/{recordId}
+    name: Update a record
+    fields: {domainId: *d, recordId: &r {label: Record id, name: record}, name: Name (www), target: Target (192.0.2.10), ttl_sec: Seconds in the cache, priority: Priority}
+  - record.delete: DELETE /{apiVersion}/domains/{domainId}/records/{recordId}
+    name: Delete a record
+    fields: {domainId: *d, recordId: *r}
+  - volume.list: GET /{apiVersion}/volumes
+    name: List the volumes
+    fields: {page: Page, page_size: Number of elements (500)}
+    result: data
+  - type.list: GET /{apiVersion}/linode/types
+    name: List the types of server
+    result: data
+  - region.list: GET /{apiVersion}/regions
+    name: List the regions
+    result: data

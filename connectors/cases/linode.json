@@ -1,0 +1,133 @@
+[
+  {
+    "operation": "instance.list",
+    "fields": {"page": {"type": "num", "value": "7"}, "page_size": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/linode/instances",
+    "query": [["page", "7"], ["page_size", "7"]]
+  },
+  {
+    "operation": "instance.get",
+    "fields": {"instance": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/linode/instances/7",
+    "query": []
+  },
+  {
+    "operation": "instance.create",
+    "fields": {
+      "region": {"type": "str", "value": "region é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "label": {"type": "str", "value": "label é&1"},
+      "image": {"type": "str", "value": "image é&1"},
+      "root_pass": {"type": "str", "value": "root_pass é&1"},
+      "authorized_keys": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "booted": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v4/linode/instances",
+    "query": [],
+    "body": {
+      "region": "region é&1",
+      "type": "type é&1",
+      "label": "label é&1",
+      "image": "image é&1",
+      "root_pass": "root_pass é&1",
+      "authorized_keys": ["é", {"a": 1}],
+      "tags": ["é", {"a": 1}],
+      "booted": true
+    }
+  },
+  {
+    "operation": "instance.delete",
+    "fields": {"instance": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v4/linode/instances/7",
+    "query": []
+  },
+  {
+    "operation": "instance.boot",
+    "fields": {"instance": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v4/linode/instances/7/boot",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "instance.reboot",
+    "fields": {"instance": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v4/linode/instances/7/reboot",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "instance.shutdown",
+    "fields": {"instance": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v4/linode/instances/7/shutdown",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "domain.list",
+    "fields": {"page": {"type": "num", "value": "7"}, "page_size": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/domains",
+    "query": [["page", "7"], ["page_size", "7"]]
+  },
+  {
+    "operation": "record.list",
+    "fields": {"domain": {"type": "num", "value": "7"}, "page": {"type": "num", "value": "7"}, "page_size": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/domains/7/records",
+    "query": [["page", "7"], ["page_size", "7"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "domain": {"type": "num", "value": "7"},
+      "type": {"type": "str", "value": "A"},
+      "name": {"type": "str", "value": "name é&1"},
+      "target": {"type": "str", "value": "target é&1"},
+      "ttl_sec": {"type": "num", "value": "7"},
+      "priority": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v4/domains/7/records",
+    "query": [],
+    "body": {"type": "A", "name": "name é&1", "target": "target é&1", "ttl_sec": 7, "priority": 7}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "domain": {"type": "num", "value": "7"},
+      "record": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "target": {"type": "str", "value": "target é&1"},
+      "ttl_sec": {"type": "num", "value": "7"},
+      "priority": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/v4/domains/7/records/7",
+    "query": [],
+    "body": {"name": "name é&1", "target": "target é&1", "ttl_sec": 7, "priority": 7}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"domain": {"type": "num", "value": "7"}, "record": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v4/domains/7/records/7",
+    "query": []
+  },
+  {
+    "operation": "volume.list",
+    "fields": {"page": {"type": "num", "value": "7"}, "page_size": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v4/volumes",
+    "query": [["page", "7"], ["page_size", "7"]]
+  },
+  {"operation": "type.list", "fields": {}, "method": "GET", "path": "/v4/linode/types", "query": []},
+  {"operation": "region.list", "fields": {}, "method": "GET", "path": "/v4/regions", "query": []}
+]

@@ -1,0 +1,78 @@
+id: better-stack
+name: Better Stack
+info: |-
+  Works with the monitors, the incidents and the status pages of Better Stack (Uptime).
+
+  Use a team API token for the incidents. A global token also needs the id of the team.
+spec: {url: "https://betterstack.com/openapi/latest/incidents.json", license: "Better Stack terms, https://betterstack.com/terms"}
+hosts: [uptime.betterstack.com]
+baseUrl: https://uptime.betterstack.com/api
+color: "#b9bdf5"
+icon: status.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: errors}
+pagination: {next: {url: pagination.next}, sizeParam: per_page, maxSize: 250}
+operations:
+  - monitor.list: GET /api/v6/monitors
+    name: List the monitors
+    fields: {status: State, url: Address, pronounceable_name: Name, team_id: &t Team id (t123)}
+    list: data
+  - monitor.get: GET /api/v6/monitors/{id}
+    name: Get a monitor
+    fields: {id: Monitor id, team_id: *t}
+    result: data
+  - monitor.create: POST /api/v6/monitors
+    name: Create a monitor
+    fields: &m {url: Address*, monitor_type: Type, pronounceable_name: Name, check_frequency: Seconds between two checks, required_keyword: Text to find, paused: Paused, email: Send an email}
+    result: data
+  - monitor.update: PATCH /api/v6/monitors/{id}
+    name: Update a monitor
+    fields: {id: Monitor id, url: Address, pronounceable_name: Name, check_frequency: Seconds between two checks, required_keyword: Text to find, paused: Paused}
+    result: data
+  - monitor.delete: DELETE /api/v6/monitors/{id}
+    name: Delete a monitor
+    fields: {id: Monitor id}
+  - monitor.availability: GET /api/v6/monitors/{id}/sla
+    name: Get the availability of a monitor
+    fields: {id: Monitor id, from: From (2026-01-01), to: To (2026-01-31)}
+    result: data.attributes
+  - incident.list: GET /api/v8/incidents
+    name: List the incidents
+    fields: {from: From (2026-01-01), to: To (2026-01-31), monitor_id: Monitor id, resolved: Resolved, team_id: *t}
+    list: data
+    pagination: {next: {url: pagination.next}, sizeParam: per_page, maxSize: 50}
+  - incident.get: GET /api/v8/incidents/{id}
+    name: Get an incident
+    fields: {id: Incident id}
+    result: data
+  - incident.create: POST /api/v8/incidents
+    name: Create an incident
+    fields: {summary: Summary, description: Text, requester_email: Email of the author, name: Name, call: Call by phone, sms: Send an SMS, email: Send an email, push: Send a notification, team_id: "Team id @query (t123)"}
+    result: data
+  - incident.acknowledge: POST /api/v8/incidents/{id}/acknowledge
+    name: Acknowledge an incident
+    fields: {id: Incident id, acknowledged_by: Name or email}
+    result: data
+  - incident.resolve: POST /api/v8/incidents/{id}/resolve
+    name: Resolve an incident
+    fields: {id: Incident id, resolved_by: Name or email}
+    result: data
+  - incident.comment: POST /api/v8/incidents/{incident_id}/comments
+    name: Add a comment to an incident
+    fields: {incident_id: Incident id, content: Text, user_email: Email of the author}
+    result: data
+  - heartbeat.list: GET /api/v5/heartbeats
+    name: List the heartbeats
+    list: data
+  - heartbeat.create: POST /api/v5/heartbeats
+    name: Create a heartbeat
+    fields: {name: Name, period: Seconds between two signals, grace: Extra seconds before the alert}
+    result: data
+  - page.list: GET /api/v8/status-pages
+    name: List the status pages
+    list: data
+  - report.create: POST /api/v4/status-pages/{status_page_id}/status-reports
+    name: Create a report on a status page
+    fields: {status_page_id: Status page id, title: Title, message: Text, report_type: Type, affected_resources: 'Resources ([{"status_page_resource_id":"12","status":"downtime"}])', starts_at: "Start (2026-01-31T14:00:00Z)", ends_at: "End (2026-01-31T15:00:00Z)"}
+    result: data

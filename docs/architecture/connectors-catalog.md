@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-78 services, 707 Operations.
+86 services, 812 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -27,9 +27,11 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Algolia | `algolia` | key | `record.search`, `record.browse`, `record.add`, `record.put`, `record.update`, `record.get`, `record.delete`, `index.list` | - | specification, 2026-12-23 |
 | Asana | `asana` | token | `task.create`, `task.get`, `task.update`, `task.delete`, `task.comment`, `task.subtask`, `project.tasks`, `project.sections`, `section.add_task`, `project.list`, `workspace.list` | - | specification, 2026-12-23 |
 | Baserow | `baserow` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `field.list` | - | specification, 2026-12-23 |
+| Better Stack | `better-stack` | token | `monitor.list`, `monitor.get`, `monitor.create`, `monitor.update`, `monitor.delete`, `monitor.availability`, `incident.list`, `incident.get`, `incident.create`, `incident.acknowledge`, `incident.resolve`, `incident.comment`, `heartbeat.list`, `heartbeat.create`, `page.list`, `report.create` | - | specification, 2026-12-23 |
 | Bitbucket | `bitbucket` | user and password, token | `repository.list`, `repository.get`, `pull_request.create`, `pull_request.get`, `pull_request.list`, `pull_request.merge`, `comment.create`, `comment.list`, `pipeline.run`, `pipeline.get` | `repository.event` | specification, 2026-12-23 |
 | Box | `box` | OAuth2 | `folder.items`, `folder.create`, `folder.delete`, `file.get`, `file.download`, `file.update`, `file.copy`, `file.delete`, `content.search`, `user.me` | - | specification, 2026-12-23 |
 | Brevo | `brevo` | key | `email.send`, `email.events`, `contact.create`, `contact.get`, `contact.update`, `contact.delete`, `contact.list`, `list.list`, `list.add`, `list.remove`, `sms.send` | - | specification, 2026-12-23 |
+| Buildkite | `buildkite` | token | `build.create`, `build.get`, `build.list`, `build.list_all`, `build.cancel`, `build.rebuild`, `pipeline.list`, `pipeline.get`, `artifact.list`, `annotation.create`, `agent.list` | - | documentation |
 | Calendly | `calendly` | token | `user.me`, `event.list`, `event.get`, `event.invitees`, `event.cancel`, `event_type.list`, `link.create` | - | specification, 2026-12-23 |
 | CircleCI | `circleci` | key | `pipeline.run`, `pipeline.get`, `pipeline.list`, `pipeline.workflows`, `workflow.get`, `workflow.jobs`, `workflow.cancel`, `workflow.rerun` | - | specification, 2026-12-23 |
 | ClickUp | `clickup` | key | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `comment.create`, `comment.list`, `workspace.list`, `space.list`, `folder.list`, `list.in_folder`, `list.in_space` | - | specification, 2026-12-23 |
@@ -59,13 +61,16 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Google Tasks | `google-tasks` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `list.list`, `list.create` | - | specification, 2026-12-23 |
 | Gotify | `gotify` | key | `message.send`, `message.list`, `message.delete`, `application.list` | - | specification, 2026-12-23 |
 | Grafana | `grafana` | token | `annotation.create`, `annotation.list`, `annotation.update`, `annotation.delete`, `dashboard.search`, `dashboard.get`, `dashboard.save`, `dashboard.delete`, `datasource.list`, `folder.list` | - | specification, 2026-12-23 |
+| Hetzner Cloud | `hetzner-cloud` | token | `server.list`, `server.get`, `server.create`, `server.update`, `server.delete`, `server.start`, `server.shutdown`, `server.reboot`, `server.image`, `action.get`, `image.list`, `zone.list`, `record.list`, `record.create`, `record.delete` | - | specification, 2026-12-23 |
 | Home Assistant | `home-assistant` | token | `action.call`, `action.ask`, `state.get`, `state.list`, `state.set`, `event.fire`, `template.render`, `history.get`, `calendar.events`, `camera.image`, `config.get` | - | documentation |
 | HubSpot | `hubspot` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `company.create`, `company.get`, `company.update`, `company.search`, `deal.create`, `deal.get`, `deal.update`, `deal.search`, `ticket.create`, `ticket.get`, `ticket.update`, `ticket.search`, `contact.delete`, `note.create`, `association.create` | - | specification, 2026-12-23 |
 | Intercom | `intercom` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `contact.note`, `contact.tag`, `conversation.get`, `conversation.search`, `conversation.reply`, `conversation.close`, `ticket.create`, `tag.list`, `admin.list` | - | specification, 2026-12-23 |
 | Jira | `jira` | user and password | `issue.create`, `issue.get`, `issue.update`, `issue.delete`, `issue.search`, `issue.assign`, `transition.list`, `issue.transition`, `comment.create`, `comment.list`, `attachment.add`, `project.list`, `user.search` | - | specification, 2026-12-23 |
 | Klaviyo | `klaviyo` | key | `profile.create`, `profile.get`, `profile.update`, `profile.list`, `event.create`, `event.list`, `list.list`, `list.add` | - | specification, 2026-12-23 |
+| LaunchDarkly | `launchdarkly` | key | `flag.list`, `flag.get`, `flag.create`, `flag.update`, `flag.delete`, `flag.statuses`, `project.list`, `environment.list`, `segment.list`, `member.list` | `change.event` | specification, 2026-12-23 |
 | LINE | `line` | token | `message.push`, `message.reply`, `message.multicast`, `message.broadcast`, `profile.get`, `quota.get` | - | specification, 2026-12-23 |
 | Linear | `linear` | key | `issue.create`, `issue.get`, `issue.update`, `issue.archive`, `issue.list`, `issue.search`, `comment.create`, `team.list`, `state.list`, `project.list`, `user.list` | - | specification, 2026-12-23 |
+| Linode | `linode` | token | `instance.list`, `instance.get`, `instance.create`, `instance.delete`, `instance.boot`, `instance.reboot`, `instance.shutdown`, `domain.list`, `record.list`, `record.create`, `record.update`, `record.delete`, `volume.list`, `type.list`, `region.list` | - | specification, 2026-12-23 |
 | Mailchimp | `mailchimp` | token | `member.add`, `member.put`, `member.get`, `member.archive`, `member.list`, `member.tags`, `audience.list`, `campaign.create`, `campaign.content`, `campaign.send`, `campaign.list` | - | specification, 2026-12-23 |
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
 | Microsoft Excel | `microsoft-excel` | OAuth2 | `sheet.list`, `sheet.create`, `sheet.delete`, `range.get`, `range.used`, `range.clear`, `table.list`, `table.create`, `column.list`, `row.list`, `row.add` | - | specification, 2026-12-23 |
@@ -73,6 +78,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Microsoft Teams | `microsoft-teams` | OAuth2 | `message.send`, `message.reply`, `message.list`, `chat.send`, `chat.messages`, `chat.list`, `team.list`, `channel.list` | - | specification, 2026-12-23 |
 | Microsoft To Do | `microsoft-todo` | OAuth2 | `task.create`, `task.update`, `task.get`, `task.list`, `task.delete`, `list.list`, `list.create` | - | specification, 2026-12-23 |
 | monday.com | `monday` | key | `item.create`, `item.get`, `item.update`, `item.move`, `item.archive`, `item.delete`, `subitem.create`, `update.create`, `board.items`, `board.get`, `board.list` | - | specification, 2026-12-23 |
+| NetBox | `netbox` | token, key | `device.list`, `device.get`, `device.create`, `device.update`, `device.delete`, `site.list`, `address.list`, `address.create`, `address.update`, `address.delete`, `prefix.list`, `prefix.free`, `vlan.list`, `machine.list`, `machine.create` | - | specification, 2026-12-23 |
 | Netlify | `netlify` | token | `site.list`, `site.get`, `deploy.list`, `deploy.get`, `form.list`, `submission.list` | - | specification, 2026-12-23 |
 | NocoDB | `nocodb` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `record.count`, `table.list` | - | specification, 2026-12-23 |
 | ntfy | `ntfy` | token | `message.send` | - | documentation |
@@ -90,12 +96,14 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Shopify | `shopify` | OAuth2 client, key | `product.list`, `product.get`, `product.create`, `product.update`, `order.list`, `order.get`, `order.update`, `customer.list`, `customer.create`, `customer.update`, `location.list` | - | specification, 2026-12-23 |
 | Spotify | `spotify` | OAuth2 | `player.get`, `player.play`, `player.pause`, `player.next`, `player.queue`, `player.devices`, `catalog.search`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create` | - | specification, 2026-12-23 |
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |
+| Statuspage | `statuspage` | key | `incident.create`, `incident.update`, `incident.get`, `incident.list`, `incident.unresolved`, `incident.delete`, `component.list`, `component.create`, `component.update`, `subscriber.create`, `subscriber.delete`, `page.list` | - | specification, 2026-12-23 |
 | Stripe | `stripe` | token | `customer.create`, `customer.get`, `customer.update`, `customer.list`, `payment.create`, `payment.list`, `payment_link.create`, `refund.create`, `product.create`, `product.list`, `price.list`, `invoice_item.create`, `invoice.create`, `invoice.finalize`, `invoice.send`, `invoice.list`, `subscription.create`, `subscription.cancel`, `subscription.list`, `event.list`, `balance.get` | - | specification, 2026-12-23 |
 | Supabase | `supabase` | key | `row.list`, `row.create`, `row.upsert`, `row.update`, `row.delete`, `function.call`, `file.upload`, `file.download`, `file.list`, `file.delete` | - | documentation |
 | Todoist | `todoist` | token | `task.create`, `task.quick_add`, `task.get`, `task.update`, `task.close`, `task.reopen`, `task.delete`, `task.list`, `task.filter`, `project.list`, `project.create`, `comment.create` | - | specification, 2026-12-23 |
 | Trello | `trello` | key | `card.create`, `card.get`, `card.update`, `card.delete`, `card.comment`, `card.attach`, `board.list`, `board.lists`, `board.cards`, `list.create`, `list.cards`, `search.query` | - | specification, 2026-12-23 |
 | Twilio | `twilio` | user and password | `message.send`, `message.get`, `message.list`, `call.create`, `call.get`, `call.end`, `call.list`, `number.list` | - | specification, 2026-12-23 |
 | Typeform | `typeform` | token | `form.list`, `form.get`, `response.list`, `response.delete`, `form.delete` | `response.new` | specification, 2026-12-23 |
+| UptimeRobot | `uptimerobot` | token | `monitor.list`, `monitor.get`, `monitor.update`, `monitor.pause`, `monitor.start`, `monitor.delete`, `incident.list`, `maintenance.list`, `maintenance.create`, `page.list`, `user.me` | - | specification, 2026-12-23 |
 | Vercel | `vercel` | token | `deployment.list`, `deployment.get`, `deployment.redeploy`, `deployment.cancel`, `project.list`, `project.get`, `variable.list`, `variable.create` | - | specification, 2026-12-23 |
 | WooCommerce | `woocommerce` | user and password | `order.list`, `order.get`, `order.create`, `order.update`, `order.note`, `product.list`, `product.get`, `product.create`, `product.update`, `customer.list`, `customer.create` | - | documentation |
 | X | `x` | OAuth2 | `post.create`, `post.get`, `post.delete`, `post.search`, `user.posts`, `user.get`, `user.me` | - | specification, 2026-12-23 |

@@ -1,0 +1,201 @@
+[
+  {
+    "operation": "monitor.list",
+    "fields": {
+      "status": {"type": "str", "value": "paused"},
+      "url": {"type": "str", "value": "url é&1"},
+      "pronounceable_name": {"type": "str", "value": "pronounceable_name é&1"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v6/monitors",
+    "query": [
+      ["status", "paused"],
+      ["url", "url é&1"],
+      ["pronounceable_name", "pronounceable_name é&1"],
+      ["team_id", "team_id é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "monitor.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/api/v6/monitors/id%20%C3%A9%261",
+    "query": [["team_id", "team_id é&1"]]
+  },
+  {
+    "operation": "monitor.create",
+    "fields": {
+      "url": {"type": "str", "value": "url é&1"},
+      "monitor_type": {"type": "str", "value": "status"},
+      "pronounceable_name": {"type": "str", "value": "pronounceable_name é&1"},
+      "check_frequency": {"type": "num", "value": "7"},
+      "required_keyword": {"type": "str", "value": "required_keyword é&1"},
+      "paused": {"type": "bool", "value": "true"},
+      "email": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v6/monitors",
+    "query": [],
+    "body": {
+      "url": "url é&1",
+      "monitor_type": "status",
+      "pronounceable_name": "pronounceable_name é&1",
+      "check_frequency": 7,
+      "required_keyword": "required_keyword é&1",
+      "paused": true,
+      "email": true
+    }
+  },
+  {
+    "operation": "monitor.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "pronounceable_name": {"type": "str", "value": "pronounceable_name é&1"},
+      "check_frequency": {"type": "num", "value": "7"},
+      "required_keyword": {"type": "str", "value": "required_keyword é&1"},
+      "paused": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/api/v6/monitors/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "url": "url é&1",
+      "pronounceable_name": "pronounceable_name é&1",
+      "check_frequency": 7,
+      "required_keyword": "required_keyword é&1",
+      "paused": true
+    }
+  },
+  {
+    "operation": "monitor.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v6/monitors/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "monitor.availability",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "from": {"type": "str", "value": "from é&1"}, "to": {"type": "str", "value": "to é&1"}},
+    "method": "GET",
+    "path": "/api/v6/monitors/id%20%C3%A9%261/sla",
+    "query": [["from", "from é&1"], ["to", "to é&1"]]
+  },
+  {
+    "operation": "incident.list",
+    "fields": {
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "monitor_id": {"type": "str", "value": "monitor_id é&1"},
+      "resolved": {"type": "bool", "value": "true"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v8/incidents",
+    "query": [
+      ["from", "from é&1"],
+      ["to", "to é&1"],
+      ["monitor_id", "monitor_id é&1"],
+      ["resolved", "true"],
+      ["team_id", "team_id é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "incident.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v8/incidents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "incident.create",
+    "fields": {
+      "summary": {"type": "str", "value": "summary é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "requester_email": {"type": "str", "value": "requester_email é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "call": {"type": "bool", "value": "true"},
+      "sms": {"type": "bool", "value": "true"},
+      "email": {"type": "bool", "value": "true"},
+      "push": {"type": "bool", "value": "true"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v8/incidents",
+    "query": [["team_id", "team_id é&1"]],
+    "body": {
+      "summary": "summary é&1",
+      "description": "description é&1",
+      "requester_email": "requester_email é&1",
+      "name": "name é&1",
+      "call": true,
+      "sms": true,
+      "email": true,
+      "push": true
+    }
+  },
+  {
+    "operation": "incident.acknowledge",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "acknowledged_by": {"type": "str", "value": "acknowledged_by é&1"}},
+    "method": "POST",
+    "path": "/api/v8/incidents/id%20%C3%A9%261/acknowledge",
+    "query": [],
+    "body": {"acknowledged_by": "acknowledged_by é&1"}
+  },
+  {
+    "operation": "incident.resolve",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "resolved_by": {"type": "str", "value": "resolved_by é&1"}},
+    "method": "POST",
+    "path": "/api/v8/incidents/id%20%C3%A9%261/resolve",
+    "query": [],
+    "body": {"resolved_by": "resolved_by é&1"}
+  },
+  {
+    "operation": "incident.comment",
+    "fields": {
+      "incident_id": {"type": "str", "value": "incident_id é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "user_email": {"type": "str", "value": "user_email é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v8/incidents/incident_id%20%C3%A9%261/comments",
+    "query": [],
+    "body": {"content": "content é&1", "user_email": "user_email é&1"}
+  },
+  {"operation": "heartbeat.list", "fields": {}, "method": "GET", "path": "/api/v5/heartbeats", "query": [["per_page", "1"]]},
+  {
+    "operation": "heartbeat.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "period": {"type": "num", "value": "7"}, "grace": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/v5/heartbeats",
+    "query": [],
+    "body": {"name": "name é&1", "period": 7, "grace": 7}
+  },
+  {"operation": "page.list", "fields": {}, "method": "GET", "path": "/api/v8/status-pages", "query": [["per_page", "1"]]},
+  {
+    "operation": "report.create",
+    "fields": {
+      "status_page_id": {"type": "str", "value": "status_page_id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "report_type": {"type": "str", "value": "manual"},
+      "affected_resources": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "starts_at": {"type": "str", "value": "starts_at é&1"},
+      "ends_at": {"type": "str", "value": "ends_at é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v4/status-pages/status_page_id%20%C3%A9%261/status-reports",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "message": "message é&1",
+      "report_type": "manual",
+      "affected_resources": ["é", {"a": 1}],
+      "starts_at": "starts_at é&1",
+      "ends_at": "ends_at é&1"
+    }
+  }
+]

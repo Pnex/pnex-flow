@@ -1,0 +1,242 @@
+{
+  "format": 1,
+  "id": "statuspage",
+  "name": "Statuspage",
+  "info": "Works with the incidents and the components of a Statuspage page.\n\nThe API key and the page id are in the profile menu, below API info.",
+  "hosts": ["api.statuspage.io"],
+  "baseUrl": "https://api.statuspage.io/v1",
+  "color": "#b7d7c4",
+  "icon": "status.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Authorization": "OAuth {token}"}}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://developer.statuspage.io/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    }
+  ],
+  "operations": [
+    {
+      "id": "incident.create",
+      "name": "Create an incident",
+      "method": "POST",
+      "path": "/pages/{page_id}/incidents",
+      "info": "For a maintenance, give the status `scheduled` and the two times.",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "incident_name", "label": "Title", "in": "body", "key": "incident.name", "required": true},
+        {
+          "name": "incident_status",
+          "label": "Status",
+          "in": "body",
+          "key": "incident.status",
+          "options": ["investigating", "identified", "monitoring", "resolved", "scheduled", "in_progress", "verifying", "completed"]
+        },
+        {
+          "name": "incident_impact_override",
+          "label": "Impact",
+          "in": "body",
+          "key": "incident.impact_override",
+          "options": ["none", "maintenance", "minor", "major", "critical"]
+        },
+        {"name": "incident_body", "label": "Text", "in": "body", "key": "incident.body"},
+        {
+          "name": "incident_components",
+          "label": "State of the components",
+          "in": "body",
+          "key": "incident.components",
+          "type": "json",
+          "placeholder": "{\"ftgks51sfs2d\":\"major_outage\"}"
+        },
+        {
+          "name": "incident_component_ids",
+          "label": "Component ids",
+          "in": "body",
+          "key": "incident.component_ids",
+          "type": "json",
+          "placeholder": "[\"ftgks51sfs2d\"]"
+        },
+        {
+          "name": "incident_deliver_notifications",
+          "label": "Send the notifications",
+          "in": "body",
+          "key": "incident.deliver_notifications",
+          "type": "boolean"
+        },
+        {
+          "name": "incident_scheduled_for",
+          "label": "Start of the maintenance",
+          "in": "body",
+          "key": "incident.scheduled_for",
+          "placeholder": "2026-01-31T14:00:00Z"
+        },
+        {
+          "name": "incident_scheduled_until",
+          "label": "End of the maintenance",
+          "in": "body",
+          "key": "incident.scheduled_until",
+          "placeholder": "2026-01-31T15:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "incident.update",
+      "name": "Update an incident",
+      "method": "PATCH",
+      "path": "/pages/{page_id}/incidents/{incident_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "incident_id", "label": "Incident id", "in": "path", "required": true},
+        {
+          "name": "incident_status",
+          "label": "Status",
+          "in": "body",
+          "key": "incident.status",
+          "options": ["investigating", "identified", "monitoring", "resolved", "scheduled", "in_progress", "verifying", "completed"]
+        },
+        {"name": "incident_body", "label": "Text", "in": "body", "key": "incident.body"},
+        {"name": "incident_name", "label": "Title", "in": "body", "key": "incident.name"},
+        {
+          "name": "incident_impact_override",
+          "label": "Impact",
+          "in": "body",
+          "key": "incident.impact_override",
+          "options": ["none", "maintenance", "minor", "major", "critical"]
+        },
+        {
+          "name": "incident_components",
+          "label": "State of the components",
+          "in": "body",
+          "key": "incident.components",
+          "type": "json",
+          "placeholder": "{\"ftgks51sfs2d\":\"operational\"}"
+        },
+        {
+          "name": "incident_deliver_notifications",
+          "label": "Send the notifications",
+          "in": "body",
+          "key": "incident.deliver_notifications",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "incident.get",
+      "name": "Get an incident",
+      "method": "GET",
+      "path": "/pages/{page_id}/incidents/{incident_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "incident_id", "label": "Incident id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "incident.list",
+      "name": "List the incidents",
+      "method": "GET",
+      "path": "/pages/{page_id}/incidents",
+      "fields": [{"name": "page_id", "label": "Page id", "in": "path", "required": true}, {"name": "q", "label": "Search text", "in": "query"}],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "incident.unresolved",
+      "name": "List the incidents that are not resolved",
+      "method": "GET",
+      "path": "/pages/{page_id}/incidents/unresolved",
+      "fields": [{"name": "page_id", "label": "Page id", "in": "path", "required": true}],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "incident.delete",
+      "name": "Delete an incident",
+      "method": "DELETE",
+      "path": "/pages/{page_id}/incidents/{incident_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "incident_id", "label": "Incident id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "component.list",
+      "name": "List the components",
+      "method": "GET",
+      "path": "/pages/{page_id}/components",
+      "fields": [{"name": "page_id", "label": "Page id", "in": "path", "required": true}],
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "component.create",
+      "name": "Create a component",
+      "method": "POST",
+      "path": "/pages/{page_id}/components",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "component_name", "label": "Name", "in": "body", "key": "component.name", "required": true},
+        {"name": "component_description", "label": "Text", "in": "body", "key": "component.description"},
+        {
+          "name": "component_status",
+          "label": "Status",
+          "in": "body",
+          "key": "component.status",
+          "options": ["operational", "under_maintenance", "degraded_performance", "partial_outage", "major_outage"]
+        },
+        {"name": "component_group_id", "label": "Group id", "in": "body", "key": "component.group_id"}
+      ]
+    },
+    {
+      "id": "component.update",
+      "name": "Update a component",
+      "method": "PATCH",
+      "path": "/pages/{page_id}/components/{component_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "component_id", "label": "Component id", "in": "path", "required": true},
+        {
+          "name": "component_status",
+          "label": "Status",
+          "in": "body",
+          "key": "component.status",
+          "options": ["operational", "under_maintenance", "degraded_performance", "partial_outage", "major_outage"]
+        },
+        {"name": "component_name", "label": "Name", "in": "body", "key": "component.name"},
+        {"name": "component_description", "label": "Text", "in": "body", "key": "component.description"}
+      ]
+    },
+    {
+      "id": "subscriber.create",
+      "name": "Add a subscriber",
+      "method": "POST",
+      "path": "/pages/{page_id}/subscribers",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "subscriber_email", "label": "Email", "in": "body", "key": "subscriber.email"},
+        {"name": "subscriber_phone_number", "label": "Phone number", "in": "body", "key": "subscriber.phone_number"},
+        {
+          "name": "subscriber_phone_country",
+          "label": "Country of the phone",
+          "in": "body",
+          "key": "subscriber.phone_country",
+          "placeholder": "US"
+        },
+        {
+          "name": "subscriber_skip_confirmation_notification",
+          "label": "Do not ask for a confirmation",
+          "in": "body",
+          "key": "subscriber.skip_confirmation_notification",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "subscriber.delete",
+      "name": "Remove a subscriber",
+      "method": "DELETE",
+      "path": "/pages/{page_id}/subscribers/{subscriber_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "subscriber_id", "label": "Subscriber id", "in": "path", "required": true}
+      ]
+    },
+    {"id": "page.list", "name": "List the pages", "method": "GET", "path": "/pages", "fields": []}
+  ]
+}

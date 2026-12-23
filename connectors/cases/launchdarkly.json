@@ -1,0 +1,107 @@
+[
+  {
+    "operation": "flag.list",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "env": {"type": "str", "value": "env é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "archived": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v2/flags/project%20%C3%A9%261",
+    "query": [["env", "env é&1"], ["tag", "tag é&1"], ["filter", "filter é&1"], ["sort", "sort é&1"], ["archived", "true"], ["limit", "1"]]
+  },
+  {
+    "operation": "flag.get",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "flag": {"type": "str", "value": "flag é&1"},
+      "env": {"type": "str", "value": "env é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/flags/project%20%C3%A9%261/flag%20%C3%A9%261",
+    "query": [["env", "env é&1"]]
+  },
+  {
+    "operation": "flag.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "key": {"type": "str", "value": "key é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "temporary": {"type": "bool", "value": "true"},
+      "variations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "isFlagOn": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v2/flags/project%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "key": "key é&1",
+      "description": "description é&1",
+      "tags": ["é", {"a": 1}],
+      "temporary": true,
+      "variations": ["é", {"a": 1}],
+      "isFlagOn": true
+    }
+  },
+  {
+    "operation": "flag.update",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "flag": {"type": "str", "value": "flag é&1"},
+      "patch": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "comment": {"type": "str", "value": "comment é&1"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/flags/project%20%C3%A9%261/flag%20%C3%A9%261",
+    "query": [],
+    "body": {"patch": ["é", {"a": 1}], "comment": "comment é&1"}
+  },
+  {
+    "operation": "flag.delete",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "flag": {"type": "str", "value": "flag é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/flags/project%20%C3%A9%261/flag%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "flag.statuses",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "environment": {"type": "str", "value": "environment é&1"}},
+    "method": "GET",
+    "path": "/api/v2/flag-statuses/project%20%C3%A9%261/environment%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "project.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/api/v2/projects",
+    "query": [["filter", "filter é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "environment.list",
+    "fields": {"project": {"type": "str", "value": "project é&1"}},
+    "method": "GET",
+    "path": "/api/v2/projects/project%20%C3%A9%261/environments",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "segment.list",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "environment": {"type": "str", "value": "environment é&1"}},
+    "method": "GET",
+    "path": "/api/v2/segments/project%20%C3%A9%261/environment%20%C3%A9%261",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "member.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/api/v2/members",
+    "query": [["filter", "filter é&1"], ["limit", "1"]]
+  }
+]

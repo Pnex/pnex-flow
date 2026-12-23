@@ -1,0 +1,98 @@
+[
+  {
+    "operation": "monitor.list",
+    "fields": {
+      "status": {"type": "str", "value": "status é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "tags": {"type": "str", "value": "tags é&1"}
+    },
+    "method": "GET",
+    "path": "/v3/monitors",
+    "query": [["status", "status é&1"], ["name", "name é&1"], ["url", "url é&1"], ["tags", "tags é&1"], ["limit", "1"]]
+  },
+  {"operation": "monitor.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/v3/monitors/7", "query": []},
+  {
+    "operation": "monitor.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "friendlyName": {"type": "str", "value": "friendlyName é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "interval": {"type": "num", "value": "7"},
+      "timeout": {"type": "num", "value": "7"},
+      "tagNames": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "PATCH",
+    "path": "/v3/monitors/7",
+    "query": [],
+    "body": {"friendlyName": "friendlyName é&1", "url": "url é&1", "interval": 7, "timeout": 7, "tagNames": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "monitor.pause",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v3/monitors/7/pause",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "monitor.start",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v3/monitors/7/start",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "monitor.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v3/monitors/7",
+    "query": []
+  },
+  {
+    "operation": "incident.list",
+    "fields": {
+      "monitor_id": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "open"},
+      "started_after": {"type": "str", "value": "started_after é&1"},
+      "started_before": {"type": "str", "value": "started_before é&1"}
+    },
+    "method": "GET",
+    "path": "/v3/incidents",
+    "query": [
+      ["monitor_id", "7"],
+      ["status", "open"],
+      ["started_after", "started_after é&1"],
+      ["started_before", "started_before é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {"operation": "maintenance.list", "fields": {}, "method": "GET", "path": "/v3/maintenance-windows", "query": [["limit", "1"]]},
+  {
+    "operation": "maintenance.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "interval": {"type": "str", "value": "once"},
+      "date": {"type": "str", "value": "date é&1"},
+      "time": {"type": "str", "value": "time é&1"},
+      "duration": {"type": "num", "value": "7"},
+      "monitorIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "days": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v3/maintenance-windows",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "interval": "once",
+      "date": "date é&1",
+      "time": "time é&1",
+      "duration": 7,
+      "monitorIds": ["é", {"a": 1}],
+      "days": ["é", {"a": 1}]
+    }
+  },
+  {"operation": "page.list", "fields": {}, "method": "GET", "path": "/v3/psps", "query": [["limit", "1"]]},
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/v3/user/me", "query": []}
+]

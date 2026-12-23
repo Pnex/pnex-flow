@@ -1,0 +1,131 @@
+[
+  {
+    "operation": "server.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "label_selector": {"type": "str", "value": "label_selector é&1"}},
+    "method": "GET",
+    "path": "/v1/servers",
+    "query": [["name", "name é&1"], ["label_selector", "label_selector é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {"operation": "server.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/v1/servers/7", "query": []},
+  {
+    "operation": "server.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "server_type": {"type": "str", "value": "server_type é&1"},
+      "image": {"type": "str", "value": "image é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "ssh_keys": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "user_data": {"type": "str", "value": "user_data é&1"},
+      "labels": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/servers",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "server_type": "server_type é&1",
+      "image": "image é&1",
+      "location": "location é&1",
+      "ssh_keys": ["é", {"a": 1}],
+      "user_data": "user_data é&1",
+      "labels": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "server.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "labels": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/v1/servers/7",
+    "query": [],
+    "body": {"name": "name é&1", "labels": {"a": ["é", 1]}}
+  },
+  {"operation": "server.delete", "fields": {"id": {"type": "num", "value": "7"}}, "method": "DELETE", "path": "/v1/servers/7", "query": []},
+  {
+    "operation": "server.start",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v1/servers/7/actions/poweron",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "server.shutdown",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v1/servers/7/actions/shutdown",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "server.reboot",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/v1/servers/7/actions/reboot",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "server.image",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "description": {"type": "str", "value": "description é&1"},
+      "type": {"type": "str", "value": "snapshot"},
+      "labels": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v1/servers/7/actions/create_image",
+    "query": [],
+    "body": {"description": "description é&1", "type": "snapshot", "labels": {"a": ["é", 1]}}
+  },
+  {"operation": "action.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/v1/actions/7", "query": []},
+  {
+    "operation": "image.list",
+    "fields": {"type": {"type": "str", "value": "type é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v1/images",
+    "query": [["type", "type é&1"], ["name", "name é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "zone.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v1/zones",
+    "query": [["name", "name é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.list",
+    "fields": {
+      "zone": {"type": "str", "value": "zone é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "type é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/zones/zone%20%C3%A9%261/rrsets",
+    "query": [["name", "name é&1"], ["type", "type é&1"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "zone": {"type": "str", "value": "zone é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "A"},
+      "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "ttl": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/zones/zone%20%C3%A9%261/rrsets",
+    "query": [],
+    "body": {"name": "name é&1", "type": "A", "records": ["é", {"a": 1}], "ttl": 7}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"zone": {"type": "str", "value": "zone é&1"}, "name": {"type": "str", "value": "name é&1"}, "type": {"type": "str", "value": "A"}},
+    "method": "DELETE",
+    "path": "/v1/zones/zone%20%C3%A9%261/rrsets/name%20%C3%A9%261/A",
+    "query": []
+  }
+]

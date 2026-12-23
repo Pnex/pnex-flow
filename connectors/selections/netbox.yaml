@@ -1,0 +1,70 @@
+id: netbox
+name: NetBox
+info: |-
+  Works with the devices, the addresses and the virtual machines of NetBox.
+
+  A related object (a site, a role, a type) is its id. Use a token of the version 2 with the prefix `nbt_`, or select the second login for a token of the version 1.
+spec: {url: "https://demo.netbox.dev/api/schema/?format=json", license: Apache-2.0, server: /}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://netbox.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: bearer, label: Token of the version 2}
+  - {type: header, label: Token of the version 1, values: {Authorization: "Token {token}"}}
+errors: {message: detail}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+operations:
+  - device.list: GET /api/dcim/devices/
+    name: List the devices
+    fields: &f {q: Search text}
+    list: results
+  - device.get: GET /api/dcim/devices/{id}/
+    name: Get a device
+    fields: {id: &d Device id}
+  - device.create: POST /api/dcim/devices/
+    name: Create a device
+    fields: {name: Name, device_type: Type id <number>, role: Role id <number>, site: Site id <number>, status: Status, serial: Serial number, rack: Rack id <number>, position: Position in the rack, face: Side of the rack, comments: Text, custom_fields: 'Custom fields ({"owner":"IT"})'}
+  - device.update: PATCH /api/dcim/devices/{id}/
+    name: Update a device
+    fields: {id: *d, name: Name, status: Status, serial: Serial number, site: Site id <number>, comments: Text, custom_fields: 'Custom fields ({"owner":"IT"})'}
+  - device.delete: DELETE /api/dcim/devices/{id}/
+    name: Delete a device
+    fields: {id: *d}
+  - site.list: GET /api/dcim/sites/
+    name: List the sites
+    fields: *f
+    list: results
+  - address.list: GET /api/ipam/ip-addresses/
+    name: List the IP addresses
+    fields: *f
+    list: results
+  - address.create: POST /api/ipam/ip-addresses/
+    name: Create an IP address
+    fields: {address: Address (192.0.2.10/24), status: Status, dns_name: DNS name, description: Description, assigned_object_type: Type of the object (dcim.interface), assigned_object_id: Id of the object}
+  - address.update: PATCH /api/ipam/ip-addresses/{id}/
+    name: Update an IP address
+    fields: {id: Address id, status: Status, dns_name: DNS name, description: Description, assigned_object_type: Type of the object (dcim.interface), assigned_object_id: Id of the object}
+  - address.delete: DELETE /api/ipam/ip-addresses/{id}/
+    name: Delete an IP address
+    fields: {id: Address id}
+  - prefix.list: GET /api/ipam/prefixes/
+    name: List the prefixes
+    fields: *f
+    list: results
+  - prefix.free: GET /api/ipam/prefixes/{id}/available-ips/
+    name: List free addresses of a prefix
+    fields: {id: Prefix id}
+  - vlan.list: GET /api/ipam/vlans/
+    name: List the VLANs
+    fields: *f
+    list: results
+  - machine.list: GET /api/virtualization/virtual-machines/
+    name: List the virtual machines
+    fields: *f
+    list: results
+  - machine.create: POST /api/virtualization/virtual-machines/
+    name: Create a virtual machine
+    fields: {name: Name, cluster: Cluster id <number>, site: Site id <number>, status: Status, vcpus: Processors, memory: Memory in MB, disk: Disk in MB, comments: Text}

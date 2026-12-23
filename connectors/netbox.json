@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "id": "netbox",
+  "name": "NetBox",
+  "info": "Works with the devices, the addresses and the virtual machines of NetBox.\n\nA related object (a site, a role, a type) is its id. Use a token of the version 2 with the prefix `nbt_`, or select the second login for a token of the version 1.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://netbox.example.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [
+    {"type": "bearer", "label": "Token of the version 2"},
+    {"type": "header", "label": "Token of the version 1", "values": {"Authorization": "Token {token}"}}
+  ],
+  "errors": {"message": "detail"},
+  "source": [{"url": "https://demo.netbox.dev/api/schema/?format=json", "license": "Apache-2.0"}],
+  "operations": [
+    {
+      "id": "device.list",
+      "name": "List the devices",
+      "method": "GET",
+      "path": "/dcim/devices/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "device.get",
+      "name": "Get a device",
+      "method": "GET",
+      "path": "/dcim/devices/{id}/",
+      "fields": [{"name": "id", "label": "Device id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "device.create",
+      "name": "Create a device",
+      "method": "POST",
+      "path": "/dcim/devices/",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "device_type", "label": "Type id", "in": "body", "type": "number"},
+        {"name": "role", "label": "Role id", "in": "body", "type": "number"},
+        {"name": "site", "label": "Site id", "in": "body", "type": "number"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "options": ["offline", "active", "planned", "staged", "failed", "inventory", "decommissioning"]
+        },
+        {"name": "serial", "label": "Serial number", "in": "body"},
+        {"name": "rack", "label": "Rack id", "in": "body", "type": "number"},
+        {"name": "position", "label": "Position in the rack", "in": "body", "type": "number"},
+        {"name": "face", "label": "Side of the rack", "in": "body", "options": ["front", "rear"]},
+        {"name": "comments", "label": "Text", "in": "body"},
+        {"name": "custom_fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"owner\":\"IT\"}"}
+      ]
+    },
+    {
+      "id": "device.update",
+      "name": "Update a device",
+      "method": "PATCH",
+      "path": "/dcim/devices/{id}/",
+      "fields": [
+        {"name": "id", "label": "Device id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "options": ["offline", "active", "planned", "staged", "failed", "inventory", "decommissioning"]
+        },
+        {"name": "serial", "label": "Serial number", "in": "body"},
+        {"name": "site", "label": "Site id", "in": "body", "type": "number"},
+        {"name": "comments", "label": "Text", "in": "body"},
+        {"name": "custom_fields", "label": "Custom fields", "in": "body", "type": "json", "placeholder": "{\"owner\":\"IT\"}"}
+      ]
+    },
+    {
+      "id": "device.delete",
+      "name": "Delete a device",
+      "method": "DELETE",
+      "path": "/dcim/devices/{id}/",
+      "fields": [{"name": "id", "label": "Device id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "site.list",
+      "name": "List the sites",
+      "method": "GET",
+      "path": "/dcim/sites/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "address.list",
+      "name": "List the IP addresses",
+      "method": "GET",
+      "path": "/ipam/ip-addresses/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "address.create",
+      "name": "Create an IP address",
+      "method": "POST",
+      "path": "/ipam/ip-addresses/",
+      "fields": [
+        {"name": "address", "label": "Address", "in": "body", "placeholder": "192.0.2.10/24"},
+        {"name": "status", "label": "Status", "in": "body", "options": ["active", "reserved", "deprecated", "dhcp", "slaac"]},
+        {"name": "dns_name", "label": "DNS name", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "assigned_object_type", "label": "Type of the object", "in": "body", "placeholder": "dcim.interface"},
+        {"name": "assigned_object_id", "label": "Id of the object", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "address.update",
+      "name": "Update an IP address",
+      "method": "PATCH",
+      "path": "/ipam/ip-addresses/{id}/",
+      "fields": [
+        {"name": "id", "label": "Address id", "in": "path", "type": "number", "required": true},
+        {"name": "status", "label": "Status", "in": "body", "options": ["active", "reserved", "deprecated", "dhcp", "slaac"]},
+        {"name": "dns_name", "label": "DNS name", "in": "body"},
+        {"name": "description", "label": "Description", "in": "body"},
+        {"name": "assigned_object_type", "label": "Type of the object", "in": "body", "placeholder": "dcim.interface"},
+        {"name": "assigned_object_id", "label": "Id of the object", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "address.delete",
+      "name": "Delete an IP address",
+      "method": "DELETE",
+      "path": "/ipam/ip-addresses/{id}/",
+      "fields": [{"name": "id", "label": "Address id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "prefix.list",
+      "name": "List the prefixes",
+      "method": "GET",
+      "path": "/ipam/prefixes/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "prefix.free",
+      "name": "List free addresses of a prefix",
+      "method": "GET",
+      "path": "/ipam/prefixes/{id}/available-ips/",
+      "fields": [{"name": "id", "label": "Prefix id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "vlan.list",
+      "name": "List the VLANs",
+      "method": "GET",
+      "path": "/ipam/vlans/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "machine.list",
+      "name": "List the virtual machines",
+      "method": "GET",
+      "path": "/virtualization/virtual-machines/",
+      "fields": [{"name": "q", "label": "Search text", "in": "query"}],
+      "result": "results",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 1000}
+    },
+    {
+      "id": "machine.create",
+      "name": "Create a virtual machine",
+      "method": "POST",
+      "path": "/virtualization/virtual-machines/",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "cluster", "label": "Cluster id", "in": "body", "type": "number"},
+        {"name": "site", "label": "Site id", "in": "body", "type": "number"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "options": ["offline", "active", "planned", "staged", "failed", "decommissioning", "paused"]
+        },
+        {"name": "vcpus", "label": "Processors", "in": "body", "type": "number"},
+        {"name": "memory", "label": "Memory in MB", "in": "body", "type": "number"},
+        {"name": "disk", "label": "Disk in MB", "in": "body", "type": "number"},
+        {"name": "comments", "label": "Text", "in": "body"}
+      ]
+    }
+  ]
+}

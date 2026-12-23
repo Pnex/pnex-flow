@@ -1,0 +1,50 @@
+id: uptimerobot
+name: UptimeRobot
+info: |-
+  Reads and changes the monitors of UptimeRobot, and reads the incidents.
+
+  Use the main API key of the account. A read-only key can only read.
+spec: {url: "https://cdn.uptimerobot.com/api/openapi.yaml", license: "UptimeRobot terms, https://uptimerobot.com/terms/"}
+hosts: [api.uptimerobot.com]
+baseUrl: https://api.uptimerobot.com/v3
+color: "#b7d7c4"
+icon: status.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: message}
+pagination: {next: {url: nextLink}, sizeParam: limit, maxSize: 200}
+operations:
+  - monitor.list: GET /monitors
+    name: List the monitors
+    fields: {status: "State (DOWN)", name: Name, url: Address, tags: "Tags (web,prod)"}
+    list: data
+  - monitor.get: GET /monitors/{id}
+    name: Get a monitor
+    fields: {id: Monitor id}
+  - monitor.update: PATCH /monitors/{id}
+    name: Update a monitor
+    fields: {id: Monitor id, friendlyName: Name, url: Address, interval: Seconds between two checks, timeout: Time limit in seconds, tagNames: 'Tags (["web"])'}
+  - monitor.pause: POST /monitors/{id}/pause
+    name: Pause a monitor
+    fields: {id: Monitor id}
+  - monitor.start: POST /monitors/{id}/start
+    name: Start a monitor
+    fields: {id: Monitor id}
+  - monitor.delete: DELETE /monitors/{id}
+    name: Delete a monitor
+    fields: {id: Monitor id}
+  - incident.list: GET /incidents
+    name: List the incidents
+    fields: {monitor_id: Monitor id, status: State, started_after: "From (2026-01-01T00:00:00Z)", started_before: "To (2026-02-01T00:00:00Z)"}
+    list: data
+  - maintenance.list: GET /maintenance-windows
+    name: List the maintenance windows
+    list: data
+  - maintenance.create: POST /maintenance-windows
+    name: Create a maintenance window
+    fields: {name: Name, interval: Repetition, date: Date (2026-01-31), time: "Time (14:00:00)", duration: Minutes, monitorIds: "Monitor ids ([123])", days: "Days ([1,3])"}
+  - page.list: GET /psps
+    name: List the status pages
+    list: data
+  - user.me: GET /user/me
+    name: Get my account

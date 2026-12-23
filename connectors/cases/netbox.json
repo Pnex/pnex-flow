@@ -1,0 +1,181 @@
+[
+  {
+    "operation": "device.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/dcim/devices/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {"operation": "device.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/dcim/devices/7/", "query": []},
+  {
+    "operation": "device.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "device_type": {"type": "num", "value": "7"},
+      "role": {"type": "num", "value": "7"},
+      "site": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "offline"},
+      "serial": {"type": "str", "value": "serial é&1"},
+      "rack": {"type": "num", "value": "7"},
+      "position": {"type": "num", "value": "7"},
+      "face": {"type": "str", "value": "front"},
+      "comments": {"type": "str", "value": "comments é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/dcim/devices/",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "device_type": 7,
+      "role": 7,
+      "site": 7,
+      "status": "offline",
+      "serial": "serial é&1",
+      "rack": 7,
+      "position": 7,
+      "face": "front",
+      "comments": "comments é&1",
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "device.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "status": {"type": "str", "value": "offline"},
+      "serial": {"type": "str", "value": "serial é&1"},
+      "site": {"type": "num", "value": "7"},
+      "comments": {"type": "str", "value": "comments é&1"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/dcim/devices/7/",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "status": "offline",
+      "serial": "serial é&1",
+      "site": 7,
+      "comments": "comments é&1",
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "device.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/dcim/devices/7/",
+    "query": []
+  },
+  {
+    "operation": "site.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/dcim/sites/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "address.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/ipam/ip-addresses/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "address.create",
+    "fields": {
+      "address": {"type": "str", "value": "address é&1"},
+      "status": {"type": "str", "value": "active"},
+      "dns_name": {"type": "str", "value": "dns_name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "assigned_object_type": {"type": "str", "value": "assigned_object_type é&1"},
+      "assigned_object_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/ipam/ip-addresses/",
+    "query": [],
+    "body": {
+      "address": "address é&1",
+      "status": "active",
+      "dns_name": "dns_name é&1",
+      "description": "description é&1",
+      "assigned_object_type": "assigned_object_type é&1",
+      "assigned_object_id": 7
+    }
+  },
+  {
+    "operation": "address.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "active"},
+      "dns_name": {"type": "str", "value": "dns_name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "assigned_object_type": {"type": "str", "value": "assigned_object_type é&1"},
+      "assigned_object_id": {"type": "num", "value": "7"}
+    },
+    "method": "PATCH",
+    "path": "/api/ipam/ip-addresses/7/",
+    "query": [],
+    "body": {
+      "status": "active",
+      "dns_name": "dns_name é&1",
+      "description": "description é&1",
+      "assigned_object_type": "assigned_object_type é&1",
+      "assigned_object_id": 7
+    }
+  },
+  {
+    "operation": "address.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/ipam/ip-addresses/7/",
+    "query": []
+  },
+  {
+    "operation": "prefix.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/ipam/prefixes/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "prefix.free",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/ipam/prefixes/7/available-ips/",
+    "query": []
+  },
+  {
+    "operation": "vlan.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/ipam/vlans/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "machine.list",
+    "fields": {"q": {"type": "str", "value": "q é&1"}},
+    "method": "GET",
+    "path": "/api/virtualization/virtual-machines/",
+    "query": [["q", "q é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "machine.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "cluster": {"type": "num", "value": "7"},
+      "site": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "offline"},
+      "vcpus": {"type": "num", "value": "7"},
+      "memory": {"type": "num", "value": "7"},
+      "disk": {"type": "num", "value": "7"},
+      "comments": {"type": "str", "value": "comments é&1"}
+    },
+    "method": "POST",
+    "path": "/api/virtualization/virtual-machines/",
+    "query": [],
+    "body": {"name": "name é&1", "cluster": 7, "site": 7, "status": "offline", "vcpus": 7, "memory": 7, "disk": 7, "comments": "comments é&1"}
+  }
+]

@@ -1,0 +1,162 @@
+{
+  "format": 1,
+  "id": "linode",
+  "name": "Linode",
+  "info": "Works with the servers, the domains and the volumes of Linode (Akamai).\n\nUse a personal access token with the scopes of the Operations. A list gives one page.",
+  "hosts": ["api.linode.com"],
+  "baseUrl": "https://api.linode.com/v4",
+  "color": "#c8e6c0",
+  "icon": "cog.svg",
+  "logins": [{"type": "bearer", "label": "Personal access token"}],
+  "errors": {"message": "errors.0.reason"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/linode/linode-api-openapi/b3f41f52cbaefa59d7b0140373b08d3a1de1a323/openapi.json",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "instance.list",
+      "name": "List the servers",
+      "method": "GET",
+      "path": "/linode/instances",
+      "fields": [
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "page_size", "label": "Number of elements", "in": "query", "type": "number", "placeholder": "500"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "instance.get",
+      "name": "Get a server",
+      "method": "GET",
+      "path": "/linode/instances/{instance}",
+      "fields": [{"name": "instance", "label": "Server id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "instance.create",
+      "name": "Create a server",
+      "method": "POST",
+      "path": "/linode/instances",
+      "fields": [
+        {"name": "region", "label": "Region", "in": "body", "required": true, "placeholder": "us-east"},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "placeholder": "g6-nanode-1"},
+        {"name": "label", "label": "Name", "in": "body"},
+        {"name": "image", "label": "Image", "in": "body", "placeholder": "linode/debian12"},
+        {"name": "root_pass", "label": "Root password", "in": "body"},
+        {"name": "authorized_keys", "label": "SSH keys", "in": "body", "type": "json", "placeholder": "[\"ssh-ed25519 AAAA\"]"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"},
+        {"name": "booted", "label": "Start it", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "instance.delete",
+      "name": "Delete a server",
+      "method": "DELETE",
+      "path": "/linode/instances/{instance}",
+      "fields": [{"name": "instance", "label": "Server id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "instance.boot",
+      "name": "Start a server",
+      "method": "POST",
+      "path": "/linode/instances/{instance}/boot",
+      "fields": [{"name": "instance", "label": "Server id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "instance.reboot",
+      "name": "Restart a server",
+      "method": "POST",
+      "path": "/linode/instances/{instance}/reboot",
+      "fields": [{"name": "instance", "label": "Server id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "instance.shutdown",
+      "name": "Stop a server",
+      "method": "POST",
+      "path": "/linode/instances/{instance}/shutdown",
+      "fields": [{"name": "instance", "label": "Server id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "domain.list",
+      "name": "List the domains",
+      "method": "GET",
+      "path": "/domains",
+      "fields": [
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "page_size", "label": "Number of elements", "in": "query", "type": "number", "placeholder": "500"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "record.list",
+      "name": "List the records of a domain",
+      "method": "GET",
+      "path": "/domains/{domain}/records",
+      "fields": [
+        {"name": "domain", "label": "Domain id", "in": "path", "type": "number", "required": true},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "page_size", "label": "Number of elements", "in": "query", "type": "number", "placeholder": "500"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "record.create",
+      "name": "Create a record",
+      "method": "POST",
+      "path": "/domains/{domain}/records",
+      "fields": [
+        {"name": "domain", "label": "Domain id", "in": "path", "type": "number", "required": true},
+        {
+          "name": "type",
+          "label": "Type",
+          "in": "body",
+          "required": true,
+          "options": ["A", "AAAA", "NS", "MX", "CNAME", "TXT", "SRV", "PTR", "CAA"]
+        },
+        {"name": "name", "label": "Name", "in": "body", "placeholder": "www"},
+        {"name": "target", "label": "Target", "in": "body", "placeholder": "192.0.2.10"},
+        {"name": "ttl_sec", "label": "Seconds in the cache", "in": "body", "type": "number"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Update a record",
+      "method": "PUT",
+      "path": "/domains/{domain}/records/{record}",
+      "fields": [
+        {"name": "domain", "label": "Domain id", "in": "path", "type": "number", "required": true},
+        {"name": "record", "label": "Record id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "placeholder": "www"},
+        {"name": "target", "label": "Target", "in": "body", "placeholder": "192.0.2.10"},
+        {"name": "ttl_sec", "label": "Seconds in the cache", "in": "body", "type": "number"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record",
+      "method": "DELETE",
+      "path": "/domains/{domain}/records/{record}",
+      "fields": [
+        {"name": "domain", "label": "Domain id", "in": "path", "type": "number", "required": true},
+        {"name": "record", "label": "Record id", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "volume.list",
+      "name": "List the volumes",
+      "method": "GET",
+      "path": "/volumes",
+      "fields": [
+        {"name": "page", "label": "Page", "in": "query", "type": "number"},
+        {"name": "page_size", "label": "Number of elements", "in": "query", "type": "number", "placeholder": "500"}
+      ],
+      "result": "data"
+    },
+    {"id": "type.list", "name": "List the types of server", "method": "GET", "path": "/linode/types", "fields": [], "result": "data"},
+    {"id": "region.list", "name": "List the regions", "method": "GET", "path": "/regions", "fields": [], "result": "data"}
+  ]
+}

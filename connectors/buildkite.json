@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "id": "buildkite",
+  "name": "Buildkite",
+  "info": "Works with the pipelines and the builds of Buildkite.\n\nUse an API access token with the scopes of the Operations, for example `read_builds` and `write_builds`.",
+  "source": [
+    {"url": "https://buildkite.com/docs/apis/rest-api", "license": "MIT, https://github.com/buildkite/docs"},
+    {"url": "https://buildkite.com/docs/apis/rest-api/builds", "license": "MIT, https://github.com/buildkite/docs"},
+    {"url": "https://buildkite.com/docs/apis/rest-api/pipelines", "license": "MIT, https://github.com/buildkite/docs"},
+    {"url": "https://buildkite.com/docs/apis/rest-api/artifacts", "license": "MIT, https://github.com/buildkite/docs"},
+    {"url": "https://buildkite.com/docs/apis/rest-api/annotations", "license": "MIT, https://github.com/buildkite/docs"},
+    {"url": "https://buildkite.com/docs/apis/rest-api/agents", "license": "MIT, https://github.com/buildkite/docs"}
+  ],
+  "hosts": ["api.buildkite.com"],
+  "baseUrl": "https://api.buildkite.com/v2",
+  "color": "#c8e6c0",
+  "icon": "cog.svg",
+  "logins": [{"type": "bearer", "label": "API access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "build.create",
+      "name": "Start a build",
+      "method": "POST",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "commit", "label": "Commit", "in": "body", "required": true, "default": "HEAD"},
+        {"name": "branch", "label": "Branch", "in": "body", "required": true, "placeholder": "main"},
+        {"name": "message", "label": "Message", "in": "body"},
+        {"name": "env", "label": "Variables", "in": "body", "type": "json", "placeholder": "{\"DEPLOY\":\"yes\"}"},
+        {"name": "meta_data", "label": "Metadata", "in": "body", "type": "json", "placeholder": "{\"version\":\"1.2\"}"},
+        {"name": "clean_checkout", "label": "New checkout", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "build.get",
+      "name": "Get a build",
+      "method": "GET",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds/{number}",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "number", "label": "Build number", "in": "path", "type": "number", "required": true},
+        {"name": "exclude_jobs", "label": "Without the jobs", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "build.list",
+      "name": "List the builds of a pipeline",
+      "method": "GET",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "exclude_jobs", "label": "Without the jobs", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "build.list_all",
+      "name": "List the builds of an organization",
+      "method": "GET",
+      "path": "/organizations/{organization}/builds",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "exclude_jobs", "label": "Without the jobs", "in": "query", "type": "boolean"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "build.cancel",
+      "name": "Cancel a build",
+      "method": "PUT",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds/{number}/cancel",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "number", "label": "Build number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "build.rebuild",
+      "name": "Run a build again",
+      "method": "PUT",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds/{number}/rebuild",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "number", "label": "Build number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "pipeline.list",
+      "name": "List the pipelines",
+      "method": "GET",
+      "path": "/organizations/{organization}/pipelines",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "repository", "label": "Repository", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "pipeline.get",
+      "name": "Get a pipeline",
+      "method": "GET",
+      "path": "/organizations/{organization}/pipelines/{pipeline}",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"}
+      ]
+    },
+    {
+      "id": "artifact.list",
+      "name": "List the artifacts of a build",
+      "method": "GET",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds/{number}/artifacts",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "number", "label": "Build number", "in": "path", "type": "number", "required": true}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "annotation.create",
+      "name": "Add an annotation to a build",
+      "method": "POST",
+      "path": "/organizations/{organization}/pipelines/{pipeline}/builds/{number}/annotations",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "pipeline", "label": "Pipeline", "in": "path", "required": true, "placeholder": "my-pipeline"},
+        {"name": "number", "label": "Build number", "in": "path", "type": "number", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true},
+        {"name": "style", "label": "Style", "in": "body", "options": ["success", "info", "warning", "error"]},
+        {"name": "context", "label": "Context", "in": "body"},
+        {"name": "append", "label": "Add to the text of the context", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "agent.list",
+      "name": "List the agents",
+      "method": "GET",
+      "path": "/organizations/{organization}/agents",
+      "fields": [
+        {"name": "organization", "label": "Organization", "in": "path", "required": true, "placeholder": "my-org"},
+        {"name": "name", "label": "Name", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

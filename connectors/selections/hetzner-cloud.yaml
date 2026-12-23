@@ -1,0 +1,75 @@
+id: hetzner-cloud
+name: Hetzner Cloud
+info: |-
+  Works with the servers and the DNS zones of Hetzner Cloud.
+
+  An API token is for one project. It needs the permission `Read & Write` for a change.
+spec: {url: "https://docs.hetzner.cloud/cloud.spec.json", license: "Hetzner terms and conditions, https://www.hetzner.com/legal/terms-and-conditions/"}
+hosts: [api.hetzner.cloud]
+baseUrl: https://api.hetzner.cloud/v1
+color: "#f3b5bb"
+icon: cog.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: error.message}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 50}
+operations:
+  - server.list: GET /servers
+    name: List the servers
+    fields: {name: Name, label_selector: Labels (env=prod)}
+    list: servers
+  - server.get: GET /servers/{id}
+    name: Get a server
+    fields: {id: Server id}
+    result: server
+  - server.create: POST /servers
+    name: Create a server
+    info: Without an SSH key, `payload.root_password` is the password of the server.
+    fields: {name: Name (web-1), server_type: Type (cx23), image: Image (ubuntu-24.04), location: Location (nbg1), ssh_keys: 'SSH keys (["my-key"])', user_data: Cloud-init, labels: 'Labels ({"env":"prod"})'}
+  - server.update: PUT /servers/{id}
+    name: Change the name or the labels of a server
+    fields: {id: Server id, name: Name, labels: 'Labels ({"env":"prod"})'}
+    result: server
+  - server.delete: DELETE /servers/{id}
+    name: Delete a server
+    fields: {id: Server id}
+    result: action
+  - server.start: POST /servers/{id}/actions/poweron
+    name: Start a server
+    fields: {id: Server id}
+    result: action
+  - server.shutdown: POST /servers/{id}/actions/shutdown
+    name: Shut down a server
+    fields: {id: Server id}
+    result: action
+  - server.reboot: POST /servers/{id}/actions/reboot
+    name: Restart a server
+    fields: {id: Server id}
+    result: action
+  - server.image: POST /servers/{id}/actions/create_image
+    name: Make a snapshot of a server
+    fields: {id: Server id, description: Text, type: Type, labels: 'Labels ({"env":"prod"})'}
+  - action.get: GET /actions/{id}
+    name: Get the state of an action
+    fields: {id: Action id}
+    result: action
+  - image.list: GET /images
+    name: List the images
+    fields: {type: Type (snapshot), name: Name}
+    list: images
+  - zone.list: GET /zones
+    name: List the DNS zones
+    fields: {name: Name (example.com)}
+    list: zones
+  - record.list: GET /zones/{id_or_name}/rrsets
+    name: List the DNS records
+    fields: {id_or_name: {label: Zone, name: zone, placeholder: example.com}, name: Name (www), type: Type (A)}
+    list: rrsets
+  - record.create: POST /zones/{id_or_name}/rrsets
+    name: Create a DNS record
+    fields: {id_or_name: {label: Zone, name: zone, placeholder: example.com}, name: Name (www), type: Type, records: 'Values ([{"value":"192.0.2.1"}])', ttl: Seconds in the cache}
+    result: rrset
+  - record.delete: DELETE /zones/{id_or_name}/rrsets/{rr_name}/{rr_type}
+    name: Delete a DNS record
+    fields: {id_or_name: {label: Zone, name: zone, placeholder: example.com}, rr_name: {label: Name, name: name, placeholder: www}, rr_type: {label: Type, name: type, placeholder: A}}
+    result: action

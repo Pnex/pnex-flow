@@ -1,0 +1,222 @@
+{
+  "format": 1,
+  "id": "better-stack",
+  "name": "Better Stack",
+  "info": "Works with the monitors, the incidents and the status pages of Better Stack (Uptime).\n\nUse a team API token for the incidents. A global token also needs the id of the team.",
+  "hosts": ["uptime.betterstack.com"],
+  "baseUrl": "https://uptime.betterstack.com/api",
+  "color": "#b9bdf5",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "errors"},
+  "source": [{"url": "https://betterstack.com/openapi/latest/incidents.json", "license": "Better Stack terms, https://betterstack.com/terms"}],
+  "operations": [
+    {
+      "id": "monitor.list",
+      "name": "List the monitors",
+      "method": "GET",
+      "path": "/v6/monitors",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "options": ["paused", "pending", "maintenance", "up", "validating", "down"]},
+        {"name": "url", "label": "Address", "in": "query"},
+        {"name": "pronounceable_name", "label": "Name", "in": "query"},
+        {"name": "team_id", "label": "Team id", "in": "query", "placeholder": "t123"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "pagination.next"}, "sizeParam": "per_page", "maxSize": 250}
+    },
+    {
+      "id": "monitor.get",
+      "name": "Get a monitor",
+      "method": "GET",
+      "path": "/v6/monitors/{id}",
+      "fields": [
+        {"name": "id", "label": "Monitor id", "in": "path", "required": true},
+        {"name": "team_id", "label": "Team id", "in": "query", "placeholder": "t123"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "monitor.create",
+      "name": "Create a monitor",
+      "method": "POST",
+      "path": "/v6/monitors",
+      "fields": [
+        {"name": "url", "label": "Address", "in": "body", "required": true},
+        {
+          "name": "monitor_type",
+          "label": "Type",
+          "in": "body",
+          "options": ["status", "expected_status_code", "keyword", "keyword_absence", "ping", "tcp", "udp", "smtp", "pop", "imap", "dns", "playwright"]
+        },
+        {"name": "pronounceable_name", "label": "Name", "in": "body"},
+        {"name": "check_frequency", "label": "Seconds between two checks", "in": "body", "type": "number"},
+        {"name": "required_keyword", "label": "Text to find", "in": "body"},
+        {"name": "paused", "label": "Paused", "in": "body", "type": "boolean"},
+        {"name": "email", "label": "Send an email", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "monitor.update",
+      "name": "Update a monitor",
+      "method": "PATCH",
+      "path": "/v6/monitors/{id}",
+      "fields": [
+        {"name": "id", "label": "Monitor id", "in": "path", "required": true},
+        {"name": "url", "label": "Address", "in": "body"},
+        {"name": "pronounceable_name", "label": "Name", "in": "body"},
+        {"name": "check_frequency", "label": "Seconds between two checks", "in": "body", "type": "number"},
+        {"name": "required_keyword", "label": "Text to find", "in": "body"},
+        {"name": "paused", "label": "Paused", "in": "body", "type": "boolean"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "monitor.delete",
+      "name": "Delete a monitor",
+      "method": "DELETE",
+      "path": "/v6/monitors/{id}",
+      "fields": [{"name": "id", "label": "Monitor id", "in": "path", "required": true}]
+    },
+    {
+      "id": "monitor.availability",
+      "name": "Get the availability of a monitor",
+      "method": "GET",
+      "path": "/v6/monitors/{id}/sla",
+      "fields": [
+        {"name": "id", "label": "Monitor id", "in": "path", "required": true},
+        {"name": "from", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "to", "label": "To", "in": "query", "placeholder": "2026-01-31"}
+      ],
+      "result": "data.attributes"
+    },
+    {
+      "id": "incident.list",
+      "name": "List the incidents",
+      "method": "GET",
+      "path": "/v8/incidents",
+      "fields": [
+        {"name": "from", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "to", "label": "To", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "monitor_id", "label": "Monitor id", "in": "query"},
+        {"name": "resolved", "label": "Resolved", "in": "query", "type": "boolean"},
+        {"name": "team_id", "label": "Team id", "in": "query", "placeholder": "t123"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "pagination.next"}, "sizeParam": "per_page", "maxSize": 50}
+    },
+    {
+      "id": "incident.get",
+      "name": "Get an incident",
+      "method": "GET",
+      "path": "/v8/incidents/{id}",
+      "fields": [{"name": "id", "label": "Incident id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "incident.create",
+      "name": "Create an incident",
+      "method": "POST",
+      "path": "/v8/incidents",
+      "fields": [
+        {"name": "summary", "label": "Summary", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"},
+        {"name": "requester_email", "label": "Email of the author", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "call", "label": "Call by phone", "in": "body", "type": "boolean"},
+        {"name": "sms", "label": "Send an SMS", "in": "body", "type": "boolean"},
+        {"name": "email", "label": "Send an email", "in": "body", "type": "boolean"},
+        {"name": "push", "label": "Send a notification", "in": "body", "type": "boolean"},
+        {"name": "team_id", "label": "Team id", "in": "query", "placeholder": "t123"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "incident.acknowledge",
+      "name": "Acknowledge an incident",
+      "method": "POST",
+      "path": "/v8/incidents/{id}/acknowledge",
+      "fields": [
+        {"name": "id", "label": "Incident id", "in": "path", "required": true},
+        {"name": "acknowledged_by", "label": "Name or email", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "incident.resolve",
+      "name": "Resolve an incident",
+      "method": "POST",
+      "path": "/v8/incidents/{id}/resolve",
+      "fields": [
+        {"name": "id", "label": "Incident id", "in": "path", "required": true},
+        {"name": "resolved_by", "label": "Name or email", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "incident.comment",
+      "name": "Add a comment to an incident",
+      "method": "POST",
+      "path": "/v8/incidents/{incident_id}/comments",
+      "fields": [
+        {"name": "incident_id", "label": "Incident id", "in": "path", "required": true},
+        {"name": "content", "label": "Text", "in": "body", "required": true},
+        {"name": "user_email", "label": "Email of the author", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "heartbeat.list",
+      "name": "List the heartbeats",
+      "method": "GET",
+      "path": "/v5/heartbeats",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "pagination.next"}, "sizeParam": "per_page", "maxSize": 250}
+    },
+    {
+      "id": "heartbeat.create",
+      "name": "Create a heartbeat",
+      "method": "POST",
+      "path": "/v5/heartbeats",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "period", "label": "Seconds between two signals", "in": "body", "type": "number", "required": true},
+        {"name": "grace", "label": "Extra seconds before the alert", "in": "body", "type": "number", "required": true}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "page.list",
+      "name": "List the status pages",
+      "method": "GET",
+      "path": "/v8/status-pages",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "pagination.next"}, "sizeParam": "per_page", "maxSize": 250}
+    },
+    {
+      "id": "report.create",
+      "name": "Create a report on a status page",
+      "method": "POST",
+      "path": "/v4/status-pages/{status_page_id}/status-reports",
+      "fields": [
+        {"name": "status_page_id", "label": "Status page id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "message", "label": "Text", "in": "body", "required": true},
+        {"name": "report_type", "label": "Type", "in": "body", "options": ["manual", "maintenance", "automatic"]},
+        {
+          "name": "affected_resources",
+          "label": "Resources",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"status_page_resource_id\":\"12\",\"status\":\"downtime\"}]"
+        },
+        {"name": "starts_at", "label": "Start", "in": "body", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "ends_at", "label": "End", "in": "body", "placeholder": "2026-01-31T15:00:00Z"}
+      ],
+      "result": "data"
+    }
+  ]
+}

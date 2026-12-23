@@ -1,0 +1,60 @@
+id: buildkite
+name: Buildkite
+info: |-
+  Works with the pipelines and the builds of Buildkite.
+
+  Use an API access token with the scopes of the Operations, for example `read_builds` and `write_builds`.
+source:
+  - {url: "https://buildkite.com/docs/apis/rest-api", license: &l "MIT, https://github.com/buildkite/docs"}
+  - {url: "https://buildkite.com/docs/apis/rest-api/builds", license: *l}
+  - {url: "https://buildkite.com/docs/apis/rest-api/pipelines", license: *l}
+  - {url: "https://buildkite.com/docs/apis/rest-api/artifacts", license: *l}
+  - {url: "https://buildkite.com/docs/apis/rest-api/annotations", license: *l}
+  - {url: "https://buildkite.com/docs/apis/rest-api/agents", license: *l}
+hosts: [api.buildkite.com]
+baseUrl: https://api.buildkite.com/v2
+color: "#c8e6c0"
+icon: cog.svg
+logins:
+  - {type: bearer, label: API access token}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - build.create: POST /organizations/{organization}/pipelines/{pipeline}/builds
+    name: Start a build
+    fields: {organization: &o Organization (my-org), pipeline: &p Pipeline (my-pipeline), commit: {label: Commit, required: true, default: HEAD}, branch: {label: Branch, required: true, placeholder: main}, message: Message, env: 'Variables <json> ({"DEPLOY":"yes"})', meta_data: 'Metadata <json> ({"version":"1.2"})', clean_checkout: New checkout <boolean>}
+  - build.get: GET /organizations/{organization}/pipelines/{pipeline}/builds/{number}
+    name: Get a build
+    fields: {organization: *o, pipeline: *p, number: &n Build number <number>, exclude_jobs: Without the jobs <boolean>}
+  - build.list: GET /organizations/{organization}/pipelines/{pipeline}/builds
+    name: List the builds of a pipeline
+    fields: {organization: *o, pipeline: *p, exclude_jobs: Without the jobs <boolean>}
+    list: true
+  - build.list_all: GET /organizations/{organization}/builds
+    name: List the builds of an organization
+    fields: {organization: *o, exclude_jobs: Without the jobs <boolean>}
+    list: true
+  - build.cancel: PUT /organizations/{organization}/pipelines/{pipeline}/builds/{number}/cancel
+    name: Cancel a build
+    fields: {organization: *o, pipeline: *p, number: *n}
+  - build.rebuild: PUT /organizations/{organization}/pipelines/{pipeline}/builds/{number}/rebuild
+    name: Run a build again
+    fields: {organization: *o, pipeline: *p, number: *n}
+  - pipeline.list: GET /organizations/{organization}/pipelines
+    name: List the pipelines
+    fields: {organization: *o, name: Name, repository: Repository}
+    list: true
+  - pipeline.get: GET /organizations/{organization}/pipelines/{pipeline}
+    name: Get a pipeline
+    fields: {organization: *o, pipeline: *p}
+  - artifact.list: GET /organizations/{organization}/pipelines/{pipeline}/builds/{number}/artifacts
+    name: List the artifacts of a build
+    fields: {organization: *o, pipeline: *p, number: *n}
+    list: true
+  - annotation.create: POST /organizations/{organization}/pipelines/{pipeline}/builds/{number}/annotations
+    name: Add an annotation to a build
+    fields: {organization: *o, pipeline: *p, number: *n, body: Text*, style: {label: Style, options: [success, info, warning, error]}, context: Context, append: Add to the text of the context <boolean>}
+  - agent.list: GET /organizations/{organization}/agents
+    name: List the agents
+    fields: {organization: *o, name: Name}
+    list: true

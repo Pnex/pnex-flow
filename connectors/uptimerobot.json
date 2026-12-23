@@ -1,0 +1,119 @@
+{
+  "format": 1,
+  "id": "uptimerobot",
+  "name": "UptimeRobot",
+  "info": "Reads and changes the monitors of UptimeRobot, and reads the incidents.\n\nUse the main API key of the account. A read-only key can only read.",
+  "hosts": ["api.uptimerobot.com"],
+  "baseUrl": "https://api.uptimerobot.com/v3",
+  "color": "#b7d7c4",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "API key"}],
+  "errors": {"message": "message"},
+  "source": [{"url": "https://cdn.uptimerobot.com/api/openapi.yaml", "license": "UptimeRobot terms, https://uptimerobot.com/terms/"}],
+  "operations": [
+    {
+      "id": "monitor.list",
+      "name": "List the monitors",
+      "method": "GET",
+      "path": "/monitors",
+      "fields": [
+        {"name": "status", "label": "State", "in": "query", "placeholder": "DOWN"},
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "url", "label": "Address", "in": "query"},
+        {"name": "tags", "label": "Tags", "in": "query", "placeholder": "web,prod"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "nextLink"}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "monitor.get",
+      "name": "Get a monitor",
+      "method": "GET",
+      "path": "/monitors/{id}",
+      "fields": [{"name": "id", "label": "Monitor id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "monitor.update",
+      "name": "Update a monitor",
+      "method": "PATCH",
+      "path": "/monitors/{id}",
+      "fields": [
+        {"name": "id", "label": "Monitor id", "in": "path", "type": "number", "required": true},
+        {"name": "friendlyName", "label": "Name", "in": "body"},
+        {"name": "url", "label": "Address", "in": "body"},
+        {"name": "interval", "label": "Seconds between two checks", "in": "body", "type": "number"},
+        {"name": "timeout", "label": "Time limit in seconds", "in": "body", "type": "number"},
+        {"name": "tagNames", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"web\"]"}
+      ]
+    },
+    {
+      "id": "monitor.pause",
+      "name": "Pause a monitor",
+      "method": "POST",
+      "path": "/monitors/{id}/pause",
+      "fields": [{"name": "id", "label": "Monitor id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "monitor.start",
+      "name": "Start a monitor",
+      "method": "POST",
+      "path": "/monitors/{id}/start",
+      "fields": [{"name": "id", "label": "Monitor id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "monitor.delete",
+      "name": "Delete a monitor",
+      "method": "DELETE",
+      "path": "/monitors/{id}",
+      "fields": [{"name": "id", "label": "Monitor id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "incident.list",
+      "name": "List the incidents",
+      "method": "GET",
+      "path": "/incidents",
+      "fields": [
+        {"name": "monitor_id", "label": "Monitor id", "in": "query", "type": "number"},
+        {"name": "status", "label": "State", "in": "query", "options": ["open"]},
+        {"name": "started_after", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "started_before", "label": "To", "in": "query", "placeholder": "2026-02-01T00:00:00Z"}
+      ],
+      "result": "data",
+      "pagination": {"next": {"url": "nextLink"}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "maintenance.list",
+      "name": "List the maintenance windows",
+      "method": "GET",
+      "path": "/maintenance-windows",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "nextLink"}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "maintenance.create",
+      "name": "Create a maintenance window",
+      "method": "POST",
+      "path": "/maintenance-windows",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "interval", "label": "Repetition", "in": "body", "required": true, "options": ["once", "daily", "weekly", "monthly"]},
+        {"name": "date", "label": "Date", "in": "body", "required": true, "placeholder": "2026-01-31"},
+        {"name": "time", "label": "Time", "in": "body", "required": true, "placeholder": "14:00:00"},
+        {"name": "duration", "label": "Minutes", "in": "body", "type": "number", "required": true},
+        {"name": "monitorIds", "label": "Monitor ids", "in": "body", "type": "json", "placeholder": "[123]"},
+        {"name": "days", "label": "Days", "in": "body", "type": "json", "placeholder": "[1,3]"}
+      ]
+    },
+    {
+      "id": "page.list",
+      "name": "List the status pages",
+      "method": "GET",
+      "path": "/psps",
+      "fields": [],
+      "result": "data",
+      "pagination": {"next": {"url": "nextLink"}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/user/me", "fields": []}
+  ]
+}

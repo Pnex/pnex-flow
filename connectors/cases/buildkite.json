@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "build.create",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "commit": {"type": "str", "value": "commit é&1"},
+      "branch": {"type": "str", "value": "branch é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "env": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "meta_data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "clean_checkout": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds",
+    "query": [],
+    "body": {
+      "commit": "commit é&1",
+      "branch": "branch é&1",
+      "message": "message é&1",
+      "env": {"a": ["é", 1]},
+      "meta_data": {"a": ["é", 1]},
+      "clean_checkout": true
+    }
+  },
+  {
+    "operation": "build.get",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "number": {"type": "num", "value": "7"},
+      "exclude_jobs": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds/7",
+    "query": [["exclude_jobs", "true"]]
+  },
+  {
+    "operation": "build.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "exclude_jobs": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds",
+    "query": [["exclude_jobs", "true"], ["per_page", "1"]]
+  },
+  {
+    "operation": "build.list_all",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "exclude_jobs": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/builds",
+    "query": [["exclude_jobs", "true"], ["per_page", "1"]]
+  },
+  {
+    "operation": "build.cancel",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "number": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds/7/cancel",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "build.rebuild",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "number": {"type": "num", "value": "7"}
+    },
+    "method": "PUT",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds/7/rebuild",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "pipeline.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "repository": {"type": "str", "value": "repository é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines",
+    "query": [["name", "name é&1"], ["repository", "repository é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "pipeline.get",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "pipeline": {"type": "str", "value": "pipeline é&1"}},
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "artifact.list",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "number": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds/7/artifacts",
+    "query": [["per_page", "1"]]
+  },
+  {
+    "operation": "annotation.create",
+    "fields": {
+      "organization": {"type": "str", "value": "organization é&1"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "number": {"type": "num", "value": "7"},
+      "body": {"type": "str", "value": "body é&1"},
+      "style": {"type": "str", "value": "success"},
+      "context": {"type": "str", "value": "context é&1"},
+      "append": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/organizations/organization%20%C3%A9%261/pipelines/pipeline%20%C3%A9%261/builds/7/annotations",
+    "query": [],
+    "body": {"body": "body é&1", "style": "success", "context": "context é&1", "append": true}
+  },
+  {
+    "operation": "agent.list",
+    "fields": {"organization": {"type": "str", "value": "organization é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/v2/organizations/organization%20%C3%A9%261/agents",
+    "query": [["name", "name é&1"], ["per_page", "1"]]
+  }
+]

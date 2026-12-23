@@ -1,0 +1,57 @@
+id: statuspage
+name: Statuspage
+info: |-
+  Works with the incidents and the components of a Statuspage page.
+
+  The API key and the page id are in the profile menu, below API info.
+spec: {url: "https://developer.statuspage.io/", license: "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"}
+hosts: [api.statuspage.io]
+baseUrl: https://api.statuspage.io/v1
+color: "#b7d7c4"
+icon: status.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "OAuth {token}"}}
+errors: {message: message}
+operations:
+  - incident.create: POST /pages/{page_id}/incidents
+    name: Create an incident
+    info: "For a maintenance, give the status `scheduled` and the two times."
+    fields: &incident {page_id: &p {label: Page id, name: page_id}, incident.name: Title, incident.status: Status, incident.impact_override: Impact, incident.body: Text, incident.components: 'State of the components ({"ftgks51sfs2d":"major_outage"})', incident.component_ids: 'Component ids (["ftgks51sfs2d"])', incident.deliver_notifications: Send the notifications, incident.scheduled_for: "Start of the maintenance (2026-01-31T14:00:00Z)", incident.scheduled_until: "End of the maintenance (2026-01-31T15:00:00Z)"}
+  - incident.update: PATCH /pages/{page_id}/incidents/{incident_id}
+    name: Update an incident
+    fields: {page_id: *p, incident_id: &i {label: Incident id, name: incident_id}, incident.status: Status, incident.body: Text, incident.name: Title, incident.impact_override: Impact, incident.components: 'State of the components ({"ftgks51sfs2d":"operational"})', incident.deliver_notifications: Send the notifications}
+  - incident.get: GET /pages/{page_id}/incidents/{incident_id}
+    name: Get an incident
+    fields: {page_id: *p, incident_id: *i}
+  - incident.list: GET /pages/{page_id}/incidents
+    name: List the incidents
+    fields: {page_id: *p, q: Search text}
+    list: true
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: limit, maxSize: 100}
+  - incident.unresolved: GET /pages/{page_id}/incidents/unresolved
+    name: List the incidents that are not resolved
+    fields: {page_id: *p}
+    list: true
+    pagination: &pages {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+  - incident.delete: DELETE /pages/{page_id}/incidents/{incident_id}
+    name: Delete an incident
+    fields: {page_id: *p, incident_id: *i}
+  - component.list: GET /pages/{page_id}/components
+    name: List the components
+    fields: {page_id: *p}
+    list: true
+    pagination: *pages
+  - component.create: POST /pages/{page_id}/components
+    name: Create a component
+    fields: {page_id: *p, component.name: Name*, component.description: Text, component.status: Status, component.group_id: Group id}
+  - component.update: PATCH /pages/{page_id}/components/{component_id}
+    name: Update a component
+    fields: {page_id: *p, component_id: {label: Component id, name: component_id}, component.status: Status, component.name: Name, component.description: Text}
+  - subscriber.create: POST /pages/{page_id}/subscribers
+    name: Add a subscriber
+    fields: {page_id: *p, subscriber.email: Email, subscriber.phone_number: Phone number, subscriber.phone_country: Country of the phone (US), subscriber.skip_confirmation_notification: Do not ask for a confirmation}
+  - subscriber.delete: DELETE /pages/{page_id}/subscribers/{subscriber_id}
+    name: Remove a subscriber
+    fields: {page_id: *p, subscriber_id: {label: Subscriber id, name: subscriber_id}}
+  - page.list: GET /pages
+    name: List the pages
