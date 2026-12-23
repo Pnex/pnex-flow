@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-128 services, 1321 Operations.
+131 services, 1364 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -27,6 +27,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Algolia | `algolia` | key | `record.search`, `record.browse`, `record.add`, `record.put`, `record.update`, `record.get`, `record.delete`, `index.list` | - | specification, 2026-12-23 |
 | Appwrite | `appwrite` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `table.list`, `user.create`, `user.list`, `user.get`, `user.delete`, `function.run`, `email.send`, `file.upload`, `file.list`, `file.download`, `file.delete` | - | specification, 2026-12-23 |
 | Asana | `asana` | token | `task.create`, `task.get`, `task.update`, `task.delete`, `task.comment`, `task.subtask`, `project.tasks`, `project.sections`, `section.add_task`, `project.list`, `workspace.list` | - | specification, 2026-12-23 |
+| Auth0 | `auth0` | OAuth2 client | `user.create`, `user.get`, `user.find`, `user.update`, `user.delete`, `user.list`, `user.roles`, `user.add_roles`, `user.remove_roles`, `user.verify`, `role.list`, `log.list` | - | specification, 2026-12-23 |
 | Baserow | `baserow` | key | `row.list`, `row.get`, `row.create`, `row.update`, `row.delete`, `field.list` | - | specification, 2026-12-23 |
 | Better Stack | `better-stack` | token | `monitor.list`, `monitor.get`, `monitor.create`, `monitor.update`, `monitor.delete`, `monitor.availability`, `incident.list`, `incident.get`, `incident.create`, `incident.acknowledge`, `incident.resolve`, `incident.comment`, `heartbeat.list`, `heartbeat.create`, `page.list`, `report.create` | - | specification, 2026-12-23 |
 | BigCommerce | `bigcommerce` | key | `product.list`, `product.get`, `product.create`, `product.update`, `product.delete`, `order.list`, `order.get`, `order.update`, `order.products`, `shipment.create`, `customer.list`, `customer.create` | - | specification, 2026-12-23 |
@@ -80,6 +81,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Intercom | `intercom` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `contact.note`, `contact.tag`, `conversation.get`, `conversation.search`, `conversation.reply`, `conversation.close`, `ticket.create`, `tag.list`, `admin.list` | - | specification, 2026-12-23 |
 | Iterable | `iterable` | key | `user.get`, `user.get_id`, `user.update`, `user.delete`, `user.subscriptions`, `event.track`, `event.list`, `email.send`, `sms.send`, `push.send`, `list.list`, `list.subscribe`, `list.unsubscribe`, `campaign.list`, `campaign.trigger` | - | specification, 2026-12-23 |
 | Jira | `jira` | user and password | `issue.create`, `issue.get`, `issue.update`, `issue.delete`, `issue.search`, `issue.assign`, `transition.list`, `issue.transition`, `comment.create`, `comment.list`, `attachment.add`, `project.list`, `user.search` | - | specification, 2026-12-23 |
+| Keycloak | `keycloak` | OAuth2 client | `user.create`, `user.get`, `user.update`, `user.delete`, `user.list`, `user.count`, `user.password`, `user.send_actions`, `user.logout`, `user.groups`, `group.add_user`, `group.remove_user`, `group.list`, `group.create`, `role.list` | - | specification, 2026-12-23 |
 | Kit | `kit` | key | `subscriber.create`, `subscriber.get`, `subscriber.update`, `subscriber.list`, `subscriber.unsubscribe`, `tag.list`, `tag.create`, `tag.add`, `tag.remove`, `tag.subscribers`, `form.list`, `form.add`, `sequence.list`, `sequence.add`, `broadcast.list` | - | specification, 2026-12-23 |
 | Klaviyo | `klaviyo` | key | `profile.create`, `profile.get`, `profile.update`, `profile.list`, `event.create`, `event.list`, `list.list`, `list.add` | - | specification, 2026-12-23 |
 | LaunchDarkly | `launchdarkly` | key | `flag.list`, `flag.get`, `flag.create`, `flag.update`, `flag.delete`, `flag.statuses`, `project.list`, `environment.list`, `segment.list`, `member.list` | `change.event` | specification, 2026-12-23 |
@@ -105,6 +107,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Nextcloud Files | `nextcloud-files` | user and password | `file.upload`, `file.download`, `file.delete` | - | documentation |
 | NocoDB | `nocodb` | key | `record.list`, `record.get`, `record.create`, `record.update`, `record.delete`, `record.count`, `table.list` | - | specification, 2026-12-23 |
 | ntfy | `ntfy` | token | `message.send` | - | documentation |
+| Okta | `okta` | key | `user.create`, `user.get`, `user.update`, `user.delete`, `user.list`, `user.groups`, `user.activate`, `user.suspend`, `user.unsuspend`, `user.reset_password`, `group.list`, `group.create`, `group.users`, `group.add_user`, `group.remove_user`, `log.list` | - | specification, 2026-12-23 |
 | OneDrive | `onedrive` | OAuth2 | `drive.get`, `file.list`, `file.get`, `file.download`, `file.update`, `folder.create`, `file.delete` | - | specification, 2026-12-23 |
 | OpenWeather | `openweather` | key | `weather.get`, `forecast.get`, `air.get`, `air.forecast`, `air.history`, `place.find`, `place.zip`, `place.name` | - | documentation |
 | Outlook | `outlook` | OAuth2 | `mail.send`, `mail.list`, `mail.get`, `mail.update`, `mail.delete`, `event.create`, `event.list`, `event.get`, `event.delete` | - | specification, 2026-12-23 |

@@ -1,0 +1,66 @@
+id: auth0
+name: Auth0
+info: |-
+  Works with the users and the roles of an Auth0 tenant.
+
+  Make a "Machine to Machine" application for the Auth0 Management API, and give it the permissions that you need: `read:users`, `create:users`, `update:users`, `delete:users`, `read:roles`, `create:role_members`, `delete:role_members` or `read:logs`.
+spec:
+  url: https://auth0.com/docs/api/management/openapi.json
+  license: "Auth0 terms, https://auth0.com/web-terms/"
+  server: /api/v2
+source:
+  - {url: "https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens/get-management-api-access-tokens-for-production", license: "Auth0 terms, https://auth0.com/web-terms/"}
+settings:
+  - {name: server, label: Domain of the tenant, placeholder: "https://acme.eu.auth0.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api/v2"
+color: "#f7cf9d"
+icon: user.svg
+logins:
+  - {type: client, label: Machine to Machine application, tokenUrl: "{server}/oauth/token", scopes: [], tokenParams: {audience: "{server}/api/v2/"}}
+errors: {message: message}
+pagination: {next: {page: {param: page, start: 0}}, sizeParam: per_page, maxSize: 100}
+operations:
+  - user.create: POST /users
+    name: Create a user
+    fields: {connection: Connection (Username-Password-Authentication), email: Email, password: Password, name: Name, phone_number: Phone, verify_email: Send an email to verify the address, user_metadata: 'Data of the user ({"language":"fr"})', app_metadata: 'Data of the application ({"plan":"pro"})'}
+  - user.get: GET /users/{id}
+    name: Get a user
+    fields: {id: "User id (auth0|507f1f77bcf86cd799439020)"}
+  - user.find: GET /users-by-email
+    name: Find the users of an email address
+    fields: {email: Email in lower case}
+  - user.update: PATCH /users/{id}
+    name: Update a user
+    fields: {id: User id, blocked: Blocked, email: Email, name: Name, password: New password, user_metadata: 'Data of the user ({"language":"fr"})', app_metadata: 'Data of the application ({"plan":"pro"})'}
+  - user.delete: DELETE /users/{id}
+    name: Delete a user
+    fields: {id: User id}
+  - user.list: GET /users
+    name: List the users
+    info: Auth0 gives the first 1000 users only. More users are an error, so use a search or a `limit`.
+    fields: {q: 'Search (email_verified:false)', sort: "Sort by (created_at:-1)", connection: Connection}
+    query: {search_engine: v3}
+    list: true
+  - user.roles: GET /users/{id}/roles
+    name: List the roles of a user
+    fields: {id: User id}
+    list: true
+  - user.add_roles: POST /users/{id}/roles
+    name: Give roles to a user
+    fields: {id: User id, roles: 'Role ids (["rol_1"])'}
+  - user.remove_roles: DELETE /users/{id}/roles
+    name: Remove roles from a user
+    fields: {id: User id, roles: 'Role ids (["rol_1"])'}
+  - user.verify: POST /jobs/verification-email
+    name: Send an email to verify an address
+    fields: {user_id: User id, client_id: Client id}
+  - role.list: GET /roles
+    name: List the roles
+    fields: {name_filter: Name}
+    list: true
+  - log.list: GET /logs
+    name: List the events of the log
+    info: Auth0 gives the last 1000 events that agree with the search.
+    fields: {search: 'Search (type:f)', sort: "Sort by (date:-1)"}
+    list: true

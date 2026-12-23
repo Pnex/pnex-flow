@@ -31,6 +31,14 @@
    "version": "1.0"
   }
  ],
+ "auth0": [
+  {
+   "date": "2026-12-23",
+   "sha256": "96996a5226acb023d566ec960b9e10fca09a893bd81ffb460fd5ecf7d4e9fe29",
+   "url": "https://auth0.com/docs/api/management/openapi.json",
+   "version": "2.0"
+  }
+ ],
  "baserow": [
   {
    "date": "2026-12-23",
@@ -457,6 +465,14 @@
    "version": "1001.0.0-SNAPSHOT-b645a4b125af27868e93be51f0205cb9f3c1026d"
   }
  ],
+ "keycloak": [
+  {
+   "date": "2026-12-23",
+   "sha256": "55ee770bb51ef4bdd4dd934df735c15495bbe2f9c1ff657cd9a374a7c2c86fb0",
+   "url": "https://www.keycloak.org/docs-api/latest/rest-api/openapi.json",
+   "version": "1.0"
+  }
+ ],
  "kit": [
   {
    "date": "2026-12-23",
@@ -623,6 +639,14 @@
    "sha256": "8c17c51d336535455d8f624fe903cd4fd34363c7b7038fa837fd571d5ad66c4d",
    "url": "https://raw.githubusercontent.com/nocodb/nocodb/bdf95372eccb04f77fcba61dc44765f5aa53dec2/packages/nocodb/src/schema/swagger-v2.json",
    "version": ""
+  }
+ ],
+ "okta": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0e1ccf7a1c12f4e77e2e5cebf2d625f8869f7603746360a54e0360673644049f",
+   "url": "https://raw.githubusercontent.com/okta/okta-management-openapi-spec/ec20a8e9f2f204912d9b0f03a866ea5d181e69d5/dist/current/management-minimal.yaml",
+   "version": "2026.44.0"
   }
  ],
  "onedrive": [

@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "id": "auth0",
+  "name": "Auth0",
+  "info": "Works with the users and the roles of an Auth0 tenant.\n\nMake a \"Machine to Machine\" application for the Auth0 Management API, and give it the permissions that you need: `read:users`, `create:users`, `update:users`, `delete:users`, `read:roles`, `create:role_members`, `delete:role_members` or `read:logs`.",
+  "source": [
+    {"url": "https://auth0.com/docs/api/management/openapi.json", "license": "Auth0 terms, https://auth0.com/web-terms/"},
+    {
+      "url": "https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens/get-management-api-access-tokens-for-production",
+      "license": "Auth0 terms, https://auth0.com/web-terms/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v2",
+  "settings": [{"name": "server", "label": "Domain of the tenant", "placeholder": "https://acme.eu.auth0.com", "server": true}],
+  "color": "#f7cf9d",
+  "icon": "user.svg",
+  "logins": [
+    {
+      "type": "client",
+      "label": "Machine to Machine application",
+      "tokenUrl": "{server}/oauth/token",
+      "scopes": [],
+      "tokenParams": {"audience": "{server}/api/v2/"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "user.create",
+      "name": "Create a user",
+      "method": "POST",
+      "path": "/users",
+      "fields": [
+        {"name": "connection", "label": "Connection", "in": "body", "required": true, "placeholder": "Username-Password-Authentication"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "password", "label": "Password", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "phone_number", "label": "Phone", "in": "body"},
+        {"name": "verify_email", "label": "Send an email to verify the address", "in": "body", "type": "boolean"},
+        {"name": "user_metadata", "label": "Data of the user", "in": "body", "type": "json", "placeholder": "{\"language\":\"fr\"}"},
+        {"name": "app_metadata", "label": "Data of the application", "in": "body", "type": "json", "placeholder": "{\"plan\":\"pro\"}"}
+      ]
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/{id}",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true, "placeholder": "auth0|507f1f77bcf86cd799439020"}]
+    },
+    {
+      "id": "user.find",
+      "name": "Find the users of an email address",
+      "method": "GET",
+      "path": "/users-by-email",
+      "fields": [{"name": "email", "label": "Email in lower case", "in": "query", "required": true}]
+    },
+    {
+      "id": "user.update",
+      "name": "Update a user",
+      "method": "PATCH",
+      "path": "/users/{id}",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "blocked", "label": "Blocked", "in": "body", "type": "boolean"},
+        {"name": "email", "label": "Email", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "password", "label": "New password", "in": "body"},
+        {"name": "user_metadata", "label": "Data of the user", "in": "body", "type": "json", "placeholder": "{\"language\":\"fr\"}"},
+        {"name": "app_metadata", "label": "Data of the application", "in": "body", "type": "json", "placeholder": "{\"plan\":\"pro\"}"}
+      ]
+    },
+    {
+      "id": "user.delete",
+      "name": "Delete a user",
+      "method": "DELETE",
+      "path": "/users/{id}",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}]
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "info": "Auth0 gives the first 1000 users only. More users are an error, so use a search or a `limit`.",
+      "fields": [
+        {"name": "q", "label": "Search", "in": "query", "placeholder": "email_verified:false"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "created_at:-1"},
+        {"name": "connection", "label": "Connection", "in": "query"}
+      ],
+      "query": {"search_engine": "v3"},
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "user.roles",
+      "name": "List the roles of a user",
+      "method": "GET",
+      "path": "/users/{id}/roles",
+      "fields": [{"name": "id", "label": "User id", "in": "path", "required": true}],
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "user.add_roles",
+      "name": "Give roles to a user",
+      "method": "POST",
+      "path": "/users/{id}/roles",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "roles", "label": "Role ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"rol_1\"]"}
+      ]
+    },
+    {
+      "id": "user.remove_roles",
+      "name": "Remove roles from a user",
+      "method": "DELETE",
+      "path": "/users/{id}/roles",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "roles", "label": "Role ids", "in": "body", "type": "json", "required": true, "placeholder": "[\"rol_1\"]"}
+      ]
+    },
+    {
+      "id": "user.verify",
+      "name": "Send an email to verify an address",
+      "method": "POST",
+      "path": "/jobs/verification-email",
+      "fields": [{"name": "user_id", "label": "User id", "in": "body", "required": true}, {"name": "client_id", "label": "Client id", "in": "body"}]
+    },
+    {
+      "id": "role.list",
+      "name": "List the roles",
+      "method": "GET",
+      "path": "/roles",
+      "fields": [{"name": "name_filter", "label": "Name", "in": "query"}],
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "log.list",
+      "name": "List the events of the log",
+      "method": "GET",
+      "path": "/logs",
+      "info": "Auth0 gives the last 1000 events that agree with the search.",
+      "fields": [
+        {"name": "search", "label": "Search", "in": "query", "placeholder": "type:f"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "date:-1"}
+      ],
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

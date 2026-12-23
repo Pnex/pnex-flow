@@ -1,0 +1,128 @@
+[
+  {
+    "operation": "user.create",
+    "fields": {
+      "connection": {"type": "str", "value": "connection é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "verify_email": {"type": "bool", "value": "true"},
+      "user_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "app_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/users",
+    "query": [],
+    "body": {
+      "connection": "connection é&1",
+      "email": "email é&1",
+      "password": "password é&1",
+      "name": "name é&1",
+      "phone_number": "phone_number é&1",
+      "verify_email": true,
+      "user_metadata": {"a": ["é", 1]},
+      "app_metadata": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "user.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/users/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.find",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "GET",
+    "path": "/api/v2/users-by-email",
+    "query": [["email", "email é&1"]]
+  },
+  {
+    "operation": "user.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "blocked": {"type": "bool", "value": "true"},
+      "email": {"type": "str", "value": "email é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "password": {"type": "str", "value": "password é&1"},
+      "user_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "app_metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/users/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "blocked": true,
+      "email": "email é&1",
+      "name": "name é&1",
+      "password": "password é&1",
+      "user_metadata": {"a": ["é", 1]},
+      "app_metadata": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "user.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/users/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "user.list",
+    "fields": {
+      "q": {"type": "str", "value": "q é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "connection": {"type": "str", "value": "connection é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/users",
+    "query": [["search_engine", "v3"], ["q", "q é&1"], ["sort", "sort é&1"], ["connection", "connection é&1"], ["per_page", "1"], ["page", "0"]]
+  },
+  {
+    "operation": "user.roles",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v2/users/id%20%C3%A9%261/roles",
+    "query": [["per_page", "1"], ["page", "0"]]
+  },
+  {
+    "operation": "user.add_roles",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "roles": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/api/v2/users/id%20%C3%A9%261/roles",
+    "query": [],
+    "body": {"roles": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "user.remove_roles",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "roles": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "DELETE",
+    "path": "/api/v2/users/id%20%C3%A9%261/roles",
+    "query": [],
+    "body": {"roles": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "user.verify",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}, "client_id": {"type": "str", "value": "client_id é&1"}},
+    "method": "POST",
+    "path": "/api/v2/jobs/verification-email",
+    "query": [],
+    "body": {"user_id": "user_id é&1", "client_id": "client_id é&1"}
+  },
+  {
+    "operation": "role.list",
+    "fields": {"name_filter": {"type": "str", "value": "name_filter é&1"}},
+    "method": "GET",
+    "path": "/api/v2/roles",
+    "query": [["name_filter", "name_filter é&1"], ["per_page", "1"], ["page", "0"]]
+  },
+  {
+    "operation": "log.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}, "sort": {"type": "str", "value": "sort é&1"}},
+    "method": "GET",
+    "path": "/api/v2/logs",
+    "query": [["search", "search é&1"], ["sort", "sort é&1"], ["per_page", "1"], ["page", "0"]]
+  }
+]
