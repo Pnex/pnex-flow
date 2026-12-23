@@ -117,7 +117,66 @@ const PLACE_TYPES: &[&str] = &["msg", "flow", "global"];
 const SET_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env"];
 const SEARCH_TYPES: &[&str] = &["msg", "flow", "global", "str", "re", "num", "bool", "env"];
 const REPLACE_TYPES: &[&str] = &["msg", "flow", "global", "str", "num", "bool", "json", "bin", "env"];
-const ENV_TYPES: &[&str] = &["str", "num", "bool", "json", "bin", "env", "jsonata"];
+const ENV_TYPES: &[&str] = &["str", "num", "bool", "json", "bin", "env", "cred", "jsonata"];
+
+/// The mark of a saved password, as in the Editor: the runtime keeps the value that it has.
+pub const SAVED_SECRET: &str = "__PWRD__";
+
+/// The values of a property that gives the type of another one. The Editor has them in its scripts.
+fn type_values(kind: &str, key: &str) -> Option<&'static [&'static str]> {
+    Some(match (kind, key) {
+        ("switch", "propertyType") => &["msg", "flow", "global", "jsonata", "env"],
+        ("inject", "payloadType") => {
+            &["flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env", "msg"]
+        }
+        ("debug", "targetType") => &["msg", "full", "jsonata"],
+        ("debug", "statusType") => &["auto", "msg", "jsonata", "counter"],
+        ("template", "fieldType") => PLACE_TYPES,
+        ("trigger", "op1type") => &["flow", "global", "str", "num", "bool", "json", "bin", "date", "env", "pay", "nul"],
+        ("trigger", "op2type") => {
+            &["flow", "global", "str", "num", "bool", "json", "bin", "date", "env", "pay", "payl", "nul"]
+        }
+        ("sort", "targetType") => &["msg", "seq"],
+        ("sort", "msgKeyType") => &["elem", "jsonata"],
+        ("sort", "seqKeyType") => &["msg", "jsonata"],
+        ("split", "spltType") => &["str", "bin", "len"],
+        ("join", "propertyType") => &["msg", "full"],
+        ("join", "joinerType") => &["str", "bin"],
+        ("join", "reduceInitType") => {
+            &["flow", "global", "str", "num", "bool", "json", "bin", "date", "jsonata", "env"]
+        }
+        ("file" | "file in", "filenameType") => &["str", "msg", "jsonata", "env"],
+        ("http request", "authType") => &["", "basic", "digest", "bearer"],
+        _ => return None,
+    })
+}
+
+/// Changes a property of a draft, and those that the Editor changes with it.
+pub fn set_field(draft: &mut Map<String, Value>, kind: &str, key: &str, value: Value) {
+    match (kind, key) {
+        // Each rule has its output.
+        ("switch", "rules") => _ = draft.insert("outputs".into(), value.as_array().map_or(0, Vec::len).into()),
+        ("debug", "targetType") => {
+            let old = draft.get("complete").and_then(Value::as_str).unwrap_or("false");
+            let complete = match (value.as_str(), old) {
+                (Some("full"), _) => "true",
+                (Some("msg"), "true" | "false") => "payload",
+                (_, "true" | "false") => "",
+                (_, old) => old,
+            };
+            draft.insert("complete".into(), json!(complete));
+        }
+        _ => {}
+    }
+    draft.insert(key.to_owned(), value);
+}
+
+/// A change of the order of the rows. The outputs of a `switch` follow it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RowMove {
+    Remove(usize),
+    Up(usize),
+}
 const OPERATORS: &[&str] = &[
     "eq",
     "neq",
@@ -199,8 +258,8 @@ impl Rows {
             Self::Env => {
                 all.push(column("name", "name", Text));
                 all.push(column("type", "type", Choice(ENV_TYPES, "str")));
-                // The value of a credential is not in the flows.
-                if text(row, "type") != "cred" {
+                // The value of a credential is not in the flows: it has its own field.
+                if !is_secret(row) {
                     all.push(column("value", "value", Text));
                 }
             }
@@ -236,14 +295,140 @@ impl Rows {
                 }
             }
         }
+        if self == Self::Env && key == "type" {
+            // A secret must not stay in the flows, and a mark is not a value.
+            if is_secret(row) {
+                row.as_object_mut().map(|row| row.remove("value"));
+            } else if row.get("value").is_none_or(|v| v == SAVED_SECRET) {
+                row["value"] = json!("");
+            }
+        }
         if self == Self::Switch && row["t"] == "istype" {
             row["v"] = row["vt"].clone();
         }
     }
 }
 
+fn is_secret(row: &Value) -> bool {
+    text(row, "type") == "cred"
+}
+
+/// The environment variables of a node that are credentials.
+fn secret_names(node: &Value) -> Vec<String> {
+    let rows = node["env"].as_array().into_iter().flatten();
+    rows.filter(|row| is_secret(row)).map(|row| text(row, "name").to_owned()).filter(|n| !n.trim().is_empty()).collect()
+}
+
+/// Whether the node of this type can have environment variables with a credential.
+pub fn has_env(kind: &str) -> bool {
+    matches!(kind, "tab" | "subflow" | "group" | "global-config") || kind.starts_with("subflow:")
+}
+
+/// The names of the saved secrets, from the answer of `GET /credentials/{type}/{id}`.
+pub fn saved_secrets(kind: &str, answer: &Map<String, Value>) -> Vec<String> {
+    if kind == "global-config" {
+        let map = answer.get("map").and_then(Value::as_object).into_iter().flatten();
+        return map.filter(|(k, v)| !k.starts_with("has_") && **v != "").map(|(k, _)| k.clone()).collect();
+    }
+    answer.iter().filter(|(_, v)| **v == true).filter_map(|(k, _)| k.strip_prefix("has_")).map(str::to_owned).collect()
+}
+
+/// The new secrets of the environment variables, for the next deploy.
+pub fn env_secrets(flows: &[Value], id: &str) -> Map<String, Value> {
+    let mut all = credentials(flows, id);
+    match find(flows, id).map(|v| text(v, "type")) {
+        Some("global-config") => {
+            let map = all.remove("map").and_then(|m| m.as_object().cloned()).unwrap_or_default();
+            map.into_iter().filter(|(k, _)| !k.starts_with("has_")).collect()
+        }
+        Some(kind) if has_env(kind) => all,
+        _ => Map::new(),
+    }
+}
+
+/// Whether the environment variables of a node, or of its new properties, have a secret.
+pub fn has_secret(flows: &[Value], id: &str, draft: &str) -> bool {
+    let draft = serde_json::from_str::<Value>(draft).unwrap_or_default();
+    [find(flows, id), Some(&draft)].into_iter().flatten().any(|node| !secret_names(node).is_empty())
+}
+
+/// Sets the secrets for the next deploy. The runtime forgets those of a subflow and of
+/// `global-config` that are not in it, so all of them are here, the saved ones as a mark.
+pub fn set_env_secrets(flows: &mut [Value], id: &str, saved: &[String], typed: &Map<String, Value>) {
+    let pending = env_secrets(flows, id);
+    let Some(node) = find_mut(flows, id).filter(|n| has_env(text(n, "type"))) else { return };
+    let names = secret_names(node);
+    let typed: Map<_, _> =
+        typed.iter().filter(|(k, _)| names.contains(k)).map(|(k, v)| (k.clone(), v.clone())).collect();
+    if typed.is_empty()
+        && pending.is_empty()
+        && names.iter().all(|n| saved.contains(n))
+        && saved.iter().all(|n| names.contains(n))
+    {
+        return;
+    }
+    let is_global = text(node, "type") == "global-config";
+    let mut all = Map::new();
+    for name in &names {
+        let old = pending.get(name).cloned();
+        let mark = if saved.contains(name) { SAVED_SECRET } else { "" };
+        let value = typed.get(name).cloned().or(old).unwrap_or_else(|| json!(mark));
+        if is_global {
+            all.insert(format!("has_{name}"), json!(value != ""));
+        }
+        all.insert(name.clone(), value);
+    }
+    if is_global {
+        node["credentials"] = json!({ "map": all });
+    } else {
+        // An empty value deletes the secret.
+        for gone in saved.iter().chain(pending.keys()).filter(|n| !names.contains(n)) {
+            all.insert(gone.clone(), json!(""));
+        }
+        node["credentials"] = Value::Object(all);
+    }
+}
+
+/// The output of a `switch` follows its rule, with its wires.
+pub fn move_output(flows: &mut [Value], id: &str, row: RowMove) {
+    match row {
+        RowMove::Remove(port) => remove_output(flows, id, port),
+        RowMove::Up(port) => raise_output(flows, id, port),
+    }
+}
+
+/// The wires from the outputs of the nodes to the ports of their subflow.
+fn port_wires_mut(flows: &mut [Value]) -> impl Iterator<Item = &mut Value> {
+    let subflows = flows.iter_mut().filter(|v| text(v, "type") == "subflow").filter_map(Value::as_object_mut);
+    let ports = subflows.flatten().flat_map(|(key, value)| match (key.as_str(), value) {
+        ("out", Value::Array(out)) => out.iter_mut().collect::<Vec<_>>(),
+        ("status", status) => vec![status],
+        _ => Vec::new(),
+    });
+    ports.filter_map(|p| p.get_mut("wires")?.as_array_mut()).flatten()
+}
+
+fn raise_output(flows: &mut [Value], id: &str, port: usize) {
+    let Some(Value::Array(wires)) = find_mut(flows, id).and_then(|n| n.get_mut("wires")).filter(|_| port > 0) else {
+        return;
+    };
+    // The output of a new rule is not there yet.
+    if wires.len() <= port {
+        wires.resize(port + 1, json!([]));
+    }
+    wires.swap(port - 1, port);
+    for wire in port_wires_mut(flows).filter(|w| text(w, "id") == id) {
+        let old = wire_end(wire).1;
+        if old == port {
+            wire["port"] = json!(port - 1);
+        } else if old == port - 1 {
+            wire["port"] = json!(port);
+        }
+    }
+}
+
 /// Removes an output of a node with its wires. The outputs after it keep theirs.
-pub fn remove_output(flows: &mut [Value], id: &str, port: usize) {
+fn remove_output(flows: &mut [Value], id: &str, port: usize) {
     if let Some(Value::Array(wires)) = find_mut(flows, id).and_then(|n| n.get_mut("wires"))
         && port < wires.len()
     {
@@ -253,20 +438,10 @@ pub fn remove_output(flows: &mut [Value], id: &str, port: usize) {
     }
     // A subflow keeps the wires to its own ports.
     retain_port_wires(flows, |input, w| input || text(w, "id") != id || wire_end(w).1 != port);
-    for subflow in flows.iter_mut().filter(|v| text(v, "type") == "subflow") {
-        let mut ports: Vec<&mut Value> = Vec::new();
-        for (key, value) in subflow.as_object_mut().into_iter().flatten() {
-            match (key.as_str(), value) {
-                ("out", Value::Array(out)) => ports.extend(out),
-                ("status", status) => ports.push(status),
-                _ => {}
-            }
-        }
-        for wire in ports.into_iter().filter_map(|p| p.get_mut("wires")?.as_array_mut()).flatten() {
-            let old = wire_end(wire).1;
-            if text(wire, "id") == id && old > port {
-                wire["port"] = json!(old - 1);
-            }
+    for wire in port_wires_mut(flows).filter(|w| text(w, "id") == id) {
+        let old = wire_end(wire).1;
+        if old > port {
+            wire["port"] = json!(old - 1);
         }
     }
 }
@@ -336,6 +511,7 @@ fn is_internal(kind: &str, key: &str, value: &Value) -> bool {
     match (kind, key) {
         // One for each rule.
         ("switch", "outputs") => true,
+        ("global-config", "modules") => true,
         // The only rule of an old `change`.
         ("change", "action" | "property" | "from" | "to" | "reg") => *value == "" || *value == false,
         _ => false,
@@ -353,6 +529,9 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
             all.entry(key.clone()).or_insert(value.clone());
         }
     }
+    if has_env(node_kind) {
+        all.entry("env").or_insert(json!([]));
+    }
     all.into_iter()
         .filter(|(key, value)| !hidden.clone().any(|k| k == key) && !is_internal(node_kind, key, value))
         .map(|(key, value)| {
@@ -361,6 +540,10 @@ pub fn fields(flows: &[Value], id: &str, def: Option<&NodeDef>) -> Vec<Field> {
                 (Value::String(_) | Value::Null, Some(kind)) => {
                     let nodes = config_nodes(flows).into_iter().filter(|n| n.kind == kind).collect();
                     FieldKind::Config { kind: kind.to_owned(), nodes }
+                }
+                (Value::String(_), _) if type_values(node_kind, &key).is_some() => {
+                    let values = type_values(node_kind, &key).unwrap_or_default();
+                    FieldKind::Choice(values.iter().map(|v| ((*v).to_owned(), (*v).to_owned())).collect())
                 }
                 (Value::String(s), _) if s.contains('\n') || LONG_TEXT.contains(&key.as_str()) => FieldKind::LongText,
                 (Value::String(_), _) => match def.and_then(|d| d.choices.get(&key)) {
@@ -1502,6 +1685,66 @@ mod tests {
     }
 
     #[test]
+    fn a_rule_moves_up_with_its_wires() {
+        let mut f: Vec<Value> = serde_json::from_value(json!([
+            {"id": "s", "type": "subflow", "out": [{"wires": [{"id": "n", "port": 0}, {"id": "n", "port": 1}]}]},
+            {"id": "n", "type": "switch", "z": "s", "outputs": 2, "x": 1, "y": 1, "wires": [["a"], ["b"]]}
+        ]))
+        .unwrap();
+        move_output(&mut f, "n", RowMove::Up(1));
+        assert_eq!(f[1]["wires"], json!([["b"], ["a"]]));
+        assert_eq!(f[0]["out"][0]["wires"], json!([{"id": "n", "port": 1}, {"id": "n", "port": 0}]));
+        move_output(&mut f, "n", RowMove::Up(0));
+        // The third rule is new.
+        move_output(&mut f, "n", RowMove::Up(2));
+        assert_eq!(f[1]["wires"], json!([["b"], [], ["a"]]));
+    }
+
+    #[test]
+    fn the_type_of_a_debug_message_changes_its_property() {
+        let mut draft = json!({"complete": "false"}).as_object().cloned().unwrap();
+        for (kind, complete) in [("full", "true"), ("msg", "payload"), ("full", "true"), ("jsonata", "")] {
+            set_field(&mut draft, "debug", "targetType", json!(kind));
+            assert_eq!((&draft["targetType"], &draft["complete"]), (&json!(kind), &json!(complete)));
+        }
+    }
+
+    #[test]
+    fn the_secrets_of_the_variables_are_not_in_the_flows() {
+        let env = json!([{"name": "A", "type": "cred"}, {"name": "B", "type": "cred"}, {"name": "C", "value": "1", "type": "str"}]);
+        let mut f = vec![
+            json!({"id": "s", "type": "subflow:x", "env": env}),
+            json!({"id": "g", "type": "global-config", "env": env}),
+        ];
+        let saved = ["A".to_owned(), "OLD".to_owned()];
+        let typed = json!({"B": "new", "C": "no"}).as_object().cloned().unwrap();
+        for id in ["s", "g"] {
+            set_env_secrets(&mut f, id, &saved, &typed);
+        }
+        assert_eq!(f[0]["credentials"], json!({"A": SAVED_SECRET, "B": "new", "OLD": ""}));
+        let map = json!({"A": SAVED_SECRET, "has_A": true, "B": "new", "has_B": true});
+        assert_eq!(f[1]["credentials"], json!({ "map": map }));
+        assert_eq!(env_secrets(&f, "g"), json!({"A": SAVED_SECRET, "B": "new"}).as_object().cloned().unwrap());
+
+        // Without a change, there is nothing to send.
+        let mut f = vec![json!({"id": "s", "type": "tab", "env": [{"name": "A", "type": "cred"}]})];
+        set_env_secrets(&mut f, "s", &["A".to_owned()], &Map::new());
+        assert!(f[0].get("credentials").is_none());
+
+        // The value goes with the old type, and a secret does not become a text.
+        let mut row = json!({"name": "A", "value": "text", "type": "str"});
+        Rows::Env.set(&mut row, "type", json!("cred"));
+        assert_eq!(row, json!({"name": "A", "type": "cred"}));
+        Rows::Env.set(&mut row, "type", json!("num"));
+        assert_eq!(row["value"], json!(""));
+
+        let answer = json!({"map": {"A": "x", "has_A": true, "B": ""}});
+        assert_eq!(saved_secrets("global-config", answer.as_object().unwrap()), ["A"]);
+        let answer = json!({"has_A": true, "has_B": false});
+        assert_eq!(saved_secrets("tab", answer.as_object().unwrap()), ["A"]);
+    }
+
+    #[test]
     fn a_table_or_a_list_shows_only_a_value_of_its_form() {
         let mut f: Vec<Value> = serde_json::from_value(json!([
             {"id": "n", "type": "switch", "outputs": 1, "rules": [{"t": "else"}], "checkall": "true"}
@@ -1624,7 +1867,7 @@ mod tests {
         let mut f = subflows();
         assert_eq!((users(&f, "s"), users(&f, "o")), (1, 0));
         assert_eq!(properties(&f, "s"), "{\n  \"name\": \"Filter\"\n}");
-        assert_eq!(fields(&f, "s", None).len(), 1);
+        assert_eq!(fields(&f, "s", None).len(), 2);
         set_properties(&mut f, "s", r#"{"name": "New"}"#).unwrap();
         assert_eq!((&f[0]["name"], &f[0]["out"]), (&json!("New"), &subflows()[0]["out"]));
         assert!(set_properties(&mut f, "s", r#"{"out": []}"#).is_err());

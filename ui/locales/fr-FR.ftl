@@ -135,3 +135,5 @@ editor-row-remove = Supprimer la ligne
 editor-row-name = Nom
 editor-row-type = Type
 editor-row-value = Valeur
+editor-row-up = Monter la ligne
+editor-global-env = Variables globales
