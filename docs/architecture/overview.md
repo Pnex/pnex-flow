@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `ai.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -66,7 +66,7 @@ flowchart LR
 | `crates/macro/` | `#[flow_node]` and `#[global_node]`: Node self-registration |
 | `crates/pymod/` | `pnex_flow_pymod`: the Python extension that the Spec tests use |
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
-| `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`), databases and mail (`databases.md`) |
+| `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`), databases and mail (`databases.md`), AI (`ai.md`) |
 | `tests/` | the Spec tests (pytest) |
 | `3rd-party/node-red` | Upstream, git submodule, v5.0.12 |
 
@@ -380,7 +380,11 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D42 One connection for each Operation Node, and no second attempt**: a slow query of one Node does not stop another Node, and the order of the Msgs stays (D4). A Node does not know if the server did an operation that failed, so only the Flow can decide to send it again (`databases.md`).
 
-Next free number: **D43**.
+- **D45 AI Nodes of our own, with two wire protocols and no SDK**: the protocols are OpenAI Chat Completions and Anthropic Messages. The Nodes use the HTTP client of the runtime. Many servers have the first one, also local ones. The Nodes are behind the cargo feature `nodes_ai`, not in the default build (D1). `ai.md` is their contract.
+
+- **D46 A Tool is a Flow that ends at a `link out` Node**: an Agent calls it as a `link call` Node does. Thus all the Nodes and Connectors can be in a Tool without a change (`ai.md`).
+
+D43 and D44 are reserved for the lot C3 of the Connectors. Next free number: **D47**.
 
 ## 6. Remaining work
 

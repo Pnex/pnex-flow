@@ -30,4 +30,5 @@ pnex-flow-web = { path = "../../crates/web" }
 pnex-flow-nodes-serialport = { path = "../../node-plugins/pnex-flow-nodes-serialport" }
 pnex-flow-nodes-cbor = { path = "../../node-plugins/pnex-flow-nodes-cbor" }
 pnex-flow-nodes-streaming = { path = "../../node-plugins/pnex-flow-nodes-streaming" }
+pnex-flow-nodes-ai = { path = "../../node-plugins/pnex-flow-nodes-ai" }
 pnex-flow-nodes-data = { path = "../../node-plugins/pnex-flow-nodes-data" }

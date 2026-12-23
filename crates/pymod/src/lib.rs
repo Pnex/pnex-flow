@@ -4,6 +4,7 @@ use pyo3::{prelude::*, wrap_pyfunction};
 use serde::Deserialize;
 
 // Keep statically linked node plugins in the binary so their inventory registrations are visible.
+use pnex_flow_nodes_ai as _;
 use pnex_flow_nodes_cbor as _;
 use pnex_flow_nodes_data as _;
 use pnex_flow_nodes_serialport as _;

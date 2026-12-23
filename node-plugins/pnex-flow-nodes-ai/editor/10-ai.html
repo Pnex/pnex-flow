@@ -1,0 +1,383 @@
+<!-- PNeX Flow nodes: docs/architecture/ai.md -->
+<script type="text/html" data-template-name="ai-model">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-provider">API</label>
+        <select id="node-config-input-provider" style="width:70%"><option value="openai">OpenAI Chat Completions, or a compatible server</option><option value="anthropic">Anthropic Messages</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-url">URL</label>
+        <input type="text" id="node-config-input-url" placeholder="empty: the API of the provider">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-model">Model</label>
+        <input type="text" id="node-config-input-model" placeholder="the name of the model">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-apiKey">API key</label>
+        <input type="password" id="node-config-input-apiKey" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-maxTokens">Max. tokens</label>
+        <input type="text" id="node-config-input-maxTokens" placeholder="of one answer">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-config-input-timeout" placeholder="300">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai-model">
+    <p>A language model, and how to call it.</p>
+    <p>The URL is the part before <code>/chat/completions</code> or <code>/v1/messages</code>. For a local Ollama server, use <code>http://localhost:11434/v1</code> and no API key.</p>
+    <p>The maximum of tokens includes the thinking of the model. When it is empty, the Anthropic API gets 16000, and the other servers use their own limit.</p>
+    <p>The API key goes to this URL only. A URL with <code>http</code> and a key is possible for this machine only.</p>
+</script>
+
+<script type="text/html" data-template-name="ai-mcp-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-url">URL</label>
+        <input type="text" id="node-config-input-url" placeholder="https://example.com/mcp">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-token">Token</label>
+        <input type="password" id="node-config-input-token" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-tools">Tools</label>
+        <input type="text" id="node-config-input-tools" placeholder="read_file, search">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-config-input-timeout" placeholder="60">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai-mcp-server">
+    <p>The tools of an MCP server (Streamable HTTP).</p>
+    <p>A model can call only the tools of the list. Give their exact names, with a comma between them.</p>
+    <p>The server writes the descriptions that the model reads. Use only a server that you trust.</p>
+</script>
+
+<script type="text/html" data-template-name="ai chat">
+    <div class="form-row">
+        <label for="node-input-model">Model</label>
+        <input type="text" id="node-input-model" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-prompt">Prompt</label>
+        <input type="text" id="node-input-prompt" style="width:70%">
+        <input type="hidden" id="node-input-promptType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-system">System</label>
+        <input type="text" id="node-input-system" style="width:70%">
+        <input type="hidden" id="node-input-systemType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-images">Images</label>
+        <input type="text" id="node-input-images" style="width:70%">
+        <input type="hidden" id="node-input-imagesType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-schema">JSON schema</label>
+        <textarea id="node-input-schema" rows="6" placeholder='{"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"], "additionalProperties": false}' style="width:70%; font-family:monospace"></textarea>
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai chat">
+    <p>Asks a language model one question for each message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt><dd>the prompt. An object is sent as JSON.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | object</span></dt><dd>the answer. With a JSON schema, an object that matches it.</dd>
+        <dt>ai <span class="property-type">object</span></dt><dd><code>model</code> and <code>usage</code>: <code>inputTokens</code>, <code>outputTokens</code>, <code>cachedTokens</code>.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>An image is a buffer (PNG, JPEG, GIF, WebP) or an <code>https</code> URL, or an array of them.</p>
+    <p>The providers accept a part of JSON Schema. Each object needs <code>"additionalProperties": false</code>.</p>
+    <p>A refusal, or an answer that is not complete, is an error for a <code>catch</code> node.</p>
+</script>
+
+<script type="text/html" data-template-name="ai agent">
+    <div class="form-row">
+        <label for="node-input-model">Model</label>
+        <input type="text" id="node-input-model" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-prompt">Prompt</label>
+        <input type="text" id="node-input-prompt" style="width:70%">
+        <input type="hidden" id="node-input-promptType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-system">System</label>
+        <input type="text" id="node-input-system" style="width:70%">
+        <input type="hidden" id="node-input-systemType">
+    </div>
+    <div class="form-row">
+        <label>Tools</label>
+        <div id="node-input-ai-tools" style="display:inline-block; width:70%; vertical-align:top"></div>
+    </div>
+    <div class="form-row">
+        <label for="node-input-server">MCP server</label>
+        <input type="text" id="node-input-server" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-session">Session</label>
+        <input type="text" id="node-input-session" style="width:70%">
+        <input type="hidden" id="node-input-sessionType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxTurns">Turns kept</label>
+        <input type="text" id="node-input-maxTurns" placeholder="10">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxSteps">Max. steps</label>
+        <input type="text" id="node-input-maxSteps" placeholder="10">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxTokens">Max. tokens</label>
+        <input type="text" id="node-input-maxTokens" placeholder="100000">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxTime">Max. time (s)</label>
+        <input type="text" id="node-input-maxTime" placeholder="300">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai agent">
+    <p>Gives a task to a language model that can call tools.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt><dd>the task.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string</span></dt><dd>the last answer of the model.</dd>
+        <dt>ai <span class="property-type">object</span></dt><dd><code>model</code>, <code>usage</code>, <code>steps</code> and the names of the <code>tools</code> that the model called. A message with an error has it too.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>A tool is a flow that starts at an <code>ai tool</code> node and ends at a <code>link out</code> node in the mode <em>Return to calling link node</em>.</p>
+    <p>One step is one request to the model. At a limit, the agent stops with an error, before the next tool.</p>
+    <p>With a session, the agent remembers the last turns of each session. Use a value that one person only has.</p>
+    <p><b>Danger:</b> a text that the model reads can contain instructions. Attach only the tools that such a text may use, and put a check before a node with an effect.</p>
+</script>
+
+<script type="text/html" data-template-name="ai tool">
+    <div class="form-row">
+        <label for="node-input-tool">Tool name</label>
+        <input type="text" id="node-input-tool" placeholder="get_weather">
+    </div>
+    <div class="form-row">
+        <label for="node-input-description">Description</label>
+        <textarea id="node-input-description" rows="6" placeholder='What the tool does, and when to use it' style="width:70%; font-family:monospace"></textarea>
+    </div>
+    <div class="form-row">
+        <label for="node-input-schema">Input schema</label>
+        <textarea id="node-input-schema" rows="6" placeholder='{"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"], "additionalProperties": false}' style="width:70%; font-family:monospace"></textarea>
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-input-timeout" placeholder="30">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai tool">
+    <p>The start of a flow that an <code>ai agent</code> node can call.</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt><dd>the input of the tool. It matches the schema.</dd>
+        <dt>tool <span class="property-type">object</span></dt><dd><code>name</code> of the tool, and <code>agent</code>: the id of the node.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The other properties come from the message of the agent. End the flow with a <code>link out</code> node in the mode <em>Return to calling link node</em>: the model reads <code>msg.payload</code>.</p>
+    <p>To tell an error to the model, connect a <code>catch</code> node to the same <code>link out</code> node.</p>
+    <p>The model selects the tool from the description. Write what the tool does and when to use it.</p>
+</script>
+
+<script type="text/html" data-template-name="ai embedding">
+    <div class="form-row">
+        <label for="node-input-model">Model</label>
+        <input type="text" id="node-input-model" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-input">Input</label>
+        <input type="text" id="node-input-input" style="width:70%">
+        <input type="hidden" id="node-input-inputType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-dimensions">Dimensions</label>
+        <input type="text" id="node-input-dimensions" placeholder="empty: all of the model">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="ai embedding">
+    <p>Gives the vector of a text, for a search by meaning.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | array</span></dt><dd>a text, or an array of texts.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">array</span></dt><dd>the vector, or an array with a vector for each text.</dd>
+        <dt>ai <span class="property-type">object</span></dt><dd><code>model</code> and <code>usage</code>.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>To keep and to search vectors, use a <code>postgres</code> node and the extension pgvector.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    function whole(v) { return v === undefined || v === "" || /^([1-9]\d*|\$\{.+\})$/.test(v); }
+    function schema(v) {
+        if (v === undefined || v === "") { return true; }
+        try { return JSON.parse(v).type === "object"; } catch (error) { return false; }
+    }
+    function typed(name, types) {
+        $("#node-input-" + name).typedInput({types: types, typeField: $("#node-input-" + name + "Type")});
+    }
+    var TEXT = ["msg", "flow", "global", "str", "env", "jsonata"];
+    function common(definition) {
+        return Object.assign({
+            category: 'AI',
+            color: "#b8c7e8",
+            inputs: 1,
+            outputs: 1,
+            labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+        }, definition);
+    }
+    RED.nodes.registerType('ai-model',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            provider: {value:"openai"},
+            url: {value:""},
+            model: {value:"", required:true},
+            maxTokens: {value:"", validate:whole},
+            timeout: {value:"", validate:whole}
+        },
+        credentials: {apiKey: {type:"password"}},
+        label: function() { return this.name || this.model || "ai-model"; }
+    });
+    RED.nodes.registerType('ai-mcp-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            url: {value:"", required:true},
+            tools: {value:"", required:true},
+            timeout: {value:"", validate:whole}
+        },
+        credentials: {token: {type:"password"}},
+        label: function() { return this.name || this.url || "ai-mcp-server"; }
+    });
+    RED.nodes.registerType('ai chat',common({
+        defaults: {
+            name: {value:""},
+            model: {type:"ai-model", required:true},
+            prompt: {value:"payload"},
+            promptType: {value:"msg"},
+            system: {value:""},
+            systemType: {value:"str"},
+            images: {value:""},
+            imagesType: {value:"msg"},
+            schema: {value:"", validate:schema}
+        },
+        icon: "comment.svg",
+        label: function() { return this.name || "ai chat"; },
+        oneditprepare: function() {
+            typed("prompt", TEXT);
+            typed("system", TEXT);
+            typed("images", ["msg", "flow", "global", "jsonata"]);
+        }
+    }));
+    RED.nodes.registerType('ai agent',common({
+        defaults: {
+            name: {value:""},
+            model: {type:"ai-model", required:true},
+            prompt: {value:"payload"},
+            promptType: {value:"msg"},
+            system: {value:""},
+            systemType: {value:"str"},
+            links: {value:[], type:"ai tool[]"},
+            server: {type:"ai-mcp-server", required:false},
+            session: {value:""},
+            sessionType: {value:"msg"},
+            maxTurns: {value:"", validate:whole},
+            maxSteps: {value:"", validate:whole},
+            maxTokens: {value:"", validate:whole},
+            maxTime: {value:"", validate:whole}
+        },
+        icon: "cog.svg",
+        label: function() { return this.name || "ai agent"; },
+        oneditprepare: function() {
+            var node = this;
+            typed("prompt", TEXT);
+            typed("system", TEXT);
+            typed("session", TEXT);
+            var list = $("#node-input-ai-tools");
+            RED.nodes.filterNodes({type:"ai tool"}).forEach(function(tool) {
+                // As a link call: a node in another subflow is not possible.
+                if (tool.z !== node.z && RED.nodes.subflow(tool.z)) { return; }
+                var box = $('<input type="checkbox" style="width:auto; margin:0 5px 0 0">').val(tool.id)
+                    .prop("checked", (node.links || []).indexOf(tool.id) !== -1);
+                $('<label style="display:block; width:auto">').append(box)
+                    .append(document.createTextNode(tool.name || tool.tool || tool.id)).appendTo(list);
+            });
+            if (list.children().length === 0) { list.text("There is no ai tool node."); }
+        },
+        oneditsave: function() {
+            this.links = $("#node-input-ai-tools input:checked").map(function() { return $(this).val(); }).get();
+        }
+    }));
+    RED.nodes.registerType('ai tool',common({
+        defaults: {
+            name: {value:""},
+            tool: {value:"", validate:/^[a-zA-Z0-9_-]{1,64}$/ },
+            description: {value:"", required:true},
+            schema: {value:"", validate:schema},
+            timeout: {value:"", validate:whole}
+        },
+        inputs: 0,
+        icon: "link-out.svg",
+        label: function() { return this.name || this.tool || "ai tool"; }
+    }));
+    RED.nodes.registerType('ai embedding',common({
+        defaults: {
+            name: {value:""},
+            model: {type:"ai-model", required:true},
+            input: {value:"payload"},
+            inputType: {value:"msg"},
+            dimensions: {value:"", validate:whole}
+        },
+        icon: "hash.svg",
+        label: function() { return this.name || "ai embedding"; },
+        oneditprepare: function() { typed("input", ["msg", "flow", "global", "json", "jsonata"]); }
+    }));
+})();
+</script>

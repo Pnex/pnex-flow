@@ -202,7 +202,7 @@ The Account refreshes a token 60 seconds before its end, or after an HTTP 401. R
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 | Triggers: webhook, polling, schedule | no lost or duplicate event after a restart |
 | C4 | Generator, then the other services | each Manifest passes its tests |
-| C5 | AI Plug-in | an agent Flow calls a tool |
+| C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 | History, retry and replay of an execution | a failed execution runs again from the App |
 
 Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughput and latency. When we compare with an engine that does not read `flows.json`, each Scenario needs an equivalent workflow. The two responses must be equal.

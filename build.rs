@@ -60,6 +60,9 @@ fn gen_use_plugins_file() {
                  feature = \"nodes_mongodb\", feature = \"nodes_mail\"))]\n",
             );
         }
+        if plugin_name == "pnex_flow_nodes_ai" {
+            file_content.push_str("#[cfg(feature = \"nodes_ai\")]\n");
+        }
         file_content.push_str(&format!("extern crate {plugin_name};\n"));
     }
 
@@ -232,6 +235,7 @@ fn build_static_files() {
         // Only the node sets of this build: the editor must not offer a node that the binary does not have.
         for (plugin, sets) in [
             ("pnex-flow-nodes-streaming", &[("NODES_KAFKA", "10-kafka.html"), ("NODES_NATS", "20-nats.html")][..]),
+            ("pnex-flow-nodes-ai", &[("NODES_AI", "10-ai.html")][..]),
             (
                 "pnex-flow-nodes-data",
                 &[

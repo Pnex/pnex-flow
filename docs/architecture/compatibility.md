@@ -75,8 +75,9 @@ The `-`/`+` pairs of the Coverage report show the changed titles.
 | `nodes_redis` | `redis-server`, `redis`, `redis in` (`databases.md`). The binary grows by 0.7 MB | in `full` |
 | `nodes_mongodb` | `mongodb-server`, `mongodb` (`databases.md`). The binary grows by 4.6 MB | in `full` |
 | `nodes_mail` | `smtp-server`, `mail out`, `imap-server`, `mail in` (`databases.md`). The binary grows by 1.2 MB | in `full` |
+| `nodes_ai` | `ai-model`, `ai-mcp-server`, `ai chat`, `ai agent`, `ai tool`, `ai embedding` (`ai.md`). The binary grows by 0.7 MB | in `full` |
 
-The Editor files of the serial and CBOR Plug-ins come from `3rd-party/node-red-nodes`. Those of the streaming Plug-in and of the database and mail Plug-in are in their `editor/` directory. Node.js is not necessary at runtime.
+The Editor files of the serial and CBOR Plug-ins come from `3rd-party/node-red-nodes`. Those of the streaming Plug-in, of the database and mail Plug-in and of the AI Plug-in are in their `editor/` directory. Node.js is not necessary at runtime.
 
 ## 4. Requirements
 

@@ -158,6 +158,7 @@ pnex-flow-nodes-serialport = { path = "node-plugins/pnex-flow-nodes-serialport",
 pnex-flow-nodes-cbor = { path = "node-plugins/pnex-flow-nodes-cbor", optional = true }
 pnex-flow-nodes-streaming = { path = "node-plugins/pnex-flow-nodes-streaming", default-features = false, optional = true }
 pnex-flow-nodes-data = { path = "node-plugins/pnex-flow-nodes-data", default-features = false, optional = true }
+pnex-flow-nodes-ai = { path = "node-plugins/pnex-flow-nodes-ai", optional = true }
 
 pnex-flow-web = { path = "crates/web", default-features = true }
 
@@ -182,9 +183,10 @@ version = "5.0.12-beta.1"
 identifier = "io.pnex.flow"
 
 [features]
-full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_postgres", "nodes_mysql", "nodes_redis", "nodes_mongodb", "nodes_mail", "nodes_connectors"]
+full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_postgres", "nodes_mysql", "nodes_redis", "nodes_mongodb", "nodes_mail", "nodes_connectors", "nodes_ai"]
 default = ["core", "app_ui", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_connectors = ["pnex-flow-core/nodes_connectors"]
+nodes_ai = ["dep:pnex-flow-nodes-ai", "nodes_network"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
 nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]

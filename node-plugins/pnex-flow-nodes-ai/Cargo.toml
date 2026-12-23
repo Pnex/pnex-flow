@@ -1,0 +1,27 @@
+[package]
+name = "pnex-flow-nodes-ai"
+version.workspace = true
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+jsonschema.workspace = true
+base64.workspace = true
+httpdate.workspace = true
+url = "2.5"
+futures-util.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["sync", "time", "macros"] }
+tokio-util.workspace = true
+async-trait.workspace = true
+config.workspace = true
+inventory.workspace = true
+log.workspace = true
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "nodes_network"] }
+pnex-flow-macro = { path = "../../crates/macro" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "net", "rt-multi-thread"] }
+pnex-flow-core = { path = "../../crates/core", default-features = false, features = ["core", "js", "nodes_network", "pymod"] }
