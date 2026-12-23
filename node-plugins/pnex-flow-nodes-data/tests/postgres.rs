@@ -185,3 +185,26 @@ async fn tls_checks_the_certificate() {
     let result = run(with(other, json!({})), vec![], 1).await;
     assert!(error(&result[0]).contains("certificate"), "{}", error(&result[0]));
 }
+
+/// The example of `docs/architecture/ai.md`. The server needs the extension pgvector.
+#[tokio::test]
+async fn a_vector_is_stored_and_searched() {
+    let Some(address) = setting("PGVECTOR") else { return };
+    let table = unique("vectors");
+    query(&address, "CREATE EXTENSION IF NOT EXISTS vector", json!([])).await;
+    query(&address, &format!("CREATE TABLE {table} (body text, embedding vector(3))"), json!([])).await;
+    // The JSONata parameters of the example: a vector is one parameter.
+    let ask = async |sql: String, params: &str, properties: Value| {
+        let more = json!({"query": sql, "params": params, "paramsType": "jsonata"});
+        get(&run(flow(&address, more), vec![msg(properties)], 1).await.remove(0), "payload")
+    };
+    let insert = format!("INSERT INTO {table} (body, embedding) VALUES ($1, $2::text::vector)");
+    for (body, vector) in [("cat", json!([1, 0.5, 1e-7])), ("car", json!([-1, 0.25, 0]))] {
+        let stored = ask(insert.clone(), "[body, [payload]]", json!({"body": body, "payload": vector})).await;
+        assert_eq!(stored, json!([]));
+    }
+    let search = format!("SELECT body FROM {table} ORDER BY embedding <=> $1::text::vector LIMIT 1");
+    let found = ask(search, "[[payload]]", json!({"payload": [0.9, 0.5, 0]})).await;
+    assert_eq!(found, json!([{"body": "cat"}]));
+    query(&address, &format!("DROP TABLE {table}"), json!([])).await;
+}
