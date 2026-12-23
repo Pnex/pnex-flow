@@ -1,0 +1,221 @@
+{
+  "format": 1,
+  "id": "github",
+  "name": "GitHub",
+  "info": "Works with the repositories, the issues and the releases of GitHub.\n\nA pull request is also an issue: the issue operations accept its number. An issue list has the pull requests, with a `pull_request` property.",
+  "source": [
+    {"url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/issues/issues?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/repos/repos?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/repos/contents?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28", "license": "CC BY 4.0"},
+    {"url": "https://docs.github.com/en/rest/pulls/pulls?apiVersion=2022-11-28", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["api.github.com", "github.com"],
+  "baseUrl": "https://api.github.com",
+  "headers": {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+  "color": "#c0c0c0",
+  "icon": "bridge.svg",
+  "logins": [
+    {"type": "bearer", "label": "Personal access token"},
+    {"type": "oauth2", "label": "OAuth2 login", "authorizeUrl": "https://github.com/login/oauth/authorize", "tokenUrl": "https://github.com/login/oauth/access_token", "scopes": ["repo"], "pkce": true}
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"bug\"]"},
+        {"name": "assignees", "label": "Assignees", "in": "body", "type": "json", "placeholder": "[\"octocat\"]"}
+      ]
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "issue_number", "label": "Issue number", "in": "path", "type": "number", "required": true}
+      ]
+    },
+    {
+      "id": "issue.update",
+      "name": "Update an issue",
+      "method": "PATCH",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}",
+      "info": "`labels` and `assignees` replace the lists of the issue.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "issue_number", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "state", "label": "State", "in": "body", "options": ["open", "closed"]},
+        {"name": "state_reason", "label": "Reason", "in": "body", "options": ["completed", "not_planned", "duplicate", "reopened"]},
+        {"name": "labels", "label": "Labels", "in": "body", "type": "json", "placeholder": "[\"bug\"]"},
+        {"name": "assignees", "label": "Assignees", "in": "body", "type": "json", "placeholder": "[\"octocat\"]"}
+      ]
+    },
+    {
+      "id": "issue.list",
+      "name": "List the issues",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["open", "closed", "all"]},
+        {"name": "labels", "label": "Labels", "in": "query", "placeholder": "bug,urgent"},
+        {"name": "assignee", "label": "Assignee", "in": "query"},
+        {"name": "since", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "sort", "label": "Sort by", "in": "query", "options": ["created", "updated", "comments"]},
+        {"name": "direction", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "comment.create",
+      "name": "Comment on an issue",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "issue_number", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of an issue",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/issues/{issue_number}/comments",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "issue_number", "label": "Issue number", "in": "path", "type": "number", "required": true},
+        {"name": "since", "label": "Updated after", "in": "query", "placeholder": "2026-01-31T00:00:00Z"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "pull.create",
+      "name": "Create a pull request",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body", "required": true},
+        {"name": "head", "label": "From branch", "in": "body", "required": true},
+        {"name": "base", "label": "To branch", "in": "body", "required": true},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "draft", "label": "Draft", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "pull.list",
+      "name": "List the pull requests",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/pulls",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "state", "label": "State", "in": "query", "options": ["open", "closed", "all"]},
+        {"name": "head", "label": "From branch", "in": "query", "placeholder": "user:branch"},
+        {"name": "base", "label": "To branch", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "repo.get",
+      "name": "Get a repository",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "repo.list",
+      "name": "List my repositories",
+      "method": "GET",
+      "path": "/user/repos",
+      "fields": [
+        {"name": "visibility", "label": "Visibility", "in": "query", "options": ["all", "public", "private"]},
+        {"name": "sort", "label": "Sort by", "in": "query", "options": ["created", "updated", "pushed", "full_name"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "file.get",
+      "name": "Get a file or a directory",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/contents/{path}",
+      "info": "`payload.content` of a file is Base64 text. `payload.sha` is necessary to update the file.",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "slashes": true},
+        {"name": "ref", "label": "Branch, tag or commit", "in": "query"}
+      ]
+    },
+    {
+      "id": "file.put",
+      "name": "Create or update a file",
+      "method": "PUT",
+      "path": "/repos/{owner}/{repo}/contents/{path}",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "slashes": true},
+        {"name": "message", "label": "Commit message", "in": "body", "required": true},
+        {"name": "content", "label": "Content", "in": "body", "required": true, "base64": true},
+        {"name": "sha", "label": "Old sha", "in": "body", "placeholder": "to update a file"},
+        {"name": "branch", "label": "Branch", "in": "body"}
+      ]
+    },
+    {
+      "id": "release.create",
+      "name": "Create a release",
+      "method": "POST",
+      "path": "/repos/{owner}/{repo}/releases",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true},
+        {"name": "tag_name", "label": "Tag", "in": "body", "required": true},
+        {"name": "target_commitish", "label": "Branch or commit", "in": "body"},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "body", "label": "Text", "in": "body"},
+        {"name": "draft", "label": "Draft", "in": "body", "type": "boolean"},
+        {"name": "prerelease", "label": "Pre-release", "in": "body", "type": "boolean"},
+        {"name": "generate_release_notes", "label": "Generate the notes", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "release.list",
+      "name": "List the releases",
+      "method": "GET",
+      "path": "/repos/{owner}/{repo}/releases",
+      "fields": [
+        {"name": "owner", "label": "Owner", "in": "path", "required": true},
+        {"name": "repo", "label": "Repository", "in": "path", "required": true}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

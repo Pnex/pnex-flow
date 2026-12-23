@@ -107,7 +107,7 @@ pub(super) struct Request<'a> {
 }
 
 #[derive(Debug)]
-pub(super) struct Response {
+pub(crate) struct Response {
     pub status: u16,
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,

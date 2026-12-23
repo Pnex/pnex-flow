@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "id": "slack",
+  "name": "Slack",
+  "info": "Sends and reads the messages of a Slack workspace.\n\nThe bot token starts with `xoxb-`. For the OAuth2 login, Slack accepts only an `https://` redirect URL. The bot must be a member of the channel.",
+  "source": [
+    {"url": "https://docs.slack.dev/authentication/installing-with-oauth", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/authentication/using-token-rotation", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/apis/web-api/pagination", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/apis/web-api/rate-limits", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"},
+    {"url": "https://docs.slack.dev/reference/methods", "license": "Slack API Terms of Service, https://slack.com/terms-of-service/api"}
+  ],
+  "hosts": ["slack.com"],
+  "baseUrl": "https://slack.com/api",
+  "color": "#c7b3d9",
+  "icon": "comment.svg",
+  "logins": [
+    {"type": "bearer", "label": "Bot or user token"},
+    {"type": "oauth2", "label": "OAuth2 login", "authorizeUrl": "https://slack.com/oauth/v2/authorize", "tokenUrl": "https://slack.com/api/oauth.v2.access", "scopes": ["chat:write", "reactions:write", "channels:read", "channels:history", "groups:read", "groups:history", "users:read", "users:read.email"], "scopeSeparator": ","}
+  ],
+  "errors": {"flag": "ok", "message": "error"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/chat.postMessage",
+      "info": "Needs `text` or `blocks`. `payload.ts` identifies the message.",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "body", "required": true, "placeholder": "C0123456789"},
+        {"name": "text", "label": "Text", "in": "body", "placeholder": "also the notification text of the blocks"},
+        {"name": "blocks", "label": "Blocks", "in": "body", "type": "json"},
+        {"name": "thread_ts", "label": "Thread", "in": "body", "placeholder": "ts of the parent message"},
+        {"name": "username", "label": "Bot name", "in": "body"},
+        {"name": "icon_emoji", "label": "Bot emoji", "in": "body", "placeholder": ":robot_face:"},
+        {"name": "unfurl_links", "label": "Unfurl links", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "message.update",
+      "name": "Update a message",
+      "method": "POST",
+      "path": "/chat.update",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "body", "required": true, "placeholder": "C0123456789"},
+        {"name": "ts", "label": "Message ts", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "blocks", "label": "Blocks", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "POST",
+      "path": "/chat.delete",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "body", "required": true, "placeholder": "C0123456789"},
+        {"name": "ts", "label": "Message ts", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "message.list",
+      "name": "List the messages of a channel",
+      "method": "GET",
+      "path": "/conversations.history",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "query", "required": true, "placeholder": "C0123456789"},
+        {"name": "oldest", "label": "After (ts)", "in": "query"},
+        {"name": "latest", "label": "Before (ts)", "in": "query"},
+        {"name": "inclusive", "label": "Include the limits", "in": "query", "type": "boolean"}
+      ],
+      "result": "messages",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "response_metadata.next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "message.replies",
+      "name": "List the messages of a thread",
+      "method": "GET",
+      "path": "/conversations.replies",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "query", "required": true, "placeholder": "C0123456789"},
+        {"name": "ts", "label": "Parent ts", "in": "query", "required": true}
+      ],
+      "result": "messages",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "response_metadata.next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "reaction.add",
+      "name": "Add a reaction",
+      "method": "POST",
+      "path": "/reactions.add",
+      "fields": [
+        {"name": "channel", "label": "Channel", "in": "body", "required": true, "placeholder": "C0123456789"},
+        {"name": "timestamp", "label": "Message ts", "in": "body", "required": true},
+        {"name": "name", "label": "Emoji", "in": "body", "required": true, "placeholder": "thumbsup"}
+      ]
+    },
+    {
+      "id": "channel.list",
+      "name": "List the channels",
+      "method": "GET",
+      "path": "/conversations.list",
+      "fields": [
+        {"name": "types", "label": "Types", "in": "query", "placeholder": "public_channel,private_channel"},
+        {"name": "exclude_archived", "label": "Without archived", "in": "query", "type": "boolean"}
+      ],
+      "result": "channels",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "response_metadata.next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users.list",
+      "fields": [],
+      "result": "members",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "response_metadata.next_cursor"}}, "sizeParam": "limit", "maxSize": 200}
+    },
+    {
+      "id": "user.find",
+      "name": "Find a user by email",
+      "method": "GET",
+      "path": "/users.lookupByEmail",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query", "required": true}
+      ],
+      "result": "user"
+    }
+  ]
+}

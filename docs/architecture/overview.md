@@ -28,7 +28,7 @@ This section is the project lexicon. All the docs use these words with these mea
 - **Upstream**: the pinned Node-RED checkout `3rd-party/node-red`. It is the behaviour reference.
 - **Spec test**: one upstream mocha `it()` test, ported to pytest in `tests/`.
 - **Plug-in**: a Node crate in `node-plugins/`, linked at build time.
-- **Connector**: the Nodes of one online service, described by a Manifest (`connectors.md`, not in the code yet).
+- **Connector**: the Nodes of one online service, described by a Manifest (`connectors.md`).
 - **Node set**: a group of Node types of one module, `<module>/<set>`. The Admin API enables and disables Node sets (`palette.md`).
 - **Module list**: the modules of the Registry with their Node sets, as Upstream `registry.js` (`TypeRegistry`, `palette.md`).
 - **Subflow module**: a package whose Node is a Subflow in a JSON file (`palette.md`).
@@ -372,7 +372,11 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D38 No Node.js, also not through a bridge**: the Engine loads a Node-RED `flows.json` without a change when all its Node types are supported. We port the useful `node-red-contrib-*` Nodes to Rust, or we write our own.
 
-Next free number: **D39**.
+- **D39 One Node and one Account for each Connector**: a selection in the form gives the Operation (`connectors.md`).
+
+- **D40 The Executor repeats only a request that the service refused**: HTTP 429, 403 with `Retry-After`, or 401 before a token refresh (`connectors.md`).
+
+Next free number: **D41**.
 
 ## 6. Remaining work
 

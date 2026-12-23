@@ -181,8 +181,9 @@ version = "5.0.12-beta.1"
 identifier = "io.pnex.flow"
 
 [features]
-full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats"]
+full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_connectors"]
 default = ["core", "app_ui", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
+nodes_connectors = ["pnex-flow-core/nodes_connectors"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
 nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]

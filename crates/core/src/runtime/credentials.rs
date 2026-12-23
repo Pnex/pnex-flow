@@ -316,6 +316,13 @@ impl Credentials {
         self.cache.get(id)
     }
 
+    /// The id in the store of a node. The store keeps the ids as the flows file writes them.
+    #[cfg(feature = "nodes_connectors")]
+    pub(crate) fn key_of(&self, id: &crate::runtime::model::ElementId) -> Option<String> {
+        let same = |key: &&String| crate::runtime::model::json::deser::parse_red_id_str(key).as_ref() == Some(id);
+        self.cache.keys().find(same).cloned()
+    }
+
     pub fn delete(&mut self, id: &str) {
         self.cache.shift_remove(id);
         self.dirty = true;

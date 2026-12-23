@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "id": "google-sheets",
+  "name": "Google Sheets",
+  "info": "Reads and writes the cells of a Google spreadsheet.\n\nThe spreadsheet id is in its URL, between `/d/` and `/edit`. Enable the Google Sheets API in the Google Cloud project of the client id.",
+  "source": [
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/native-app", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/limits", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/clear", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueInputOption", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/ValueRenderOption", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["sheets.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://sheets.googleapis.com/v4",
+  "color": "#b5d8b0",
+  "icon": "parser-csv.svg",
+  "logins": [
+    {"type": "oauth2", "label": "OAuth2 login", "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth", "tokenUrl": "https://oauth2.googleapis.com/token", "scopes": ["https://www.googleapis.com/auth/spreadsheets"], "authorizeParams": {"access_type": "offline", "prompt": "consent"}, "pkce": true}
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "rows.get",
+      "name": "Read rows",
+      "method": "GET",
+      "path": "/spreadsheets/{spreadsheet_id}/values/{range}",
+      "info": "`payload.values` has the rows. It is absent when the range is empty.",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet id", "in": "path", "required": true},
+        {"name": "range", "label": "Range", "in": "path", "required": true, "placeholder": "Sheet1!A1:C10"},
+        {"name": "render", "label": "Values", "in": "query", "key": "valueRenderOption", "options": ["FORMATTED_VALUE", "UNFORMATTED_VALUE", "FORMULA"]},
+        {"name": "dimension", "label": "Lists of", "in": "query", "key": "majorDimension", "options": ["ROWS", "COLUMNS"]}
+      ]
+    },
+    {
+      "id": "rows.append",
+      "name": "Append rows",
+      "method": "POST",
+      "path": "/spreadsheets/{spreadsheet_id}/values/{range}:append",
+      "info": "Adds the rows after the table that is in the range.",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet id", "in": "path", "required": true},
+        {"name": "range", "label": "Range", "in": "path", "required": true, "placeholder": "Sheet1!A1:C10"},
+        {"name": "values", "label": "Rows", "in": "body", "type": "json", "required": true, "placeholder": "[[\"a\",1],[\"b\",2]]"},
+        {"name": "value_input", "label": "Input", "in": "query", "key": "valueInputOption", "required": true, "options": ["USER_ENTERED", "RAW"], "default": "USER_ENTERED"},
+        {"name": "insert", "label": "Insert", "in": "query", "key": "insertDataOption", "options": ["INSERT_ROWS", "OVERWRITE"]}
+      ]
+    },
+    {
+      "id": "rows.update",
+      "name": "Write rows",
+      "method": "PUT",
+      "path": "/spreadsheets/{spreadsheet_id}/values/{range}",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet id", "in": "path", "required": true},
+        {"name": "range", "label": "Range", "in": "path", "required": true, "placeholder": "Sheet1!A1:C10"},
+        {"name": "values", "label": "Rows", "in": "body", "type": "json", "required": true, "placeholder": "[[\"a\",1],[\"b\",2]]"},
+        {"name": "value_input", "label": "Input", "in": "query", "key": "valueInputOption", "required": true, "options": ["USER_ENTERED", "RAW"], "default": "USER_ENTERED"}
+      ]
+    },
+    {
+      "id": "rows.clear",
+      "name": "Clear a range",
+      "method": "POST",
+      "path": "/spreadsheets/{spreadsheet_id}/values/{range}:clear",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet id", "in": "path", "required": true},
+        {"name": "range", "label": "Range", "in": "path", "required": true, "placeholder": "Sheet1!A1:C10"}
+      ]
+    },
+    {
+      "id": "spreadsheet.get",
+      "name": "Get a spreadsheet",
+      "method": "GET",
+      "path": "/spreadsheets/{spreadsheet_id}",
+      "info": "Gives the title and the sheets, without the cells.",
+      "fields": [
+        {"name": "spreadsheet_id", "label": "Spreadsheet id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "spreadsheet.create",
+      "name": "Create a spreadsheet",
+      "method": "POST",
+      "path": "/spreadsheets",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body", "key": "properties.title", "required": true}
+      ]
+    }
+  ]
+}

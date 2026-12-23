@@ -35,8 +35,9 @@ flowchart LR
 1. `RegistryBuilder::with_builtins` collects the linked Node types (`#[flow_node]`).
 2. `RegistryBuilder::with_palette_lists` applies `externalModules.palette.allowList` and `denyList` of the `[web]` table. A module other than `node-red` that the lists refuse is not in the Registry, as Upstream.
 3. `RegistryBuilder::with_subflow_modules_dir` reads the packages of `<userDir>/node_modules` and of its `@scope` directories. A package whose `node-red.nodes` are all `.json` files is a Subflow module. A Node-RED package with a JavaScript Node is not loaded: the log says it.
-4. `RegistryBuilder::build` adds the modules to the Module list: `node-red` first, then the other modules by name. When two Node sets have a Node type of the same name, the first one keeps it. The other Node set gets the error `type_already_registered` and none of its Node types. `GET /nodes` shows this error.
-5. `App::new` reads the Node states file and disables the Node sets that it marks `enabled: false`. A missing file changes nothing.
+4. With the feature `nodes_connectors`, `RegistryBuilder::with_connectors_dir` reads the Manifests of `<userDir>/connectors` (`connectors.md` §3.3).
+5. `RegistryBuilder::build` adds the modules to the Module list: `node-red` first, then the other modules by name. When two Node sets have a Node type of the same name, the first one keeps it. The other Node set gets the error `type_already_registered` and none of its Node types. `GET /nodes` shows this error.
+6. `App::new` reads the Node states file and disables the Node sets that it marks `enabled: false`. A missing file changes nothing.
 
 `RegistryBuilder::register` is for an Embedder: it replaces a Node type of the same name.
 

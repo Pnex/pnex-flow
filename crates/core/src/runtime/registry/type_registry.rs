@@ -643,6 +643,20 @@ impl TypeRegistry {
         Some(result)
     }
 
+    /// Set the editor HTML of a node set. An unknown node set changes nothing.
+    pub fn set_editor_html(&self, id: &str, html: &str) {
+        let mut state = self.write();
+        if let Some(set) = state
+            .module_configs
+            .get_mut(module_from_set_id(id))
+            .and_then(|m| m.get_mut("nodes"))
+            .and_then(|n| n.get_mut(node_from_set_id(id)))
+        {
+            set["config"] = json!(html);
+            state.config_cache.clear();
+        }
+    }
+
     /// Upstream `getTypeId(type)`: the node set of a type.
     pub fn get_type_id(&self, type_name: &str) -> Option<String> {
         self.read().node_type_to_id.get(type_name).cloned()

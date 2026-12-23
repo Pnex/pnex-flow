@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": "telegram",
+  "name": "Telegram",
+  "info": "Sends messages with a Telegram bot. BotFather gives the token of the bot.\n\nThe bot cannot send the first message of a private chat: the user must start the bot.",
+  "source": [
+    {"url": "https://core.telegram.org/bots/api", "license": "Telegram Bot Platform Developer Terms of Service, https://telegram.org/tos/bot-developers"}
+  ],
+  "hosts": ["api.telegram.org"],
+  "baseUrl": "https://api.telegram.org/bot{token}",
+  "color": "#a9d6ec",
+  "icon": "envelope.svg",
+  "logins": [
+    {"type": "path", "label": "Bot token"}
+  ],
+  "errors": {"flag": "ok", "message": "description", "retryAfter": "parameters.retry_after"},
+  "operations": [
+    {
+      "id": "message.send",
+      "name": "Send a message",
+      "method": "POST",
+      "path": "/sendMessage",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "parse_mode", "label": "Format", "in": "body", "options": ["MarkdownV2", "HTML", "Markdown"]},
+        {"name": "reply_to", "label": "Reply to message", "in": "body", "key": "reply_parameters.message_id", "type": "number"},
+        {"name": "disable_notification", "label": "Without sound", "in": "body", "type": "boolean"},
+        {"name": "reply_markup", "label": "Reply markup", "in": "body", "type": "json"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "photo.send",
+      "name": "Send a photo",
+      "method": "POST",
+      "path": "/sendPhoto",
+      "info": "The upload of a file is not available.",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "photo", "label": "Photo", "in": "body", "required": true, "placeholder": "an https:// URL or a file_id"},
+        {"name": "caption", "label": "Caption", "in": "body"},
+        {"name": "parse_mode", "label": "Format", "in": "body", "options": ["MarkdownV2", "HTML", "Markdown"]},
+        {"name": "reply_to", "label": "Reply to message", "in": "body", "key": "reply_parameters.message_id", "type": "number"},
+        {"name": "disable_notification", "label": "Without sound", "in": "body", "type": "boolean"},
+        {"name": "reply_markup", "label": "Reply markup", "in": "body", "type": "json"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "document.send",
+      "name": "Send a document",
+      "method": "POST",
+      "path": "/sendDocument",
+      "info": "The upload of a file is not available.",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "document", "label": "Document", "in": "body", "required": true, "placeholder": "an https:// URL or a file_id"},
+        {"name": "caption", "label": "Caption", "in": "body"},
+        {"name": "parse_mode", "label": "Format", "in": "body", "options": ["MarkdownV2", "HTML", "Markdown"]},
+        {"name": "reply_to", "label": "Reply to message", "in": "body", "key": "reply_parameters.message_id", "type": "number"},
+        {"name": "disable_notification", "label": "Without sound", "in": "body", "type": "boolean"},
+        {"name": "reply_markup", "label": "Reply markup", "in": "body", "type": "json"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "location.send",
+      "name": "Send a location",
+      "method": "POST",
+      "path": "/sendLocation",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "latitude", "label": "Latitude", "in": "body", "type": "number", "required": true},
+        {"name": "longitude", "label": "Longitude", "in": "body", "type": "number", "required": true},
+        {"name": "reply_to", "label": "Reply to message", "in": "body", "key": "reply_parameters.message_id", "type": "number"},
+        {"name": "disable_notification", "label": "Without sound", "in": "body", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "message.edit",
+      "name": "Edit the text of a message",
+      "method": "POST",
+      "path": "/editMessageText",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "message_id", "label": "Message id", "in": "body", "type": "number", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "parse_mode", "label": "Format", "in": "body", "options": ["MarkdownV2", "HTML", "Markdown"]},
+        {"name": "reply_markup", "label": "Reply markup", "in": "body", "type": "json"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "message.delete",
+      "name": "Delete a message",
+      "method": "POST",
+      "path": "/deleteMessage",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"},
+        {"name": "message_id", "label": "Message id", "in": "body", "type": "number", "required": true}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "callback.answer",
+      "name": "Answer a callback query",
+      "method": "POST",
+      "path": "/answerCallbackQuery",
+      "fields": [
+        {"name": "callback_query_id", "label": "Query id", "in": "body", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "show_alert", "label": "Show an alert", "in": "body", "type": "boolean"}
+      ],
+      "result": "result"
+    },
+    {
+      "id": "chat.get",
+      "name": "Get a chat",
+      "method": "POST",
+      "path": "/getChat",
+      "fields": [
+        {"name": "chat_id", "label": "Chat", "in": "body", "required": true, "placeholder": "a chat id or @channelname"}
+      ],
+      "result": "result"
+    }
+  ]
+}

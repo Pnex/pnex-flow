@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "id": "notion",
+  "name": "Notion",
+  "info": "Reads and writes the pages and the data sources of a Notion workspace.\n\nShare each page or database with the connection first. A database has one or more data sources: `Get a database` gives their ids.",
+  "source": [
+    {"url": "https://developers.notion.com/docs/authorization", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/versioning", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/request-limits", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/pagination", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/post-page", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/retrieve-a-page", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/patch-page", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/get-block-children", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/patch-block-children", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/query-a-data-source", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/retrieve-a-data-source", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"},
+    {"url": "https://developers.notion.com/reference/post-search", "license": "Notion Developer Terms, https://notion.notion.site/Developer-Terms-ba4131408d0844e08330da2cbb225c20"}
+  ],
+  "hosts": ["api.notion.com"],
+  "baseUrl": "https://api.notion.com/v1",
+  "headers": {"Notion-Version": "2026-03-11"},
+  "color": "#e7e2d8",
+  "icon": "file.svg",
+  "logins": [
+    {"type": "bearer", "label": "Integration token"},
+    {"type": "oauth2", "label": "OAuth2 login", "authorizeUrl": "https://api.notion.com/v1/oauth/authorize", "tokenUrl": "https://api.notion.com/v1/oauth/token", "scopes": [], "authorizeParams": {"owner": "user"}, "clientAuth": "basic", "tokenBody": "json"}
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "page.create",
+      "name": "Create a page",
+      "method": "POST",
+      "path": "/pages",
+      "info": "Give one parent only. Below a page, `title` is the only property.",
+      "fields": [
+        {"name": "parent_page", "label": "Parent page id", "in": "body", "key": "parent.page_id"},
+        {"name": "parent_data_source", "label": "Parent data source id", "in": "body", "key": "parent.data_source_id"},
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json", "required": true, "placeholder": "{\"title\":[{\"text\":{\"content\":\"Title\"}}]}"},
+        {"name": "children", "label": "Blocks", "in": "body", "type": "json"},
+        {"name": "icon", "label": "Icon", "in": "body", "type": "json", "placeholder": "{\"type\":\"emoji\",\"emoji\":\"📄\"}"}
+      ]
+    },
+    {
+      "id": "page.get",
+      "name": "Get a page",
+      "method": "GET",
+      "path": "/pages/{page_id}",
+      "info": "Gives the properties. `List the blocks` gives the content.",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "page.update",
+      "name": "Update a page",
+      "method": "PATCH",
+      "path": "/pages/{page_id}",
+      "fields": [
+        {"name": "page_id", "label": "Page id", "in": "path", "required": true},
+        {"name": "properties", "label": "Properties", "in": "body", "type": "json"},
+        {"name": "in_trash", "label": "In the trash", "in": "body", "type": "boolean"},
+        {"name": "icon", "label": "Icon", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "block.list",
+      "name": "List the blocks of a page",
+      "method": "GET",
+      "path": "/blocks/{block_id}/children",
+      "fields": [
+        {"name": "block_id", "label": "Page or block id", "in": "path", "required": true}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "block.append",
+      "name": "Append blocks",
+      "method": "PATCH",
+      "path": "/blocks/{block_id}/children",
+      "fields": [
+        {"name": "block_id", "label": "Page or block id", "in": "path", "required": true},
+        {"name": "children", "label": "Blocks", "in": "body", "type": "json", "required": true, "placeholder": "[{\"paragraph\":{\"rich_text\":[{\"text\":{\"content\":\"Text\"}}]}}]"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "database.get",
+      "name": "Get a database",
+      "method": "GET",
+      "path": "/databases/{database_id}",
+      "fields": [
+        {"name": "database_id", "label": "Database id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "data_source.get",
+      "name": "Get a data source",
+      "method": "GET",
+      "path": "/data_sources/{data_source_id}",
+      "fields": [
+        {"name": "data_source_id", "label": "Data source id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "data_source.query",
+      "name": "Query a data source",
+      "method": "POST",
+      "path": "/data_sources/{data_source_id}/query",
+      "fields": [
+        {"name": "data_source_id", "label": "Data source id", "in": "path", "required": true},
+        {"name": "filter", "label": "Filter", "in": "body", "type": "json"},
+        {"name": "sorts", "label": "Sorts", "in": "body", "type": "json"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+    },
+    {
+      "id": "search",
+      "name": "Search",
+      "method": "POST",
+      "path": "/search",
+      "fields": [
+        {"name": "query", "label": "Title", "in": "body"},
+        {"name": "filter", "label": "Filter", "in": "body", "type": "json", "placeholder": "{\"property\":\"object\",\"value\":\"page\"}"},
+        {"name": "sort", "label": "Sort", "in": "body", "type": "json"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "start_cursor", "path": "next_cursor"}}, "sizeParam": "page_size", "maxSize": 100}
+    }
+  ]
+}

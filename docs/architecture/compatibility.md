@@ -69,6 +69,7 @@ The `-`/`+` pairs of the Coverage report show the changed titles.
 | `nodes_cbor` | `cbor` | yes |
 | `nodes_kafka` | `kafka-broker`, `kafka in`, `kafka out` (`streaming.md`). The binary grows by 3.0 MB | in `full` |
 | `nodes_nats` | `nats-server`, `nats in`, `nats out` (`streaming.md`). The binary grows by 1.2 MB | in `full` |
+| `nodes_connectors` | Connectors for GitHub, Google Sheets, Notion, Slack and Telegram, and the Manifests of the user directory (`connectors.md`) | in `full` |
 
 The Editor files of the serial and CBOR Plug-ins come from `3rd-party/node-red-nodes`. Those of the streaming Plug-in are in its `editor/` directory. Node.js is not necessary at runtime.
 

@@ -31,7 +31,7 @@ PNeX Flow is under the Apache License 2.0, as EdgeLinkd and Node-RED are. We kee
 2. The product name, the logo and the domain must not contain a Mark.
 3. The text says "compatible with Node-RED", and the README and the About text say that PNeX Flow is not affiliated with or endorsed by the OpenJS Foundation.
 4. The PNeX Flow logo (`assets/logo.svg`) must not use parts of the Node-RED logo.
-5. The repository must not contain code, texts, tests or icons of a product without an open source license. A translation is also not permitted (`connectors.md` §3.4).
+5. The repository must not contain code, texts, tests or icons of a product without an open source license. A translation is also not permitted (`connectors.md` §3.6).
 
 ## 5. Decisions
 

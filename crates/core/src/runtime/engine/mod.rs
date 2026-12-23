@@ -193,6 +193,10 @@ impl Engine {
         let types = reg.clone();
         let mut credentials = Credentials::new(Arc::new(RuntimeSettings::from_config(elcfg)))
             .with_node_type_check(move |node_type| types.get(node_type).is_some());
+        #[cfg(feature = "nodes_connectors")]
+        for manifest in reg.connectors() {
+            credentials.register(&manifest.account_type(), super::connectors::credential_fields());
+        }
         credentials.set_project_key(project_key);
         if let Err(e) = credentials.load(stored) {
             log::error!("Error loading credentials: {e}. The credentials are reset: enter them again and deploy.");
@@ -347,6 +351,50 @@ impl Engine {
     fn write_credentials(&self, write: impl FnOnce(&serde_json::Value) -> crate::Result<()>) -> crate::Result<()> {
         let Some(credentials) = self.export_credentials_if_dirty()? else { return Ok(()) };
         write(&credentials).inspect_err(|_| self.inner.credentials.lock().expect("credentials lock").set_dirty())
+    }
+
+    /// The registry of the engine.
+    #[cfg(feature = "nodes_connectors")]
+    pub(crate) fn registry(&self) -> &RegistryHandle {
+        &self.inner.registry
+    }
+
+    /// The stored credentials of a node.
+    #[cfg(feature = "nodes_connectors")]
+    pub(crate) fn node_credentials(&self, key: &str) -> Option<serde_json::Value> {
+        self.inner.credentials.lock().expect("credentials lock").get(key).cloned()
+    }
+
+    /// The key of a node in the credentials store: its id as the flows file writes it.
+    #[cfg(feature = "nodes_connectors")]
+    pub(crate) fn credentials_key(&self, id: &ElementId) -> Option<String> {
+        self.inner.credentials.lock().expect("credentials lock").key_of(id)
+    }
+
+    /// Change credentials of a node that has some, then save them. Without a writer, they stay in
+    /// memory only and the log says so.
+    #[cfg(feature = "nodes_connectors")]
+    pub(crate) fn update_node_credentials(
+        &self,
+        key: &str,
+        changes: serde_json::Map<String, serde_json::Value>,
+    ) -> crate::Result<()> {
+        {
+            let mut credentials = self.inner.credentials.lock().expect("credentials lock");
+            let Some(serde_json::Value::Object(mut stored)) = credentials.get(key).cloned() else {
+                return Err(PnexFlowError::InvalidOperation(format!("node {key} has no credentials")).into());
+            };
+            stored.extend(changes);
+            credentials.add(key, serde_json::Value::Object(stored));
+        }
+        let writer = self.inner.credentials_writer.lock().expect("credentials writer lock");
+        match writer.as_ref() {
+            Some(writer) => self.write_credentials(|credentials| writer(credentials)),
+            None => {
+                crate::runtime::red_log::warn("No credentials file: a new OAuth2 token is lost at the next start");
+                Ok(())
+            }
+        }
     }
 
     /// The content to write to the credentials file, when the credentials changed since the last

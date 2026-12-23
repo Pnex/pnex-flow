@@ -26,8 +26,32 @@ use super::tls_client;
 use super::tls_config::{TlsConfigNode, TlsOptions};
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+#[cfg(feature = "nodes_connectors")]
+pub(crate) use client::Response;
 use client::{HttpError, Proxy};
 use pnex_flow_macro::*;
+
+/// One HTTP exchange on a new connection: no proxy, no cookies, no redirect, no second try.
+pub(crate) async fn exchange(
+    method: &str,
+    url: &url::Url,
+    headers: &[(String, String)],
+    body: Option<&[u8]>,
+    timeout: Duration,
+) -> Result<client::Response, String> {
+    let route = client::Route {
+        tls: tls_client::default_client_config(),
+        servername: None,
+        proxy: None,
+        insecure_parser: false,
+        pool: None,
+    };
+    let req = client::Request { method, url, headers, body };
+    tokio::time::timeout(timeout, client::send(&req, &route))
+        .await
+        .map_err(|_| "timeout".to_owned())?
+        .map_err(|e| e.message)
+}
 
 /// One JSON `POST` of the runtime itself (the telemetry ping): no proxy, no cookies, no redirect.
 /// Returns the JSON body of a `2xx` response.
@@ -45,18 +69,7 @@ pub(crate) async fn post_json(
         ("accept".to_owned(), "application/json".to_owned()),
         ("content-length".to_owned(), body.len().to_string()),
     ];
-    let route = client::Route {
-        tls: tls_client::default_client_config(),
-        servername: None,
-        proxy: None,
-        insecure_parser: false,
-        pool: None,
-    };
-    let req = client::Request { method: "POST", url: &url, headers: &headers, body: Some(&body) };
-    let response = tokio::time::timeout(timeout, client::send(&req, &route))
-        .await
-        .map_err(|_| "timeout".to_owned())?
-        .map_err(|e| e.message)?;
+    let response = exchange("POST", &url, &headers, Some(&body), timeout).await?;
     if !(200..300).contains(&response.status) {
         return Err(format!("HTTP {}", response.status));
     }

@@ -1,0 +1,198 @@
+<!-- PNeX Flow Connector: docs/architecture/connectors.md -->
+<script type="text/html" data-template-name="__TYPE__">
+    <div class="form-row">
+        <label for="node-input-account"><i class="fa fa-user"></i> Account</label>
+        <input type="text" id="node-input-account">
+    </div>
+    <div class="form-row">
+        <label for="node-input-operation"><i class="fa fa-tasks"></i> Operation</label>
+        <select id="node-input-operation" style="width:70%"></select>
+        <div class="connector-info" style="margin:6px 0 0 105px"></div>
+    </div>
+    <div class="connector-fields"></div>
+    <div class="form-row connector-limit">
+        <label for="node-input-limit"><i class="fa fa-list-ol"></i> Limit</label>
+        <input type="number" min="1" id="node-input-limit" placeholder="empty: the whole list" style="width:70%">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name">
+    </div>
+</script>
+<script type="text/markdown" data-help-name="__TYPE__">__HELP__</script>
+<script type="text/html" data-template-name="__ACCOUNT__">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-auth"><i class="fa fa-lock"></i> Login</label>
+        <select id="node-config-input-auth" style="width:70%"></select>
+    </div>
+    <div class="form-row connector-token">
+        <label for="node-config-input-token"><i class="fa fa-key"></i> Token</label>
+        <input type="password" id="node-config-input-token">
+    </div>
+    <div class="connector-oauth2">
+        <div class="form-row">
+            <label for="node-config-input-clientId">Client id</label>
+            <input type="text" id="node-config-input-clientId">
+        </div>
+        <div class="form-row">
+            <label for="node-config-input-clientSecret">Client secret</label>
+            <input type="password" id="node-config-input-clientSecret">
+        </div>
+        <div class="form-row">
+            <label for="connector-redirect">Redirect URL</label>
+            <input type="text" id="connector-redirect" readonly>
+        </div>
+        <div class="form-row">
+            <label></label>
+            <button type="button" class="red-ui-button connector-login">Log in</button>
+            <span class="connector-state" role="status" style="margin-left:8px"></span>
+        </div>
+        <div class="form-tips">Enter the redirect URL in the settings of the service. Deploy the client id and the client secret, then log in.</div>
+    </div>
+</script>
+<script type="text/markdown" data-help-name="__ACCOUNT__">The login of a service. The runtime keeps it with the credentials of the flows.</script>
+<script type="text/javascript">
+(function() {
+    const M = __DATA__;
+    const operation = id => M.operations.find(o => o.id === id);
+    const CONSTANTS = { string: 'str', number: 'num', boolean: 'bool', json: 'json' };
+    const choice = (type, values) => ({
+        value: type, label: 'choice', icon: 'fa fa-list',
+        options: [{ value: '', label: '-' }].concat(values.map(v => ({ value: v, label: v })))
+    });
+
+    function inputTypes(field) {
+        let constant = CONSTANTS[field.type];
+        if (field.options) { constant = choice('str', field.options); }
+        if (field.type === 'boolean') { constant = choice('bool', ['true', 'false']); }
+        return [constant, 'msg', 'flow', 'global', 'jsonata', 'env'];
+    }
+
+    function defaults(field) {
+        return { type: CONSTANTS[field.type], value: field.default === undefined ? '' : String(field.default) };
+    }
+
+    function validFields(fields) {
+        const op = operation(this.operation);
+        if (!op) { return false; }
+        return op.fields.every(f => {
+            const input = (fields || {})[f.name] || defaults(f);
+            return !f.required || input.value !== '';
+        });
+    }
+
+    RED.nodes.registerType(M.type, {
+        category: 'connectors',
+        color: M.color,
+        defaults: {
+            name: { value: '' },
+            account: { type: M.accountType, required: true },
+            operation: { value: M.operations[0].id, required: true, validate: v => !!operation(v) },
+            fields: { value: {}, validate: validFields },
+            limit: { value: '' }
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: M.icon,
+        paletteLabel: M.name,
+        label: function() {
+            const op = operation(this.operation);
+            return this.name || M.name + (op ? ': ' + op.name : '');
+        },
+        labelStyle: function() { return this.name ? 'node_label_italic' : ''; },
+        oneditprepare: function() {
+            // The values stay when the user looks at another operation.
+            const values = this.connectorValues = Object.assign({}, this.fields);
+            const box = $('.connector-fields');
+            const select = $('#node-input-operation');
+            M.operations.forEach(o => $('<option>').val(o.id).text(o.name).appendTo(select));
+            select.val(this.operation);
+            const show = () => {
+                box.empty();
+                const op = operation(select.val());
+                $('.connector-info').text(op ? op.info.replace(/`/g, '') : '');
+                $('.connector-limit').toggle(!!op && op.list);
+                (op ? op.fields : []).forEach(field => {
+                    const id = 'connector-field-' + field.name;
+                    const row = $('<div class="form-row">').appendTo(box);
+                    $('<label>').attr('for', id).text(field.label + (field.required ? ' *' : '')).appendTo(row);
+                    const input = $('<input type="text" style="width:70%">').attr({ id: id, placeholder: field.placeholder || '' }).appendTo(row);
+                    const value = values[field.name] || defaults(field);
+                    input.typedInput({ types: inputTypes(field), default: value.type });
+                    input.typedInput('type', value.type);
+                    input.typedInput('value', value.value);
+                    input.on('change', () => {
+                        values[field.name] = { type: input.typedInput('type'), value: input.typedInput('value') };
+                    });
+                });
+            };
+            select.on('change', show);
+            show();
+        },
+        oneditsave: function() {
+            const op = operation($('#node-input-operation').val());
+            const fields = {};
+            (op ? op.fields : []).forEach(field => {
+                const input = this.connectorValues[field.name] || defaults(field);
+                if (input.value !== '') { fields[field.name] = { type: input.type, value: String(input.value) }; }
+            });
+            this.fields = fields;
+            if (!op || !op.list) { $('#node-input-limit').val(''); }
+            delete this.connectorValues;
+        },
+        oneditcancel: function() { delete this.connectorValues; }
+    });
+
+    RED.nodes.registerType(M.accountType, {
+        category: 'config',
+        defaults: {
+            name: { value: '' },
+            auth: { value: M.logins[0].kind, required: true }
+        },
+        credentials: {
+            token: { type: 'password' },
+            clientId: { type: 'text' },
+            clientSecret: { type: 'password' }
+        },
+        label: function() { return this.name || M.name; },
+        oneditprepare: function() {
+            const id = this.id;
+            const auth = $('#node-config-input-auth');
+            M.logins.forEach(l => $('<option>').val(l.kind).text(l.label).appendTo(auth));
+            auth.val(this.auth || M.logins[0].kind);
+            auth.on('change', () => {
+                $('.connector-token').toggle(auth.val() !== 'oauth2');
+                $('.connector-oauth2').toggle(auth.val() === 'oauth2');
+            }).trigger('change');
+            const redirect = new URL('connectors/oauth2/callback', new URL(RED.settings.apiRootUrl || '', location.href)).href;
+            $('#connector-redirect').val(redirect);
+            const state = $('.connector-state');
+            const show = c => state.text(c && c.has_accessToken ? 'Logged in' : 'Not logged in');
+            const read = () => $.getJSON('credentials/' + encodeURIComponent(M.accountType) + '/' + id, show);
+            read();
+            $('.connector-login').on('click', () => {
+                // The window opens in the click, else the browser blocks it.
+                const page = window.open('', '_blank');
+                $.ajax({
+                    url: 'connectors/oauth2/login', type: 'POST', contentType: 'application/json',
+                    data: JSON.stringify({ account: id, redirectUri: redirect })
+                }).done(reply => {
+                    if (!page) { state.text('Permit the pop-up window of this page'); return; }
+                    page.opener = null;
+                    page.location = reply.url;
+                    $(window).off('focus.connector').on('focus.connector', read);
+                }).fail(xhr => {
+                    if (page) { page.close(); }
+                    state.text((xhr.responseJSON && xhr.responseJSON.message) || 'The login failed');
+                });
+            });
+        },
+        oneditsave: function() { $(window).off('focus.connector'); },
+        oneditcancel: function() { $(window).off('focus.connector'); }
+    });
+})();
+</script>

@@ -1,3 +1,5 @@
+#[cfg(feature = "nodes_connectors")]
+pub mod connectors;
 pub mod context;
 pub mod credentials;
 pub mod debug_channel;

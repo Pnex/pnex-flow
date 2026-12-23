@@ -44,6 +44,12 @@ pub trait Registry: 'static + Send + Sync {
     fn types(&self) -> Option<&TypeRegistry> {
         None
     }
+
+    /// The Manifests of the Connectors.
+    #[cfg(feature = "nodes_connectors")]
+    fn connectors(&self) -> &[Arc<crate::runtime::connectors::Manifest>] {
+        &[]
+    }
 }
 
 /// The file of the node set states in the user directory (upstream `.config.nodes.json`).
@@ -180,6 +186,8 @@ struct RegistryImpl {
     meta_nodes: HashMap<&'static str, &'static MetaNode>,
     /// The module list, with the enabled state of each node set.
     types: TypeRegistry,
+    #[cfg(feature = "nodes_connectors")]
+    connectors: Vec<Arc<crate::runtime::connectors::Manifest>>,
 }
 
 #[derive(Debug)]
@@ -187,6 +195,8 @@ pub struct RegistryBuilder {
     metas: Vec<&'static MetaNode>,
     palette: Option<(Vec<util::ModuleRule>, Vec<util::ModuleRule>)>,
     subflows: Vec<localfilesystem::SubflowModuleFile>,
+    #[cfg(feature = "nodes_connectors")]
+    connectors: Vec<Arc<crate::runtime::connectors::Manifest>>,
 }
 
 impl Default for RegistryBuilder {
@@ -197,7 +207,13 @@ impl Default for RegistryBuilder {
 
 impl RegistryBuilder {
     pub fn new() -> Self {
-        Self { metas: Vec::new(), palette: None, subflows: Vec::new() }
+        Self {
+            metas: Vec::new(),
+            palette: None,
+            subflows: Vec::new(),
+            #[cfg(feature = "nodes_connectors")]
+            connectors: Vec::new(),
+        }
     }
 
     /// Register a node type. It replaces a type of the same name: an embedder chooses its types.
@@ -217,7 +233,25 @@ impl RegistryBuilder {
                 self.metas.push(meta);
             }
         }
+        #[cfg(feature = "nodes_connectors")]
+        for manifest in crate::runtime::connectors::Manifest::builtins() {
+            self = self.with_connector(manifest);
+        }
         self
+    }
+
+    /// Register a Connector. It replaces the Connector with the same id.
+    #[cfg(feature = "nodes_connectors")]
+    pub fn with_connector(mut self, manifest: crate::runtime::connectors::Manifest) -> Self {
+        self.connectors.retain(|m| m.id != manifest.id);
+        self.connectors.push(Arc::new(manifest));
+        self
+    }
+
+    /// Register the Manifests of a directory (`<userDir>/connectors/*.json`).
+    #[cfg(feature = "nodes_connectors")]
+    pub fn with_connectors_dir(self, dir: &std::path::Path) -> Self {
+        crate::runtime::connectors::scan_dir(dir).into_iter().fold(self, Self::with_connector)
     }
 
     /// Keep only the modules that the palette allow and deny lists accept (upstream
@@ -251,6 +285,8 @@ impl RegistryBuilder {
 
     pub fn build(self) -> crate::Result<RegistryHandle> {
         let mut metas = self.metas;
+        #[cfg(feature = "nodes_connectors")]
+        metas.extend(self.connectors.iter().flat_map(|m| crate::runtime::connectors::meta_nodes(m)));
         if let Some((allow, deny)) = &self.palette {
             metas.retain(|m| {
                 let allowed =
@@ -266,6 +302,13 @@ impl RegistryBuilder {
         }
         let types = TypeRegistry::new(None);
         types.load_metas(&metas).map_err(|e| crate::PnexFlowError::InvalidOperation(e.0))?;
+        #[cfg(feature = "nodes_connectors")]
+        for manifest in &self.connectors {
+            types.set_editor_html(
+                &crate::runtime::connectors::set_id(manifest),
+                &crate::runtime::connectors::editor_html(manifest),
+            );
+        }
         for sf in &self.subflows {
             let allowed = self
                 .palette
@@ -285,7 +328,12 @@ impl RegistryBuilder {
                 log::warn!("[REGISTRY] '{}' of {} is already registered by another node set", meta.type_, meta.red_id);
             }
         }
-        Ok(RegistryHandle(Arc::new(RegistryImpl { meta_nodes, types })))
+        Ok(RegistryHandle(Arc::new(RegistryImpl {
+            meta_nodes,
+            types,
+            #[cfg(feature = "nodes_connectors")]
+            connectors: self.connectors,
+        })))
     }
 }
 
@@ -322,6 +370,11 @@ impl Registry for RegistryImpl {
 
     fn types(&self) -> Option<&TypeRegistry> {
         Some(&self.types)
+    }
+
+    #[cfg(feature = "nodes_connectors")]
+    fn connectors(&self) -> &[Arc<crate::runtime::connectors::Manifest>] {
+        &self.connectors
     }
 }
 

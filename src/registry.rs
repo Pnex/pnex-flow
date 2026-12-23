@@ -29,6 +29,10 @@ pub fn create_registry(config: Option<&config::Config>) -> pnex_flow_core::Resul
     // The subflow modules of `<userDir>/node_modules` (upstream loads the node modules there).
     if let Some(home) = config.and_then(|c| c.get_string("home_dir").ok()) {
         builder = builder.with_subflow_modules_dir(&std::path::Path::new(&home).join("node_modules"));
+        #[cfg(feature = "nodes_connectors")]
+        {
+            builder = builder.with_connectors_dir(&std::path::Path::new(&home).join("connectors"));
+        }
     }
     builder.build()
 }

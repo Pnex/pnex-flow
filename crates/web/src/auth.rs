@@ -486,6 +486,8 @@ fn route_permission(state: &WebState, method: &Method, path: &str) -> Option<&'s
         "/credentials/{type}/{id}" => Some("credentials.read"),
         "/udp-ports/{id}" => Some("udp-ports.read"),
         "/auth/revoke" => Some(""),
+        // The browser comes back from the service here. The single-use `state` protects the route.
+        "/connectors/oauth2/callback" => None,
         p => {
             let routes = state.web_handlers.routes_handle();
             let routes = routes.lock().unwrap_or_else(|e| e.into_inner());
