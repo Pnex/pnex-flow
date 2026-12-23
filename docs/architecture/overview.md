@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `connectors.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -28,6 +28,7 @@ This section is the project lexicon. All the docs use these words with these mea
 - **Upstream**: the pinned Node-RED checkout `3rd-party/node-red`. It is the behaviour reference.
 - **Spec test**: one upstream mocha `it()` test, ported to pytest in `tests/`.
 - **Plug-in**: a Node crate in `node-plugins/`, linked at build time.
+- **Connector**: the Nodes of one online service, described by a Manifest (`connectors.md`, not in the code yet).
 - **Node set**: a group of Node types of one module, `<module>/<set>`. The Admin API enables and disables Node sets (`palette.md`).
 - **Module list**: the modules of the Registry with their Node sets, as Upstream `registry.js` (`TypeRegistry`, `palette.md`).
 - **Subflow module**: a package whose Node is a Subflow in a JSON file (`palette.md`).
@@ -363,7 +364,15 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D34 `mimalloc` is the allocator of the binary on Linux**: with the allocator of glibc, JSON work costs about 50 % more CPU. Four threads then give little more than one. `mimalloc` also serves QuickJS. It adds 0.3 MB to the binary and 0.4 MB of memory at rest. The feature `no_thp` is necessary: huge pages add 12 MB to each process. To build without it, remove the Cargo feature `mimalloc`. An embedder of `pnex-flow-core` selects its own allocator.
 
-Next free number: **D35**.
+- **D35 Connectors with code of our own**: new Rust code under the Apache License 2.0. The source is the public documentation of each service. No copy and no translation of code that is not under an open source license (`connectors.md`).
+
+- **D36 One Manifest for each service, one Executor for all**: a Manifest is JSON data without code, so D5 stays valid (`connectors.md`).
+
+- **D37 The Catalog is optional**: the Connectors are behind a cargo feature and are not in the minimal build. This keeps D1.
+
+- **D38 No Node.js, also not through a bridge**: the Engine loads a Node-RED `flows.json` without a change when all its Node types are supported. We port the useful `node-red-contrib-*` Nodes to Rust, or we write our own.
+
+Next free number: **D39**.
 
 ## 6. Remaining work
 
