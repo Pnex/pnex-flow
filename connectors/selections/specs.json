@@ -1247,6 +1247,86 @@
    "version": "0.0.1"
   }
  ],
+ "virustotal": [
+  {
+   "date": "2026-12-23",
+   "sha256": "392a89ed7f5857f87c46f633bddc5bceebfe4ab8b893b3a5008b0d1774e4cdce",
+   "url": "https://docs.virustotal.com/reference/url-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "70794fcc2d7f508227ac9c4919c7c92d94412e3a7436f995e9739837df4a8ac3",
+   "url": "https://docs.virustotal.com/reference/scan-url",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ecf10c05c8d4c0a2db4821fafad6d14fb80103016c6622bfc4b710a3cd506dd7",
+   "url": "https://docs.virustotal.com/reference/urls-analyse",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6d3bbf7d2c090fe4832552a8c08aea4058763b93ab3952538df9dbc35c94e6c8",
+   "url": "https://docs.virustotal.com/reference/urls-comments-get",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e7ebe525151bf72df052d86ad445516fa5e1953efbceaf5cfcce4e010c4de251",
+   "url": "https://docs.virustotal.com/reference/file-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ae5995b52fde53dee25d35017d608fdf16a2e085de3368487f26065dae0d6dd1",
+   "url": "https://docs.virustotal.com/reference/files-scan",
+   "version": "v3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "e23b53f8bd9a05be838b32f8f80af6b1fd3d3a0c9d6944deb9cfda2c906de7c5",
+   "url": "https://docs.virustotal.com/reference/files-analyse",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7ccaac91ca495994838187fbc3045ced436baff841838c711321af8156bbfc47",
+   "url": "https://docs.virustotal.com/reference/files-comments-get",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "8e3492f03c1698981ab7584f475c3400a8605196be5ea1287cceede0c2602430",
+   "url": "https://docs.virustotal.com/reference/domain-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "253edc37a60da9b3062bb1dbae969ff98ec567a9690489f30b796f5e112cfa24",
+   "url": "https://docs.virustotal.com/reference/domains-rescan",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "c98555dd5f0035cfeaf54db002ef6c42bc522a8eb9c30ed5bef993974c85004a",
+   "url": "https://docs.virustotal.com/reference/ip-info",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "fdfa355b411cf89369e3495f0a3c1ca951fa2ecad214976e350e51d697020f39",
+   "url": "https://docs.virustotal.com/reference/analysis",
+   "version": "3.0"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "85c226b989e1511ce92715a30835b21924103b6fa53ab64ae485aaa70263faad",
+   "url": "https://docs.virustotal.com/reference/api-search",
+   "version": "3.0"
+  }
+ ],
  "vonage": [
   {
    "date": "2026-12-23",

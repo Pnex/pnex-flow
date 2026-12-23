@@ -1,0 +1,71 @@
+id: storyblok
+name: Storyblok
+info: |-
+  Works with the stories, the assets and the datasources of a Storyblok space.
+
+  Make a personal access token in the settings of your account. The space id is in the settings of the space. Do not write the "#" that is in front of it.
+source:
+  - {url: "https://www.storyblok.com/docs/api/management", license: "Storyblok Terms, https://www.storyblok.com/legal/terms"}
+settings:
+  - {name: host, label: Region of the space, default: mapi, options: [mapi, api-us, api-ca, api-ap]}
+  - {name: space, label: Space id, placeholder: "288868932106293"}
+hosts: ["{host}.storyblok.com"]
+baseUrl: https://{host}.storyblok.com/v1/spaces/{space}
+color: "#b7d7c4"
+icon: template.svg
+logins:
+  - {type: header, label: Personal access token, values: {Authorization: "{token}"}}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+operations:
+  - space.get: GET /
+    name: Get the space
+    result: space
+  - story.create: POST /stories
+    name: Create a story
+    fields: {story.name: Name*, story.slug: Slug* (my-story), story.content: 'Content* <json> ({"component":"page","body":[]})', story.parent_id: Folder id <number>, publish: Publish at once <boolean>}
+    result: story
+  - story.get: GET /stories/{story_id}
+    name: Get a story
+    fields: {story_id: &s {label: Story id, name: story}}
+    result: story
+  - story.update: PUT /stories/{story_id}
+    name: Update a story
+    fields: {story_id: *s, story.name: Name, story.slug: Slug, story.content: 'Content <json> ({"component":"page","body":[]})', publish: Publish at once <boolean>}
+    result: story
+  - story.publish: GET /stories/{story_id}/publish
+    name: Publish a story
+    fields: {story_id: *s, lang: &l "Languages (es,pt-br)"}
+  - story.unpublish: GET /stories/{story_id}/unpublish
+    name: Unpublish a story
+    fields: {story_id: *s, lang: *l}
+  - story.delete: DELETE /stories/{story_id}
+    name: Delete a story
+    fields: {story_id: *s}
+  - story.list: GET /stories
+    name: List the stories
+    info: The stories come without their content.
+    fields: {text_search: Text to find, with_tag: "Tags (news,sport)", contain_component: "Blocks (page,teaser)", with_parent: Folder id <number>, sort_by: "Sort by (created_at:desc)", story_only: No folders <boolean>}
+    list: stories
+  - asset.list: GET /assets/
+    name: List the assets
+    fields: {in_folder: Folder id <number>, search: Text to find, sort_by: "Sort by (created_at:desc)"}
+    list: assets
+  - asset.delete: DELETE /assets/{asset_id}
+    name: Delete an asset
+    fields: {asset_id: Asset id}
+  - component.list: GET /components
+    name: List the components
+    fields: {search: Text to find}
+    result: components
+  - datasource.list: GET /datasources
+    name: List the datasources
+    fields: {search: Text to find}
+    list: datasources
+  - datasource.entries: GET /datasource_entries
+    name: List the values of a datasource
+    fields: {datasource_id: Datasource id* <number>, search: Text to find}
+    list: datasource_entries
+  - datasource.add: POST /datasource_entries
+    name: Add a value to a datasource
+    fields: {datasource_entry.datasource_id: Datasource id* <number>, datasource_entry.name: Key*, datasource_entry.value: Value*}
+    result: datasource_entry

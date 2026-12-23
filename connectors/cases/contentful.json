@@ -1,0 +1,115 @@
+[
+  {
+    "operation": "entry.create",
+    "fields": {
+      "type": {"type": "str", "value": "type 1"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/spaces/space/environments/environment/entries",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.contentful.management.v1+json", "X-Contentful-Content-Type": "type 1"},
+    "body": {"fields": {"a": ["é", 1]}, "metadata": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "entry.get",
+    "fields": {"entry": {"type": "str", "value": "entry é&1"}},
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "entry.update",
+    "fields": {
+      "entry": {"type": "str", "value": "entry é&1"},
+      "version": {"type": "num", "value": "7"},
+      "fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "metadata": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261",
+    "query": [],
+    "headers": {"Content-Type": "application/vnd.contentful.management.v1+json", "X-Contentful-Version": "7"},
+    "body": {"fields": {"a": ["é", 1]}, "metadata": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "entry.publish",
+    "fields": {"entry": {"type": "str", "value": "entry é&1"}, "version": {"type": "num", "value": "7"}},
+    "method": "PUT",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261/published",
+    "query": [],
+    "headers": {"X-Contentful-Version": "7"},
+    "body": {}
+  },
+  {
+    "operation": "entry.unpublish",
+    "fields": {"entry": {"type": "str", "value": "entry é&1"}},
+    "method": "DELETE",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261/published",
+    "query": []
+  },
+  {
+    "operation": "entry.archive",
+    "fields": {"entry": {"type": "str", "value": "entry é&1"}},
+    "method": "PUT",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261/archived",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "entry.delete",
+    "fields": {"entry": {"type": "str", "value": "entry é&1"}},
+    "method": "DELETE",
+    "path": "/spaces/space/environments/environment/entries/entry%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "entry.list",
+    "fields": {
+      "content_type": {"type": "str", "value": "content_type é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/entries",
+    "query": [["content_type", "content_type é&1"], ["query", "query é&1"], ["order", "order é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "asset.get",
+    "fields": {"asset": {"type": "str", "value": "asset é&1"}},
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/assets/asset%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "asset.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/assets",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "asset.publish",
+    "fields": {"asset": {"type": "str", "value": "asset é&1"}, "version": {"type": "num", "value": "7"}},
+    "method": "PUT",
+    "path": "/spaces/space/environments/environment/assets/asset%20%C3%A9%261/published",
+    "query": [],
+    "headers": {"X-Contentful-Version": "7"},
+    "body": {}
+  },
+  {
+    "operation": "contentType.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/content_types",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "locale.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/spaces/space/environments/environment/locales",
+    "query": [["limit", "1"]]
+  }
+]

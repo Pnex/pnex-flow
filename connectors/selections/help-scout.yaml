@@ -1,0 +1,74 @@
+id: help-scout
+name: Help Scout
+info: |-
+  Works with the conversations and the customers of Help Scout.
+
+  Make an app in "Your Profile > My apps". Give its id and its secret.
+source:
+  - {url: "https://developer.helpscout.com/mailbox-api/", license: "Help Scout Terms, https://www.helpscout.com/company/legal/terms-of-service/"}
+hosts: [api.helpscout.net]
+baseUrl: https://api.helpscout.net/v2
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: client, label: App id and secret, tokenUrl: "https://api.helpscout.net/v2/oauth2/token", scopes: []}
+errors: {message: message}
+pagination: {next: {url: _links.next.href}}
+operations:
+  - conversation.create: POST /conversations
+    name: Create a conversation
+    fields: {subject: Subject*, type: {label: Type, required: true, options: [email, chat, phone]}, mailboxId: Inbox id* <number>, status: &st {label: State, required: true, options: [active, pending, closed]}, customer: 'Customer* <json> ({"email":"ann@example.com"})', threads: 'Messages* <json> ([{"type":"customer","customer":{"email":"ann@example.com"},"text":"Hello"}])', tags: 'Tags <json> (["vip"])', assignTo: User or team id <number>, autoReply: Send the automatic reply <boolean>}
+  - conversation.get: GET /conversations/{conversationId}
+    name: Get a conversation
+    fields: {conversationId: &c {label: Conversation id, name: conversation}, embed: Also give (threads)}
+  - conversation.list: GET /conversations
+    name: List the conversations
+    info: Without a state, Help Scout gives only the active ones.
+    fields: {mailbox: Inbox id, status: {label: State, options: [active, all, closed, open, pending, spam]}, tag: "Tags (red,blue)", assigned_to: User id <number>, modifiedSince: "Changed after (2026-01-01T00:00:00Z)", query: 'Query ((subject:"order"))', sortField: Sort by (createdAt), sortOrder: &o {label: Order, options: [desc, asc]}}
+    list: _embedded.conversations
+  - conversation.status: PATCH /conversations/{conversationId}
+    name: Change the state of a conversation
+    body: {op: replace, path: /status}
+    fields: {conversationId: *c, value: *st}
+  - conversation.assign: PATCH /conversations/{conversationId}
+    name: Assign a conversation
+    body: {op: replace, path: /assignTo}
+    fields: {conversationId: *c, value: User or team id* <number>}
+  - conversation.move: PATCH /conversations/{conversationId}
+    name: Move a conversation to another inbox
+    body: {op: move, path: /mailboxId}
+    fields: {conversationId: *c, value: Inbox id* <number>}
+  - conversation.tags: PUT /conversations/{conversationId}/tags
+    name: Set the tags of a conversation
+    info: Help Scout removes the tags that are not in the list.
+    fields: {conversationId: *c, tags: 'Tags* <json> (["vip"])'}
+  - conversation.delete: DELETE /conversations/{conversationId}
+    name: Delete a conversation
+    fields: {conversationId: *c}
+  - conversation.reply: POST /conversations/{conversationId}/reply
+    name: Reply to a customer
+    fields: {conversationId: *c, customer.id: Customer id* <number>, text: Text*, status: &ts {label: New state, options: [active, closed, open, pending, spam]}, draft: Only a draft <boolean>, cc: 'Copy to <json> (["bob@example.com"])'}
+  - conversation.note: POST /conversations/{conversationId}/notes
+    name: Add a note
+    fields: {conversationId: *c, text: Text*, status: *ts}
+  - conversation.threads: GET /conversations/{conversationId}/threads
+    name: List the messages of a conversation
+    fields: {conversationId: *c}
+    list: _embedded.threads
+  - customer.create: POST /customers
+    name: Create a customer
+    fields: {firstName: First name, lastName: Last name, emails: 'Emails <json> ([{"type":"work","value":"ann@example.com"}])', phone: Phone, jobTitle: Job, location: Place, background: Notes}
+  - customer.get: GET /customers/{customerId}
+    name: Get a customer
+    fields: {customerId: {label: Customer id, name: customer}}
+  - customer.list: GET /customers
+    name: List the customers
+    fields: {firstName: First name, lastName: Last name, modifiedSince: "Changed after (2026-01-01T00:00:00Z)", query: 'Query ((email:"ann@example.com"))', sortField: Sort by (createdAt), sortOrder: *o}
+    list: _embedded.customers
+  - inbox.list: GET /mailboxes
+    name: List the inboxes
+    list: _embedded.mailboxes
+  - user.list: GET /users
+    name: List the users
+    fields: {email: Email, mailbox: Inbox id <number>}
+    list: _embedded.users

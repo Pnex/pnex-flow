@@ -1,0 +1,195 @@
+[
+  {
+    "operation": "conversation.create",
+    "fields": {
+      "subject": {"type": "str", "value": "subject é&1"},
+      "type": {"type": "str", "value": "email"},
+      "mailboxId": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "active"},
+      "customer": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "threads": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "assignTo": {"type": "num", "value": "7"},
+      "autoReply": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/conversations",
+    "query": [],
+    "body": {
+      "subject": "subject é&1",
+      "type": "email",
+      "mailboxId": 7,
+      "status": "active",
+      "customer": {"a": ["é", 1]},
+      "threads": {"a": ["é", 1]},
+      "tags": {"a": ["é", 1]},
+      "assignTo": 7,
+      "autoReply": true
+    }
+  },
+  {
+    "operation": "conversation.get",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "embed": {"type": "str", "value": "embed é&1"}},
+    "method": "GET",
+    "path": "/v2/conversations/conversation%20%C3%A9%261",
+    "query": [["embed", "embed é&1"]]
+  },
+  {
+    "operation": "conversation.list",
+    "fields": {
+      "mailbox": {"type": "str", "value": "mailbox é&1"},
+      "status": {"type": "str", "value": "active"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "assigned_to": {"type": "num", "value": "7"},
+      "modifiedSince": {"type": "str", "value": "modifiedSince é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "sortField": {"type": "str", "value": "sortField é&1"},
+      "sortOrder": {"type": "str", "value": "desc"}
+    },
+    "method": "GET",
+    "path": "/v2/conversations",
+    "query": [
+      ["mailbox", "mailbox é&1"],
+      ["status", "active"],
+      ["tag", "tag é&1"],
+      ["assigned_to", "7"],
+      ["modifiedSince", "modifiedSince é&1"],
+      ["query", "query é&1"],
+      ["sortField", "sortField é&1"],
+      ["sortOrder", "desc"]
+    ]
+  },
+  {
+    "operation": "conversation.status",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "value": {"type": "str", "value": "active"}},
+    "method": "PATCH",
+    "path": "/v2/conversations/conversation%20%C3%A9%261",
+    "query": [],
+    "body": {"op": "replace", "path": "/status", "value": "active"}
+  },
+  {
+    "operation": "conversation.assign",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "value": {"type": "num", "value": "7"}},
+    "method": "PATCH",
+    "path": "/v2/conversations/conversation%20%C3%A9%261",
+    "query": [],
+    "body": {"op": "replace", "path": "/assignTo", "value": 7}
+  },
+  {
+    "operation": "conversation.move",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "value": {"type": "num", "value": "7"}},
+    "method": "PATCH",
+    "path": "/v2/conversations/conversation%20%C3%A9%261",
+    "query": [],
+    "body": {"op": "move", "path": "/mailboxId", "value": 7}
+  },
+  {
+    "operation": "conversation.tags",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/v2/conversations/conversation%20%C3%A9%261/tags",
+    "query": [],
+    "body": {"tags": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "conversation.delete",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "DELETE",
+    "path": "/v2/conversations/conversation%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "conversation.reply",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "customer_id": {"type": "num", "value": "7"},
+      "text": {"type": "str", "value": "text é&1"},
+      "status": {"type": "str", "value": "active"},
+      "draft": {"type": "bool", "value": "true"},
+      "cc": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/v2/conversations/conversation%20%C3%A9%261/reply",
+    "query": [],
+    "body": {"customer": {"id": 7}, "text": "text é&1", "status": "active", "draft": true, "cc": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "conversation.note",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "status": {"type": "str", "value": "active"}
+    },
+    "method": "POST",
+    "path": "/v2/conversations/conversation%20%C3%A9%261/notes",
+    "query": [],
+    "body": {"text": "text é&1", "status": "active"}
+  },
+  {
+    "operation": "conversation.threads",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "GET",
+    "path": "/v2/conversations/conversation%20%C3%A9%261/threads",
+    "query": []
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "jobTitle": {"type": "str", "value": "jobTitle é&1"},
+      "location": {"type": "str", "value": "location é&1"},
+      "background": {"type": "str", "value": "background é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/customers",
+    "query": [],
+    "body": {
+      "firstName": "firstName é&1",
+      "lastName": "lastName é&1",
+      "emails": {"a": ["é", 1]},
+      "phone": "phone é&1",
+      "jobTitle": "jobTitle é&1",
+      "location": "location é&1",
+      "background": "background é&1"
+    }
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer": {"type": "str", "value": "customer é&1"}},
+    "method": "GET",
+    "path": "/v2/customers/customer%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.list",
+    "fields": {
+      "firstName": {"type": "str", "value": "firstName é&1"},
+      "lastName": {"type": "str", "value": "lastName é&1"},
+      "modifiedSince": {"type": "str", "value": "modifiedSince é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "sortField": {"type": "str", "value": "sortField é&1"},
+      "sortOrder": {"type": "str", "value": "desc"}
+    },
+    "method": "GET",
+    "path": "/v2/customers",
+    "query": [
+      ["firstName", "firstName é&1"],
+      ["lastName", "lastName é&1"],
+      ["modifiedSince", "modifiedSince é&1"],
+      ["query", "query é&1"],
+      ["sortField", "sortField é&1"],
+      ["sortOrder", "desc"]
+    ]
+  },
+  {"operation": "inbox.list", "fields": {}, "method": "GET", "path": "/v2/mailboxes", "query": []},
+  {
+    "operation": "user.list",
+    "fields": {"email": {"type": "str", "value": "email é&1"}, "mailbox": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v2/users",
+    "query": [["email", "email é&1"], ["mailbox", "7"]]
+  }
+]

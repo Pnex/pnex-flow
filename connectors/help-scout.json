@@ -1,0 +1,227 @@
+{
+  "format": 1,
+  "id": "help-scout",
+  "name": "Help Scout",
+  "info": "Works with the conversations and the customers of Help Scout.\n\nMake an app in \"Your Profile > My apps\". Give its id and its secret.",
+  "source": [
+    {
+      "url": "https://developer.helpscout.com/mailbox-api/",
+      "license": "Help Scout Terms, https://www.helpscout.com/company/legal/terms-of-service/"
+    }
+  ],
+  "hosts": ["api.helpscout.net"],
+  "baseUrl": "https://api.helpscout.net/v2",
+  "color": "#a9c8f5",
+  "icon": "comment.svg",
+  "logins": [{"type": "client", "label": "App id and secret", "tokenUrl": "https://api.helpscout.net/v2/oauth2/token", "scopes": []}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "conversation.create",
+      "name": "Create a conversation",
+      "method": "POST",
+      "path": "/conversations",
+      "fields": [
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "options": ["email", "chat", "phone"]},
+        {"name": "mailboxId", "label": "Inbox id", "in": "body", "type": "number", "required": true},
+        {"name": "status", "label": "State", "in": "body", "required": true, "options": ["active", "pending", "closed"]},
+        {
+          "name": "customer",
+          "label": "Customer",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"email\":\"ann@example.com\"}"
+        },
+        {
+          "name": "threads",
+          "label": "Messages",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"type\":\"customer\",\"customer\":{\"email\":\"ann@example.com\"},\"text\":\"Hello\"}]"
+        },
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"vip\"]"},
+        {"name": "assignTo", "label": "User or team id", "in": "body", "type": "number"},
+        {"name": "autoReply", "label": "Send the automatic reply", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "conversation.get",
+      "name": "Get a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation}",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "embed", "label": "Also give", "in": "query", "placeholder": "threads"}
+      ]
+    },
+    {
+      "id": "conversation.list",
+      "name": "List the conversations",
+      "method": "GET",
+      "path": "/conversations",
+      "info": "Without a state, Help Scout gives only the active ones.",
+      "fields": [
+        {"name": "mailbox", "label": "Inbox id", "in": "query"},
+        {"name": "status", "label": "State", "in": "query", "options": ["active", "all", "closed", "open", "pending", "spam"]},
+        {"name": "tag", "label": "Tags", "in": "query", "placeholder": "red,blue"},
+        {"name": "assigned_to", "label": "User id", "in": "query", "type": "number"},
+        {"name": "modifiedSince", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "query", "label": "Query", "in": "query", "placeholder": "(subject:\"order\")"},
+        {"name": "sortField", "label": "Sort by", "in": "query", "placeholder": "createdAt"},
+        {"name": "sortOrder", "label": "Order", "in": "query", "options": ["desc", "asc"]}
+      ],
+      "result": "_embedded.conversations",
+      "pagination": {"next": {"url": "_links.next.href"}}
+    },
+    {
+      "id": "conversation.status",
+      "name": "Change the state of a conversation",
+      "method": "PATCH",
+      "path": "/conversations/{conversation}",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "value", "label": "State", "in": "body", "required": true, "options": ["active", "pending", "closed"]}
+      ],
+      "body": {"op": "replace", "path": "/status"}
+    },
+    {
+      "id": "conversation.assign",
+      "name": "Assign a conversation",
+      "method": "PATCH",
+      "path": "/conversations/{conversation}",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "value", "label": "User or team id", "in": "body", "type": "number", "required": true}
+      ],
+      "body": {"op": "replace", "path": "/assignTo"}
+    },
+    {
+      "id": "conversation.move",
+      "name": "Move a conversation to another inbox",
+      "method": "PATCH",
+      "path": "/conversations/{conversation}",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "value", "label": "Inbox id", "in": "body", "type": "number", "required": true}
+      ],
+      "body": {"op": "move", "path": "/mailboxId"}
+    },
+    {
+      "id": "conversation.tags",
+      "name": "Set the tags of a conversation",
+      "method": "PUT",
+      "path": "/conversations/{conversation}/tags",
+      "info": "Help Scout removes the tags that are not in the list.",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "required": true, "placeholder": "[\"vip\"]"}
+      ]
+    },
+    {
+      "id": "conversation.delete",
+      "name": "Delete a conversation",
+      "method": "DELETE",
+      "path": "/conversations/{conversation}",
+      "fields": [{"name": "conversation", "label": "Conversation id", "in": "path", "required": true}]
+    },
+    {
+      "id": "conversation.reply",
+      "name": "Reply to a customer",
+      "method": "POST",
+      "path": "/conversations/{conversation}/reply",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "customer_id", "label": "Customer id", "in": "body", "key": "customer.id", "type": "number", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "status", "label": "New state", "in": "body", "options": ["active", "closed", "open", "pending", "spam"]},
+        {"name": "draft", "label": "Only a draft", "in": "body", "type": "boolean"},
+        {"name": "cc", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"}
+      ]
+    },
+    {
+      "id": "conversation.note",
+      "name": "Add a note",
+      "method": "POST",
+      "path": "/conversations/{conversation}/notes",
+      "fields": [
+        {"name": "conversation", "label": "Conversation id", "in": "path", "required": true},
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "status", "label": "New state", "in": "body", "options": ["active", "closed", "open", "pending", "spam"]}
+      ]
+    },
+    {
+      "id": "conversation.threads",
+      "name": "List the messages of a conversation",
+      "method": "GET",
+      "path": "/conversations/{conversation}/threads",
+      "fields": [{"name": "conversation", "label": "Conversation id", "in": "path", "required": true}],
+      "result": "_embedded.threads",
+      "pagination": {"next": {"url": "_links.next.href"}}
+    },
+    {
+      "id": "customer.create",
+      "name": "Create a customer",
+      "method": "POST",
+      "path": "/customers",
+      "fields": [
+        {"name": "firstName", "label": "First name", "in": "body"},
+        {"name": "lastName", "label": "Last name", "in": "body"},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"type\":\"work\",\"value\":\"ann@example.com\"}]"
+        },
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "jobTitle", "label": "Job", "in": "body"},
+        {"name": "location", "label": "Place", "in": "body"},
+        {"name": "background", "label": "Notes", "in": "body"}
+      ]
+    },
+    {
+      "id": "customer.get",
+      "name": "Get a customer",
+      "method": "GET",
+      "path": "/customers/{customer}",
+      "fields": [{"name": "customer", "label": "Customer id", "in": "path", "required": true}]
+    },
+    {
+      "id": "customer.list",
+      "name": "List the customers",
+      "method": "GET",
+      "path": "/customers",
+      "fields": [
+        {"name": "firstName", "label": "First name", "in": "query"},
+        {"name": "lastName", "label": "Last name", "in": "query"},
+        {"name": "modifiedSince", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "query", "label": "Query", "in": "query", "placeholder": "(email:\"ann@example.com\")"},
+        {"name": "sortField", "label": "Sort by", "in": "query", "placeholder": "createdAt"},
+        {"name": "sortOrder", "label": "Order", "in": "query", "options": ["desc", "asc"]}
+      ],
+      "result": "_embedded.customers",
+      "pagination": {"next": {"url": "_links.next.href"}}
+    },
+    {
+      "id": "inbox.list",
+      "name": "List the inboxes",
+      "method": "GET",
+      "path": "/mailboxes",
+      "fields": [],
+      "result": "_embedded.mailboxes",
+      "pagination": {"next": {"url": "_links.next.href"}}
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [{"name": "email", "label": "Email", "in": "query"}, {"name": "mailbox", "label": "Inbox id", "in": "query", "type": "number"}],
+      "result": "_embedded.users",
+      "pagination": {"next": {"url": "_links.next.href"}}
+    }
+  ]
+}

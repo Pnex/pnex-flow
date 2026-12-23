@@ -1,0 +1,175 @@
+{
+  "format": 1,
+  "id": "virustotal",
+  "name": "VirusTotal",
+  "info": "Checks files, URLs, domains and IP addresses with VirusTotal.\n\nThe API key is in the menu of your account. A public key has a small quota and is not for commercial products. The id of a URL is its SHA-256, or the URL in Base64 without \"=\" at the end. VirusTotal shares the files that it receives with its partners.",
+  "hosts": ["www.virustotal.com"],
+  "baseUrl": "https://www.virustotal.com/api/v3",
+  "color": "#b9bdf5",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"x-apikey": "{token}"}}],
+  "errors": {"message": "error.message"},
+  "source": [
+    {
+      "url": "https://docs.virustotal.com/reference/url-info",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/scan-url",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/urls-analyse",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/urls-comments-get",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/file-info",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/files-scan",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/files-analyse",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/files-comments-get",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/domain-info",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/domains-rescan",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/ip-info",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/analysis",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    },
+    {
+      "url": "https://docs.virustotal.com/reference/api-search",
+      "license": "VirusTotal Terms, https://docs.virustotal.com/docs/terms-of-service"
+    }
+  ],
+  "operations": [
+    {
+      "id": "url.scan",
+      "name": "Scan a URL",
+      "method": "POST",
+      "path": "/urls",
+      "info": "VirusTotal gives the id of an analysis. Read it with \"Get an analysis\".",
+      "fields": [{"name": "url", "label": "URL", "in": "body", "required": true, "placeholder": "https://example.com/"}],
+      "bodyType": "form"
+    },
+    {
+      "id": "url.get",
+      "name": "Get the report of a URL",
+      "method": "GET",
+      "path": "/urls/{url}",
+      "fields": [{"name": "url", "label": "URL id", "in": "path", "required": true}]
+    },
+    {
+      "id": "url.rescan",
+      "name": "Scan a URL again",
+      "method": "POST",
+      "path": "/urls/{url}/analyse",
+      "fields": [{"name": "url", "label": "URL id", "in": "path", "required": true}]
+    },
+    {
+      "id": "url.comments",
+      "name": "List the comments of a URL",
+      "method": "GET",
+      "path": "/urls/{url}/comments",
+      "fields": [
+        {"name": "url", "label": "URL id", "in": "path", "required": true},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number", "placeholder": "10"},
+        {"name": "cursor", "label": "Cursor of the next page", "in": "query"}
+      ]
+    },
+    {
+      "id": "file.scan",
+      "name": "Scan a file",
+      "method": "POST",
+      "path": "/files",
+      "info": "32 MB maximum. VirusTotal gives the id of an analysis.",
+      "fields": [
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "password", "label": "Password of the ZIP file", "in": "body"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "file.get",
+      "name": "Get the report of a file",
+      "method": "GET",
+      "path": "/files/{file}",
+      "fields": [{"name": "file", "label": "SHA-256, SHA-1 or MD5", "in": "path", "required": true}]
+    },
+    {
+      "id": "file.rescan",
+      "name": "Scan a file again",
+      "method": "POST",
+      "path": "/files/{file}/analyse",
+      "fields": [{"name": "file", "label": "SHA-256, SHA-1 or MD5", "in": "path", "required": true}]
+    },
+    {
+      "id": "file.comments",
+      "name": "List the comments of a file",
+      "method": "GET",
+      "path": "/files/{file}/comments",
+      "fields": [
+        {"name": "file", "label": "SHA-256, SHA-1 or MD5", "in": "path", "required": true},
+        {"name": "limit", "label": "Maximum number", "in": "query", "type": "number", "placeholder": "10"},
+        {"name": "cursor", "label": "Cursor of the next page", "in": "query"}
+      ]
+    },
+    {
+      "id": "domain.get",
+      "name": "Get the report of a domain",
+      "method": "GET",
+      "path": "/domains/{domain}",
+      "fields": [{"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "example.com"}]
+    },
+    {
+      "id": "domain.rescan",
+      "name": "Scan a domain again",
+      "method": "POST",
+      "path": "/domains/{domain}/analyse",
+      "fields": [{"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "example.com"}]
+    },
+    {
+      "id": "ip.get",
+      "name": "Get the report of an IP address",
+      "method": "GET",
+      "path": "/ip_addresses/{ip}",
+      "fields": [{"name": "ip", "label": "IP address", "in": "path", "required": true, "placeholder": "8.8.8.8"}]
+    },
+    {
+      "id": "analysis.get",
+      "name": "Get an analysis",
+      "method": "GET",
+      "path": "/analyses/{analysis}",
+      "fields": [{"name": "analysis", "label": "Analysis id", "in": "path", "required": true}]
+    },
+    {
+      "id": "search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/search",
+      "info": "Finds a file with its hash, a URL, a domain, an IP address or the comments with a tag.",
+      "fields": [{"name": "query", "label": "Text to find", "in": "query", "required": true}]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "operation": "url.scan",
+    "fields": {"url": {"type": "str", "value": "url é&1"}},
+    "method": "POST",
+    "path": "/api/v3/urls",
+    "query": [],
+    "form": [["url", "url é&1"]]
+  },
+  {
+    "operation": "url.get",
+    "fields": {"url": {"type": "str", "value": "url é&1"}},
+    "method": "GET",
+    "path": "/api/v3/urls/url%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "url.rescan",
+    "fields": {"url": {"type": "str", "value": "url é&1"}},
+    "method": "POST",
+    "path": "/api/v3/urls/url%20%C3%A9%261/analyse",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "url.comments",
+    "fields": {"url": {"type": "str", "value": "url é&1"}, "limit": {"type": "num", "value": "7"}, "cursor": {"type": "str", "value": "cursor é&1"}},
+    "method": "GET",
+    "path": "/api/v3/urls/url%20%C3%A9%261/comments",
+    "query": [["limit", "7"], ["cursor", "cursor é&1"]]
+  },
+  {
+    "operation": "file.scan",
+    "fields": {"file": {"type": "str", "value": "file é"}, "password": {"type": "str", "value": "password é&1"}},
+    "method": "POST",
+    "path": "/api/v3/files",
+    "query": [],
+    "parts": [["file", "file", "file é"], ["password", null, "password é&1"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"file": {"type": "str", "value": "file é&1"}},
+    "method": "GET",
+    "path": "/api/v3/files/file%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.rescan",
+    "fields": {"file": {"type": "str", "value": "file é&1"}},
+    "method": "POST",
+    "path": "/api/v3/files/file%20%C3%A9%261/analyse",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "file.comments",
+    "fields": {"file": {"type": "str", "value": "file é&1"}, "limit": {"type": "num", "value": "7"}, "cursor": {"type": "str", "value": "cursor é&1"}},
+    "method": "GET",
+    "path": "/api/v3/files/file%20%C3%A9%261/comments",
+    "query": [["limit", "7"], ["cursor", "cursor é&1"]]
+  },
+  {
+    "operation": "domain.get",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}},
+    "method": "GET",
+    "path": "/api/v3/domains/domain%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "domain.rescan",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}},
+    "method": "POST",
+    "path": "/api/v3/domains/domain%20%C3%A9%261/analyse",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "ip.get",
+    "fields": {"ip": {"type": "str", "value": "ip é&1"}},
+    "method": "GET",
+    "path": "/api/v3/ip_addresses/ip%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "analysis.get",
+    "fields": {"analysis": {"type": "str", "value": "analysis é&1"}},
+    "method": "GET",
+    "path": "/api/v3/analyses/analysis%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/api/v3/search",
+    "query": [["query", "query é&1"]]
+  }
+]
