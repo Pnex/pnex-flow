@@ -404,16 +404,21 @@ async fn an_aws_login_signs_each_request() {
     // The signature is for one URL, so the second one has its own.
     mock.reply(307, vec![("location", "/other".to_owned())], json!({})).reply(200, vec![], json!({}));
     case.run(&mock).await.unwrap();
-    let calls = mock.calls();
-    assert_eq!((calls[0].target.as_str(), calls[1].target.as_str()), ("/v1/f/a%3Ab%20c?Z=1&tag=x%20y%2Bz", "/other"));
-    for (call, path, query) in [(&calls[0], "/v1/f/a%3Ab%20c", "Z=1&tag=x%20y%2Bz"), (&calls[1], "/other", "")] {
-        let header = |name: &str| (name.to_owned(), call.headers[name].to_str().unwrap().to_owned());
-        let scope = super::aws::Scope { key_id: "KEY-ID", secret: "SECRET-1", region: "eu-west-3", service: "lambda" };
-        let signed = ["host", "x-amz-date", "content-type", "x-amz-target"].map(header);
-        let wanted = super::aws::authorization(&scope, "POST", path, query, &signed, call.body.as_bytes());
-        assert_eq!(call.headers.get_all("authorization").iter().collect::<Vec<_>>(), [wanted.as_str()]);
+    {
+        let calls = mock.calls();
+        assert_eq!(
+            (calls[0].target.as_str(), calls[1].target.as_str()),
+            ("/v1/f/a%3Ab%20c?Z=1&tag=x%20y%2Bz", "/other")
+        );
+        for (call, path, query) in [(&calls[0], "/v1/f/a%3Ab%20c", "Z=1&tag=x%20y%2Bz"), (&calls[1], "/other", "")] {
+            let header = |name: &str| (name.to_owned(), call.headers[name].to_str().unwrap().to_owned());
+            let scope =
+                super::aws::Scope { key_id: "KEY-ID", secret: "SECRET-1", region: "eu-west-3", service: "lambda" };
+            let signed = ["host", "x-amz-date", "content-type", "x-amz-target"].map(header);
+            let wanted = super::aws::authorization(&scope, "POST", path, query, &signed, call.body.as_bytes());
+            assert_eq!(call.headers.get_all("authorization").iter().collect::<Vec<_>>(), [wanted.as_str()]);
+        }
     }
-    drop(calls);
     mock.reply(403, vec![], json!({"message": "KEY-ID SECRET-1"}));
     assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 403: {\"message\":\"*** ***\"}");
 

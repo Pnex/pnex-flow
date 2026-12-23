@@ -927,7 +927,7 @@ impl Manifest {
                     for (name, value) in &oauth2.token_params {
                         let known = |place: &&str| self.settings.iter().any(|s| s.name == **place);
                         if ["client_id", "client_secret", "scope"].contains(&&**name)
-                            || placeholders(value).iter().any(|place| !known(&place))
+                            || placeholders(value).iter().any(|place| !known(place))
                         {
                             return Err(format!("bad `tokenParams`: `{name}`"));
                         }
