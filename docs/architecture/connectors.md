@@ -450,19 +450,17 @@ If a Flow uses a Connector that is not installed, its Nodes have an unknown type
 
 #### Cost
 
-These are the medians of 7 starts of a release build with the feature `full`, on a desktop computer. PSS is the memory at rest without a Flow. The last row has copies of the Manifests with other ids.
+These are the medians of 7 starts of a release build with the feature `full`, on a desktop computer without other work. PSS is the memory at rest without a Flow.
 
 | Installed | PSS | Time to the first connection | HTML of `GET /nodes` |
 |---|---|---|---|
-| 5, only those of the binary | 18.6 MB | 51 ms | 0.78 MB |
-| 68 | 23.2 MB | 68 ms | 2.12 MB |
-| 128 | 25.9 MB | 71 ms | 3.31 MB |
-| 188, the full Catalog | 29.5 MB | 83 ms | 4.51 MB |
-| 250 | 32.9 MB | 84 ms | 5.83 MB |
+| 5, only those of the binary | 18.7 MB | 20 ms | 0.79 MB |
+| 68 | 23.2 MB | 36 ms | 2.16 MB |
+| 128 | 26.6 MB | 33 ms | 3.40 MB |
+| 188 | 30.0 MB | 39 ms | 4.63 MB |
+| 227, the full Catalog | 32.5 MB | 54 ms | 5.47 MB |
 
-Other programs used the computer during these starts, so compare the times of this table only with each other. On a quiet computer, before the second wave, the start took 6 ms without a Connector and 14 ms with 68.
-
-The 183 Manifests of the Catalog are 1.26 MB of text, so the binary (41.4 MB) would grow by this value at most. The memory and the HTML that each Editor reads cost more. Each Connector adds about 60 KB of memory and 20 KB of HTML. Thus only the installed Connectors are loaded.
+The 222 Manifests of the Catalog are 1.56 MB of text, so the binary (41.4 MB) would grow by this value at most. The memory and the HTML that each Editor reads cost more. Each Connector adds about 60 KB of memory and 21 KB of HTML. Thus only the installed Connectors are loaded.
 
 #### Files
 
