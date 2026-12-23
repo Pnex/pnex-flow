@@ -1,0 +1,57 @@
+id: google-business-profile
+name: Google Business Profile
+info: |-
+  Reads and updates the locations of a business in Google Search and Google Maps, and reads their statistics.
+
+  Google must accept your project first: ask for access to the Business Profile APIs. Then turn on the "My Business Account Management", "My Business Business Information" and "Business Profile Performance" APIs, and make an OAuth client for a web application.
+spec:
+  - {url: "https://mybusinessaccountmanagement.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+  - {url: "https://mybusinessbusinessinformation.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+  - {url: "https://businessprofileperformance.googleapis.com/$discovery/rest?version=v1", license: CC BY 4.0}
+source:
+  - {url: "https://developers.google.com/my-business/content/basic-setup", license: CC BY 4.0}
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [mybusinessaccountmanagement.googleapis.com, mybusinessbusinessinformation.googleapis.com, businessprofileperformance.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://mybusinessbusinessinformation.googleapis.com/v1
+color: "#a9c8f5"
+icon: white-globe.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/business.manage"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 100}
+operations:
+  - account.list: 0:GET /v1/accounts
+    name: List the accounts
+    baseUrl: https://mybusinessaccountmanagement.googleapis.com/v1
+    list: accounts
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 20, omitsEmpty: true}
+  - location.list: 1:GET /v1/{parent}/locations
+    name: List the locations of an account
+    fields: {parent: {label: Account, name: account, slashes: true, placeholder: accounts/123}, readMask: &r {label: Values to read, required: true, placeholder: "name,title,storefrontAddress,phoneNumbers"}, filter: 'Filter (title="Shop")', orderBy: Sort by (title)}
+    list: locations
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 100, omitsEmpty: true}
+  - location.get: 1:GET /v1/locations/{locationsId}
+    name: Get a location
+    fields: {locationsId: &l {label: Location id, name: location}, readMask: *r}
+  - location.update: 1:PATCH /v1/locations/{locationsId}
+    name: Update a location
+    fields: {locationsId: *l, updateMask: {label: Values to change, required: true, placeholder: "websiteUri,regularHours"}, validateOnly: Test without a change, title: Name, websiteUri: Website, phoneNumbers: 'Phones ({"primaryPhone":"+33 1 23 45 67 89"})', regularHours: 'Hours ({"periods":[{"openDay":"MONDAY","openTime":{"hours":9},"closeDay":"MONDAY","closeTime":{"hours":18}}]})', specialHours: Special hours, profile: 'Profile ({"description":"..."})', openInfo: 'State ({"status":"OPEN"})'}
+  - location.search: 1:POST /v1/googleLocations:search
+    name: Search a location of Google
+    fields: {query: Search text, location: Location, pageSize: Maximum number of results (10)}
+    result: googleLocations
+  - category.list: 1:GET /v1/categories
+    name: List the categories
+    fields: {regionCode: Country* (FR), languageCode: Language* (fr), view: {label: Values, required: true, options: [BASIC, FULL]}, filter: Filter}
+    list: categories
+  - metric.get: 2:GET /v1/{location}:fetchMultiDailyMetricsTimeSeries
+    name: Get a statistic for each day
+    baseUrl: https://businessprofileperformance.googleapis.com/v1
+    fields: {location: {label: Location, slashes: true, placeholder: locations/123}, dailyMetrics: Statistic*, dailyRange.startDate.year: {label: First year, name: start_year, required: true}, dailyRange.startDate.month: {label: First month, name: start_month, required: true}, dailyRange.startDate.day: {label: First day, name: start_day, required: true}, dailyRange.endDate.year: {label: Last year, name: end_year, required: true}, dailyRange.endDate.month: {label: Last month, name: end_month, required: true}, dailyRange.endDate.day: {label: Last day, name: end_day, required: true}}
+    result: multiDailyMetricTimeSeries
+  - keyword.list: 2:GET /v1/{parent}/searchkeywords/impressions/monthly
+    name: List the search words of a location
+    baseUrl: https://businessprofileperformance.googleapis.com/v1
+    fields: {parent: {label: Location, name: location, slashes: true, placeholder: locations/123}, monthlyRange.startMonth.year: {label: First year, name: start_year, required: true}, monthlyRange.startMonth.month: {label: First month, name: start_month, required: true}, monthlyRange.endMonth.year: {label: Last year, name: end_year, required: true}, monthlyRange.endMonth.month: {label: Last month, name: end_month, required: true}}
+    list: searchKeywordsCounts
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 100, omitsEmpty: true}

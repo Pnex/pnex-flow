@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-169 services, 1838 Operations.
+171 services, 1856 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -77,6 +77,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | GoCardless | `gocardless` | token | `customer.create`, `customer.get`, `customer.list`, `request.create`, `flow.create`, `mandate.get`, `mandate.cancel`, `mandate.list`, `payment.create`, `payment.get`, `payment.cancel`, `payment.retry`, `payment.list`, `subscription.create`, `subscription.cancel`, `refund.create`, `event.list` | - | specification, 2026-12-23 |
 | Google Analytics | `google-analytics` | OAuth2 | `report.run`, `report.realtime`, `report.pivot`, `metadata.get`, `report.check` | - | specification, 2026-12-23 |
 | Google BigQuery | `google-bigquery` | OAuth2 | `query.run`, `query.rows`, `row.insert`, `row.list`, `table.list`, `table.get`, `dataset.list`, `project.list` | - | specification, 2026-12-23 |
+| Google Business Profile | `google-business-profile` | OAuth2 | `account.list`, `location.list`, `location.get`, `location.update`, `location.search`, `category.list`, `metric.get`, `keyword.list` | - | specification, 2026-12-23 |
 | Google Calendar | `google-calendar` | OAuth2 | `event.create`, `event.get`, `event.update`, `event.delete`, `event.list`, `event.quick_add`, `calendar.list`, `free_busy.query` | `event.changed` | specification, 2026-12-23 |
 | Google Chat | `google-chat` | OAuth2 | `message.send`, `message.list`, `message.get`, `message.delete`, `reaction.add`, `space.list`, `space.create`, `member.list` | - | specification, 2026-12-23 |
 | Google Cloud Storage | `google-cloud-storage` | OAuth2 | `bucket.list`, `bucket.get`, `object.list`, `object.get`, `object.download`, `object.upload`, `object.copy`, `object.delete` | - | specification, 2026-12-23 |
@@ -84,6 +85,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Google Docs | `google-docs` | OAuth2 | `document.create`, `document.get`, `document.update` | - | specification, 2026-12-23 |
 | Google Drive | `google-drive` | OAuth2 | `file.list`, `file.get`, `file.download`, `file.export`, `file.create`, `file.upload`, `file.update`, `file.copy`, `file.delete`, `file.share` | - | specification, 2026-12-23 |
 | Google Forms | `google-forms` | OAuth2 | `form.create`, `form.get`, `form.update`, `response.list`, `response.get` | - | specification, 2026-12-23 |
+| Google Search Console | `google-search-console` | OAuth2 | `search.query`, `page.inspect`, `site.list`, `site.get`, `site.add`, `site.remove`, `sitemap.list`, `sitemap.submit`, `sitemap.get`, `sitemap.delete` | - | specification, 2026-12-23 |
 | Google Slides | `google-slides` | OAuth2 | `presentation.create`, `presentation.get`, `presentation.update`, `page.get`, `page.thumbnail` | - | specification, 2026-12-23 |
 | Google Tasks | `google-tasks` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `list.list`, `list.create` | - | specification, 2026-12-23 |
 | Google Translate | `google-translate` | key | `text.translate`, `text.detect`, `language.list` | - | specification, 2026-12-23 |

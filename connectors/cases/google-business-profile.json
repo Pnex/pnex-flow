@@ -1,0 +1,116 @@
+[
+  {"operation": "account.list", "fields": {}, "method": "GET", "path": "/v1/accounts", "query": [["pageSize", "1"]]},
+  {
+    "operation": "location.list",
+    "fields": {
+      "account": {"type": "str", "value": "account é&1/x"},
+      "readMask": {"type": "str", "value": "readMask é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "orderBy": {"type": "str", "value": "orderBy é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/account%20%C3%A9%261/x/locations",
+    "query": [["readMask", "readMask é&1"], ["filter", "filter é&1"], ["orderBy", "orderBy é&1"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "location.get",
+    "fields": {"location": {"type": "str", "value": "location é&1"}, "readMask": {"type": "str", "value": "readMask é&1"}},
+    "method": "GET",
+    "path": "/v1/locations/location%20%C3%A9%261",
+    "query": [["readMask", "readMask é&1"]]
+  },
+  {
+    "operation": "location.update",
+    "fields": {
+      "location": {"type": "str", "value": "location é&1"},
+      "updateMask": {"type": "str", "value": "updateMask é&1"},
+      "validateOnly": {"type": "bool", "value": "true"},
+      "title": {"type": "str", "value": "title é&1"},
+      "websiteUri": {"type": "str", "value": "websiteUri é&1"},
+      "phoneNumbers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "regularHours": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "specialHours": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "profile": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "openInfo": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1/locations/location%20%C3%A9%261",
+    "query": [["updateMask", "updateMask é&1"], ["validateOnly", "true"]],
+    "body": {
+      "title": "title é&1",
+      "websiteUri": "websiteUri é&1",
+      "phoneNumbers": {"a": ["é", 1]},
+      "regularHours": {"a": ["é", 1]},
+      "specialHours": {"a": ["é", 1]},
+      "profile": {"a": ["é", 1]},
+      "openInfo": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "location.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "location": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "pageSize": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v1/googleLocations:search",
+    "query": [],
+    "body": {"query": "query é&1", "location": {"a": ["é", 1]}, "pageSize": 7}
+  },
+  {
+    "operation": "category.list",
+    "fields": {
+      "regionCode": {"type": "str", "value": "regionCode é&1"},
+      "languageCode": {"type": "str", "value": "languageCode é&1"},
+      "view": {"type": "str", "value": "BASIC"},
+      "filter": {"type": "str", "value": "filter é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/categories",
+    "query": [["regionCode", "regionCode é&1"], ["languageCode", "languageCode é&1"], ["view", "BASIC"], ["filter", "filter é&1"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "metric.get",
+    "fields": {
+      "location": {"type": "str", "value": "location é&1/x"},
+      "dailyMetrics": {"type": "str", "value": "DAILY_METRIC_UNKNOWN"},
+      "start_year": {"type": "num", "value": "7"},
+      "start_month": {"type": "num", "value": "7"},
+      "start_day": {"type": "num", "value": "7"},
+      "end_year": {"type": "num", "value": "7"},
+      "end_month": {"type": "num", "value": "7"},
+      "end_day": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/location%20%C3%A9%261/x:fetchMultiDailyMetricsTimeSeries",
+    "query": [
+      ["dailyMetrics", "DAILY_METRIC_UNKNOWN"],
+      ["dailyRange.startDate.year", "7"],
+      ["dailyRange.startDate.month", "7"],
+      ["dailyRange.startDate.day", "7"],
+      ["dailyRange.endDate.year", "7"],
+      ["dailyRange.endDate.month", "7"],
+      ["dailyRange.endDate.day", "7"]
+    ]
+  },
+  {
+    "operation": "keyword.list",
+    "fields": {
+      "location": {"type": "str", "value": "location é&1/x"},
+      "start_year": {"type": "num", "value": "7"},
+      "start_month": {"type": "num", "value": "7"},
+      "end_year": {"type": "num", "value": "7"},
+      "end_month": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/location%20%C3%A9%261/x/searchkeywords/impressions/monthly",
+    "query": [
+      ["monthlyRange.startMonth.year", "7"],
+      ["monthlyRange.startMonth.month", "7"],
+      ["monthlyRange.endMonth.year", "7"],
+      ["monthlyRange.endMonth.month", "7"],
+      ["pageSize", "1"]
+    ]
+  }
+]
