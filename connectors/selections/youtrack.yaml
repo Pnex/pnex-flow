@@ -1,0 +1,75 @@
+id: youtrack
+name: YouTrack
+info: |-
+  Works with the issues, the comments and the time entries of YouTrack.
+
+  Make a permanent token in your profile, `Account Security`. The address is `https://example.youtrack.cloud` in the cloud. On your own server, it can have a path, for example `https://www.example.com/youtrack`. YouTrack gives only the properties in `Properties`.
+source:
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/operations-api-issues.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues-issueID-comments.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues-issueID-timeTracking-workItems.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-admin-projects.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-users.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/operations-api-users-me.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/resource-api-commands.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+  - {url: "https://www.jetbrains.com/help/youtrack/devportal/authentication-with-permanent-token.html", license: "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://example.youtrack.cloud", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#d6c9f0"
+icon: status.svg
+logins:
+  - {type: bearer, label: Permanent token}
+pagination: {next: {offset: {param: $skip}}, sizeParam: $top, maxSize: 100}
+operations:
+  - issue.find: GET /issues
+    name: Find issues
+    fields: {query: "Query (project: SP #Unresolved)", fields: &f {label: Properties, default: "id,idReadable,summary,description,created,updated,resolved,project(id,shortName),reporter(login),customFields(name,value(name))"}}
+    list: true
+  - issue.get: GET /issues/{issue}
+    name: Get an issue
+    fields: {issue: &i Issue* @path (SP-38), fields: *f}
+  - issue.create: POST /issues
+    name: Create an issue
+    query: {fields: "id,idReadable,summary"}
+    fields: {project.id: Project id* (0-0), summary: Title*, description: Text}
+  - issue.update: POST /issues/{issue}
+    name: Change the texts of an issue
+    query: {fields: "id,idReadable,summary,description"}
+    fields: {issue: *i, summary: Title, description: Text}
+  - issue.delete: DELETE /issues/{issue}
+    name: Delete an issue
+    fields: {issue: *i}
+  - issue.command: POST /commands
+    name: Run a command on issues
+    info: A command changes the state, the priority or the assignee, as in the command window of YouTrack.
+    fields: {query: Command* (State Fixed), issues: 'Issues* <json> ([{"idReadable":"SP-17"}])', comment: Comment}
+  - comment.list: GET /issues/{issue}/comments
+    name: List the comments of an issue
+    fields: {issue: *i, fields: &c {label: Properties, default: "id,text,created,updated,author(login,name)"}}
+    list: true
+  - comment.create: POST /issues/{issue}/comments
+    name: Write a comment on an issue
+    query: {fields: "id,text,created,author(login)"}
+    fields: {issue: *i, text: Text*}
+  - time.list: GET /issues/{issue}/timeTracking/workItems
+    name: List the time entries of an issue
+    fields: {issue: *i, fields: {label: Properties, default: "id,text,date,duration(minutes,presentation),author(login,name),type(name)"}}
+    list: true
+  - time.create: POST /issues/{issue}/timeTracking/workItems
+    name: Create a time entry
+    query: {fields: "id,text,date,duration(minutes)"}
+    fields: {issue: *i, duration.minutes: Minutes* <number>, date: Date in milliseconds <number> (1767225600000), text: Text}
+  - project.list: GET /admin/projects
+    name: List the projects
+    fields: {fields: {label: Properties, default: "id,name,shortName,archived"}}
+    list: true
+  - user.list: GET /users
+    name: List the users
+    fields: {fields: {label: Properties, default: "id,login,fullName,email"}}
+    list: true
+  - user.me: GET /users/me
+    name: Get your user
+    fields: {fields: {label: Properties, default: "id,login,fullName,email"}}

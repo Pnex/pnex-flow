@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "have-i-been-pwned",
+  "name": "Have I Been Pwned",
+  "info": "Looks for an email address or a domain in the known data breaches.\n\nBuy an API key on the site of the service. A search for an address that is in no breach gives an error with HTTP 404. Use the `catch` node for this case.",
+  "source": [{"url": "https://haveibeenpwned.com/API/v3", "license": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/"}],
+  "hosts": ["haveibeenpwned.com"],
+  "baseUrl": "https://haveibeenpwned.com/api/v3",
+  "color": "#a9dff5",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"hibp-api-key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "account.breaches",
+      "name": "List the breaches of an email address",
+      "method": "GET",
+      "path": "/breachedAccount/{email}",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "path", "required": true, "placeholder": "ann@example.com"},
+        {"name": "truncateResponse", "label": "Only the names", "in": "query", "options": ["true", "false"]},
+        {"name": "domain", "label": "Only this domain", "in": "query", "key": "Domain", "placeholder": "adobe.com"},
+        {
+          "name": "unverified",
+          "label": "Also the ones without a proof",
+          "in": "query",
+          "key": "IncludeUnverified",
+          "options": ["true", "false"]
+        }
+      ]
+    },
+    {
+      "id": "account.range",
+      "name": "List the breaches of a part of a hash",
+      "method": "GET",
+      "path": "/breachedAccount/range/{prefix}",
+      "info": "Give the first 6 characters of the SHA-1 hash of the address in small letters. Then look for the end of the hash in the result. The service does not get the address.",
+      "fields": [{"name": "prefix", "label": "Start of the hash", "in": "path", "required": true, "placeholder": "6B5917"}]
+    },
+    {
+      "id": "account.pastes",
+      "name": "List the pastes of an email address",
+      "method": "GET",
+      "path": "/pasteAccount/{email}",
+      "fields": [{"name": "email", "label": "Email", "in": "path", "required": true, "placeholder": "ann@example.com"}]
+    },
+    {
+      "id": "domain.accounts",
+      "name": "List the addresses of a domain that are in a breach",
+      "method": "GET",
+      "path": "/breachedDomain/{domain}",
+      "info": "The domain must be in the domain search of your account.",
+      "fields": [{"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "example.com"}]
+    },
+    {"id": "domain.list", "name": "List the domains of your account", "method": "GET", "path": "/subscribedDomains", "fields": []},
+    {
+      "id": "breach.list",
+      "name": "List all the breaches",
+      "method": "GET",
+      "path": "/breaches",
+      "fields": [
+        {"name": "domain", "label": "Only this domain", "in": "query", "key": "Domain", "placeholder": "adobe.com"},
+        {"name": "spam", "label": "Spam lists", "in": "query", "key": "IsSpamList", "options": ["true", "false"]}
+      ]
+    },
+    {
+      "id": "breach.get",
+      "name": "Get a breach",
+      "method": "GET",
+      "path": "/breach/{name}",
+      "fields": [{"name": "name", "label": "Name", "in": "path", "required": true, "placeholder": "Adobe"}]
+    },
+    {"id": "breach.latest", "name": "Get the last breach", "method": "GET", "path": "/latestBreach", "fields": []},
+    {"id": "subscription.get", "name": "Get the state of the subscription", "method": "GET", "path": "/subscription/status", "fields": []}
+  ]
+}

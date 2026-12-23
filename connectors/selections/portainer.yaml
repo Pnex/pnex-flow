@@ -1,0 +1,68 @@
+id: portainer
+name: Portainer
+info: |-
+  Starts, stops and deploys the stacks of a Portainer server (Community Edition).
+
+  Make an access token in `My account`, `Access tokens`. The server must have HTTPS with a certificate that the runtime can check. An "environment" is a Docker or Kubernetes machine that Portainer manages.
+spec:
+  - {url: "https://api-docs.portainer.io/versions/ce/2.45.6/openapi.yaml", license: "Zlib, https://github.com/portainer/portainer/blob/develop/LICENSE", files: true, server: /api}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://portainer.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#a9dff5"
+icon: batch.svg
+logins:
+  - {type: header, label: Access token, values: {X-API-KEY: "{token}"}}
+errors: {message: message}
+operations:
+  - environment.list: GET /endpoints
+    name: List the environments
+    fields: {search: Text to find, excludeSnapshots: Without the snapshots}
+  - environment.get: GET /endpoints/{id}
+    name: Get an environment
+    fields: {id: &e Environment id, excludeSnapshot: Without the snapshot}
+  - environment.counts: GET /docker/{environmentId}/dashboard
+    name: Get the number of the containers, images and stacks
+    fields: {environmentId: &d {label: Environment id, name: environment}}
+  - image.list: GET /docker/{environmentId}/images
+    name: List the images
+    fields: {environmentId: *d, withUsage: With the use}
+  - container.recreate: POST /docker/{environmentId}/containers/{containerId}/recreate
+    name: Make a container again
+    fields: {environmentId: *d, containerId: {label: Container id, name: container}, PullImage: Pull the image}
+  - stack.list: GET /stacks
+    name: List the stacks
+    fields: {filters: 'Filters ({"EndpointID":1})'}
+  - stack.get: GET /stacks/{id}
+    name: Get a stack
+    fields: {id: &s Stack id}
+  - stack.file: GET /stacks/{id}/file
+    name: Get the file of a stack
+    fields: {id: *s}
+    result: StackFileContent
+  - stack.create: POST /stacks/create/standalone/string
+    name: Deploy a new stack
+    fields: {endpointId: &p {label: Environment id, name: environment}, Name: Name, StackFileContent: Compose file, Env: 'Variables ([{"name":"PORT","value":"8080"}])'}
+  - stack.clone: POST /stacks/create/standalone/repository
+    name: Deploy a new stack from a Git repository
+    fields: {endpointId: *p, Name: Name, RepositoryURL: "Repository* (https://github.com/example/app)", RepositoryReferenceName: Reference (refs/heads/main), ComposeFile: Compose file (docker-compose.yml), Env: 'Variables ([{"name":"PORT","value":"8080"}])'}
+  - stack.update: PUT /stacks/{id}
+    name: Change a stack
+    fields: {id: *s, endpointId: *p, StackFileContent: Compose file, Env: 'Variables ([{"name":"PORT","value":"8080"}])', Prune: Remove the services that are not in the file, PullImage: Pull the images}
+  - stack.redeploy: PUT /stacks/{id}/git/redeploy
+    name: Deploy a stack again from its Git repository
+    fields: {id: *s, endpointId: *p, Env: 'Variables ([{"name":"PORT","value":"8080"}])', Prune: Remove the services that are not in the file, PullImage: Pull the images}
+  - stack.start: POST /stacks/{id}/start
+    name: Start a stack
+    fields: {id: *s, endpointId: *p}
+  - stack.stop: POST /stacks/{id}/stop
+    name: Stop a stack
+    fields: {id: *s, endpointId: *p}
+  - stack.delete: DELETE /stacks/{id}
+    name: Delete a stack
+    fields: {id: *s, endpointId: *p}
+  - user.list: GET /users
+    name: List the users
+  - status.get: GET /system/status
+    name: Get the version of the server

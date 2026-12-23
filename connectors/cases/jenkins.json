@@ -1,0 +1,33 @@
+[
+  {"operation": "job.list", "fields": {}, "method": "GET", "path": "/api/json", "query": [["tree", "jobs[name,url,color]"]]},
+  {
+    "operation": "job.get",
+    "fields": {"job": {"type": "str", "value": "job é&1/x"}, "tree": {"type": "str", "value": "tree é&1"}, "depth": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/job/job%20%C3%A9%261/x/api/json",
+    "query": [["tree", "tree é&1"], ["depth", "7"]]
+  },
+  {
+    "operation": "job.build",
+    "fields": {"job": {"type": "str", "value": "job é&1/x"}},
+    "method": "POST",
+    "path": "/job/job%20%C3%A9%261/x/build",
+    "query": []
+  },
+  {
+    "operation": "job.buildWith",
+    "fields": {"job": {"type": "str", "value": "job é&1/x"}, "parameters": {"type": "str", "value": "file é"}},
+    "method": "POST",
+    "path": "/job/job%20%C3%A9%261/x/buildWithParameters",
+    "query": [],
+    "headers": {"Content-Type": "application/x-www-form-urlencoded"},
+    "content": "file é"
+  },
+  {
+    "operation": "build.last",
+    "fields": {"job": {"type": "str", "value": "job é&1/x"}, "tree": {"type": "str", "value": "tree é&1"}, "depth": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/job/job%20%C3%A9%261/x/lastSuccessfulBuild/api/json",
+    "query": [["tree", "tree é&1"], ["depth", "7"]]
+  }
+]

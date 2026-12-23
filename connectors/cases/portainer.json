@@ -1,0 +1,139 @@
+[
+  {
+    "operation": "environment.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}, "excludeSnapshots": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/endpoints",
+    "query": [["search", "search é&1"], ["excludeSnapshots", "true"]]
+  },
+  {
+    "operation": "environment.get",
+    "fields": {"id": {"type": "num", "value": "7"}, "excludeSnapshot": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/endpoints/7",
+    "query": [["excludeSnapshot", "true"]]
+  },
+  {
+    "operation": "environment.counts",
+    "fields": {"environment": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/docker/7/dashboard",
+    "query": []
+  },
+  {
+    "operation": "image.list",
+    "fields": {"environment": {"type": "num", "value": "7"}, "withUsage": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/docker/7/images",
+    "query": [["withUsage", "true"]]
+  },
+  {
+    "operation": "container.recreate",
+    "fields": {
+      "environment": {"type": "num", "value": "7"},
+      "container": {"type": "str", "value": "container é&1"},
+      "PullImage": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/docker/7/containers/container%20%C3%A9%261/recreate",
+    "query": [],
+    "body": {"PullImage": true}
+  },
+  {
+    "operation": "stack.list",
+    "fields": {"filters": {"type": "str", "value": "filters é&1"}},
+    "method": "GET",
+    "path": "/api/stacks",
+    "query": [["filters", "filters é&1"]]
+  },
+  {"operation": "stack.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/stacks/7", "query": []},
+  {"operation": "stack.file", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/stacks/7/file", "query": []},
+  {
+    "operation": "stack.create",
+    "fields": {
+      "environment": {"type": "num", "value": "7"},
+      "Name": {"type": "str", "value": "Name é&1"},
+      "StackFileContent": {"type": "str", "value": "StackFileContent é&1"},
+      "Env": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/stacks/create/standalone/string",
+    "query": [["endpointId", "7"]],
+    "body": {"Name": "Name é&1", "StackFileContent": "StackFileContent é&1", "Env": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "stack.clone",
+    "fields": {
+      "environment": {"type": "num", "value": "7"},
+      "Name": {"type": "str", "value": "Name é&1"},
+      "RepositoryURL": {"type": "str", "value": "RepositoryURL é&1"},
+      "RepositoryReferenceName": {"type": "str", "value": "RepositoryReferenceName é&1"},
+      "ComposeFile": {"type": "str", "value": "ComposeFile é&1"},
+      "Env": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/stacks/create/standalone/repository",
+    "query": [["endpointId", "7"]],
+    "body": {
+      "Name": "Name é&1",
+      "RepositoryURL": "RepositoryURL é&1",
+      "RepositoryReferenceName": "RepositoryReferenceName é&1",
+      "ComposeFile": "ComposeFile é&1",
+      "Env": ["é", {"a": 1}]
+    }
+  },
+  {
+    "operation": "stack.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "environment": {"type": "num", "value": "7"},
+      "StackFileContent": {"type": "str", "value": "StackFileContent é&1"},
+      "Env": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Prune": {"type": "bool", "value": "true"},
+      "PullImage": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/stacks/7",
+    "query": [["endpointId", "7"]],
+    "body": {"StackFileContent": "StackFileContent é&1", "Env": ["é", {"a": 1}], "Prune": true, "PullImage": true}
+  },
+  {
+    "operation": "stack.redeploy",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "environment": {"type": "num", "value": "7"},
+      "Env": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "Prune": {"type": "bool", "value": "true"},
+      "PullImage": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/stacks/7/git/redeploy",
+    "query": [["endpointId", "7"]],
+    "body": {"Env": ["é", {"a": 1}], "Prune": true, "PullImage": true}
+  },
+  {
+    "operation": "stack.start",
+    "fields": {"id": {"type": "num", "value": "7"}, "environment": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/stacks/7/start",
+    "query": [["endpointId", "7"]],
+    "body": {}
+  },
+  {
+    "operation": "stack.stop",
+    "fields": {"id": {"type": "num", "value": "7"}, "environment": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/api/stacks/7/stop",
+    "query": [["endpointId", "7"]],
+    "body": {}
+  },
+  {
+    "operation": "stack.delete",
+    "fields": {"id": {"type": "num", "value": "7"}, "environment": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/stacks/7",
+    "query": [["endpointId", "7"]]
+  },
+  {"operation": "user.list", "fields": {}, "method": "GET", "path": "/api/users", "query": []},
+  {"operation": "status.get", "fields": {}, "method": "GET", "path": "/api/system/status", "query": []}
+]

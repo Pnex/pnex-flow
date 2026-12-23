@@ -1,0 +1,39 @@
+id: jenkins
+name: Jenkins
+info: |-
+  Starts the jobs of a Jenkins server and reads their results.
+
+  Make an API token in `Security` of your user. The server must have HTTPS. For a job in a folder, write `folder/job/name`. The name of a branch with a `/` does not work.
+source:
+  - {url: "https://www.jenkins.io/doc/book/using/remote-access-api/", license: "CC BY-SA 4.0, https://github.com/jenkins-infra/jenkins.io/blob/master/LICENSE"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://ci.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#e7e7ae"
+icon: cog.svg
+logins:
+  - {type: basic, label: User and API token, userLabel: User}
+operations:
+  - job.list: GET /api/json
+    name: List the jobs
+    query: {tree: "jobs[name,url,color]"}
+    result: jobs
+  - job.get: GET /job/{job}/api/json
+    name: Get a job
+    fields: {job: &j {label: Job, in: path, required: true, slashes: true, placeholder: my-app}, tree: &t "Properties (color,lastBuild[number,result])", depth: &d Depth <number>}
+  - job.build: POST /job/{job}/build
+    name: Start a job
+    info: The result is empty. To follow the build, get the job.
+    fields: {job: *j}
+    bodyType: none
+    response: text
+  - job.buildWith: POST /job/{job}/buildWithParameters
+    name: Start a job with parameters
+    info: Write the parameters as in the query of an address. Encode the special characters of a value.
+    headers: {Content-Type: application/x-www-form-urlencoded}
+    fields: {job: *j, parameters: "Parameters* <file> @content (version=1.2&target=test)"}
+    response: text
+  - build.last: GET /job/{job}/lastSuccessfulBuild/api/json
+    name: Get the last good build of a job
+    fields: {job: *j, tree: *t, depth: *d}

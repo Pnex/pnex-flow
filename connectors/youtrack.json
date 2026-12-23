@@ -1,0 +1,200 @@
+{
+  "format": 1,
+  "id": "youtrack",
+  "name": "YouTrack",
+  "info": "Works with the issues, the comments and the time entries of YouTrack.\n\nMake a permanent token in your profile, `Account Security`. The address is `https://example.youtrack.cloud` in the cloud. On your own server, it can have a path, for example `https://www.example.com/youtrack`. YouTrack gives only the properties in `Properties`.",
+  "source": [
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/operations-api-issues.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues-issueID-comments.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-issues-issueID-timeTracking-workItems.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-admin-projects.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-users.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/operations-api-users-me.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/resource-api-commands.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/youtrack/devportal/authentication-with-permanent-token.html",
+      "license": "JetBrains Website Terms, https://www.jetbrains.com/legal/docs/company/useterms/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://example.youtrack.cloud", "server": true}],
+  "color": "#d6c9f0",
+  "icon": "status.svg",
+  "logins": [{"type": "bearer", "label": "Permanent token"}],
+  "operations": [
+    {
+      "id": "issue.find",
+      "name": "Find issues",
+      "method": "GET",
+      "path": "/issues",
+      "fields": [
+        {"name": "query", "label": "Query", "in": "query", "placeholder": "project: SP #Unresolved"},
+        {
+          "name": "fields",
+          "label": "Properties",
+          "in": "query",
+          "default": "id,idReadable,summary,description,created,updated,resolved,project(id,shortName),reporter(login),customFields(name,value(name))"
+        }
+      ],
+      "pagination": {"next": {"offset": {"param": "$skip"}}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "issue.get",
+      "name": "Get an issue",
+      "method": "GET",
+      "path": "/issues/{issue}",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {
+          "name": "fields",
+          "label": "Properties",
+          "in": "query",
+          "default": "id,idReadable,summary,description,created,updated,resolved,project(id,shortName),reporter(login),customFields(name,value(name))"
+        }
+      ]
+    },
+    {
+      "id": "issue.create",
+      "name": "Create an issue",
+      "method": "POST",
+      "path": "/issues",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "body", "key": "project.id", "required": true, "placeholder": "0-0"},
+        {"name": "summary", "label": "Title", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body"}
+      ],
+      "query": {"fields": "id,idReadable,summary"}
+    },
+    {
+      "id": "issue.update",
+      "name": "Change the texts of an issue",
+      "method": "POST",
+      "path": "/issues/{issue}",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {"name": "summary", "label": "Title", "in": "body"},
+        {"name": "description", "label": "Text", "in": "body"}
+      ],
+      "query": {"fields": "id,idReadable,summary,description"}
+    },
+    {
+      "id": "issue.delete",
+      "name": "Delete an issue",
+      "method": "DELETE",
+      "path": "/issues/{issue}",
+      "fields": [{"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"}]
+    },
+    {
+      "id": "issue.command",
+      "name": "Run a command on issues",
+      "method": "POST",
+      "path": "/commands",
+      "info": "A command changes the state, the priority or the assignee, as in the command window of YouTrack.",
+      "fields": [
+        {"name": "query", "label": "Command", "in": "body", "required": true, "placeholder": "State Fixed"},
+        {"name": "issues", "label": "Issues", "in": "body", "type": "json", "required": true, "placeholder": "[{\"idReadable\":\"SP-17\"}]"},
+        {"name": "comment", "label": "Comment", "in": "body"}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of an issue",
+      "method": "GET",
+      "path": "/issues/{issue}/comments",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {"name": "fields", "label": "Properties", "in": "query", "default": "id,text,created,updated,author(login,name)"}
+      ],
+      "pagination": {"next": {"offset": {"param": "$skip"}}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "comment.create",
+      "name": "Write a comment on an issue",
+      "method": "POST",
+      "path": "/issues/{issue}/comments",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {"name": "text", "label": "Text", "in": "body", "required": true}
+      ],
+      "query": {"fields": "id,text,created,author(login)"}
+    },
+    {
+      "id": "time.list",
+      "name": "List the time entries of an issue",
+      "method": "GET",
+      "path": "/issues/{issue}/timeTracking/workItems",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {
+          "name": "fields",
+          "label": "Properties",
+          "in": "query",
+          "default": "id,text,date,duration(minutes,presentation),author(login,name),type(name)"
+        }
+      ],
+      "pagination": {"next": {"offset": {"param": "$skip"}}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "time.create",
+      "name": "Create a time entry",
+      "method": "POST",
+      "path": "/issues/{issue}/timeTracking/workItems",
+      "fields": [
+        {"name": "issue", "label": "Issue", "in": "path", "required": true, "placeholder": "SP-38"},
+        {"name": "duration_minutes", "label": "Minutes", "in": "body", "key": "duration.minutes", "type": "number", "required": true},
+        {"name": "date", "label": "Date in milliseconds", "in": "body", "type": "number", "placeholder": "1767225600000"},
+        {"name": "text", "label": "Text", "in": "body"}
+      ],
+      "query": {"fields": "id,text,date,duration(minutes)"}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/admin/projects",
+      "fields": [{"name": "fields", "label": "Properties", "in": "query", "default": "id,name,shortName,archived"}],
+      "pagination": {"next": {"offset": {"param": "$skip"}}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "user.list",
+      "name": "List the users",
+      "method": "GET",
+      "path": "/users",
+      "fields": [{"name": "fields", "label": "Properties", "in": "query", "default": "id,login,fullName,email"}],
+      "pagination": {"next": {"offset": {"param": "$skip"}}, "sizeParam": "$top", "maxSize": 100}
+    },
+    {
+      "id": "user.me",
+      "name": "Get your user",
+      "method": "GET",
+      "path": "/users/me",
+      "fields": [{"name": "fields", "label": "Properties", "in": "query", "default": "id,login,fullName,email"}]
+    }
+  ]
+}

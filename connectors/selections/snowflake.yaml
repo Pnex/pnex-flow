@@ -1,0 +1,31 @@
+id: snowflake
+name: Snowflake
+info: |-
+  Runs SQL statements in Snowflake.
+
+  Make a programmatic access token in `Settings`, `Authentication`. Snowflake can require a network policy for the user of this token. The account identifier has the form `organization-account`. Replace each `_` of the account name with `-`.
+spec:
+  url: https://raw.githubusercontent.com/snowflakedb/snowflake-rest-api-specs/main/specifications/sqlapi.yaml
+  server: "https://{account}.snowflakecomputing.com"
+  license: "Apache-2.0, https://github.com/snowflakedb/snowflake-rest-api-specs/blob/main/LICENSE"
+settings:
+  - {name: account, label: Account identifier, placeholder: myorg-account1}
+hosts: ["{account}.snowflakecomputing.com"]
+baseUrl: https://{account}.snowflakecomputing.com
+color: "#a9dff5"
+icon: db.svg
+logins:
+  - {type: header, label: Programmatic access token, values: {Authorization: "Bearer {token}", X-Snowflake-Authorization-Token-Type: PROGRAMMATIC_ACCESS_TOKEN}}
+errors: {message: message}
+operations:
+  - statement.run: POST /api/v2/statements
+    name: Run a statement
+    info: Snowflake answers after 45 seconds at most. If the statement is not complete, use its "statementHandle" to get the result. The rows are lists of texts in "data".
+    fields: &s {statement: "Statement* (SELECT * FROM orders WHERE id = ?)", bindings: 'Values ({"1":{"type":"FIXED","value":"123"}})', database: Database, schema: Schema, warehouse: Warehouse, role: Role, timeout: Timeout in seconds, async: Do not wait for the end}
+  - statement.get: GET /api/v2/statements/{statementHandle}
+    name: Get the result of a statement
+    info: A large result has parts. The first part is 0.
+    fields: {statementHandle: &h {label: Handle of the statement, name: handle}, partition: Part}
+  - statement.cancel: POST /api/v2/statements/{statementHandle}/cancel
+    name: Stop a statement
+    fields: {statementHandle: *h}

@@ -1,0 +1,42 @@
+[
+  {
+    "operation": "statement.run",
+    "fields": {
+      "statement": {"type": "str", "value": "statement é&1"},
+      "bindings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "database": {"type": "str", "value": "database é&1"},
+      "schema": {"type": "str", "value": "schema é&1"},
+      "warehouse": {"type": "str", "value": "warehouse é&1"},
+      "role": {"type": "str", "value": "role é&1"},
+      "timeout": {"type": "num", "value": "7"},
+      "async": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v2/statements",
+    "query": [["async", "true"]],
+    "body": {
+      "statement": "statement é&1",
+      "bindings": {"a": ["é", 1]},
+      "database": "database é&1",
+      "schema": "schema é&1",
+      "warehouse": "warehouse é&1",
+      "role": "role é&1",
+      "timeout": 7
+    }
+  },
+  {
+    "operation": "statement.get",
+    "fields": {"handle": {"type": "str", "value": "handle é&1"}, "partition": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/statements/handle%20%C3%A9%261",
+    "query": [["partition", "7"]]
+  },
+  {
+    "operation": "statement.cancel",
+    "fields": {"handle": {"type": "str", "value": "handle é&1"}},
+    "method": "POST",
+    "path": "/api/v2/statements/handle%20%C3%A9%261/cancel",
+    "query": [],
+    "body": {}
+  }
+]

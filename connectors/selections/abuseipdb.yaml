@@ -1,0 +1,41 @@
+id: abuseipdb
+name: AbuseIPDB
+info: |-
+  Looks for the reports of an IP address in AbuseIPDB, and reports an address.
+
+  Make an API key on the `API` page of your account. A report is public, so remove the data of persons from its text.
+source:
+  - {url: "https://docs.abuseipdb.com/", license: "AbuseIPDB Terms of Service, https://www.abuseipdb.com/legal"}
+hosts: [api.abuseipdb.com]
+baseUrl: https://api.abuseipdb.com/api/v2
+color: "#f3b6b6"
+icon: alert.svg
+logins:
+  - {type: header, label: API key, values: {Key: "{token}"}}
+errors: {message: errors.0.detail}
+operations:
+  - address.check: GET /check
+    name: Check an address
+    fields: {ipAddress: &i {label: IP address, name: ip, required: true, placeholder: 192.0.2.1}, maxAgeInDays: &d Reports of the last days <number> (30), verbose: {label: With the reports, options: ["true"]}}
+    result: data
+  - address.reports: GET /reports
+    name: List the reports of an address
+    fields: {ipAddress: *i, maxAgeInDays: *d}
+    list: data.results
+    pagination: {next: {url: data.nextPageUrl}, sizeParam: perPage, maxSize: 100}
+  - address.report: POST /report
+    name: Report an address
+    fields: {ip: "IP address* (192.0.2.1)", categories: "Category ids* (18,22)", comment: Text, timestamp: "Time of the attack (2026-01-31T14:00:00+01:00)"}
+    result: data
+  - address.clear: DELETE /clear-address
+    name: Delete your reports of an address
+    fields: {ipAddress: {label: IP address, name: ip, in: query, required: true, placeholder: 192.0.2.1}}
+    result: data
+  - network.check: GET /check-block
+    name: Check a network
+    fields: {network: "Network* (192.0.2.0/24)", maxAgeInDays: *d}
+    result: data
+  - blacklist.get: GET /blacklist
+    name: Get the addresses with the most reports
+    fields: {confidenceMinimum: Smallest score <number> (100), limit: {label: Maximum number, name: count, type: number, placeholder: "10000"}, onlyCountries: "Only the countries (US,FR)", exceptCountries: Without the countries, ipVersion: {label: Version of IP, options: ["4", "6"]}}
+    result: data

@@ -1,0 +1,79 @@
+[
+  {
+    "operation": "key.get",
+    "fields": {"key": {"type": "str", "value": "key é&1/x"}, "dc": {"type": "str", "value": "dc é&1"}},
+    "method": "GET",
+    "path": "/v1/kv/key%20%C3%A9%261/x",
+    "query": [["raw", "true"], ["dc", "dc é&1"]]
+  },
+  {
+    "operation": "key.list",
+    "fields": {
+      "key": {"type": "str", "value": "key é&1/x"},
+      "separator": {"type": "str", "value": "separator é&1"},
+      "dc": {"type": "str", "value": "dc é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/kv/key%20%C3%A9%261/x",
+    "query": [["keys", "true"], ["separator", "separator é&1"], ["dc", "dc é&1"]]
+  },
+  {
+    "operation": "key.set",
+    "fields": {
+      "key": {"type": "str", "value": "key é&1/x"},
+      "value": {"type": "str", "value": "file é"},
+      "cas": {"type": "num", "value": "7"},
+      "dc": {"type": "str", "value": "dc é&1"}
+    },
+    "method": "PUT",
+    "path": "/v1/kv/key%20%C3%A9%261/x",
+    "query": [["cas", "7"], ["dc", "dc é&1"]],
+    "content": "file é"
+  },
+  {
+    "operation": "key.delete",
+    "fields": {"key": {"type": "str", "value": "key é&1/x"}, "recurse": {"type": "str", "value": "true"}, "dc": {"type": "str", "value": "dc é&1"}},
+    "method": "DELETE",
+    "path": "/v1/kv/key%20%C3%A9%261/x",
+    "query": [["recurse", "true"], ["dc", "dc é&1"]]
+  },
+  {
+    "operation": "service.list",
+    "fields": {"dc": {"type": "str", "value": "dc é&1"}},
+    "method": "GET",
+    "path": "/v1/catalog/services",
+    "query": [["dc", "dc é&1"]]
+  },
+  {
+    "operation": "service.nodes",
+    "fields": {"service": {"type": "str", "value": "service é&1"}, "dc": {"type": "str", "value": "dc é&1"}},
+    "method": "GET",
+    "path": "/v1/catalog/service/service%20%C3%A9%261",
+    "query": [["dc", "dc é&1"]]
+  },
+  {
+    "operation": "service.health",
+    "fields": {
+      "service": {"type": "str", "value": "service é&1"},
+      "passing": {"type": "str", "value": "true"},
+      "dc": {"type": "str", "value": "dc é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/health/service/service%20%C3%A9%261",
+    "query": [["passing", "true"], ["dc", "dc é&1"]]
+  },
+  {
+    "operation": "check.list",
+    "fields": {"state": {"type": "str", "value": "any"}, "dc": {"type": "str", "value": "dc é&1"}},
+    "method": "GET",
+    "path": "/v1/health/state/any",
+    "query": [["dc", "dc é&1"]]
+  },
+  {
+    "operation": "node.list",
+    "fields": {"dc": {"type": "str", "value": "dc é&1"}},
+    "method": "GET",
+    "path": "/v1/catalog/nodes",
+    "query": [["dc", "dc é&1"]]
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "id": "abuseipdb",
+  "name": "AbuseIPDB",
+  "info": "Looks for the reports of an IP address in AbuseIPDB, and reports an address.\n\nMake an API key on the `API` page of your account. A report is public, so remove the data of persons from its text.",
+  "source": [{"url": "https://docs.abuseipdb.com/", "license": "AbuseIPDB Terms of Service, https://www.abuseipdb.com/legal"}],
+  "hosts": ["api.abuseipdb.com"],
+  "baseUrl": "https://api.abuseipdb.com/api/v2",
+  "color": "#f3b6b6",
+  "icon": "alert.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"Key": "{token}"}}],
+  "errors": {"message": "errors.0.detail"},
+  "operations": [
+    {
+      "id": "address.check",
+      "name": "Check an address",
+      "method": "GET",
+      "path": "/check",
+      "fields": [
+        {"name": "ip", "label": "IP address", "in": "query", "key": "ipAddress", "required": true, "placeholder": "192.0.2.1"},
+        {"name": "maxAgeInDays", "label": "Reports of the last days", "in": "query", "type": "number", "placeholder": "30"},
+        {"name": "verbose", "label": "With the reports", "in": "query", "options": ["true"]}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "address.reports",
+      "name": "List the reports of an address",
+      "method": "GET",
+      "path": "/reports",
+      "fields": [
+        {"name": "ip", "label": "IP address", "in": "query", "key": "ipAddress", "required": true, "placeholder": "192.0.2.1"},
+        {"name": "maxAgeInDays", "label": "Reports of the last days", "in": "query", "type": "number", "placeholder": "30"}
+      ],
+      "result": "data.results",
+      "pagination": {"next": {"url": "data.nextPageUrl"}, "sizeParam": "perPage", "maxSize": 100}
+    },
+    {
+      "id": "address.report",
+      "name": "Report an address",
+      "method": "POST",
+      "path": "/report",
+      "fields": [
+        {"name": "ip", "label": "IP address", "in": "body", "required": true, "placeholder": "192.0.2.1"},
+        {"name": "categories", "label": "Category ids", "in": "body", "required": true, "placeholder": "18,22"},
+        {"name": "comment", "label": "Text", "in": "body"},
+        {"name": "timestamp", "label": "Time of the attack", "in": "body", "placeholder": "2026-01-31T14:00:00+01:00"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "address.clear",
+      "name": "Delete your reports of an address",
+      "method": "DELETE",
+      "path": "/clear-address",
+      "fields": [{"name": "ip", "label": "IP address", "in": "query", "key": "ipAddress", "required": true, "placeholder": "192.0.2.1"}],
+      "result": "data"
+    },
+    {
+      "id": "network.check",
+      "name": "Check a network",
+      "method": "GET",
+      "path": "/check-block",
+      "fields": [
+        {"name": "network", "label": "Network", "in": "query", "required": true, "placeholder": "192.0.2.0/24"},
+        {"name": "maxAgeInDays", "label": "Reports of the last days", "in": "query", "type": "number", "placeholder": "30"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "blacklist.get",
+      "name": "Get the addresses with the most reports",
+      "method": "GET",
+      "path": "/blacklist",
+      "fields": [
+        {"name": "confidenceMinimum", "label": "Smallest score", "in": "query", "type": "number", "placeholder": "100"},
+        {"name": "count", "label": "Maximum number", "in": "query", "key": "limit", "type": "number", "placeholder": "10000"},
+        {"name": "onlyCountries", "label": "Only the countries", "in": "query", "placeholder": "US,FR"},
+        {"name": "exceptCountries", "label": "Without the countries", "in": "query"},
+        {"name": "ipVersion", "label": "Version of IP", "in": "query", "options": ["4", "6"]}
+      ],
+      "result": "data"
+    }
+  ]
+}
