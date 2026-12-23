@@ -16,7 +16,7 @@ use std::sync::Arc;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
 use rumqttc::{AsyncClient, EventLoop, LastWill, MqttOptions, QoS, Transport};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::time::Duration;
 use tokio::sync::Mutex;
 
@@ -621,9 +621,20 @@ impl MqttBrokerNode {
             )
         });
         let reconnect_period = self.config().reconnect_period;
-        let event_client = client.clone();
         let task = tokio::spawn(async move {
+            // As the store of MQTT.js: what a lost connection did not deliver, then what is left to send again.
+            // rumqttc clears its `pending` when the broker has no session.
+            let mut saved: VecDeque<rumqttc::Request> = VecDeque::new();
+            let mut resend: VecDeque<rumqttc::Request> = VecDeque::new();
             loop {
+                // One by one: rumqttc sends `pending` past its in-flight limit, and keeps one collision only.
+                if event_loop.pending.is_empty()
+                    && event_loop.state.collision.is_none()
+                    && event_loop.state.inflight() < event_loop.mqtt_options.inflight()
+                    && let Some(request) = resend.pop_front()
+                {
+                    event_loop.pending.push_back(request);
+                }
                 match event_loop.poll().await {
                     Ok(rumqttc::Event::Incoming(rumqttc::Packet::Publish(publish))) => {
                         let topic = publish.topic.clone();
@@ -660,17 +671,31 @@ impl MqttBrokerNode {
                                 .values()
                                 .flat_map(|topics| topics.iter().cloned())
                                 .collect::<Vec<_>>();
+                            for request in saved.drain(..) {
+                                match request {
+                                    rumqttc::Request::Publish(mut publish) => {
+                                        publish.dup = publish.pkid != 0;
+                                        resend.push_back(rumqttc::Request::Publish(publish));
+                                    }
+                                    // The topics in use are subscribed below.
+                                    rumqttc::Request::Subscribe(_) => {}
+                                    // The rest only has a meaning in the session it comes from.
+                                    request if connack.session_present => event_loop.pending.push_back(request),
+                                    _ => {}
+                                }
+                            }
+                            // Not through the client: this task empties its bounded channel.
                             for (topic, qos, _) in subscriptions {
-                                let _ = event_client
-                                    .subscribe(
-                                        topic,
-                                        match qos {
-                                            1 => QoS::AtLeastOnce,
-                                            2 => QoS::ExactlyOnce,
-                                            _ => QoS::AtMostOnce,
-                                        },
-                                    )
-                                    .await;
+                                if !rumqttc::valid_filter(&topic) {
+                                    continue;
+                                }
+                                let qos = match qos {
+                                    1 => QoS::AtLeastOnce,
+                                    2 => QoS::ExactlyOnce,
+                                    _ => QoS::AtMostOnce,
+                                };
+                                let subscribe = rumqttc::Subscribe::new(topic, qos);
+                                event_loop.pending.push_back(rumqttc::Request::Subscribe(subscribe));
                             }
                             if let Some((topic, payload, qos, retain)) = &birth {
                                 let qos = match *qos {
@@ -678,7 +703,9 @@ impl MqttBrokerNode {
                                     2 => QoS::ExactlyOnce,
                                     _ => QoS::AtMostOnce,
                                 };
-                                let _ = event_client.publish(topic, qos, *retain, payload.as_bytes()).await;
+                                let mut publish = rumqttc::Publish::new(topic, qos, payload.as_bytes());
+                                publish.retain = *retain;
+                                resend.push_back(rumqttc::Request::Publish(publish));
                             }
                         }
                     }
@@ -693,6 +720,13 @@ impl MqttBrokerNode {
                         if !*reconnect_enabled.lock().await || reconnect_period == 0 {
                             break;
                         }
+                        saved.extend(resend.drain(..));
+                        saved.extend(event_loop.pending.drain(..));
+                        saved.extend(event_loop.state.collision.take().map(rumqttc::Request::Publish));
+                        // In-flight messages have a packet id and go first.
+                        saved
+                            .make_contiguous()
+                            .sort_by_key(|request| matches!(request, rumqttc::Request::Publish(p) if p.pkid == 0));
                         tokio::time::sleep(Duration::from_millis(reconnect_period)).await;
                     }
                 }
@@ -710,10 +744,9 @@ impl MqttBrokerNode {
         let host = self.parse_host();
         let port = self.parse_port();
         let transport = self.tls_transport()?;
-        let options = build_v5_options(&config, self.config().client_id.clone(), host.clone(), port, &transport);
-        let (mut client, mut event_loop) = rumqttc::v5::AsyncClient::new(options, 100);
+        let options = build_v5_options(&config, self.config().client_id.clone(), host, port, &transport);
+        let (client, mut event_loop) = rumqttc::v5::AsyncClient::new(options, 100);
         let client_id = self.config().client_id.clone();
-        let clients = self.v5_clients.clone();
         let connected = self.connected.clone();
         let connecting = self.connecting.clone();
         let reconnect_enabled = self.reconnect_enabled.clone();
@@ -728,9 +761,21 @@ impl MqttBrokerNode {
             )
         });
         let reconnect_period = self.config().reconnect_period;
-        clients.lock().await.insert(client_id.clone(), client.clone());
+        self.v5_clients.lock().await.insert(client_id, client);
         let task = tokio::spawn(async move {
+            use rumqttc::v5::Request;
+            // See `connect`: `saved` and `resend` have the same role.
+            let mut saved: VecDeque<Request> = VecDeque::new();
+            let mut resend: VecDeque<Request> = VecDeque::new();
+            let mut max_inflight = u16::MAX;
             loop {
+                if event_loop.pending.is_empty()
+                    && event_loop.state.collision.is_none()
+                    && event_loop.state.inflight() < max_inflight
+                    && let Some(request) = resend.pop_front()
+                {
+                    event_loop.pending.push_back(request);
+                }
                 match event_loop.poll().await {
                     Ok(rumqttc::v5::Event::Incoming(rumqttc::v5::mqttbytes::v5::Packet::ConnAck(connack)))
                         if connack.code == rumqttc::v5::mqttbytes::v5::ConnectReturnCode::Success =>
@@ -743,45 +788,34 @@ impl MqttBrokerNode {
                             .values()
                             .flat_map(|topics| topics.iter().cloned())
                             .collect::<Vec<_>>();
+                        max_inflight = connack.properties.as_ref().and_then(|p| p.receive_max).unwrap_or(u16::MAX);
+                        for request in saved.drain(..) {
+                            match request {
+                                Request::Publish(mut publish) => {
+                                    publish.dup = publish.pkid != 0;
+                                    resend.push_back(Request::Publish(publish));
+                                }
+                                Request::Subscribe(_) => {}
+                                request if connack.session_present => event_loop.pending.push_back(request),
+                                _ => {}
+                            }
+                        }
                         for (topic, qos, options) in subscriptions {
-                            let mut filter = rumqttc::v5::mqttbytes::v5::Filter::new(
-                                topic,
-                                match qos {
-                                    1 => rumqttc::v5::mqttbytes::QoS::AtLeastOnce,
-                                    2 => rumqttc::v5::mqttbytes::QoS::ExactlyOnce,
-                                    _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
-                                },
-                            );
-                            filter.preserve_retain = options.retain_as_published;
-                            filter.nolocal = options.no_local;
-                            filter.retain_forward_rule = match options.retain_handling {
-                                1 => rumqttc::v5::mqttbytes::v5::RetainForwardRule::OnNewSubscribe,
-                                2 => rumqttc::v5::mqttbytes::v5::RetainForwardRule::Never,
-                                _ => rumqttc::v5::mqttbytes::v5::RetainForwardRule::OnEverySubscribe,
-                            };
-                            let _ = client
-                                .subscribe_many_with_properties(
-                                    [filter],
-                                    rumqttc::v5::mqttbytes::v5::SubscribeProperties {
-                                        id: None,
-                                        user_properties: Vec::new(),
-                                    },
-                                )
-                                .await;
+                            if rumqttc::valid_filter(&topic) {
+                                let (filter, properties) = v5_subscription(&topic, qos, &options);
+                                let subscribe = rumqttc::v5::mqttbytes::v5::Subscribe::new(filter, Some(properties));
+                                event_loop.pending.push_back(Request::Subscribe(subscribe));
+                            }
                         }
                         if let Some((topic, payload, qos, retain)) = birth.clone() {
-                            let _ = client
-                                .publish(
-                                    topic,
-                                    match qos {
-                                        1 => rumqttc::v5::mqttbytes::QoS::AtLeastOnce,
-                                        2 => rumqttc::v5::mqttbytes::QoS::ExactlyOnce,
-                                        _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
-                                    },
-                                    retain,
-                                    payload.into_bytes(),
-                                )
-                                .await;
+                            let qos = match qos {
+                                1 => rumqttc::v5::mqttbytes::QoS::AtLeastOnce,
+                                2 => rumqttc::v5::mqttbytes::QoS::ExactlyOnce,
+                                _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
+                            };
+                            let mut publish = rumqttc::v5::mqttbytes::v5::Publish::new(topic, qos, payload, None);
+                            publish.retain = retain;
+                            resend.push_back(Request::Publish(publish));
                         }
                     }
                     Ok(rumqttc::v5::Event::Incoming(rumqttc::v5::mqttbytes::v5::Packet::Publish(publish))) => {
@@ -819,14 +853,13 @@ impl MqttBrokerNode {
                             *connecting.lock().await = false;
                             break;
                         }
-                        clients.lock().await.remove(&client_id);
+                        saved.extend(resend.drain(..));
+                        saved.extend(event_loop.pending.drain(..));
+                        saved.extend(event_loop.state.collision.take().map(Request::Publish));
+                        saved
+                            .make_contiguous()
+                            .sort_by_key(|request| matches!(request, Request::Publish(p) if p.pkid == 0));
                         tokio::time::sleep(Duration::from_millis(reconnect_period)).await;
-                        let options = build_v5_options(&config, client_id.clone(), host.clone(), port, &transport);
-                        let (new_client, new_event_loop) = rumqttc::v5::AsyncClient::new(options, 100);
-                        client = new_client;
-                        event_loop = new_event_loop;
-                        clients.lock().await.insert(client_id.clone(), client.clone());
-                        continue;
                     }
                 }
             }
@@ -939,6 +972,35 @@ impl MqttBrokerNode {
     pub async fn list_subscriptions(&self) -> Vec<String> {
         self.subscriptions.lock().await.keys().cloned().collect()
     }
+}
+
+/// The v5 filter of a subscription, and its properties.
+fn v5_subscription(
+    topic: &str,
+    qos: u8,
+    options: &MqttSubscriptionOptions,
+) -> (rumqttc::v5::mqttbytes::v5::Filter, rumqttc::v5::mqttbytes::v5::SubscribeProperties) {
+    use rumqttc::v5::mqttbytes::{QoS, v5};
+    let mut filter = v5::Filter::new(
+        topic,
+        match qos {
+            1 => QoS::AtLeastOnce,
+            2 => QoS::ExactlyOnce,
+            _ => QoS::AtMostOnce,
+        },
+    );
+    filter.preserve_retain = options.retain_as_published;
+    filter.nolocal = options.no_local;
+    filter.retain_forward_rule = match options.retain_handling {
+        1 => v5::RetainForwardRule::OnNewSubscribe,
+        2 => v5::RetainForwardRule::Never,
+        _ => v5::RetainForwardRule::OnEverySubscribe,
+    };
+    let properties = v5::SubscribeProperties {
+        id: options.subscription_identifier.map(|id| id as usize),
+        user_properties: Vec::new(),
+    };
+    (filter, properties)
 }
 
 fn mqtt_topic_matches(filter: &str, topic: &str) -> bool {
@@ -1062,6 +1124,10 @@ impl GlobalNodeBehavior for MqttBrokerNode {
             topics.push((topic.to_owned(), qos, options));
         }
         drop(subscriptions);
+        // Upstream: the connection subscribes to the topics of all the users.
+        if !self.is_connected().await {
+            return Ok(());
+        }
         if let Some(client) = self.clients.lock().await.values().next().cloned() {
             client
                 .subscribe(
@@ -1075,29 +1141,9 @@ impl GlobalNodeBehavior for MqttBrokerNode {
                 .await
                 .map_err(|e| crate::PnexFlowError::invalid_operation(&e.to_string()))?;
         } else if let Some(client) = self.v5_clients.lock().await.values().next().cloned() {
-            let mut filter = rumqttc::v5::mqttbytes::v5::Filter::new(
-                topic,
-                match qos {
-                    1 => rumqttc::v5::mqttbytes::QoS::AtLeastOnce,
-                    2 => rumqttc::v5::mqttbytes::QoS::ExactlyOnce,
-                    _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
-                },
-            );
-            filter.preserve_retain = options.retain_as_published;
-            filter.nolocal = options.no_local;
-            filter.retain_forward_rule = match options.retain_handling {
-                1 => rumqttc::v5::mqttbytes::v5::RetainForwardRule::OnNewSubscribe,
-                2 => rumqttc::v5::mqttbytes::v5::RetainForwardRule::Never,
-                _ => rumqttc::v5::mqttbytes::v5::RetainForwardRule::OnEverySubscribe,
-            };
+            let (filter, properties) = v5_subscription(topic, qos, &options);
             client
-                .subscribe_many_with_properties(
-                    [filter],
-                    rumqttc::v5::mqttbytes::v5::SubscribeProperties {
-                        id: options.subscription_identifier.map(|id| id as usize),
-                        user_properties: Vec::new(),
-                    },
-                )
+                .subscribe_many_with_properties([filter], properties)
                 .await
                 .map_err(|e| crate::PnexFlowError::invalid_operation(&e.to_string()))?;
         }
@@ -1114,7 +1160,7 @@ impl GlobalNodeBehavior for MqttBrokerNode {
             .await
             .values()
             .any(|topics| topics.iter().any(|(value, _, _)| value == topic));
-        if still_used {
+        if still_used || !self.is_connected().await {
             return Ok(());
         }
         if let Some(client) = self.clients.lock().await.values().next().cloned() {
@@ -1257,5 +1303,78 @@ mod tests {
         config.set_options(&options(serde_json::json!({"birth": {"topic": "t", "payload": "up"}}))).unwrap();
         assert_eq!(config.birth_topic.as_deref(), Some("t"));
         assert!(config.set_options(&options(serde_json::json!({"sessionExpiry": 10}))).is_err());
+    }
+
+    /// A packet of less than 128 bytes: its first byte and its body.
+    async fn read_packet(stream: &mut tokio::net::TcpStream) -> Option<(u8, Vec<u8>)> {
+        use tokio::io::AsyncReadExt;
+        let mut head = [0; 2];
+        stream.read_exact(&mut head).await.ok()?;
+        let mut body = vec![0; head[1] as usize];
+        stream.read_exact(&mut body).await.ok()?;
+        Some((head[0], body))
+    }
+
+    /// Accept a client and answer its `CONNECT` with "no session".
+    async fn accept(listener: &tokio::net::TcpListener, version: u8) -> tokio::net::TcpStream {
+        use tokio::io::AsyncWriteExt;
+        let (mut stream, _) = listener.accept().await.unwrap();
+        assert_eq!(read_packet(&mut stream).await.unwrap().0, 0x10);
+        let connack: &[u8] = if version == 5 { &[0x20, 3, 0, 0, 0] } else { &[0x20, 2, 0, 0] };
+        stream.write_all(connack).await.unwrap();
+        stream
+    }
+
+    fn broker(port: u16, version: u8) -> (Engine, Arc<dyn GlobalNodeBehavior>) {
+        let engine = crate::runtime::engine::build_test_engine(serde_json::json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "type": "mqtt-broker", "broker": "127.0.0.1", "port": port, "autoConnect": false,
+             "protocolVersion": version, "reconnectPeriod": 10},
+        ]))
+        .unwrap();
+        let node = engine.find_global_node_by_id(&"1".parse().unwrap()).unwrap();
+        (engine, node)
+    }
+
+    #[tokio::test]
+    async fn more_subscriptions_than_the_channel_holds_are_all_sent() {
+        for version in [4, 5] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let (_engine, node) = broker(listener.local_addr().unwrap().port(), version);
+            for i in 0..150 {
+                node.mqtt_subscribe_user(ElementId::new(), &format!("t/{i}"), 0, Default::default()).await.unwrap();
+            }
+            node.mqtt_connect().await.unwrap();
+            let received = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut stream = accept(&listener, version).await;
+                for _ in 0..150 {
+                    assert_eq!(read_packet(&mut stream).await.unwrap().0, 0x82);
+                }
+            });
+            received.await.expect("a SUBSCRIBE for each topic");
+            node.mqtt_disconnect().await.unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn an_unacknowledged_message_is_sent_again_after_a_reconnect() {
+        for version in [4, 5] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let (_engine, node) = broker(listener.local_addr().unwrap().port(), version);
+            node.mqtt_connect().await.unwrap();
+            let exchange = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut stream = accept(&listener, version).await;
+                node.mqtt_publish("t", 1, false, b"hello".to_vec(), None).await.unwrap();
+                let (header, _) = read_packet(&mut stream).await.unwrap();
+                assert_eq!(header, 0x32);
+                drop(stream);
+                let mut stream = accept(&listener, version).await;
+                let (header, body) = read_packet(&mut stream).await.unwrap();
+                assert_eq!(header, 0x3a, "a QoS 1 PUBLISH with DUP");
+                assert!(body.ends_with(b"hello"));
+            });
+            exchange.await.expect("the message comes again");
+            node.mqtt_disconnect().await.unwrap();
+        }
     }
 }

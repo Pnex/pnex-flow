@@ -1,6 +1,6 @@
 // Licensed under the Apache License, Version 2.0
 
-//! A rustls client configuration that accepts what Node.js `tls.connect` accepts.
+//! A rustls client configuration that accepts what Node.js `tls.connect` accepts, and the server one.
 //!
 //! Node.js verifies with OpenSSL, then `tls.checkServerIdentity`. webpki is stricter in three
 //! cases, and this verifier falls back to the Node.js rule for them:
@@ -94,8 +94,45 @@ pub(crate) fn client_config(options: &TlsOptions) -> crate::Result<Arc<rustls::C
         .dangerous()
         .with_custom_certificate_verifier(verifier);
 
-    let identity = match (identity, &options.cert, &options.key) {
-        (Some(identity), _, _) => Some((identity.chain, identity.key)),
+    let mut config = match certified_key(identity, options, &provider)? {
+        Some(certified) => builder.with_client_cert_resolver(Arc::new(OwnCert(certified))),
+        None => builder.with_no_client_auth(),
+    };
+    if let Some(alpn) = &options.alpn_protocol {
+        config.alpn_protocols = vec![alpn.as_bytes().to_vec()];
+    }
+    Ok(Arc::new(config))
+}
+
+/// Build the server configuration for the options of a `tls-config` node. It asks for no client certificate.
+#[cfg(feature = "nodes_tcp")]
+pub(crate) fn server_config(options: &TlsOptions) -> crate::Result<Arc<rustls::ServerConfig>> {
+    let provider = provider();
+    let identity = match &options.pfx {
+        Some(pfx) => Some(super::pkcs12::parse_pfx(pfx, options.passphrase.as_deref())?),
+        None => None,
+    };
+    let certified = certified_key(identity, options, &provider)?
+        .ok_or_else(|| crate::PnexFlowError::invalid_operation("A TLS server needs a certificate and its key"))?;
+    let mut config = rustls::ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("TLS protocol versions: {e}")))?
+        .with_no_client_auth()
+        .with_cert_resolver(Arc::new(OwnCert(certified)));
+    if let Some(alpn) = &options.alpn_protocol {
+        config.alpn_protocols = vec![alpn.as_bytes().to_vec()];
+    }
+    Ok(Arc::new(config))
+}
+
+/// The certificate and the key of `options`: those of the `pfx` first.
+fn certified_key(
+    identity: Option<super::pkcs12::Identity>,
+    options: &TlsOptions,
+    provider: &CryptoProvider,
+) -> crate::Result<Option<Arc<rustls::sign::CertifiedKey>>> {
+    let (chain, key) = match (identity, &options.cert, &options.key) {
+        (Some(identity), _, _) => (identity.chain, identity.key),
         (None, Some(cert), Some(key)) => {
             let chain: Vec<CertificateDer<'static>> = CertificateDer::pem_slice_iter(cert)
                 .collect::<Result<_, _>>()
@@ -106,33 +143,30 @@ pub(crate) fn client_config(options: &TlsOptions) -> crate::Result<Arc<rustls::C
                 PrivateKeyDer::from_pem_slice(key)
                     .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Invalid private key: {e}")))?
             };
-            Some((chain, key))
+            (chain, key)
         }
-        _ => None,
+        _ => return Ok(None),
     };
-    let mut config = match identity {
-        Some((chain, key)) => {
-            let signing_key = provider
-                .key_provider
-                .load_private_key(key)
-                .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Invalid private key: {e}")))?;
-            // Not `with_client_auth_cert`: its key check parses the certificate with webpki, which
-            // refuses X.509 v1. OpenSSL, and so Node.js, accepts it.
-            let certified = Arc::new(rustls::sign::CertifiedKey::new(chain, signing_key));
-            builder.with_client_cert_resolver(Arc::new(ClientCert(certified)))
-        }
-        _ => builder.with_no_client_auth(),
-    };
-    if let Some(alpn) = &options.alpn_protocol {
-        config.alpn_protocols = vec![alpn.as_bytes().to_vec()];
-    }
-    Ok(Arc::new(config))
+    let signing_key = provider
+        .key_provider
+        .load_private_key(key)
+        .map_err(|e| crate::PnexFlowError::invalid_operation(&format!("Invalid private key: {e}")))?;
+    // Not `with_client_auth_cert` nor `with_single_cert`: their key check parses the certificate with
+    // webpki, which refuses X.509 v1. OpenSSL, and so Node.js, accepts it.
+    Ok(Some(Arc::new(rustls::sign::CertifiedKey::new(chain, signing_key))))
 }
 
 #[derive(Debug)]
-struct ClientCert(Arc<rustls::sign::CertifiedKey>);
+struct OwnCert(Arc<rustls::sign::CertifiedKey>);
 
-impl rustls::client::ResolvesClientCert for ClientCert {
+#[cfg(feature = "nodes_tcp")]
+impl rustls::server::ResolvesServerCert for OwnCert {
+    fn resolve(&self, _hello: rustls::server::ClientHello<'_>) -> Option<Arc<rustls::sign::CertifiedKey>> {
+        Some(self.0.clone())
+    }
+}
+
+impl rustls::client::ResolvesClientCert for OwnCert {
     fn resolve(&self, _hints: &[&[u8]], _schemes: &[SignatureScheme]) -> Option<Arc<rustls::sign::CertifiedKey>> {
         Some(self.0.clone())
     }

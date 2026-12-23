@@ -75,7 +75,7 @@ async fn read_frames<S: AsyncReadExt + Unpin>(
     stream: &mut S,
     buffer: &mut [u8],
     framer: &mut Framer,
-    sender: Option<String>,
+    sender: &mut Option<String>,
     events: &mpsc::Sender<Event>,
     cancel: &CancellationToken,
 ) -> io::Result<usize> {
@@ -87,7 +87,8 @@ async fn read_frames<S: AsyncReadExt + Unpin>(
         return Ok(0);
     }
     for frame in framer.push(&buffer[..count], std::time::Instant::now()) {
-        if !publish(events, Event::Frame(frame, sender.clone()), cancel).await {
+        // Upstream: one frame answers the request, the next ones have no sender.
+        if !publish(events, Event::Frame(frame, sender.take()), cancel).await {
             return Err(io::Error::new(io::ErrorKind::Interrupted, "serial frame delivery cancelled"));
         }
     }
@@ -175,10 +176,8 @@ pub async fn run(
                     }
                 } => {
                     if let Some(frame) = framer.expire(std::time::Instant::now())
-                        && !publish(&events, Event::Frame(frame, pending_sender.clone()), &cancel).await {
+                        && !publish(&events, Event::Frame(frame, pending_sender.take()), &cancel).await {
                         return;
-                    } else if framer.deadline().is_none() {
-                        pending_sender = None;
                     }
                 }
                 command = commands.recv() => {
@@ -229,9 +228,9 @@ pub async fn run(
                         Command::DrainPartial(reply) => { let _ = reply.send(framer.take_partial()); }
                     }
                 }
-                read = read_frames(&mut port, &mut bytes, &mut framer, pending_sender.clone(), &events, &cancel) => match read {
+                read = read_frames(&mut port, &mut bytes, &mut framer, &mut pending_sender, &events, &cancel) => match read {
                     Ok(0) => break "serial device closed".to_owned(),
-                    Ok(_) => pending_sender = None,
+                    Ok(_) => {}
                     Err(error) if error.kind() == io::ErrorKind::Interrupted => return,
                     Err(error) => break error.to_string(),
                 }
@@ -282,34 +281,36 @@ mod tests {
         let mut framer = Framer::new(crate::framing::Split::Character(b'\n'), None).unwrap();
         let (events, mut received) = mpsc::channel(2);
         let mut buffer = [0; 32];
-        read_frames(&mut worker, &mut buffer, &mut framer, Some("request-1".into()), &events, &cancel).await.unwrap();
+        read_frames(&mut worker, &mut buffer, &mut framer, &mut Some("request-1".into()), &events, &cancel)
+            .await
+            .unwrap();
         assert!(
             matches!(received.recv().await, Some(Event::Frame(bytes, Some(sender))) if bytes == b"OK\n" && sender == "request-1")
         );
     }
 
     #[tokio::test]
-    async fn ordinary_write_preserves_pending_request_response_owner() {
+    async fn request_sender_owns_one_frame_even_when_it_comes_in_several_reads() {
         let (mut worker, mut device) = tokio::io::duplex(64);
         let cancel = CancellationToken::new();
-        let pending_sender = Some("expired-request".to_owned());
+        let mut pending_sender = Some("request".to_owned());
         let mut framer = Framer::new(crate::framing::Split::Character(b'\n'), None).unwrap();
         let (events, mut received) = mpsc::channel(2);
         let mut buffer = [0; 16];
-        device.write_all(b"old\n").await.unwrap();
-        read_frames(&mut worker, &mut buffer, &mut framer, pending_sender.clone(), &events, &cancel).await.unwrap();
-        assert!(matches!(received.recv().await, Some(Event::Frame(_, Some(sender))) if sender == "expired-request"));
+        device.write_all(b"re").await.unwrap();
+        read_frames(&mut worker, &mut buffer, &mut framer, &mut pending_sender, &events, &cancel).await.unwrap();
+        assert_eq!(pending_sender.as_deref(), Some("request"));
 
         write_bytes(&mut worker, b"ordinary\n", &cancel).await.unwrap();
         let mut written = [0; 9];
         device.read_exact(&mut written).await.unwrap();
-        assert_eq!(pending_sender.as_deref(), Some("expired-request"));
 
-        device.write_all(b"reply\n").await.unwrap();
-        read_frames(&mut worker, &mut buffer, &mut framer, pending_sender, &events, &cancel).await.unwrap();
+        device.write_all(b"ply\nnext\n").await.unwrap();
+        read_frames(&mut worker, &mut buffer, &mut framer, &mut pending_sender, &events, &cancel).await.unwrap();
         assert!(
-            matches!(received.recv().await, Some(Event::Frame(bytes, Some(sender))) if bytes == b"reply\n" && sender == "expired-request")
+            matches!(received.recv().await, Some(Event::Frame(bytes, Some(sender))) if bytes == b"reply\n" && sender == "request")
         );
+        assert!(matches!(received.recv().await, Some(Event::Frame(bytes, None)) if bytes == b"next\n"));
     }
 
     #[tokio::test]
@@ -320,7 +321,9 @@ mod tests {
         let (events, mut received) = mpsc::channel(1);
         let mut buffer = [0; 16];
         device.write_all(b"OK").await.unwrap();
-        read_frames(&mut worker, &mut buffer, &mut framer, Some("request-2".into()), &events, &cancel).await.unwrap();
+        read_frames(&mut worker, &mut buffer, &mut framer, &mut Some("request-2".into()), &events, &cancel)
+            .await
+            .unwrap();
         tokio::time::sleep(Duration::from_millis(6)).await;
         let frame = framer.expire(std::time::Instant::now()).unwrap();
         assert!(publish(&events, Event::Frame(frame, Some("request-2".into())), &cancel).await);
@@ -348,7 +351,7 @@ mod tests {
         let (events, mut received) = mpsc::channel(1);
         let mut bytes = [0; 8];
         device.write_all(b"xy").await.unwrap();
-        read_frames(&mut worker, &mut bytes, &mut framer, Some("req".into()), &events, &CancellationToken::new())
+        read_frames(&mut worker, &mut bytes, &mut framer, &mut Some("req".into()), &events, &CancellationToken::new())
             .await
             .unwrap();
         assert!(

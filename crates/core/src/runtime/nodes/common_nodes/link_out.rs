@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use common_nodes::link_call::LinkCallNode;
+use common_nodes::link_call::{LinkCallNode, link_in_queue};
 use serde::Deserialize;
 
 use crate::runtime::flow::Flow;
@@ -33,7 +33,7 @@ struct LinkOutNodeConfig {
 struct LinkOutNode {
     base: BaseFlowNodeState,
     mode: LinkOutMode,
-    linked_nodes: Vec<Weak<dyn FlowNodeBehavior>>,
+    links: Vec<ElementId>,
 }
 
 impl LinkOutNode {
@@ -46,14 +46,9 @@ impl LinkOutNode {
         let link_out_config = LinkOutNodeConfig::deserialize(&_config.rest)?;
         let engine = flow.engine().expect("The engine must be created!");
 
-        let mut linked_nodes = Vec::new();
         if link_out_config.mode == LinkOutMode::Link {
             for link_in_id in link_out_config.links.iter() {
-                if let Some(link_in) = flow.get_node_by_id(link_in_id) {
-                    linked_nodes.push(Arc::downgrade(&link_in));
-                } else if let Some(link_in) = engine.find_flow_node_by_id(link_in_id) {
-                    linked_nodes.push(Arc::downgrade(&link_in));
-                } else {
+                if flow.get_node_by_id(link_in_id).is_none() && engine.find_flow_node_by_id(link_in_id).is_none() {
                     log::error!("LinkOutNode: Cannot found the required `link in` node(id={link_in_id})!");
                     return Err(
                         PnexFlowError::BadFlowsJson("Cannot found the required `link in` node".to_owned()).into()
@@ -62,22 +57,16 @@ impl LinkOutNode {
             }
         }
 
-        let node = LinkOutNode { base: state, mode: link_out_config.mode, linked_nodes };
+        let node = LinkOutNode { base: state, mode: link_out_config.mode, links: link_out_config.links };
         Ok(Box::new(node))
     }
 
     async fn uow(&self, msg: MsgHandle, cancel: CancellationToken) -> crate::Result<()> {
         match self.mode {
             LinkOutMode::Link => {
-                let msgs = msg.fan_copies(self.linked_nodes.len()).await;
-                for (link_node, cloned_msg) in self.linked_nodes.iter().zip(msgs) {
-                    if let Some(link_node) = link_node.upgrade() {
-                        link_node.inject_msg(cloned_msg, cancel.clone()).await?;
-                    } else {
-                        let err_msg =
-                            format!("The required `link in` was unavailable in `link out` node(id={})!", self.id());
-                        return Err(PnexFlowError::InvalidOperation(err_msg).into());
-                    }
+                let msgs = msg.fan_copies(self.links.len()).await;
+                for (link_in_id, cloned_msg) in self.links.iter().zip(msgs) {
+                    link_in_queue(self, link_in_id)?.tx(cloned_msg, cancel.clone()).await?;
                 }
             }
             LinkOutMode::Return => {
@@ -139,5 +128,45 @@ impl FlowNodeBehavior for LinkOutNode {
             let cancel = stop_token.clone();
             with_uow(self.as_ref(), stop_token.clone(), |node, msg| node.uow(msg, cancel.clone())).await;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::engine::{DeploymentType, Engine};
+    use serde_json::json;
+    use std::time::Duration;
+
+    /// A `link out` that waits on the full queue of its `link in` goes on when a deploy replaces that node.
+    #[tokio::test]
+    async fn a_link_out_goes_on_when_its_full_link_in_is_redeployed() {
+        let flows = |name: &str| {
+            json!([
+                { "id": "100", "type": "tab" },
+                { "id": "1", "z": "100", "type": "link out", "links": ["2"] },
+                { "id": "2", "z": "100", "type": "link in", "name": name, "wires": [["3"]] },
+                { "id": "3", "z": "100", "type": "test-once" }
+            ])
+        };
+        let elcfg = config::Config::builder().set_override("runtime.flow.node_msg_queue_capacity", 1i64).unwrap();
+        let registry = crate::runtime::registry::RegistryBuilder::default().build().unwrap();
+        let engine = Engine::with_json(&registry, flows("a"), Some(elcfg.build().unwrap())).unwrap();
+        engine.start().await.unwrap();
+        // The `link in` takes nothing more: the first message fills its queue, the second one waits.
+        engine.get_flow(&"100".parse().unwrap()).unwrap().stop_node_list(&["2".parse().unwrap()]).await;
+        let inject = |payload: &str| {
+            Vec::<(ElementId, Msg)>::deserialize(json!([["1", { "payload": payload }]])).unwrap().remove(0)
+        };
+        for _ in 0..2 {
+            let (id, msg) = inject("old");
+            engine.inject_msg(&id, MsgHandle::new(msg), CancellationToken::new()).await.unwrap();
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+
+        engine.deploy_flows(flows("b"), &registry, None, DeploymentType::Nodes).await.unwrap();
+        let msgs = engine.inject_and_collect(1, Duration::from_secs(5), vec![inject("new")]).await.unwrap();
+        assert_eq!(msgs[0]["payload"], "new".into());
+        engine.stop().await.unwrap();
     }
 }

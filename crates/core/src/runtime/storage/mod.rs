@@ -310,7 +310,13 @@ pub async fn load_flows(
     .await
     .map_err(|e| crate::PnexFlowError::InvalidOperation(e.to_string()))?;
     // Upstream `flows.load` keeps the error: a `runtime-state` warning, a log line and no flows.
-    let stop = || engine.deploy_flows(json!([]), registry, None, crate::runtime::engine::DeploymentType::Full);
+    let stop = || async {
+        if start {
+            engine.deploy_flows(json!([]), registry, None, crate::runtime::engine::DeploymentType::Full).await
+        } else {
+            engine.replace_flows(json!([]), registry).await
+        }
+    };
     let (config, key) = match loaded {
         Ok(loaded) => loaded,
         Err(e) => {
@@ -343,7 +349,7 @@ pub async fn load_flows(
     if start {
         engine.deploy_flows(config.flows, registry, None, crate::runtime::engine::DeploymentType::Full).await
     } else {
-        engine.replace_flows(config.flows, registry).await
+        engine.load_stopped(config.flows, registry, true).await
     }
 }
 

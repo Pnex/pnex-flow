@@ -84,14 +84,8 @@ impl YamlNode {
     async fn process_yaml(&self, msg: MsgHandle) -> crate::Result<()> {
         let mut msg_guard = msg.write().await;
 
-        // Get the value from the specified property
-        if !msg_guard.contains(&self.config.property) {
-            // If property doesn't exist, just pass through
-            drop(msg_guard);
-            return self.fan_out_one(Envelope { port: 0, msg }, CancellationToken::new()).await;
-        }
-
-        let property_value = msg_guard.get(&self.config.property).cloned();
+        // Get the value from the specified property: a message without it passes through
+        let property_value = msg_guard.get_nav(&self.config.property).cloned();
 
         if let Some(value) = property_value {
             let result = match &value {
@@ -111,7 +105,7 @@ impl YamlNode {
 
             match result {
                 Ok(new_value) => {
-                    msg_guard[&self.config.property] = new_value;
+                    msg_guard.set_nav(&self.config.property, new_value, true)?;
                 }
                 Err(e) => {
                     drop(msg_guard);
@@ -417,5 +411,18 @@ mod tests {
             let dumped = yaml::to_string(&variant_to_yaml_value(&value)).unwrap();
             assert_eq!(indent_mapping_sequences(&dumped), expected, "for {doc}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_nested_property_is_converted() {
+        let flows = json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "z": "100", "type": "yaml", "property": "payload.text", "wires": [["2"]]},
+            {"id": "2", "z": "100", "type": "test-once"}
+        ]);
+        let engine = crate::runtime::engine::build_test_engine(flows).unwrap();
+        let msgs = Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": {"text": "a: 1"}}]])).unwrap();
+        let msgs = engine.run_once_with_inject(1, std::time::Duration::from_secs(2), msgs).await.unwrap();
+        assert_eq!(msgs[0]["payload"], Variant::from(json!({"text": {"a": 1}})));
     }
 }

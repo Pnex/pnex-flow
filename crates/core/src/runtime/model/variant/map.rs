@@ -317,7 +317,13 @@ impl VariantObject for VariantObjectMap {
                     (Variant::Object(tail_map), PropexSegment::Property(tail_seg)) => {
                         tail_map.shift_remove(tail_seg.as_ref())
                     }
-                    (Variant::Array(tail_arr), PropexSegment::Index(tail_index)) => Some(tail_arr.remove(*tail_index)),
+                    (Variant::Object(tail_map), PropexSegment::Index(tail_index)) => {
+                        tail_map.shift_remove(tail_index.to_string().as_str())
+                    }
+                    // `Vec::remove` panics on a missing index.
+                    (Variant::Array(tail_arr), PropexSegment::Index(tail_index)) => {
+                        (*tail_index < tail_arr.len()).then(|| tail_arr.remove(*tail_index))
+                    }
                     _ => None,
                 }
             }
@@ -373,6 +379,10 @@ mod tests {
         assert_eq!(obj1.get("value4").unwrap().as_array().unwrap().len(), 3);
         let _ = obj1.remove_nav_property("value4[1]", &[]).unwrap();
         assert!(!obj1.get("value4").unwrap().as_array().unwrap().contains(&Variant::String("foobar".into())));
+        assert_eq!(obj1.get("value4").unwrap().as_array().unwrap().len(), 2);
+
+        // An index out of the array removes nothing.
+        assert_eq!(obj1.remove_nav_property("value4[2]", &[]), None);
         assert_eq!(obj1.get("value4").unwrap().as_array().unwrap().len(), 2);
     }
 

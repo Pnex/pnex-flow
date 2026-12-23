@@ -24,10 +24,10 @@ impl Serialize for Variant {
                 seq.end()
             }
             Variant::Regexp(v) => serializer.serialize_str(v.as_str()),
-            Variant::Date(v) => {
-                let ts = v.duration_since(UNIX_EPOCH).map_err(serde::ser::Error::custom)?;
-                serializer.serialize_u64(ts.as_millis() as u64)
-            }
+            Variant::Date(v) => match v.duration_since(UNIX_EPOCH) {
+                Ok(ts) => serializer.serialize_u64(ts.as_millis() as u64),
+                Err(before) => serializer.serialize_i64(-(before.duration().as_millis() as i64)),
+            },
             Variant::Array(v) => {
                 let mut seq = serializer.serialize_seq(Some(v.len()))?;
                 for item in v {

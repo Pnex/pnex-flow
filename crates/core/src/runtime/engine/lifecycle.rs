@@ -12,7 +12,7 @@ impl Engine {
             let json = self.inner.deployed_json.lock().expect("deployed json lock").clone();
             if let Some(json) = json {
                 let registry = self.inner.registry.clone();
-                self.build_flows(json, &registry, self.inner.elcfg.as_ref()).await?;
+                self.build_flows(json, &registry, self.inner.elcfg.as_ref(), true).await?;
             }
         }
 
@@ -62,8 +62,8 @@ impl Engine {
             }
         }
 
-        for f in self.inner.flows.iter() {
-            f.value().start().await?;
+        for flow in self.inner.flows.iter().map(|entry| entry.value().clone()).collect::<Vec<_>>() {
+            flow.start().await?;
         }
 
         *shutdown_lock = false;
@@ -81,15 +81,24 @@ impl Engine {
 
         self.inner.stop_token.read().await.cancel();
         self.inner.request_sessions.close_all();
-        for flow in self.inner.flows.iter() {
-            flow.value().stop().await?;
+        // Upstream logs the close errors. The nodes are cancelled: an early return would leave an engine
+        // that does not run and does not start again.
+        let log_error = |result: crate::Result<()>| {
+            if let Err(e) = result {
+                crate::runtime::red_log::error(format!("Error stopping node: {e:#}"));
+            }
+        };
+        for flow in self.inner.flows.iter().map(|entry| entry.value().clone()).collect::<Vec<_>>() {
+            log_error(flow.stop().await);
         }
         for node in self.inner.global_nodes.iter().map(|entry| entry.value().clone()).collect::<Vec<_>>() {
             if !node.get_base().disabled {
-                node.stop().await?;
+                log_error(node.stop().await);
             }
         }
-        self.inner.context_manager.close_all().await?;
+        if let Err(e) = self.inner.context_manager.close_all().await {
+            crate::runtime::red_log::error(format!("Error closing context: {e:#}"));
+        }
 
         *shutdown_lock = true;
         self.inner.flows_stale.store(true, std::sync::atomic::Ordering::Release);

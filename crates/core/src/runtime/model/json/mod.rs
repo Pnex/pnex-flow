@@ -4,7 +4,6 @@ use crate::runtime::model::*;
 use serde_json::Value as JsonValue;
 
 pub mod deser;
-mod npdeser;
 pub mod red_desers;
 
 #[derive(serde::Deserialize, Debug, PartialEq, Eq, PartialOrd, Ord, Clone)]

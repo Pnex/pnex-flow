@@ -7,22 +7,23 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
-use tokio::time::{Duration, interval};
+use tokio::time::interval;
 
 use crate::PnexFlowError;
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+use crate::text::js;
 use pnex_flow_macro::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BatchNodeConfig {
     #[serde(default = "default_mode")]
     pub mode: String, // "count", "interval", or "concat"
-    #[serde(default = "default_count")]
+    #[serde(default = "default_count", deserialize_with = "deser_count")]
     pub count: usize, // Number of messages to batch (count mode)
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deser_overlap")]
     pub overlap: usize, // Overlap between batches (count mode)
-    #[serde(default)]
+    #[serde(default, deserialize_with = "deser_number")]
     pub interval: f64, // Interval in seconds (interval mode)
     #[serde(rename = "allowEmptySequence", default)]
     pub allow_empty_sequence: bool, // Whether to send empty sequences (interval mode)
@@ -43,6 +44,31 @@ fn default_mode() -> String {
 
 fn default_count() -> usize {
     1
+}
+
+/// `Number(value || 0)`: the editor saves the numbers as strings.
+fn deser_number<'de, D>(deserializer: D) -> Result<f64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = Variant::deserialize(deserializer)?;
+    let number = js::to_number(Some(&value));
+    if number >= 0.0 { Ok(number) } else { Err(serde::de::Error::custom(format!("Invalid number: {value:?}"))) }
+}
+
+/// `Number(value || 1)`
+fn deser_count<'de, D>(deserializer: D) -> Result<usize, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok((deser_number(deserializer)? as usize).max(1))
+}
+
+fn deser_overlap<'de, D>(deserializer: D) -> Result<usize, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(deser_number(deserializer)? as usize)
 }
 
 impl Default for BatchNodeConfig {
@@ -260,7 +286,7 @@ impl BatchNode {
 
     /// Start the interval timer for interval mode
     async fn start_interval_timer(self: &Arc<Self>, cancel: CancellationToken) -> JoinHandle<()> {
-        let duration = Duration::from_secs_f64(self.config.interval);
+        let duration = js::timer_period(self.config.interval * 1000.0);
         let this = Arc::clone(self);
         let token = cancel.clone();
 
@@ -503,5 +529,24 @@ impl FlowNodeBehavior for BatchNode {
             self.post_receive(&msg, cancel.clone()).await;
         }
         log::debug!("BatchNode process() task has been terminated.");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// `19-batch.html` saves `count`, `overlap` and `interval` as strings.
+    #[test]
+    fn numbers_saved_as_strings_are_read() {
+        let read = |count: serde_json::Value, overlap: serde_json::Value, interval: serde_json::Value| {
+            BatchNodeConfig::deserialize(json!({"count": count, "overlap": overlap, "interval": interval}))
+                .map(|config| (config.count, config.overlap, config.interval))
+        };
+        assert_eq!(read(json!("3"), json!("1"), json!("0.5")).unwrap(), (3, 1, 0.5));
+        assert_eq!(read(json!(3), json!(1), json!(10)).unwrap(), (3, 1, 10.0));
+        assert_eq!(read(json!(""), json!(""), json!("")).unwrap(), (1, 0, 0.0));
+        assert!(read(json!("many"), json!(0), json!(0)).is_err());
     }
 }

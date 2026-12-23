@@ -373,7 +373,7 @@ impl ChangeNode {
             Err(_) => return Ok(()),
         };
         // Remove the from side
-        self.set_property(&rule.p, rule.pt, None, msg).await?;
+        self.delete_property(&rule.p, rule.pt, msg).await?;
         self.set_property(to, tot, Some(current), msg).await
     } // apply_rule_move
 
@@ -393,38 +393,24 @@ impl ChangeNode {
         to_value: Option<Variant>,
         msg: &mut Msg,
     ) -> crate::Result<()> {
+        // Upstream: to set `undefined` is to delete.
+        let Some(to_value) = to_value else {
+            return self.delete_property(target_prop, target_type, msg).await;
+        };
         match target_type {
             RedPropertyType::Msg => {
-                if let Some(to_value) = to_value {
-                    log::info!("{} = {:?}", target_prop, to_value);
-                    // Upstream warns and goes on with the next rule.
-                    if msg.set_nav_stripped(target_prop, to_value, true).is_err() {
-                        self.publish_node_log("WARN", format!("Cannot set property of non-object type: {target_prop}"));
-                    }
-                } else {
-                    // Equals the `undefined` in JS
-                    if msg.contains(target_prop) {
-                        // TODO remove by propex
-                        msg.remove(target_prop);
-                    }
+                // Upstream warns and goes on with the next rule.
+                if msg.set_nav_stripped(target_prop, to_value, true).is_err() {
+                    self.publish_node_log("WARN", format!("Cannot set property of non-object type: {target_prop}"));
                 }
                 Ok(())
             }
 
             RedPropertyType::Global | RedPropertyType::Flow => {
                 let ctx = self.get_context_by_property_type(target_type)?;
-                if let Some(to_value) = to_value {
-                    let ctx_prop = crate::runtime::context::evaluate_key(target_prop)?;
-                    ctx.set_one(
-                        ctx_prop.store,
-                        ctx_prop.key,
-                        Some(to_value),
-                        &[PropexEnv::ExtRef("msg", msg.as_variant())],
-                    )
+                let ctx_prop = crate::runtime::context::evaluate_key(target_prop)?;
+                ctx.set_one(ctx_prop.store, ctx_prop.key, Some(to_value), &[PropexEnv::ExtRef("msg", msg.as_variant())])
                     .await
-                } else {
-                    Err(PnexFlowError::BadArgument("to_value")).with_context(|| "The target value is None".to_owned())
-                }
             }
 
             _ => Err(PnexFlowError::NotSupported(
@@ -438,7 +424,7 @@ impl ChangeNode {
         match prop_type {
             RedPropertyType::Msg => {
                 // Upstream `deleteMessageProperty`: a missing property is not an error.
-                msg.remove_nav(prop);
+                msg.remove_nav(prop.strip_prefix("msg.").unwrap_or(prop));
                 Ok(())
             }
 
@@ -655,6 +641,33 @@ mod tests {
         }
         for good in [r"\+*", "a*?", r"\**", "[*+]+", "a{2}?", "(a*)*", "{x}*"] {
             assert!(!js_nothing_to_repeat(good), "{good}");
+        }
+    }
+
+    /// A property moves out of a context, and a missing value deletes its target.
+    #[tokio::test]
+    async fn move_from_a_context_and_set_to_undefined() {
+        use crate::runtime::engine::build_test_engine;
+        use crate::runtime::model::{ElementId, Msg, Variant};
+        use serde_json::json;
+        use std::time::Duration;
+
+        for context in ["flow", "global"] {
+            let flows = json!([
+                {"id": "100", "type": "tab"},
+                {"id": "1", "z": "100", "type": "change", "wires": [["2"]], "rules": [
+                    {"t": "set", "p": "a.b", "pt": context, "to": "payload", "tot": "msg"},
+                    {"t": "move", "p": "a.b", "pt": context, "to": "moved", "tot": "msg"},
+                    {"t": "set", "p": "old.value", "pt": "msg", "to": "a.b", "tot": context}
+                ]},
+                {"id": "2", "z": "100", "type": "test-once"}
+            ]);
+            let engine = build_test_engine(flows).unwrap();
+            let msg: Msg = serde_json::from_value(json!({"payload": 5, "old": {"value": 1, "kept": 2}})).unwrap();
+            let msgs = vec![("1".parse::<ElementId>().unwrap(), msg)];
+            let msgs = engine.run_once_with_inject(1, Duration::from_secs(2), msgs).await.unwrap();
+            assert_eq!(msgs[0]["moved"], Variant::from(5), "{context}");
+            assert_eq!(msgs[0]["old"], Variant::from(json!({"kept": 2})), "{context}");
         }
     }
 }

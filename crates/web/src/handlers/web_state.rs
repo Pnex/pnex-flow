@@ -37,7 +37,7 @@ pub struct WebState {
     pub comms: CommsManager,                      // WebSocket communication manager
     pub flows_file_path: RwLock<Option<PathBuf>>, // Path to the flows.json file
     /// One deploy at a time (upstream `api/flows.js` mutex).
-    pub deploy_lock: tokio::sync::Mutex<()>,
+    pub deploy_lock: Arc<tokio::sync::Mutex<()>>,
     pub restart_callback: RwLock<Option<FlowEngineRestartCallback>>, // Callback to restart the engine
     pub engine: RwLock<Option<Arc<Engine>>>,                         // Engine instance for direct integration
     pub cancel_token: RwLock<Option<CancellationToken>>,             // Cancellation token for graceful shutdown
@@ -155,36 +155,6 @@ impl WebState {
 }
 
 impl WebState {
-    /// Set the node registry
-    pub async fn set_registry(&self, registry: RegistryHandle) {
-        let mut reg = self.registry.write().await;
-        *reg = Some(registry);
-    }
-
-    /// Set the Engine instance
-    pub async fn set_engine(&self, engine: Arc<Engine>) {
-        let mut eng = self.engine.write().await;
-        *eng = Some(engine);
-    }
-
-    /// Set the flows file path
-    pub async fn set_flows_file_path(&self, path: PathBuf) {
-        let mut f = self.flows_file_path.write().await;
-        *f = Some(path);
-    }
-
-    /// Set the restart callback
-    pub async fn set_restart_callback(&self, callback: FlowEngineRestartCallback) {
-        let mut cb = self.restart_callback.write().await;
-        *cb = Some(callback);
-    }
-
-    /// Set the cancellation token
-    pub async fn set_cancel_token(&self, token: CancellationToken) {
-        let mut ct = self.cancel_token.write().await;
-        *ct = Some(token);
-    }
-
     /// Start event listeners and debug message handling
     pub async fn start_event_listeners(&self, cancel_token: tokio_util::sync::CancellationToken) {
         let engine_guard = self.engine.read().await;
@@ -228,8 +198,9 @@ impl WebState {
     }
 
     /// Upstream `reloadActiveProject`: stop the flows, clear the context when asked, then load and
-    /// start the flows of the storage (the active project).
-    pub async fn reload_flows_from_storage(&self, clear_context: bool) -> pnex_flow_core::Result<()> {
+    /// start the flows of the storage (the active project). With `start` false, the stopped engine only
+    /// gets them.
+    pub async fn reload_flows_from_storage(&self, clear_context: bool, start: bool) -> pnex_flow_core::Result<()> {
         let Some(storage) = self.storage.clone() else { return Ok(()) };
         let engine = self.engine.read().await.clone();
         let registry = self.registry.read().await.clone();
@@ -256,7 +227,7 @@ impl WebState {
             let payload = payload.unwrap_or_else(|| serde_json::json!({}));
             handle.spawn(async move { comms.publish(&topic, &payload, retain).await });
         };
-        pnex_flow_core::runtime::storage::load_flows(&engine, storage, &registry, true, &emit).await
+        pnex_flow_core::runtime::storage::load_flows(&engine, storage, &registry, start, &emit).await
     }
 
     /// Deploy flows with the engine (upstream `flows.setFlows`).
@@ -273,15 +244,5 @@ impl WebState {
         } else {
             Err("Engine or registry not available".into())
         }
-    }
-
-    /// Start debug message listener (connect to Engine's debug channel)
-    pub async fn start_debug_listener(
-        &self,
-        engine: &pnex_flow_core::runtime::engine::Engine,
-        cancel_token: tokio_util::sync::CancellationToken,
-    ) {
-        let debug_rx = engine.debug_channel().subscribe();
-        self.comms.start_debug_listener(debug_rx, cancel_token).await;
     }
 }

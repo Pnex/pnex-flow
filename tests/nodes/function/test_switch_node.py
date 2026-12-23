@@ -694,18 +694,18 @@ class TestSwitchNode:
         ]
         
         injections = [
-            {"nid": "1", "msg": {"payload": 0}},   # No previous, won't match
-            {"nid": "1", "msg": {"payload": 20}},  # between 10 and 0 - YES
+            {"nid": "1", "msg": {"payload": 0}},   # between 10 and null (0)
+            {"nid": "1", "msg": {"payload": 20}},  # between 10 and 0 - NO
             {"nid": "1", "msg": {"payload": 30}},  # between 10 and 20 - NO
             {"nid": "1", "msg": {"payload": 20}},  # between 10 and 30 - YES
             {"nid": "1", "msg": {"payload": 30}},  # between 10 and 20 - NO
             {"nid": "1", "msg": {"payload": 25}}   # between 10 and 30 - YES
         ]
         
-        msgs = await run_flow_with_msgs_ntimes(flows_obj=flow, msgs=injections, nexpected=2, timeout=0.5)
-        assert len(msgs) == 2
-        assert msgs[0]["payload"] == 20
-        assert msgs[1]["payload"] == 25
+        # As upstream, `0` matches the first `null` previous value and the spec ignores it.
+        msgs = await run_flow_with_msgs_ntimes(flows_obj=flow, msgs=injections, nexpected=3, timeout=0.5)
+        payloads = [msg["payload"] for msg in msgs if msg["payload"]]
+        assert payloads == [20, 25]
 
     @pytest.mark.asyncio
     @pytest.mark.it("should check if input is indeed null")

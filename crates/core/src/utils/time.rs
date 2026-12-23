@@ -12,8 +12,3 @@ pub fn iso_now() -> String {
     let now = Utc::now();
     now.to_rfc3339()
 }
-
-pub fn millis_now() -> String {
-    let now = Utc::now();
-    now.timestamp_millis().to_string()
-}

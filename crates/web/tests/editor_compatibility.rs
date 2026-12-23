@@ -214,3 +214,109 @@ async fn app_pages_are_served_and_leave_other_paths_to_the_nodes() {
     std::fs::remove_dir_all(&dir).unwrap();
     assert_eq!(answers, [StatusCode::OK, StatusCode::OK, StatusCode::OK, StatusCode::NOT_FOUND]);
 }
+
+/// The router of a runtime that has started, with its flows in `dir` and the given `[web]` settings.
+async fn runtime(dir: &std::path::Path, web: Value) -> axum::Router {
+    use pnex_flow_core::runtime::{engine::Engine, registry::RegistryBuilder};
+
+    std::fs::create_dir_all(dir).unwrap();
+    let flows_path = dir.join("flows.json");
+    std::fs::write(&flows_path, "[]").unwrap();
+    let cfg = config::Config::try_from(&json!({
+        "home_dir": dir.to_string_lossy(),
+        "web": web,
+        "runtime": {"context": {"default": "memory", "stores": {"memory": {"provider": "memory"}}}}
+    }))
+    .unwrap();
+    let registry = RegistryBuilder::new().with_builtins().build().unwrap();
+    let engine = Engine::with_json(&registry, json!([]), Some(cfg.clone())).unwrap();
+    engine.start().await.unwrap();
+    WebServer::new(concat!(env!("CARGO_MANIFEST_DIR"), "/public"), CancellationToken::new(), &cfg)
+        .with_registry(registry)
+        .await
+        .with_flows_file_path(flows_path)
+        .await
+        .with_engine(std::sync::Arc::new(tokio::sync::RwLock::new(engine)), CancellationToken::new())
+        .await
+        .router()
+}
+
+fn deploy(kind: &str, flows: Value) -> Request<Body> {
+    Request::post("/flows")
+        .header("content-type", "application/json")
+        .header("Node-RED-Deployment-Type", kind)
+        .body(Body::from(flows.to_string()))
+        .unwrap()
+}
+
+fn request_flows(user: &str) -> Value {
+    json!([
+        {"id": "100", "type": "tab", "label": "t"},
+        {"id": "101", "type": "http request", "z": "100", "url": "http://127.0.0.1:9/", "wires": [],
+         "credentials": {"user": user, "password": "secret"}}
+    ])
+}
+
+async fn user_of(router: &axum::Router) -> Value {
+    let request = Request::get("/credentials/http-request/101").body(Body::empty()).unwrap();
+    let response = router.clone().oneshot(request).await.unwrap();
+    let creds: Value = serde_json::from_slice(&to_bytes(response.into_body(), 1 << 20).await.unwrap()).unwrap();
+    creds["user"].clone()
+}
+
+#[tokio::test]
+async fn deploy_goes_on_when_the_client_disconnects() {
+    let dir = std::env::temp_dir().join(format!("pnex-flow-disconnect-{}", std::process::id()));
+    let router = runtime(&dir, json!({})).await;
+    let mut request = Box::pin(router.oneshot(deploy("full", request_flows("alice"))));
+    // The server drops the future of the request when the connection closes.
+    assert!(futures_util::poll!(&mut request).is_pending());
+    drop(request);
+    let saved = || std::fs::read_to_string(dir.join("flows.json")).unwrap().contains("http request");
+    for _ in 0..200 {
+        if saved() && dir.join("flows_cred.json").exists() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+    }
+    assert!(saved() && dir.join("flows_cred.json").exists(), "the deploy stopped with its client");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn deploy_keeps_a_backup_and_reload_reads_the_credentials() {
+    let dir = std::env::temp_dir().join(format!("pnex-flow-reload-{}", std::process::id()));
+    let router = runtime(&dir, json!({})).await;
+    let send = |request: Request<Body>| router.clone().oneshot(request);
+    assert_eq!(send(deploy("full", request_flows("alice"))).await.unwrap().status(), StatusCode::NO_CONTENT);
+    let alice = std::fs::read(dir.join("flows_cred.json")).unwrap();
+    let flows = std::fs::read(dir.join("flows.json")).unwrap();
+    assert_eq!(send(deploy("full", request_flows("bob"))).await.unwrap().status(), StatusCode::NO_CONTENT);
+    assert_eq!(std::fs::read(dir.join(".flows_cred.json.backup")).unwrap(), alice);
+    assert_eq!(std::fs::read(dir.join(".flows.json.backup")).unwrap(), flows);
+
+    std::fs::write(dir.join("flows_cred.json"), alice).unwrap();
+    assert_eq!(user_of(&router).await, "bob");
+    assert_eq!(send(deploy("reload", json!(null))).await.unwrap().status(), StatusCode::NO_CONTENT);
+    assert_eq!(user_of(&router).await, "alice");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn read_only_and_flow_file_pretty_apply_to_a_deploy() {
+    let dir = std::env::temp_dir().join(format!("pnex-flow-readonly-{}", std::process::id()));
+    let router = runtime(&dir, json!({"readOnly": true})).await;
+    let response = router.clone().oneshot(deploy("full", request_flows("alice"))).await.unwrap();
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+    assert_eq!(std::fs::read_to_string(dir.join("flows.json")).unwrap(), "[]");
+    assert!(!dir.join("flows_cred.json").exists());
+    // The editor still gets the flows that run.
+    let response = router.oneshot(Request::get("/flows").body(Body::empty()).unwrap()).await.unwrap();
+    let flows: Value = serde_json::from_slice(&to_bytes(response.into_body(), 1 << 20).await.unwrap()).unwrap();
+    assert_eq!(flows.as_array().unwrap().len(), 2);
+
+    let router = runtime(&dir, json!({"flowFilePretty": false})).await;
+    router.oneshot(deploy("full", request_flows("alice"))).await.unwrap();
+    assert!(!std::fs::read_to_string(dir.join("flows.json")).unwrap().contains('\n'));
+    let _ = std::fs::remove_dir_all(&dir);
+}

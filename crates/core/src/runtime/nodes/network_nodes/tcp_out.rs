@@ -1,12 +1,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
-use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
 
 use serde::Deserialize;
 
+use super::tcp_stream::{TcpIo, TcpTls, payload_bytes};
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
@@ -27,18 +27,21 @@ enum TcpOutMode {
 struct TcpOutNode {
     base: BaseFlowNodeState,
     config: TcpOutNodeConfig,
-    connections: Arc<Mutex<HashMap<String, Arc<Mutex<TcpStream>>>>>,
+    connections: Arc<Mutex<HashMap<String, Arc<Mutex<TcpIo>>>>>,
+    tls: TcpTls,
 }
 
 impl TcpOutNode {
     fn build(
-        _flow: &Flow,
+        flow: &Flow,
         state: BaseFlowNodeState,
         config: &RedFlowNodeConfig,
         _options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn FlowNodeBehavior>> {
         let tcp_config = TcpOutNodeConfig::deserialize(&config.rest)?;
-        let node = TcpOutNode { base: state, config: tcp_config, connections: Arc::new(Mutex::new(HashMap::new())) };
+        let tls = TcpTls::new(flow, tcp_config.tls.as_deref());
+        let node =
+            TcpOutNode { base: state, config: tcp_config, connections: Arc::new(Mutex::new(HashMap::new())), tls };
         Ok(Box::new(node))
     }
 }
@@ -57,8 +60,11 @@ struct TcpOutNodeConfig {
     base64: bool,
 
     /// Whether to close connection after sending (for client mode)
-    #[serde(default)]
+    #[serde(default, rename = "end", alias = "doend")]
     doend: bool,
+
+    /// The `tls-config` node
+    tls: Option<String>,
 
     /// Mode: client, reply, or server
     #[serde(default, rename = "beserver")]
@@ -66,66 +72,28 @@ struct TcpOutNodeConfig {
 }
 
 impl TcpOutNode {
-    async fn get_payload_bytes(&self, payload: &Variant) -> crate::Result<Vec<u8>> {
+    fn get_payload_bytes(&self, payload: &Variant) -> crate::Result<Vec<u8>> {
         match payload {
-            Variant::String(s) => {
-                if self.config.base64 {
-                    base64::Engine::decode(&base64::engine::general_purpose::STANDARD, s).map_err(|e| {
-                        crate::PnexFlowError::InvalidOperation(format!("Invalid base64 payload: {e}")).into()
-                    })
-                } else {
-                    Ok(s.as_bytes().to_vec())
-                }
+            Variant::String(s) if self.config.base64 => {
+                base64::Engine::decode(&base64::engine::general_purpose::STANDARD, s)
+                    .map_err(|e| crate::PnexFlowError::InvalidOperation(format!("Invalid base64 payload: {e}")).into())
             }
-            Variant::Array(arr) => {
-                // Convert array of numbers to bytes (Node.js Buffer format)
-                let mut bytes = Vec::new();
-                for item in arr {
-                    if let Some(num) = item.as_number() {
-                        if let Some(b) = num.as_u64() {
-                            if b <= 255 {
-                                bytes.push(b as u8);
-                            } else {
-                                return Err(crate::PnexFlowError::InvalidOperation(
-                                    "Array contains numbers > 255".to_string(),
-                                )
-                                .into());
-                            }
-                        } else {
-                            return Err(crate::PnexFlowError::InvalidOperation(
-                                "Array contains non-integer numbers".to_string(),
-                            )
-                            .into());
-                        }
-                    } else {
-                        return Err(crate::PnexFlowError::InvalidOperation(
-                            "Array contains non-numeric items".to_string(),
-                        )
-                        .into());
-                    }
-                }
-                Ok(bytes)
-            }
-            _ => {
-                // Convert other types to string and then bytes
-                let s = format!("{payload:?}");
-                Ok(s.into_bytes())
-            }
+            _ => payload_bytes(payload),
         }
     }
 
-    async fn process_client_message(&self, msg: MsgHandle, _stop_token: CancellationToken) -> crate::Result<()> {
+    async fn process_client_message(&self, msg: MsgHandle, stop_token: CancellationToken) -> crate::Result<()> {
         let msg_guard = msg.read().await;
 
-        if !msg_guard.contains("payload") {
+        if msg_guard.get("payload").is_none_or(Variant::is_null) {
             log::warn!("TCP out: No payload to send");
             return Ok(());
         }
 
         let payload = msg_guard.get("payload").unwrap();
-        let data = self.get_payload_bytes(payload).await?;
+        let data = self.get_payload_bytes(payload)?;
 
-        let host = self.config.host.as_deref().unwrap_or("localhost");
+        let host = self.config.host.as_deref().filter(|host| !host.is_empty()).unwrap_or("localhost");
         let port = self.config.port.unwrap_or(0);
 
         if port == 0 {
@@ -143,8 +111,8 @@ impl TcpOutNode {
             if let Some(existing_stream) = connections.get(&connection_key) {
                 existing_stream.clone()
             } else {
-                match TcpStream::connect(&remote_addr).await {
-                    Ok(new_stream) => {
+                match self.tls.connect(host, port, &stop_token).await {
+                    Ok((new_stream, _)) => {
                         let stream_arc = Arc::new(Mutex::new(new_stream));
                         connections.insert(connection_key.clone(), stream_arc.clone());
                         log::info!("TCP out: Connected to {remote_addr}");
@@ -221,8 +189,8 @@ impl TcpOutNode {
                 engine.request_sessions().remove(&session_id);
                 return Ok(());
             }
-            if let Some(payload) = msg_guard.get("payload") {
-                let data = self.get_payload_bytes(payload).await?;
+            if let Some(payload) = msg_guard.get("payload").filter(|payload| !payload.is_null()) {
+                let data = self.get_payload_bytes(payload)?;
                 tokio::select! {
                     _ = session.cancel.cancelled() => return Err(crate::PnexFlowError::InvalidOperation("TCP session closed".into()).into()),
                     result = session.sender.send(data) => result.map_err(|_| crate::PnexFlowError::InvalidOperation("TCP session closed".into()))?,
@@ -241,13 +209,13 @@ impl TcpOutNode {
             return Ok(());
         }
 
-        if !msg_guard.contains("payload") {
+        if msg_guard.get("payload").is_none_or(Variant::is_null) {
             log::warn!("TCP out: No payload to send in reply mode");
             return Ok(());
         }
 
         let payload = msg_guard.get("payload").unwrap();
-        let data = self.get_payload_bytes(payload).await?;
+        let data = self.get_payload_bytes(payload)?;
 
         // Find the connection by session ID
         let stream = {
@@ -274,13 +242,13 @@ impl TcpOutNode {
     async fn process_server_message(&self, msg: MsgHandle, _stop_token: CancellationToken) -> crate::Result<()> {
         let msg_guard = msg.read().await;
 
-        if !msg_guard.contains("payload") {
+        if msg_guard.get("payload").is_none_or(Variant::is_null) {
             log::warn!("TCP out: No payload to send in server mode");
             return Ok(());
         }
 
         let payload = msg_guard.get("payload").unwrap();
-        let data = self.get_payload_bytes(payload).await?;
+        let data = self.get_payload_bytes(payload)?;
 
         // Send to all connected clients
         let connections = {
@@ -327,64 +295,56 @@ impl FlowNodeBehavior for TcpOutNode {
         match self.config.mode {
             TcpOutMode::Server => {
                 // Start server and handle incoming connections
-                let bind_addr =
-                    format!("{}:{}", self.config.host.as_deref().unwrap_or("0.0.0.0"), self.config.port.unwrap_or(0));
+                let port = self.config.port.unwrap_or(0);
+                let server = match self.tls.listen(self.config.host.as_deref(), port).await {
+                    Ok(server) => server,
+                    Err(e) => {
+                        let error = format!("tcpin.errors.cannot-listen: port {port}: {e}");
+                        self.report_error_text(error, stop_token).await;
+                        return;
+                    }
+                };
+                let port = server.listener.local_addr().map_or(port, |addr| addr.port());
+                log::info!("TCP out: Server listening on port {port}");
 
-                match TcpListener::bind(&bind_addr).await {
-                    Ok(listener) => {
-                        let actual_addr = listener.local_addr().unwrap_or_else(|_| bind_addr.parse().unwrap());
-                        log::info!("TCP out: Server listening on {actual_addr}");
-
-                        let connection_counter = Arc::new(tokio::sync::Mutex::new(0u64));
-
-                        tokio::spawn({
-                            let self_clone = self.clone();
-                            let stop_token_clone = stop_token.clone();
-
-                            async move {
-                                loop {
-                                    tokio::select! {
-                                        _ = stop_token_clone.cancelled() => {
-                                            log::debug!("TCP out: Server accept loop cancelled");
-                                            break;
-                                        }
-                                        accept_result = listener.accept() => {
-                                            match accept_result {
-                                                Ok((stream, remote_addr)) => {
-                                                    let mut counter = connection_counter.lock().await;
-                                                    *counter += 1;
-                                                    let session_id = format!("tcp_out_server_{}_{}", actual_addr.port(), *counter);
-                                                    drop(counter);
-
-                                                    log::info!("TCP out: New connection from {remote_addr} ({session_id})");
-
-                                                    let mut connections = self_clone.connections.lock().await;
-                                                    connections.insert(session_id, Arc::new(Mutex::new(stream)));
-                                                }
-                                                Err(e) => {
-                                                    log::error!("TCP out: Failed to accept connection: {e}");
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
+                let connections = self.connections.clone();
+                let accept_token = stop_token.clone();
+                tokio::spawn(async move {
+                    let mut counter = 0u64;
+                    loop {
+                        let incoming = tokio::select! {
+                            _ = accept_token.cancelled() => break,
+                            accepted = server.accept() => accepted,
+                        };
+                        let remote_addr = incoming.peer;
+                        counter += 1;
+                        let session_id = format!("tcp_out_server_{port}_{counter}");
+                        let connections = connections.clone();
+                        let stop_token = accept_token.clone();
+                        tokio::spawn(async move {
+                            let stream = tokio::select! {
+                                _ = stop_token.cancelled() => return,
+                                stream = incoming.handshake() => stream,
+                            };
+                            match stream {
+                                Ok(stream) => {
+                                    log::info!("TCP out: New connection from {remote_addr} ({session_id})");
+                                    connections.lock().await.insert(session_id, Arc::new(Mutex::new(stream)));
                                 }
+                                Err(e) => log::error!("TCP out: Handshake with {remote_addr} failed: {e}"),
                             }
                         });
+                    }
+                });
 
-                        // Process messages
-                        while !stop_token.is_cancelled() {
-                            let self_clone = self.clone();
-                            let stop_token_clone = stop_token.clone();
-                            with_uow(self_clone.as_ref(), stop_token_clone.clone(), |node, msg| async move {
-                                node.process_server_message(msg, stop_token_clone).await
-                            })
-                            .await;
-                        }
-                    }
-                    Err(e) => {
-                        log::error!("TCP out: Cannot bind to {bind_addr}: {e}");
-                    }
+                // Process messages
+                while !stop_token.is_cancelled() {
+                    let self_clone = self.clone();
+                    let stop_token_clone = stop_token.clone();
+                    with_uow(self_clone.as_ref(), stop_token_clone.clone(), |node, msg| async move {
+                        node.process_server_message(msg, stop_token_clone).await
+                    })
+                    .await;
                 }
             }
             TcpOutMode::Client => {
@@ -410,5 +370,61 @@ impl FlowNodeBehavior for TcpOutNode {
         }
 
         log::info!("TCP out: Node stopped");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tcp_stream::test_tls;
+    use super::*;
+    use crate::runtime::engine::build_test_engine;
+    use serde_json::json;
+    use std::time::Duration;
+    use tokio::io::AsyncReadExt;
+
+    /// The node as the editor saves it: `end` closes the connection after each message.
+    #[tokio::test]
+    async fn an_editor_client_sends_over_tls_and_closes() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let engine = build_test_engine(json!([
+            {"id": "100", "type": "tab"},
+            test_tls::node(),
+            {"id": "1", "z": "100", "type": "tcp out", "host": "127.0.0.1", "beserver": "client", "base64": false,
+             "port": listener.local_addr().unwrap().port().to_string(), "end": true, "tls": "9", "wires": []},
+        ]))
+        .unwrap();
+        engine.start().await.unwrap();
+        for payload in [Variant::Bytes(b"hello".to_vec()), Variant::from(json!(42))] {
+            let expected = payload_bytes(&payload).unwrap();
+            let msg = MsgHandle::with_payload(payload);
+            engine.inject_msg(&"1".parse().unwrap(), msg, CancellationToken::new()).await.unwrap();
+            let receive = tokio::time::timeout(Duration::from_secs(5), async {
+                let (stream, _) = listener.accept().await.unwrap();
+                let mut stream = test_tls::acceptor().accept(stream).await.unwrap();
+                let mut received = Vec::new();
+                stream.read_to_end(&mut received).await.unwrap();
+                received
+            });
+            assert_eq!(receive.await.expect("the end of the connection"), expected);
+        }
+        engine.stop().await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_unknown_tls_config_never_sends_plain_text() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let engine = build_test_engine(json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "z": "100", "type": "tcp out", "host": "127.0.0.1", "beserver": "client", "port": port.to_string(),
+             "tls": "9", "wires": []},
+        ]))
+        .unwrap();
+        let node = engine.find_flow_node_by_id(&"1".parse().unwrap()).unwrap();
+        let node = node.as_any().downcast_ref::<TcpOutNode>().unwrap();
+        let sent = node
+            .process_client_message(MsgHandle::with_payload(Variant::String("x".into())), CancellationToken::new())
+            .await;
+        assert!(sent.unwrap_err().to_string().contains("tls-config"));
     }
 }

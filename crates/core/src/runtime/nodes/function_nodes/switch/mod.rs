@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::fmt;
 use std::str::FromStr;
@@ -10,6 +11,7 @@ use tokio::sync::RwLock;
 
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
+use crate::text::js;
 use pnex_flow_macro::*;
 
 #[cfg(test)]
@@ -20,7 +22,8 @@ mod tests;
 struct SwitchNode {
     base: BaseFlowNodeState,
     config: SwitchNodeConfig,
-    prev_value: RwLock<Variant>,
+    /// `None` is `undefined`.
+    prev_value: RwLock<Option<Variant>>,
     max_pending: usize,
 }
 
@@ -171,67 +174,80 @@ fn json_parses(a: &Variant) -> bool {
     }
 }
 
+/// The number of keys or elements that the `empty` rules count.
+fn js_count(a: &Variant) -> Option<usize> {
+    match a {
+        Variant::String(a) => Some(a.len()),
+        Variant::Array(a) => Some(a.len()),
+        Variant::Bytes(a) => Some(a.len()),
+        Variant::Object(a) => Some(a.len()),
+        // `Object.keys` of these objects is empty.
+        Variant::Date(_) | Variant::Regexp(_) | Variant::Error(_) => Some(0),
+        _ => None,
+    }
+}
+
 impl SwitchRuleOperator {
-    fn apply(&self, a: &Variant, b: &Variant, c: &Variant, case: bool, _parts: &[Variant]) -> crate::Result<bool> {
+    /// The `operators` of upstream, where `None` is `undefined`.
+    fn apply(&self, a: Option<&Variant>, b: Option<&Variant>, c: Option<&Variant>, case: bool) -> crate::Result<bool> {
+        // `undefined == null`
+        let eq = || js::loose_eq(a.unwrap_or(&Variant::Null), b.unwrap_or(&Variant::Null));
+        // `Number(undefined)` is `NaN`, which has no order.
+        let le = |a: Option<&Variant>, b: Option<&Variant>| a.zip(b).is_some_and(|(a, b)| a <= b);
+        let lt = |a: Option<&Variant>, b: Option<&Variant>| a.zip(b).is_some_and(|(a, b)| a < b);
         match self {
-            Self::Equal => Ok(a == b),
-            Self::NotEqual => Ok(a != b),
-            Self::LessThan => Ok(a < b),
-            Self::LessThanEqual => Ok(a <= b),
-            Self::GreatThan => Ok(a > b),
-            Self::GreatThanEqual => Ok(a >= b),
-            Self::Between => Ok((a >= b && a <= c) || (a <= b && a >= c)),
-            Self::Regex => match (a, b) {
-                (Variant::String(a), Variant::Regexp(b)) => Ok(b.is_match(a)),
-                (Variant::String(a), Variant::String(b)) => {
-                    let re = regex::RegexBuilder::new(b).case_insensitive(case).build()?;
-                    Ok(re.is_match(a))
+            Self::Equal => Ok(eq()),
+            Self::NotEqual => Ok(!eq()),
+            Self::LessThan => Ok(lt(a, b)),
+            Self::LessThanEqual => Ok(le(a, b)),
+            Self::GreatThan => Ok(lt(b, a)),
+            Self::GreatThanEqual => Ok(le(b, a)),
+            Self::Between => Ok((le(b, a) && le(a, c)) || (le(a, b) && le(c, a))),
+            Self::Regex => {
+                let pattern: Cow<'_, str> = match b {
+                    None => Default::default(),
+                    Some(Variant::Regexp(b)) => b.as_str().into(),
+                    b => js::to_text(b),
+                };
+                let re = regex::RegexBuilder::new(&pattern).case_insensitive(case).build()?;
+                Ok(re.is_match(&js::to_text(a)))
+            }
+            Self::IsTrue => Ok(a.and_then(Variant::as_bool) == Some(true)),
+            Self::IsFalse => Ok(a.and_then(Variant::as_bool) == Some(false)),
+            Self::IsNull => Ok(a.is_none_or(Variant::is_null)),
+            Self::IsNotNull => Ok(!a.is_none_or(Variant::is_null)),
+            Self::IsEmpty => Ok(a.and_then(js_count).is_some_and(|count| count == 0)),
+            Self::IsNotEmpty => Ok(a.and_then(js_count).is_some_and(|count| count != 0)),
+            Self::Contains => Ok(js::to_text(a).contains(js::to_text(b).as_ref())),
+            Self::IsType => {
+                let type_name = b.and_then(Variant::as_str);
+                let Some(a) = a else { return Ok(type_name == Some("undefined")) };
+                Ok(match type_name {
+                    Some("array") => a.is_array(),
+                    Some("buffer") => a.is_bytes(),
+                    Some("json") => json_parses(a),
+                    Some("null") => a.is_null(),
+                    // `typeof a === "number" && !isNaN(a)`
+                    Some("number") => a.as_f64().is_some_and(|f| !f.is_nan()),
+                    Some("boolean") => a.is_bool(),
+                    Some("string") => a.is_string(),
+                    Some("object") => {
+                        matches!(a, Variant::Object(_) | Variant::Date(_) | Variant::Regexp(_) | Variant::Error(_))
+                    }
+                    _ => false,
+                })
+            }
+            // `typeof null` is `"object"`.
+            Self::HasKey => Ok(match (a, b) {
+                (Some(a), None | Some(Variant::String(_) | Variant::Number(_) | Variant::Bool(_))) => {
+                    js::member(Cow::Borrowed(a), &js::to_text(b)).is_some()
                 }
-                _ => Ok(false),
-            },
-            Self::IsTrue => Ok(a.as_bool() == Some(true)),
-            Self::IsFalse => Ok(a.as_bool() == Some(false)),
-            Self::IsNull => Ok(a.is_null()),
-            Self::IsNotNull => Ok(!a.is_null()),
-            Self::IsEmpty => match a {
-                Variant::String(a) => Ok(a.is_empty()),
-                Variant::Array(a) => Ok(a.is_empty()),
-                Variant::Bytes(a) => Ok(a.is_empty()),
-                Variant::Object(a) => Ok(a.is_empty()),
-                _ => Ok(false),
-            },
-            Self::IsNotEmpty => match a {
-                Variant::String(a) => Ok(!a.is_empty()),
-                Variant::Array(a) => Ok(!a.is_empty()),
-                Variant::Bytes(a) => Ok(!a.is_empty()),
-                Variant::Object(a) => Ok(!a.is_empty()),
-                _ => Ok(false),
-            },
-            Self::Contains => match (a.as_str(), b.as_str()) {
-                (Some(a), Some(b)) => Ok(a.contains(b)),
-                _ => Ok(false),
-            },
-            Self::IsType => match b.as_str() {
-                Some("array") => Ok(a.is_array()),
-                Some("buffer") => Ok(a.is_bytes()),
-                Some("json") => Ok(json_parses(a)),
-                Some("null") => Ok(a.is_null()),
-                // `typeof a === "number" && !isNaN(a)`
-                Some("number") => Ok(a.as_f64().is_some_and(|f| !f.is_nan())),
-                Some("boolean") => Ok(a.is_bool()),
-                Some("string") => Ok(a.is_string()),
-                Some("object") => Ok(a.is_object()),
-                // `typeof a === b`: "undefined" is handled before, for a missing property.
-                _ => Ok(false),
-            },
-            Self::HasKey => match (a, b.as_str()) {
-                (Variant::Object(a), Some(b)) => Ok(a.contains_key(b)),
-                _ => Ok(false),
-            },
+                _ => false,
+            }),
             Self::Else => Ok(false),
 
             // Node-RED: `'jsonata_exp': function(a, b) { return (b === true); }`
-            Self::JsonataExp => Ok(b.as_bool() == Some(true)),
+            Self::JsonataExp => Ok(b.and_then(Variant::as_bool) == Some(true)),
 
             _ => Err(PnexFlowError::NotSupported("Unsupported operator".to_owned()).into()),
         }
@@ -250,7 +266,10 @@ enum SwitchPropertyType {
     #[serde(rename = "global")]
     Global,
 
+    // The editor writes the name of the type in `vt` for an "is of type" rule: upstream takes the value as it is.
     #[serde(rename = "str")]
+    #[serde(alias = "string", alias = "number", alias = "boolean", alias = "array", alias = "buffer")]
+    #[serde(alias = "object", alias = "json", alias = "undefined", alias = "null")]
     Str,
 
     #[serde(rename = "num")]
@@ -264,12 +283,6 @@ enum SwitchPropertyType {
 
     #[serde(rename = "prev")]
     Prev,
-}
-
-impl SwitchPropertyType {
-    fn is_constant(&self) -> bool {
-        matches!(self, Self::Str | Self::Num | Self::Jsonata)
-    }
 }
 
 impl TryFrom<SwitchPropertyType> for RedPropertyType {
@@ -355,7 +368,7 @@ impl SwitchNode {
         let mut node = SwitchNode {
             base,
             config: SwitchNodeConfig::deserialize(&red_config.rest)?,
-            prev_value: RwLock::new(Variant::Null),
+            prev_value: RwLock::new(Some(Variant::Null)),
             max_pending: flow.settings().node_message_buffer_max_length,
         };
         let rules = if let Some(rules_json) = red_config.rest.get("rules") {
@@ -373,21 +386,7 @@ impl SwitchNode {
         for raw_rule in raw_rules.into_iter() {
             let (vt, v) = match (raw_rule.value_type, raw_rule.value) {
                 (Some(SwitchPropertyType::Prev), _) => (SwitchPropertyType::Prev, RedPropertyValue::null()),
-                (None, Some(raw_value)) => {
-                    if raw_value.is_number() {
-                        (SwitchPropertyType::Num, RedPropertyValue::Constant(raw_value))
-                    } else {
-                        (SwitchPropertyType::Str, RedPropertyValue::Constant(raw_value))
-                    }
-                }
-                (Some(raw_vt), Some(raw_value)) => {
-                    if raw_vt.is_constant() {
-                        let evaluated = RedPropertyValue::evaluate_constant(&raw_value, raw_vt.try_into()?)?;
-                        (raw_vt, evaluated)
-                    } else {
-                        (raw_vt, RedPropertyValue::Runtime(raw_value.to_string()?))
-                    }
-                }
+                (raw_vt, Some(raw_value)) => Self::rule_value(raw_value, raw_vt)?,
                 (Some(raw_vt), None) => (raw_vt, RedPropertyValue::null()),
                 (None, None) => (SwitchPropertyType::Str, RedPropertyValue::null()),
             };
@@ -395,19 +394,9 @@ impl SwitchNode {
             let (v2t, v2) = if !raw_rule.value2.is_null() {
                 match raw_rule.value2_type {
                     Some(SwitchPropertyType::Prev) => (Some(SwitchPropertyType::Prev), RedPropertyValue::null()),
-                    None => {
-                        if raw_rule.value2.is_number() {
-                            (Some(SwitchPropertyType::Num), RedPropertyValue::Constant(raw_rule.value2))
-                        } else {
-                            (Some(SwitchPropertyType::Str), RedPropertyValue::Constant(raw_rule.value2))
-                        }
-                    }
-                    Some(raw_v2t) => {
-                        if raw_v2t.is_constant() {
-                            (Some(raw_v2t), RedPropertyValue::evaluate_constant(&raw_rule.value2, raw_v2t.try_into()?)?)
-                        } else {
-                            (Some(raw_v2t), RedPropertyValue::Runtime(raw_rule.value2.to_string()?))
-                        }
+                    raw_v2t => {
+                        let (v2t, v2) = Self::rule_value(raw_rule.value2, raw_v2t)?;
+                        (Some(v2t), v2)
                     }
                 }
             } else {
@@ -435,14 +424,33 @@ impl SwitchNode {
         Ok(rules)
     }
 
+    /// The value of a rule and its type: a value without a type is a number when `Number(value)` is one.
+    fn rule_value(
+        value: Variant,
+        value_type: Option<SwitchPropertyType>,
+    ) -> crate::Result<(SwitchPropertyType, RedPropertyValue)> {
+        let number = js::to_number(Some(&value));
+        Ok(match value_type {
+            None if number.is_nan() => (SwitchPropertyType::Str, RedPropertyValue::Constant(value)),
+            None | Some(SwitchPropertyType::Num) => {
+                (SwitchPropertyType::Num, RedPropertyValue::Constant(Variant::from(number)))
+            }
+            Some(SwitchPropertyType::Str) => {
+                let text = js::to_text(Some(&value)).into_owned();
+                (SwitchPropertyType::Str, RedPropertyValue::Constant(Variant::String(text)))
+            }
+            Some(value_type) => (value_type, RedPropertyValue::Runtime(value.to_string()?)),
+        })
+    }
+
     async fn matched_outputs(&self, orig_msg: &MsgHandle) -> crate::Result<SmallVec<[Envelope; 4]>> {
         let mut envelopes: SmallVec<[Envelope; 4]> = SmallVec::new();
         let msg = orig_msg.read().await;
-        // JavaScript `undefined`: the message has no such property.
-        let undefined =
-            self.config.property_type == SwitchPropertyType::Msg && !msg.contains_nav(&self.config.property);
-        let from_value = if undefined { Variant::Null } else { self.eval_property_value(&msg).await? };
-        let last_property_value = from_value.clone();
+        // Upstream `getProperty`: only a JSONata error stops the node, the others give `undefined`.
+        let from_value = match self.eval_property_value(&msg).await {
+            Err(_) if self.config.property_type != SwitchPropertyType::Jsonata => None,
+            value => Some(value?),
+        };
         let mut matched = false;
         for (port, rule) in self.config.rules.iter().enumerate() {
             if rule.operator == SwitchRuleOperator::Else {
@@ -452,22 +460,6 @@ impl SwitchNode {
                 }
                 // else never match
             } else {
-                if rule.value_type == SwitchPropertyType::Prev {
-                    let prev_guard = self.prev_value.read().await;
-                    if prev_guard.is_null() {
-                        envelopes.push(Envelope { port, msg: orig_msg.clone() });
-                        if !self.config.check_all {
-                            break;
-                        }
-                        continue;
-                    }
-                }
-                if rule.value2_type == Some(SwitchPropertyType::Prev) {
-                    let prev_guard = self.prev_value.read().await;
-                    if prev_guard.is_null() {
-                        continue;
-                    }
-                }
                 let v1 = self.get_v1(rule, &msg).await?;
                 let v2 = self.get_v2(rule, &msg).await?;
                 let accepted = match rule.operator {
@@ -476,23 +468,18 @@ impl SwitchNode {
                             msg.parts().and_then(|p| p.get("index")).and_then(Variant::as_u64).map(|v| v as f64);
                         let count =
                             msg.parts().and_then(|p| p.get("count")).and_then(Variant::as_u64).map(|v| v as f64);
-                        let number = |value: &Variant| {
-                            value
-                                .as_f64()
-                                .or_else(|| value.as_str().and_then(|s| s.trim().parse().ok()))
-                                .unwrap_or(f64::NAN)
-                        };
                         match (rule.operator, index) {
-                            (SwitchRuleOperator::Head, Some(index)) => index < number(&v1),
+                            (SwitchRuleOperator::Head, Some(index)) => index < js::to_number(v1.as_ref()),
                             (SwitchRuleOperator::Tail, Some(index)) => {
-                                count.is_some_and(|count| count - number(&v1) <= index)
+                                count.is_some_and(|count| count - js::to_number(v1.as_ref()) <= index)
                             }
-                            (SwitchRuleOperator::Index, Some(index)) => number(&v1) <= index && index <= number(&v2),
+                            (SwitchRuleOperator::Index, Some(index)) => {
+                                js::to_number(v1.as_ref()) <= index && index <= js::to_number(v2.as_ref())
+                            }
                             _ => false,
                         }
                     }
-                    SwitchRuleOperator::IsType if undefined => v1.as_str() == Some("undefined"),
-                    _ => rule.operator.apply(&from_value, &v1, &v2, rule.case, &[])?,
+                    _ => rule.operator.apply(from_value.as_ref(), v1.as_ref(), v2.as_ref(), rule.case)?,
                 };
                 if accepted {
                     envelopes.push(Envelope { port, msg: orig_msg.clone() });
@@ -503,11 +490,7 @@ impl SwitchNode {
                 }
             }
         }
-        // Update prev_value
-        if !last_property_value.is_null() {
-            let mut prev = self.prev_value.write().await;
-            *prev = last_property_value;
-        }
+        *self.prev_value.write().await = from_value;
         Ok(envelopes)
     }
 
@@ -627,26 +610,41 @@ impl SwitchNode {
         .await
     }
 
-    async fn get_v1(&self, rule: &SwitchRule, msg: &Msg) -> crate::Result<Variant> {
+    async fn get_v1(&self, rule: &SwitchRule, msg: &Msg) -> crate::Result<Option<Variant>> {
         match rule.value_type {
             SwitchPropertyType::Prev => Ok(self.prev_value.read().await.clone()),
 
             // Node-RED assigns `$I`/`$N` from `msg.parts` for `jsonata_exp` rules.
             #[cfg(feature = "jsonata")]
             SwitchPropertyType::Jsonata if rule.operator == SwitchRuleOperator::JsonataExp => {
-                self.evaluate_jsonata_exp(rule, msg)
+                self.evaluate_jsonata_exp(rule, msg).map(Some)
             }
 
-            _ => {
-                eval::evaluate_node_property_value(
-                    rule.value.clone(),
-                    rule.value_type.try_into().unwrap(),
-                    self.flow().as_ref(),
-                    Some(self),
-                    Some(msg),
-                )
-                .await
-            }
+            value_type => self.eval_rule_value(&rule.value, value_type, msg).await,
+        }
+    }
+
+    /// `None` is `undefined`: only a JSONata error stops the node.
+    async fn eval_rule_value(
+        &self,
+        value: &RedPropertyValue,
+        value_type: SwitchPropertyType,
+        msg: &Msg,
+    ) -> crate::Result<Option<Variant>> {
+        if let (SwitchPropertyType::Msg, RedPropertyValue::Runtime(property)) = (value_type, value) {
+            return Ok(msg.get_nav_value(property).map(Cow::into_owned));
+        }
+        let result = eval::evaluate_node_property_value(
+            value.clone(),
+            value_type.try_into()?,
+            self.flow().as_ref(),
+            Some(self),
+            Some(msg),
+        )
+        .await;
+        match result {
+            Err(_) if value_type != SwitchPropertyType::Jsonata => Ok(None),
+            value => value.map(Some),
         }
     }
 
@@ -673,20 +671,11 @@ impl SwitchNode {
         Ok(expression.evaluate(Some(msg), &host)?.unwrap_or(Variant::Null))
     }
 
-    async fn get_v2(&self, rule: &SwitchRule, msg: &Msg) -> crate::Result<Variant> {
-        match (rule.value2_type, &rule.value2) {
-            (Some(SwitchPropertyType::Prev), _) => Ok(self.prev_value.read().await.clone()),
-            (Some(vt2), v2) => {
-                eval::evaluate_node_property_value(
-                    v2.clone(),
-                    vt2.try_into().unwrap(),
-                    self.flow().as_ref(),
-                    Some(self),
-                    Some(msg),
-                )
-                .await
-            }
-            (None, _) => Ok(Variant::Null),
+    async fn get_v2(&self, rule: &SwitchRule, msg: &Msg) -> crate::Result<Option<Variant>> {
+        match rule.value2_type {
+            Some(SwitchPropertyType::Prev) => Ok(self.prev_value.read().await.clone()),
+            Some(value_type) => self.eval_rule_value(&rule.value2, value_type, msg).await,
+            None => Ok(None),
         }
     }
 }

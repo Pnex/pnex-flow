@@ -304,12 +304,11 @@ impl WebServer {
         // (read once, so the storage knows whether it exists).
         if let Some(projects) = self.state.projects() {
             if projects.active_project_name().is_some() {
-                let state = self.state.clone();
-                tokio::spawn(async move {
-                    if let Err(e) = state.reload_flows_from_storage(false).await {
-                        log::warn!("{e}");
-                    }
-                });
+                // Before the engine starts, else the flows of the flows file run first.
+                let running = engine.read().await.is_running();
+                if let Err(e) = self.state.reload_flows_from_storage(false, running).await {
+                    log::warn!("{e}");
+                }
             } else if let Some(storage) = self.state.storage.clone() {
                 let _ = tokio::task::spawn_blocking(move || storage.get_flows()).await;
             }
