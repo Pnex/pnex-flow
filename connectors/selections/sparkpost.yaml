@@ -1,0 +1,89 @@
+id: sparkpost
+name: SparkPost
+info: |-
+  Sends emails with SparkPost and works with the templates and the suppression list.
+
+  Make an API key in your account. The key of an account in the EU works only with the EU host. The domain of the sender must be a verified sending domain.
+source:
+  - {url: "https://developers.sparkpost.com/api/transmissions/", license: "Bird Terms, https://bird.com/legal/archive"}
+  - {url: "https://developers.sparkpost.com/api/templates/", license: "Bird Terms, https://bird.com/legal/archive"}
+  - {url: "https://developers.sparkpost.com/api/recipient-lists/", license: "Bird Terms, https://bird.com/legal/archive"}
+  - {url: "https://developers.sparkpost.com/api/suppression-list/", license: "Bird Terms, https://bird.com/legal/archive"}
+  - {url: "https://developers.sparkpost.com/api/events/", license: "Bird Terms, https://bird.com/legal/archive"}
+  - {url: "https://developers.sparkpost.com/api/sending-domains/", license: "Bird Terms, https://bird.com/legal/archive"}
+settings:
+  - {name: host, label: Region, default: api.sparkpost.com, options: [api.sparkpost.com, api.eu.sparkpost.com]}
+hosts: ["{host}"]
+baseUrl: https://{host}/api/v1
+color: "#f7cf9d"
+icon: envelope.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "{token}"}}
+errors: {message: errors.0.message}
+operations:
+  - email.send: POST /transmissions
+    name: Send an email
+    info: Give a text or an HTML text.
+    fields: {recipients: &r 'Recipients* <json> ([{"address":{"email":"ann@example.com"}}])', content.from: "Sender* (shop@example.com)", content.subject: Subject*, content.text: Text, content.html: HTML text, content.reply_to: Reply to, campaign_id: &c Campaign, substitution_data: &d 'Values for the text <json> ({"name":"Ann"})', metadata: Your own data <json>}
+    result: results
+  - email.template: POST /transmissions
+    name: Send a template
+    fields: {recipients: *r, content.template_id: Template id*, campaign_id: *c, substitution_data: *d}
+    result: results
+  - email.schedule: POST /transmissions
+    name: Send a template later
+    info: The start can be 3 days from now at most.
+    fields: {recipients: *r, content.template_id: Template id*, options.start_time: "Start* (2026-01-01T08:00:00+00:00)", campaign_id: *c, substitution_data: *d}
+    result: results
+  - email.cancel: DELETE /transmissions
+    name: Delete the later emails of a campaign
+    fields: {campaign_id: Campaign* @query}
+  - event.list: GET /events/message
+    name: List the events of the emails
+    info: Without a date, SparkPost gives the last 24 hours.
+    query: {cursor: initial}
+    fields: {events: "Events (delivery,bounce)", recipients: Recipients, campaigns: Campaigns, templates: Template ids, from: "Start (2026-01-01T00:00:00Z)", to: "End (2026-01-02T00:00:00Z)"}
+    list: results
+    pagination: {next: {url: links.next}, sizeParam: per_page, maxSize: 1000}
+  - template.create: POST /templates
+    name: Create a template
+    fields: {id: Template id, name: Name*, published: Publish at once <boolean>, content.from: "Sender* (shop@example.com)", content.subject: Subject*, content.text: Text, content.html: HTML text}
+    result: results
+  - template.get: GET /templates/{id}
+    name: Get a template
+    fields: {id: &t {label: Template id, name: template}, draft: &dr Draft <boolean>}
+    result: results
+  - template.preview: POST /templates/{id}/preview
+    name: Preview a template
+    fields: {id: *t, substitution_data: 'Values for the text* <json> ({"name":"Ann"})', draft: Draft <boolean> @query}
+    result: results
+  - template.publish: PUT /templates/{id}
+    name: Publish the draft of a template
+    body: {published: true}
+    fields: {id: *t}
+  - template.delete: DELETE /templates/{id}
+    name: Delete a template
+    fields: {id: *t}
+  - template.list: GET /templates
+    name: List the templates
+    fields: {draft: *dr}
+    result: results
+  - recipientList.create: POST /recipient-lists
+    name: Create a list of recipients
+    fields: {id: List id, name: Name, description: Description, recipients: *r}
+    result: results
+  - recipientList.list: GET /recipient-lists
+    name: List the lists of recipients
+    result: results
+  - suppression.set: PUT /suppression-list/{recipient}
+    name: Stop the emails to an address
+    fields: {recipient: &e Email, type: {label: Type, required: true, options: [transactional, non_transactional, open_tracking]}, description: Reason}
+  - suppression.list: GET /suppression-list
+    name: List the stopped addresses
+    info: 10,000 results at most.
+    fields: {from: "Changed after (2026-01-01T00:00:00Z)", to: "Changed before (2026-02-01T00:00:00Z)", domain: "Domains (example.com)", description: Text in the reason}
+    list: results
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 1000}
+  - domain.list: GET /sending-domains
+    name: List the sending domains
+    result: results

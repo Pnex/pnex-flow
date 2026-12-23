@@ -1,0 +1,77 @@
+[
+  {
+    "operation": "document.query",
+    "fields": {
+      "dataset": {"type": "str", "value": "dataset é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "perspective": {"type": "str", "value": "perspective é&1"}
+    },
+    "method": "GET",
+    "path": "/v2025-02-19/data/query/dataset%20%C3%A9%261",
+    "query": [["query", "query é&1"], ["perspective", "perspective é&1"]]
+  },
+  {
+    "operation": "document.get",
+    "fields": {"dataset": {"type": "str", "value": "dataset é&1"}, "document": {"type": "str", "value": "document é&1"}},
+    "method": "GET",
+    "path": "/v2025-02-19/data/doc/dataset%20%C3%A9%261/document%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.change",
+    "fields": {
+      "dataset": {"type": "str", "value": "dataset é&1"},
+      "mutations": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "returnIds": {"type": "bool", "value": "true"},
+      "returnDocuments": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2025-02-19/data/mutate/dataset%20%C3%A9%261",
+    "query": [["returnIds", "true"], ["returnDocuments", "true"]],
+    "body": {"mutations": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "document.history",
+    "fields": {
+      "dataset": {"type": "str", "value": "dataset é&1"},
+      "document": {"type": "str", "value": "document é&1"},
+      "time": {"type": "str", "value": "time é&1"},
+      "revision": {"type": "str", "value": "revision é&1"}
+    },
+    "method": "GET",
+    "path": "/v2025-02-19/data/history/dataset%20%C3%A9%261/documents/document%20%C3%A9%261",
+    "query": [["time", "time é&1"], ["revision", "revision é&1"]]
+  },
+  {
+    "operation": "image.upload",
+    "fields": {
+      "dataset": {"type": "str", "value": "dataset é&1"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"},
+      "filename": {"type": "str", "value": "filename é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v2025-02-19/assets/images/dataset%20%C3%A9%261",
+    "query": [["filename", "filename é&1"], ["title", "title é&1"], ["description", "description é&1"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "dataset": {"type": "str", "value": "dataset é&1"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"},
+      "filename": {"type": "str", "value": "filename é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "POST",
+    "path": "/v2025-02-19/assets/files/dataset%20%C3%A9%261",
+    "query": [["filename", "filename é&1"], ["title", "title é&1"], ["description", "description é&1"]],
+    "headers": {"Content-Type": "Content_Type 1"},
+    "content": "file é"
+  }
+]

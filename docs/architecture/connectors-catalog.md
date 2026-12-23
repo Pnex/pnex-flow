@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-179 services, 1977 Operations.
+183 services, 2017 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -161,6 +161,8 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Render | `render` | token | `service.list`, `service.get`, `service.restart`, `service.suspend`, `service.resume`, `service.scale`, `deploy.create`, `deploy.list`, `deploy.get`, `deploy.cancel`, `variable.list`, `variable.put`, `variable.delete`, `job.create`, `log.list`, `workspace.list` | - | specification, 2026-12-23 |
 | Resend | `resend` | token | `email.send`, `email.get`, `email.list`, `contact.create`, `contact.list`, `domain.list` | - | specification, 2026-12-23 |
 | Rocket.Chat | `rocket-chat` | key | `message.send`, `message.update`, `message.delete`, `message.get`, `message.react`, `message.search`, `channel.list`, `channel.get`, `channel.create`, `channel.invite`, `user.list`, `user.get`, `user.create`, `user.status` | - | specification, 2026-12-23 |
+| Sanity | `sanity` | token | `document.query`, `document.get`, `document.change`, `document.history`, `image.upload`, `file.upload` | - | documentation |
+| Segment | `segment` | key | `user.identify`, `event.track`, `page.view`, `screen.view`, `user.group`, `user.alias`, `event.batch` | - | documentation |
 | SendGrid | `sendgrid` | token | `mail.send`, `mail.template` | - | specification, 2026-12-23 |
 | Sentry | `sentry` | token | `issue.list`, `issue.get`, `issue.update`, `issue.events`, `event.list`, `project.list`, `release.create`, `release.list`, `deploy.create` | - | specification, 2026-12-23 |
 | Microsoft SharePoint | `sharepoint` | OAuth2 | `site.search`, `site.get`, `list.list`, `column.list`, `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `drive.list` | - | specification, 2026-12-23 |
@@ -170,10 +172,12 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Smartsheet | `smartsheet` | token | `sheet.list`, `sheet.get`, `sheet.create`, `sheet.delete`, `row.get`, `row.create`, `row.update`, `row.delete`, `column.list`, `comment.create`, `comment.list`, `content.search`, `report.get`, `user.me` | - | specification, 2026-12-23 |
 | Snyk | `snyk` | key | `org.list`, `issue.list`, `issue.get`, `project.list`, `project.get`, `target.list`, `member.list`, `log.search`, `user.me` | - | specification, 2026-12-23 |
 | Sonarr | `sonarr` | key | `series.list`, `series.get`, `series.lookup`, `series.create`, `series.delete`, `episode.list`, `calendar.list`, `queue.list`, `missing.list`, `command.run`, `profile.list`, `folder.list`, `system.health` | - | specification, 2026-12-23 |
+| SparkPost | `sparkpost` | key | `email.send`, `email.template`, `email.schedule`, `email.cancel`, `event.list`, `template.create`, `template.get`, `template.preview`, `template.publish`, `template.delete`, `template.list`, `recipientList.create`, `recipientList.list`, `suppression.set`, `suppression.list`, `domain.list` | - | documentation |
 | Spotify | `spotify` | OAuth2 | `player.get`, `player.play`, `player.pause`, `player.next`, `player.queue`, `player.devices`, `catalog.search`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create` | - | specification, 2026-12-23 |
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |
 | Statuspage | `statuspage` | key | `incident.create`, `incident.update`, `incident.get`, `incident.list`, `incident.unresolved`, `incident.delete`, `component.list`, `component.create`, `component.update`, `subscriber.create`, `subscriber.delete`, `page.list` | - | specification, 2026-12-23 |
 | Storyblok | `storyblok` | key | `space.get`, `story.create`, `story.get`, `story.update`, `story.publish`, `story.unpublish`, `story.delete`, `story.list`, `asset.list`, `asset.delete`, `component.list`, `datasource.list`, `datasource.entries`, `datasource.add` | - | documentation |
+| Strapi | `strapi` | token | `document.create`, `document.get`, `document.update`, `document.delete`, `document.list`, `single.get`, `single.update`, `file.upload`, `file.get`, `file.list`, `file.delete` | - | documentation |
 | Stripe | `stripe` | token | `customer.create`, `customer.get`, `customer.update`, `customer.list`, `payment.create`, `payment.list`, `payment_link.create`, `refund.create`, `product.create`, `product.list`, `price.list`, `invoice_item.create`, `invoice.create`, `invoice.finalize`, `invoice.send`, `invoice.list`, `subscription.create`, `subscription.cancel`, `subscription.list`, `event.list`, `balance.get` | - | specification, 2026-12-23 |
 | SumUp | `sumup` | token | `checkout.create`, `checkout.get`, `checkout.list`, `checkout.deactivate`, `customer.create`, `customer.get`, `customer.update`, `transaction.list`, `transaction.get`, `transaction.refund`, `payout.list`, `reader.list` | - | specification, 2026-12-23 |
 | Supabase | `supabase` | key | `row.list`, `row.create`, `row.upsert`, `row.update`, `row.delete`, `function.call`, `file.upload`, `file.download`, `file.list`, `file.delete` | - | documentation |

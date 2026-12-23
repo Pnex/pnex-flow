@@ -1,0 +1,117 @@
+[
+  {
+    "operation": "document.create",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"}
+    },
+    "method": "POST",
+    "path": "/api/type%20%C3%A9%261",
+    "query": [["status", "draft"], ["locale", "locale é&1"]],
+    "body": {"data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "document.get",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "document": {"type": "str", "value": "document é&1"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"},
+      "populate": {"type": "str", "value": "populate é&1"}
+    },
+    "method": "GET",
+    "path": "/api/type%20%C3%A9%261/document%20%C3%A9%261",
+    "query": [["status", "draft"], ["locale", "locale é&1"], ["populate", "populate é&1"]]
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "document": {"type": "str", "value": "document é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/type%20%C3%A9%261/document%20%C3%A9%261",
+    "query": [["status", "draft"], ["locale", "locale é&1"]],
+    "body": {"data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "document.delete",
+    "fields": {"type": {"type": "str", "value": "type é&1"}, "document": {"type": "str", "value": "document é&1"}},
+    "method": "DELETE",
+    "path": "/api/type%20%C3%A9%261/document%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.list",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"},
+      "populate": {"type": "str", "value": "populate é&1"}
+    },
+    "method": "GET",
+    "path": "/api/type%20%C3%A9%261",
+    "query": [
+      ["sort", "sort é&1"],
+      ["status", "draft"],
+      ["locale", "locale é&1"],
+      ["populate", "populate é&1"],
+      ["pagination[pageSize]", "1"],
+      ["pagination[page]", "1"]
+    ]
+  },
+  {
+    "operation": "single.get",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"},
+      "populate": {"type": "str", "value": "populate é&1"}
+    },
+    "method": "GET",
+    "path": "/api/type%20%C3%A9%261",
+    "query": [["status", "draft"], ["locale", "locale é&1"], ["populate", "populate é&1"]]
+  },
+  {
+    "operation": "single.update",
+    "fields": {
+      "type": {"type": "str", "value": "type é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "status": {"type": "str", "value": "draft"},
+      "locale": {"type": "str", "value": "locale é&1"}
+    },
+    "method": "PUT",
+    "path": "/api/type%20%C3%A9%261",
+    "query": [["status", "draft"], ["locale", "locale é&1"]],
+    "body": {"data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {"files": {"type": "str", "value": "file é"}},
+    "method": "POST",
+    "path": "/api/upload",
+    "query": [],
+    "parts": [["files", "file", "file é"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"file": {"type": "str", "value": "file é&1"}},
+    "method": "GET",
+    "path": "/api/upload/files/file%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "file.list", "fields": {}, "method": "GET", "path": "/api/upload/files", "query": []},
+  {
+    "operation": "file.delete",
+    "fields": {"file": {"type": "str", "value": "file é&1"}},
+    "method": "DELETE",
+    "path": "/api/upload/files/file%20%C3%A9%261",
+    "query": []
+  }
+]

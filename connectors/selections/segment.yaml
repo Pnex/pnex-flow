@@ -1,0 +1,39 @@
+id: segment
+name: Segment
+info: |-
+  Sends the events of your users to Segment.
+
+  The write key is in the API keys of an HTTP API source. Each event needs a user id or an anonymous id. Segment answers with success to a call that it cannot use. Look at the debugger of the source for the errors.
+source:
+  - {url: "https://segment.com/docs/connections/sources/catalog/libraries/server/http-api/", license: "Twilio Terms, https://www.twilio.com/en-us/legal/tos"}
+settings:
+  - {name: host, label: Region, default: api.segment.io, options: [api.segment.io, events.eu1.segmentapis.com]}
+hosts: ["{host}"]
+baseUrl: https://{host}/v1
+color: "#c8e6c0"
+icon: feed.svg
+logins:
+  - {type: body, label: Write key, values: {writeKey: "{token}"}}
+operations:
+  - user.identify: POST /identify
+    name: Describe a user
+    fields: {userId: &u User id, anonymousId: &a Anonymous id, traits: 'Data of the user <json> ({"email":"ann@example.com"})', context: &c Context <json>, timestamp: &t "Time of the event (2026-01-01T00:00:00Z)"}
+  - event.track: POST /track
+    name: Send an event
+    fields: {event: Event* (Item Purchased), userId: *u, anonymousId: *a, properties: 'Data of the event <json> ({"revenue":14.99})', context: *c, timestamp: *t}
+  - page.view: POST /page
+    name: Send a page view
+    fields: {name: Page (Home), userId: *u, anonymousId: *a, properties: 'Data of the page <json> ({"url":"https://example.com/"})', context: *c, timestamp: *t}
+  - screen.view: POST /screen
+    name: Send a screen view
+    fields: {name: Screen (Home), userId: *u, anonymousId: *a, properties: Data of the screen <json>, context: *c, timestamp: *t}
+  - user.group: POST /group
+    name: Put a user in a group
+    fields: {groupId: Group id*, userId: *u, anonymousId: *a, traits: 'Data of the group <json> ({"name":"Example"})', context: *c, timestamp: *t}
+  - user.alias: POST /alias
+    name: Join two ids of a user
+    fields: {previousId: Old id*, userId: New id*, context: *c, timestamp: *t}
+  - event.batch: POST /batch
+    name: Send many events
+    info: Each event has a type, for example "track" or "identify".
+    fields: {batch: 'Events* <json> ([{"type":"track","userId":"1","event":"Login"}])', context: *c}
