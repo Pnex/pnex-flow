@@ -32,7 +32,7 @@ operations:
     info: "The result has only the ids. `Get a message` gives the rest."
     fields: {q: "Search text (is:unread from:ann@example.com)", includeSpamTrash: With the spam and the trash}
     list: messages
-    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 500}
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 500, omitsEmpty: true}
   - message.get: GET /gmail/v1/users/{userId}/messages/{id}
     name: Get a message
     fields: {id: Message id, format: Format}

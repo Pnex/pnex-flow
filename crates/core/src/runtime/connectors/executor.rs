@@ -292,7 +292,11 @@ impl Executor<'_> {
                 Next::Link(_) => next_link(&reply.headers).into(),
                 _ => Value::Null,
             };
-            let Value::Array(page) = self.result(reply.body)? else {
+            let result = match self.result(reply.body) {
+                Err(_) if pagination.omits_empty => json!([]),
+                result => result?,
+            };
+            let Value::Array(page) = result else {
                 return Err(self.fail("the result is not a list"));
             };
             let start = items.len();

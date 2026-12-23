@@ -42,7 +42,7 @@
       ],
       "query": {"personFields": "names,emailAddresses,phoneNumbers,organizations"},
       "result": "connections",
-      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 1000}
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "pageSize", "maxSize": 1000, "omitsEmpty": true}
     },
     {
       "id": "contact.search",

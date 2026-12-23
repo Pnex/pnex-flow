@@ -46,7 +46,7 @@
         {"name": "includeSpamTrash", "label": "With the spam and the trash", "in": "query", "type": "boolean"}
       ],
       "result": "messages",
-      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 500}
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 500, "omitsEmpty": true}
     },
     {
       "id": "message.get",

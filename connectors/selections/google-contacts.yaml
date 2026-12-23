@@ -22,7 +22,7 @@ operations:
     query: {personFields: "names,emailAddresses,phoneNumbers,organizations"}
     fields: {resourceName: {label: Owner, name: owner, slashes: true, default: people/me, placeholder: people/me}}
     list: connections
-    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 1000}
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: pageSize, maxSize: 1000, omitsEmpty: true}
   - contact.search: GET /v1/people:searchContacts
     name: Search contacts
     info: 30 contacts maximum.

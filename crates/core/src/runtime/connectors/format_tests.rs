@@ -444,6 +444,7 @@ fn a_bad_request_shape_is_refused() {
     assert!(page(json!({"next": {"link": true}, "sizeParam": "n"})).contains("bad pagination"));
     assert!(page(json!({"next": {"link": true}, "maxSize": 5})).contains("bad pagination"));
     assert!(page(json!({"next": {"book": true}})).contains("unknown variant"));
+    assert!(page(json!({"next": {"link": true}, "omitsEmpty": true})).contains("bad pagination"));
 }
 
 // ---- Pages
@@ -503,6 +504,23 @@ async fn each_kind_of_page_gives_the_whole_list() {
     let end = |list: Value, has: bool| json!({"items": list, "page": {"end": 5, "has": has}});
     let (result, calls) = pages(cursor, vec![end(json!([1]), true), end(json!([2]), false)]).await;
     assert_eq!((result.unwrap(), calls), (json!([1, 2]), vec!["".into(), "?c=5".into()]));
+}
+
+#[tokio::test]
+async fn a_list_that_the_service_omits_is_empty_only_when_the_manifest_says_it() {
+    let cursor = json!({"next": {"cursor": {"param": "c", "path": "end"}}});
+    let (result, _) = pages(cursor.clone(), vec![json!({"total": 0})]).await;
+    assert!(result.unwrap_err().contains("no `items` in the response"));
+
+    let mut omits = cursor;
+    omits["omitsEmpty"] = json!(true);
+    let (result, _) = pages(omits.clone(), vec![json!({"total": 0})]).await;
+    assert_eq!(result.unwrap(), json!([]));
+    // An empty page can be before the last one, and another type is still an error.
+    let (result, calls) = pages(omits.clone(), vec![json!({"end": "2"}), json!({"items": [1]})]).await;
+    assert_eq!((result.unwrap(), calls), (json!([1]), vec!["".into(), "?c=2".into()]));
+    let (result, _) = pages(omits, vec![json!({"items": "no"})]).await;
+    assert!(result.unwrap_err().contains("not a list"));
 }
 
 #[tokio::test]

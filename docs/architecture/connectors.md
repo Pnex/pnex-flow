@@ -157,6 +157,7 @@ The deploy fails for an unknown Operation, an unknown field, a bad constant, an 
 | `result` | path of `msg.payload` in the response. Without it, the full response |
 | `pagination.next` | see the table of the pages |
 | `pagination.sizeParam`, `maxSize` | parameter for the size of a page, and its maximum |
+| `pagination.omitsEmpty` | `true`: the service omits an empty list, so a response without `result` is an empty page (D52) |
 | `pagination.more` | path of a boolean. The list ends when it is not `true`, or not `false` for `!path` |
 
 The header `Content-Type` of a `content` file can be a field or a constant. A body in JSON can have another JSON type as a constant.
@@ -521,6 +522,8 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 
 - **D47 The Catalog is files outside the binary, and a tool makes them**: the user installs a Manifest with a copy. The tool compares each Selection with the official specification.
 - **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it. The rule for the Credentials stays.
+
+- **D52 A Manifest says when a service omits an empty list**: `omitsEmpty` makes an empty page of a response without `result`. Without it, this response is an error, so a wrong path is not silent.
 
 ## 6. Interfaces
 

@@ -402,7 +402,9 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D51 Connectors with code of our own**: new Rust code under the Apache License 2.0. The source is the public documentation of each service. No copy and no translation of code that is not under an open source license (`connectors.md`).
 
-Next free number: **D52**.
+- **D52 A Manifest says when a service omits an empty list**: the property `omitsEmpty` of the pages (`connectors.md`).
+
+Next free number: **D53**.
 
 ## 6. Remaining work
 

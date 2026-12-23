@@ -368,6 +368,9 @@ pub struct Pagination {
     pub max_size: usize,
     /// A boolean of the response: the list ends when it is not `true`, or not `false` for `!path`.
     pub more: Option<String>,
+    /// The service omits an empty list: a response without `result` is an empty page, not an error.
+    #[serde(default)]
+    pub omits_empty: bool,
 }
 
 /// Where the next page is.
@@ -899,11 +902,11 @@ impl Operation {
         if !self.path.starts_with('/') || self.path.contains(['?', '#']) {
             return Err("`path` must start with `/`, without a query".to_owned());
         }
-        if self
-            .pagination
-            .as_ref()
-            .is_some_and(|p| p.size_param.is_some() != (p.max_size > 0) || matches!(p.next, Next::Link(false)))
-        {
+        if self.pagination.as_ref().is_some_and(|p| {
+            p.size_param.is_some() != (p.max_size > 0)
+                || matches!(p.next, Next::Link(false))
+                || (p.omits_empty && self.result.is_none())
+        }) {
             return Err("bad pagination".to_owned());
         }
         Ok(())
