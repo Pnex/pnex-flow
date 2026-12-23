@@ -1,0 +1,28 @@
+[
+  {
+    "operation": "file.upload",
+    "fields": {
+      "user_id": {"type": "str", "value": "user_id é&1"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "file": {"type": "str", "value": "file é"}
+    },
+    "method": "PUT",
+    "path": "/remote.php/dav/files/user_id%20%C3%A9%261/path%20%C3%A9%261/x",
+    "query": [],
+    "content": "file é"
+  },
+  {
+    "operation": "file.download",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "GET",
+    "path": "/remote.php/dav/files/user_id%20%C3%A9%261/path%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"user_id": {"type": "str", "value": "user_id é&1"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "DELETE",
+    "path": "/remote.php/dav/files/user_id%20%C3%A9%261/path%20%C3%A9%261/x",
+    "query": []
+  }
+]

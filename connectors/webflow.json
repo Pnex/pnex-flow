@@ -1,0 +1,201 @@
+{
+  "format": 1,
+  "id": "webflow",
+  "name": "Webflow",
+  "info": "Works with the CMS items, the forms and the orders of a Webflow site.\n\nMake an API token in the settings of the site, with the permissions `Sites`, `CMS`, `Forms`, `Pages` and `Ecommerce` that you need.",
+  "hosts": ["api.webflow.com"],
+  "baseUrl": "https://api.webflow.com/v2",
+  "color": "#a9c8f5",
+  "icon": "parser-html.svg",
+  "logins": [{"type": "bearer", "label": "API token"}],
+  "errors": {"message": "message"},
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/webflow/openapi-spec/f6db607359a412dd6aa6cd304674731d7f2dbe10/openapi/v2.yml",
+      "license": "MIT"
+    }
+  ],
+  "operations": [
+    {
+      "id": "item.list",
+      "name": "List the items of a collection",
+      "method": "GET",
+      "path": "/collections/{collection}/items",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "query"},
+        {"name": "slug", "label": "Slug", "in": "query"},
+        {"name": "sortBy", "label": "Sort by", "in": "query", "options": ["createdOn", "lastPublished", "lastUpdated", "name", "slug"]},
+        {"name": "sortOrder", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "result": "items",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "item.get",
+      "name": "Get an item",
+      "method": "GET",
+      "path": "/collections/{collection}/items/{item}",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "item.create",
+      "name": "Create an item",
+      "method": "POST",
+      "path": "/collections/{collection}/items",
+      "info": "The item is not on the site before you publish it.",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {
+          "name": "fieldData",
+          "label": "Values",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Hello\",\"slug\":\"hello\"}"
+        },
+        {"name": "isDraft", "label": "Draft", "in": "body", "type": "boolean"},
+        {"name": "isArchived", "label": "Archived", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "item.create_live",
+      "name": "Create an item on the site",
+      "method": "POST",
+      "path": "/collections/{collection}/items/live",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {
+          "name": "fieldData",
+          "label": "Values",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"name\":\"Hello\",\"slug\":\"hello\"}"
+        },
+        {"name": "isDraft", "label": "Draft", "in": "body", "type": "boolean"},
+        {"name": "isArchived", "label": "Archived", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "item.update",
+      "name": "Update an item",
+      "method": "PATCH",
+      "path": "/collections/{collection}/items/{item}",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true},
+        {"name": "fieldData", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"name\":\"Hello\"}"},
+        {"name": "isDraft", "label": "Draft", "in": "body", "type": "boolean"},
+        {"name": "isArchived", "label": "Archived", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "item.publish",
+      "name": "Publish items",
+      "method": "POST",
+      "path": "/collections/{collection}/items/publish",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {
+          "name": "itemIds",
+          "label": "Item ids",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[\"643fd856d66b6528195ee2ca\"]"
+        }
+      ]
+    },
+    {
+      "id": "item.delete",
+      "name": "Delete an item",
+      "method": "DELETE",
+      "path": "/collections/{collection}/items/{item}",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "required": true},
+        {"name": "item", "label": "Item id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "collection.list",
+      "name": "List the collections",
+      "method": "GET",
+      "path": "/sites/{site}/collections",
+      "fields": [{"name": "site", "label": "Site id", "in": "path", "required": true}],
+      "result": "collections"
+    },
+    {
+      "id": "collection.get",
+      "name": "Get a collection with its fields",
+      "method": "GET",
+      "path": "/collections/{collection}",
+      "fields": [{"name": "collection", "label": "Collection id", "in": "path", "required": true}]
+    },
+    {"id": "site.list", "name": "List the sites", "method": "GET", "path": "/sites", "fields": [], "result": "sites"},
+    {
+      "id": "site.publish",
+      "name": "Publish a site",
+      "method": "POST",
+      "path": "/sites/{site}/publish",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {"name": "publishToWebflowSubdomain", "label": "On the Webflow subdomain", "in": "body", "type": "boolean"},
+        {
+          "name": "customDomains",
+          "label": "Ids of the domains",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[\"660c6449dd97ebc7346ac629\"]"
+        }
+      ]
+    },
+    {
+      "id": "page.list",
+      "name": "List the pages",
+      "method": "GET",
+      "path": "/sites/{site}/pages",
+      "fields": [{"name": "site", "label": "Site id", "in": "path", "required": true}],
+      "result": "pages",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "form.list",
+      "name": "List the forms",
+      "method": "GET",
+      "path": "/sites/{site}/forms",
+      "fields": [{"name": "site", "label": "Site id", "in": "path", "required": true}],
+      "result": "forms",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "submission.list",
+      "name": "List the answers of a form",
+      "method": "GET",
+      "path": "/forms/{form}/submissions",
+      "fields": [{"name": "form", "label": "Form id", "in": "path", "required": true}],
+      "result": "formSubmissions",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "order.list",
+      "name": "List the orders",
+      "method": "GET",
+      "path": "/sites/{site}/orders",
+      "fields": [
+        {"name": "site", "label": "Site id", "in": "path", "required": true},
+        {
+          "name": "status",
+          "label": "State",
+          "in": "query",
+          "options": ["pending", "refunded", "dispute-lost", "fulfilled", "disputed", "unfulfilled"]
+        }
+      ],
+      "result": "orders",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100}
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+id: wordpress
+name: WordPress
+info: |-
+  Works with the posts, the pages, the comments and the media of a WordPress site.
+
+  Make an application password in your profile. The address of the site must have the REST API at `/wp-json`.
+source:
+  - {url: "https://developer.wordpress.org/rest-api/reference/posts/", license: &l "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"}
+  - {url: "https://developer.wordpress.org/rest-api/reference/pages/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/reference/comments/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/reference/media/", license: *l}
+  - {url: "https://developer.wordpress.org/reference/classes/wp_rest_attachments_controller/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/reference/users/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/reference/categories/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/reference/tags/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/", license: *l}
+  - {url: "https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/", license: *l}
+settings:
+  - {name: server, label: Address of the site, placeholder: "https://blog.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/wp-json/wp/v2"
+color: "#a9c8f5"
+icon: feed.svg
+logins:
+  - {type: basic, label: User name and application password, userLabel: User name}
+errors: {message: message}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - post.create: POST /posts
+    name: Create a post
+    fields: {title: Title, content: Text (HTML), status: &s {label: Status, options: [publish, future, draft, pending, private], default: draft}, excerpt: Summary, categories: "Category ids <json> ([3])", tags: "Tag ids <json> ([7])", featured_media: Media id of the image <number>, date: "Date (2026-01-31T14:00:00)", slug: Slug}
+  - post.get: GET /posts/{id}
+    name: Get a post
+    fields: {id: &i Post id <number>}
+  - post.update: POST /posts/{id}
+    name: Update a post
+    fields: {id: *i, title: Title, content: Text (HTML), status: &u {label: Status, options: [publish, future, draft, pending, private]}, excerpt: Summary, categories: "Category ids <json> ([3])", tags: "Tag ids <json> ([7])", featured_media: Media id of the image <number>}
+  - post.delete: DELETE /posts/{id}
+    name: Delete a post
+    fields: {id: *i, force: Do not use the trash <boolean>}
+  - post.list: GET /posts
+    name: List the posts
+    fields: {search: Search text, status: Status (draft), after: "Published after (2026-01-31T14:00:00)", categories: "Category ids (3,4)", order: &o {label: Direction, options: [asc, desc]}, orderby: Sort by (date)}
+    list: true
+  - page.create: POST /pages
+    name: Create a page
+    fields: {title: Title, content: Text (HTML), status: *s, parent: Parent page id <number>, slug: Slug}
+  - page.update: POST /pages/{id}
+    name: Update a page
+    fields: {id: Page id <number>, title: Title, content: Text (HTML), status: *u}
+  - page.list: GET /pages
+    name: List the pages
+    fields: {search: Search text, status: Status (draft), order: *o}
+    list: true
+  - comment.create: POST /comments
+    name: Create a comment
+    fields: {post: Post id* <number>, content: Text*, parent: Comment to answer <number>}
+  - comment.update: POST /comments/{id}
+    name: Change the status of a comment
+    fields: {id: Comment id <number>, status: Status* (hold), content: Text}
+  - comment.list: GET /comments
+    name: List the comments
+    fields: {post: Post id <number>, status: Status (hold), search: Search text}
+    list: true
+  - media.upload: POST /media
+    name: Upload a file
+    bodyType: multipart
+    fields: {file: File* <file>, filename: Name of the file* @filename (a.png), title: Title, alt_text: Text for blind persons}
+  - media.list: GET /media
+    name: List the media
+    fields: {search: Search text, media_type: Type (image)}
+    list: true
+  - category.list: GET /categories
+    name: List the categories
+    fields: {search: Search text}
+    list: true
+  - tag.list: GET /tags
+    name: List the tags
+    fields: {search: Search text}
+    list: true
+  - user.me: GET /users/me
+    name: Get my account

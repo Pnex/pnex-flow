@@ -1,0 +1,210 @@
+{
+  "format": 1,
+  "id": "harvest",
+  "name": "Harvest",
+  "info": "Works with the time entries, the projects, the clients and the invoices of Harvest.\n\nMake a personal access token at id.getharvest.com. The page also shows the account id.",
+  "source": [
+    {
+      "url": "https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/projects-api/projects/projects/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/clients-api/clients/clients/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/tasks-api/tasks/tasks/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/users-api/users/users/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/introduction/overview/pagination/",
+      "license": "Harvest terms, https://www.getharvest.com/terms-of-service"
+    }
+  ],
+  "hosts": ["api.harvestapp.com"],
+  "baseUrl": "https://api.harvestapp.com/v2",
+  "color": "#f7cf9d",
+  "icon": "timer.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "Personal access token",
+      "userLabel": "Account id",
+      "values": {"Authorization": "Bearer {token}", "Harvest-Account-Id": "{user}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "time.create",
+      "name": "Create a time entry",
+      "method": "POST",
+      "path": "/time_entries",
+      "info": "Without a number of hours, the timer starts. This is for an account that tracks by duration.",
+      "fields": [
+        {"name": "project_id", "label": "Project id", "in": "body", "type": "number", "required": true},
+        {"name": "task_id", "label": "Task id", "in": "body", "type": "number", "required": true},
+        {"name": "spent_date", "label": "Date", "in": "body", "required": true, "placeholder": "2026-01-31"},
+        {"name": "hours", "label": "Hours", "in": "body", "type": "number"},
+        {"name": "notes", "label": "Notes", "in": "body"},
+        {"name": "user_id", "label": "User id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "time.get",
+      "name": "Get a time entry",
+      "method": "GET",
+      "path": "/time_entries/{id}",
+      "fields": [{"name": "id", "label": "Time entry id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "time.update",
+      "name": "Update a time entry",
+      "method": "PATCH",
+      "path": "/time_entries/{id}",
+      "fields": [
+        {"name": "id", "label": "Time entry id", "in": "path", "type": "number", "required": true},
+        {"name": "project_id", "label": "Project id", "in": "body", "type": "number"},
+        {"name": "task_id", "label": "Task id", "in": "body", "type": "number"},
+        {"name": "spent_date", "label": "Date", "in": "body", "placeholder": "2026-01-31"},
+        {"name": "hours", "label": "Hours", "in": "body", "type": "number"},
+        {"name": "notes", "label": "Notes", "in": "body"}
+      ]
+    },
+    {
+      "id": "time.delete",
+      "name": "Delete a time entry",
+      "method": "DELETE",
+      "path": "/time_entries/{id}",
+      "fields": [{"name": "id", "label": "Time entry id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "time.restart",
+      "name": "Start the timer again",
+      "method": "PATCH",
+      "path": "/time_entries/{id}/restart",
+      "fields": [{"name": "id", "label": "Time entry id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "time.stop",
+      "name": "Stop the timer",
+      "method": "PATCH",
+      "path": "/time_entries/{id}/stop",
+      "fields": [{"name": "id", "label": "Time entry id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "time.list",
+      "name": "List the time entries",
+      "method": "GET",
+      "path": "/time_entries",
+      "fields": [
+        {"name": "from", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "to", "label": "To", "in": "query", "placeholder": "2026-01-31"},
+        {"name": "user_id", "label": "User id", "in": "query", "type": "number"},
+        {"name": "client_id", "label": "Client id", "in": "query", "type": "number"},
+        {"name": "project_id", "label": "Project id", "in": "query", "type": "number"},
+        {"name": "is_running", "label": "Timer in operation", "in": "query", "type": "boolean"},
+        {"name": "is_billed", "label": "Invoiced", "in": "query", "type": "boolean"}
+      ],
+      "result": "time_entries",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 2000}
+    },
+    {
+      "id": "project.list",
+      "name": "List the projects",
+      "method": "GET",
+      "path": "/projects",
+      "fields": [
+        {"name": "is_active", "label": "Active", "in": "query", "type": "boolean"},
+        {"name": "client_id", "label": "Client id", "in": "query", "type": "number"}
+      ],
+      "result": "projects",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 2000}
+    },
+    {
+      "id": "project.create",
+      "name": "Create a project",
+      "method": "POST",
+      "path": "/projects",
+      "fields": [
+        {"name": "client_id", "label": "Client id", "in": "body", "type": "number", "required": true},
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "is_billable", "label": "Billable", "in": "body", "type": "boolean", "required": true, "default": true},
+        {
+          "name": "bill_by",
+          "label": "Rate",
+          "in": "body",
+          "required": true,
+          "options": ["Project", "Tasks", "People", "none"],
+          "default": "none"
+        },
+        {
+          "name": "budget_by",
+          "label": "Budget",
+          "in": "body",
+          "required": true,
+          "options": ["project", "project_cost", "task", "task_fees", "person", "none"],
+          "default": "none"
+        },
+        {"name": "budget", "label": "Hours of the budget", "in": "body", "type": "number"},
+        {"name": "notes", "label": "Notes", "in": "body"}
+      ]
+    },
+    {
+      "id": "client.list",
+      "name": "List the clients",
+      "method": "GET",
+      "path": "/clients",
+      "fields": [{"name": "is_active", "label": "Active", "in": "query", "type": "boolean"}],
+      "result": "clients",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 2000}
+    },
+    {
+      "id": "client.create",
+      "name": "Create a client",
+      "method": "POST",
+      "path": "/clients",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "address", "label": "Address", "in": "body"},
+        {"name": "currency", "label": "Currency", "in": "body", "placeholder": "EUR"}
+      ]
+    },
+    {
+      "id": "task.list",
+      "name": "List the tasks",
+      "method": "GET",
+      "path": "/tasks",
+      "fields": [{"name": "is_active", "label": "Active", "in": "query", "type": "boolean"}],
+      "result": "tasks",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 2000}
+    },
+    {
+      "id": "invoice.list",
+      "name": "List the invoices",
+      "method": "GET",
+      "path": "/invoices",
+      "fields": [
+        {"name": "client_id", "label": "Client id", "in": "query", "type": "number"},
+        {"name": "state", "label": "State", "in": "query", "options": ["draft", "open", "paid", "closed"]},
+        {"name": "from", "label": "From", "in": "query", "placeholder": "2026-01-01"},
+        {"name": "to", "label": "To", "in": "query", "placeholder": "2026-01-31"}
+      ],
+      "result": "invoices",
+      "pagination": {"next": {"url": "links.next"}, "sizeParam": "per_page", "maxSize": 2000}
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/users/me", "fields": []}
+  ]
+}

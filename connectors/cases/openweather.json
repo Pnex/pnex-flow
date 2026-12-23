@@ -1,0 +1,74 @@
+[
+  {
+    "operation": "weather.get",
+    "fields": {
+      "lat": {"type": "num", "value": "7"},
+      "lon": {"type": "num", "value": "7"},
+      "units": {"type": "str", "value": "standard"},
+      "lang": {"type": "str", "value": "lang é&1"}
+    },
+    "method": "GET",
+    "path": "/data/2.5/weather",
+    "query": [["lat", "7"], ["lon", "7"], ["units", "standard"], ["lang", "lang é&1"]]
+  },
+  {
+    "operation": "forecast.get",
+    "fields": {
+      "lat": {"type": "num", "value": "7"},
+      "lon": {"type": "num", "value": "7"},
+      "units": {"type": "str", "value": "standard"},
+      "lang": {"type": "str", "value": "lang é&1"},
+      "cnt": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/data/2.5/forecast",
+    "query": [["lat", "7"], ["lon", "7"], ["units", "standard"], ["lang", "lang é&1"], ["cnt", "7"]]
+  },
+  {
+    "operation": "air.get",
+    "fields": {"lat": {"type": "num", "value": "7"}, "lon": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/data/2.5/air_pollution",
+    "query": [["lat", "7"], ["lon", "7"]]
+  },
+  {
+    "operation": "air.forecast",
+    "fields": {"lat": {"type": "num", "value": "7"}, "lon": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/data/2.5/air_pollution/forecast",
+    "query": [["lat", "7"], ["lon", "7"]]
+  },
+  {
+    "operation": "air.history",
+    "fields": {
+      "lat": {"type": "num", "value": "7"},
+      "lon": {"type": "num", "value": "7"},
+      "start": {"type": "num", "value": "7"},
+      "end": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/data/2.5/air_pollution/history",
+    "query": [["lat", "7"], ["lon", "7"], ["start", "7"], ["end", "7"]]
+  },
+  {
+    "operation": "place.find",
+    "fields": {"q": {"type": "str", "value": "q é&1"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/geo/1.0/direct",
+    "query": [["q", "q é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "place.zip",
+    "fields": {"zip": {"type": "str", "value": "zip é&1"}},
+    "method": "GET",
+    "path": "/geo/1.0/zip",
+    "query": [["zip", "zip é&1"]]
+  },
+  {
+    "operation": "place.name",
+    "fields": {"lat": {"type": "num", "value": "7"}, "lon": {"type": "num", "value": "7"}, "limit": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/geo/1.0/reverse",
+    "query": [["lat", "7"], ["lon", "7"], ["limit", "7"]]
+  }
+]

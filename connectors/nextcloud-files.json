@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "nextcloud-files",
+  "name": "Nextcloud Files",
+  "info": "Sends, gets and deletes the files of Nextcloud with WebDAV.\n\nMake an app password in the security settings. The user is the name in the WebDAV address of the settings of Files. To make a folder or to list it, WebDAV has its own methods, which are not here.",
+  "source": [
+    {
+      "url": "https://docs.nextcloud.com/server/latest/developer_manual/client_apis/WebDAV/basic.html",
+      "license": "Nextcloud documentation (CC BY 3.0), https://github.com/nextcloud/documentation"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/remote.php/dav/files",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://cloud.example.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [{"type": "basic", "label": "User name and app password", "userLabel": "User name"}],
+  "operations": [
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "PUT",
+      "path": "/{user_id}/{path}",
+      "info": "The folder must exist. A file with this name is replaced.",
+      "fields": [
+        {"name": "user_id", "label": "User", "in": "path", "required": true, "placeholder": "ann"},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "placeholder": "Documents/a.pdf", "slashes": true},
+        {"name": "file", "label": "File", "in": "content", "type": "file", "required": true}
+      ]
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "GET",
+      "path": "/{user_id}/{path}",
+      "fields": [
+        {"name": "user_id", "label": "User", "in": "path", "required": true, "placeholder": "ann"},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "placeholder": "Documents/a.pdf", "slashes": true}
+      ],
+      "response": "binary"
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete a file or a folder",
+      "method": "DELETE",
+      "path": "/{user_id}/{path}",
+      "fields": [
+        {"name": "user_id", "label": "User", "in": "path", "required": true, "placeholder": "ann"},
+        {"name": "path", "label": "Path", "in": "path", "required": true, "placeholder": "Documents/a.pdf", "slashes": true}
+      ]
+    }
+  ]
+}

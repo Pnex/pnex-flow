@@ -1,0 +1,70 @@
+id: harvest
+name: Harvest
+info: |-
+  Works with the time entries, the projects, the clients and the invoices of Harvest.
+
+  Make a personal access token at id.getharvest.com. The page also shows the account id.
+source:
+  - {url: "https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/", license: &l "Harvest terms, https://www.getharvest.com/terms-of-service"}
+  - {url: "https://help.getharvest.com/api-v2/projects-api/projects/projects/", license: *l}
+  - {url: "https://help.getharvest.com/api-v2/clients-api/clients/clients/", license: *l}
+  - {url: "https://help.getharvest.com/api-v2/tasks-api/tasks/tasks/", license: *l}
+  - {url: "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/", license: *l}
+  - {url: "https://help.getharvest.com/api-v2/users-api/users/users/", license: *l}
+  - {url: "https://help.getharvest.com/api-v2/introduction/overview/pagination/", license: *l}
+hosts: [api.harvestapp.com]
+baseUrl: https://api.harvestapp.com/v2
+color: "#f7cf9d"
+icon: timer.svg
+logins:
+  - {type: header, label: Personal access token, userLabel: Account id, values: {Authorization: "Bearer {token}", Harvest-Account-Id: "{user}"}}
+errors: {message: message}
+pagination: {next: {url: links.next}, sizeParam: per_page, maxSize: 2000}
+operations:
+  - time.create: POST /time_entries
+    name: Create a time entry
+    info: Without a number of hours, the timer starts. This is for an account that tracks by duration.
+    fields: {project_id: Project id* <number>, task_id: Task id* <number>, spent_date: Date* (2026-01-31), hours: Hours <number>, notes: Notes, user_id: User id <number>}
+  - time.get: GET /time_entries/{id}
+    name: Get a time entry
+    fields: {id: &i Time entry id <number>}
+  - time.update: PATCH /time_entries/{id}
+    name: Update a time entry
+    fields: {id: *i, project_id: Project id <number>, task_id: Task id <number>, spent_date: Date (2026-01-31), hours: Hours <number>, notes: Notes}
+  - time.delete: DELETE /time_entries/{id}
+    name: Delete a time entry
+    fields: {id: *i}
+  - time.restart: PATCH /time_entries/{id}/restart
+    name: Start the timer again
+    fields: {id: *i}
+  - time.stop: PATCH /time_entries/{id}/stop
+    name: Stop the timer
+    fields: {id: *i}
+  - time.list: GET /time_entries
+    name: List the time entries
+    fields: {from: From (2026-01-01), to: To (2026-01-31), user_id: User id <number>, client_id: Client id <number>, project_id: Project id <number>, is_running: Timer in operation <boolean>, is_billed: Invoiced <boolean>}
+    list: time_entries
+  - project.list: GET /projects
+    name: List the projects
+    fields: {is_active: Active <boolean>, client_id: Client id <number>}
+    list: projects
+  - project.create: POST /projects
+    name: Create a project
+    fields: {client_id: Client id* <number>, name: Name*, is_billable: {label: Billable, type: boolean, required: true, default: true}, bill_by: {label: Rate, required: true, options: [Project, Tasks, People, none], default: none}, budget_by: {label: Budget, required: true, options: [project, project_cost, task, task_fees, person, none], default: none}, budget: Hours of the budget <number>, notes: Notes}
+  - client.list: GET /clients
+    name: List the clients
+    fields: {is_active: Active <boolean>}
+    list: clients
+  - client.create: POST /clients
+    name: Create a client
+    fields: {name: Name*, address: Address, currency: Currency (EUR)}
+  - task.list: GET /tasks
+    name: List the tasks
+    fields: {is_active: Active <boolean>}
+    list: tasks
+  - invoice.list: GET /invoices
+    name: List the invoices
+    fields: {client_id: Client id <number>, state: {label: State, options: [draft, open, paid, closed]}, from: From (2026-01-01), to: To (2026-01-31)}
+    list: invoices
+  - user.me: GET /users/me
+    name: Get my account

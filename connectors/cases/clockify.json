@@ -1,0 +1,182 @@
+[
+  {
+    "operation": "entry.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "taskId": {"type": "str", "value": "taskId é&1"},
+      "tagIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "billable": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/time-entries",
+    "query": [],
+    "body": {
+      "start": "start é&1",
+      "end": "end é&1",
+      "description": "description é&1",
+      "projectId": "projectId é&1",
+      "taskId": "taskId é&1",
+      "tagIds": ["é", {"a": 1}],
+      "billable": true
+    }
+  },
+  {
+    "operation": "entry.get",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/time-entries/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "entry.update",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "taskId": {"type": "str", "value": "taskId é&1"},
+      "tagIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "billable": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/time-entries/id%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "start": "start é&1",
+      "end": "end é&1",
+      "description": "description é&1",
+      "projectId": "projectId é&1",
+      "taskId": "taskId é&1",
+      "tagIds": ["é", {"a": 1}],
+      "billable": true
+    }
+  },
+  {
+    "operation": "entry.delete",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/time-entries/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "entry.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "user": {"type": "str", "value": "user é&1"},
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "project": {"type": "str", "value": "project é&1"},
+      "description": {"type": "str", "value": "description é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/user/user%20%C3%A9%261/time-entries",
+    "query": [
+      ["start", "start é&1"],
+      ["end", "end é&1"],
+      ["project", "project é&1"],
+      ["description", "description é&1"],
+      ["page-size", "1"],
+      ["page", "1"]
+    ]
+  },
+  {
+    "operation": "timer.stop",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "user": {"type": "str", "value": "user é&1"},
+      "end": {"type": "str", "value": "end é&1"}
+    },
+    "method": "PATCH",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/user/user%20%C3%A9%261/time-entries",
+    "query": [],
+    "body": {"end": "end é&1"}
+  },
+  {
+    "operation": "project.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "archived": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/projects",
+    "query": [["name", "name é&1"], ["archived", "true"], ["page-size", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "project.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "clientId": {"type": "str", "value": "clientId é&1"},
+      "color": {"type": "str", "value": "color é&1"},
+      "billable": {"type": "bool", "value": "true"},
+      "isPublic": {"type": "bool", "value": "true"},
+      "note": {"type": "str", "value": "note é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/projects",
+    "query": [],
+    "body": {"name": "name é&1", "clientId": "clientId é&1", "color": "color é&1", "billable": true, "isPublic": true, "note": "note é&1"}
+  },
+  {
+    "operation": "task.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "project": {"type": "str", "value": "project é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "assigneeIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "estimate": {"type": "str", "value": "estimate é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/projects/project%20%C3%A9%261/tasks",
+    "query": [],
+    "body": {"name": "name é&1", "assigneeIds": ["é", {"a": 1}], "estimate": "estimate é&1"}
+  },
+  {
+    "operation": "task.list",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "project": {"type": "str", "value": "project é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "is_active": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/projects/project%20%C3%A9%261/tasks",
+    "query": [["name", "name é&1"], ["is-active", "true"], ["page-size", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "client.list",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/clients",
+    "query": [["name", "name é&1"], ["page-size", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "client.create",
+    "fields": {
+      "workspace": {"type": "str", "value": "workspace é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "note": {"type": "str", "value": "note é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/clients",
+    "query": [],
+    "body": {"name": "name é&1", "email": "email é&1", "note": "note é&1"}
+  },
+  {
+    "operation": "tag.list",
+    "fields": {"workspace": {"type": "str", "value": "workspace é&1"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "GET",
+    "path": "/api/v1/workspaces/workspace%20%C3%A9%261/tags",
+    "query": [["name", "name é&1"], ["page-size", "1"], ["page", "1"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/api/v1/user", "query": []},
+  {"operation": "workspace.list", "fields": {}, "method": "GET", "path": "/api/v1/workspaces", "query": []}
+]

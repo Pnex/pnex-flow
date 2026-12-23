@@ -1,0 +1,246 @@
+{
+  "format": 1,
+  "id": "wordpress",
+  "name": "WordPress",
+  "info": "Works with the posts, the pages, the comments and the media of a WordPress site.\n\nMake an application password in your profile. The address of the site must have the REST API at `/wp-json`.",
+  "source": [
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/posts/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/pages/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/comments/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/media/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/reference/classes/wp_rest_attachments_controller/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/users/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/categories/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/reference/tags/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    },
+    {
+      "url": "https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/",
+      "license": "WordPress license (GPL-2.0-or-later), https://wordpress.org/about/license/"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/wp-json/wp/v2",
+  "settings": [{"name": "server", "label": "Address of the site", "placeholder": "https://blog.example.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "feed.svg",
+  "logins": [{"type": "basic", "label": "User name and application password", "userLabel": "User name"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "post.create",
+      "name": "Create a post",
+      "method": "POST",
+      "path": "/posts",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "content", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "options": ["publish", "future", "draft", "pending", "private"],
+          "default": "draft"
+        },
+        {"name": "excerpt", "label": "Summary", "in": "body"},
+        {"name": "categories", "label": "Category ids", "in": "body", "type": "json", "placeholder": "[3]"},
+        {"name": "tags", "label": "Tag ids", "in": "body", "type": "json", "placeholder": "[7]"},
+        {"name": "featured_media", "label": "Media id of the image", "in": "body", "type": "number"},
+        {"name": "date", "label": "Date", "in": "body", "placeholder": "2026-01-31T14:00:00"},
+        {"name": "slug", "label": "Slug", "in": "body"}
+      ]
+    },
+    {
+      "id": "post.get",
+      "name": "Get a post",
+      "method": "GET",
+      "path": "/posts/{id}",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "post.update",
+      "name": "Update a post",
+      "method": "POST",
+      "path": "/posts/{id}",
+      "fields": [
+        {"name": "id", "label": "Post id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "content", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {"name": "status", "label": "Status", "in": "body", "options": ["publish", "future", "draft", "pending", "private"]},
+        {"name": "excerpt", "label": "Summary", "in": "body"},
+        {"name": "categories", "label": "Category ids", "in": "body", "type": "json", "placeholder": "[3]"},
+        {"name": "tags", "label": "Tag ids", "in": "body", "type": "json", "placeholder": "[7]"},
+        {"name": "featured_media", "label": "Media id of the image", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "post.delete",
+      "name": "Delete a post",
+      "method": "DELETE",
+      "path": "/posts/{id}",
+      "fields": [
+        {"name": "id", "label": "Post id", "in": "path", "type": "number", "required": true},
+        {"name": "force", "label": "Do not use the trash", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "post.list",
+      "name": "List the posts",
+      "method": "GET",
+      "path": "/posts",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "status", "label": "Status", "in": "query", "placeholder": "draft"},
+        {"name": "after", "label": "Published after", "in": "query", "placeholder": "2026-01-31T14:00:00"},
+        {"name": "categories", "label": "Category ids", "in": "query", "placeholder": "3,4"},
+        {"name": "order", "label": "Direction", "in": "query", "options": ["asc", "desc"]},
+        {"name": "orderby", "label": "Sort by", "in": "query", "placeholder": "date"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "page.create",
+      "name": "Create a page",
+      "method": "POST",
+      "path": "/pages",
+      "fields": [
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "content", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {
+          "name": "status",
+          "label": "Status",
+          "in": "body",
+          "options": ["publish", "future", "draft", "pending", "private"],
+          "default": "draft"
+        },
+        {"name": "parent", "label": "Parent page id", "in": "body", "type": "number"},
+        {"name": "slug", "label": "Slug", "in": "body"}
+      ]
+    },
+    {
+      "id": "page.update",
+      "name": "Update a page",
+      "method": "POST",
+      "path": "/pages/{id}",
+      "fields": [
+        {"name": "id", "label": "Page id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "content", "label": "Text", "in": "body", "placeholder": "HTML"},
+        {"name": "status", "label": "Status", "in": "body", "options": ["publish", "future", "draft", "pending", "private"]}
+      ]
+    },
+    {
+      "id": "page.list",
+      "name": "List the pages",
+      "method": "GET",
+      "path": "/pages",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "status", "label": "Status", "in": "query", "placeholder": "draft"},
+        {"name": "order", "label": "Direction", "in": "query", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "comment.create",
+      "name": "Create a comment",
+      "method": "POST",
+      "path": "/comments",
+      "fields": [
+        {"name": "post", "label": "Post id", "in": "body", "type": "number", "required": true},
+        {"name": "content", "label": "Text", "in": "body", "required": true},
+        {"name": "parent", "label": "Comment to answer", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "comment.update",
+      "name": "Change the status of a comment",
+      "method": "POST",
+      "path": "/comments/{id}",
+      "fields": [
+        {"name": "id", "label": "Comment id", "in": "path", "type": "number", "required": true},
+        {"name": "status", "label": "Status", "in": "body", "required": true, "placeholder": "hold"},
+        {"name": "content", "label": "Text", "in": "body"}
+      ]
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments",
+      "method": "GET",
+      "path": "/comments",
+      "fields": [
+        {"name": "post", "label": "Post id", "in": "query", "type": "number"},
+        {"name": "status", "label": "Status", "in": "query", "placeholder": "hold"},
+        {"name": "search", "label": "Search text", "in": "query"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "media.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/media",
+      "fields": [
+        {"name": "file", "label": "File", "in": "body", "type": "file", "required": true},
+        {"name": "filename", "label": "Name of the file", "in": "filename", "required": true, "placeholder": "a.png"},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "alt_text", "label": "Text for blind persons", "in": "body"}
+      ],
+      "bodyType": "multipart"
+    },
+    {
+      "id": "media.list",
+      "name": "List the media",
+      "method": "GET",
+      "path": "/media",
+      "fields": [
+        {"name": "search", "label": "Search text", "in": "query"},
+        {"name": "media_type", "label": "Type", "in": "query", "placeholder": "image"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "category.list",
+      "name": "List the categories",
+      "method": "GET",
+      "path": "/categories",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags",
+      "method": "GET",
+      "path": "/tags",
+      "fields": [{"name": "search", "label": "Search text", "in": "query"}],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {"id": "user.me", "name": "Get my account", "method": "GET", "path": "/users/me", "fields": []}
+  ]
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "item.list",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "slug": {"type": "str", "value": "slug é&1"},
+      "sortBy": {"type": "str", "value": "createdOn"},
+      "sortOrder": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/v2/collections/collection%20%C3%A9%261/items",
+    "query": [["name", "name é&1"], ["slug", "slug é&1"], ["sortBy", "createdOn"], ["sortOrder", "asc"], ["limit", "1"]]
+  },
+  {
+    "operation": "item.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "item": {"type": "str", "value": "item é&1"}},
+    "method": "GET",
+    "path": "/v2/collections/collection%20%C3%A9%261/items/item%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "item.create",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "fieldData": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "isDraft": {"type": "bool", "value": "true"},
+      "isArchived": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/collections/collection%20%C3%A9%261/items",
+    "query": [],
+    "body": {"fieldData": {"a": ["é", 1]}, "isDraft": true, "isArchived": true}
+  },
+  {
+    "operation": "item.create_live",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "fieldData": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "isDraft": {"type": "bool", "value": "true"},
+      "isArchived": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2/collections/collection%20%C3%A9%261/items/live",
+    "query": [],
+    "body": {"fieldData": {"a": ["é", 1]}, "isDraft": true, "isArchived": true}
+  },
+  {
+    "operation": "item.update",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "item": {"type": "str", "value": "item é&1"},
+      "fieldData": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "isDraft": {"type": "bool", "value": "true"},
+      "isArchived": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/v2/collections/collection%20%C3%A9%261/items/item%20%C3%A9%261",
+    "query": [],
+    "body": {"fieldData": {"a": ["é", 1]}, "isDraft": true, "isArchived": true}
+  },
+  {
+    "operation": "item.publish",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "itemIds": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v2/collections/collection%20%C3%A9%261/items/publish",
+    "query": [],
+    "body": {"itemIds": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "item.delete",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "item": {"type": "str", "value": "item é&1"}},
+    "method": "DELETE",
+    "path": "/v2/collections/collection%20%C3%A9%261/items/item%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "collection.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/v2/sites/site%20%C3%A9%261/collections",
+    "query": []
+  },
+  {
+    "operation": "collection.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "GET",
+    "path": "/v2/collections/collection%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "site.list", "fields": {}, "method": "GET", "path": "/v2/sites", "query": []},
+  {
+    "operation": "site.publish",
+    "fields": {
+      "site": {"type": "str", "value": "site é&1"},
+      "publishToWebflowSubdomain": {"type": "bool", "value": "true"},
+      "customDomains": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v2/sites/site%20%C3%A9%261/publish",
+    "query": [],
+    "body": {"publishToWebflowSubdomain": true, "customDomains": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "page.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/v2/sites/site%20%C3%A9%261/pages",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "form.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}},
+    "method": "GET",
+    "path": "/v2/sites/site%20%C3%A9%261/forms",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "submission.list",
+    "fields": {"form": {"type": "str", "value": "form é&1"}},
+    "method": "GET",
+    "path": "/v2/forms/form%20%C3%A9%261/submissions",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "order.list",
+    "fields": {"site": {"type": "str", "value": "site é&1"}, "status": {"type": "str", "value": "pending"}},
+    "method": "GET",
+    "path": "/v2/sites/site%20%C3%A9%261/orders",
+    "query": [["status", "pending"], ["limit", "1"]]
+  }
+]

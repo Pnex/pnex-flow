@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "raindrop",
+  "name": "Raindrop.io",
+  "info": "Works with the bookmarks and the collections of Raindrop.io.\n\nMake an app in the integration settings and copy its test token. The collection `0` has all the bookmarks, `-1` has the unsorted ones and `-99` is the trash.",
+  "source": [
+    {"url": "https://developer.raindrop.io/v1/raindrops/single", "license": "Raindrop.io API terms, https://developer.raindrop.io/terms"},
+    {"url": "https://developer.raindrop.io/v1/raindrops/multiple", "license": "Raindrop.io API terms, https://developer.raindrop.io/terms"},
+    {"url": "https://developer.raindrop.io/v1/collections/methods", "license": "Raindrop.io API terms, https://developer.raindrop.io/terms"},
+    {"url": "https://developer.raindrop.io/v1/tags", "license": "Raindrop.io API terms, https://developer.raindrop.io/terms"}
+  ],
+  "hosts": ["api.raindrop.io"],
+  "baseUrl": "https://api.raindrop.io/rest/v1",
+  "color": "#a9c8f5",
+  "icon": "link-out.svg",
+  "logins": [{"type": "bearer", "label": "Test token"}],
+  "errors": {"flag": "result", "message": "errorMessage"},
+  "operations": [
+    {
+      "id": "bookmark.create",
+      "name": "Create a bookmark",
+      "method": "POST",
+      "path": "/raindrop",
+      "fields": [
+        {"name": "link", "label": "Address", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "excerpt", "label": "Description", "in": "body"},
+        {"name": "note", "label": "Note", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "collection", "label": "Collection", "in": "body", "type": "json", "placeholder": "{\"$id\":123}"},
+        {"name": "important", "label": "Favorite", "in": "body", "type": "boolean"},
+        {"name": "pleaseParse", "label": "Read the page", "in": "body", "type": "json", "placeholder": "{}"}
+      ],
+      "result": "item"
+    },
+    {
+      "id": "bookmark.get",
+      "name": "Get a bookmark",
+      "method": "GET",
+      "path": "/raindrop/{id}",
+      "fields": [{"name": "id", "label": "Bookmark id", "in": "path", "type": "number", "required": true}],
+      "result": "item"
+    },
+    {
+      "id": "bookmark.update",
+      "name": "Update a bookmark",
+      "method": "PUT",
+      "path": "/raindrop/{id}",
+      "fields": [
+        {"name": "id", "label": "Bookmark id", "in": "path", "type": "number", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "excerpt", "label": "Description", "in": "body"},
+        {"name": "note", "label": "Note", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "collection", "label": "Collection", "in": "body", "type": "json", "placeholder": "{\"$id\":123}"},
+        {"name": "important", "label": "Favorite", "in": "body", "type": "boolean"},
+        {"name": "link", "label": "Address", "in": "body"}
+      ],
+      "result": "item"
+    },
+    {
+      "id": "bookmark.delete",
+      "name": "Delete a bookmark",
+      "method": "DELETE",
+      "path": "/raindrop/{id}",
+      "info": "The bookmark goes to the trash. A bookmark of the trash is lost.",
+      "fields": [{"name": "id", "label": "Bookmark id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "bookmark.list",
+      "name": "List or search the bookmarks",
+      "method": "GET",
+      "path": "/raindrops/{collection}",
+      "fields": [
+        {"name": "collection", "label": "Collection id", "in": "path", "type": "number", "required": true, "default": 0},
+        {"name": "search", "label": "Search text", "in": "query", "placeholder": "#work"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-created"},
+        {"name": "nested", "label": "With the nested collections", "in": "query", "type": "boolean"}
+      ],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "perpage", "maxSize": 50}
+    },
+    {"id": "collection.list", "name": "List the main collections", "method": "GET", "path": "/collections", "fields": [], "result": "items"},
+    {
+      "id": "collection.nested",
+      "name": "List the nested collections",
+      "method": "GET",
+      "path": "/collections/childrens",
+      "fields": [],
+      "result": "items"
+    },
+    {
+      "id": "collection.create",
+      "name": "Create a collection",
+      "method": "POST",
+      "path": "/collection",
+      "fields": [{"name": "title", "label": "Name", "in": "body"}, {"name": "public", "label": "Public", "in": "body", "type": "boolean"}],
+      "result": "item"
+    },
+    {
+      "id": "collection.delete",
+      "name": "Delete a collection",
+      "method": "DELETE",
+      "path": "/collection/{id}",
+      "fields": [{"name": "id", "label": "Collection id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "tag.list",
+      "name": "List the tags of a collection",
+      "method": "GET",
+      "path": "/tags/{collection}",
+      "fields": [{"name": "collection", "label": "Collection id", "in": "path", "type": "number", "required": true, "default": 0}],
+      "result": "items"
+    }
+  ]
+}

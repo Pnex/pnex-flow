@@ -1,0 +1,150 @@
+[
+  {
+    "operation": "time.create",
+    "fields": {
+      "project_id": {"type": "num", "value": "7"},
+      "task_id": {"type": "num", "value": "7"},
+      "spent_date": {"type": "str", "value": "spent_date é&1"},
+      "hours": {"type": "num", "value": "7"},
+      "notes": {"type": "str", "value": "notes é&1"},
+      "user_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/v2/time_entries",
+    "query": [],
+    "body": {"project_id": 7, "task_id": 7, "spent_date": "spent_date é&1", "hours": 7, "notes": "notes é&1", "user_id": 7}
+  },
+  {"operation": "time.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/v2/time_entries/7", "query": []},
+  {
+    "operation": "time.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "project_id": {"type": "num", "value": "7"},
+      "task_id": {"type": "num", "value": "7"},
+      "spent_date": {"type": "str", "value": "spent_date é&1"},
+      "hours": {"type": "num", "value": "7"},
+      "notes": {"type": "str", "value": "notes é&1"}
+    },
+    "method": "PATCH",
+    "path": "/v2/time_entries/7",
+    "query": [],
+    "body": {"project_id": 7, "task_id": 7, "spent_date": "spent_date é&1", "hours": 7, "notes": "notes é&1"}
+  },
+  {
+    "operation": "time.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/v2/time_entries/7",
+    "query": []
+  },
+  {
+    "operation": "time.restart",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "PATCH",
+    "path": "/v2/time_entries/7/restart",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "time.stop",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "PATCH",
+    "path": "/v2/time_entries/7/stop",
+    "query": [],
+    "body": {}
+  },
+  {
+    "operation": "time.list",
+    "fields": {
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"},
+      "user_id": {"type": "num", "value": "7"},
+      "client_id": {"type": "num", "value": "7"},
+      "project_id": {"type": "num", "value": "7"},
+      "is_running": {"type": "bool", "value": "true"},
+      "is_billed": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/v2/time_entries",
+    "query": [
+      ["from", "from é&1"],
+      ["to", "to é&1"],
+      ["user_id", "7"],
+      ["client_id", "7"],
+      ["project_id", "7"],
+      ["is_running", "true"],
+      ["is_billed", "true"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "project.list",
+    "fields": {"is_active": {"type": "bool", "value": "true"}, "client_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/v2/projects",
+    "query": [["is_active", "true"], ["client_id", "7"], ["per_page", "1"]]
+  },
+  {
+    "operation": "project.create",
+    "fields": {
+      "client_id": {"type": "num", "value": "7"},
+      "name": {"type": "str", "value": "name é&1"},
+      "is_billable": {"type": "bool", "value": "true"},
+      "bill_by": {"type": "str", "value": "Project"},
+      "budget_by": {"type": "str", "value": "project"},
+      "budget": {"type": "num", "value": "7"},
+      "notes": {"type": "str", "value": "notes é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/projects",
+    "query": [],
+    "body": {
+      "client_id": 7,
+      "name": "name é&1",
+      "is_billable": true,
+      "bill_by": "Project",
+      "budget_by": "project",
+      "budget": 7,
+      "notes": "notes é&1"
+    }
+  },
+  {
+    "operation": "client.list",
+    "fields": {"is_active": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v2/clients",
+    "query": [["is_active", "true"], ["per_page", "1"]]
+  },
+  {
+    "operation": "client.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "address": {"type": "str", "value": "address é&1"},
+      "currency": {"type": "str", "value": "currency é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/clients",
+    "query": [],
+    "body": {"name": "name é&1", "address": "address é&1", "currency": "currency é&1"}
+  },
+  {
+    "operation": "task.list",
+    "fields": {"is_active": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/v2/tasks",
+    "query": [["is_active", "true"], ["per_page", "1"]]
+  },
+  {
+    "operation": "invoice.list",
+    "fields": {
+      "client_id": {"type": "num", "value": "7"},
+      "state": {"type": "str", "value": "draft"},
+      "from": {"type": "str", "value": "from é&1"},
+      "to": {"type": "str", "value": "to é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/invoices",
+    "query": [["client_id", "7"], ["state", "draft"], ["from", "from é&1"], ["to", "to é&1"], ["per_page", "1"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/v2/users/me", "query": []}
+]

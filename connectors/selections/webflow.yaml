@@ -1,0 +1,68 @@
+id: webflow
+name: Webflow
+info: |-
+  Works with the CMS items, the forms and the orders of a Webflow site.
+
+  Make an API token in the settings of the site, with the permissions `Sites`, `CMS`, `Forms`, `Pages` and `Ecommerce` that you need.
+spec: {url: "https://raw.githubusercontent.com/webflow/openapi-spec/f6db607359a412dd6aa6cd304674731d7f2dbe10/openapi/v2.yml", license: MIT}
+hosts: [api.webflow.com]
+baseUrl: https://api.webflow.com/v2
+color: "#a9c8f5"
+icon: parser-html.svg
+logins:
+  - {type: bearer, label: API token}
+errors: {message: message}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100}
+operations:
+  - item.list: GET /collections/{collection_id}/items
+    name: List the items of a collection
+    fields: {collection_id: &c {label: Collection id, name: collection}, name: Name, slug: Slug, sortBy: Sort by, sortOrder: Direction}
+    list: items
+  - item.get: GET /collections/{collection_id}/items/{item_id}
+    name: Get an item
+    fields: {collection_id: *c, item_id: {label: Item id, name: item}}
+  - item.create: POST /collections/{collection_id}/items
+    name: Create an item
+    info: The item is not on the site before you publish it.
+    fields: {collection_id: *c, fieldData: 'Values* ({"name":"Hello","slug":"hello"})', isDraft: Draft, isArchived: Archived}
+  - item.create_live: POST /collections/{collection_id}/items/live
+    name: Create an item on the site
+    fields: {collection_id: *c, fieldData: 'Values* ({"name":"Hello","slug":"hello"})', isDraft: Draft, isArchived: Archived}
+  - item.update: PATCH /collections/{collection_id}/items/{item_id}
+    name: Update an item
+    fields: {collection_id: *c, item_id: {label: Item id, name: item}, fieldData: 'Values ({"name":"Hello"})', isDraft: Draft, isArchived: Archived}
+  - item.publish: POST /collections/{collection_id}/items/publish
+    name: Publish items
+    fields: {collection_id: *c, itemIds: 'Item ids* (["643fd856d66b6528195ee2ca"])'}
+  - item.delete: DELETE /collections/{collection_id}/items/{item_id}
+    name: Delete an item
+    fields: {collection_id: *c, item_id: {label: Item id, name: item}}
+  - collection.list: GET /sites/{site_id}/collections
+    name: List the collections
+    fields: {site_id: &s {label: Site id, name: site}}
+    result: collections
+  - collection.get: GET /collections/{collection_id}
+    name: Get a collection with its fields
+    fields: {collection_id: *c}
+  - site.list: GET /sites
+    name: List the sites
+    result: sites
+  - site.publish: POST /sites/{site_id}/publish
+    name: Publish a site
+    fields: {site_id: *s, publishToWebflowSubdomain: On the Webflow subdomain, customDomains: 'Ids of the domains (["660c6449dd97ebc7346ac629"])'}
+  - page.list: GET /sites/{site_id}/pages
+    name: List the pages
+    fields: {site_id: *s}
+    list: pages
+  - form.list: GET /sites/{site_id}/forms
+    name: List the forms
+    fields: {site_id: *s}
+    list: forms
+  - submission.list: GET /forms/{form_id}/submissions
+    name: List the answers of a form
+    fields: {form_id: {label: Form id, name: form}}
+    list: formSubmissions
+  - order.list: GET /sites/{site_id}/orders
+    name: List the orders
+    fields: {site_id: *s, status: State}
+    list: orders

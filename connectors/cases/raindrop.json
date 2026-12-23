@@ -1,0 +1,103 @@
+[
+  {
+    "operation": "bookmark.create",
+    "fields": {
+      "link": {"type": "str", "value": "link é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "excerpt": {"type": "str", "value": "excerpt é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "collection": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "important": {"type": "bool", "value": "true"},
+      "pleaseParse": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/rest/v1/raindrop",
+    "query": [],
+    "body": {
+      "link": "link é&1",
+      "title": "title é&1",
+      "excerpt": "excerpt é&1",
+      "note": "note é&1",
+      "tags": {"a": ["é", 1]},
+      "collection": {"a": ["é", 1]},
+      "important": true,
+      "pleaseParse": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "bookmark.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/v1/raindrop/7",
+    "query": []
+  },
+  {
+    "operation": "bookmark.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "excerpt": {"type": "str", "value": "excerpt é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "collection": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "important": {"type": "bool", "value": "true"},
+      "link": {"type": "str", "value": "link é&1"}
+    },
+    "method": "PUT",
+    "path": "/rest/v1/raindrop/7",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "excerpt": "excerpt é&1",
+      "note": "note é&1",
+      "tags": {"a": ["é", 1]},
+      "collection": {"a": ["é", 1]},
+      "important": true,
+      "link": "link é&1"
+    }
+  },
+  {
+    "operation": "bookmark.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/rest/v1/raindrop/7",
+    "query": []
+  },
+  {
+    "operation": "bookmark.list",
+    "fields": {
+      "collection": {"type": "num", "value": "7"},
+      "search": {"type": "str", "value": "search é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "nested": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/rest/v1/raindrops/7",
+    "query": [["search", "search é&1"], ["sort", "sort é&1"], ["nested", "true"], ["perpage", "1"], ["page", "0"]]
+  },
+  {"operation": "collection.list", "fields": {}, "method": "GET", "path": "/rest/v1/collections", "query": []},
+  {"operation": "collection.nested", "fields": {}, "method": "GET", "path": "/rest/v1/collections/childrens", "query": []},
+  {
+    "operation": "collection.create",
+    "fields": {"title": {"type": "str", "value": "title é&1"}, "public": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/rest/v1/collection",
+    "query": [],
+    "body": {"title": "title é&1", "public": true}
+  },
+  {
+    "operation": "collection.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/rest/v1/collection/7",
+    "query": []
+  },
+  {
+    "operation": "tag.list",
+    "fields": {"collection": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/rest/v1/tags/7",
+    "query": []
+  }
+]

@@ -1,0 +1,72 @@
+id: clockify
+name: Clockify
+info: |-
+  Works with the time entries and the projects of Clockify.
+
+  Select the region of your workspace. The API key is in the profile settings. "Get my account" gives the ids of the user and of the workspace.
+spec:
+  url: https://api.clockify.me/api/v3/api-docs
+  license: "Clockify terms, https://clockify.me/terms"
+source:
+  - {url: "https://docs.clockify.me/", license: "Clockify terms, https://clockify.me/terms"}
+settings:
+  - {name: host, label: Host, options: [api.clockify.me, euc1.clockify.me, use2.clockify.me, euw2.clockify.me, apse2.clockify.me], default: api.clockify.me}
+hosts: ["{host}"]
+baseUrl: https://{host}/api/v1
+color: "#a9c8f5"
+icon: timer.svg
+logins:
+  - {type: header, label: API key, values: {X-Api-Key: "{token}"}}
+errors: {message: message}
+pagination: {next: {page: {param: page, start: 1}}, sizeParam: page-size, maxSize: 50}
+operations:
+  - entry.create: POST /v1/workspaces/{workspaceId}/time-entries
+    name: Add a time entry
+    info: Without an end, the timer starts.
+    fields: {workspaceId: &w {label: Workspace id, name: workspace}, start: "Start (2026-01-31T14:00:00Z)", end: "End (2026-01-31T15:00:00Z)", description: Text, projectId: Project id, taskId: Task id, tagIds: 'Tag ids (["64c777ddd3fcab07cfbb210c"])', billable: Billable}
+  - entry.get: GET /v1/workspaces/{workspaceId}/time-entries/{id}
+    name: Get a time entry
+    fields: {workspaceId: *w, id: Entry id}
+  - entry.update: PUT /v1/workspaces/{workspaceId}/time-entries/{id}
+    name: Replace a time entry
+    info: A value that you do not give is removed from the entry.
+    fields: {workspaceId: *w, id: Entry id, start: "Start (2026-01-31T14:00:00Z)", end: "End (2026-01-31T15:00:00Z)", description: Text, projectId: Project id, taskId: Task id, tagIds: 'Tag ids (["64c777ddd3fcab07cfbb210c"])', billable: Billable}
+  - entry.delete: DELETE /v1/workspaces/{workspaceId}/time-entries/{id}
+    name: Delete a time entry
+    fields: {workspaceId: *w, id: Entry id}
+  - entry.list: GET /v1/workspaces/{workspaceId}/user/{userId}/time-entries
+    name: List the time entries of a user
+    fields: {workspaceId: *w, userId: {label: User id, name: user}, start: "From (2026-01-01T00:00:00Z)", end: "To (2026-02-01T00:00:00Z)", project: Project id, description: Search text}
+    list: true
+  - timer.stop: PATCH /v1/workspaces/{workspaceId}/user/{userId}/time-entries
+    name: Stop the timer of a user
+    fields: {workspaceId: *w, userId: {label: User id, name: user}, end: "End (2026-01-31T15:00:00Z)"}
+  - project.list: GET /v1/workspaces/{workspaceId}/projects
+    name: List the projects
+    fields: {workspaceId: *w, name: Name, archived: Archived projects}
+    list: true
+  - project.create: POST /v1/workspaces/{workspaceId}/projects
+    name: Create a project
+    fields: {workspaceId: *w, name: Name, clientId: Client id, color: "Color (#03A9F4)", billable: Billable, isPublic: Public, note: Text}
+  - task.create: POST /v1/workspaces/{workspaceId}/projects/{projectId}/tasks
+    name: Create a task
+    fields: {workspaceId: *w, projectId: {label: Project id, name: project}, name: Name, assigneeIds: 'User ids (["5a0ab5acb07987125438b60f"])', estimate: Estimate (PT1H30M)}
+  - task.list: GET /v1/workspaces/{workspaceId}/projects/{projectId}/tasks
+    name: List the tasks of a project
+    fields: {workspaceId: *w, projectId: {label: Project id, name: project}, name: Name, is-active: Open tasks}
+    list: true
+  - client.list: GET /v1/workspaces/{workspaceId}/clients
+    name: List the clients
+    fields: {workspaceId: *w, name: Name}
+    list: true
+  - client.create: POST /v1/workspaces/{workspaceId}/clients
+    name: Create a client
+    fields: {workspaceId: *w, name: Name*, email: Email, note: Text}
+  - tag.list: GET /v1/workspaces/{workspaceId}/tags
+    name: List the tags
+    fields: {workspaceId: *w, name: Name}
+    list: true
+  - user.me: GET /v1/user
+    name: Get my account
+  - workspace.list: GET /v1/workspaces
+    name: List the workspaces

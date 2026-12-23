@@ -1,0 +1,189 @@
+[
+  {
+    "operation": "post.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "status": {"type": "str", "value": "publish"},
+      "excerpt": {"type": "str", "value": "excerpt é&1"},
+      "categories": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "featured_media": {"type": "num", "value": "7"},
+      "date": {"type": "str", "value": "date é&1"},
+      "slug": {"type": "str", "value": "slug é&1"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/posts",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "content": "content é&1",
+      "status": "publish",
+      "excerpt": "excerpt é&1",
+      "categories": {"a": ["é", 1]},
+      "tags": {"a": ["é", 1]},
+      "featured_media": 7,
+      "date": "date é&1",
+      "slug": "slug é&1"
+    }
+  },
+  {"operation": "post.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/wp-json/wp/v2/posts/7", "query": []},
+  {
+    "operation": "post.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "status": {"type": "str", "value": "publish"},
+      "excerpt": {"type": "str", "value": "excerpt é&1"},
+      "categories": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "featured_media": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/posts/7",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "content": "content é&1",
+      "status": "publish",
+      "excerpt": "excerpt é&1",
+      "categories": {"a": ["é", 1]},
+      "tags": {"a": ["é", 1]},
+      "featured_media": 7
+    }
+  },
+  {
+    "operation": "post.delete",
+    "fields": {"id": {"type": "num", "value": "7"}, "force": {"type": "bool", "value": "true"}},
+    "method": "DELETE",
+    "path": "/wp-json/wp/v2/posts/7",
+    "query": [["force", "true"]]
+  },
+  {
+    "operation": "post.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "after": {"type": "str", "value": "after é&1"},
+      "categories": {"type": "str", "value": "categories é&1"},
+      "order": {"type": "str", "value": "asc"},
+      "orderby": {"type": "str", "value": "orderby é&1"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wp/v2/posts",
+    "query": [
+      ["search", "search é&1"],
+      ["status", "status é&1"],
+      ["after", "after é&1"],
+      ["categories", "categories é&1"],
+      ["order", "asc"],
+      ["orderby", "orderby é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "page.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "status": {"type": "str", "value": "publish"},
+      "parent": {"type": "num", "value": "7"},
+      "slug": {"type": "str", "value": "slug é&1"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/pages",
+    "query": [],
+    "body": {"title": "title é&1", "content": "content é&1", "status": "publish", "parent": 7, "slug": "slug é&1"}
+  },
+  {
+    "operation": "page.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "title": {"type": "str", "value": "title é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "status": {"type": "str", "value": "publish"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/pages/7",
+    "query": [],
+    "body": {"title": "title é&1", "content": "content é&1", "status": "publish"}
+  },
+  {
+    "operation": "page.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "status": {"type": "str", "value": "status é&1"},
+      "order": {"type": "str", "value": "asc"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wp/v2/pages",
+    "query": [["search", "search é&1"], ["status", "status é&1"], ["order", "asc"], ["per_page", "1"]]
+  },
+  {
+    "operation": "comment.create",
+    "fields": {"post": {"type": "num", "value": "7"}, "content": {"type": "str", "value": "content é&1"}, "parent": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/wp-json/wp/v2/comments",
+    "query": [],
+    "body": {"post": 7, "content": "content é&1", "parent": 7}
+  },
+  {
+    "operation": "comment.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "status é&1"},
+      "content": {"type": "str", "value": "content é&1"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/comments/7",
+    "query": [],
+    "body": {"status": "status é&1", "content": "content é&1"}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {
+      "post": {"type": "num", "value": "7"},
+      "status": {"type": "str", "value": "status é&1"},
+      "search": {"type": "str", "value": "search é&1"}
+    },
+    "method": "GET",
+    "path": "/wp-json/wp/v2/comments",
+    "query": [["post", "7"], ["status", "status é&1"], ["search", "search é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "media.upload",
+    "fields": {
+      "file": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "alt_text": {"type": "str", "value": "alt_text é&1"}
+    },
+    "method": "POST",
+    "path": "/wp-json/wp/v2/media",
+    "query": [],
+    "parts": [["file", "filename 1", "file é"], ["title", null, "title é&1"], ["alt_text", null, "alt_text é&1"]]
+  },
+  {
+    "operation": "media.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}, "media_type": {"type": "str", "value": "media_type é&1"}},
+    "method": "GET",
+    "path": "/wp-json/wp/v2/media",
+    "query": [["search", "search é&1"], ["media_type", "media_type é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "category.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/wp-json/wp/v2/categories",
+    "query": [["search", "search é&1"], ["per_page", "1"]]
+  },
+  {
+    "operation": "tag.list",
+    "fields": {"search": {"type": "str", "value": "search é&1"}},
+    "method": "GET",
+    "path": "/wp-json/wp/v2/tags",
+    "query": [["search", "search é&1"], ["per_page", "1"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/wp-json/wp/v2/users/me", "query": []}
+]

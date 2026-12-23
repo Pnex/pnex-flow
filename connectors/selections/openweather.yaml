@@ -1,0 +1,47 @@
+id: openweather
+name: OpenWeather
+info: |-
+  Gives the weather, the forecast, the air pollution and the position of a place.
+
+  These Operations are in the free plan. A new API key works after some minutes. "Find a place" gives the latitude and the longitude.
+source:
+  - {url: "https://openweathermap.org/current", license: &l "OpenWeather terms, https://openweathermap.org/terms"}
+  - {url: "https://openweathermap.org/forecast5", license: *l}
+  - {url: "https://openweathermap.org/api/air-pollution", license: *l}
+  - {url: "https://openweathermap.org/api/geocoding-api", license: *l}
+hosts: [api.openweathermap.org]
+baseUrl: https://api.openweathermap.org
+color: "#f7cf9d"
+icon: light.svg
+logins:
+  - {type: query, label: API key, values: {appid: "{token}"}}
+errors: {message: message}
+operations:
+  - weather.get: GET /data/2.5/weather
+    name: Get the weather
+    fields: &w {lat: Latitude* <number> (48.85), lon: Longitude* <number> (2.35), units: {label: Units, options: [standard, metric, imperial], default: metric}, lang: Language (en)}
+  - forecast.get: GET /data/2.5/forecast
+    name: Get the forecast of 5 days
+    fields: {<<: *w, cnt: Number of times <number>}
+    result: list
+  - air.get: GET /data/2.5/air_pollution
+    name: Get the air pollution
+    fields: &a {lat: Latitude* <number> (48.85), lon: Longitude* <number> (2.35)}
+    result: list
+  - air.forecast: GET /data/2.5/air_pollution/forecast
+    name: Get the forecast of the air pollution
+    fields: *a
+    result: list
+  - air.history: GET /data/2.5/air_pollution/history
+    name: Get the air pollution of the past
+    fields: {<<: *a, start: From* <number> (Unix time), end: To* <number> (Unix time)}
+    result: list
+  - place.find: GET /geo/1.0/direct
+    name: Find a place
+    fields: {q: "Name* (Paris,FR)", limit: Number of places <number> (5)}
+  - place.zip: GET /geo/1.0/zip
+    name: Find a place by postal code
+    fields: {zip: "Postal code* (75001,FR)"}
+  - place.name: GET /geo/1.0/reverse
+    name: Get the name of a position
+    fields: {<<: *a, limit: Number of places <number> (5)}

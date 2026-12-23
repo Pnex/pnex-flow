@@ -1,0 +1,28 @@
+id: nextcloud-files
+name: Nextcloud Files
+info: |-
+  Sends, gets and deletes the files of Nextcloud with WebDAV.
+
+  Make an app password in the security settings. The user is the name in the WebDAV address of the settings of Files. To make a folder or to list it, WebDAV has its own methods, which are not here.
+source:
+  - {url: "https://docs.nextcloud.com/server/latest/developer_manual/client_apis/WebDAV/basic.html", license: "Nextcloud documentation (CC BY 3.0), https://github.com/nextcloud/documentation"}
+settings:
+  - {name: server, label: Address of the server, placeholder: "https://cloud.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/remote.php/dav/files"
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: basic, label: User name and app password, userLabel: User name}
+operations:
+  - file.upload: PUT /{user_id}/{path}
+    name: Upload a file
+    info: The folder must exist. A file with this name is replaced.
+    fields: {user_id: &u User (ann), path: &p {label: Path, name: path, placeholder: Documents/a.pdf, slashes: true}, file: File* <file> @content}
+  - file.download: GET /{user_id}/{path}
+    name: Download a file
+    response: binary
+    fields: {user_id: *u, path: *p}
+  - file.delete: DELETE /{user_id}/{path}
+    name: Delete a file or a folder
+    fields: {user_id: *u, path: *p}

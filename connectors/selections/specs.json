@@ -131,6 +131,14 @@
    "version": "2.0"
   }
  ],
+ "clockify": [
+  {
+   "date": "2026-12-23",
+   "sha256": "3d24b28c805fd280bc422ce6b6728e3d5d8ba460c553f0358c1f4dcd82346e9b",
+   "url": "https://api.clockify.me/api/v3/api-docs",
+   "version": "v1"
+  }
+ ],
  "close": [
   {
    "date": "2026-12-23",
@@ -903,6 +911,14 @@
    "sha256": "96647027c52d73dd03907052e65f025cce7007ac9230eaa228235e80942c98ed",
    "url": "https://raw.githubusercontent.com/webex/webex-openapi-specs/2fbab35852b52840422e0024b709208b0afc9036/public-spec/webex-messaging.json",
    "version": "1.0.0"
+  }
+ ],
+ "webflow": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a765cfec420d5f9c3dc4fe5af81396594a27547a591ba6c25ac1248e64a967f7",
+   "url": "https://raw.githubusercontent.com/webflow/openapi-spec/f6db607359a412dd6aa6cd304674731d7f2dbe10/openapi/v2.yml",
+   "version": "2.0.0"
   }
  ],
  "whatsapp": [

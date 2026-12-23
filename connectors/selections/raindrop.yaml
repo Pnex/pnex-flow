@@ -1,0 +1,57 @@
+id: raindrop
+name: Raindrop.io
+info: |-
+  Works with the bookmarks and the collections of Raindrop.io.
+
+  Make an app in the integration settings and copy its test token. The collection `0` has all the bookmarks, `-1` has the unsorted ones and `-99` is the trash.
+source:
+  - {url: "https://developer.raindrop.io/v1/raindrops/single", license: &l "Raindrop.io API terms, https://developer.raindrop.io/terms"}
+  - {url: "https://developer.raindrop.io/v1/raindrops/multiple", license: *l}
+  - {url: "https://developer.raindrop.io/v1/collections/methods", license: *l}
+  - {url: "https://developer.raindrop.io/v1/tags", license: *l}
+hosts: [api.raindrop.io]
+baseUrl: https://api.raindrop.io/rest/v1
+color: "#a9c8f5"
+icon: link-out.svg
+logins:
+  - {type: bearer, label: Test token}
+errors: {flag: result, message: errorMessage}
+operations:
+  - bookmark.create: POST /raindrop
+    name: Create a bookmark
+    fields: {link: Address*, title: Title, excerpt: Description, note: Note, tags: 'Tags <json> (["work"])', collection: 'Collection <json> ({"$id":123})', important: Favorite <boolean>, pleaseParse: 'Read the page <json> ({})'}
+    result: item
+  - bookmark.get: GET /raindrop/{id}
+    name: Get a bookmark
+    fields: {id: Bookmark id <number>}
+    result: item
+  - bookmark.update: PUT /raindrop/{id}
+    name: Update a bookmark
+    fields: {id: Bookmark id <number>, title: Title, excerpt: Description, note: Note, tags: 'Tags <json> (["work"])', collection: 'Collection <json> ({"$id":123})', important: Favorite <boolean>, link: Address}
+    result: item
+  - bookmark.delete: DELETE /raindrop/{id}
+    name: Delete a bookmark
+    info: The bookmark goes to the trash. A bookmark of the trash is lost.
+    fields: {id: Bookmark id <number>}
+  - bookmark.list: GET /raindrops/{collection}
+    name: List or search the bookmarks
+    fields: {collection: {label: Collection id, type: number, default: 0}, search: "Search text (#work)", sort: Sort by (-created), nested: With the nested collections <boolean>}
+    list: items
+    pagination: {next: {page: {param: page, start: 0}}, sizeParam: perpage, maxSize: 50}
+  - collection.list: GET /collections
+    name: List the main collections
+    result: items
+  - collection.nested: GET /collections/childrens
+    name: List the nested collections
+    result: items
+  - collection.create: POST /collection
+    name: Create a collection
+    fields: {title: Name, public: Public <boolean>}
+    result: item
+  - collection.delete: DELETE /collection/{id}
+    name: Delete a collection
+    fields: {id: Collection id <number>}
+  - tag.list: GET /tags/{collection}
+    name: List the tags of a collection
+    fields: {collection: {label: Collection id, type: number, default: 0}}
+    result: items

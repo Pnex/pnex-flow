@@ -1,0 +1,63 @@
+id: readwise
+name: Readwise
+info: |-
+  Works with the highlights of Readwise and the documents of Readwise Reader.
+
+  Get the token at readwise.io/access_token.
+source:
+  - {url: "https://readwise.io/api_deets", license: &l "Readwise terms, https://readwise.io/terms-of-service"}
+  - {url: "https://readwise.io/reader_api", license: *l}
+hosts: [readwise.io]
+baseUrl: https://readwise.io/api
+color: "#f7e39d"
+icon: comment.svg
+logins:
+  - {type: header, label: Access token, values: {Authorization: "Token {token}"}}
+errors: {message: detail}
+operations:
+  - highlight.create: POST /v2/highlights/
+    name: Create highlights
+    fields: {highlights: 'Highlights* <json> ([{"text":"Call me Ishmael","title":"Moby Dick","author":"Herman Melville"}])'}
+  - highlight.get: GET /v2/highlights/{id}/
+    name: Get a highlight
+    fields: {id: Highlight id <number>}
+  - highlight.update: PATCH /v2/highlights/{id}/
+    name: Update a highlight
+    fields: {id: Highlight id <number>, text: Text, note: Note, color: {label: Color, options: [yellow, blue, pink, orange, green, purple]}}
+  - highlight.delete: DELETE /v2/highlights/{id}/
+    name: Delete a highlight
+    fields: {id: Highlight id <number>}
+  - highlight.list: GET /v2/highlights/
+    name: List the highlights
+    fields: {book_id: Book id <number>, updated__gt: "Changed after (2026-01-31T14:00:00Z)"}
+    list: results
+    pagination: &p {next: {url: next}, sizeParam: page_size, maxSize: 1000}
+  - highlight.export: GET /v2/export/
+    name: List the books with their highlights
+    fields: {updatedAfter: "Changed after (2026-01-31T14:00:00Z)", ids: "Book ids (12,13)"}
+    list: results
+    pagination: {next: {cursor: {param: pageCursor, path: nextPageCursor}}}
+  - highlight.tag: POST /v2/highlights/{id}/tags/
+    name: Add a tag to a highlight
+    fields: {id: Highlight id <number>, name: Tag*}
+  - book.list: GET /v2/books/
+    name: List the books
+    fields: {category: {label: Category, options: [books, articles, tweets, supplementals, podcasts]}}
+    list: results
+    pagination: *p
+  - review.get: GET /v2/review/
+    name: Get the review of the day
+  - document.save: POST /v3/save/
+    name: Save a document in Reader
+    fields: {url: Address*, title: Title, author: Author, summary: Summary, html: Content (HTML), tags: 'Tags <json> (["work"])', location: {label: Location, options: [new, later, archive, feed]}, notes: Note}
+  - document.list: GET /v3/list/
+    name: List the documents of Reader
+    fields: {location: {label: Location, options: [new, later, shortlist, archive, feed]}, category: Category (article), updatedAfter: "Changed after (2026-01-31T14:00:00Z)", tag: Tag, id: Document id}
+    list: results
+    pagination: {next: {cursor: {param: pageCursor, path: nextPageCursor}}, sizeParam: limit, maxSize: 100}
+  - document.update: PATCH /v3/update/{id}/
+    name: Update a document of Reader
+    fields: {id: Document id, title: Title, author: Author, summary: Summary, location: {label: Location, options: [new, later, archive, feed]}, notes: Note}
+  - document.delete: DELETE /v3/delete/{id}/
+    name: Delete a document of Reader
+    fields: {id: Document id}

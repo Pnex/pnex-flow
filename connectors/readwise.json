@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "id": "readwise",
+  "name": "Readwise",
+  "info": "Works with the highlights of Readwise and the documents of Readwise Reader.\n\nGet the token at readwise.io/access_token.",
+  "source": [
+    {"url": "https://readwise.io/api_deets", "license": "Readwise terms, https://readwise.io/terms-of-service"},
+    {"url": "https://readwise.io/reader_api", "license": "Readwise terms, https://readwise.io/terms-of-service"}
+  ],
+  "hosts": ["readwise.io"],
+  "baseUrl": "https://readwise.io/api",
+  "color": "#f7e39d",
+  "icon": "comment.svg",
+  "logins": [{"type": "header", "label": "Access token", "values": {"Authorization": "Token {token}"}}],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "highlight.create",
+      "name": "Create highlights",
+      "method": "POST",
+      "path": "/v2/highlights/",
+      "fields": [
+        {
+          "name": "highlights",
+          "label": "Highlights",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"text\":\"Call me Ishmael\",\"title\":\"Moby Dick\",\"author\":\"Herman Melville\"}]"
+        }
+      ]
+    },
+    {
+      "id": "highlight.get",
+      "name": "Get a highlight",
+      "method": "GET",
+      "path": "/v2/highlights/{id}/",
+      "fields": [{"name": "id", "label": "Highlight id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "highlight.update",
+      "name": "Update a highlight",
+      "method": "PATCH",
+      "path": "/v2/highlights/{id}/",
+      "fields": [
+        {"name": "id", "label": "Highlight id", "in": "path", "type": "number", "required": true},
+        {"name": "text", "label": "Text", "in": "body"},
+        {"name": "note", "label": "Note", "in": "body"},
+        {"name": "color", "label": "Color", "in": "body", "options": ["yellow", "blue", "pink", "orange", "green", "purple"]}
+      ]
+    },
+    {
+      "id": "highlight.delete",
+      "name": "Delete a highlight",
+      "method": "DELETE",
+      "path": "/v2/highlights/{id}/",
+      "fields": [{"name": "id", "label": "Highlight id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "highlight.list",
+      "name": "List the highlights",
+      "method": "GET",
+      "path": "/v2/highlights/",
+      "fields": [
+        {"name": "book_id", "label": "Book id", "in": "query", "type": "number"},
+        {"name": "updated__gt", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T14:00:00Z"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 1000}
+    },
+    {
+      "id": "highlight.export",
+      "name": "List the books with their highlights",
+      "method": "GET",
+      "path": "/v2/export/",
+      "fields": [
+        {"name": "updatedAfter", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "ids", "label": "Book ids", "in": "query", "placeholder": "12,13"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "pageCursor", "path": "nextPageCursor"}}}
+    },
+    {
+      "id": "highlight.tag",
+      "name": "Add a tag to a highlight",
+      "method": "POST",
+      "path": "/v2/highlights/{id}/tags/",
+      "fields": [
+        {"name": "id", "label": "Highlight id", "in": "path", "type": "number", "required": true},
+        {"name": "name", "label": "Tag", "in": "body", "required": true}
+      ]
+    },
+    {
+      "id": "book.list",
+      "name": "List the books",
+      "method": "GET",
+      "path": "/v2/books/",
+      "fields": [{"name": "category", "label": "Category", "in": "query", "options": ["books", "articles", "tweets", "supplementals", "podcasts"]}],
+      "result": "results",
+      "pagination": {"next": {"url": "next"}, "sizeParam": "page_size", "maxSize": 1000}
+    },
+    {"id": "review.get", "name": "Get the review of the day", "method": "GET", "path": "/v2/review/", "fields": []},
+    {
+      "id": "document.save",
+      "name": "Save a document in Reader",
+      "method": "POST",
+      "path": "/v3/save/",
+      "fields": [
+        {"name": "url", "label": "Address", "in": "body", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "author", "label": "Author", "in": "body"},
+        {"name": "summary", "label": "Summary", "in": "body"},
+        {"name": "html", "label": "Content", "in": "body", "placeholder": "HTML"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"work\"]"},
+        {"name": "location", "label": "Location", "in": "body", "options": ["new", "later", "archive", "feed"]},
+        {"name": "notes", "label": "Note", "in": "body"}
+      ]
+    },
+    {
+      "id": "document.list",
+      "name": "List the documents of Reader",
+      "method": "GET",
+      "path": "/v3/list/",
+      "fields": [
+        {"name": "location", "label": "Location", "in": "query", "options": ["new", "later", "shortlist", "archive", "feed"]},
+        {"name": "category", "label": "Category", "in": "query", "placeholder": "article"},
+        {"name": "updatedAfter", "label": "Changed after", "in": "query", "placeholder": "2026-01-31T14:00:00Z"},
+        {"name": "tag", "label": "Tag", "in": "query"},
+        {"name": "id", "label": "Document id", "in": "query"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"cursor": {"param": "pageCursor", "path": "nextPageCursor"}}, "sizeParam": "limit", "maxSize": 100}
+    },
+    {
+      "id": "document.update",
+      "name": "Update a document of Reader",
+      "method": "PATCH",
+      "path": "/v3/update/{id}/",
+      "fields": [
+        {"name": "id", "label": "Document id", "in": "path", "required": true},
+        {"name": "title", "label": "Title", "in": "body"},
+        {"name": "author", "label": "Author", "in": "body"},
+        {"name": "summary", "label": "Summary", "in": "body"},
+        {"name": "location", "label": "Location", "in": "body", "options": ["new", "later", "archive", "feed"]},
+        {"name": "notes", "label": "Note", "in": "body"}
+      ]
+    },
+    {
+      "id": "document.delete",
+      "name": "Delete a document of Reader",
+      "method": "DELETE",
+      "path": "/v3/delete/{id}/",
+      "fields": [{"name": "id", "label": "Document id", "in": "path", "required": true}]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "id": "openweather",
+  "name": "OpenWeather",
+  "info": "Gives the weather, the forecast, the air pollution and the position of a place.\n\nThese Operations are in the free plan. A new API key works after some minutes. \"Find a place\" gives the latitude and the longitude.",
+  "source": [
+    {"url": "https://openweathermap.org/current", "license": "OpenWeather terms, https://openweathermap.org/terms"},
+    {"url": "https://openweathermap.org/forecast5", "license": "OpenWeather terms, https://openweathermap.org/terms"},
+    {"url": "https://openweathermap.org/api/air-pollution", "license": "OpenWeather terms, https://openweathermap.org/terms"},
+    {"url": "https://openweathermap.org/api/geocoding-api", "license": "OpenWeather terms, https://openweathermap.org/terms"}
+  ],
+  "hosts": ["api.openweathermap.org"],
+  "baseUrl": "https://api.openweathermap.org",
+  "color": "#f7cf9d",
+  "icon": "light.svg",
+  "logins": [{"type": "query", "label": "API key", "values": {"appid": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "weather.get",
+      "name": "Get the weather",
+      "method": "GET",
+      "path": "/data/2.5/weather",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"},
+        {"name": "units", "label": "Units", "in": "query", "options": ["standard", "metric", "imperial"], "default": "metric"},
+        {"name": "lang", "label": "Language", "in": "query", "placeholder": "en"}
+      ]
+    },
+    {
+      "id": "forecast.get",
+      "name": "Get the forecast of 5 days",
+      "method": "GET",
+      "path": "/data/2.5/forecast",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"},
+        {"name": "units", "label": "Units", "in": "query", "options": ["standard", "metric", "imperial"], "default": "metric"},
+        {"name": "lang", "label": "Language", "in": "query", "placeholder": "en"},
+        {"name": "cnt", "label": "Number of times", "in": "query", "type": "number"}
+      ],
+      "result": "list"
+    },
+    {
+      "id": "air.get",
+      "name": "Get the air pollution",
+      "method": "GET",
+      "path": "/data/2.5/air_pollution",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"}
+      ],
+      "result": "list"
+    },
+    {
+      "id": "air.forecast",
+      "name": "Get the forecast of the air pollution",
+      "method": "GET",
+      "path": "/data/2.5/air_pollution/forecast",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"}
+      ],
+      "result": "list"
+    },
+    {
+      "id": "air.history",
+      "name": "Get the air pollution of the past",
+      "method": "GET",
+      "path": "/data/2.5/air_pollution/history",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"},
+        {"name": "start", "label": "From", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"},
+        {"name": "end", "label": "To", "in": "query", "type": "number", "required": true, "placeholder": "Unix time"}
+      ],
+      "result": "list"
+    },
+    {
+      "id": "place.find",
+      "name": "Find a place",
+      "method": "GET",
+      "path": "/geo/1.0/direct",
+      "fields": [
+        {"name": "q", "label": "Name", "in": "query", "required": true, "placeholder": "Paris,FR"},
+        {"name": "limit", "label": "Number of places", "in": "query", "type": "number", "placeholder": "5"}
+      ]
+    },
+    {
+      "id": "place.zip",
+      "name": "Find a place by postal code",
+      "method": "GET",
+      "path": "/geo/1.0/zip",
+      "fields": [{"name": "zip", "label": "Postal code", "in": "query", "required": true, "placeholder": "75001,FR"}]
+    },
+    {
+      "id": "place.name",
+      "name": "Get the name of a position",
+      "method": "GET",
+      "path": "/geo/1.0/reverse",
+      "fields": [
+        {"name": "lat", "label": "Latitude", "in": "query", "type": "number", "required": true, "placeholder": "48.85"},
+        {"name": "lon", "label": "Longitude", "in": "query", "type": "number", "required": true, "placeholder": "2.35"},
+        {"name": "limit", "label": "Number of places", "in": "query", "type": "number", "placeholder": "5"}
+      ]
+    }
+  ]
+}

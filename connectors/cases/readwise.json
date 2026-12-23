@@ -1,0 +1,135 @@
+[
+  {
+    "operation": "highlight.create",
+    "fields": {"highlights": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/v2/highlights/",
+    "query": [],
+    "body": {"highlights": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "highlight.get",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/highlights/7/",
+    "query": []
+  },
+  {
+    "operation": "highlight.update",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "text": {"type": "str", "value": "text é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "color": {"type": "str", "value": "yellow"}
+    },
+    "method": "PATCH",
+    "path": "/api/v2/highlights/7/",
+    "query": [],
+    "body": {"text": "text é&1", "note": "note é&1", "color": "yellow"}
+  },
+  {
+    "operation": "highlight.delete",
+    "fields": {"id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/v2/highlights/7/",
+    "query": []
+  },
+  {
+    "operation": "highlight.list",
+    "fields": {"book_id": {"type": "num", "value": "7"}, "updated__gt": {"type": "str", "value": "updated__gt é&1"}},
+    "method": "GET",
+    "path": "/api/v2/highlights/",
+    "query": [["book_id", "7"], ["updated__gt", "updated__gt é&1"], ["page_size", "1"]]
+  },
+  {
+    "operation": "highlight.export",
+    "fields": {"updatedAfter": {"type": "str", "value": "updatedAfter é&1"}, "ids": {"type": "str", "value": "ids é&1"}},
+    "method": "GET",
+    "path": "/api/v2/export/",
+    "query": [["updatedAfter", "updatedAfter é&1"], ["ids", "ids é&1"]]
+  },
+  {
+    "operation": "highlight.tag",
+    "fields": {"id": {"type": "num", "value": "7"}, "name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/api/v2/highlights/7/tags/",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {
+    "operation": "book.list",
+    "fields": {"category": {"type": "str", "value": "books"}},
+    "method": "GET",
+    "path": "/api/v2/books/",
+    "query": [["category", "books"], ["page_size", "1"]]
+  },
+  {"operation": "review.get", "fields": {}, "method": "GET", "path": "/api/v2/review/", "query": []},
+  {
+    "operation": "document.save",
+    "fields": {
+      "url": {"type": "str", "value": "url é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "author": {"type": "str", "value": "author é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "html": {"type": "str", "value": "html é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "location": {"type": "str", "value": "new"},
+      "notes": {"type": "str", "value": "notes é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v3/save/",
+    "query": [],
+    "body": {
+      "url": "url é&1",
+      "title": "title é&1",
+      "author": "author é&1",
+      "summary": "summary é&1",
+      "html": "html é&1",
+      "tags": {"a": ["é", 1]},
+      "location": "new",
+      "notes": "notes é&1"
+    }
+  },
+  {
+    "operation": "document.list",
+    "fields": {
+      "location": {"type": "str", "value": "new"},
+      "category": {"type": "str", "value": "category é&1"},
+      "updatedAfter": {"type": "str", "value": "updatedAfter é&1"},
+      "tag": {"type": "str", "value": "tag é&1"},
+      "id": {"type": "str", "value": "id é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v3/list/",
+    "query": [
+      ["location", "new"],
+      ["category", "category é&1"],
+      ["updatedAfter", "updatedAfter é&1"],
+      ["tag", "tag é&1"],
+      ["id", "id é&1"],
+      ["limit", "1"]
+    ]
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "id": {"type": "str", "value": "id é&1"},
+      "title": {"type": "str", "value": "title é&1"},
+      "author": {"type": "str", "value": "author é&1"},
+      "summary": {"type": "str", "value": "summary é&1"},
+      "location": {"type": "str", "value": "new"},
+      "notes": {"type": "str", "value": "notes é&1"}
+    },
+    "method": "PATCH",
+    "path": "/api/v3/update/id%20%C3%A9%261/",
+    "query": [],
+    "body": {"title": "title é&1", "author": "author é&1", "summary": "summary é&1", "location": "new", "notes": "notes é&1"}
+  },
+  {
+    "operation": "document.delete",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "DELETE",
+    "path": "/api/v3/delete/id%20%C3%A9%261/",
+    "query": []
+  }
+]
