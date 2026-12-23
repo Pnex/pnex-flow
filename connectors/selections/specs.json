@@ -1,4 +1,108 @@
 {
+ "activecampaign": [
+  {
+   "date": "2026-12-23",
+   "sha256": "289f151ed61d55b45b47db5afdf669cd3546d7a86041b04e5d9e3f50f1e8c7fe",
+   "url": "https://developers.activecampaign.com/reference/create-a-new-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "5327235209413ba79431d315dfc1b3fb6742eb7410c9c7f4f1c09abf6908cf53",
+   "url": "https://developers.activecampaign.com/reference/sync-a-contacts-data",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "65d2da5b866b543c715e0669622ff367510f4a5f1c82739e238cad0be9238dbb",
+   "url": "https://developers.activecampaign.com/reference/get-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "199ea1d66fa2fae7930ea5cc44ecef8741fb24e1d70d80a36e079420ae9866e3",
+   "url": "https://developers.activecampaign.com/reference/update-a-contact-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "cbae51b2617d436fa1e057ccfc4e1f2c46b5e26823f03d48f4f4b6cc13b8db98",
+   "url": "https://developers.activecampaign.com/reference/delete-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f6877fc11dcf5bf2fd7a71de23dd3b78e961b43d96178496709572c5b1a09109",
+   "url": "https://developers.activecampaign.com/reference/list-all-contacts",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "89857a94ee270d685c1242341c2ae068ff65b5dd0a64fd1641c9626539e4f89c",
+   "url": "https://developers.activecampaign.com/reference/update-list-status-for-contact",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "f670bea63bfc0f070eec92c8e29bd202707cee6c45698b0b2e6e5a1866d7c6cb",
+   "url": "https://developers.activecampaign.com/reference/create-contact-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2f06b5d23dbfdd11b24239474a85ecbeaae8b40ad4758fa2bbad26f6ce8ccd33",
+   "url": "https://developers.activecampaign.com/reference/remove-a-contacts-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6949de5b8071682d2e974c0b0478724c7594b5b73d17a7f198260306d3e59081",
+   "url": "https://developers.activecampaign.com/reference/create-a-contact-note",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "a569b0260abb012f867dc5cbe3634b88db3d6f9674fa5d90bffbe1beea9a3110",
+   "url": "https://developers.activecampaign.com/reference/retrieve-all-lists",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "6e3077b50bdbda8b59312c35a4bfb0282118369845f752aecdd36319c25baeac",
+   "url": "https://developers.activecampaign.com/reference/create-a-new-tag",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "2d3f419c4f1bf3ea07c382a8b0b206a2e20ba59faafe1d9ada59ca0d5275a18a",
+   "url": "https://developers.activecampaign.com/reference/retrieve-all-tags",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "624b0a5b42c0ff79f2ffce18eda0fe0227a4583c2393dd1727049af872ffba2e",
+   "url": "https://developers.activecampaign.com/reference/create-a-deal-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "7ac8bb8dfdd371daf8024ecd1d06984ea5b675785eae4a1eb17e3f05a3b07835",
+   "url": "https://developers.activecampaign.com/reference/update-a-deal-new",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "539110a51bb6d05c3a6a12a3e8809e280b44e26236afa6960d23105f2a6eaa97",
+   "url": "https://developers.activecampaign.com/reference/retrieve-a-deal",
+   "version": "3"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "a06e9287b553617d7d8c3cd6225387cda01cb8d94e18c6651722344e5e1a481c",
+   "url": "https://developers.activecampaign.com/reference/list-all-deals",
+   "version": "3"
+  }
+ ],
  "adguard-home": [
   {
    "date": "2026-12-23",

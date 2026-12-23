@@ -19,10 +19,11 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-171 services, 1856 Operations.
+175 services, 1921 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
+| ActiveCampaign | `activecampaign` | key | `contact.create`, `contact.sync`, `contact.get`, `contact.update`, `contact.delete`, `contact.list`, `contact.subscribe`, `contact.tag`, `contact.untag`, `contact.note`, `list.list`, `tag.create`, `tag.list`, `deal.create`, `deal.update`, `deal.get`, `deal.list` | - | specification, 2026-12-23 |
 | AdGuard Home | `adguard-home` | user and password | `server.status`, `protection.set`, `statistics.get`, `log.list`, `filter.list`, `filter.add`, `filter.remove`, `filter.refresh`, `filter.check`, `rewrite.list`, `rewrite.add`, `rewrite.delete`, `client.list` | - | specification, 2026-12-23 |
 | Adyen | `adyen` | key | `link.create`, `link.get`, `link.expire`, `payment.capture`, `payment.refund`, `payment.cancel`, `payment.reverse`, `method.list` | - | specification, 2026-12-23 |
 | Airtable | `airtable` | token | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `attachment.add`, `base.list`, `base.schema` | - | specification, 2026-12-23 |
@@ -56,6 +57,8 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Cloudflare | `cloudflare` | token | `zone.list`, `record.list`, `record.create`, `record.update`, `record.delete`, `cache.purge`, `kv.get`, `kv.put`, `kv.delete` | - | specification, 2026-12-23 |
 | Coda | `coda` | token | `row.list`, `row.get`, `row.upsert`, `row.update`, `row.delete`, `table.list`, `column.list`, `doc.list`, `doc.create`, `page.create`, `change.get` | - | specification, 2026-12-23 |
 | Confluence | `confluence` | user and password | `page.create`, `page.get`, `page.update`, `page.delete`, `page.list`, `space.list`, `space.pages`, `comment.create`, `comment.list` | - | specification, 2026-12-23 |
+| Copper | `copper` | key | `person.create`, `person.get`, `person.find`, `person.update`, `person.delete`, `person.list`, `lead.create`, `lead.get`, `lead.convert`, `lead.list`, `company.create`, `company.list`, `opportunity.create`, `opportunity.update`, `opportunity.list`, `task.create`, `activity.create` | - | documentation |
+| Crisp | `crisp` | user and password | `conversation.create`, `conversation.get`, `conversation.list`, `conversation.state`, `conversation.update`, `conversation.assign`, `message.send`, `message.note`, `message.list`, `person.create`, `person.get`, `person.update`, `person.delete`, `person.list`, `person.data`, `person.event` | - | documentation |
 | Customer.io | `customer-io` | token | `email.send`, `sms.send`, `push.send`, `broadcast.trigger`, `person.find`, `person.search`, `person.get`, `person.segments`, `person.messages`, `segment.list`, `segment.people`, `segment.count`, `campaign.list` | - | specification, 2026-12-23 |
 | Customer.io Track | `customer-io-track` | user and password | `person.put`, `person.delete`, `person.suppress`, `person.unsuppress`, `person.merge`, `event.track`, `event.anonymous`, `device.put`, `segment.add`, `segment.remove` | - | specification, 2026-12-23 |
 | Datadog | `datadog` | key | `event.create`, `event.list`, `monitor.list`, `monitor.get`, `monitor.create`, `monitor.delete`, `metric.query`, `host.list`, `host.mute`, `host.unmute` | - | specification, 2026-12-23 |
@@ -69,6 +72,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Figma | `figma` | key | `file.get`, `file.nodes`, `image.render`, `version.list`, `comment.list`, `comment.create`, `user.me` | - | specification, 2026-12-23 |
 | Fly.io | `fly-io` | token | `app.create`, `app.get`, `app.delete`, `app.list`, `machine.create`, `machine.get`, `machine.list`, `machine.start`, `machine.stop`, `machine.restart`, `machine.wait`, `machine.exec`, `machine.delete`, `volume.list`, `secret.set` | - | specification, 2026-12-23 |
 | Freshdesk | `freshdesk` | user and password | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.reply`, `ticket.note`, `ticket.list`, `ticket.search`, `contact.create`, `contact.list` | - | documentation |
+| Freshservice | `freshservice` | user and password | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.delete`, `ticket.list`, `ticket.search`, `ticket.reply`, `ticket.note`, `ticket.conversations`, `requester.create`, `requester.get`, `requester.update`, `requester.list`, `agent.list`, `asset.list` | - | documentation |
 | Front | `front` | token | `conversation.list`, `conversation.search`, `conversation.get`, `conversation.update`, `conversation.messages`, `conversation.reply`, `conversation.tag`, `comment.create`, `comment.list`, `message.send`, `contact.list`, `contact.get`, `contact.create`, `contact.update`, `tag.list`, `channel.list`, `inbox.list`, `teammate.list` | - | specification, 2026-12-23 |
 | Ghost | `ghost` | key | `post.create`, `post.get`, `post.get_slug`, `post.update`, `post.send`, `post.delete`, `post.list`, `page.create`, `page.list`, `member.create`, `member.update`, `member.list`, `image.upload`, `newsletter.list`, `tier.list` | - | documentation |
 | Gitea | `gitea` | key | `issue.create`, `issue.get`, `issue.update`, `issue.list`, `comment.create`, `comment.list`, `pull.create`, `pull.list`, `repo.get`, `repo.list`, `file.get`, `file.put`, `release.create`, `release.list` | `repository.event` | specification, 2026-12-23 |

@@ -1,0 +1,85 @@
+id: copper
+name: Copper
+info: |-
+  Works with the people, the leads, the companies, the opportunities and the tasks of Copper.
+
+  Make the API key in "Settings > Integrations > API Keys". The email is the one of the person who made the key.
+source:
+  - {url: "https://developer.copper.com/introduction/authentication.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/introduction/pagination.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/people/overview.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/leads/overview.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/opportunities/overview.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/companies/overview.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/tasks/create-a-new-task.html", license: "Copper Terms, https://www.copper.com/terms"}
+  - {url: "https://developer.copper.com/activities/create-a-new-activity.html", license: "Copper Terms, https://www.copper.com/terms"}
+hosts: [api.copper.com]
+baseUrl: https://api.copper.com/developer_api/v1
+headers: {X-PW-Application: developer_api}
+color: "#f7cf9d"
+icon: user.svg
+logins:
+  - {type: header, label: API key, userLabel: Email of its owner, values: {X-PW-AccessToken: "{token}", X-PW-UserEmail: "{user}"}}
+errors: {message: message}
+pagination: {next: {page: {param: page_number, start: 1}}, sizeParam: page_size, maxSize: 200}
+operations:
+  - person.create: POST /people
+    name: Create a person
+    fields: {name: Name*, emails: 'Emails <json> ([{"email":"ann@example.com","category":"work"}])', phone_numbers: 'Phones <json> ([{"number":"+33612345678","category":"mobile"}])', address: 'Address <json> ({"city":"Paris","country":"France"})'}
+  - person.get: GET /people/{id}
+    name: Get a person
+    fields: {id: &p {label: Person id, name: person}}
+  - person.find: POST /people/fetch_by_email
+    name: Find a person with an email
+    fields: {email: Email*}
+  - person.update: PUT /people/{id}
+    name: Update a person
+    info: The values that you do not give do not change.
+    fields: {id: *p, name: Name, emails: Emails <json>, phone_numbers: Phones <json>, address: Address <json>}
+  - person.delete: DELETE /people/{id}
+    name: Delete a person
+    fields: {id: *p}
+  - person.list: POST /people/search
+    name: List the people
+    fields: {name: Name, emails: 'Emails <json> (["ann@example.com"])', phone_number: Phone, city: City, country: Country (FR), tags: 'Tags <json> (["vip"])', sort_by: Sort by (first_name), sort_direction: &o {label: Order, options: [asc, desc]}}
+    list: true
+  - lead.create: POST /leads
+    name: Create a lead
+    fields: {name: Name*, email: 'Email <json> ({"email":"ann@example.com","category":"work"})', phone_numbers: 'Phones <json> ([{"number":"+33612345678","category":"mobile"}])', address: Address <json>, customer_source_id: Source id <number>, custom_fields: 'Your own fields <json> ([{"custom_field_definition_id":100764,"value":"A"}])'}
+  - lead.get: GET /leads/{id}
+    name: Get a lead
+    fields: {id: &l {label: Lead id, name: lead}}
+  - lead.convert: POST /leads/{id}/convert
+    name: Convert a lead
+    info: Copper removes the lead and creates a person. It can also create an opportunity.
+    fields: {id: *l, details.person: 'Person <json> ({"name":"Ann Doe"})', details.company: 'Company <json> ({"name":"Example"})', details.opportunity: 'Opportunity <json> ({"name":"Order","monetary_value":1000})'}
+  - lead.list: POST /leads/search
+    name: List the leads
+    fields: {name: Name, emails: Email, phone_number: Phone, city: City, tags: 'Tags <json> (["vip"])', sort_by: Sort by (name), sort_direction: *o}
+    list: true
+  - company.create: POST /companies
+    name: Create a company
+    fields: {name: Name*, email_domain: Email domain (example.com), details: Description, address: 'Address <json> ({"city":"Paris"})', phone_numbers: Phones <json>, primary_contact_id: Person id <number>}
+  - company.list: POST /companies/search
+    name: List the companies
+    fields: {name: Name, email_domains: Email domain, city: City, country: Country (FR), tags: Tags <json>, sort_by: Sort by (date_modified), sort_direction: *o}
+    list: true
+  - opportunity.create: POST /opportunities
+    name: Create an opportunity
+    fields: {name: Name*, primary_contact_id: Person id <number>, customer_source_id: Source id <number>}
+  - opportunity.update: PUT /opportunities/{id}
+    name: Update an opportunity
+    info: The values that you do not give do not change.
+    fields: {id: {label: Opportunity id, name: opportunity}, name: Name, details: Description}
+  - opportunity.list: POST /opportunities/search
+    name: List the opportunities
+    info: "The status ids are 0 (open), 1 (won), 2 (lost) and 3 (abandoned)."
+    fields: {name: Name, status_ids: 'Status ids <json> ([0])', pipeline_ids: Pipeline ids <json>, company_ids: Company ids <json>, sort_by: Sort by (name), sort_direction: *o}
+    list: true
+  - task.create: POST /tasks
+    name: Create a task
+    fields: {name: Name*, details: Description, due_date: Unix time of the due date <number>, assignee_id: User id <number>, related_resource: 'Related item <json> ({"type":"person","id":144296})', priority: Priority (None)}
+  - activity.create: POST /activities
+    name: Add a note
+    body: {type: {category: user, id: 0}}
+    fields: {parent: 'Item* <json> ({"type":"person","id":27140359})', details: Text*}

@@ -1,0 +1,81 @@
+id: crisp
+name: Crisp
+info: |-
+  Works with the conversations and the people of a Crisp workspace.
+
+  Make a website token in the Crisp dashboard and give its identifier and its key. The website id is in the settings of the workspace.
+source:
+  - {url: "https://docs.crisp.chat/references/rest-api/v1/", license: "Crisp Terms, https://crisp.chat/en/terms/"}
+  - {url: "https://docs.crisp.chat/guides/rest-api/authentication/website-token/", license: "Crisp Terms, https://crisp.chat/en/terms/"}
+settings:
+  - {name: website, label: Website id, placeholder: 8c842203-7ed8-4e29-a608-7cf78a7d2fcc}
+hosts: [api.crisp.chat]
+baseUrl: https://api.crisp.chat/v1/website/{website}
+headers: {X-Crisp-Tier: website}
+color: "#a9c8f5"
+icon: comment.svg
+logins:
+  - {type: basic, label: Token key, userLabel: Token identifier, user: "{user}", password: "{token}"}
+errors: {message: reason}
+operations:
+  - conversation.create: POST /conversation
+    name: Create a conversation
+    info: The inbox shows the conversation after the first message of a user.
+    result: data
+  - conversation.get: GET /conversation/{session_id}
+    name: Get a conversation
+    fields: {session_id: &s {label: Conversation id, name: conversation}}
+    result: data
+  - conversation.list: GET /conversations/{page_number}
+    name: List the conversations
+    fields: {page_number: &n Page* <number> (1), per_page: Items for each page <number> (20), search_query: Text to find, search_type: {label: Search in, options: [text, segment, filter]}, filter_date_start: "Changed after (2026-01-01T00:00:00Z)"}
+    result: data
+  - conversation.state: PATCH /conversation/{session_id}/state
+    name: Change the state of a conversation
+    fields: {session_id: *s, state: {label: State, required: true, options: [pending, unresolved, resolved]}}
+  - conversation.update: PATCH /conversation/{session_id}/meta
+    name: Update the visitor of a conversation
+    fields: {session_id: *s, nickname: Name, email: Email, phone: Phone, subject: Subject, segments: 'Segments <json> (["sales"])', data: 'Your own data <json> ({"plan":"pro"})'}
+  - conversation.assign: PATCH /conversation/{session_id}/routing
+    name: Assign a conversation
+    fields: {session_id: *s, assigned.user_id: Operator id*, silent: Do not notify <boolean>}
+  - message.send: POST /conversation/{session_id}/message
+    name: Send a message
+    body: {type: text}
+    fields: {session_id: *s, content: Text*, from: &f {label: Sender, required: true, options: [operator, user]}, origin: &g Channel* (chat)}
+    result: data
+  - message.note: POST /conversation/{session_id}/message
+    name: Add a private note
+    body: {type: note, from: operator}
+    fields: {session_id: *s, content: Text*, origin: *g}
+    result: data
+  - message.list: GET /conversation/{session_id}/messages
+    name: List the messages of a conversation
+    info: Crisp gives the last messages. For older messages, give the time of the oldest one.
+    fields: {session_id: *s, timestamp_before: Before this timestamp, timestamp_after: After this timestamp}
+    result: data
+  - person.create: POST /people/profile
+    name: Create a person
+    fields: {email: Email*, person.nickname: Name*, person.phone: Phone, person.address: Address, person.description: Description, person.website: Website}
+    result: data
+  - person.get: GET /people/profile/{people_id}
+    name: Get a person
+    fields: {people_id: &p {label: Person id or email, name: person}}
+    result: data
+  - person.update: PATCH /people/profile/{people_id}
+    name: Update a person
+    fields: {people_id: *p, email: Email, person.nickname: Name, person.phone: Phone, person.address: Address, person.description: Description, person.website: Website}
+  - person.delete: DELETE /people/profile/{people_id}
+    name: Delete a person
+    fields: {people_id: *p}
+  - person.list: GET /people/profiles/{page_number}
+    name: List the people
+    fields: {page_number: *n, per_page: Items for each page <number> (20), search_text: Text to find, sort_field: Sort by (nickname), sort_order: {label: Order, options: [ascending, descending]}}
+    result: data
+  - person.data: PATCH /people/data/{people_id}
+    name: Save data for a person
+    info: Crisp merges the new data with the data that it has.
+    fields: {people_id: *p, data: 'Data* <json> ({"plan":"pro"})'}
+  - person.event: POST /people/events/{people_id}
+    name: Add an event for a person
+    fields: {people_id: *p, text: Text*, data: Data <json>, color: {label: Colour, options: [red, orange, yellow, green, blue, purple, pink, brown, grey, black]}}

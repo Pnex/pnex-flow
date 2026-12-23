@@ -1,0 +1,273 @@
+[
+  {
+    "operation": "person.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone_numbers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/people",
+    "query": [],
+    "body": {"name": "name é&1", "emails": {"a": ["é", 1]}, "phone_numbers": {"a": ["é", 1]}, "address": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "person.get",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "GET",
+    "path": "/developer_api/v1/people/person%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.find",
+    "fields": {"email": {"type": "str", "value": "email é&1"}},
+    "method": "POST",
+    "path": "/developer_api/v1/people/fetch_by_email",
+    "query": [],
+    "body": {"email": "email é&1"}
+  },
+  {
+    "operation": "person.update",
+    "fields": {
+      "person": {"type": "str", "value": "person é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone_numbers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/developer_api/v1/people/person%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "emails": {"a": ["é", 1]}, "phone_numbers": {"a": ["é", 1]}, "address": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "person.delete",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "DELETE",
+    "path": "/developer_api/v1/people/person%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "city": {"type": "str", "value": "city é&1"},
+      "country": {"type": "str", "value": "country é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "sort_direction": {"type": "str", "value": "asc"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/people/search",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "emails": {"a": ["é", 1]},
+      "phone_number": "phone_number é&1",
+      "city": "city é&1",
+      "country": "country é&1",
+      "tags": {"a": ["é", 1]},
+      "sort_by": "sort_by é&1",
+      "sort_direction": "asc",
+      "page_size": 1,
+      "page_number": 1
+    }
+  },
+  {
+    "operation": "lead.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone_numbers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "customer_source_id": {"type": "num", "value": "7"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/leads",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "email": {"a": ["é", 1]},
+      "phone_numbers": {"a": ["é", 1]},
+      "address": {"a": ["é", 1]},
+      "customer_source_id": 7,
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "lead.get",
+    "fields": {"lead": {"type": "str", "value": "lead é&1"}},
+    "method": "GET",
+    "path": "/developer_api/v1/leads/lead%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "lead.convert",
+    "fields": {
+      "lead": {"type": "str", "value": "lead é&1"},
+      "details_person": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "details_company": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "details_opportunity": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/leads/lead%20%C3%A9%261/convert",
+    "query": [],
+    "body": {"details": {"person": {"a": ["é", 1]}, "company": {"a": ["é", 1]}, "opportunity": {"a": ["é", 1]}}}
+  },
+  {
+    "operation": "lead.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "emails": {"type": "str", "value": "emails é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "city": {"type": "str", "value": "city é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "sort_direction": {"type": "str", "value": "asc"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/leads/search",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "emails": "emails é&1",
+      "phone_number": "phone_number é&1",
+      "city": "city é&1",
+      "tags": {"a": ["é", 1]},
+      "sort_by": "sort_by é&1",
+      "sort_direction": "asc",
+      "page_size": 1,
+      "page_number": 1
+    }
+  },
+  {
+    "operation": "company.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email_domain": {"type": "str", "value": "email_domain é&1"},
+      "details": {"type": "str", "value": "details é&1"},
+      "address": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "phone_numbers": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "primary_contact_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/companies",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "email_domain": "email_domain é&1",
+      "details": "details é&1",
+      "address": {"a": ["é", 1]},
+      "phone_numbers": {"a": ["é", 1]},
+      "primary_contact_id": 7
+    }
+  },
+  {
+    "operation": "company.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "email_domains": {"type": "str", "value": "email_domains é&1"},
+      "city": {"type": "str", "value": "city é&1"},
+      "country": {"type": "str", "value": "country é&1"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "sort_direction": {"type": "str", "value": "asc"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/companies/search",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "email_domains": "email_domains é&1",
+      "city": "city é&1",
+      "country": "country é&1",
+      "tags": {"a": ["é", 1]},
+      "sort_by": "sort_by é&1",
+      "sort_direction": "asc",
+      "page_size": 1,
+      "page_number": 1
+    }
+  },
+  {
+    "operation": "opportunity.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "primary_contact_id": {"type": "num", "value": "7"},
+      "customer_source_id": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/opportunities",
+    "query": [],
+    "body": {"name": "name é&1", "primary_contact_id": 7, "customer_source_id": 7}
+  },
+  {
+    "operation": "opportunity.update",
+    "fields": {
+      "opportunity": {"type": "str", "value": "opportunity é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "details": {"type": "str", "value": "details é&1"}
+    },
+    "method": "PUT",
+    "path": "/developer_api/v1/opportunities/opportunity%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "details": "details é&1"}
+  },
+  {
+    "operation": "opportunity.list",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "status_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "pipeline_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "company_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "sort_by": {"type": "str", "value": "sort_by é&1"},
+      "sort_direction": {"type": "str", "value": "asc"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/opportunities/search",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "status_ids": {"a": ["é", 1]},
+      "pipeline_ids": {"a": ["é", 1]},
+      "company_ids": {"a": ["é", 1]},
+      "sort_by": "sort_by é&1",
+      "sort_direction": "asc",
+      "page_size": 1,
+      "page_number": 1
+    }
+  },
+  {
+    "operation": "task.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "details": {"type": "str", "value": "details é&1"},
+      "due_date": {"type": "num", "value": "7"},
+      "assignee_id": {"type": "num", "value": "7"},
+      "related_resource": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "priority": {"type": "str", "value": "priority é&1"}
+    },
+    "method": "POST",
+    "path": "/developer_api/v1/tasks",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "details": "details é&1",
+      "due_date": 7,
+      "assignee_id": 7,
+      "related_resource": {"a": ["é", 1]},
+      "priority": "priority é&1"
+    }
+  },
+  {
+    "operation": "activity.create",
+    "fields": {"parent": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}, "details": {"type": "str", "value": "details é&1"}},
+    "method": "POST",
+    "path": "/developer_api/v1/activities",
+    "query": [],
+    "body": {"type": {"category": "user", "id": 0}, "parent": {"a": ["é", 1]}, "details": "details é&1"}
+  }
+]

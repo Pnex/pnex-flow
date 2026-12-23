@@ -1,0 +1,199 @@
+[
+  {"operation": "conversation.create", "fields": {}, "method": "POST", "path": "/v1/website/website/conversation", "query": [], "body": {}},
+  {
+    "operation": "conversation.get",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}},
+    "method": "GET",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "conversation.list",
+    "fields": {
+      "page_number": {"type": "num", "value": "7"},
+      "per_page": {"type": "num", "value": "7"},
+      "search_query": {"type": "str", "value": "search_query é&1"},
+      "search_type": {"type": "str", "value": "text"},
+      "filter_date_start": {"type": "str", "value": "filter_date_start é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/website/website/conversations/7",
+    "query": [["per_page", "7"], ["search_query", "search_query é&1"], ["search_type", "text"], ["filter_date_start", "filter_date_start é&1"]]
+  },
+  {
+    "operation": "conversation.state",
+    "fields": {"conversation": {"type": "str", "value": "conversation é&1"}, "state": {"type": "str", "value": "pending"}},
+    "method": "PATCH",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/state",
+    "query": [],
+    "body": {"state": "pending"}
+  },
+  {
+    "operation": "conversation.update",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "nickname": {"type": "str", "value": "nickname é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "segments": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/meta",
+    "query": [],
+    "body": {
+      "nickname": "nickname é&1",
+      "email": "email é&1",
+      "phone": "phone é&1",
+      "subject": "subject é&1",
+      "segments": {"a": ["é", 1]},
+      "data": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "conversation.assign",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "assigned_user_id": {"type": "str", "value": "assigned_user_id é&1"},
+      "silent": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/routing",
+    "query": [],
+    "body": {"assigned": {"user_id": "assigned_user_id é&1"}, "silent": true}
+  },
+  {
+    "operation": "message.send",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "from": {"type": "str", "value": "operator"},
+      "origin": {"type": "str", "value": "origin é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/message",
+    "query": [],
+    "body": {"type": "text", "content": "content é&1", "from": "operator", "origin": "origin é&1"}
+  },
+  {
+    "operation": "message.note",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "content": {"type": "str", "value": "content é&1"},
+      "origin": {"type": "str", "value": "origin é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/message",
+    "query": [],
+    "body": {"type": "note", "from": "operator", "content": "content é&1", "origin": "origin é&1"}
+  },
+  {
+    "operation": "message.list",
+    "fields": {
+      "conversation": {"type": "str", "value": "conversation é&1"},
+      "timestamp_before": {"type": "str", "value": "timestamp_before é&1"},
+      "timestamp_after": {"type": "str", "value": "timestamp_after é&1"}
+    },
+    "method": "GET",
+    "path": "/v1/website/website/conversation/conversation%20%C3%A9%261/messages",
+    "query": [["timestamp_before", "timestamp_before é&1"], ["timestamp_after", "timestamp_after é&1"]]
+  },
+  {
+    "operation": "person.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "person_nickname": {"type": "str", "value": "person_nickname é&1"},
+      "person_phone": {"type": "str", "value": "person_phone é&1"},
+      "person_address": {"type": "str", "value": "person_address é&1"},
+      "person_description": {"type": "str", "value": "person_description é&1"},
+      "person_website": {"type": "str", "value": "person_website é&1"}
+    },
+    "method": "POST",
+    "path": "/v1/website/website/people/profile",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "person": {
+        "nickname": "person_nickname é&1",
+        "phone": "person_phone é&1",
+        "address": "person_address é&1",
+        "description": "person_description é&1",
+        "website": "person_website é&1"
+      }
+    }
+  },
+  {
+    "operation": "person.get",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "GET",
+    "path": "/v1/website/website/people/profile/person%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.update",
+    "fields": {
+      "person": {"type": "str", "value": "person é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "person_nickname": {"type": "str", "value": "person_nickname é&1"},
+      "person_phone": {"type": "str", "value": "person_phone é&1"},
+      "person_address": {"type": "str", "value": "person_address é&1"},
+      "person_description": {"type": "str", "value": "person_description é&1"},
+      "person_website": {"type": "str", "value": "person_website é&1"}
+    },
+    "method": "PATCH",
+    "path": "/v1/website/website/people/profile/person%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "person": {
+        "nickname": "person_nickname é&1",
+        "phone": "person_phone é&1",
+        "address": "person_address é&1",
+        "description": "person_description é&1",
+        "website": "person_website é&1"
+      }
+    }
+  },
+  {
+    "operation": "person.delete",
+    "fields": {"person": {"type": "str", "value": "person é&1"}},
+    "method": "DELETE",
+    "path": "/v1/website/website/people/profile/person%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "person.list",
+    "fields": {
+      "page_number": {"type": "num", "value": "7"},
+      "per_page": {"type": "num", "value": "7"},
+      "search_text": {"type": "str", "value": "search_text é&1"},
+      "sort_field": {"type": "str", "value": "sort_field é&1"},
+      "sort_order": {"type": "str", "value": "ascending"}
+    },
+    "method": "GET",
+    "path": "/v1/website/website/people/profiles/7",
+    "query": [["per_page", "7"], ["search_text", "search_text é&1"], ["sort_field", "sort_field é&1"], ["sort_order", "ascending"]]
+  },
+  {
+    "operation": "person.data",
+    "fields": {"person": {"type": "str", "value": "person é&1"}, "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PATCH",
+    "path": "/v1/website/website/people/data/person%20%C3%A9%261",
+    "query": [],
+    "body": {"data": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "person.event",
+    "fields": {
+      "person": {"type": "str", "value": "person é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "data": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "color": {"type": "str", "value": "red"}
+    },
+    "method": "POST",
+    "path": "/v1/website/website/people/events/person%20%C3%A9%261",
+    "query": [],
+    "body": {"text": "text é&1", "data": {"a": ["é", 1]}, "color": "red"}
+  }
+]

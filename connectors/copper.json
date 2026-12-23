@@ -1,0 +1,304 @@
+{
+  "format": 1,
+  "id": "copper",
+  "name": "Copper",
+  "info": "Works with the people, the leads, the companies, the opportunities and the tasks of Copper.\n\nMake the API key in \"Settings > Integrations > API Keys\". The email is the one of the person who made the key.",
+  "source": [
+    {"url": "https://developer.copper.com/introduction/authentication.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/introduction/pagination.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/people/overview.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/leads/overview.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/opportunities/overview.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/companies/overview.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/tasks/create-a-new-task.html", "license": "Copper Terms, https://www.copper.com/terms"},
+    {"url": "https://developer.copper.com/activities/create-a-new-activity.html", "license": "Copper Terms, https://www.copper.com/terms"}
+  ],
+  "hosts": ["api.copper.com"],
+  "baseUrl": "https://api.copper.com/developer_api/v1",
+  "headers": {"X-PW-Application": "developer_api"},
+  "color": "#f7cf9d",
+  "icon": "user.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "API key",
+      "userLabel": "Email of its owner",
+      "values": {"X-PW-AccessToken": "{token}", "X-PW-UserEmail": "{user}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "person.create",
+      "name": "Create a person",
+      "method": "POST",
+      "path": "/people",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "emails",
+          "label": "Emails",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"email\":\"ann@example.com\",\"category\":\"work\"}]"
+        },
+        {
+          "name": "phone_numbers",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"number\":\"+33612345678\",\"category\":\"mobile\"}]"
+        },
+        {"name": "address", "label": "Address", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\",\"country\":\"France\"}"}
+      ]
+    },
+    {
+      "id": "person.get",
+      "name": "Get a person",
+      "method": "GET",
+      "path": "/people/{person}",
+      "fields": [{"name": "person", "label": "Person id", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.find",
+      "name": "Find a person with an email",
+      "method": "POST",
+      "path": "/people/fetch_by_email",
+      "fields": [{"name": "email", "label": "Email", "in": "body", "required": true}]
+    },
+    {
+      "id": "person.update",
+      "name": "Update a person",
+      "method": "PUT",
+      "path": "/people/{person}",
+      "info": "The values that you do not give do not change.",
+      "fields": [
+        {"name": "person", "label": "Person id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "emails", "label": "Emails", "in": "body", "type": "json"},
+        {"name": "phone_numbers", "label": "Phones", "in": "body", "type": "json"},
+        {"name": "address", "label": "Address", "in": "body", "type": "json"}
+      ]
+    },
+    {
+      "id": "person.delete",
+      "name": "Delete a person",
+      "method": "DELETE",
+      "path": "/people/{person}",
+      "fields": [{"name": "person", "label": "Person id", "in": "path", "required": true}]
+    },
+    {
+      "id": "person.list",
+      "name": "List the people",
+      "method": "POST",
+      "path": "/people/search",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "emails", "label": "Emails", "in": "body", "type": "json", "placeholder": "[\"ann@example.com\"]"},
+        {"name": "phone_number", "label": "Phone", "in": "body"},
+        {"name": "city", "label": "City", "in": "body"},
+        {"name": "country", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"vip\"]"},
+        {"name": "sort_by", "label": "Sort by", "in": "body", "placeholder": "first_name"},
+        {"name": "sort_direction", "label": "Order", "in": "body", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page_number", "start": 1}}, "sizeParam": "page_size", "maxSize": 200}
+    },
+    {
+      "id": "lead.create",
+      "name": "Create a lead",
+      "method": "POST",
+      "path": "/leads",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {
+          "name": "email",
+          "label": "Email",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"email\":\"ann@example.com\",\"category\":\"work\"}"
+        },
+        {
+          "name": "phone_numbers",
+          "label": "Phones",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"number\":\"+33612345678\",\"category\":\"mobile\"}]"
+        },
+        {"name": "address", "label": "Address", "in": "body", "type": "json"},
+        {"name": "customer_source_id", "label": "Source id", "in": "body", "type": "number"},
+        {
+          "name": "custom_fields",
+          "label": "Your own fields",
+          "in": "body",
+          "type": "json",
+          "placeholder": "[{\"custom_field_definition_id\":100764,\"value\":\"A\"}]"
+        }
+      ]
+    },
+    {
+      "id": "lead.get",
+      "name": "Get a lead",
+      "method": "GET",
+      "path": "/leads/{lead}",
+      "fields": [{"name": "lead", "label": "Lead id", "in": "path", "required": true}]
+    },
+    {
+      "id": "lead.convert",
+      "name": "Convert a lead",
+      "method": "POST",
+      "path": "/leads/{lead}/convert",
+      "info": "Copper removes the lead and creates a person. It can also create an opportunity.",
+      "fields": [
+        {"name": "lead", "label": "Lead id", "in": "path", "required": true},
+        {
+          "name": "details_person",
+          "label": "Person",
+          "in": "body",
+          "key": "details.person",
+          "type": "json",
+          "placeholder": "{\"name\":\"Ann Doe\"}"
+        },
+        {
+          "name": "details_company",
+          "label": "Company",
+          "in": "body",
+          "key": "details.company",
+          "type": "json",
+          "placeholder": "{\"name\":\"Example\"}"
+        },
+        {
+          "name": "details_opportunity",
+          "label": "Opportunity",
+          "in": "body",
+          "key": "details.opportunity",
+          "type": "json",
+          "placeholder": "{\"name\":\"Order\",\"monetary_value\":1000}"
+        }
+      ]
+    },
+    {
+      "id": "lead.list",
+      "name": "List the leads",
+      "method": "POST",
+      "path": "/leads/search",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "emails", "label": "Email", "in": "body"},
+        {"name": "phone_number", "label": "Phone", "in": "body"},
+        {"name": "city", "label": "City", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"vip\"]"},
+        {"name": "sort_by", "label": "Sort by", "in": "body", "placeholder": "name"},
+        {"name": "sort_direction", "label": "Order", "in": "body", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page_number", "start": 1}}, "sizeParam": "page_size", "maxSize": 200}
+    },
+    {
+      "id": "company.create",
+      "name": "Create a company",
+      "method": "POST",
+      "path": "/companies",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "email_domain", "label": "Email domain", "in": "body", "placeholder": "example.com"},
+        {"name": "details", "label": "Description", "in": "body"},
+        {"name": "address", "label": "Address", "in": "body", "type": "json", "placeholder": "{\"city\":\"Paris\"}"},
+        {"name": "phone_numbers", "label": "Phones", "in": "body", "type": "json"},
+        {"name": "primary_contact_id", "label": "Person id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "company.list",
+      "name": "List the companies",
+      "method": "POST",
+      "path": "/companies/search",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "email_domains", "label": "Email domain", "in": "body"},
+        {"name": "city", "label": "City", "in": "body"},
+        {"name": "country", "label": "Country", "in": "body", "placeholder": "FR"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json"},
+        {"name": "sort_by", "label": "Sort by", "in": "body", "placeholder": "date_modified"},
+        {"name": "sort_direction", "label": "Order", "in": "body", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page_number", "start": 1}}, "sizeParam": "page_size", "maxSize": 200}
+    },
+    {
+      "id": "opportunity.create",
+      "name": "Create an opportunity",
+      "method": "POST",
+      "path": "/opportunities",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "primary_contact_id", "label": "Person id", "in": "body", "type": "number"},
+        {"name": "customer_source_id", "label": "Source id", "in": "body", "type": "number"}
+      ]
+    },
+    {
+      "id": "opportunity.update",
+      "name": "Update an opportunity",
+      "method": "PUT",
+      "path": "/opportunities/{opportunity}",
+      "info": "The values that you do not give do not change.",
+      "fields": [
+        {"name": "opportunity", "label": "Opportunity id", "in": "path", "required": true},
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "details", "label": "Description", "in": "body"}
+      ]
+    },
+    {
+      "id": "opportunity.list",
+      "name": "List the opportunities",
+      "method": "POST",
+      "path": "/opportunities/search",
+      "info": "The status ids are 0 (open), 1 (won), 2 (lost) and 3 (abandoned).",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body"},
+        {"name": "status_ids", "label": "Status ids", "in": "body", "type": "json", "placeholder": "[0]"},
+        {"name": "pipeline_ids", "label": "Pipeline ids", "in": "body", "type": "json"},
+        {"name": "company_ids", "label": "Company ids", "in": "body", "type": "json"},
+        {"name": "sort_by", "label": "Sort by", "in": "body", "placeholder": "name"},
+        {"name": "sort_direction", "label": "Order", "in": "body", "options": ["asc", "desc"]}
+      ],
+      "pagination": {"next": {"page": {"param": "page_number", "start": 1}}, "sizeParam": "page_size", "maxSize": 200}
+    },
+    {
+      "id": "task.create",
+      "name": "Create a task",
+      "method": "POST",
+      "path": "/tasks",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "details", "label": "Description", "in": "body"},
+        {"name": "due_date", "label": "Unix time of the due date", "in": "body", "type": "number"},
+        {"name": "assignee_id", "label": "User id", "in": "body", "type": "number"},
+        {
+          "name": "related_resource",
+          "label": "Related item",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"type\":\"person\",\"id\":144296}"
+        },
+        {"name": "priority", "label": "Priority", "in": "body", "placeholder": "None"}
+      ]
+    },
+    {
+      "id": "activity.create",
+      "name": "Add a note",
+      "method": "POST",
+      "path": "/activities",
+      "fields": [
+        {
+          "name": "parent",
+          "label": "Item",
+          "in": "body",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"type\":\"person\",\"id\":27140359}"
+        },
+        {"name": "details", "label": "Text", "in": "body", "required": true}
+      ],
+      "body": {"type": {"category": "user", "id": 0}}
+    }
+  ]
+}

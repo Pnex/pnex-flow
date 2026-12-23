@@ -1,0 +1,83 @@
+id: freshservice
+name: Freshservice
+info: |-
+  Works with the tickets, the requesters, the agents and the assets of Freshservice.
+
+  The API key is in the profile settings of an agent. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).
+source:
+  - {url: "https://api.freshservice.com/", license: "Freshworks API Terms, https://www.freshworks.com/api-terms/"}
+settings:
+  - {name: domain, label: Name of the account, placeholder: my-company}
+hosts: ["{domain}.freshservice.com"]
+baseUrl: https://{domain}.freshservice.com/api/v2
+color: "#c8e6c0"
+icon: comment.svg
+logins:
+  - {type: basic, label: API key, user: "{token}", password: X}
+errors: {message: description}
+pagination: {next: {link: true}, sizeParam: per_page, maxSize: 100}
+operations:
+  - ticket.create: POST /tickets
+    name: Create a ticket
+    info: Give the email, the id or the phone of the requester. A phone needs the name too.
+    fields: {email: Email of the requester, requester_id: Requester id <number>, phone: Phone of the requester, name: Name of the requester, subject: Subject*, description: Text* (HTML), status: Status* <number> (2), priority: Priority* <number> (1), tags: 'Tags <json> (["laptop"])', custom_fields: 'Your own fields <json> ({"floor":"3"})'}
+    result: ticket
+  - ticket.get: GET /tickets/{id}
+    name: Get a ticket
+    fields: {id: &t {label: Ticket id, name: ticket}, include: "Also give (conversations,tags)"}
+    result: ticket
+  - ticket.update: PUT /tickets/{id}
+    name: Update a ticket
+    fields: {id: *t, status: Status <number> (4), priority: Priority <number> (3), custom_fields: 'Your own fields <json> ({"floor":"3"})'}
+    result: ticket
+  - ticket.delete: DELETE /tickets/{id}
+    name: Delete a ticket
+    fields: {id: *t}
+  - ticket.list: GET /tickets
+    name: List the tickets
+    info: Without a view, Freshservice does not give the deleted, spam and archived tickets.
+    fields: {updated_since: "Changed after (2026-01-01T00:00:00Z)", email: Email of the requester, requester_id: Requester id <number>, type: {label: Type, options: [Incident, Service Request]}, filter: {label: View, options: [new_and_my_open, watching, spam, deleted, archived]}, order_type: {label: Order, options: [asc, desc]}, workspace_id: Workspace id <number>, include: "Also give (requester,stats)"}
+    list: tickets
+  - ticket.search: GET /tickets/filter
+    name: Search tickets
+    info: The query is in double quotes.
+    fields: {query: 'Query* ("priority:3 AND status:2")', workspace_id: Workspace id <number>}
+    list: tickets
+    pagination: {next: {page: {param: page, start: 1}}, sizeParam: per_page, maxSize: 100}
+  - ticket.reply: POST /tickets/{id}/reply
+    name: Reply to a ticket
+    fields: {id: *t, body: Text* (HTML), from_email: Sender}
+    result: conversation
+  - ticket.note: POST /tickets/{id}/notes
+    name: Add a note to a ticket
+    info: Without a value in "Private", only the agents see the note.
+    fields: {id: *t, body: Text* (HTML), private: Private <boolean>, notify_emails: 'Agents to notify <json> (["bob@example.com"])'}
+    result: conversation
+  - ticket.conversations: GET /tickets/{id}/conversations
+    name: List the messages of a ticket
+    fields: {id: *t}
+    list: conversations
+  - requester.create: POST /requesters
+    name: Create a requester
+    fields: {first_name: First name*, last_name: Last name, primary_email: Email, job_title: Job, work_phone_number: Phone, mobile_phone_number: Mobile phone, department_ids: 'Department ids <json> ([554])', custom_fields: Your own fields <json>}
+    result: requester
+  - requester.get: GET /requesters/{id}
+    name: Get a requester
+    fields: {id: &r {label: Requester id, name: requester}}
+    result: requester
+  - requester.update: PUT /requesters/{id}
+    name: Update a requester
+    fields: {id: *r, first_name: First name, last_name: Last name, job_title: Job, work_phone_number: Phone, mobile_phone_number: Mobile phone, department_ids: Department ids <json>, custom_fields: Your own fields <json>}
+    result: requester
+  - requester.list: GET /requesters
+    name: List the requesters
+    fields: {email: Email, mobile_phone_number: Mobile phone, work_phone_number: Phone}
+    list: requesters
+  - agent.list: GET /agents
+    name: List the agents
+    list: agents
+  - asset.list: GET /assets
+    name: List the assets
+    info: Only for the accounts opened before 31 March 2026. The new accounts have another API for the assets.
+    fields: {include: Also give (type_fields)}
+    list: assets

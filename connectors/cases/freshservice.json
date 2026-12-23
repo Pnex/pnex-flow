@@ -1,0 +1,206 @@
+[
+  {
+    "operation": "ticket.create",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "requester_id": {"type": "num", "value": "7"},
+      "phone": {"type": "str", "value": "phone é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "subject": {"type": "str", "value": "subject é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "status": {"type": "num", "value": "7"},
+      "priority": {"type": "num", "value": "7"},
+      "tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/tickets",
+    "query": [],
+    "body": {
+      "email": "email é&1",
+      "requester_id": 7,
+      "phone": "phone é&1",
+      "name": "name é&1",
+      "subject": "subject é&1",
+      "description": "description é&1",
+      "status": 7,
+      "priority": 7,
+      "tags": {"a": ["é", 1]},
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "ticket.get",
+    "fields": {"ticket": {"type": "str", "value": "ticket é&1"}, "include": {"type": "str", "value": "include é&1"}},
+    "method": "GET",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261",
+    "query": [["include", "include é&1"]]
+  },
+  {
+    "operation": "ticket.update",
+    "fields": {
+      "ticket": {"type": "str", "value": "ticket é&1"},
+      "status": {"type": "num", "value": "7"},
+      "priority": {"type": "num", "value": "7"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261",
+    "query": [],
+    "body": {"status": 7, "priority": 7, "custom_fields": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "ticket.delete",
+    "fields": {"ticket": {"type": "str", "value": "ticket é&1"}},
+    "method": "DELETE",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "ticket.list",
+    "fields": {
+      "updated_since": {"type": "str", "value": "updated_since é&1"},
+      "email": {"type": "str", "value": "email é&1"},
+      "requester_id": {"type": "num", "value": "7"},
+      "type": {"type": "str", "value": "Incident"},
+      "filter": {"type": "str", "value": "new_and_my_open"},
+      "order_type": {"type": "str", "value": "asc"},
+      "workspace_id": {"type": "num", "value": "7"},
+      "include": {"type": "str", "value": "include é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/tickets",
+    "query": [
+      ["updated_since", "updated_since é&1"],
+      ["email", "email é&1"],
+      ["requester_id", "7"],
+      ["type", "Incident"],
+      ["filter", "new_and_my_open"],
+      ["order_type", "asc"],
+      ["workspace_id", "7"],
+      ["include", "include é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {
+    "operation": "ticket.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "workspace_id": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v2/tickets/filter",
+    "query": [["query", "query é&1"], ["workspace_id", "7"], ["per_page", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "ticket.reply",
+    "fields": {
+      "ticket": {"type": "str", "value": "ticket é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "from_email": {"type": "str", "value": "from_email é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261/reply",
+    "query": [],
+    "body": {"body": "body é&1", "from_email": "from_email é&1"}
+  },
+  {
+    "operation": "ticket.note",
+    "fields": {
+      "ticket": {"type": "str", "value": "ticket é&1"},
+      "body": {"type": "str", "value": "body é&1"},
+      "private": {"type": "bool", "value": "true"},
+      "notify_emails": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261/notes",
+    "query": [],
+    "body": {"body": "body é&1", "private": true, "notify_emails": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "ticket.conversations",
+    "fields": {"ticket": {"type": "str", "value": "ticket é&1"}},
+    "method": "GET",
+    "path": "/api/v2/tickets/ticket%20%C3%A9%261/conversations",
+    "query": [["per_page", "1"]]
+  },
+  {
+    "operation": "requester.create",
+    "fields": {
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "primary_email": {"type": "str", "value": "primary_email é&1"},
+      "job_title": {"type": "str", "value": "job_title é&1"},
+      "work_phone_number": {"type": "str", "value": "work_phone_number é&1"},
+      "mobile_phone_number": {"type": "str", "value": "mobile_phone_number é&1"},
+      "department_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v2/requesters",
+    "query": [],
+    "body": {
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "primary_email": "primary_email é&1",
+      "job_title": "job_title é&1",
+      "work_phone_number": "work_phone_number é&1",
+      "mobile_phone_number": "mobile_phone_number é&1",
+      "department_ids": {"a": ["é", 1]},
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "requester.get",
+    "fields": {"requester": {"type": "str", "value": "requester é&1"}},
+    "method": "GET",
+    "path": "/api/v2/requesters/requester%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "requester.update",
+    "fields": {
+      "requester": {"type": "str", "value": "requester é&1"},
+      "first_name": {"type": "str", "value": "first_name é&1"},
+      "last_name": {"type": "str", "value": "last_name é&1"},
+      "job_title": {"type": "str", "value": "job_title é&1"},
+      "work_phone_number": {"type": "str", "value": "work_phone_number é&1"},
+      "mobile_phone_number": {"type": "str", "value": "mobile_phone_number é&1"},
+      "department_ids": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "custom_fields": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/api/v2/requesters/requester%20%C3%A9%261",
+    "query": [],
+    "body": {
+      "first_name": "first_name é&1",
+      "last_name": "last_name é&1",
+      "job_title": "job_title é&1",
+      "work_phone_number": "work_phone_number é&1",
+      "mobile_phone_number": "mobile_phone_number é&1",
+      "department_ids": {"a": ["é", 1]},
+      "custom_fields": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "requester.list",
+    "fields": {
+      "email": {"type": "str", "value": "email é&1"},
+      "mobile_phone_number": {"type": "str", "value": "mobile_phone_number é&1"},
+      "work_phone_number": {"type": "str", "value": "work_phone_number é&1"}
+    },
+    "method": "GET",
+    "path": "/api/v2/requesters",
+    "query": [
+      ["email", "email é&1"],
+      ["mobile_phone_number", "mobile_phone_number é&1"],
+      ["work_phone_number", "work_phone_number é&1"],
+      ["per_page", "1"]
+    ]
+  },
+  {"operation": "agent.list", "fields": {}, "method": "GET", "path": "/api/v2/agents", "query": [["per_page", "1"]]},
+  {
+    "operation": "asset.list",
+    "fields": {"include": {"type": "str", "value": "include é&1"}},
+    "method": "GET",
+    "path": "/api/v2/assets",
+    "query": [["include", "include é&1"], ["per_page", "1"]]
+  }
+]
