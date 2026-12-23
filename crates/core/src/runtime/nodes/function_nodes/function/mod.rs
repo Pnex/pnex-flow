@@ -55,6 +55,18 @@ impl CallDeadline {
         let at = self.at_ms.load(std::sync::atomic::Ordering::Relaxed);
         at != 0 && self.base.elapsed().as_millis() as u64 >= at
     }
+    /// Gives the budget to each turn of the timers and promises: the wait between two of them
+    /// does not count, a callback that never returns does.
+    async fn each_turn<F: Future>(&self, jobs: F) -> F::Output {
+        tokio::pin!(jobs);
+        std::future::poll_fn(|cx| {
+            self.arm();
+            let turn = jobs.as_mut().poll(cx);
+            self.disarm();
+            turn
+        })
+        .await
+    }
 }
 
 type OutputMsgs = smallvec::SmallVec<[(usize, Msg); OUTPUT_MSGS_CAP]>;
@@ -366,7 +378,7 @@ impl FunctionNode {
                 loop {
                     tokio::select! {
                         m = &mut recv => break m,
-                        r = js_rt.idle(), if driving => match r {
+                        r = deadline.each_turn(js_rt.idle()), if driving => match r {
                             Ok(()) => driving = false,
                             Err(e) => this_node.publish_node_log("ERROR", e.to_string()),
                         },
@@ -927,6 +939,26 @@ mod tests {
         let msgs = (0..5).map(|_| (ElementId::with_u64(1), Msg::default())).collect();
         let msgs = engine.run_once_with_inject(5, std::time::Duration::from_secs(5), msgs).await.unwrap();
         assert_eq!(msgs.len(), 5);
+    }
+
+    /// The callback of a timer runs between two messages, under the same budget as a message.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn test_a_timer_that_never_returns_is_stopped() {
+        let flows_json = json!([
+            {"id": "100", "type": "tab"},
+            {"id": "1", "type": "function", "z": "100", "wires": [["2"]],
+             "func": "if (msg.payload === 'timer') { setTimeout(() => { while (true) {} }, 0); return null; } return msg;"},
+            {"id": "2", "z": "100", "type": "test-once"},
+        ]);
+        let engine = crate::runtime::engine::build_test_engine(flows_json).unwrap();
+        let msg = |payload| Vec::<(ElementId, Msg)>::deserialize(json!([["1", {"payload": payload}]])).unwrap();
+        engine.start().await.unwrap();
+        // Nothing comes out of the first message; its timer then takes the thread of the node.
+        let wait = std::time::Duration::from_millis(300);
+        assert!(engine.inject_and_collect(1, wait, msg("timer")).await.is_err());
+        let msgs = engine.inject_and_collect(1, JS_CALL_BUDGET * 2, msg("next")).await.unwrap();
+        assert_eq!(msgs[0]["payload"], Variant::String("next".into()));
+        engine.stop().await.unwrap();
     }
 
     /// A time limit that ends a script inside `array.find` fails its message, and the next
