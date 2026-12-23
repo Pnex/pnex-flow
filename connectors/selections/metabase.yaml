@@ -1,0 +1,63 @@
+id: metabase
+name: Metabase
+info: |-
+  Runs the questions of Metabase, and works with its dashboards and its collections.
+
+  An administrator makes the API key in "Admin settings > Authentication > API keys".
+spec:
+  url: https://www.metabase.com/docs/latest/api.json
+  license: "Metabase license, https://www.metabase.com/license/"
+  server: /
+source:
+  - {url: "https://www.metabase.com/docs/latest/people-and-groups/api-keys", license: "Metabase license, https://www.metabase.com/license/"}
+settings:
+  - {name: server, label: Server, placeholder: "https://metabase.example.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: header, label: API key, values: {X-API-Key: "{token}"}}
+errors: {message: message}
+operations:
+  - question.run: POST /api/card/{card-id}/query/{export-format}
+    name: Run a question
+    info: "`json` gives one object for each row. `api` gives the rows with their columns."
+    fields: {card-id: &c {label: Question id, name: card}, export-format: {label: Format, name: format, options: [json, api], default: json}, parameters: 'Parameters ([{"type":"category","target":["variable",["template-tag","state"]],"value":"paid"}])'}
+  - question.csv: POST /api/card/{card-id}/query/{export-format}
+    name: Run a question and get a file
+    fields: {card-id: *c, export-format: {label: Format, name: format, options: [csv, xlsx], default: csv}, parameters: Parameters, format_rows: Format the values as on the screen}
+    response: binary
+  - question.get: GET /api/card/{id}
+    name: Get a question
+    fields: {id: Question id}
+  - question.list: GET /api/card
+    name: List the questions
+    fields: {f: {label: Filter, name: filter}, model_id: Id for the filter}
+  - dashboard.get: GET /api/dashboard/{id}
+    name: Get a dashboard
+    fields: {id: Dashboard id}
+  - dashboard.create: POST /api/dashboard
+    name: Create a dashboard
+    fields: {name: Name, description: Text, collection_id: Collection id}
+  - collection.list: GET /api/collection
+    name: List the collections
+    fields: {archived: Archived}
+  - collection.create: POST /api/collection
+    name: Create a collection
+    fields: {name: Name, description: Text, parent_id: Parent collection id}
+  - database.list: GET /api/database
+    name: List the databases
+    fields: {include: Also give}
+    result: data
+  - user.create: POST /api/user
+    name: Create a user
+    fields: {email: Email, first_name: First name, last_name: Last name, user_group_memberships: 'Groups ([{"id":1}])'}
+  - user.list: GET /api/user
+    name: List the users
+    fields: {query: Search text, status: State (all), group_id: Group id}
+    result: data
+  - content.search: GET /api/search
+    name: Search
+    fields: {q: Search text, models: Type (card), archived: Archived}
+    result: data

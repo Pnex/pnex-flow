@@ -1,0 +1,65 @@
+id: grist
+name: Grist
+info: |-
+  Works with the records, the tables and the files of a Grist document.
+
+  Make the API key in the profile settings. The document id is in "Document settings".
+spec:
+  url: https://raw.githubusercontent.com/gristlabs/grist-help/a84b1a03b2f11194ebbd3b513576067537d0a5fb/api/grist.yml
+  license: "Grist terms, https://www.getgrist.com/terms/"
+  server: /api
+settings:
+  - {name: server, label: Server, default: "https://docs.getgrist.com", placeholder: "https://docs.getgrist.com", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}/api"
+color: "#c8e6c0"
+icon: db.svg
+logins:
+  - {type: bearer, label: API key}
+errors: {message: error}
+operations:
+  - record.list: GET /docs/{docId}/tables/{tableId}/records
+    name: List the records
+    fields: {docId: &d {label: Document id, name: doc}, tableId: &t {label: Table id, name: table}, filter: 'Filter ({"pet":["cat","dog"]})', sort: "Sort by (pet,-age)", limit: Maximum number of records}
+    result: records
+  - record.create: POST /docs/{docId}/tables/{tableId}/records
+    name: Create records
+    fields: {docId: *d, tableId: *t, records: 'Records ([{"fields":{"pet":"cat","age":5}}])', noparse: Keep the texts without a change}
+    result: records
+  - record.update: PATCH /docs/{docId}/tables/{tableId}/records
+    name: Update records
+    fields: {docId: *d, tableId: *t, records: 'Records ([{"id":1,"fields":{"age":6}}])', noparse: Keep the texts without a change}
+  - record.upsert: PUT /docs/{docId}/tables/{tableId}/records
+    name: Create or update records
+    fields: {docId: *d, tableId: *t, records: 'Records ([{"require":{"pet":"cat"},"fields":{"age":6}}])', onmany: If more than one record agrees, noadd: Do not create records, noupdate: Do not update records}
+  - record.delete: POST /docs/{docId}/tables/{tableId}/records/delete
+    name: Delete records
+    fields: {docId: *d, tableId: *t, ids: 'Record ids* <json> @content ([1,2])'}
+  - table.list: GET /docs/{docId}/tables
+    name: List the tables
+    fields: {docId: *d}
+    result: tables
+  - table.create: POST /docs/{docId}/tables
+    name: Create tables
+    fields: {docId: *d, tables: 'Tables ([{"id":"People","columns":[{"id":"pet","fields":{"label":"Pet"}}]}])'}
+    result: tables
+  - column.list: GET /docs/{docId}/tables/{tableId}/columns
+    name: List the columns of a table
+    fields: {docId: *d, tableId: *t}
+    result: columns
+  - query.run: POST /docs/{docId}/sql
+    name: Run an SQL query
+    info: Grist accepts a `SELECT` only.
+    fields: {docId: *d, sql: "Query (select * from Pets where popularity >= ?)", args: 'Values ([50])', timeout: Maximum time in milliseconds}
+    result: records
+  - file.upload: POST /docs/{docId}/attachments
+    name: Upload a file
+    fields: {docId: *d, upload: File* <file>, filename: Name of the file @filename (report.pdf)}
+  - document.get: GET /docs/{docId}
+    name: Get a document
+    fields: {docId: *d}
+  - workspace.list: GET /orgs/{orgId}/workspaces
+    name: List the workspaces and their documents
+    fields: {orgId: "Site id, or `current`"}
+  - site.list: GET /orgs
+    name: List the sites

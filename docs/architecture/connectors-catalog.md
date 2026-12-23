@@ -19,7 +19,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-135 services, 1414 Operations.
+138 services, 1453 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
@@ -74,6 +74,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Google Tasks | `google-tasks` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.list`, `list.list`, `list.create` | - | specification, 2026-12-23 |
 | Gotify | `gotify` | key | `message.send`, `message.list`, `message.delete`, `application.list` | - | specification, 2026-12-23 |
 | Grafana | `grafana` | token | `annotation.create`, `annotation.list`, `annotation.update`, `annotation.delete`, `dashboard.search`, `dashboard.get`, `dashboard.save`, `dashboard.delete`, `datasource.list`, `folder.list` | - | specification, 2026-12-23 |
+| Grist | `grist` | token | `record.list`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `table.list`, `table.create`, `column.list`, `query.run`, `file.upload`, `document.get`, `workspace.list`, `site.list` | - | specification, 2026-12-23 |
 | Harvest | `harvest` | key | `time.create`, `time.get`, `time.update`, `time.delete`, `time.restart`, `time.stop`, `time.list`, `project.list`, `project.create`, `client.list`, `client.create`, `task.list`, `invoice.list`, `user.me` | - | documentation |
 | Hetzner Cloud | `hetzner-cloud` | token | `server.list`, `server.get`, `server.create`, `server.update`, `server.delete`, `server.start`, `server.shutdown`, `server.reboot`, `server.image`, `action.get`, `image.list`, `zone.list`, `record.list`, `record.create`, `record.delete` | - | specification, 2026-12-23 |
 | Home Assistant | `home-assistant` | token | `action.call`, `action.ask`, `state.get`, `state.list`, `state.set`, `event.fire`, `template.render`, `history.get`, `calendar.events`, `camera.image`, `config.get` | - | documentation |
@@ -95,6 +96,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Matrix | `matrix` | token | `message.send`, `message.list`, `message.redact`, `room.list`, `room.create`, `room.join`, `room.leave`, `room.find`, `room.members`, `state.set`, `file.upload`, `user.get`, `user.me` | - | specification, 2026-12-23 |
 | Mattermost | `mattermost` | token | `post.create`, `post.get`, `post.update`, `post.delete`, `reaction.add`, `file.upload`, `channel.create`, `channel.direct`, `channel.by_name`, `channel.list`, `user.by_name`, `user.by_email` | - | specification, 2026-12-23 |
 | Meilisearch | `meilisearch` | token | `document.search`, `document.list`, `document.get`, `document.put`, `document.update`, `document.delete`, `document.delete_filter`, `index.list`, `index.create`, `index.delete`, `settings.get`, `settings.update`, `task.get` | - | specification, 2026-12-23 |
+| Metabase | `metabase` | key | `question.run`, `question.csv`, `question.get`, `question.list`, `dashboard.get`, `dashboard.create`, `collection.list`, `collection.create`, `database.list`, `user.create`, `user.list`, `content.search` | - | specification, 2026-12-23 |
 | Microsoft Excel | `microsoft-excel` | OAuth2 | `sheet.list`, `sheet.create`, `sheet.delete`, `range.get`, `range.used`, `range.clear`, `table.list`, `table.create`, `column.list`, `row.list`, `row.add` | - | specification, 2026-12-23 |
 | Microsoft Planner | `microsoft-planner` | OAuth2 | `task.create`, `task.get`, `task.update`, `task.delete`, `task.details`, `task.describe`, `task.list`, `task.mine`, `bucket.list`, `bucket.create`, `plan.list`, `team.list` | - | specification, 2026-12-23 |
 | Microsoft Teams | `microsoft-teams` | OAuth2 | `message.send`, `message.reply`, `message.list`, `chat.send`, `chat.messages`, `chat.list`, `team.list`, `channel.list` | - | specification, 2026-12-23 |
@@ -133,6 +135,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Microsoft SharePoint | `sharepoint` | OAuth2 | `site.search`, `site.get`, `list.list`, `column.list`, `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `drive.list` | - | specification, 2026-12-23 |
 | Shopify | `shopify` | OAuth2 client, key | `product.list`, `product.get`, `product.create`, `product.update`, `order.list`, `order.get`, `order.update`, `customer.list`, `customer.create`, `customer.update`, `location.list` | - | specification, 2026-12-23 |
 | Shortcut | `shortcut` | key | `story.create`, `story.get`, `story.update`, `story.delete`, `story.search`, `comment.create`, `comment.list`, `epic.create`, `epic.list`, `iteration.create`, `iteration.list`, `workflow.list`, `member.list` | - | specification, 2026-12-23 |
+| Smartsheet | `smartsheet` | token | `sheet.list`, `sheet.get`, `sheet.create`, `sheet.delete`, `row.get`, `row.create`, `row.update`, `row.delete`, `column.list`, `comment.create`, `comment.list`, `content.search`, `report.get`, `user.me` | - | specification, 2026-12-23 |
 | Snyk | `snyk` | key | `org.list`, `issue.list`, `issue.get`, `project.list`, `project.get`, `target.list`, `member.list`, `log.search`, `user.me` | - | specification, 2026-12-23 |
 | Spotify | `spotify` | OAuth2 | `player.get`, `player.play`, `player.pause`, `player.next`, `player.queue`, `player.devices`, `catalog.search`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create` | - | specification, 2026-12-23 |
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |

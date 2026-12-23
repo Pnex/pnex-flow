@@ -395,6 +395,14 @@
    "version": "0.0.1"
   }
  ],
+ "grist": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f6d1d48fd1a001a4ea70b8e4edb9c3f5aa5a544ce517d8a1bcf6d67cbf344df2",
+   "url": "https://raw.githubusercontent.com/gristlabs/grist-help/a84b1a03b2f11194ebbd3b513576067537d0a5fb/api/grist.yml",
+   "version": "1.0.1"
+  }
+ ],
  "hetzner-cloud": [
   {
    "date": "2026-12-23",
@@ -559,6 +567,14 @@
    "sha256": "dd5d517d745aff7e49937d06248ca1299639cd517f2c7a7a36661bef1868deea",
    "url": "https://raw.githubusercontent.com/meilisearch/documentation/fff03885ae5b481708f4160c85062da93a225399/assets/engine-release-assets/meilisearch-openapi.json",
    "version": "1.60.2"
+  }
+ ],
+ "metabase": [
+  {
+   "date": "2026-12-23",
+   "sha256": "07e8de5f389e444d95b104ca02529ddf1fd2e22418f63bf133a562680e82ed44",
+   "url": "https://www.metabase.com/docs/latest/api.json",
+   "version": ""
   }
  ],
  "microsoft-excel": [
@@ -841,6 +857,14 @@
    "sha256": "ea9191f306a11fccc41e86b49c760225b491c612e9deb8c962130433e89cb4dd",
    "url": "https://developer.shortcut.com/api/rest/v3/shortcut.swagger.json",
    "version": "3.0"
+  }
+ ],
+ "smartsheet": [
+  {
+   "date": "2026-12-23",
+   "sha256": "640673b30afb8aa47cb644051a6f62c57a9a302cd642ec9241a06edd748febb6",
+   "url": "https://developers.smartsheet.com/_spec/api/smartsheet/openapi.json",
+   "version": "2.0.0"
   }
  ],
  "snyk": [

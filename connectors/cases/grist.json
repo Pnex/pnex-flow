@@ -1,0 +1,130 @@
+[
+  {
+    "operation": "record.list",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "filter": {"type": "str", "value": "filter é&1"},
+      "sort": {"type": "str", "value": "sort é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/records",
+    "query": [["filter", "filter é&1"], ["sort", "sort é&1"], ["limit", "7"]]
+  },
+  {
+    "operation": "record.create",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "noparse": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/records",
+    "query": [["noparse", "true"]],
+    "body": {"records": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "noparse": {"type": "bool", "value": "true"}
+    },
+    "method": "PATCH",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/records",
+    "query": [["noparse", "true"]],
+    "body": {"records": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.upsert",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "records": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "onmany": {"type": "str", "value": "first"},
+      "noadd": {"type": "bool", "value": "true"},
+      "noupdate": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/records",
+    "query": [["onmany", "first"], ["noadd", "true"], ["noupdate", "true"]],
+    "body": {"records": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "record.delete",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "table": {"type": "str", "value": "table é&1"},
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/records/delete",
+    "query": [],
+    "content": ["é", {"a": 1}]
+  },
+  {
+    "operation": "table.list",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}},
+    "method": "GET",
+    "path": "/api/docs/doc%20%C3%A9%261/tables",
+    "query": []
+  },
+  {
+    "operation": "table.create",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}, "tables": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/api/docs/doc%20%C3%A9%261/tables",
+    "query": [],
+    "body": {"tables": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "column.list",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}, "table": {"type": "str", "value": "table é&1"}},
+    "method": "GET",
+    "path": "/api/docs/doc%20%C3%A9%261/tables/table%20%C3%A9%261/columns",
+    "query": []
+  },
+  {
+    "operation": "query.run",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "sql": {"type": "str", "value": "sql é&1"},
+      "args": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "timeout": {"type": "num", "value": "7"}
+    },
+    "method": "POST",
+    "path": "/api/docs/doc%20%C3%A9%261/sql",
+    "query": [],
+    "body": {"sql": "sql é&1", "args": ["é", {"a": 1}], "timeout": 7}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "doc": {"type": "str", "value": "doc é&1"},
+      "upload": {"type": "str", "value": "file é"},
+      "filename": {"type": "str", "value": "filename 1"}
+    },
+    "method": "POST",
+    "path": "/api/docs/doc%20%C3%A9%261/attachments",
+    "query": [],
+    "parts": [["upload", "filename 1", "file é"]]
+  },
+  {
+    "operation": "document.get",
+    "fields": {"doc": {"type": "str", "value": "doc é&1"}},
+    "method": "GET",
+    "path": "/api/docs/doc%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "workspace.list",
+    "fields": {"orgId": {"type": "str", "value": "orgId é&1"}},
+    "method": "GET",
+    "path": "/api/orgs/orgId%20%C3%A9%261/workspaces",
+    "query": []
+  },
+  {"operation": "site.list", "fields": {}, "method": "GET", "path": "/api/orgs", "query": []}
+]

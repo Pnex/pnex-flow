@@ -1,0 +1,70 @@
+id: smartsheet
+name: Smartsheet
+info: |-
+  Works with the sheets, the rows and the comments of Smartsheet.
+
+  Make the access token in "Apps & Integrations > API access". A cell has the id of its column: "Get a sheet" gives them.
+spec: {url: "https://developers.smartsheet.com/_spec/api/smartsheet/openapi.json", server: /2.0, license: "Smartsheet developer agreement, https://www.smartsheet.com/legal/developer-program-agreement"}
+settings:
+  - {name: host, label: Region, options: [api.smartsheet.com, api.smartsheet.eu, api.smartsheet.au], default: api.smartsheet.com}
+hosts: ["{host}"]
+baseUrl: https://{host}/2.0
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: message}
+operations:
+  - sheet.list: GET /sheets
+    name: List the sheets
+    fields: {modifiedSince: "Changed after (2026-01-31T00:00:00Z)"}
+    query: {includeAll: "true"}
+    result: data
+  - sheet.get: GET /sheets/{sheetId}
+    name: Get a sheet with its rows
+    fields: {sheetId: &s {label: Sheet id, name: sheet}, rowsModifiedSince: "Rows changed after (2026-01-31T00:00:00Z)", columnIds: Column ids, page: Page, pageSize: Rows for each page}
+  - sheet.create: POST /sheets
+    name: Create a sheet
+    fields: {name: Name*, columns: 'Columns* ([{"title":"Task","type":"TEXT_NUMBER","primary":true}])'}
+    result: result
+  - sheet.delete: DELETE /sheets/{sheetId}
+    name: Delete a sheet
+    fields: {sheetId: *s}
+  - row.get: GET /sheets/{sheetId}/rows/{rowId}
+    name: Get a row
+    fields: {sheetId: *s, rowId: &r {label: Row id, name: row}, include: Also give (columns)}
+  - row.create: POST /sheets/{sheetId}/rows
+    name: Add rows
+    fields: {sheetId: *s, rows: 'Rows* <json> @content ([{"toBottom":true,"cells":[{"columnId":7960873114331012,"value":"Call Ann"}]}])'}
+    result: result
+  - row.update: PUT /sheets/{sheetId}/rows
+    name: Update rows
+    fields: {sheetId: *s, rows: 'Rows* <json> @content ([{"id":6572427401553796,"cells":[{"columnId":7518312134403972,"value":"Done"}]}])'}
+    result: result
+  - row.delete: DELETE /sheets/{sheetId}/rows
+    name: Delete rows
+    fields: {sheetId: *s, ids: "Row ids (1,2)", ignoreRowsNotFound: Accept ids that do not exist}
+    result: result
+  - column.list: GET /sheets/{sheetId}/columns
+    name: List the columns of a sheet
+    fields: {sheetId: *s}
+    query: {includeAll: "true"}
+    result: data
+  - comment.create: POST /sheets/{sheetId}/rows/{rowId}/discussions
+    name: Start a discussion on a row
+    fields: {sheetId: *s, rowId: *r, comment.text: Text*}
+    result: result
+  - comment.list: GET /sheets/{sheetId}/rows/{rowId}/discussions
+    name: List the discussions of a row
+    fields: {sheetId: *s, rowId: *r, include: Also give (comments)}
+    query: {includeAll: "true"}
+    result: data
+  - content.search: GET /search
+    name: Search
+    fields: {query: Search text, scopes: "Only in (sheetNames)", modifiedSince: "Changed after (2026-01-31T00:00:00Z)"}
+    result: results
+  - report.get: GET /reports/{reportId}
+    name: Get a report with its rows
+    fields: {reportId: Report id, page: Page, pageSize: Rows for each page}
+  - user.me: GET /users/me
+    name: Get your user
