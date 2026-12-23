@@ -1,0 +1,114 @@
+id: shopify
+name: Shopify
+info: |-
+  Works with the products, the orders and the customers of a Shopify shop, with the GraphQL Admin API.
+
+  Make an app in the Dev Dashboard of Shopify, select its scopes and install it on the shop. Then use its client id and its client secret. The app and the shop must be in the same organization. An older app of the shop has an Admin API access token.
+spec:
+  url: https://shopify.dev/admin-graphql-direct-proxy/2026-10
+  graphql: introspect
+  license: "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"
+source:
+  - {url: "https://shopify.dev/docs/apps/build/authentication-authorization/client-credentials-grant", license: "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"}
+  - {url: "https://shopify.dev/docs/api/admin-graphql", license: "Shopify API License and Terms of Use, https://www.shopify.com/legal/api-terms"}
+settings:
+  - {name: shop, label: Name of the shop, placeholder: my-shop}
+hosts: ["{shop}.myshopify.com"]
+baseUrl: https://{shop}.myshopify.com/admin/api/2026-10
+color: "#c8e6c0"
+icon: hash.svg
+logins:
+  - {type: client, label: Client id and secret, tokenUrl: "https://{shop}.myshopify.com/admin/oauth/access_token", scopes: [], tokenHeader: X-Shopify-Access-Token}
+  - {type: header, label: Admin API access token, values: {X-Shopify-Access-Token: "{token}"}}
+errors: {list: errors, message: errors.0.message}
+operations:
+  - product.list: POST /graphql.json
+    name: List the products
+    body:
+      query: 'query($first: Int, $after: String, $query: String) { products(first: $first, after: $after, query: $query) { nodes { id title handle status vendor productType tags totalInventory createdAt updatedAt } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.query: Search text (status:active)}
+    list: data.products.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.products.pageInfo.endCursor}}
+      more: data.products.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - product.get: POST /graphql.json
+    name: Get a product
+    body:
+      query: 'query($id: ID!) { product(id: $id) { id title handle status vendor productType tags totalInventory createdAt updatedAt descriptionHtml variants(first: 100) { nodes { id title sku price inventoryQuantity inventoryItem { id } } } } }'
+    fields: {variables.id: Product id* (gid://shopify/Product/123)}
+    result: data.product
+  - product.create: POST /graphql.json
+    name: Create a product
+    body:
+      query: 'mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }'
+    fields: {variables.product.title: Title*, variables.product.descriptionHtml: Description (HTML), variables.product.vendor: Vendor, variables.product.productType: Type, variables.product.tags: 'Tags <json> (["new"])', variables.product.status: State}
+    result: data.productCreate.product
+    errorList: data.productCreate.userErrors
+  - product.update: POST /graphql.json
+    name: Update a product
+    body:
+      query: 'mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }'
+    fields: {variables.product.id: Product id* (gid://shopify/Product/123), variables.product.title: Title, variables.product.descriptionHtml: Description (HTML), variables.product.tags: 'Tags <json> (["new"])', variables.product.status: State}
+    result: data.productUpdate.product
+    errorList: data.productUpdate.userErrors
+  - order.list: POST /graphql.json
+    name: List the orders
+    body:
+      query: 'query($first: Int, $after: String, $query: String) { orders(first: $first, after: $after, query: $query) { nodes { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.query: Search text (financial_status:paid)}
+    list: data.orders.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.orders.pageInfo.endCursor}}
+      more: data.orders.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - order.get: POST /graphql.json
+    name: Get an order
+    body:
+      query: 'query($id: ID!) { order(id: $id) { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } lineItems(first: 100) { nodes { id title sku quantity } } shippingAddress { name address1 address2 zip city countryCodeV2 phone } } }'
+    fields: {variables.id: Order id* (gid://shopify/Order/123)}
+    result: data.order
+  - order.update: POST /graphql.json
+    name: Update an order
+    body:
+      query: 'mutation($input: OrderInput!) { orderUpdate(input: $input) { order { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } userErrors { field message } } }'
+    fields: {variables.input.id: Order id* (gid://shopify/Order/123), variables.input.note: Note, variables.input.email: Email, variables.input.tags: 'Tags <json> (["vip"])'}
+    result: data.orderUpdate.order
+    errorList: data.orderUpdate.userErrors
+  - customer.list: POST /graphql.json
+    name: List the customers
+    body:
+      query: 'query($first: Int, $after: String, $query: String) { customers(first: $first, after: $after, query: $query) { nodes { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } pageInfo { hasNextPage endCursor } } }'
+    fields: {variables.query: Search text (email:ann@example.com)}
+    list: data.customers.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.customers.pageInfo.endCursor}}
+      more: data.customers.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100
+  - customer.create: POST /graphql.json
+    name: Create a customer
+    body:
+      query: 'mutation($input: CustomerInput!) { customerCreate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }'
+    fields: {variables.input.email: Email, variables.input.firstName: First name, variables.input.lastName: Last name, variables.input.phone: Phone (+33612345678), variables.input.note: Note, variables.input.tags: 'Tags <json> (["vip"])'}
+    result: data.customerCreate.customer
+    errorList: data.customerCreate.userErrors
+  - customer.update: POST /graphql.json
+    name: Update a customer
+    body:
+      query: 'mutation($input: CustomerInput!) { customerUpdate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }'
+    fields: {variables.input.id: Customer id* (gid://shopify/Customer/123), variables.input.email: Email, variables.input.firstName: First name, variables.input.lastName: Last name, variables.input.note: Note, variables.input.tags: 'Tags <json> (["vip"])'}
+    result: data.customerUpdate.customer
+    errorList: data.customerUpdate.userErrors
+  - location.list: POST /graphql.json
+    name: List the locations
+    body:
+      query: 'query($first: Int, $after: String) { locations(first: $first, after: $after) { nodes { id name isActive } pageInfo { hasNextPage endCursor } } }'
+    list: data.locations.nodes
+    pagination:
+      next: {cursor: {param: variables.after, path: data.locations.pageInfo.endCursor}}
+      more: data.locations.pageInfo.hasNextPage
+      sizeParam: variables.first
+      maxSize: 100

@@ -1,0 +1,167 @@
+[
+  {
+    "operation": "issue.create",
+    "fields": {
+      "variables_input_teamId": {"type": "str", "value": "variables_input_teamId é&1"},
+      "variables_input_title": {"type": "str", "value": "variables_input_title é&1"},
+      "variables_input_description": {"type": "str", "value": "variables_input_description é&1"},
+      "variables_input_assigneeId": {"type": "str", "value": "variables_input_assigneeId é&1"},
+      "variables_input_stateId": {"type": "str", "value": "variables_input_stateId é&1"},
+      "variables_input_priority": {"type": "num", "value": "7"},
+      "variables_input_labelIds": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "variables_input_projectId": {"type": "str", "value": "variables_input_projectId é&1"},
+      "variables_input_dueDate": {"type": "str", "value": "variables_input_dueDate é&1"}
+    },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($input: IssueCreateInput!) { issueCreate(input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }",
+      "variables": {
+        "input": {
+          "teamId": "variables_input_teamId é&1",
+          "title": "variables_input_title é&1",
+          "description": "variables_input_description é&1",
+          "assigneeId": "variables_input_assigneeId é&1",
+          "stateId": "variables_input_stateId é&1",
+          "priority": 7,
+          "labelIds": {"a": ["é", 1]},
+          "projectId": "variables_input_projectId é&1",
+          "dueDate": "variables_input_dueDate é&1"
+        }
+      }
+    }
+  },
+  {
+    "operation": "issue.get",
+    "fields": {"variables_id": {"type": "str", "value": "variables_id é&1"}},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($id: String!) { issue(id: $id) { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } }",
+      "variables": {"id": "variables_id é&1"}
+    }
+  },
+  {
+    "operation": "issue.update",
+    "fields": {
+      "variables_id": {"type": "str", "value": "variables_id é&1"},
+      "variables_input_title": {"type": "str", "value": "variables_input_title é&1"},
+      "variables_input_description": {"type": "str", "value": "variables_input_description é&1"},
+      "variables_input_assigneeId": {"type": "str", "value": "variables_input_assigneeId é&1"},
+      "variables_input_stateId": {"type": "str", "value": "variables_input_stateId é&1"},
+      "variables_input_priority": {"type": "num", "value": "7"},
+      "variables_input_labelIds": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "variables_input_projectId": {"type": "str", "value": "variables_input_projectId é&1"},
+      "variables_input_dueDate": {"type": "str", "value": "variables_input_dueDate é&1"}
+    },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($id: String!, $input: IssueUpdateInput!) { issueUpdate(id: $id, input: $input) { success issue { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } } }",
+      "variables": {
+        "id": "variables_id é&1",
+        "input": {
+          "title": "variables_input_title é&1",
+          "description": "variables_input_description é&1",
+          "assigneeId": "variables_input_assigneeId é&1",
+          "stateId": "variables_input_stateId é&1",
+          "priority": 7,
+          "labelIds": {"a": ["é", 1]},
+          "projectId": "variables_input_projectId é&1",
+          "dueDate": "variables_input_dueDate é&1"
+        }
+      }
+    }
+  },
+  {
+    "operation": "issue.archive",
+    "fields": {"variables_id": {"type": "str", "value": "variables_id é&1"}},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {"query": "mutation($id: String!) { issueArchive(id: $id) { success } }", "variables": {"id": "variables_id é&1"}}
+  },
+  {
+    "operation": "issue.list",
+    "fields": {"variables_filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($filter: IssueFilter, $first: Int, $after: String) { issues(filter: $filter, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"filter": {"a": ["é", 1]}, "first": 1}
+    }
+  },
+  {
+    "operation": "issue.search",
+    "fields": {"variables_term": {"type": "str", "value": "variables_term é&1"}},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($term: String!, $first: Int, $after: String) { searchIssues(term: $term, first: $first, after: $after) { nodes { id identifier title description url priority dueDate createdAt updatedAt state { id name type } team { id key } assignee { id name } project { id name } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"term": "variables_term é&1", "first": 1}
+    }
+  },
+  {
+    "operation": "comment.create",
+    "fields": {
+      "variables_input_issueId": {"type": "str", "value": "variables_input_issueId é&1"},
+      "variables_input_body": {"type": "str", "value": "variables_input_body é&1"}
+    },
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "mutation($input: CommentCreateInput!) { commentCreate(input: $input) { success comment { id body url } } }",
+      "variables": {"input": {"issueId": "variables_input_issueId é&1", "body": "variables_input_body é&1"}}
+    }
+  },
+  {
+    "operation": "team.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String) { teams(first: $first, after: $after) { nodes { id key name } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"first": 1}
+    }
+  },
+  {
+    "operation": "state.list",
+    "fields": {"variables_filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($filter: WorkflowStateFilter, $first: Int, $after: String) { workflowStates(filter: $filter, first: $first, after: $after) { nodes { id name type team { id key } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"filter": {"a": ["é", 1]}, "first": 1}
+    }
+  },
+  {
+    "operation": "project.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String) { projects(first: $first, after: $after) { nodes { id name url createdAt } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"first": 1}
+    }
+  },
+  {
+    "operation": "user.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/graphql",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String) { users(first: $first, after: $after) { nodes { id name email active } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"first": 1}
+    }
+  }
+]

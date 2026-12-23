@@ -1,0 +1,29 @@
+[
+  {
+    "operation": "contact.list",
+    "fields": {"owner": {"type": "str", "value": "owner é&1/x"}},
+    "method": "GET",
+    "path": "/v1/owner%20%C3%A9%261/x/connections",
+    "query": [["personFields", "names,emailAddresses,phoneNumbers,organizations"], ["pageSize", "1"]]
+  },
+  {
+    "operation": "contact.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/v1/people:searchContacts",
+    "query": [["readMask", "names,emailAddresses,phoneNumbers,organizations"], ["pageSize", "30"], ["query", "query é&1"]]
+  },
+  {
+    "operation": "contact.create",
+    "fields": {
+      "names": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "emailAddresses": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "phoneNumbers": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "organizations": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/v1/people:createContact",
+    "query": [["personFields", "names,emailAddresses,phoneNumbers,organizations"]],
+    "body": {"names": ["é", {"a": 1}], "emailAddresses": ["é", {"a": 1}], "phoneNumbers": ["é", {"a": 1}], "organizations": ["é", {"a": 1}]}
+  }
+]

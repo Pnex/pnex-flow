@@ -1,0 +1,93 @@
+id: stripe
+name: Stripe
+info: |-
+  Works with the customers, the payments, the invoices and the subscriptions of Stripe.
+
+  An amount is in the smallest unit of the currency: 1000 is 10.00 EUR. Use a restricted key with only the permissions that you need. A key that starts with `sk_test_` or `rk_test_` does not move money.
+spec:
+  url: https://raw.githubusercontent.com/stripe/openapi/d2e3de5075ea5357c890bfacd10ad45899997eef/latest/openapi.spec3.json
+  license: MIT
+source:
+  - {url: "https://docs.stripe.com/api/authentication", license: "Stripe Services Agreement, https://stripe.com/legal/ssa"}
+  - {url: "https://docs.stripe.com/api/versioning", license: "Stripe Services Agreement, https://stripe.com/legal/ssa"}
+hosts: [api.stripe.com]
+baseUrl: https://api.stripe.com/v1
+bodyType: form
+headers: {Stripe-Version: 2026-12-16.endive}
+color: "#c9b8e8"
+icon: hash.svg
+logins:
+  - {type: bearer, label: Secret or restricted key}
+errors: {message: error.message}
+pagination: {next: {last: {param: starting_after, path: id}}, sizeParam: limit, maxSize: 100, more: has_more}
+operations:
+  - customer.create: POST /v1/customers
+    name: Create a customer
+    fields: {email: Email, name: Name, phone: Phone, description: Description, metadata: 'Your data <json> ({"id":"12"})'}
+  - customer.get: GET /v1/customers/{customer}
+    name: Get a customer
+    fields: {customer: Customer id (cus_123)}
+  - customer.update: POST /v1/customers/{customer}
+    name: Update a customer
+    fields: {customer: Customer id (cus_123), email: Email, name: Name, phone: Phone, description: Description, metadata: 'Your data <json> ({"id":"12"})'}
+  - customer.list: GET /v1/customers
+    name: List the customers
+    fields: {email: Email, "created[gte]": {label: Created after (Unix time), name: created_after, type: number}}
+    list: data
+  - payment.create: POST /v1/payment_intents
+    name: Create a payment intent
+    fields: {amount: Amount (1000), currency: Currency (eur), customer: Customer id (cus_123), payment_method: Payment method id, confirm: Pay now, off_session: The customer is absent <boolean>, description: Description, receipt_email: Email for the receipt, metadata: 'Your data ({"order":"12"})', automatic_payment_methods.enabled: Automatic payment methods, automatic_payment_methods.allow_redirects: Redirects}
+  - payment.list: GET /v1/payment_intents
+    name: List the payment intents
+    fields: {customer: Customer id (cus_123), "created[gte]": {label: Created after (Unix time), name: created_after, type: number}}
+    list: data
+  - payment_link.create: POST /v1/payment_links
+    name: Create a payment link
+    fields: {line_items: 'Items ([{"price":"price_123","quantity":1}])', metadata: 'Your data ({"order":"12"})'}
+  - refund.create: POST /v1/refunds
+    name: Refund a payment
+    fields: {payment_intent: Payment intent id* (pi_123), amount: Amount, reason: Reason, metadata: 'Your data <json> ({"order":"12"})'}
+  - product.create: POST /v1/products
+    name: Create a product
+    fields: {name: Name, description: Description, default_price_data.currency: Currency (eur), default_price_data.unit_amount: Price (1000), metadata: 'Your data ({"sku":"A1"})'}
+  - product.list: GET /v1/products
+    name: List the products
+    fields: {active: Only the active ones}
+    list: data
+  - price.list: GET /v1/prices
+    name: List the prices
+    fields: {product: Product id (prod_123), active: Only the active ones}
+    list: data
+  - invoice_item.create: POST /v1/invoiceitems
+    name: Add a line to the next invoice
+    fields: {customer: Customer id* (cus_123), amount: Amount (1000), currency: Currency (eur), description: Description, invoice: Invoice id}
+  - invoice.create: POST /v1/invoices
+    name: Create an invoice
+    fields: {customer: Customer id* (cus_123), collection_method: How to pay, days_until_due: Days to pay, auto_advance: Finalize automatically, pending_invoice_items_behavior: Waiting lines, description: Text}
+  - invoice.finalize: POST /v1/invoices/{invoice}/finalize
+    name: Finalize an invoice
+    fields: {invoice: Invoice id (in_123)}
+  - invoice.send: POST /v1/invoices/{invoice}/send
+    name: Send an invoice
+    fields: {invoice: Invoice id (in_123)}
+  - invoice.list: GET /v1/invoices
+    name: List the invoices
+    fields: {customer: Customer id (cus_123), status: State}
+    list: data
+  - subscription.create: POST /v1/subscriptions
+    name: Create a subscription
+    fields: {customer: Customer id* (cus_123), items: 'Prices* ([{"price":"price_123"}])', trial_period_days: Days of trial, metadata: 'Your data <json> ({"order":"12"})'}
+  - subscription.cancel: DELETE /v1/subscriptions/{subscription_exposed_id}
+    name: Cancel a subscription
+    fields: {subscription_exposed_id: {label: Subscription id, name: subscription, placeholder: sub_123}, invoice_now: Make an invoice now, prorate: Refund the rest of the period}
+  - subscription.list: GET /v1/subscriptions
+    name: List the subscriptions
+    fields: {customer: Customer id (cus_123), status: State}
+    list: data
+  - event.list: GET /v1/events
+    name: List the events
+    info: Stripe keeps the events for 30 days.
+    fields: {type: Type (invoice.paid), "created[gte]": {label: Created after (Unix time), name: created_after, type: number}}
+    list: data
+  - balance.get: GET /v1/balance
+    name: Get the balance

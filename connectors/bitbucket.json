@@ -11,6 +11,14 @@
     {
       "url": "https://developer.atlassian.com/cloud/bitbucket/rest/intro/",
       "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
+    },
+    {
+      "url": "https://support.atlassian.com/bitbucket-cloud/docs/event-payloads/",
+      "license": "Atlassian Developer Terms, https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/"
     }
   ],
   "hosts": ["api.bitbucket.org"],
@@ -162,6 +170,51 @@
         {"name": "repository", "label": "Repository", "in": "path", "required": true},
         {"name": "pipeline", "label": "Pipeline UUID", "in": "path", "required": true}
       ]
+    }
+  ],
+  "triggers": [
+    {
+      "id": "repository.event",
+      "name": "Repository event",
+      "info": "Makes a webhook in the repository. The login needs the administration of webhooks.",
+      "fields": [
+        {"name": "workspace", "label": "Workspace", "required": true},
+        {"name": "repo_slug", "label": "Repository", "required": true},
+        {
+          "name": "events",
+          "label": "Events",
+          "type": "json",
+          "required": true,
+          "default": "[\"repo:push\"]",
+          "placeholder": "[\"repo:push\",\"pullrequest:created\"]"
+        }
+      ],
+      "webhook": {
+        "verify": {"hmac": {"header": "X-Hub-Signature", "prefix": "sha256="}},
+        "id": {"header": "X-Request-UUID"},
+        "topic": {"header": "X-Event-Key"},
+        "register": {
+          "find": {
+            "method": "GET",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks",
+            "result": "values",
+            "pagination": {"next": {"url": "next"}, "sizeParam": "pagelen", "maxSize": 100}
+          },
+          "url": "url",
+          "id": "uuid",
+          "create": {
+            "method": "POST",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks",
+            "body": {"description": "PNeX Flow", "active": true, "events": "{events}", "url": "{url}", "secret": "{secret}"}
+          },
+          "update": {
+            "method": "PUT",
+            "path": "/repositories/{workspace}/{repo_slug}/hooks/{hook}",
+            "body": {"description": "PNeX Flow", "active": true, "events": "{events}", "url": "{url}", "secret": "{secret}"}
+          },
+          "remove": {"method": "DELETE", "path": "/repositories/{workspace}/{repo_slug}/hooks/{hook}"}
+        }
+      }
     }
   ]
 }

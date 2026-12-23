@@ -1,0 +1,66 @@
+id: dropbox
+name: Dropbox
+info: |-
+  Works with the files and the folders of Dropbox.
+
+  Make an app in the App Console with the permissions `files.metadata.read`, `files.content.read` and `files.content.write`. A path starts with `/`. The path of the first folder is empty.
+source:
+  - {url: "https://github.com/dropbox/dropbox-api-spec/blob/c6becae09b3a1ef7ffee71f9fe360550c0f2a591/files.stone", license: MIT}
+  - {url: "https://www.dropbox.com/developers/documentation/http/documentation", license: "Dropbox Developer Terms, https://www.dropbox.com/developers/reference/tos"}
+  - {url: "https://developers.dropbox.com/oauth-guide", license: "Dropbox Developer Terms, https://www.dropbox.com/developers/reference/tos"}
+hosts: [api.dropboxapi.com, content.dropboxapi.com, www.dropbox.com]
+baseUrl: https://api.dropboxapi.com/2
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: App of Dropbox, authorizeUrl: "https://www.dropbox.com/oauth2/authorize", tokenUrl: "https://api.dropboxapi.com/oauth2/token", scopes: [files.metadata.read, files.content.read, files.content.write], pkce: true, authorizeParams: {token_access_type: offline}}
+errors: {message: error_summary}
+operations:
+  - folder.list: POST /files/list_folder
+    name: List a folder
+    info: One page of 2000 entries maximum. `has_more` says that there are more, and `List the next entries` gives them.
+    fields: {path: "Path (/invoices)", recursive: With the subfolders <boolean>, limit: Maximum number of entries <number>}
+    body: {}
+  - folder.list_next: POST /files/list_folder/continue
+    name: List the next entries
+    info: The cursor stays valid. It also gives the changes after the last page.
+    fields: {cursor: Cursor*}
+  - file.upload: POST /files/upload
+    name: Upload a file
+    info: 150 MB maximum. The arguments are a JSON text with only ASCII characters. Write another character as `\u00e9`.
+    baseUrl: https://content.dropboxapi.com/2
+    fields: {Dropbox-API-Arg: {label: Arguments, required: true, in: headers, name: arguments, placeholder: '{"path":"/a.txt","mode":"overwrite"}'}, content: File* <file> @content}
+    headers: {Content-Type: application/octet-stream}
+  - file.download: POST /files/download
+    name: Download a file
+    info: The arguments are a JSON text with only ASCII characters. Write another character as `\u00e9`.
+    baseUrl: https://content.dropboxapi.com/2
+    fields: {Dropbox-API-Arg: {label: Arguments, required: true, in: headers, name: arguments, placeholder: '{"path":"/a.txt"}'}}
+    response: binary
+  - folder.create: POST /files/create_folder_v2
+    name: Create a folder
+    fields: {path: "Path* (/invoices)", autorename: Another name if it exists <boolean>}
+    result: metadata
+  - file.metadata: POST /files/get_metadata
+    name: Get the properties of a file or a folder
+    fields: {path: "Path* (/invoices/a.pdf)"}
+  - file.link: POST /files/get_temporary_link
+    name: Get a temporary link
+    info: The link is valid for 4 hours.
+    fields: {path: "Path* (/invoices/a.pdf)"}
+  - file.move: POST /files/move_v2
+    name: Move or rename
+    fields: {from_path: "From* (/a.pdf)", to_path: "To* (/done/a.pdf)", autorename: Another name if it exists <boolean>}
+    result: metadata
+  - file.copy: POST /files/copy_v2
+    name: Copy
+    fields: {from_path: "From* (/a.pdf)", to_path: "To* (/copy/a.pdf)", autorename: Another name if it exists <boolean>}
+    result: metadata
+  - file.delete: POST /files/delete_v2
+    name: Delete
+    fields: {path: "Path* (/invoices/a.pdf)"}
+    result: metadata
+  - file.search: POST /files/search_v2
+    name: Search
+    fields: {query: Search text*, options.path: "Folder (/invoices)", options.max_results: Maximum number of results <number>, options.filename_only: Only the names <boolean>}
+    result: matches

@@ -1,0 +1,111 @@
+[
+  {
+    "operation": "event.create",
+    "fields": {
+      "title": {"type": "str", "value": "title é&1"},
+      "text": {"type": "str", "value": "text é&1"},
+      "alert_type": {"type": "str", "value": "error"},
+      "priority": {"type": "str", "value": "normal"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "host": {"type": "str", "value": "host é&1"},
+      "aggregation_key": {"type": "str", "value": "aggregation_key é&1"}
+    },
+    "method": "POST",
+    "path": "/api/v1/events",
+    "query": [],
+    "body": {
+      "title": "title é&1",
+      "text": "text é&1",
+      "alert_type": "error",
+      "priority": "normal",
+      "tags": ["é", {"a": 1}],
+      "host": "host é&1",
+      "aggregation_key": "aggregation_key é&1"
+    }
+  },
+  {
+    "operation": "event.list",
+    "fields": {
+      "start": {"type": "num", "value": "7"},
+      "end": {"type": "num", "value": "7"},
+      "tags": {"type": "str", "value": "tags é&1"},
+      "priority": {"type": "str", "value": "normal"}
+    },
+    "method": "GET",
+    "path": "/api/v1/events",
+    "query": [["start", "7"], ["end", "7"], ["tags", "tags é&1"], ["priority", "normal"]]
+  },
+  {
+    "operation": "monitor.list",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "monitor_tags": {"type": "str", "value": "monitor_tags é&1"}},
+    "method": "GET",
+    "path": "/api/v1/monitor",
+    "query": [["name", "name é&1"], ["monitor_tags", "monitor_tags é&1"], ["page_size", "1"], ["page", "0"]]
+  },
+  {
+    "operation": "monitor.get",
+    "fields": {"monitor_id": {"type": "num", "value": "7"}, "group_states": {"type": "str", "value": "group_states é&1"}},
+    "method": "GET",
+    "path": "/api/v1/monitor/7",
+    "query": [["group_states", "group_states é&1"]]
+  },
+  {
+    "operation": "monitor.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "type": {"type": "str", "value": "composite"},
+      "query": {"type": "str", "value": "query é&1"},
+      "message": {"type": "str", "value": "message é&1"},
+      "tags": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "options": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/api/v1/monitor",
+    "query": [],
+    "body": {
+      "name": "name é&1",
+      "type": "composite",
+      "query": "query é&1",
+      "message": "message é&1",
+      "tags": ["é", {"a": 1}],
+      "options": {"a": ["é", 1]}
+    }
+  },
+  {
+    "operation": "monitor.delete",
+    "fields": {"monitor_id": {"type": "num", "value": "7"}},
+    "method": "DELETE",
+    "path": "/api/v1/monitor/7",
+    "query": []
+  },
+  {
+    "operation": "metric.query",
+    "fields": {"from": {"type": "num", "value": "7"}, "to": {"type": "num", "value": "7"}, "query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/api/v1/query",
+    "query": [["from", "7"], ["to", "7"], ["query", "query é&1"]]
+  },
+  {
+    "operation": "host.list",
+    "fields": {"filter": {"type": "str", "value": "filter é&1"}},
+    "method": "GET",
+    "path": "/api/v1/hosts",
+    "query": [["filter", "filter é&1"], ["count", "1"]]
+  },
+  {
+    "operation": "host.mute",
+    "fields": {"host": {"type": "str", "value": "host é&1"}, "end": {"type": "num", "value": "7"}, "message": {"type": "str", "value": "message é&1"}},
+    "method": "POST",
+    "path": "/api/v1/host/host%20%C3%A9%261/mute",
+    "query": [],
+    "body": {"end": 7, "message": "message é&1"}
+  },
+  {
+    "operation": "host.unmute",
+    "fields": {"host": {"type": "str", "value": "host é&1"}},
+    "method": "POST",
+    "path": "/api/v1/host/host%20%C3%A9%261/unmute",
+    "query": [],
+    "body": {}
+  }
+]

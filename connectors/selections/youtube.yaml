@@ -1,0 +1,60 @@
+id: youtube
+name: YouTube
+info: |-
+  Works with the videos, the playlists and the comments of YouTube.
+
+  Enable the YouTube Data API in the Google Cloud project of the client id. A search costs 100 units of the quota of the project for each page.
+spec:
+  url: https://youtube.googleapis.com/$discovery/rest?version=v3
+  license: CC BY 4.0
+source:
+  - {url: "https://developers.google.com/identity/protocols/oauth2/web-server", license: CC BY 4.0}
+hosts: [youtube.googleapis.com, accounts.google.com, oauth2.googleapis.com]
+baseUrl: https://youtube.googleapis.com
+color: "#f3b5bb"
+icon: arrow-in.svg
+logins:
+  - {type: oauth2, label: OAuth2 login, authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth", tokenUrl: "https://oauth2.googleapis.com/token", scopes: ["https://www.googleapis.com/auth/youtube.force-ssl"], authorizeParams: {access_type: offline, prompt: consent}, pkce: true}
+errors: {message: error.message}
+operations:
+  - video.search: GET /youtube/v3/search
+    name: Search
+    query: {part: snippet}
+    fields: {q: {label: Search text, name: query}, type: "Type (video)", channelId: Channel id, order: Sort by, publishedAfter: "Published after (2026-01-01T00:00:00Z)", maxResults: Maximum number of results}
+    result: items
+  - video.get: GET /youtube/v3/videos
+    name: Get videos
+    query: {part: "snippet,statistics,contentDetails"}
+    fields: {id: "Video ids* <string> (a1,b2)"}
+    result: items
+  - channel.get: GET /youtube/v3/channels
+    name: Get a channel
+    query: {part: "snippet,statistics,contentDetails"}
+    fields: {forHandle: "Handle (@name)", id: Channel id <string>}
+    result: items.0
+  - playlist.list: GET /youtube/v3/playlists
+    name: List your playlists
+    query: {part: snippet, mine: "true"}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 50}
+  - playlist.items: GET /youtube/v3/playlistItems
+    name: List the videos of a playlist
+    query: {part: snippet}
+    fields: {playlistId: Playlist id*}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 50}
+  - playlist.add: POST /youtube/v3/playlistItems
+    name: Add a video to a playlist
+    query: {part: snippet}
+    body: {snippet: {resourceId: {kind: "youtube#video"}}}
+    fields: {snippet.playlistId: Playlist id*, snippet.resourceId.videoId: Video id*}
+  - playlist.create: POST /youtube/v3/playlists
+    name: Create a playlist
+    query: {part: "snippet,status"}
+    fields: {snippet.title: Title*, snippet.description: Description, status.privacyStatus: Visibility}
+  - comment.list: GET /youtube/v3/commentThreads
+    name: List the comments of a video
+    query: {part: snippet}
+    fields: {videoId: Video id*, order: Sort by}
+    list: items
+    pagination: {next: {cursor: {param: pageToken, path: nextPageToken}}, sizeParam: maxResults, maxSize: 100}

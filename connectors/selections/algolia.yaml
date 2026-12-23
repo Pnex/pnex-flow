@@ -1,0 +1,50 @@
+id: algolia
+name: Algolia
+info: |-
+  Works with the records of the indexes of Algolia.
+
+  Use an API key with only the permissions that you need, not the admin key.
+spec:
+  url: https://raw.githubusercontent.com/algolia/api-clients-automation/feec4800e888a87e244d2acd181756201e77c8e9/specs/bundled/search.yml
+  license: MIT
+source:
+  - {url: "https://www.algolia.com/doc/rest-api/search", license: MIT}
+settings:
+  - {name: appId, label: Application id, placeholder: ABCDEF1234}
+hosts: ["{appId}.algolia.net"]
+baseUrl: https://{appId}.algolia.net
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: header, label: Application id and API key, userLabel: Application id, values: {x-algolia-application-id: "{user}", x-algolia-api-key: "{token}"}}
+errors: {message: message}
+operations:
+  - record.search: POST /1/indexes/{indexName}/query
+    name: Search records
+    fields: {indexName: {label: Index, name: index}, query: Search text, filters: "Filter (price < 10)", attributesToRetrieve: 'Fields (["name"])'}
+    list: hits
+    pagination: {next: {page: {param: page, start: 0}}, sizeParam: hitsPerPage, maxSize: 1000}
+  - record.browse: POST /1/indexes/{indexName}/browse
+    name: List the records
+    fields: {indexName: {label: Index, name: index}, filters: "Filter (price < 10)"}
+    list: hits
+    pagination: {next: {cursor: {param: cursor, path: cursor}}, sizeParam: hitsPerPage, maxSize: 1000}
+  - record.add: POST /1/indexes/{indexName}
+    name: Add a record
+    fields: {indexName: {label: Index, name: index}, record: 'Record* <json> @content ({"name":"Lamp"})'}
+  - record.put: PUT /1/indexes/{indexName}/{objectID}
+    name: Create or replace a record
+    fields: {indexName: {label: Index, name: index}, objectID: {label: Record id, name: record_id}, record: 'Record* <json> @content ({"name":"Lamp"})'}
+  - record.update: POST /1/indexes/{indexName}/{objectID}/partial
+    name: Change a record
+    fields: {indexName: {label: Index, name: index}, objectID: {label: Record id, name: record_id}, createIfNotExists: Create it if it is missing, record: 'Changes* <json> @content ({"price":10})'}
+  - record.get: GET /1/indexes/{indexName}/{objectID}
+    name: Get a record
+    fields: {indexName: {label: Index, name: index}, objectID: {label: Record id, name: record_id}}
+  - record.delete: DELETE /1/indexes/{indexName}/{objectID}
+    name: Delete a record
+    fields: {indexName: {label: Index, name: index}, objectID: {label: Record id, name: record_id}}
+  - index.list: GET /1/indexes
+    name: List the indexes
+    list: items
+    pagination: {next: {page: {param: page, start: 0}}, sizeParam: hitsPerPage, maxSize: 100}

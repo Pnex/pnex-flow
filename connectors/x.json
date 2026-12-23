@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "id": "x",
+  "name": "X",
+  "info": "Reads and writes the posts of X.\n\nMake an app in the developer console, with a confidential client and the permission to read and write. X can ask for a payment for each request.",
+  "source": [
+    {"url": "https://api.x.com/2/openapi.json", "license": "X Developer Agreement, https://docs.x.com/developer-terms/agreement-and-policy"},
+    {
+      "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+      "license": "X Developer Agreement, https://docs.x.com/developer-terms/agreement-and-policy"
+    }
+  ],
+  "hosts": ["api.x.com", "x.com"],
+  "baseUrl": "https://api.x.com",
+  "color": "#d5d8dc",
+  "icon": "comment.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "App of X",
+      "authorizeUrl": "https://x.com/i/oauth2/authorize",
+      "tokenUrl": "https://api.x.com/2/oauth2/token",
+      "clientAuth": "basic",
+      "pkce": true,
+      "scopes": ["tweet.read", "tweet.write", "users.read", "offline.access"]
+    }
+  ],
+  "errors": {"message": "detail"},
+  "operations": [
+    {
+      "id": "post.create",
+      "name": "Create a post",
+      "method": "POST",
+      "path": "/2/tweets",
+      "fields": [
+        {"name": "text", "label": "Text", "in": "body", "required": true},
+        {"name": "reply_in_reply_to_tweet_id", "label": "Reply to the post", "in": "body", "key": "reply.in_reply_to_tweet_id"},
+        {"name": "quote_tweet_id", "label": "Quote the post", "in": "body"}
+      ],
+      "result": "data"
+    },
+    {
+      "id": "post.get",
+      "name": "Get a post",
+      "method": "GET",
+      "path": "/2/tweets/{id}",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}],
+      "query": {"post.fields": "created_at,author_id,public_metrics"},
+      "result": "data"
+    },
+    {
+      "id": "post.delete",
+      "name": "Delete a post",
+      "method": "DELETE",
+      "path": "/2/tweets/{id}",
+      "fields": [{"name": "id", "label": "Post id", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {
+      "id": "post.search",
+      "name": "Search the posts of the last 7 days",
+      "method": "GET",
+      "path": "/2/tweets/search/recent",
+      "info": "One page of 100 posts maximum.",
+      "fields": [
+        {"name": "query", "label": "Query", "in": "query", "required": true, "placeholder": "from:example -is:retweet"},
+        {"name": "max_results", "label": "Maximum number of posts", "in": "query", "type": "number"},
+        {"name": "since_id", "label": "After the post", "in": "query"},
+        {"name": "start_time", "label": "From", "in": "query", "placeholder": "2026-01-01T00:00:00Z"}
+      ],
+      "query": {"post.fields": "created_at,author_id,public_metrics"},
+      "result": "data"
+    },
+    {
+      "id": "user.posts",
+      "name": "List the newest posts of a user",
+      "method": "GET",
+      "path": "/2/users/{id}/tweets",
+      "fields": [
+        {"name": "id", "label": "User id", "in": "path", "required": true},
+        {"name": "max_results", "label": "Maximum number of posts", "in": "query", "type": "number"},
+        {"name": "since_id", "label": "After the post", "in": "query"}
+      ],
+      "query": {"post.fields": "created_at,public_metrics"},
+      "result": "data"
+    },
+    {
+      "id": "user.get",
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/2/users/by/username/{username}",
+      "fields": [{"name": "username", "label": "User name", "in": "path", "required": true}],
+      "result": "data"
+    },
+    {"id": "user.me", "name": "Get the user of the login", "method": "GET", "path": "/2/users/me", "fields": [], "result": "data"}
+  ]
+}

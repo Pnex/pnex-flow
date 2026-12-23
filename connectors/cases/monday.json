@@ -1,0 +1,153 @@
+[
+  {
+    "operation": "item.create",
+    "fields": {
+      "variables_board_id": {"type": "str", "value": "variables_board_id é&1"},
+      "variables_group_id": {"type": "str", "value": "variables_group_id é&1"},
+      "variables_item_name": {"type": "str", "value": "variables_item_name é&1"},
+      "variables_column_values": {"type": "str", "value": "variables_column_values é&1"},
+      "variables_create_labels_if_missing": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "mutation($board_id: ID!, $group_id: String, $item_name: String!, $column_values: JSON, $create_labels_if_missing: Boolean) { create_item(board_id: $board_id, group_id: $group_id, item_name: $item_name, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }",
+      "variables": {
+        "board_id": "variables_board_id é&1",
+        "group_id": "variables_group_id é&1",
+        "item_name": "variables_item_name é&1",
+        "column_values": "variables_column_values é&1",
+        "create_labels_if_missing": true
+      }
+    }
+  },
+  {
+    "operation": "item.get",
+    "fields": {"variables_id": {"type": "str", "value": "variables_id é&1"}},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "query($id: ID!) { items(ids: [$id]) { id name state url created_at updated_at group { id title } column_values { id type text value } board { id name } } }",
+      "variables": {"id": "variables_id é&1"}
+    }
+  },
+  {
+    "operation": "item.update",
+    "fields": {
+      "variables_board_id": {"type": "str", "value": "variables_board_id é&1"},
+      "variables_item_id": {"type": "str", "value": "variables_item_id é&1"},
+      "variables_column_values": {"type": "str", "value": "variables_column_values é&1"},
+      "variables_create_labels_if_missing": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "mutation($board_id: ID!, $item_id: ID!, $column_values: JSON!, $create_labels_if_missing: Boolean) { change_multiple_column_values(board_id: $board_id, item_id: $item_id, column_values: $column_values, create_labels_if_missing: $create_labels_if_missing) { id name state url created_at updated_at group { id title } column_values { id type text value } } }",
+      "variables": {
+        "board_id": "variables_board_id é&1",
+        "item_id": "variables_item_id é&1",
+        "column_values": "variables_column_values é&1",
+        "create_labels_if_missing": true
+      }
+    }
+  },
+  {
+    "operation": "item.move",
+    "fields": {
+      "variables_item_id": {"type": "str", "value": "variables_item_id é&1"},
+      "variables_group_id": {"type": "str", "value": "variables_group_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "mutation($item_id: ID!, $group_id: String!) { move_item_to_group(item_id: $item_id, group_id: $group_id) { id } }",
+      "variables": {"item_id": "variables_item_id é&1", "group_id": "variables_group_id é&1"}
+    }
+  },
+  {
+    "operation": "item.archive",
+    "fields": {"variables_item_id": {"type": "str", "value": "variables_item_id é&1"}},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {"query": "mutation($item_id: ID!) { archive_item(item_id: $item_id) { id } }", "variables": {"item_id": "variables_item_id é&1"}}
+  },
+  {
+    "operation": "item.delete",
+    "fields": {"variables_item_id": {"type": "str", "value": "variables_item_id é&1"}},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {"query": "mutation($item_id: ID!) { delete_item(item_id: $item_id) { id } }", "variables": {"item_id": "variables_item_id é&1"}}
+  },
+  {
+    "operation": "subitem.create",
+    "fields": {
+      "variables_parent_item_id": {"type": "str", "value": "variables_parent_item_id é&1"},
+      "variables_item_name": {"type": "str", "value": "variables_item_name é&1"},
+      "variables_column_values": {"type": "str", "value": "variables_column_values é&1"}
+    },
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "mutation($parent_item_id: ID!, $item_name: String!, $column_values: JSON) { create_subitem(parent_item_id: $parent_item_id, item_name: $item_name, column_values: $column_values) { id name url } }",
+      "variables": {
+        "parent_item_id": "variables_parent_item_id é&1",
+        "item_name": "variables_item_name é&1",
+        "column_values": "variables_column_values é&1"
+      }
+    }
+  },
+  {
+    "operation": "update.create",
+    "fields": {
+      "variables_item_id": {"type": "str", "value": "variables_item_id é&1"},
+      "variables_body": {"type": "str", "value": "variables_body é&1"}
+    },
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "mutation($item_id: ID!, $body: String!) { create_update(item_id: $item_id, body: $body) { id body } }",
+      "variables": {"item_id": "variables_item_id é&1", "body": "variables_body é&1"}
+    }
+  },
+  {
+    "operation": "board.items",
+    "fields": {"variables_board_id": {"type": "str", "value": "variables_board_id é&1"}},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "query($board_id: ID!, $limit: Int!, $cursor: String) { boards(ids: [$board_id]) { items_page(limit: $limit, cursor: $cursor) { cursor items { id name state url created_at updated_at group { id title } column_values { id type text value } } } } }",
+      "variables": {"board_id": "variables_board_id é&1", "limit": 1}
+    }
+  },
+  {
+    "operation": "board.get",
+    "fields": {"variables_board_id": {"type": "str", "value": "variables_board_id é&1"}},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "query($board_id: ID!) { boards(ids: [$board_id]) { id name url description groups { id title } columns { id title type } } }",
+      "variables": {"board_id": "variables_board_id é&1"}
+    }
+  },
+  {
+    "operation": "board.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/v2",
+    "query": [],
+    "body": {
+      "query": "query($limit: Int, $page: Int) { boards(limit: $limit, page: $page) { id name state url } }",
+      "variables": {"limit": 1, "page": 1}
+    }
+  }
+]

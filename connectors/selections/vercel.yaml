@@ -1,0 +1,45 @@
+id: vercel
+name: Vercel
+info: |-
+  Works with the projects and the deployments of Vercel.
+
+  Make a token in the account settings. A project of a team needs the team id.
+spec:
+  url: https://openapi.vercel.sh
+  license: "Vercel Terms, https://vercel.com/legal/terms"
+source:
+  - {url: "https://vercel.com/docs/rest-api", license: "Vercel Terms, https://vercel.com/legal/terms"}
+hosts: [api.vercel.com]
+baseUrl: https://api.vercel.com
+color: "#d5d8dc"
+icon: arrow-in.svg
+logins:
+  - {type: bearer, label: Access token}
+errors: {message: error.message}
+operations:
+  - deployment.list: GET /v7/deployments
+    name: List the newest deployments
+    fields: {projectId: Project id, target: "Environment (production)", state: "State (READY,ERROR)", limit: Maximum number of deployments, teamId: {label: Team id, name: team_id}}
+    result: deployments
+  - deployment.get: GET /v13/deployments/{idOrUrl}
+    name: Get a deployment
+    fields: {idOrUrl: {label: Deployment id or URL, name: deployment}, teamId: {label: Team id, name: team_id}}
+  - deployment.redeploy: POST /v13/deployments
+    name: Deploy again
+    fields: {name: Project name, deploymentId: Deployment id*, target: "Environment (production)", teamId: {label: Team id, name: team_id}}
+  - deployment.cancel: PATCH /v12/deployments/{id}/cancel
+    name: Cancel a deployment
+    fields: {id: Deployment id, teamId: {label: Team id, name: team_id}}
+  - project.list: GET /v10/projects
+    name: List the projects
+    fields: {search: Search text, limit: Maximum number of projects <string>, teamId: {label: Team id, name: team_id}}
+    result: projects
+  - project.get: GET /v9/projects/{idOrName}
+    name: Get a project
+    fields: {idOrName: {label: Project id or name, name: project}, teamId: {label: Team id, name: team_id}}
+  - variable.list: GET /v10/projects/{idOrName}/env
+    name: List the environment variables of a project
+    fields: {idOrName: {label: Project id or name, name: project}, teamId: {label: Team id, name: team_id}}
+  - variable.create: POST /v10/projects/{idOrName}/env
+    name: Create an environment variable
+    fields: {idOrName: {label: Project id or name, name: project}, key: Name*, value: Value*, type: Type*, target: 'Environments* (["production"])', upsert: {label: Replace it, placeholder: "true"}, teamId: {label: Team id, name: team_id}}

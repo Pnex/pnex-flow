@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "id": "elasticsearch",
+  "name": "Elasticsearch",
+  "info": "Works with the documents and the indexes of an Elasticsearch server.\n\nThe API key is the `encoded` value of Kibana.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/elastic/elasticsearch-specification/667599f291f22a57ec9920a1fa1a5e014bda4ab7/output/openapi/elasticsearch-openapi.json",
+      "license": "Apache-2.0"
+    },
+    {"url": "https://www.elastic.co/docs/api/doc/elasticsearch/authentication", "license": "Apache-2.0"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://my-server.es.eu-west-1.aws.elastic.cloud", "server": true}],
+  "color": "#f7e39d",
+  "icon": "db.svg",
+  "logins": [
+    {"type": "header", "label": "API key", "values": {"Authorization": "ApiKey {token}"}},
+    {"type": "basic", "label": "User and password", "userLabel": "User"}
+  ],
+  "errors": {"message": "error.reason"},
+  "operations": [
+    {
+      "id": "document.create",
+      "name": "Create a document",
+      "method": "POST",
+      "path": "/{index}/_doc",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "document", "label": "Document", "in": "content", "type": "json", "required": true, "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "pipeline", "label": "Pipeline", "in": "query"},
+        {"name": "refresh", "label": "Wait for the search", "in": "query", "options": ["true", "false", "wait_for"]}
+      ]
+    },
+    {
+      "id": "document.put",
+      "name": "Create or replace a document",
+      "method": "PUT",
+      "path": "/{index}/_doc/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true},
+        {"name": "document", "label": "Document", "in": "content", "type": "json", "required": true, "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "pipeline", "label": "Pipeline", "in": "query"},
+        {"name": "refresh", "label": "Wait for the search", "in": "query", "options": ["true", "false", "wait_for"]}
+      ]
+    },
+    {
+      "id": "document.get",
+      "name": "Get a document",
+      "method": "GET",
+      "path": "/{index}/_doc/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "document.update",
+      "name": "Change a document",
+      "method": "POST",
+      "path": "/{index}/_update/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true},
+        {"name": "doc", "label": "Changes", "in": "body", "type": "json", "placeholder": "{\"name\":\"Ann\"}"},
+        {"name": "doc_as_upsert", "label": "Create it if it is missing", "in": "body", "type": "boolean"},
+        {"name": "refresh", "label": "Wait for the search", "in": "query", "options": ["true", "false", "wait_for"]}
+      ]
+    },
+    {
+      "id": "document.delete",
+      "name": "Delete a document",
+      "method": "DELETE",
+      "path": "/{index}/_doc/{id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "id", "label": "Document id", "in": "path", "required": true},
+        {"name": "refresh", "label": "Wait for the search", "in": "query", "options": ["true", "false", "wait_for"]}
+      ]
+    },
+    {
+      "id": "document.search",
+      "name": "Search documents",
+      "method": "POST",
+      "path": "/{index}/_search",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "query", "label": "Query", "in": "body", "type": "json", "placeholder": "{\"match\":{\"name\":\"Ann\"}}"},
+        {"name": "size", "label": "Maximum number of documents", "in": "query", "type": "number"},
+        {"name": "from", "label": "Start at", "in": "query", "type": "number"},
+        {"name": "sort", "label": "Sort", "in": "body", "type": "json", "placeholder": "[{\"date\":\"desc\"}]"},
+        {
+          "name": "aggregations",
+          "label": "Aggregations",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"n\":{\"terms\":{\"field\":\"tag\"}}}"
+        },
+        {"name": "source", "label": "Fields", "in": "body", "key": "_source", "type": "json", "placeholder": "[\"name\"]"}
+      ]
+    },
+    {
+      "id": "document.count",
+      "name": "Count documents",
+      "method": "POST",
+      "path": "/{index}/_count",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "query", "label": "Query", "in": "body", "type": "json", "placeholder": "{\"match\":{\"name\":\"Ann\"}}"}
+      ],
+      "result": "count"
+    },
+    {
+      "id": "document.delete_query",
+      "name": "Delete the documents of a query",
+      "method": "POST",
+      "path": "/{index}/_delete_by_query",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "query", "label": "Query", "in": "body", "type": "json", "required": true, "placeholder": "{\"term\":{\"tag\":\"old\"}}"},
+        {"name": "conflicts", "label": "At a conflict", "in": "query", "options": ["abort", "proceed"]}
+      ]
+    },
+    {
+      "id": "index.create",
+      "name": "Create an index",
+      "method": "PUT",
+      "path": "/{index}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {
+          "name": "mappings",
+          "label": "Mappings",
+          "in": "body",
+          "type": "json",
+          "placeholder": "{\"properties\":{\"name\":{\"type\":\"text\"}}}"
+        },
+        {"name": "settings", "label": "Settings", "in": "body", "type": "json", "placeholder": "{\"number_of_shards\":1}"}
+      ]
+    },
+    {
+      "id": "index.delete",
+      "name": "Delete an index",
+      "method": "DELETE",
+      "path": "/{index}",
+      "fields": [{"name": "index", "label": "Index", "in": "path", "required": true}]
+    },
+    {"id": "index.list", "name": "List the indexes", "method": "GET", "path": "/_cat/indices", "fields": [], "query": {"format": "json"}},
+    {"id": "cluster.health", "name": "Get the health of the cluster", "method": "GET", "path": "/_cluster/health", "fields": []}
+  ]
+}

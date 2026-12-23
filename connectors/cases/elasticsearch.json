@@ -1,0 +1,114 @@
+[
+  {
+    "operation": "document.create",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "document": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "refresh": {"type": "str", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/index%20%C3%A9%261/_doc",
+    "query": [["pipeline", "pipeline é&1"], ["refresh", "true"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.put",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "document": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "pipeline": {"type": "str", "value": "pipeline é&1"},
+      "refresh": {"type": "str", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/index%20%C3%A9%261/_doc/id%20%C3%A9%261",
+    "query": [["pipeline", "pipeline é&1"], ["refresh", "true"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "document.get",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/index%20%C3%A9%261/_doc/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "document.update",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "doc": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "doc_as_upsert": {"type": "bool", "value": "true"},
+      "refresh": {"type": "str", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/index%20%C3%A9%261/_update/id%20%C3%A9%261",
+    "query": [["refresh", "true"]],
+    "body": {"doc": {"a": ["é", 1]}, "doc_as_upsert": true}
+  },
+  {
+    "operation": "document.delete",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "id": {"type": "str", "value": "id é&1"}, "refresh": {"type": "str", "value": "true"}},
+    "method": "DELETE",
+    "path": "/index%20%C3%A9%261/_doc/id%20%C3%A9%261",
+    "query": [["refresh", "true"]]
+  },
+  {
+    "operation": "document.search",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "size": {"type": "num", "value": "7"},
+      "from": {"type": "num", "value": "7"},
+      "sort": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "aggregations": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "source": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/index%20%C3%A9%261/_search",
+    "query": [["size", "7"], ["from", "7"]],
+    "body": {"query": {"a": ["é", 1]}, "sort": ["é", {"a": 1}], "aggregations": {"a": ["é", 1]}, "_source": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "document.count",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/index%20%C3%A9%261/_count",
+    "query": [],
+    "body": {"query": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "document.delete_query",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "conflicts": {"type": "str", "value": "abort"}
+    },
+    "method": "POST",
+    "path": "/index%20%C3%A9%261/_delete_by_query",
+    "query": [["conflicts", "abort"]],
+    "body": {"query": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "index.create",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "mappings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "settings": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/index%20%C3%A9%261",
+    "query": [],
+    "body": {"mappings": {"a": ["é", 1]}, "settings": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "index.delete",
+    "fields": {"index": {"type": "str", "value": "index é&1"}},
+    "method": "DELETE",
+    "path": "/index%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "index.list", "fields": {}, "method": "GET", "path": "/_cat/indices", "query": [["format", "json"]]},
+  {"operation": "cluster.health", "fields": {}, "method": "GET", "path": "/_cluster/health", "query": []}
+]

@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "id": "nocodb",
+  "name": "NocoDB",
+  "info": "Works with the records of the tables of NocoDB, with the version 2 of its API.\n\nMake an API token in the settings of the account. The table id starts with `m`.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/nocodb/nocodb/bdf95372eccb04f77fcba61dc44765f5aa53dec2/packages/nocodb/src/schema/swagger-v2.json",
+      "license": "Sustainable Use License, https://github.com/nocodb/nocodb/blob/develop/LICENSE.md"
+    },
+    {
+      "url": "https://nocodb.com/docs/product-docs/account-settings/api-tokens",
+      "license": "NocoDB Terms, https://nocodb.com/terms-of-service"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}",
+  "settings": [{"name": "server", "label": "Address of the server", "default": "https://app.nocodb.com", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [{"type": "header", "label": "API token", "values": {"xc-token": "{token}"}}],
+  "errors": {"message": "msg"},
+  "operations": [
+    {
+      "id": "record.list",
+      "name": "List the records",
+      "method": "GET",
+      "path": "/api/v2/tables/{tableId}/records",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "(Name,eq,Ann)"},
+        {"name": "sort", "label": "Sort by", "in": "query", "placeholder": "-Name"},
+        {"name": "fields", "label": "Fields", "in": "query", "placeholder": "Name,Email"},
+        {"name": "viewId", "label": "View id", "in": "query"}
+      ],
+      "result": "list",
+      "pagination": {"next": {"offset": {"param": "offset"}}, "sizeParam": "limit", "maxSize": 100, "more": "!pageInfo.isLastPage"}
+    },
+    {
+      "id": "record.get",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/api/v2/tables/{tableId}/records/{recordId}",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {"name": "recordId", "label": "Record id", "in": "path", "required": true},
+        {"name": "fields", "label": "Fields", "in": "query", "placeholder": "Name,Email"}
+      ]
+    },
+    {
+      "id": "record.create",
+      "name": "Create records",
+      "method": "POST",
+      "path": "/api/v2/tables/{tableId}/records",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {"name": "records", "label": "Records", "in": "content", "type": "json", "required": true, "placeholder": "[{\"Name\":\"Ann\"}]"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Update records",
+      "method": "PATCH",
+      "path": "/api/v2/tables/{tableId}/records",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {
+          "name": "records",
+          "label": "Records with their id",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "[{\"Id\":1,\"Name\":\"Ann\"}]"
+        }
+      ]
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete records",
+      "method": "DELETE",
+      "path": "/api/v2/tables/{tableId}/records",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {"name": "records", "label": "Record ids", "in": "content", "type": "json", "required": true, "placeholder": "[{\"Id\":1}]"}
+      ]
+    },
+    {
+      "id": "record.count",
+      "name": "Count the records",
+      "method": "GET",
+      "path": "/api/v2/tables/{tableId}/records/count",
+      "fields": [
+        {"name": "tableId", "label": "Table id", "in": "path", "required": true},
+        {"name": "where", "label": "Condition", "in": "query", "placeholder": "(Name,eq,Ann)"}
+      ],
+      "result": "count"
+    },
+    {
+      "id": "table.list",
+      "name": "List the tables of a base",
+      "method": "GET",
+      "path": "/api/v2/meta/bases/{baseId}/tables",
+      "fields": [{"name": "baseId", "label": "Base id", "in": "path", "required": true}],
+      "result": "list"
+    }
+  ]
+}

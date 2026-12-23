@@ -1,0 +1,105 @@
+[
+  {
+    "operation": "folder.list",
+    "fields": {"path": {"type": "str", "value": "path é&1"}, "recursive": {"type": "bool", "value": "true"}, "limit": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/2/files/list_folder",
+    "query": [],
+    "body": {"path": "path é&1", "recursive": true, "limit": 7}
+  },
+  {
+    "operation": "folder.list_next",
+    "fields": {"cursor": {"type": "str", "value": "cursor é&1"}},
+    "method": "POST",
+    "path": "/2/files/list_folder/continue",
+    "query": [],
+    "body": {"cursor": "cursor é&1"}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {"arguments": {"type": "str", "value": "arguments 1"}, "content": {"type": "str", "value": "file é"}},
+    "method": "POST",
+    "path": "/2/files/upload",
+    "query": [],
+    "headers": {"Content-Type": "application/octet-stream", "arguments": "arguments 1"},
+    "content": "file é"
+  },
+  {
+    "operation": "file.download",
+    "fields": {"arguments": {"type": "str", "value": "arguments 1"}},
+    "method": "POST",
+    "path": "/2/files/download",
+    "query": [],
+    "headers": {"arguments": "arguments 1"},
+    "body": {}
+  },
+  {
+    "operation": "folder.create",
+    "fields": {"path": {"type": "str", "value": "path é&1"}, "autorename": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/2/files/create_folder_v2",
+    "query": [],
+    "body": {"path": "path é&1", "autorename": true}
+  },
+  {
+    "operation": "file.metadata",
+    "fields": {"path": {"type": "str", "value": "path é&1"}},
+    "method": "POST",
+    "path": "/2/files/get_metadata",
+    "query": [],
+    "body": {"path": "path é&1"}
+  },
+  {
+    "operation": "file.link",
+    "fields": {"path": {"type": "str", "value": "path é&1"}},
+    "method": "POST",
+    "path": "/2/files/get_temporary_link",
+    "query": [],
+    "body": {"path": "path é&1"}
+  },
+  {
+    "operation": "file.move",
+    "fields": {
+      "from_path": {"type": "str", "value": "from_path é&1"},
+      "to_path": {"type": "str", "value": "to_path é&1"},
+      "autorename": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/2/files/move_v2",
+    "query": [],
+    "body": {"from_path": "from_path é&1", "to_path": "to_path é&1", "autorename": true}
+  },
+  {
+    "operation": "file.copy",
+    "fields": {
+      "from_path": {"type": "str", "value": "from_path é&1"},
+      "to_path": {"type": "str", "value": "to_path é&1"},
+      "autorename": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/2/files/copy_v2",
+    "query": [],
+    "body": {"from_path": "from_path é&1", "to_path": "to_path é&1", "autorename": true}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"path": {"type": "str", "value": "path é&1"}},
+    "method": "POST",
+    "path": "/2/files/delete_v2",
+    "query": [],
+    "body": {"path": "path é&1"}
+  },
+  {
+    "operation": "file.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "options_path": {"type": "str", "value": "options_path é&1"},
+      "options_max_results": {"type": "num", "value": "7"},
+      "options_filename_only": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/2/files/search_v2",
+    "query": [],
+    "body": {"query": "query é&1", "options": {"path": "options_path é&1", "max_results": 7, "filename_only": true}}
+  }
+]

@@ -1,0 +1,50 @@
+id: x
+name: X
+info: |-
+  Reads and writes the posts of X.
+
+  Make an app in the developer console, with a confidential client and the permission to read and write. X can ask for a payment for each request.
+spec:
+  url: https://api.x.com/2/openapi.json
+  license: "X Developer Agreement, https://docs.x.com/developer-terms/agreement-and-policy"
+source:
+  - {url: "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code", license: "X Developer Agreement, https://docs.x.com/developer-terms/agreement-and-policy"}
+hosts: [api.x.com, x.com]
+baseUrl: https://api.x.com
+color: "#d5d8dc"
+icon: comment.svg
+logins:
+  - {type: oauth2, label: App of X, authorizeUrl: "https://x.com/i/oauth2/authorize", tokenUrl: "https://api.x.com/2/oauth2/token", clientAuth: basic, pkce: true, scopes: [tweet.read, tweet.write, users.read, offline.access]}
+errors: {message: detail}
+operations:
+  - post.create: POST /2/tweets
+    name: Create a post
+    fields: {text: Text*, reply.in_reply_to_tweet_id: Reply to the post, quote_tweet_id: Quote the post}
+    result: data
+  - post.get: GET /2/tweets/{id}
+    name: Get a post
+    query: {post.fields: "created_at,author_id,public_metrics"}
+    fields: {id: Post id}
+    result: data
+  - post.delete: DELETE /2/tweets/{id}
+    name: Delete a post
+    fields: {id: Post id}
+    result: data
+  - post.search: GET /2/tweets/search/recent
+    name: Search the posts of the last 7 days
+    info: One page of 100 posts maximum.
+    query: {post.fields: "created_at,author_id,public_metrics"}
+    fields: {query: "Query (from:example -is:retweet)", max_results: Maximum number of posts, since_id: After the post, start_time: "From (2026-01-01T00:00:00Z)"}
+    result: data
+  - user.posts: GET /2/users/{id}/tweets
+    name: List the newest posts of a user
+    query: {post.fields: "created_at,public_metrics"}
+    fields: {id: User id, max_results: Maximum number of posts, since_id: After the post}
+    result: data
+  - user.get: GET /2/users/by/username/{username}
+    name: Get a user
+    fields: {username: User name}
+    result: data
+  - user.me: GET /2/users/me
+    name: Get the user of the login
+    result: data

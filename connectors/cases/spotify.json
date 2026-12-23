@@ -1,0 +1,80 @@
+[
+  {"operation": "player.get", "fields": {}, "method": "GET", "path": "/v1/me/player", "query": []},
+  {
+    "operation": "player.play",
+    "fields": {
+      "context_uri": {"type": "str", "value": "context_uri é&1"},
+      "uris": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "device_id": {"type": "str", "value": "device_id é&1"}
+    },
+    "method": "PUT",
+    "path": "/v1/me/player/play",
+    "query": [["device_id", "device_id é&1"]],
+    "body": {"context_uri": "context_uri é&1", "uris": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "player.pause",
+    "fields": {"device_id": {"type": "str", "value": "device_id é&1"}},
+    "method": "PUT",
+    "path": "/v1/me/player/pause",
+    "query": [["device_id", "device_id é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "player.next",
+    "fields": {"device_id": {"type": "str", "value": "device_id é&1"}},
+    "method": "POST",
+    "path": "/v1/me/player/next",
+    "query": [["device_id", "device_id é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "player.queue",
+    "fields": {"uri": {"type": "str", "value": "uri é&1"}, "device_id": {"type": "str", "value": "device_id é&1"}},
+    "method": "POST",
+    "path": "/v1/me/player/queue",
+    "query": [["uri", "uri é&1"], ["device_id", "device_id é&1"]],
+    "body": {}
+  },
+  {"operation": "player.devices", "fields": {}, "method": "GET", "path": "/v1/me/player/devices", "query": []},
+  {
+    "operation": "catalog.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "market": {"type": "str", "value": "market é&1"},
+      "limit": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/v1/search",
+    "query": [["q", "query é&1"], ["type", "type é&1"], ["market", "market é&1"], ["limit", "7"]]
+  },
+  {"operation": "playlist.list", "fields": {}, "method": "GET", "path": "/v1/me/playlists", "query": [["limit", "1"]]},
+  {
+    "operation": "playlist.items",
+    "fields": {"playlist_id": {"type": "str", "value": "playlist_id é&1"}},
+    "method": "GET",
+    "path": "/v1/playlists/playlist_id%20%C3%A9%261/items",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "playlist.add",
+    "fields": {"playlist_id": {"type": "str", "value": "playlist_id é&1"}, "uris": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}},
+    "method": "POST",
+    "path": "/v1/playlists/playlist_id%20%C3%A9%261/items",
+    "query": [],
+    "body": {"uris": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "playlist.create",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "public": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/v1/me/playlists",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "public": true}
+  }
+]

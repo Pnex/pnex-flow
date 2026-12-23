@@ -1,0 +1,48 @@
+id: paypal
+name: PayPal
+info: |-
+  Works with the orders, the refunds and the invoices of PayPal.
+
+  Make an app in the PayPal Developer Dashboard. The host `api-m.sandbox.paypal.com` is for tests: it does not move money.
+spec:
+  - {url: "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/checkout_orders_v2.json", license: Apache-2.0, server: /}
+  - {url: "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/payments_payment_v2.json", license: Apache-2.0, server: /}
+  - {url: "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/invoicing_v2.json", license: Apache-2.0, server: /}
+source:
+  - {url: "https://developer.paypal.com/api/rest/authentication/", license: "PayPal Developer Agreement, https://www.paypal.com/us/legalhub/paypal/xdeveloper-full"}
+settings:
+  - {name: host, label: Host, options: [api-m.paypal.com, api-m.sandbox.paypal.com], default: api-m.paypal.com}
+hosts: ["{host}"]
+baseUrl: https://{host}
+color: "#a9c8f5"
+icon: hash.svg
+logins:
+  - {type: client, label: Client id and secret, tokenUrl: "https://{host}/v1/oauth2/token", scopes: [], clientAuth: basic}
+errors: {message: message}
+operations:
+  - order.create: POST /v2/checkout/orders
+    name: Create an order
+    info: The customer pays at the link `approve` or `payer-action` of the result.
+    fields: {intent: {label: Intent, options: [CAPTURE, AUTHORIZE]}, purchase_units: 'Purchase ([{"amount":{"currency_code":"EUR","value":"10.00"}}])', payment_source: 'Payment source ({"paypal":{"experience_context":{"return_url":"https://example.com/ok"}}})', PayPal-Request-Id: {label: Key against double orders, name: request_id}}
+  - order.get: GET /v2/checkout/orders/{id}
+    name: Get an order
+    fields: {id: Order id}
+  - order.capture: POST /v2/checkout/orders/{id}/capture
+    name: Capture the payment of an order
+    fields: {id: Order id, PayPal-Request-Id: {label: Key against double payments, name: request_id}}
+  - capture.get: GET /v2/payments/captures/{capture_id}
+    name: Get a payment
+    fields: {capture_id: Payment id}
+  - capture.refund: POST /v2/payments/captures/{capture_id}/refund
+    name: Refund a payment
+    info: Without an amount, PayPal refunds the full payment.
+    fields: {capture_id: Payment id, amount.value: Amount (10.00), amount.currency_code: Currency (EUR), note_to_payer: Text for the customer, PayPal-Request-Id: {label: Key against double refunds, name: request_id}}
+  - invoice.create: POST /v2/invoicing/invoices
+    name: Create an invoice
+    fields: {detail.currency_code: Currency* (EUR), detail.note: Text, primary_recipients: 'Recipients ([{"billing_info":{"email_address":"ann@example.com"}}])', items: 'Items ([{"name":"Lamp","quantity":"1","unit_amount":{"currency_code":"EUR","value":"10.00"}}])'}
+  - invoice.send: POST /v2/invoicing/invoices/{invoice_id}/send
+    name: Send an invoice
+    fields: {invoice_id: Invoice id, send_to_recipient: Send an email to the customer}
+  - invoice.get: GET /v2/invoicing/invoices/{invoice_id}
+    name: Get an invoice
+    fields: {invoice_id: Invoice id}

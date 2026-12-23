@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "id": "algolia",
+  "name": "Algolia",
+  "info": "Works with the records of the indexes of Algolia.\n\nUse an API key with only the permissions that you need, not the admin key.",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/algolia/api-clients-automation/feec4800e888a87e244d2acd181756201e77c8e9/specs/bundled/search.yml",
+      "license": "MIT"
+    },
+    {"url": "https://www.algolia.com/doc/rest-api/search", "license": "MIT"}
+  ],
+  "hosts": ["{appId}.algolia.net"],
+  "baseUrl": "https://{appId}.algolia.net",
+  "settings": [{"name": "appId", "label": "Application id", "placeholder": "ABCDEF1234"}],
+  "color": "#a9c8f5",
+  "icon": "db.svg",
+  "logins": [
+    {
+      "type": "header",
+      "label": "Application id and API key",
+      "userLabel": "Application id",
+      "values": {"x-algolia-application-id": "{user}", "x-algolia-api-key": "{token}"}
+    }
+  ],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "record.search",
+      "name": "Search records",
+      "method": "POST",
+      "path": "/1/indexes/{index}/query",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "query", "label": "Search text", "in": "body"},
+        {"name": "filters", "label": "Filter", "in": "body", "placeholder": "price < 10"},
+        {"name": "attributesToRetrieve", "label": "Fields", "in": "body", "type": "json", "placeholder": "[\"name\"]"}
+      ],
+      "result": "hits",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "hitsPerPage", "maxSize": 1000}
+    },
+    {
+      "id": "record.browse",
+      "name": "List the records",
+      "method": "POST",
+      "path": "/1/indexes/{index}/browse",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "filters", "label": "Filter", "in": "body", "placeholder": "price < 10"}
+      ],
+      "result": "hits",
+      "pagination": {"next": {"cursor": {"param": "cursor", "path": "cursor"}}, "sizeParam": "hitsPerPage", "maxSize": 1000}
+    },
+    {
+      "id": "record.add",
+      "name": "Add a record",
+      "method": "POST",
+      "path": "/1/indexes/{index}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "record", "label": "Record", "in": "content", "type": "json", "required": true, "placeholder": "{\"name\":\"Lamp\"}"}
+      ]
+    },
+    {
+      "id": "record.put",
+      "name": "Create or replace a record",
+      "method": "PUT",
+      "path": "/1/indexes/{index}/{record_id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "record_id", "label": "Record id", "in": "path", "required": true},
+        {"name": "record", "label": "Record", "in": "content", "type": "json", "required": true, "placeholder": "{\"name\":\"Lamp\"}"}
+      ]
+    },
+    {
+      "id": "record.update",
+      "name": "Change a record",
+      "method": "POST",
+      "path": "/1/indexes/{index}/{record_id}/partial",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "record_id", "label": "Record id", "in": "path", "required": true},
+        {"name": "createIfNotExists", "label": "Create it if it is missing", "in": "query", "type": "boolean"},
+        {"name": "record", "label": "Changes", "in": "content", "type": "json", "required": true, "placeholder": "{\"price\":10}"}
+      ]
+    },
+    {
+      "id": "record.get",
+      "name": "Get a record",
+      "method": "GET",
+      "path": "/1/indexes/{index}/{record_id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "record_id", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "record.delete",
+      "name": "Delete a record",
+      "method": "DELETE",
+      "path": "/1/indexes/{index}/{record_id}",
+      "fields": [
+        {"name": "index", "label": "Index", "in": "path", "required": true},
+        {"name": "record_id", "label": "Record id", "in": "path", "required": true}
+      ]
+    },
+    {
+      "id": "index.list",
+      "name": "List the indexes",
+      "method": "GET",
+      "path": "/1/indexes",
+      "fields": [],
+      "result": "items",
+      "pagination": {"next": {"page": {"param": "page", "start": 0}}, "sizeParam": "hitsPerPage", "maxSize": 100}
+    }
+  ]
+}

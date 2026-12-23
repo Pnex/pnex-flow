@@ -1,0 +1,192 @@
+[
+  {
+    "operation": "product.list",
+    "fields": {"variables_query": {"type": "str", "value": "variables_query é&1"}},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String, $query: String) { products(first: $first, after: $after, query: $query) { nodes { id title handle status vendor productType tags totalInventory createdAt updatedAt } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"query": "variables_query é&1", "first": 1}
+    }
+  },
+  {
+    "operation": "product.get",
+    "fields": {"variables_id": {"type": "str", "value": "variables_id é&1"}},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($id: ID!) { product(id: $id) { id title handle status vendor productType tags totalInventory createdAt updatedAt descriptionHtml variants(first: 100) { nodes { id title sku price inventoryQuantity inventoryItem { id } } } } }",
+      "variables": {"id": "variables_id é&1"}
+    }
+  },
+  {
+    "operation": "product.create",
+    "fields": {
+      "variables_product_title": {"type": "str", "value": "variables_product_title é&1"},
+      "variables_product_descriptionHtml": {"type": "str", "value": "variables_product_descriptionHtml é&1"},
+      "variables_product_vendor": {"type": "str", "value": "variables_product_vendor é&1"},
+      "variables_product_productType": {"type": "str", "value": "variables_product_productType é&1"},
+      "variables_product_tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "variables_product_status": {"type": "str", "value": "variables_product_status é&1"}
+    },
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "mutation($product: ProductCreateInput!) { productCreate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }",
+      "variables": {
+        "product": {
+          "title": "variables_product_title é&1",
+          "descriptionHtml": "variables_product_descriptionHtml é&1",
+          "vendor": "variables_product_vendor é&1",
+          "productType": "variables_product_productType é&1",
+          "tags": {"a": ["é", 1]},
+          "status": "variables_product_status é&1"
+        }
+      }
+    }
+  },
+  {
+    "operation": "product.update",
+    "fields": {
+      "variables_product_id": {"type": "str", "value": "variables_product_id é&1"},
+      "variables_product_title": {"type": "str", "value": "variables_product_title é&1"},
+      "variables_product_descriptionHtml": {"type": "str", "value": "variables_product_descriptionHtml é&1"},
+      "variables_product_tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "variables_product_status": {"type": "str", "value": "variables_product_status é&1"}
+    },
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "mutation($product: ProductUpdateInput!) { productUpdate(product: $product) { product { id title handle status vendor productType tags totalInventory createdAt updatedAt } userErrors { field message } } }",
+      "variables": {
+        "product": {
+          "id": "variables_product_id é&1",
+          "title": "variables_product_title é&1",
+          "descriptionHtml": "variables_product_descriptionHtml é&1",
+          "tags": {"a": ["é", 1]},
+          "status": "variables_product_status é&1"
+        }
+      }
+    }
+  },
+  {
+    "operation": "order.list",
+    "fields": {"variables_query": {"type": "str", "value": "variables_query é&1"}},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String, $query: String) { orders(first: $first, after: $after, query: $query) { nodes { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"query": "variables_query é&1", "first": 1}
+    }
+  },
+  {
+    "operation": "order.get",
+    "fields": {"variables_id": {"type": "str", "value": "variables_id é&1"}},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($id: ID!) { order(id: $id) { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } lineItems(first: 100) { nodes { id title sku quantity } } shippingAddress { name address1 address2 zip city countryCodeV2 phone } } }",
+      "variables": {"id": "variables_id é&1"}
+    }
+  },
+  {
+    "operation": "order.update",
+    "fields": {
+      "variables_input_id": {"type": "str", "value": "variables_input_id é&1"},
+      "variables_input_note": {"type": "str", "value": "variables_input_note é&1"},
+      "variables_input_email": {"type": "str", "value": "variables_input_email é&1"},
+      "variables_input_tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "mutation($input: OrderInput!) { orderUpdate(input: $input) { order { id name email createdAt displayFinancialStatus displayFulfillmentStatus note tags totalPriceSet { shopMoney { amount currencyCode } } customer { id displayName } } userErrors { field message } } }",
+      "variables": {
+        "input": {"id": "variables_input_id é&1", "note": "variables_input_note é&1", "email": "variables_input_email é&1", "tags": {"a": ["é", 1]}}
+      }
+    }
+  },
+  {
+    "operation": "customer.list",
+    "fields": {"variables_query": {"type": "str", "value": "variables_query é&1"}},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String, $query: String) { customers(first: $first, after: $after, query: $query) { nodes { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"query": "variables_query é&1", "first": 1}
+    }
+  },
+  {
+    "operation": "customer.create",
+    "fields": {
+      "variables_input_email": {"type": "str", "value": "variables_input_email é&1"},
+      "variables_input_firstName": {"type": "str", "value": "variables_input_firstName é&1"},
+      "variables_input_lastName": {"type": "str", "value": "variables_input_lastName é&1"},
+      "variables_input_phone": {"type": "str", "value": "variables_input_phone é&1"},
+      "variables_input_note": {"type": "str", "value": "variables_input_note é&1"},
+      "variables_input_tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "mutation($input: CustomerInput!) { customerCreate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }",
+      "variables": {
+        "input": {
+          "email": "variables_input_email é&1",
+          "firstName": "variables_input_firstName é&1",
+          "lastName": "variables_input_lastName é&1",
+          "phone": "variables_input_phone é&1",
+          "note": "variables_input_note é&1",
+          "tags": {"a": ["é", 1]}
+        }
+      }
+    }
+  },
+  {
+    "operation": "customer.update",
+    "fields": {
+      "variables_input_id": {"type": "str", "value": "variables_input_id é&1"},
+      "variables_input_email": {"type": "str", "value": "variables_input_email é&1"},
+      "variables_input_firstName": {"type": "str", "value": "variables_input_firstName é&1"},
+      "variables_input_lastName": {"type": "str", "value": "variables_input_lastName é&1"},
+      "variables_input_note": {"type": "str", "value": "variables_input_note é&1"},
+      "variables_input_tags": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "mutation($input: CustomerInput!) { customerUpdate(input: $input) { customer { id displayName firstName lastName defaultEmailAddress { emailAddress } defaultPhoneNumber { phoneNumber } tags note createdAt } userErrors { field message } } }",
+      "variables": {
+        "input": {
+          "id": "variables_input_id é&1",
+          "email": "variables_input_email é&1",
+          "firstName": "variables_input_firstName é&1",
+          "lastName": "variables_input_lastName é&1",
+          "note": "variables_input_note é&1",
+          "tags": {"a": ["é", 1]}
+        }
+      }
+    }
+  },
+  {
+    "operation": "location.list",
+    "fields": {},
+    "method": "POST",
+    "path": "/admin/api/2026-10/graphql.json",
+    "query": [],
+    "body": {
+      "query": "query($first: Int, $after: String) { locations(first: $first, after: $after) { nodes { id name isActive } pageInfo { hasNextPage endCursor } } }",
+      "variables": {"first": 1}
+    }
+  }
+]

@@ -1,0 +1,46 @@
+id: baserow
+name: Baserow
+info: |-
+  Works with the rows of the tables of Baserow.
+
+  Make a database token in the settings. The names of the properties are the names of the fields of the table.
+spec:
+  url: https://api.baserow.io/api/schema.json
+  license: "MIT, https://gitlab.com/baserow/baserow/-/blob/master/LICENSE"
+  server: /
+source:
+  - {url: "https://baserow.io/user-docs/personal-api-tokens", license: "Baserow Terms, https://baserow.io/terms-and-conditions"}
+settings:
+  - {name: server, label: Address of the server, default: "https://api.baserow.io", server: true}
+hosts: ["{server}"]
+baseUrl: "{server}"
+color: "#a9c8f5"
+icon: db.svg
+logins:
+  - {type: header, label: Database token, values: {Authorization: "Token {token}"}}
+errors: {message: detail}
+operations:
+  - row.list: GET /api/database/rows/table/{table_id}/
+    name: List the rows
+    query: {user_field_names: "true"}
+    fields: {table_id: Table id, search: Search text, order_by: "Sort by (-Name)", filters: 'Filter ({"filter_type":"AND","filters":[{"field":"Name","type":"equal","value":"Ann"}]})', view_id: View id}
+    list: results
+    pagination: {next: {url: next}, sizeParam: size, maxSize: 200}
+  - row.get: GET /api/database/rows/table/{table_id}/{row_id}/
+    name: Get a row
+    query: {user_field_names: "true"}
+    fields: {table_id: Table id, row_id: Row id}
+  - row.create: POST /api/database/rows/table/{table_id}/
+    name: Create a row
+    query: {user_field_names: "true"}
+    fields: {table_id: Table id, values: 'Values* <json> @content ({"Name":"Ann"})', before: Before the row}
+  - row.update: PATCH /api/database/rows/table/{table_id}/{row_id}/
+    name: Update a row
+    query: {user_field_names: "true"}
+    fields: {table_id: Table id, row_id: Row id, values: 'Values* <json> @content ({"Name":"Ann"})'}
+  - row.delete: DELETE /api/database/rows/table/{table_id}/{row_id}/
+    name: Delete a row
+    fields: {table_id: Table id, row_id: Row id}
+  - field.list: GET /api/database/fields/table/{table_id}/
+    name: List the fields of a table
+    fields: {table_id: Table id}

@@ -1,0 +1,71 @@
+[
+  {
+    "operation": "record.search",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "query": {"type": "str", "value": "query é&1"},
+      "filters": {"type": "str", "value": "filters é&1"},
+      "attributesToRetrieve": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}
+    },
+    "method": "POST",
+    "path": "/1/indexes/index%20%C3%A9%261/query",
+    "query": [],
+    "body": {"query": "query é&1", "filters": "filters é&1", "attributesToRetrieve": ["é", {"a": 1}], "hitsPerPage": 1, "page": 0}
+  },
+  {
+    "operation": "record.browse",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "filters": {"type": "str", "value": "filters é&1"}},
+    "method": "POST",
+    "path": "/1/indexes/index%20%C3%A9%261/browse",
+    "query": [],
+    "body": {"filters": "filters é&1", "hitsPerPage": 1}
+  },
+  {
+    "operation": "record.add",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "record": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/1/indexes/index%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "record.put",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "record_id": {"type": "str", "value": "record_id é&1"},
+      "record": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PUT",
+    "path": "/1/indexes/index%20%C3%A9%261/record_id%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "record.update",
+    "fields": {
+      "index": {"type": "str", "value": "index é&1"},
+      "record_id": {"type": "str", "value": "record_id é&1"},
+      "createIfNotExists": {"type": "bool", "value": "true"},
+      "record": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "POST",
+    "path": "/1/indexes/index%20%C3%A9%261/record_id%20%C3%A9%261/partial",
+    "query": [["createIfNotExists", "true"]],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "record.get",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "record_id": {"type": "str", "value": "record_id é&1"}},
+    "method": "GET",
+    "path": "/1/indexes/index%20%C3%A9%261/record_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "record.delete",
+    "fields": {"index": {"type": "str", "value": "index é&1"}, "record_id": {"type": "str", "value": "record_id é&1"}},
+    "method": "DELETE",
+    "path": "/1/indexes/index%20%C3%A9%261/record_id%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "index.list", "fields": {}, "method": "GET", "path": "/1/indexes", "query": [["hitsPerPage", "1"], ["page", "0"]]}
+]

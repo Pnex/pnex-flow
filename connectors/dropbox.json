@@ -1,0 +1,156 @@
+{
+  "format": 1,
+  "id": "dropbox",
+  "name": "Dropbox",
+  "info": "Works with the files and the folders of Dropbox.\n\nMake an app in the App Console with the permissions `files.metadata.read`, `files.content.read` and `files.content.write`. A path starts with `/`. The path of the first folder is empty.",
+  "source": [
+    {"url": "https://github.com/dropbox/dropbox-api-spec/blob/c6becae09b3a1ef7ffee71f9fe360550c0f2a591/files.stone", "license": "MIT"},
+    {
+      "url": "https://www.dropbox.com/developers/documentation/http/documentation",
+      "license": "Dropbox Developer Terms, https://www.dropbox.com/developers/reference/tos"
+    },
+    {
+      "url": "https://developers.dropbox.com/oauth-guide",
+      "license": "Dropbox Developer Terms, https://www.dropbox.com/developers/reference/tos"
+    }
+  ],
+  "hosts": ["api.dropboxapi.com", "content.dropboxapi.com", "www.dropbox.com"],
+  "baseUrl": "https://api.dropboxapi.com/2",
+  "color": "#a9c8f5",
+  "icon": "file.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "App of Dropbox",
+      "authorizeUrl": "https://www.dropbox.com/oauth2/authorize",
+      "tokenUrl": "https://api.dropboxapi.com/oauth2/token",
+      "scopes": ["files.metadata.read", "files.content.read", "files.content.write"],
+      "pkce": true,
+      "authorizeParams": {"token_access_type": "offline"}
+    }
+  ],
+  "errors": {"message": "error_summary"},
+  "operations": [
+    {
+      "id": "folder.list",
+      "name": "List a folder",
+      "method": "POST",
+      "path": "/files/list_folder",
+      "info": "One page of 2000 entries maximum. `has_more` says that there are more, and `List the next entries` gives them.",
+      "fields": [
+        {"name": "path", "label": "Path", "in": "body", "placeholder": "/invoices"},
+        {"name": "recursive", "label": "With the subfolders", "in": "body", "type": "boolean"},
+        {"name": "limit", "label": "Maximum number of entries", "in": "body", "type": "number"}
+      ],
+      "body": {}
+    },
+    {
+      "id": "folder.list_next",
+      "name": "List the next entries",
+      "method": "POST",
+      "path": "/files/list_folder/continue",
+      "info": "The cursor stays valid. It also gives the changes after the last page.",
+      "fields": [{"name": "cursor", "label": "Cursor", "in": "body", "required": true}]
+    },
+    {
+      "id": "file.upload",
+      "name": "Upload a file",
+      "method": "POST",
+      "path": "/files/upload",
+      "baseUrl": "https://content.dropboxapi.com/2",
+      "info": "150 MB maximum. The arguments are a JSON text with only ASCII characters. Write another character as `\\u00e9`.",
+      "fields": [
+        {
+          "name": "arguments",
+          "label": "Arguments",
+          "in": "headers",
+          "required": true,
+          "placeholder": "{\"path\":\"/a.txt\",\"mode\":\"overwrite\"}"
+        },
+        {"name": "content", "label": "File", "in": "content", "type": "file", "required": true}
+      ],
+      "headers": {"Content-Type": "application/octet-stream"}
+    },
+    {
+      "id": "file.download",
+      "name": "Download a file",
+      "method": "POST",
+      "path": "/files/download",
+      "baseUrl": "https://content.dropboxapi.com/2",
+      "info": "The arguments are a JSON text with only ASCII characters. Write another character as `\\u00e9`.",
+      "fields": [{"name": "arguments", "label": "Arguments", "in": "headers", "required": true, "placeholder": "{\"path\":\"/a.txt\"}"}],
+      "response": "binary"
+    },
+    {
+      "id": "folder.create",
+      "name": "Create a folder",
+      "method": "POST",
+      "path": "/files/create_folder_v2",
+      "fields": [
+        {"name": "path", "label": "Path", "in": "body", "required": true, "placeholder": "/invoices"},
+        {"name": "autorename", "label": "Another name if it exists", "in": "body", "type": "boolean"}
+      ],
+      "result": "metadata"
+    },
+    {
+      "id": "file.metadata",
+      "name": "Get the properties of a file or a folder",
+      "method": "POST",
+      "path": "/files/get_metadata",
+      "fields": [{"name": "path", "label": "Path", "in": "body", "required": true, "placeholder": "/invoices/a.pdf"}]
+    },
+    {
+      "id": "file.link",
+      "name": "Get a temporary link",
+      "method": "POST",
+      "path": "/files/get_temporary_link",
+      "info": "The link is valid for 4 hours.",
+      "fields": [{"name": "path", "label": "Path", "in": "body", "required": true, "placeholder": "/invoices/a.pdf"}]
+    },
+    {
+      "id": "file.move",
+      "name": "Move or rename",
+      "method": "POST",
+      "path": "/files/move_v2",
+      "fields": [
+        {"name": "from_path", "label": "From", "in": "body", "required": true, "placeholder": "/a.pdf"},
+        {"name": "to_path", "label": "To", "in": "body", "required": true, "placeholder": "/done/a.pdf"},
+        {"name": "autorename", "label": "Another name if it exists", "in": "body", "type": "boolean"}
+      ],
+      "result": "metadata"
+    },
+    {
+      "id": "file.copy",
+      "name": "Copy",
+      "method": "POST",
+      "path": "/files/copy_v2",
+      "fields": [
+        {"name": "from_path", "label": "From", "in": "body", "required": true, "placeholder": "/a.pdf"},
+        {"name": "to_path", "label": "To", "in": "body", "required": true, "placeholder": "/copy/a.pdf"},
+        {"name": "autorename", "label": "Another name if it exists", "in": "body", "type": "boolean"}
+      ],
+      "result": "metadata"
+    },
+    {
+      "id": "file.delete",
+      "name": "Delete",
+      "method": "POST",
+      "path": "/files/delete_v2",
+      "fields": [{"name": "path", "label": "Path", "in": "body", "required": true, "placeholder": "/invoices/a.pdf"}],
+      "result": "metadata"
+    },
+    {
+      "id": "file.search",
+      "name": "Search",
+      "method": "POST",
+      "path": "/files/search_v2",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "body", "required": true},
+        {"name": "options_path", "label": "Folder", "in": "body", "key": "options.path", "placeholder": "/invoices"},
+        {"name": "options_max_results", "label": "Maximum number of results", "in": "body", "key": "options.max_results", "type": "number"},
+        {"name": "options_filename_only", "label": "Only the names", "in": "body", "key": "options.filename_only", "type": "boolean"}
+      ],
+      "result": "matches"
+    }
+  ]
+}

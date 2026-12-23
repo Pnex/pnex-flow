@@ -1,0 +1,54 @@
+id: box
+name: Box
+info: |-
+  Works with the files and the folders of Box.
+
+  Make an app in the Developer Console. The id of the first folder is `0`.
+spec:
+  url: https://raw.githubusercontent.com/box/box-openapi/048831234d25bc6a096f783db76f394d92d0cdea/openapi.json
+  license: Apache-2.0
+source:
+  - {url: "https://developer.box.com/guides/authentication/oauth2/", license: "Box Developer Agreement, https://www.box.com/legal/termsofservice"}
+  - {url: "https://developer.box.com/guides/authentication/client-credentials/", license: "Box Developer Agreement, https://www.box.com/legal/termsofservice"}
+hosts: [api.box.com, upload.box.com, account.box.com, dl.boxcloud.com]
+baseUrl: https://api.box.com/2.0
+color: "#a9c8f5"
+icon: file.svg
+logins:
+  - {type: oauth2, label: App of Box, authorizeUrl: "https://account.box.com/api/oauth2/authorize", tokenUrl: "https://api.box.com/oauth2/token", scopes: []}
+errors: {message: message}
+operations:
+  - folder.items: GET /folders/{folder_id}/items
+    name: List a folder
+    fields: {folder_id: Folder id (0)}
+    list: entries
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 1000}
+  - folder.create: POST /folders
+    name: Create a folder
+    fields: {name: Name, parent.id: "In the folder (0)"}
+  - folder.delete: DELETE /folders/{folder_id}
+    name: Delete a folder
+    fields: {folder_id: Folder id, recursive: Also when it is not empty}
+  - file.get: GET /files/{file_id}
+    name: Get the properties of a file
+    fields: {file_id: File id}
+  - file.download: GET /files/{file_id}/content
+    name: Download a file
+    fields: {file_id: File id}
+    response: binary
+  - file.update: PUT /files/{file_id}
+    name: Rename or move a file
+    fields: {file_id: File id, name: Name, description: Description, parent.id: To the folder}
+  - file.copy: POST /files/{file_id}/copy
+    name: Copy a file
+    fields: {file_id: File id, parent.id: To the folder (0), name: New name}
+  - file.delete: DELETE /files/{file_id}
+    name: Delete a file
+    fields: {file_id: File id}
+  - content.search: GET /search
+    name: Search
+    fields: {query: Search text, type: Type, file_extensions: {label: File types, type: string, placeholder: "pdf,docx"}}
+    list: entries
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 200}
+  - user.me: GET /users/me
+    name: Get the user of the login

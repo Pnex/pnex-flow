@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "id": "freshdesk",
+  "name": "Freshdesk",
+  "info": "Works with the tickets and the contacts of Freshdesk.\n\nThe API key is in the profile settings. The states are 2 (open), 3 (pending), 4 (resolved) and 5 (closed). The priorities are 1 (low) to 4 (urgent).",
+  "source": [{"url": "https://developers.freshdesk.com/api/", "license": "Freshworks API Terms, https://www.freshworks.com/api-terms/"}],
+  "hosts": ["{domain}.freshdesk.com"],
+  "baseUrl": "https://{domain}.freshdesk.com/api/v2",
+  "settings": [{"name": "domain", "label": "Name of the account", "placeholder": "my-company"}],
+  "color": "#c8e6c0",
+  "icon": "comment.svg",
+  "logins": [{"type": "basic", "label": "API key", "user": "{token}", "password": "X"}],
+  "errors": {"message": "description"},
+  "operations": [
+    {
+      "id": "ticket.create",
+      "name": "Create a ticket",
+      "method": "POST",
+      "path": "/tickets",
+      "fields": [
+        {"name": "email", "label": "Email of the requester", "in": "body", "required": true},
+        {"name": "name", "label": "Name of the requester", "in": "body"},
+        {"name": "subject", "label": "Subject", "in": "body", "required": true},
+        {"name": "description", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "status", "label": "Status", "in": "body", "type": "number", "required": true, "placeholder": "2"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "required": true, "placeholder": "1"},
+        {"name": "type", "label": "Type", "in": "body"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "cc_emails", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"},
+        {"name": "group_id", "label": "Group id", "in": "body", "type": "number"},
+        {"name": "responder_id", "label": "Agent id", "in": "body", "type": "number"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"cf_a\":\"1\"}"}
+      ]
+    },
+    {
+      "id": "ticket.get",
+      "name": "Get a ticket",
+      "method": "GET",
+      "path": "/tickets/{id}",
+      "fields": [
+        {"name": "id", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "include", "label": "Also give", "in": "query", "placeholder": "conversations,requester"}
+      ]
+    },
+    {
+      "id": "ticket.update",
+      "name": "Update a ticket",
+      "method": "PUT",
+      "path": "/tickets/{id}",
+      "fields": [
+        {"name": "id", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "status", "label": "Status", "in": "body", "type": "number", "placeholder": "4"},
+        {"name": "priority", "label": "Priority", "in": "body", "type": "number", "placeholder": "1"},
+        {"name": "group_id", "label": "Group id", "in": "body", "type": "number"},
+        {"name": "responder_id", "label": "Agent id", "in": "body", "type": "number"},
+        {"name": "tags", "label": "Tags", "in": "body", "type": "json", "placeholder": "[\"shop\"]"},
+        {"name": "custom_fields", "label": "Your own fields", "in": "body", "type": "json", "placeholder": "{\"cf_a\":\"1\"}"}
+      ]
+    },
+    {
+      "id": "ticket.reply",
+      "name": "Reply to a ticket",
+      "method": "POST",
+      "path": "/tickets/{id}/reply",
+      "fields": [
+        {"name": "id", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "cc_emails", "label": "Copy to", "in": "body", "type": "json", "placeholder": "[\"bob@example.com\"]"}
+      ]
+    },
+    {
+      "id": "ticket.note",
+      "name": "Add a note to a ticket",
+      "method": "POST",
+      "path": "/tickets/{id}/notes",
+      "fields": [
+        {"name": "id", "label": "Ticket id", "in": "path", "required": true},
+        {"name": "body", "label": "Text", "in": "body", "required": true, "placeholder": "HTML"},
+        {"name": "private", "label": "Private", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "ticket.list",
+      "name": "List the tickets",
+      "method": "GET",
+      "path": "/tickets",
+      "info": "Without a date, Freshdesk gives the tickets of the last 30 days.",
+      "fields": [
+        {"name": "updated_since", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "email", "label": "Email of the requester", "in": "query"},
+        {"name": "order_by", "label": "Sort by", "in": "query", "options": ["created_at", "due_by", "updated_at", "status"]},
+        {"name": "order_type", "label": "Order", "in": "query", "options": ["asc", "desc"]},
+        {"name": "include", "label": "Also give", "in": "query", "placeholder": "requester,description"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    },
+    {
+      "id": "ticket.search",
+      "name": "Search tickets",
+      "method": "GET",
+      "path": "/search/tickets",
+      "info": "30 tickets for each page, 10 pages maximum. The query is in double quotes.",
+      "fields": [
+        {"name": "query", "label": "Query", "in": "query", "required": true, "placeholder": "\"status:2 AND priority:4\""},
+        {"name": "page", "label": "Page", "in": "query", "type": "number"}
+      ],
+      "result": "results"
+    },
+    {
+      "id": "contact.create",
+      "name": "Create a contact",
+      "method": "POST",
+      "path": "/contacts",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "email", "label": "Email", "in": "body", "required": true},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "company_id", "label": "Company id", "in": "body", "type": "number"},
+        {"name": "description", "label": "Description", "in": "body"}
+      ]
+    },
+    {
+      "id": "contact.list",
+      "name": "List the contacts",
+      "method": "GET",
+      "path": "/contacts",
+      "fields": [
+        {"name": "email", "label": "Email", "in": "query"},
+        {"name": "phone", "label": "Phone", "in": "query"},
+        {"name": "updated_since", "label": "Changed after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"}
+      ],
+      "pagination": {"next": {"link": true}, "sizeParam": "per_page", "maxSize": 100}
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "format": 1,
+  "id": "home-assistant",
+  "name": "Home Assistant",
+  "info": "Calls the actions and reads the states of a Home Assistant server.\n\nMake a long-lived access token in your profile, `Security`. The server must have HTTPS.",
+  "source": [
+    {
+      "url": "https://github.com/home-assistant/developers.home-assistant/blob/50b518898989b67bb76b69827f227aa6f0acd32a/docs/api/rest.md",
+      "license": "CC BY-NC-SA 4.0, https://github.com/home-assistant/developers.home-assistant/blob/master/LICENSE.md"
+    }
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Address of the server", "placeholder": "https://homeassistant.example.com:8123", "server": true}],
+  "color": "#a9c8f5",
+  "icon": "light.svg",
+  "logins": [{"type": "bearer", "label": "Long-lived access token"}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "action.call",
+      "name": "Call an action",
+      "method": "POST",
+      "path": "/services/{domain}/{service}",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "light"},
+        {"name": "service", "label": "Action", "in": "path", "required": true, "placeholder": "turn_on"},
+        {"name": "data", "label": "Data", "in": "content", "type": "json", "placeholder": "{\"entity_id\":\"light.kitchen\"}"}
+      ]
+    },
+    {
+      "id": "action.ask",
+      "name": "Call an action that gives a response",
+      "method": "POST",
+      "path": "/services/{domain}/{service}",
+      "fields": [
+        {"name": "domain", "label": "Domain", "in": "path", "required": true, "placeholder": "weather"},
+        {"name": "service", "label": "Action", "in": "path", "required": true, "placeholder": "get_forecasts"},
+        {
+          "name": "data",
+          "label": "Data",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"entity_id\":\"weather.home\",\"type\":\"daily\"}"
+        }
+      ],
+      "query": {"return_response": "true"},
+      "result": "service_response"
+    },
+    {
+      "id": "state.get",
+      "name": "Get the state of an entity",
+      "method": "GET",
+      "path": "/states/{entity_id}",
+      "fields": [{"name": "entity_id", "label": "Entity", "in": "path", "required": true, "placeholder": "sensor.temperature"}]
+    },
+    {"id": "state.list", "name": "List the states", "method": "GET", "path": "/states", "fields": []},
+    {
+      "id": "state.set",
+      "name": "Set the state of an entity",
+      "method": "POST",
+      "path": "/states/{entity_id}",
+      "info": "This changes only the value in Home Assistant. Use an action to control a device.",
+      "fields": [
+        {"name": "entity_id", "label": "Entity", "in": "path", "required": true, "placeholder": "sensor.my_value"},
+        {"name": "state", "label": "State", "in": "body", "required": true},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"unit_of_measurement\":\"°C\"}"}
+      ]
+    },
+    {
+      "id": "event.fire",
+      "name": "Send an event",
+      "method": "POST",
+      "path": "/events/{event_type}",
+      "fields": [
+        {"name": "event_type", "label": "Event", "in": "path", "required": true, "placeholder": "my_event"},
+        {"name": "data", "label": "Data", "in": "content", "type": "json", "placeholder": "{\"a\":1}"}
+      ]
+    },
+    {
+      "id": "template.render",
+      "name": "Render a template",
+      "method": "POST",
+      "path": "/template",
+      "fields": [{"name": "template", "label": "Template", "in": "body", "required": true, "placeholder": "{{ states('sun.sun') }}"}],
+      "response": "text"
+    },
+    {
+      "id": "history.get",
+      "name": "Get the history of entities",
+      "method": "GET",
+      "path": "/history/period/{timestamp}",
+      "fields": [
+        {"name": "timestamp", "label": "From", "in": "path", "required": true, "placeholder": "2026-01-01T00:00:00+00:00"},
+        {"name": "filter_entity_id", "label": "Entities", "in": "query", "required": true, "placeholder": "sensor.a,sensor.b"},
+        {"name": "end_time", "label": "To", "in": "query", "placeholder": "2026-01-02T00:00:00+00:00"}
+      ]
+    },
+    {
+      "id": "calendar.events",
+      "name": "List the events of a calendar",
+      "method": "GET",
+      "path": "/calendars/{entity_id}",
+      "fields": [
+        {"name": "entity_id", "label": "Calendar", "in": "path", "required": true, "placeholder": "calendar.home"},
+        {"name": "start", "label": "From", "in": "query", "required": true, "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "end", "label": "To", "in": "query", "required": true, "placeholder": "2026-02-01T00:00:00Z"}
+      ]
+    },
+    {
+      "id": "camera.image",
+      "name": "Get the image of a camera",
+      "method": "GET",
+      "path": "/camera_proxy/{entity_id}",
+      "fields": [{"name": "entity_id", "label": "Camera", "in": "path", "required": true, "placeholder": "camera.door"}],
+      "response": "binary"
+    },
+    {"id": "config.get", "name": "Get the configuration", "method": "GET", "path": "/config", "fields": []}
+  ]
+}

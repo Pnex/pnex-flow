@@ -1,0 +1,98 @@
+[
+  {
+    "operation": "incident.create",
+    "fields": {
+      "from": {"type": "str", "value": "from 1"},
+      "incident_title": {"type": "str", "value": "incident_title é&1"},
+      "incident_service_id": {"type": "str", "value": "incident_service_id é&1"},
+      "incident_urgency": {"type": "str", "value": "high"},
+      "incident_body_details": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "incident_incident_key": {"type": "str", "value": "incident_incident_key é&1"}
+    },
+    "method": "POST",
+    "path": "/incidents",
+    "query": [],
+    "headers": {"From": "from 1"},
+    "body": {
+      "incident": {
+        "type": "incident",
+        "service": {"type": "service_reference", "id": "incident_service_id é&1"},
+        "body": {"type": "incident_body", "details": {"a": ["é", 1]}},
+        "title": "incident_title é&1",
+        "urgency": "high",
+        "incident_key": "incident_incident_key é&1"
+      }
+    }
+  },
+  {
+    "operation": "incident.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/incidents/id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "incident.update",
+    "fields": {
+      "from": {"type": "str", "value": "from 1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "incident_status": {"type": "str", "value": "resolved"},
+      "incident_title": {"type": "str", "value": "incident_title é&1"},
+      "incident_urgency": {"type": "str", "value": "high"},
+      "incident_resolution": {"type": "str", "value": "incident_resolution é&1"}
+    },
+    "method": "PUT",
+    "path": "/incidents/id%20%C3%A9%261",
+    "query": [],
+    "headers": {"From": "from 1"},
+    "body": {
+      "incident": {"type": "incident", "status": "resolved", "title": "incident_title é&1", "urgency": "high", "resolution": "incident_resolution é&1"}
+    }
+  },
+  {
+    "operation": "incident.note",
+    "fields": {
+      "from": {"type": "str", "value": "from 1"},
+      "id": {"type": "str", "value": "id é&1"},
+      "note_content": {"type": "str", "value": "note_content é&1"}
+    },
+    "method": "POST",
+    "path": "/incidents/id%20%C3%A9%261/notes",
+    "query": [],
+    "headers": {"From": "from 1"},
+    "body": {"note": {"content": "note_content é&1"}}
+  },
+  {
+    "operation": "incident.list",
+    "fields": {
+      "status": {"type": "str", "value": "triggered"},
+      "urgency": {"type": "str", "value": "high"},
+      "since": {"type": "str", "value": "since é&1"},
+      "until": {"type": "str", "value": "until é&1"}
+    },
+    "method": "GET",
+    "path": "/incidents",
+    "query": [["statuses[]", "triggered"], ["urgencies[]", "high"], ["since", "since é&1"], ["until", "until é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "service.list",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/services",
+    "query": [["query", "query é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "oncall.list",
+    "fields": {"since": {"type": "str", "value": "since é&1"}, "until": {"type": "str", "value": "until é&1"}},
+    "method": "GET",
+    "path": "/oncalls",
+    "query": [["since", "since é&1"], ["until", "until é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "user.list",
+    "fields": {"query": {"type": "str", "value": "query é&1"}},
+    "method": "GET",
+    "path": "/users",
+    "query": [["query", "query é&1"], ["limit", "1"]]
+  }
+]

@@ -1,0 +1,107 @@
+[
+  {
+    "operation": "row.list",
+    "fields": {
+      "table": {"type": "str", "value": "table é&1"},
+      "select": {"type": "str", "value": "select é&1"},
+      "and": {"type": "str", "value": "and é&1"},
+      "order": {"type": "str", "value": "order é&1"}
+    },
+    "method": "GET",
+    "path": "/rest/v1/table%20%C3%A9%261",
+    "query": [["select", "select é&1"], ["and", "and é&1"], ["order", "order é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "row.create",
+    "fields": {"table": {"type": "str", "value": "table é&1"}, "rows": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/rest/v1/table%20%C3%A9%261",
+    "query": [],
+    "headers": {"Prefer": "return=representation"},
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "row.upsert",
+    "fields": {
+      "table": {"type": "str", "value": "table é&1"},
+      "rows": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "on_conflict": {"type": "str", "value": "on_conflict é&1"}
+    },
+    "method": "POST",
+    "path": "/rest/v1/table%20%C3%A9%261",
+    "query": [["on_conflict", "on_conflict é&1"]],
+    "headers": {"Prefer": "return=representation,resolution=merge-duplicates"},
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "row.update",
+    "fields": {
+      "table": {"type": "str", "value": "table é&1"},
+      "and": {"type": "str", "value": "and é&1"},
+      "values": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}
+    },
+    "method": "PATCH",
+    "path": "/rest/v1/table%20%C3%A9%261",
+    "query": [["and", "and é&1"]],
+    "headers": {"Prefer": "return=representation"},
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "row.delete",
+    "fields": {"table": {"type": "str", "value": "table é&1"}, "and": {"type": "str", "value": "and é&1"}},
+    "method": "DELETE",
+    "path": "/rest/v1/table%20%C3%A9%261",
+    "query": [["and", "and é&1"]],
+    "headers": {"Prefer": "return=representation"}
+  },
+  {
+    "operation": "function.call",
+    "fields": {"function": {"type": "str", "value": "function é&1"}, "arguments": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/rest/v1/rpc/function%20%C3%A9%261",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "file.upload",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "path": {"type": "str", "value": "path é&1/x"},
+      "content": {"type": "str", "value": "file é"},
+      "Content_Type": {"type": "str", "value": "Content_Type 1"},
+      "upsert": {"type": "str", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/storage/v1/object/bucket%20%C3%A9%261/path%20%C3%A9%261/x",
+    "query": [],
+    "headers": {"Content-Type": "Content_Type 1", "upsert": "true"},
+    "content": "file é"
+  },
+  {
+    "operation": "file.download",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "path": {"type": "str", "value": "path é&1/x"}},
+    "method": "GET",
+    "path": "/storage/v1/object/authenticated/bucket%20%C3%A9%261/path%20%C3%A9%261/x",
+    "query": []
+  },
+  {
+    "operation": "file.list",
+    "fields": {
+      "bucket": {"type": "str", "value": "bucket é&1"},
+      "prefix": {"type": "str", "value": "prefix é&1"},
+      "search": {"type": "str", "value": "search é&1"}
+    },
+    "method": "POST",
+    "path": "/storage/v1/object/list/bucket%20%C3%A9%261",
+    "query": [],
+    "body": {"prefix": "prefix é&1", "search": "search é&1", "limit": 1}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"bucket": {"type": "str", "value": "bucket é&1"}, "prefixes": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "DELETE",
+    "path": "/storage/v1/object/bucket%20%C3%A9%261",
+    "query": [],
+    "body": {"prefixes": {"a": ["é", 1]}}
+  }
+]

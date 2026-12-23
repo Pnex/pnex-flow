@@ -1,0 +1,94 @@
+[
+  {
+    "operation": "customer.create",
+    "fields": {
+      "given_name": {"type": "str", "value": "given_name é&1"},
+      "family_name": {"type": "str", "value": "family_name é&1"},
+      "email_address": {"type": "str", "value": "email_address é&1"},
+      "phone_number": {"type": "str", "value": "phone_number é&1"},
+      "company_name": {"type": "str", "value": "company_name é&1"},
+      "note": {"type": "str", "value": "note é&1"},
+      "reference_id": {"type": "str", "value": "reference_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/customers",
+    "query": [],
+    "body": {
+      "given_name": "given_name é&1",
+      "family_name": "family_name é&1",
+      "email_address": "email_address é&1",
+      "phone_number": "phone_number é&1",
+      "company_name": "company_name é&1",
+      "note": "note é&1",
+      "reference_id": "reference_id é&1"
+    }
+  },
+  {
+    "operation": "customer.get",
+    "fields": {"customer_id": {"type": "str", "value": "customer_id é&1"}},
+    "method": "GET",
+    "path": "/v2/customers/customer_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "customer.search",
+    "fields": {"query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v2/customers/search",
+    "query": [],
+    "body": {"query": {"a": ["é", 1]}, "limit": 1}
+  },
+  {
+    "operation": "payment.list",
+    "fields": {
+      "begin_time": {"type": "str", "value": "begin_time é&1"},
+      "end_time": {"type": "str", "value": "end_time é&1"},
+      "location_id": {"type": "str", "value": "location_id é&1"}
+    },
+    "method": "GET",
+    "path": "/v2/payments",
+    "query": [["begin_time", "begin_time é&1"], ["end_time", "end_time é&1"], ["location_id", "location_id é&1"], ["limit", "1"]]
+  },
+  {
+    "operation": "payment.get",
+    "fields": {"payment_id": {"type": "str", "value": "payment_id é&1"}},
+    "method": "GET",
+    "path": "/v2/payments/payment_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "payment.refund",
+    "fields": {
+      "idempotency_key": {"type": "str", "value": "idempotency_key é&1"},
+      "payment_id": {"type": "str", "value": "payment_id é&1"},
+      "amount_money_amount": {"type": "num", "value": "7"},
+      "amount_money_currency": {"type": "str", "value": "UNKNOWN_CURRENCY"},
+      "reason": {"type": "str", "value": "reason é&1"}
+    },
+    "method": "POST",
+    "path": "/v2/refunds",
+    "query": [],
+    "body": {
+      "idempotency_key": "idempotency_key é&1",
+      "payment_id": "payment_id é&1",
+      "amount_money": {"amount": 7, "currency": "UNKNOWN_CURRENCY"},
+      "reason": "reason é&1"
+    }
+  },
+  {
+    "operation": "order.search",
+    "fields": {"location_ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"}, "query": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/v2/orders/search",
+    "query": [],
+    "body": {"location_ids": ["é", {"a": 1}], "query": {"a": ["é", 1]}, "limit": 1}
+  },
+  {
+    "operation": "catalog.list",
+    "fields": {"types": {"type": "str", "value": "types é&1"}},
+    "method": "GET",
+    "path": "/v2/catalog/list",
+    "query": [["types", "types é&1"]]
+  },
+  {"operation": "location.list", "fields": {}, "method": "GET", "path": "/v2/locations", "query": []}
+]

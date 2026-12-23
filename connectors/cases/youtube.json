@@ -1,0 +1,84 @@
+[
+  {
+    "operation": "video.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "type": {"type": "str", "value": "type é&1"},
+      "channelId": {"type": "str", "value": "channelId é&1"},
+      "order": {"type": "str", "value": "searchSortUnspecified"},
+      "publishedAfter": {"type": "str", "value": "publishedAfter é&1"},
+      "maxResults": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/youtube/v3/search",
+    "query": [
+      ["part", "snippet"],
+      ["q", "query é&1"],
+      ["type", "type é&1"],
+      ["channelId", "channelId é&1"],
+      ["order", "searchSortUnspecified"],
+      ["publishedAfter", "publishedAfter é&1"],
+      ["maxResults", "7"]
+    ]
+  },
+  {
+    "operation": "video.get",
+    "fields": {"id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/youtube/v3/videos",
+    "query": [["part", "snippet,statistics,contentDetails"], ["id", "id é&1"]]
+  },
+  {
+    "operation": "channel.get",
+    "fields": {"forHandle": {"type": "str", "value": "forHandle é&1"}, "id": {"type": "str", "value": "id é&1"}},
+    "method": "GET",
+    "path": "/youtube/v3/channels",
+    "query": [["part", "snippet,statistics,contentDetails"], ["forHandle", "forHandle é&1"], ["id", "id é&1"]]
+  },
+  {
+    "operation": "playlist.list",
+    "fields": {},
+    "method": "GET",
+    "path": "/youtube/v3/playlists",
+    "query": [["part", "snippet"], ["mine", "true"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "playlist.items",
+    "fields": {"playlistId": {"type": "str", "value": "playlistId é&1"}},
+    "method": "GET",
+    "path": "/youtube/v3/playlistItems",
+    "query": [["part", "snippet"], ["playlistId", "playlistId é&1"], ["maxResults", "1"]]
+  },
+  {
+    "operation": "playlist.add",
+    "fields": {
+      "snippet_playlistId": {"type": "str", "value": "snippet_playlistId é&1"},
+      "snippet_resourceId_videoId": {"type": "str", "value": "snippet_resourceId_videoId é&1"}
+    },
+    "method": "POST",
+    "path": "/youtube/v3/playlistItems",
+    "query": [["part", "snippet"]],
+    "body": {
+      "snippet": {"resourceId": {"kind": "youtube#video", "videoId": "snippet_resourceId_videoId é&1"}, "playlistId": "snippet_playlistId é&1"}
+    }
+  },
+  {
+    "operation": "playlist.create",
+    "fields": {
+      "snippet_title": {"type": "str", "value": "snippet_title é&1"},
+      "snippet_description": {"type": "str", "value": "snippet_description é&1"},
+      "status_privacyStatus": {"type": "str", "value": "public"}
+    },
+    "method": "POST",
+    "path": "/youtube/v3/playlists",
+    "query": [["part", "snippet,status"]],
+    "body": {"snippet": {"title": "snippet_title é&1", "description": "snippet_description é&1"}, "status": {"privacyStatus": "public"}}
+  },
+  {
+    "operation": "comment.list",
+    "fields": {"videoId": {"type": "str", "value": "videoId é&1"}, "order": {"type": "str", "value": "orderUnspecified"}},
+    "method": "GET",
+    "path": "/youtube/v3/commentThreads",
+    "query": [["part", "snippet"], ["videoId", "videoId é&1"], ["order", "orderUnspecified"], ["maxResults", "1"]]
+  }
+]

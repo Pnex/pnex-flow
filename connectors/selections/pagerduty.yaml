@@ -1,0 +1,66 @@
+id: pagerduty
+name: PagerDuty
+info: |-
+  Works with the incidents of PagerDuty.
+
+  Make an API key in `Integrations`, `API Access Keys`. PagerDuty needs the email of a user for each change.
+spec:
+  url: https://raw.githubusercontent.com/PagerDuty/api-schema/3606b1991e04a67afa3535ffd21ee7e5780dc5c5/reference/REST/openapiv3.json
+  server: /
+  license: "PagerDuty Developer Terms, https://developer.pagerduty.com/docs/terms-of-service"
+source:
+  - {url: "https://developer.pagerduty.com/docs/authentication", license: "PagerDuty Developer Terms, https://developer.pagerduty.com/docs/terms-of-service"}
+settings:
+  - {name: host, label: Region, options: [api.pagerduty.com, api.eu.pagerduty.com], default: api.pagerduty.com}
+hosts: ["{host}"]
+baseUrl: https://{host}
+headers: {Accept: application/vnd.pagerduty+json;version=2}
+color: "#c8e6c0"
+icon: alert.svg
+logins:
+  - {type: header, label: API key, values: {Authorization: "Token token={token}"}}
+errors: {message: error.message}
+pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 100, more: more}
+operations:
+  - incident.create: POST /incidents
+    name: Create an incident
+    body: {incident: {type: incident, service: {type: service_reference}, body: {type: incident_body}}}
+    fields: {From: {label: Email of the user, name: from}, incident.title: Title*, incident.service.id: Service id*, incident.urgency: Urgency, incident.body.details: Details, incident.incident_key: Key against double incidents}
+    result: incident
+  - incident.get: GET /incidents/{id}
+    name: Get an incident
+    fields: {id: Incident id}
+    result: incident
+  - incident.update: PUT /incidents/{id}
+    name: Update an incident
+    body: {incident: {type: incident}}
+    fields: {From: {label: Email of the user, name: from}, id: Incident id, incident.status: State, incident.title: Title, incident.urgency: Urgency, incident.resolution: Resolution}
+    result: incident
+  - incident.note: POST /incidents/{id}/notes
+    name: Add a note to an incident
+    fields: {From: {label: Email of the user, name: from}, id: Incident id, note.content: Text*}
+    result: note
+  - incident.list: GET /incidents
+    name: List the incidents
+    fields: {"statuses[]": {label: State, name: status, type: string, options: [triggered, acknowledged, resolved]}, "urgencies[]": {label: Urgency, name: urgency, type: string, options: [high, low]}, since: "From (2026-01-01T00:00:00Z)", until: "To (2026-02-01T00:00:00Z)"}
+    list: incidents
+  - service.list: GET /services
+    name: List the services
+    fields: {query: Search text}
+    list: services
+  - oncall.list: GET /oncalls
+    name: List who is on call
+    fields: {since: "From (2026-01-01T00:00:00Z)", until: "To (2026-02-01T00:00:00Z)"}
+    list: oncalls
+  - user.list: GET /users
+    name: List the users
+    fields: {query: Search text}
+    list: users
+triggers:
+  - id: incident.new
+    name: New incident (polling)
+    fields: []
+    poll:
+      request: {method: GET, path: /incidents, query: {since: "{cursor}", sort_by: "created_at:asc", limit: "100"}, result: incidents}
+      interval: 60
+      cursor: {time: {path: created_at, id: [id], overlap: 120, seconds: true}}

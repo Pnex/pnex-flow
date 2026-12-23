@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "id": "youtube",
+  "name": "YouTube",
+  "info": "Works with the videos, the playlists and the comments of YouTube.\n\nEnable the YouTube Data API in the Google Cloud project of the client id. A search costs 100 units of the quota of the project for each page.",
+  "source": [
+    {"url": "https://youtube.googleapis.com/$discovery/rest?version=v3", "license": "CC BY 4.0"},
+    {"url": "https://developers.google.com/identity/protocols/oauth2/web-server", "license": "CC BY 4.0"}
+  ],
+  "hosts": ["youtube.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+  "baseUrl": "https://youtube.googleapis.com",
+  "color": "#f3b5bb",
+  "icon": "arrow-in.svg",
+  "logins": [
+    {
+      "type": "oauth2",
+      "label": "OAuth2 login",
+      "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": ["https://www.googleapis.com/auth/youtube.force-ssl"],
+      "authorizeParams": {"access_type": "offline", "prompt": "consent"},
+      "pkce": true
+    }
+  ],
+  "errors": {"message": "error.message"},
+  "operations": [
+    {
+      "id": "video.search",
+      "name": "Search",
+      "method": "GET",
+      "path": "/youtube/v3/search",
+      "fields": [
+        {"name": "query", "label": "Search text", "in": "query", "key": "q"},
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "video"},
+        {"name": "channelId", "label": "Channel id", "in": "query"},
+        {
+          "name": "order",
+          "label": "Sort by",
+          "in": "query",
+          "options": ["searchSortUnspecified", "date", "rating", "viewCount", "relevance", "title", "videoCount"]
+        },
+        {"name": "publishedAfter", "label": "Published after", "in": "query", "placeholder": "2026-01-01T00:00:00Z"},
+        {"name": "maxResults", "label": "Maximum number of results", "in": "query", "type": "number"}
+      ],
+      "query": {"part": "snippet"},
+      "result": "items"
+    },
+    {
+      "id": "video.get",
+      "name": "Get videos",
+      "method": "GET",
+      "path": "/youtube/v3/videos",
+      "fields": [{"name": "id", "label": "Video ids", "in": "query", "required": true, "placeholder": "a1,b2"}],
+      "query": {"part": "snippet,statistics,contentDetails"},
+      "result": "items"
+    },
+    {
+      "id": "channel.get",
+      "name": "Get a channel",
+      "method": "GET",
+      "path": "/youtube/v3/channels",
+      "fields": [
+        {"name": "forHandle", "label": "Handle", "in": "query", "placeholder": "@name"},
+        {"name": "id", "label": "Channel id", "in": "query"}
+      ],
+      "query": {"part": "snippet,statistics,contentDetails"},
+      "result": "items.0"
+    },
+    {
+      "id": "playlist.list",
+      "name": "List your playlists",
+      "method": "GET",
+      "path": "/youtube/v3/playlists",
+      "fields": [],
+      "query": {"part": "snippet", "mine": "true"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 50}
+    },
+    {
+      "id": "playlist.items",
+      "name": "List the videos of a playlist",
+      "method": "GET",
+      "path": "/youtube/v3/playlistItems",
+      "fields": [{"name": "playlistId", "label": "Playlist id", "in": "query", "required": true}],
+      "query": {"part": "snippet"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 50}
+    },
+    {
+      "id": "playlist.add",
+      "name": "Add a video to a playlist",
+      "method": "POST",
+      "path": "/youtube/v3/playlistItems",
+      "fields": [
+        {"name": "snippet_playlistId", "label": "Playlist id", "in": "body", "key": "snippet.playlistId", "required": true},
+        {"name": "snippet_resourceId_videoId", "label": "Video id", "in": "body", "key": "snippet.resourceId.videoId", "required": true}
+      ],
+      "query": {"part": "snippet"},
+      "body": {"snippet": {"resourceId": {"kind": "youtube#video"}}}
+    },
+    {
+      "id": "playlist.create",
+      "name": "Create a playlist",
+      "method": "POST",
+      "path": "/youtube/v3/playlists",
+      "fields": [
+        {"name": "snippet_title", "label": "Title", "in": "body", "key": "snippet.title", "required": true},
+        {"name": "snippet_description", "label": "Description", "in": "body", "key": "snippet.description"},
+        {
+          "name": "status_privacyStatus",
+          "label": "Visibility",
+          "in": "body",
+          "key": "status.privacyStatus",
+          "options": ["public", "unlisted", "private"]
+        }
+      ],
+      "query": {"part": "snippet,status"}
+    },
+    {
+      "id": "comment.list",
+      "name": "List the comments of a video",
+      "method": "GET",
+      "path": "/youtube/v3/commentThreads",
+      "fields": [
+        {"name": "videoId", "label": "Video id", "in": "query", "required": true},
+        {"name": "order", "label": "Sort by", "in": "query", "options": ["orderUnspecified", "time", "relevance"]}
+      ],
+      "query": {"part": "snippet"},
+      "result": "items",
+      "pagination": {"next": {"cursor": {"param": "pageToken", "path": "nextPageToken"}}, "sizeParam": "maxResults", "maxSize": 100}
+    }
+  ]
+}

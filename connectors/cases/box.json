@@ -1,0 +1,82 @@
+[
+  {
+    "operation": "folder.items",
+    "fields": {"folder_id": {"type": "str", "value": "folder_id é&1"}},
+    "method": "GET",
+    "path": "/2.0/folders/folder_id%20%C3%A9%261/items",
+    "query": [["limit", "1"]]
+  },
+  {
+    "operation": "folder.create",
+    "fields": {"name": {"type": "str", "value": "name é&1"}, "parent_id": {"type": "str", "value": "parent_id é&1"}},
+    "method": "POST",
+    "path": "/2.0/folders",
+    "query": [],
+    "body": {"name": "name é&1", "parent": {"id": "parent_id é&1"}}
+  },
+  {
+    "operation": "folder.delete",
+    "fields": {"folder_id": {"type": "str", "value": "folder_id é&1"}, "recursive": {"type": "bool", "value": "true"}},
+    "method": "DELETE",
+    "path": "/2.0/folders/folder_id%20%C3%A9%261",
+    "query": [["recursive", "true"]]
+  },
+  {
+    "operation": "file.get",
+    "fields": {"file_id": {"type": "str", "value": "file_id é&1"}},
+    "method": "GET",
+    "path": "/2.0/files/file_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "file.download",
+    "fields": {"file_id": {"type": "str", "value": "file_id é&1"}},
+    "method": "GET",
+    "path": "/2.0/files/file_id%20%C3%A9%261/content",
+    "query": []
+  },
+  {
+    "operation": "file.update",
+    "fields": {
+      "file_id": {"type": "str", "value": "file_id é&1"},
+      "name": {"type": "str", "value": "name é&1"},
+      "description": {"type": "str", "value": "description é&1"},
+      "parent_id": {"type": "str", "value": "parent_id é&1"}
+    },
+    "method": "PUT",
+    "path": "/2.0/files/file_id%20%C3%A9%261",
+    "query": [],
+    "body": {"name": "name é&1", "description": "description é&1", "parent": {"id": "parent_id é&1"}}
+  },
+  {
+    "operation": "file.copy",
+    "fields": {
+      "file_id": {"type": "str", "value": "file_id é&1"},
+      "parent_id": {"type": "str", "value": "parent_id é&1"},
+      "name": {"type": "str", "value": "name é&1"}
+    },
+    "method": "POST",
+    "path": "/2.0/files/file_id%20%C3%A9%261/copy",
+    "query": [],
+    "body": {"parent": {"id": "parent_id é&1"}, "name": "name é&1"}
+  },
+  {
+    "operation": "file.delete",
+    "fields": {"file_id": {"type": "str", "value": "file_id é&1"}},
+    "method": "DELETE",
+    "path": "/2.0/files/file_id%20%C3%A9%261",
+    "query": []
+  },
+  {
+    "operation": "content.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "type": {"type": "str", "value": "file"},
+      "file_extensions": {"type": "str", "value": "file_extensions é&1"}
+    },
+    "method": "GET",
+    "path": "/2.0/search",
+    "query": [["query", "query é&1"], ["type", "file"], ["file_extensions", "file_extensions é&1"], ["limit", "1"]]
+  },
+  {"operation": "user.me", "fields": {}, "method": "GET", "path": "/2.0/users/me", "query": []}
+]

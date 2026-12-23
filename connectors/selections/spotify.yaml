@@ -1,0 +1,54 @@
+id: spotify
+name: Spotify
+info: |-
+  Controls the player and the playlists of Spotify.
+
+  Make an app in the dashboard for developers. The player needs a Premium account and an open Spotify application.
+spec:
+  url: https://developer.spotify.com/reference/web-api/open-api-schema.yaml
+  license: "Spotify Developer Terms, https://developer.spotify.com/terms"
+source:
+  - {url: "https://developer.spotify.com/documentation/web-api/tutorials/code-flow", license: "Spotify Developer Terms, https://developer.spotify.com/terms"}
+hosts: [api.spotify.com, accounts.spotify.com]
+baseUrl: https://api.spotify.com/v1
+color: "#c8e6c0"
+icon: arrow-in.svg
+logins:
+  - {type: oauth2, label: App of Spotify, authorizeUrl: "https://accounts.spotify.com/authorize", tokenUrl: "https://accounts.spotify.com/api/token", clientAuth: basic, scopes: [user-read-playback-state, user-modify-playback-state, user-read-currently-playing, playlist-read-private, playlist-modify-private, playlist-modify-public]}
+errors: {message: error.message}
+operations:
+  - player.get: GET /me/player
+    name: Get the state of the player
+  - player.play: PUT /me/player/play
+    name: Play
+    fields: {context_uri: "Album or playlist (spotify:album:123)", uris: 'Tracks <json> (["spotify:track:123"])', device_id: Device id}
+  - player.pause: PUT /me/player/pause
+    name: Pause
+    fields: {device_id: Device id}
+  - player.next: POST /me/player/next
+    name: Play the next track
+    fields: {device_id: Device id}
+  - player.queue: POST /me/player/queue
+    name: Add a track to the queue
+    fields: {uri: "Track (spotify:track:123)", device_id: Device id}
+  - player.devices: GET /me/player/devices
+    name: List the devices
+    result: devices
+  - catalog.search: GET /search
+    name: Search
+    fields: {q: {label: Search text, name: query}, type: {label: Types, type: string, placeholder: "track,artist"}, market: Country (FR), limit: Maximum number of results}
+  - playlist.list: GET /me/playlists
+    name: List your playlists
+    list: items
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 50}
+  - playlist.items: GET /playlists/{playlist_id}/items
+    name: List the tracks of a playlist
+    fields: {playlist_id: Playlist id}
+    list: items
+    pagination: {next: {offset: {param: offset}}, sizeParam: limit, maxSize: 50}
+  - playlist.add: POST /playlists/{playlist_id}/items
+    name: Add tracks to a playlist
+    fields: {playlist_id: Playlist id, uris: 'Tracks* <json> @body (["spotify:track:123"])'}
+  - playlist.create: POST /me/playlists
+    name: Create a playlist
+    fields: {name: Name, description: Description, public: Public}

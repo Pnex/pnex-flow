@@ -1,0 +1,96 @@
+[
+  {
+    "operation": "point.query",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "query": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "limit": {"type": "num", "value": "7"},
+      "score_threshold": {"type": "num", "value": "7"},
+      "with_payload": {"type": "bool", "value": "true"},
+      "using": {"type": "str", "value": "using é&1"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/points/query",
+    "query": [],
+    "body": {"query": ["é", {"a": 1}], "filter": {"a": ["é", 1]}, "limit": 7, "score_threshold": 7, "with_payload": true, "using": "using é&1"}
+  },
+  {
+    "operation": "point.upsert",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "points": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "wait": {"type": "bool", "value": "true"}
+    },
+    "method": "PUT",
+    "path": "/collections/collection%20%C3%A9%261/points",
+    "query": [["wait", "true"]],
+    "body": {"points": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "point.get",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "ids": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "with_payload": {"type": "bool", "value": "true"},
+      "with_vector": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/points",
+    "query": [],
+    "body": {"ids": ["é", {"a": 1}], "with_payload": true, "with_vector": true}
+  },
+  {
+    "operation": "point.scroll",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "with_payload": {"type": "bool", "value": "true"},
+      "with_vector": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/points/scroll",
+    "query": [],
+    "body": {"filter": {"a": ["é", 1]}, "with_payload": true, "with_vector": true, "limit": 1}
+  },
+  {
+    "operation": "point.count",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "filter": {"type": "json", "value": "{\"a\": [\"é\", 1]}"},
+      "exact": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/points/count",
+    "query": [],
+    "body": {"filter": {"a": ["é", 1]}, "exact": true}
+  },
+  {
+    "operation": "point.delete",
+    "fields": {
+      "collection": {"type": "str", "value": "collection é&1"},
+      "points": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "wait": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/collections/collection%20%C3%A9%261/points/delete",
+    "query": [["wait", "true"]],
+    "body": {"points": ["é", {"a": 1}]}
+  },
+  {
+    "operation": "collection.create",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}, "vectors": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "PUT",
+    "path": "/collections/collection%20%C3%A9%261",
+    "query": [],
+    "body": {"vectors": {"a": ["é", 1]}}
+  },
+  {
+    "operation": "collection.get",
+    "fields": {"collection": {"type": "str", "value": "collection é&1"}},
+    "method": "GET",
+    "path": "/collections/collection%20%C3%A9%261",
+    "query": []
+  },
+  {"operation": "collection.list", "fields": {}, "method": "GET", "path": "/collections", "query": []}
+]

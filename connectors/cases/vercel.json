@@ -1,0 +1,84 @@
+[
+  {
+    "operation": "deployment.list",
+    "fields": {
+      "projectId": {"type": "str", "value": "projectId é&1"},
+      "target": {"type": "str", "value": "target é&1"},
+      "state": {"type": "str", "value": "state é&1"},
+      "limit": {"type": "num", "value": "7"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "GET",
+    "path": "/v7/deployments",
+    "query": [["projectId", "projectId é&1"], ["target", "target é&1"], ["state", "state é&1"], ["limit", "7"], ["teamId", "team_id é&1"]]
+  },
+  {
+    "operation": "deployment.get",
+    "fields": {"deployment": {"type": "str", "value": "deployment é&1"}, "team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/v13/deployments/deployment%20%C3%A9%261",
+    "query": [["teamId", "team_id é&1"]]
+  },
+  {
+    "operation": "deployment.redeploy",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "deploymentId": {"type": "str", "value": "deploymentId é&1"},
+      "target": {"type": "str", "value": "target é&1"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v13/deployments",
+    "query": [["teamId", "team_id é&1"]],
+    "body": {"name": "name é&1", "deploymentId": "deploymentId é&1", "target": "target é&1"}
+  },
+  {
+    "operation": "deployment.cancel",
+    "fields": {"id": {"type": "str", "value": "id é&1"}, "team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "PATCH",
+    "path": "/v12/deployments/id%20%C3%A9%261/cancel",
+    "query": [["teamId", "team_id é&1"]],
+    "body": {}
+  },
+  {
+    "operation": "project.list",
+    "fields": {
+      "search": {"type": "str", "value": "search é&1"},
+      "limit": {"type": "str", "value": "limit é&1"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "GET",
+    "path": "/v10/projects",
+    "query": [["search", "search é&1"], ["limit", "limit é&1"], ["teamId", "team_id é&1"]]
+  },
+  {
+    "operation": "project.get",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/v9/projects/project%20%C3%A9%261",
+    "query": [["teamId", "team_id é&1"]]
+  },
+  {
+    "operation": "variable.list",
+    "fields": {"project": {"type": "str", "value": "project é&1"}, "team_id": {"type": "str", "value": "team_id é&1"}},
+    "method": "GET",
+    "path": "/v10/projects/project%20%C3%A9%261/env",
+    "query": [["teamId", "team_id é&1"]]
+  },
+  {
+    "operation": "variable.create",
+    "fields": {
+      "project": {"type": "str", "value": "project é&1"},
+      "key": {"type": "str", "value": "key é&1"},
+      "value": {"type": "str", "value": "value é&1"},
+      "type": {"type": "str", "value": "system"},
+      "target": {"type": "json", "value": "[\"é\", {\"a\": 1}]"},
+      "upsert": {"type": "str", "value": "upsert é&1"},
+      "team_id": {"type": "str", "value": "team_id é&1"}
+    },
+    "method": "POST",
+    "path": "/v10/projects/project%20%C3%A9%261/env",
+    "query": [["upsert", "upsert é&1"], ["teamId", "team_id é&1"]],
+    "body": {"key": "key é&1", "value": "value é&1", "type": "system", "target": ["é", {"a": 1}]}
+  }
+]

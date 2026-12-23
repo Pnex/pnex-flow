@@ -7,6 +7,14 @@
    "version": "0"
   }
  ],
+ "algolia": [
+  {
+   "date": "2026-12-23",
+   "sha256": "9faadd579838fd8fc143443e6320d08b799c48ac37d88c0b69f6e6629a9ff5be",
+   "url": "https://raw.githubusercontent.com/algolia/api-clients-automation/feec4800e888a87e244d2acd181756201e77c8e9/specs/bundled/search.yml",
+   "version": "1.0.0"
+  }
+ ],
  "asana": [
   {
    "date": "2026-12-23",
@@ -15,12 +23,28 @@
    "version": "1.0"
   }
  ],
+ "baserow": [
+  {
+   "date": "2026-12-23",
+   "sha256": "134059b8cf4a3815b30e02ec4c83dfadf8299091250d62b4c6cb48bcaa17ac77",
+   "url": "https://api.baserow.io/api/schema.json",
+   "version": "3.0.2"
+  }
+ ],
  "bitbucket": [
   {
    "date": "2026-12-23",
    "sha256": "d93bf2cecf5159b205974c178647fc03d5c22dac605fb477a9dd53c4ea82e04d",
    "url": "https://api.bitbucket.org/swagger.json",
    "version": "2.0"
+  }
+ ],
+ "box": [
+  {
+   "date": "2026-12-23",
+   "sha256": "6a68e0d5d2b1cc43d596b59b8ade48792dd23266af739936ba73edb459627b20",
+   "url": "https://raw.githubusercontent.com/box/box-openapi/048831234d25bc6a096f783db76f394d92d0cdea/openapi.json",
+   "version": "2024.0"
   }
  ],
  "brevo": [
@@ -71,6 +95,22 @@
    "version": "2.0.0"
   }
  ],
+ "datadog": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c6a705401b77962d36b6ee8348f39da59b8abcf995f424aeda523e1a14b539a7",
+   "url": "https://raw.githubusercontent.com/DataDog/datadog-api-client-python/305059ce4bb822964580a3f389ce6a70da420900/.generator/schemas/v1/openapi.yaml",
+   "version": "1.0"
+  }
+ ],
+ "deepl": [
+  {
+   "date": "2026-12-23",
+   "sha256": "4d663a0ed6971bdf84429b1e64ddd496ee3dcc8d2a45bd3b18208b0101223cec",
+   "url": "https://raw.githubusercontent.com/DeepL/openapi/2b5e50f83888960923bf7c842e75ef2dbf309e96/openapi.yaml",
+   "version": "3.14.0"
+  }
+ ],
  "digitalocean": [
   {
    "date": "2026-12-23",
@@ -85,6 +125,14 @@
    "sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
    "url": "https://raw.githubusercontent.com/discord/discord-api-spec/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json",
    "version": "10"
+  }
+ ],
+ "elasticsearch": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a1db3b7593cc662eb3d8d91aab697f265c7ebf64bf4a05b8f8056fa2c9c17301",
+   "url": "https://raw.githubusercontent.com/elastic/elasticsearch-specification/667599f291f22a57ec9920a1fa1a5e014bda4ab7/output/openapi/elasticsearch-openapi.json",
+   "version": ""
   }
  ],
  "figma": [
@@ -127,6 +175,14 @@
    "version": "v3 20261216"
   }
  ],
+ "google-contacts": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5cd5a6cc04e46f4a81dd1b5513ac959bf0f101579c7dde22efb22966d40a390c",
+   "url": "https://people.googleapis.com/$discovery/rest?version=v1",
+   "version": "v1 20261220"
+  }
+ ],
  "google-drive": [
   {
    "date": "2026-12-23",
@@ -149,6 +205,14 @@
    "sha256": "ca67442fc797522e8b60bd90dd300ad053637da9dfaf25377377ac8141ade8a2",
    "url": "https://raw.githubusercontent.com/gotify/server/7a747e80e8a82144920aa732bd947f799b39b17f/docs/spec.json",
    "version": "2.1.0"
+  }
+ ],
+ "grafana": [
+  {
+   "date": "2026-12-23",
+   "sha256": "5c8be0be0b0329998b1bae6ef0f87bd762ca40bcfea1ded07e6e908fe9c4757b",
+   "url": "https://raw.githubusercontent.com/grafana/grafana/debb9dc0169c136e9eb1a8ed9161e1ff5f78f0df/public/openapi3.json",
+   "version": "0.0.1"
   }
  ],
  "hubspot": [
@@ -221,6 +285,14 @@
    "version": "0.0.1"
   }
  ],
+ "linear": [
+  {
+   "date": "2026-12-23",
+   "sha256": "c9392e267aef8f743afbbcf6113001612f877e436b7917149c9381c61cba481c",
+   "url": "https://raw.githubusercontent.com/linear/linear/aacef3137086c3c57fd854227919e997e58f62dc/packages/sdk/src/schema.graphql",
+   "version": "GraphQL"
+  }
+ ],
  "mailchimp": [
   {
    "date": "2026-12-23",
@@ -253,12 +325,28 @@
    "version": "v1.0"
   }
  ],
+ "monday": [
+  {
+   "date": "2026-12-23",
+   "sha256": "e6fd2d3d972dadb7481a3fce480264c1b7d5dd7fae40eecb1260c6c31b542794",
+   "url": "https://api.monday.com/v2/get_schema?format=sdl&version=2026-10",
+   "version": "GraphQL"
+  }
+ ],
  "netlify": [
   {
    "date": "2026-12-23",
    "sha256": "20f5ec8ad8cd19e388d1836a0ff4232b9096389bd580ea191051b61414b31f44",
    "url": "https://open-api.netlify.com/swagger.json",
    "version": "3.2.0"
+  }
+ ],
+ "nocodb": [
+  {
+   "date": "2026-12-23",
+   "sha256": "8c17c51d336535455d8f624fe903cd4fd34363c7b7038fa837fd571d5ad66c4d",
+   "url": "https://raw.githubusercontent.com/nocodb/nocodb/bdf95372eccb04f77fcba61dc44765f5aa53dec2/packages/nocodb/src/schema/swagger-v2.json",
+   "version": ""
   }
  ],
  "onedrive": [
@@ -275,6 +363,34 @@
    "sha256": "6e5794f5885c391b0d3cee1d966451f55a283fbf947fcd2c51445ee9d8fe0497",
    "url": "https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/3b4f454d217534ce29fe01d4132dd17a3ce3f415/openapi/v1.0/openapi.yaml",
    "version": "v1.0"
+  }
+ ],
+ "pagerduty": [
+  {
+   "date": "2026-12-23",
+   "sha256": "da59443d7925344b85bcb8af7c6477f410fc7d35b185b8771fff1203f0e576bf",
+   "url": "https://raw.githubusercontent.com/PagerDuty/api-schema/3606b1991e04a67afa3535ffd21ee7e5780dc5c5/reference/REST/openapiv3.json",
+   "version": "2.0.0"
+  }
+ ],
+ "paypal": [
+  {
+   "date": "2026-12-23",
+   "sha256": "14db0b9e0d7440e38595b823724599edc7ab8b7a2b41ac442463e81b7d477fd6",
+   "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/checkout_orders_v2.json",
+   "version": "2.32"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "ecd8bc60e133bd4bc54de10daae3011a451e3a69e971ddf19c09213aa0f15c21",
+   "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/payments_payment_v2.json",
+   "version": "2.12"
+  },
+  {
+   "date": "2026-12-23",
+   "sha256": "b38ec179b0a904eed50825cd0b456e788569dc3fdb6efd08e131751f7cc19f52",
+   "url": "https://raw.githubusercontent.com/paypal/paypal-rest-api-specifications/1d6f9b9ef2c04cac3e06762addbcb02c5cf93a01/openapi/invoicing_v2.json",
+   "version": "2.6"
   }
  ],
  "pipedrive": [
@@ -299,6 +415,14 @@
    "version": "1.0.0"
   }
  ],
+ "qdrant": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7051dca4d44fa2895d97cf34211fc32948d6cb0bf487f278ec0b798da09a84cd",
+   "url": "https://raw.githubusercontent.com/qdrant/qdrant/59dc45d1027ff33546093a6448b28a53d719544b/docs/redoc/master/openapi.json",
+   "version": "master"
+  }
+ ],
  "resend": [
   {
    "date": "2026-12-23",
@@ -321,6 +445,38 @@
    "sha256": "bd867f48620577e4e95447d87e2cb8e14aeeeb860f5ffc40d5b45adfee6e1115",
    "url": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/d8e95f7f3c95b8aa5f60983f6f2239b71ac529d6/openapi-derefed.json",
    "version": "v0"
+  }
+ ],
+ "shopify": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1b179c4d065507f36b5af75ddf4a3250c83358d1e5b3da9b28fd0f1ae573a33c",
+   "url": "https://shopify.dev/admin-graphql-direct-proxy/2026-10",
+   "version": "GraphQL"
+  }
+ ],
+ "spotify": [
+  {
+   "date": "2026-12-23",
+   "sha256": "ea5aeb34783a642cb766fa8091f06527caf7cbdc9d60ad2a3b827fe5512aae87",
+   "url": "https://developer.spotify.com/reference/web-api/open-api-schema.yaml",
+   "version": "1.0.0"
+  }
+ ],
+ "square": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b231e90c3652f04a65b007261a15dda07be46ca80fb54c48458dd05a7f4c443f",
+   "url": "https://raw.githubusercontent.com/square/connect-api-specification/1bf7ef5bb41fd5700809c690f1847e31b4d92437/api.json",
+   "version": "2.0"
+  }
+ ],
+ "stripe": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7f66515eac9a601c2f225668e855618191ee680aee6a711c33dfeed5e5b62777",
+   "url": "https://raw.githubusercontent.com/stripe/openapi/d2e3de5075ea5357c890bfacd10ad45899997eef/latest/openapi.spec3.json",
+   "version": "2026-12-16.endive"
   }
  ],
  "todoist": [
@@ -353,6 +509,30 @@
    "sha256": "9f153be487e0b728667cc8a80a1efda320be91f38c5872e1ff36a8e0ca1c451d",
    "url": "https://www.typeform.com/developers/openapi.json",
    "version": "3.26.20"
+  }
+ ],
+ "vercel": [
+  {
+   "date": "2026-12-23",
+   "sha256": "97be215b388ccd65fbed787d1e0f910e342ad3e25438c7f5c6492fc593dcef4c",
+   "url": "https://openapi.vercel.sh",
+   "version": "0.0.1"
+  }
+ ],
+ "x": [
+  {
+   "date": "2026-12-23",
+   "sha256": "f8c8178183be54a3e76ba02e1473567ff9377f5e38aee83b2aee9f081bcb6cdf",
+   "url": "https://api.x.com/2/openapi.json",
+   "version": "2.175"
+  }
+ ],
+ "youtube": [
+  {
+   "date": "2026-12-23",
+   "sha256": "b839aecaf1df4a250071d774c67f4d258d90abb5d81f1167590d2a78de407287",
+   "url": "https://youtube.googleapis.com/$discovery/rest?version=v3",
+   "version": "v3 20261222"
   }
  ],
  "zendesk": [
