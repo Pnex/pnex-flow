@@ -1,8 +1,34 @@
 [application]
-name = "pnex-flow-ui"
+name = "PNeX Flow"
 default_platform = "web"
 out_dir = "dist"
 asset_dir = "assets"
+
+# The desktop application (`task desktop`). The version is the one of Cargo.toml.
+[bundle]
+identifier = "io.pnex.flow"
+publisher = "PNeX"
+category = "DeveloperTool"
+copyright = "Copyright PNeX contributors"
+short_description = "Flow runtime, compatible with Node-RED"
+icon = ["icons/32x32.png", "icons/128x128.png", "icons/256x256.png", "icons/icon.png", "icons/icon.ico"]
+# The runtime, its web files and the Catalog, from `scripts/stage-package.py`.
+resources = ["engine"]
+
+[bundle.deb]
+depends = ["libc6 (>= 2.39)", "libdbus-1-3", "libgtk-3-0", "libssl3t64 | libssl3", "libwebkit2gtk-4.1-0"]
+
+[bundle.macos]
+minimum_system_version = "11.0"
+# A signature without an identity. The certificate of APPLE_CERTIFICATE replaces it.
+signing_identity = "-"
+
+[bundle.windows]
+icon_path = "icons/icon.ico"
+
+# The WebView2 of the system. The installer gets it when it is missing.
+[bundle.windows.webview_install_mode.DownloadBootstrapper]
+silent = true
 
 [web.app]
 title = "PNeX Flow"

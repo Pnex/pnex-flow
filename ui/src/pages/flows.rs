@@ -2,7 +2,7 @@
 //! revision and the runtime state.
 
 use super::editor::{KEPT, discard};
-use super::{LoadState, PageHeader};
+use super::{EditorLink, LoadState, PageHeader};
 use crate::api;
 use crate::app::Route;
 use crate::components::{icons, ui};
@@ -123,9 +123,9 @@ pub fn Flows() -> Element {
                                                     to: Route::Editor { flow: f.id.clone() },
                                                     {t!("flows-edit")}
                                                 }
-                                                a {
+                                                EditorLink {
                                                     class: ui::BTN_GHOST,
-                                                    href: "{api::root()}/?editor#flow/{f.id}",
+                                                    flow: f.id.clone(),
                                                     {t!("nav-editor")}
                                                 }
                                             }

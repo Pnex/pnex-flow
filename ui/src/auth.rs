@@ -1,6 +1,7 @@
 //! The session of `adminAuth`. The token is where the Editor keeps it, so one login is for both.
 
 use crate::components::ui;
+use crate::pages::EditorLink;
 use crate::{api, components::icons};
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -10,10 +11,11 @@ use serde_json::Value;
 pub static ASKED: GlobalSignal<bool> = Signal::global(|| false);
 /// Changes at each login. A page that failed to load reads it, to load again.
 pub static SESSION: GlobalSignal<u32> = Signal::global(|| 0);
+/// The desktop application draws all its pages again when it changes: it cannot load its page again.
+pub static PAGE: GlobalSignal<u32> = Signal::global(|| 0);
 
 /// The key of the Editor in localStorage: it has the path of the Editor.
-#[cfg(target_arch = "wasm32")]
-fn key() -> String {
+pub fn key() -> String {
     format!("auth-tokens{}", api::root().replace('/', "-"))
 }
 
@@ -28,11 +30,10 @@ pub fn token() -> Option<String> {
         access_token(&storage()?.get_item(&key()).ok()??)
     }
     #[cfg(not(target_arch = "wasm32"))]
-    None
+    access_token(&crate::native::get_item(&key())?)
 }
 
 /// The token in the answer of `POST /auth/token`.
-#[cfg(any(target_arch = "wasm32", test))]
 fn access_token(answer: &str) -> Option<String> {
     let answer: Value = serde_json::from_str(answer).ok()?;
     answer["access_token"].as_str().map(str::to_owned)
@@ -48,7 +49,7 @@ fn store(answer: Option<&Value>) {
         };
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = answer;
+    crate::native::set_item(&key(), answer.map(Value::to_string).as_deref());
 }
 
 /// Ends the session, then loads the page again so that no data stays on it.
@@ -66,7 +67,13 @@ pub async fn logout() -> Result<(), String> {
         };
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = redirect;
+    {
+        crate::pages::editor::discard();
+        *PAGE.write() += 1;
+        if let Some(url) = redirect {
+            crate::native::open_url(&url)?;
+        }
+    }
     Ok(())
 }
 
@@ -158,7 +165,7 @@ pub fn Login() -> Element {
                     button { class: ui::BTN_PRIMARY, r#type: "submit", disabled: sending(), {t!("login-submit")} }
                 } else {
                     p { class: "text-sm text-slate", {t!("login-editor")} }
-                    a { class: ui::BTN_PRIMARY, href: "{api::root()}/?editor", {t!("nav-editor")} }
+                    EditorLink { class: ui::BTN_PRIMARY, {t!("nav-editor")} }
                 }
             }
         }

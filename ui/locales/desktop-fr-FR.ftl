@@ -1,0 +1,21 @@
+# Application de bureau. Les textes du menu ont une seule ligne et aucune variable.
+desktop-menu-app = Éditeur de flows
+desktop-menu-editor = Éditeur Node-RED
+desktop-menu-data = Dossier des données
+desktop-menu-logs = Ouvrir le journal
+desktop-menu-about = À propos de PNeX Flow
+desktop-menu-edit = Édition
+desktop-about-text = Moteur de flows, compatible avec Node-RED. Node-RED est une marque de l'OpenJS Foundation. PNeX Flow n'y est pas affilié.
+desktop-editor-title = Éditeur Node-RED
+desktop-quit = Quitter
+desktop-starting = Démarrage des flows…
+desktop-retry = Réessayer
+desktop-stay = Rester
+desktop-close-anyway = Fermer sans déployer
+desktop-quit-anyway = Quitter sans déployer
+desktop-unsaved-title = Modifications non déployées
+desktop-unsaved-text = Des modifications ne sont pas déployées. Elles seront perdues.
+desktop-error-title = PNeX Flow ne fonctionne pas
+desktop-error-running = Un autre PNeX Flow fonctionne déjà sur le port { $port }. Arrêtez-le, puis réessayez.
+desktop-error-port = Un autre programme utilise le port { $port }. Arrêtez-le, ou changez `port` sous `[ui-host]` dans { $config }.
+desktop-error-log = Journal : { $path }

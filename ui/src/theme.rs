@@ -1,8 +1,8 @@
 //! Colour theme, as in pnex-rust: `data-theme` on `<html>` switches the CSS
 //! variables of `style/dark.css`. `Auto` follows the OS and keeps listening
-//! to it. The choice is kept in localStorage.
+//! to it. The choice is kept in localStorage, or in the settings of the desktop
+//! application.
 
-#[cfg(target_arch = "wasm32")]
 const KEY: &str = "pnex-flow.theme";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -49,7 +49,7 @@ pub fn stored() -> Theme {
     #[cfg(target_arch = "wasm32")]
     let key = storage().and_then(|s| s.get_item(KEY).ok()?).unwrap_or_default();
     #[cfg(not(target_arch = "wasm32"))]
-    let key = String::new();
+    let key = crate::native::get_item(KEY).unwrap_or_default();
     Theme::from_key(&key)
 }
 
@@ -59,6 +59,10 @@ pub fn apply(theme: Theme) {
     #[cfg(target_arch = "wasm32")]
     if let Some(s) = storage() {
         let _ = s.set_item(KEY, pref);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if stored() != theme {
+        crate::native::set_item(KEY, Some(pref));
     }
     let _ = dioxus::document::eval(&format!(
         "(function(p){{var m=window.matchMedia('(prefers-color-scheme: dark)');\

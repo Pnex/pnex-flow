@@ -80,7 +80,7 @@ struct Answer {
 
 /// `None`: HTTP 404, the runtime does not have it.
 async fn read<T: for<'de> Deserialize<'de>>(path: String) -> Result<Option<T>, String> {
-    let response = api::send(reqwest::Client::new().get(api::url(&path))).await.map_err(|e| e.to_string())?;
+    let response = api::send(api::client().get(api::url(&path))).await.map_err(|e| e.to_string())?;
     match response.status() {
         reqwest::StatusCode::NOT_FOUND => Ok(None),
         status if !status.is_success() => Err(format!("HTTP {status}")),
@@ -91,7 +91,7 @@ async fn read<T: for<'de> Deserialize<'de>>(path: String) -> Result<Option<T>, S
 /// Runs an execution again and returns the id of the new one, or the code and the text of the error.
 async fn run_again(id: &str) -> Result<String, (String, String)> {
     let failed = |e: reqwest::Error| (String::new(), e.to_string());
-    let request = reqwest::Client::new().post(api::url(&format!("/executions/{id}/run")));
+    let request = api::client().post(api::url(&format!("/executions/{id}/run")));
     let response = api::send(request).await.map_err(failed)?;
     let status = response.status();
     let body: Value = serde_json::from_str(&response.text().await.map_err(failed)?).unwrap_or_default();
@@ -488,7 +488,11 @@ fn date(ms: u64) -> String {
         String::from(date.to_locale_string(&language, &js_sys::Object::new()))
     }
     #[cfg(not(target_arch = "wasm32"))]
-    format!("{ms} {language}")
+    {
+        use chrono::TimeZone;
+        let date = chrono::Local.timestamp_millis_opt(ms as i64).single();
+        date.map(|date| crate::native::date_text(date, &language)).unwrap_or_default()
+    }
 }
 
 /// Whole numbers only: a decimal separator depends on the language.

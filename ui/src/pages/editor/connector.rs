@@ -341,7 +341,8 @@ fn WebhookAddress(id: ReadSignal<String>) -> Element {
     }
 }
 
-/// A new page of the browser. It must open in the click, else the browser blocks it.
+/// A new page of the browser. It must open in the click, else the browser blocks it. The desktop
+/// application opens the browser of the system, when it has the address.
 struct Page(#[cfg(target_arch = "wasm32")] web_sys::Window);
 
 impl Page {
@@ -351,16 +352,19 @@ impl Page {
             web_sys::window()?.open_with_url_and_target("", "_blank").ok()?.map(Self)
         }
         #[cfg(not(target_arch = "wasm32"))]
-        None
+        Some(Self())
     }
 
-    fn go(self, _url: &str) {
+    fn go(self, url: &str) -> Result<(), String> {
         #[cfg(target_arch = "wasm32")]
         {
             // The service must not control the page of the App.
             let _ = self.0.set_opener(&web_sys::wasm_bindgen::JsValue::NULL);
-            let _ = self.0.location().set_href(_url);
+            let _ = self.0.location().set_href(url);
+            Ok(())
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::native::open_url(url)
     }
 
     fn close(self) {
@@ -401,7 +405,7 @@ fn OAuth2Login(
             error.set(None);
             spawn(async move {
                 match (api::oauth2_login(&id.peek(), &redirect).await, page) {
-                    (Ok(url), Some(page)) => page.go(&url),
+                    (Ok(url), Some(page)) => error.set(page.go(&url).err()),
                     (Ok(_), None) => error.set(Some(blocked)),
                     (Err(e), page) => {
                         if let Some(page) = page {

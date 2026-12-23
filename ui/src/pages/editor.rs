@@ -3,7 +3,7 @@
 
 mod connector;
 
-use super::LoadState;
+use super::{EditorLink, LoadState};
 use crate::api::{self, DeployError};
 use crate::app::Route;
 use crate::auth;
@@ -121,8 +121,22 @@ pub static KEPT: GlobalSignal<Option<Kept>> = Signal::global(|| None);
 /// Forgets the edit that is not deployed.
 pub fn discard() {
     *KEPT.write() = None;
-    let _ = document::eval("window.onbeforeunload = null;");
+    ask_before_leaving(false);
 }
+
+/// Whether the browser, or the desktop application, asks before the page closes.
+fn ask_before_leaving(ask: bool) {
+    #[cfg(target_arch = "wasm32")]
+    let _ = document::eval(&format!("window.onbeforeunload = {ask} ? (e) => e.preventDefault() : null;"));
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        *UNSAVED.write() = ask;
+    }
+}
+
+/// The page has a change that is not applied or not deployed.
+#[cfg(not(target_arch = "wasm32"))]
+pub static UNSAVED: GlobalSignal<bool> = Signal::global(|| false);
 
 /// Left, top, width and height of the canvas on the screen.
 fn canvas_rect() -> Option<(f64, f64, f64, f64)> {
@@ -132,8 +146,24 @@ fn canvas_rect() -> Option<(f64, f64, f64, f64)> {
         Some((rect.left(), rect.top(), rect.width(), rect.height()))
     }
     #[cfg(not(target_arch = "wasm32"))]
-    None
+    *CANVAS_RECT.peek()
 }
+
+/// The place of the canvas, from `CANVAS_JS`: Rust cannot read the page at once on the desktop.
+#[cfg(not(target_arch = "wasm32"))]
+static CANVAS_RECT: GlobalSignal<Option<(f64, f64, f64, f64)>> = Signal::global(|| None);
+
+#[cfg(not(target_arch = "wasm32"))]
+const CANVAS_JS: &str = r#"
+let canvas;
+// The script can start before the page has the element.
+while (!(canvas = document.getElementById('flow-canvas'))) await new Promise(requestAnimationFrame);
+new ResizeObserver(() => {
+  const rect = canvas.getBoundingClientRect();
+  if (canvas.isConnected) dioxus.send([rect.left, rect.top, rect.width, rect.height]);
+}).observe(canvas);
+await new Promise(() => {});
+"#;
 
 fn canvas_point(client: dioxus::html::geometry::ClientPoint) -> Option<(f64, f64)> {
     canvas_rect().map(|r| (client.x - r.0, client.y - r.1))
@@ -148,7 +178,7 @@ fn new_id() -> Option<String> {
         Some(bytes.iter().map(|b| format!("{b:02x}")).collect())
     }
     #[cfg(not(target_arch = "wasm32"))]
-    None
+    crate::native::random_bytes::<8>().map(|bytes| bytes.iter().map(|b| format!("{b:02x}")).collect())
 }
 
 /// Adds a tab or a subflow to the edit, and returns its id.
@@ -277,8 +307,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     let dirty = use_memo(move || *cx.flows.read() != *cx.deployed.read());
     // Closing or reloading the page asks first while a change is not applied or not deployed.
     use_effect(move || {
-        let ask = dirty() || !cx.unsaved.read().is_empty();
-        let _ = document::eval(&format!("window.onbeforeunload = {ask} ? (e) => e.preventDefault() : null;"));
+        ask_before_leaving(dirty() || !cx.unsaved.read().is_empty());
     });
     use_effect(move || {
         let kept = dirty().then(|| Kept {
@@ -291,7 +320,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
     });
     use_drop(|| {
         if KEPT.peek().is_none() {
-            let _ = document::eval("window.onbeforeunload = null;");
+            ask_before_leaving(false);
         }
     });
     let mut deploying = use_signal(|| false);
@@ -446,7 +475,7 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                         span { class: "tabular-nums text-slate", "{debug_count}" }
                     }
                 }
-                a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/?editor#flow/{flow}",
+                EditorLink { class: ui::BTN_SECONDARY_SM, flow: flow(),
                     icons::ExternalLink { class: "h-4 w-4" }
                     {t!("nav-editor")}
                 }
@@ -626,6 +655,16 @@ fn Canvas(
     use_effect(move || {
         if *cx.gesture.read() != Gesture::Idle {
             touched.set(true);
+        }
+    });
+    #[cfg(not(target_arch = "wasm32"))]
+    use_future(move || async move {
+        let mut rects = document::eval(CANVAS_JS);
+        while let Ok(rect) = rects.recv().await {
+            *CANVAS_RECT.write() = Some(rect);
+            if !*touched.peek() {
+                fit(cx, &nodes.peek());
+            }
         }
     });
     let list = nodes.read();
@@ -1186,6 +1225,9 @@ fn capture(_e: &PointerEvent) {
             let _ = target.set_pointer_capture(e.pointer_id());
         }
     }
+    // `desktop::HEAD` keeps the element.
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = document::eval(&format!("window.pnexPointerTarget?.setPointerCapture({});", _e.pointer_id()));
 }
 
 /// A click adds the node in the middle, a drag adds it where the user drops it.

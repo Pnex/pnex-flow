@@ -2,10 +2,10 @@
 //! (logo, navigation, theme), the page on the right. The active entry carries
 //! the logo's vermilion cross, the "you are here" mark of the design system.
 
-use crate::api;
 use crate::app::Route;
 use crate::auth;
 use crate::components::{icons, ui};
+use crate::pages::EditorLink;
 use crate::theme::Theme;
 use dioxus::prelude::*;
 use dioxus_i18n::t;
@@ -65,9 +65,8 @@ pub fn Shell() -> Element {
                         icons::Puzzle { class: "h-5 w-5 shrink-0" }
                     }
                     // The Node-RED editor is served at the root, outside this app.
-                    a {
+                    EditorLink {
                         class: "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate hover:bg-surface hover:text-ink",
-                        href: "{api::root()}/?editor",
                         title: t!("nav-editor"),
                         icons::Pencil { class: "h-5 w-5 shrink-0" }
                         if !rail() {

@@ -5,8 +5,15 @@
 use dioxus_i18n::prelude::*;
 use dioxus_i18n::unic_langid::{LanguageIdentifier, langid};
 
+#[cfg(not(feature = "desktop"))]
 const EN: &str = include_str!("../locales/en-US.ftl");
+#[cfg(not(feature = "desktop"))]
 const FR: &str = include_str!("../locales/fr-FR.ftl");
+// The web build does not carry the texts of the desktop application.
+#[cfg(feature = "desktop")]
+const EN: &str = concat!(include_str!("../locales/en-US.ftl"), "\n", include_str!("../locales/desktop-en-US.ftl"));
+#[cfg(feature = "desktop")]
+const FR: &str = concat!(include_str!("../locales/fr-FR.ftl"), "\n", include_str!("../locales/desktop-fr-FR.ftl"));
 
 /// Installs the i18n provider. Call once, at the root of the app.
 pub fn init() -> I18n {
@@ -18,13 +25,21 @@ pub fn init() -> I18n {
     })
 }
 
-/// Browser language on web, else en-US.
+/// The language of the browser on the web, else the one of the system, else en-US.
 fn initial_locale() -> LanguageIdentifier {
     #[cfg(target_arch = "wasm32")]
-    if let Some(tag) = web_sys::window().and_then(|w| w.navigator().language()).as_deref().and_then(locale_from_tag) {
-        return tag;
-    }
-    langid!("en-US")
+    let tag = web_sys::window().and_then(|w| w.navigator().language());
+    #[cfg(not(target_arch = "wasm32"))]
+    let tag = crate::native::language();
+    tag.as_deref().and_then(locale_from_tag).unwrap_or(langid!("en-US"))
+}
+
+/// A text without variables, for the menu of the window: it is made before the App starts.
+#[cfg(feature = "desktop")]
+pub fn text(key: &str) -> &'static str {
+    let texts = if initial_locale() == langid!("fr-FR") { FR } else { EN };
+    let line = texts.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix(" = "));
+    line.expect("a key of the locale files")
 }
 
 /// Maps "fr", "fr-FR", "fr-BE", "en-GB"… to a supported locale by its language subtag.

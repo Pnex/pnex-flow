@@ -22,6 +22,11 @@ def main():
         if not re.fullmatch(r"\d+\.\d+\.\d+(?:-beta\.[1-9]\d*)?", version):
             sys.exit("Release version must be MAJOR.MINOR.PATCH or MAJOR.MINOR.PATCH-beta.N (N >= 1)")
         sys.exit(f"Release tag {sys.argv[1]!r} must match Cargo.toml: v{version}")
+    # The desktop application has its own workspace. An installer has no place for `-beta.N`.
+    with (root / "ui" / "Cargo.toml").open("rb") as manifest:
+        ui_version = tomllib.load(manifest)["package"]["version"]
+    if ui_version != version.split("-")[0]:
+        sys.exit(f"ui/Cargo.toml has version {ui_version}. It must be {version.split('-')[0]}")
     print(f"Release version verified: {version}")
 
 

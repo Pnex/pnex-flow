@@ -29,6 +29,35 @@ pub fn PageHeader(title: String, subtitle: String, children: Element) -> Element
     }
 }
 
+/// A link to the Node-RED editor, at one flow. It is out of the App: the runtime serves it at the
+/// root. The desktop application opens it in a window of its own.
+#[component]
+pub fn EditorLink(class: String, flow: Option<String>, title: Option<String>, children: Element) -> Element {
+    let href = format!("{}{}", crate::api::root(), editor_path(flow.as_deref()));
+    #[cfg(not(feature = "desktop"))]
+    return rsx! {
+        a { class, href, title, {children} }
+    };
+    #[cfg(feature = "desktop")]
+    rsx! {
+        a {
+            class,
+            href,
+            title,
+            onclick: move |e| {
+                e.prevent_default();
+                crate::desktop::open_editor(flow.as_deref());
+            },
+            {children}
+        }
+    }
+}
+
+/// The path of the Node-RED editor, under the root of the runtime.
+pub fn editor_path(flow: Option<&str>) -> String {
+    flow.map_or_else(|| "/?editor".to_owned(), |flow| format!("/?editor#flow/{flow}"))
+}
+
 /// Loading and error states of a page that reads the runtime.
 #[component]
 pub fn LoadState(error: Option<String>, on_retry: EventHandler<()>) -> Element {

@@ -1,7 +1,8 @@
 [package]
 name = "pnex-flow-ui"
-version = "0.1.0"
+version = "5.0.12"
 edition = "2024"
+authors = ["PNeX contributors"]
 license = "Apache-2.0"
 description = "PNeX Flow application UI (Dioxus), in the pnex-rust style"
 publish = false
@@ -26,9 +27,26 @@ reqwest = { version = "0.12", default-features = false, features = ["json"] }
 js-sys = "0.3"
 web-sys = { version = "0.3", features = ["Window", "Navigator", "Location", "Storage", "Document", "Element", "DomRect", "Crypto", "PointerEvent"] }
 
+# The desktop application: what the browser does on the web.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Node ids, dates and the language of the system.
+getrandom = "0.3"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+sys-locale = "0.3"
+# The port and the admin root in `pnex-flow.toml`.
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+# The websocket `/comms`, on 127.0.0.1 only: no TLS.
+tokio = { version = "1", features = ["macros", "net", "rt", "time"] }
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["connect"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+# Same crate as dioxus-desktop: it opens the browser of the system.
+webbrowser = "1"
+
 [features]
 default = ["web"]
 web = ["dioxus/web"]
+# The desktop application. Build with `--no-default-features --features desktop` (`task desktop`).
+desktop = ["dioxus/desktop"]
 
 [profile.release]
 opt-level = "z"

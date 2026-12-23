@@ -59,30 +59,37 @@ pub fn root() -> String {
             .unwrap_or_default()
     }
     #[cfg(not(target_arch = "wasm32"))]
-    String::new()
+    crate::native::server().root
 }
 
-/// URL of a path of the runtime, from the page origin. The UI is under
+/// URL of a path of the runtime, from its origin. The UI is under
 /// `/app`, the API at the root.
 pub fn url(path: &str) -> String {
-    #[cfg(target_arch = "wasm32")]
-    {
-        format!("{}{}{path}", origin(), root())
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        format!("{}{path}", origin())
-    }
+    format!("{}{}{path}", origin(), root())
 }
 
-/// The scheme, the host and the port of the page.
+/// The scheme, the host and the port of the runtime: the ones of the page on the web.
 pub fn origin() -> String {
     #[cfg(target_arch = "wasm32")]
     {
         web_sys::window().and_then(|w| w.location().origin().ok()).unwrap_or_default()
     }
     #[cfg(not(target_arch = "wasm32"))]
-    "http://127.0.0.1:1888".to_owned()
+    format!("http://127.0.0.1:{}", crate::native::server().port)
+}
+
+/// The desktop application never sends a request for the local runtime to a proxy.
+pub fn client() -> reqwest::Client {
+    #[cfg(target_arch = "wasm32")]
+    {
+        reqwest::Client::new()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        static CLIENT: std::sync::LazyLock<reqwest::Client> =
+            std::sync::LazyLock::new(|| reqwest::Client::builder().no_proxy().build().expect("HTTP client"));
+        CLIENT.clone()
+    }
 }
 
 /// Sends a request with the token of the session. HTTP 401 opens the login form.
@@ -99,8 +106,7 @@ pub async fn send(request: reqwest::RequestBuilder) -> reqwest::Result<reqwest::
 }
 
 async fn get<T: for<'de> Deserialize<'de>>(path: &str) -> Result<T, String> {
-    let request =
-        reqwest::Client::new().get(url(path)).header(API_VERSION.0, API_VERSION.1).header("Accept", "application/json");
+    let request = client().get(url(path)).header(API_VERSION.0, API_VERSION.1).header("Accept", "application/json");
     let response = send(request).await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
         return Err(format!("HTTP {}", response.status()));
@@ -128,7 +134,7 @@ pub async fn login(username: &str, password: &str) -> Result<Value, LoginError> 
         "client_id": "node-red-editor", "grant_type": "password", "scope": "",
         "username": username, "password": password
     });
-    let response = reqwest::Client::new().post(url("/auth/token")).json(&body).send().await.map_err(other)?;
+    let response = client().post(url("/auth/token")).json(&body).send().await.map_err(other)?;
     match response.status().as_u16() {
         200 => response.json().await.map_err(other),
         401 | 403 => Err(LoginError::Refused),
@@ -139,7 +145,7 @@ pub async fn login(username: &str, password: &str) -> Result<Value, LoginError> 
 
 /// Ends a session (`POST /auth/revoke`) and returns the page to open after it, if there is one.
 pub async fn revoke(token: &str) -> Result<Option<String>, String> {
-    let request = reqwest::Client::new().post(url("/auth/revoke")).json(&serde_json::json!({ "token": token }));
+    let request = client().post(url("/auth/revoke")).json(&serde_json::json!({ "token": token }));
     let response = request.bearer_auth(token).send().await.map_err(|e| e.to_string())?;
     // HTTP 401: the session is already over.
     if !response.status().is_success() && response.status() != reqwest::StatusCode::UNAUTHORIZED {
@@ -161,7 +167,7 @@ pub enum DeployError {
 /// the edit started from.
 pub async fn deploy(flows: &[Value], rev: &str) -> Result<String, DeployError> {
     let other = |e: reqwest::Error| DeployError::Other(e.to_string());
-    let request = reqwest::Client::new()
+    let request = client()
         .post(url("/flows"))
         .header(API_VERSION.0, API_VERSION.1)
         .header("Node-RED-Deployment-Type", "full")
@@ -186,18 +192,43 @@ pub async fn deploy(flows: &[Value], rev: &str) -> Result<String, DeployError> {
 /// the editor files (`GET /nodes` as HTML), as arguments of `RED.nodes.registerType`. This runs
 /// their scripts, as the Editor does, with a `RED` that only records these calls.
 pub async fn node_defs() -> Result<Vec<NodeDef>, String> {
-    let json: String = dioxus::document::eval(NODE_DEFS_JS).join().await.map_err(|e| e.to_string())?;
+    #[cfg(target_arch = "wasm32")]
+    let script = dioxus::document::eval(&[NODE_FILES_JS, NODE_DEFS_JS].concat());
+    #[cfg(not(target_arch = "wasm32"))]
+    let script = {
+        let mut script = dioxus::document::eval(&[NODE_FILES_NATIVE_JS, NODE_DEFS_JS].concat());
+        let text = |path: String, accept: &'static str| async move {
+            let response = send(client().get(url(&path)).header("Accept", accept)).await.map_err(|e| e.to_string())?;
+            if !response.status().is_success() {
+                return Err(format!("HTTP {}", response.status()));
+            }
+            response.text().await.map_err(|e| e.to_string())
+        };
+        script.send(text("/nodes".to_owned(), "text/html").await?).map_err(|e| e.to_string())?;
+        let modules: Vec<String> = script.recv().await.map_err(|e| e.to_string())?;
+        let french = crate::native::language().is_some_and(|l| l.to_ascii_lowercase().starts_with("fr"));
+        let lang = if french { "fr" } else { "en-US" };
+        let mut catalogs = Vec::new();
+        for module in modules {
+            let catalog = text(format!("/locales/{module}?lng={lang}"), "application/json").await;
+            catalogs.push(catalog.ok().and_then(|c| serde_json::from_str(&c).ok()).unwrap_or(serde_json::json!({})));
+        }
+        script.send(catalogs).map_err(|e| e.to_string())?;
+        script
+    };
+    let json: String = script.join().await.map_err(|e| e.to_string())?;
     serde_json::from_str(&json).map_err(|e| e.to_string())
 }
 
-const NODE_DEFS_JS: &str = r#"
+/// The first part of the script on the web: the editor files and their texts, from the runtime.
+#[cfg(target_arch = "wasm32")]
+const NODE_FILES_JS: &str = r#"
 const root = document.querySelector('meta[name="pnex-admin-root"]')?.content ?? '';
 const token = JSON.parse(localStorage.getItem('auth-tokens' + root.replace(/\//g, '-')))?.access_token;
 const headers = { Accept: 'text/html', ...(token && { Authorization: 'Bearer ' + token }) };
 const answer = await fetch(root + '/nodes', { headers });
 if (!answer.ok) throw new Error('HTTP ' + answer.status);
 const html = await answer.text();
-const page = new DOMParser().parseFromString(html, 'text/html');
 // The words of the forms, in the two languages of the App.
 const lang = /^fr\b/i.test(navigator.language) ? 'fr' : 'en-US';
 const modules = new Set([...html.matchAll(/\[red-module:([^\/\]]+)/g)].map((m) => m[1]));
@@ -209,6 +240,20 @@ const catalogs = await Promise.all([...modules].map(async (name) => {
     return {};
   }
 }));
+"#;
+
+/// The first part of the script on the desktop. The page has another origin than the runtime, so
+/// Rust does the requests.
+#[cfg(not(target_arch = "wasm32"))]
+const NODE_FILES_NATIVE_JS: &str = r#"
+const html = await dioxus.recv();
+dioxus.send([...new Set([...html.matchAll(/\[red-module:([^\/\]]+)/g)].map((m) => m[1]))]);
+const catalogs = await dioxus.recv();
+"#;
+
+/// Gets the node types from `html` and `catalogs`.
+const NODE_DEFS_JS: &str = r#"
+const page = new DOMParser().parseFromString(html, 'text/html');
 const say = (key) => {
   const path = key.replace(/^[\w-]+:/, '').split('.');
   for (const catalog of catalogs) {
@@ -312,7 +357,7 @@ pub async fn settings() -> Result<Value, String> {
 /// Starts the OAuth2 login of a deployed Account, and returns the page of the service.
 pub async fn oauth2_login(account: &str, redirect: &str) -> Result<String, String> {
     let body = serde_json::json!({ "account": account, "redirectUri": redirect });
-    let request = reqwest::Client::new().post(url("/connectors/oauth2/login")).json(&body);
+    let request = client().post(url("/connectors/oauth2/login")).json(&body);
     let response = send(request).await.map_err(|e| e.to_string())?;
     let status = response.status();
     let answer: Value = serde_json::from_str(&response.text().await.unwrap_or_default()).unwrap_or_default();
@@ -339,7 +384,7 @@ pub async fn inject(id: &str) -> Result<(), String> {
 }
 
 async fn post(path: &str, body: Value) -> Result<(), String> {
-    let response = send(reqwest::Client::new().post(url(path)).json(&body)).await.map_err(|e| e.to_string())?;
+    let response = send(client().post(url(path)).json(&body)).await.map_err(|e| e.to_string())?;
     if !response.status().is_success() {
         return Err(format!("HTTP {}", response.status()));
     }
