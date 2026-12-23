@@ -348,6 +348,41 @@ async fn a_client_login_gets_one_token_and_a_new_one_after_a_401() {
     assert!(case.run(&mock).await.unwrap_err().contains("no client id or no client secret"));
 }
 
+#[tokio::test]
+async fn a_client_login_can_have_another_grant_and_a_setting() {
+    let mock = Mock::start().await;
+    let login = json!([{
+        "type": "client", "label": "App", "tokenUrl": "https://api.example.com/token", "scopes": [], "clientAuth": "basic",
+        "tokenParams": {"grant_type": "account_credentials", "account_id": "{account}"}
+    }]);
+    let more = json!({"logins": login, "settings": [{"name": "account", "label": "Account id"}]});
+    let mut case = Case::new(json!({}), more.clone());
+    case.credentials = json!({"clientId": "ID", "clientSecret": "SECRET-2"});
+    case.auth = "client";
+    case.settings = json!({"account": "a-B_1"});
+    mock.reply(200, vec![], json!({"access_token": "T1", "expires_in": 3600})).reply(200, vec![], json!({}));
+    case.run(&mock).await.unwrap();
+    {
+        let calls = mock.calls();
+        assert_eq!(calls[0].body, "grant_type=account_credentials&account_id=a-B_1");
+        assert_eq!((calls[0].auth(), calls[1].auth()), ("Basic SUQ6U0VDUkVULTI=", "Bearer T1"));
+    }
+    // The value of a setting cannot add a parameter.
+    case.settings = json!({"account": "a&scope=x"});
+    assert!(format!("{:#}", case.engine(&mock).unwrap_err()).contains("not permitted"));
+
+    for (name, value) in [("client_secret", "x"), ("scope", "x"), ("account_id", "{other}"), ("account_id", "{token}")]
+    {
+        let mut wrong = more.clone();
+        wrong["logins"][0]["tokenParams"] = json!({name: value});
+        assert!(refused(manifest(json!({}), wrong)).contains("bad `tokenParams`"), "{name}");
+    }
+    let mut wrong = more;
+    wrong["logins"][0]["type"] = json!("oauth2");
+    wrong["logins"][0]["authorizeUrl"] = json!("https://api.example.com/login");
+    assert!(refused(manifest(json!({}), wrong)).contains("only a `client` login"));
+}
+
 // ---- Bodies and responses
 
 fn text(value: &str) -> Value {

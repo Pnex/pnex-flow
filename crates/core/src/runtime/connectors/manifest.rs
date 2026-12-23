@@ -174,6 +174,10 @@ pub struct OAuth2 {
     pub client_auth: ClientAuth,
     #[serde(default)]
     pub token_body: TokenBody,
+    /// Only for `client`: more parameters of the token request. `grant_type` replaces the standard
+    /// one. `{name}` is a setting of the Account.
+    #[serde(default)]
+    pub token_params: IndexMap<String, String>,
     /// Only for `client`: the header that has the token, in place of `Authorization: Bearer`.
     #[serde(default)]
     pub token_header: Option<String>,
@@ -725,6 +729,7 @@ impl Manifest {
                 if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
                     fill(&mut oauth2.authorize_url, &value);
                     fill(&mut oauth2.token_url, &value);
+                    oauth2.token_params.values_mut().for_each(|text| fill(text, &value));
                 }
             }
         }
@@ -872,9 +877,19 @@ impl Manifest {
                 Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
                     return Err("a `client` login has no `authorizeUrl` and no `pkce`".to_owned());
                 }
-                Login::Client(OAuth2 { token_header: Some(name), .. }) => check_header(name, "")?,
-                Login::Oauth2(OAuth2 { token_header: Some(_), .. }) => {
-                    return Err("only a `client` login has a `tokenHeader`".to_owned());
+                Login::Client(oauth2) => {
+                    oauth2.token_header.as_ref().map_or(Ok(()), |name| check_header(name, ""))?;
+                    for (name, value) in &oauth2.token_params {
+                        let known = |place: &&str| self.settings.iter().any(|s| s.name == **place);
+                        if ["client_id", "client_secret", "scope"].contains(&&**name)
+                            || placeholders(value).iter().any(|place| !known(&place))
+                        {
+                            return Err(format!("bad `tokenParams`: `{name}`"));
+                        }
+                    }
+                }
+                Login::Oauth2(oauth2) if oauth2.token_header.is_some() || !oauth2.token_params.is_empty() => {
+                    return Err("only a `client` login has a `tokenHeader` or `tokenParams`".to_owned());
                 }
                 _ => {}
             }

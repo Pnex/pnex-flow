@@ -218,6 +218,8 @@ impl AccountNode {
         let oauth2 = self.oauth2().expect("a client login");
         let scope = oauth2.scopes.join(&oauth2.scope_separator);
         let mut fields = vec![("grant_type", "client_credentials")];
+        fields.retain(|(name, _)| !oauth2.token_params.contains_key(*name));
+        fields.extend(oauth2.token_params.iter().map(|(name, value)| (name.as_str(), value.as_str())));
         fields.extend((!scope.is_empty()).then_some(("scope", scope.as_str())));
         let (_, access_token, ends) = self.request_token(&fields).await?;
         *cached = Some((access_token.clone(), ends));

@@ -187,7 +187,7 @@ A path has dots: `errors.0.message`. A key that has dots itself comes first: `@o
 
 An `oauth2` login has `authorizeUrl`, `tokenUrl`, `scopes`, `scopeSeparator`, `authorizeParams`, `pkce`, `clientAuth` (`body` or `basic`) and `tokenBody` (`form` or `json`).
 
-A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`.
+A `client` login has the same properties, without `authorizeUrl`, `authorizeParams` and `pkce`. It can also have `tokenHeader`: the header that has the token, in place of `Authorization: Bearer`. `tokenParams` gives more parameters of the token request. A `{name}` in their values is a setting. A `grant_type` there replaces `client_credentials`, for example with `account_credentials` (D55).
 
 The Registry refuses a Manifest with an unknown property. Each URL must use HTTPS and a host of `hosts`. Plain HTTP is permitted only for the local machine.
 
@@ -529,6 +529,7 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 
 - **D52 A Manifest says when a service omits an empty list**: `omitsEmpty` makes an empty page of a response without `result`. Without it, this response is an error, so a wrong path is not silent.
 - **D54 A login can be in the body**: the Executor adds its values after the ones of the Operation. The Registry refuses an Operation with a field or a constant of the same name.
+- **D55 A `client` login can have another grant**: the Manifest gives constant parameters and settings for the token request. The client id, the client secret and the scopes stay out of `tokenParams`.
 
 ## 6. Interfaces
 

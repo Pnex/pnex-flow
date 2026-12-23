@@ -181,7 +181,7 @@ async fn each_operation_of_the_catalog_sends_the_request_of_its_specification() 
 
             let mut calls = mock.calls();
             if matches!(login, Login::Client(_)) {
-                assert!(calls.remove(0).body.contains("client_credentials"), "{what}");
+                assert!(calls.remove(0).body.contains("_credentials"), "{what}");
             }
             assert_eq!(calls.len(), 1, "{what}");
             let call = &calls[0];
