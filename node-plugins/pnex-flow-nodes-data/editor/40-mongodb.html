@@ -1,0 +1,156 @@
+<!-- PNeX Flow nodes: docs/architecture/databases.md -->
+<script type="text/html" data-template-name="mongodb-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host">Hosts</label>
+        <input type="text" id="node-config-input-host" placeholder="host1:27017, host2:27017">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-port">Port</label>
+        <input type="text" id="node-config-input-port" placeholder="27017, for a host without a port">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-replicaset">Replica set</label>
+        <input type="text" id="node-config-input-replicaset" placeholder="empty: one server">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-database">Database</label>
+        <input type="text" id="node-config-input-database" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-authsource">Login database</label>
+        <input type="text" id="node-config-input-authsource" placeholder="admin">
+    </div>
+    <div class="form-row">
+        <input type="checkbox" id="node-config-input-usetls" style="width:auto; margin-left:105px; vertical-align:top">
+        <label for="node-config-input-usetls" style="width:auto">Use TLS</label>
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mongodb-server">
+    <p>The connection to a MongoDB server or replica set. A <code>mongodb+srv</code> address is not supported: give the hosts.</p>
+</script>
+
+<script type="text/html" data-template-name="mongodb">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-collection">Collection</label>
+        <input type="text" id="node-input-collection" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-input-operation">Operation</label>
+        <select id="node-input-operation" style="width:70%"><option value="find">find</option><option value="aggregate">aggregate</option><option value="insertMany">insertMany</option><option value="updateOne">updateOne</option><option value="updateMany">updateMany</option><option value="deleteOne">deleteOne</option><option value="deleteMany">deleteMany</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-params">Parameters</label>
+        <input type="text" id="node-input-params" style="width:70%">
+        <input type="hidden" id="node-input-paramsType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-output">Output</label>
+        <select id="node-input-output" style="width:70%"><option value="all">one message with all the rows</option><option value="batch">one message for each group of rows</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-rows">Rows</label>
+        <input type="text" id="node-input-rows" placeholder="limit: 10000, or group: 1000">
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-input-timeout" placeholder="30, 0: no limit">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mongodb">
+    <p>Does one operation on a MongoDB collection for each message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">object</span></dt><dd>the parameters of the operation. The node can read another property.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">array | object</span></dt><dd>the documents, or the counts of a change.</dd>
+        <dt class="optional">rowCount <span class="property-type">number</span></dt><dd>for <code>find</code> and <code>aggregate</code>: the number of documents.</dd>
+        <dt class="optional">parts <span class="property-type">object</span></dt><dd>for groups: the position of the message. A <code>join</code> node can use it.</dd>
+    </dl>
+    <h3>Details</h3>
+    <ul>
+        <li><code>find</code>: <code>filter</code>, <code>projection</code>, <code>sort</code>, <code>skip</code>, <code>limit</code></li>
+        <li><code>aggregate</code>: <code>pipeline</code></li>
+        <li><code>insertMany</code>: <code>documents</code></li>
+        <li><code>updateOne</code>, <code>updateMany</code>: <code>filter</code>, <code>update</code>, <code>upsert</code></li>
+        <li><code>deleteOne</code>, <code>deleteMany</code>: <code>filter</code></li>
+    </ul>
+    <p>An object id is <code>{"$oid": "..."}</code> (Extended JSON), in both directions.</p>
+    <p><b>An object in a filter can be an operator.</b> When a value comes from outside, for example from an HTTP request, build the
+    parameters in the node with JSONata and <code>$eq</code>: <code>{"filter": {"user": {"$eq": payload.user}}}</code>.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('mongodb-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            host: {value:"", required:true},
+            port: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            replicaset: {value:""},
+            database: {value:"", required:true},
+            authsource: {value:""},
+            usetls: {value:false},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.host || "mongodb-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-usetls").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).is(":checked"));
+            }).trigger("change");
+        }
+    });
+    RED.nodes.registerType('mongodb',{
+        category: 'storage',
+        color: "#e2d96e",
+        defaults: {
+            name: {value:""},
+            server: {type:"mongodb-server", required:true},
+            collection: {value:"", required:true},
+            operation: {value:"find"},
+            params: {value:"payload"},
+            paramsType: {value:"msg"},
+            output: {value:"all"},
+            rows: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            timeout: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }}
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "mongodb.svg",
+        label: function() { return this.name || (this.collection && this.collection + " " + this.operation) || "mongodb"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; },
+        oneditprepare: function() {
+            $("#node-input-params").typedInput({default: "msg", types: ["msg", "flow", "global", "json", "jsonata"], typeField: $("#node-input-paramsType")});
+        }
+    });
+})();
+</script>

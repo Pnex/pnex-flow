@@ -157,6 +157,7 @@ pnex-flow-core = { path = "crates/core", default-features = false }
 pnex-flow-nodes-serialport = { path = "node-plugins/pnex-flow-nodes-serialport", optional = true }
 pnex-flow-nodes-cbor = { path = "node-plugins/pnex-flow-nodes-cbor", optional = true }
 pnex-flow-nodes-streaming = { path = "node-plugins/pnex-flow-nodes-streaming", default-features = false, optional = true }
+pnex-flow-nodes-data = { path = "node-plugins/pnex-flow-nodes-data", default-features = false, optional = true }
 
 pnex-flow-web = { path = "crates/web", default-features = true }
 
@@ -181,12 +182,17 @@ version = "5.0.12-beta.1"
 identifier = "io.pnex.flow"
 
 [features]
-full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats"]
+full = ["default", "rqjs_bindgen", "file_encodings_legacy", "nodes_kafka", "nodes_nats", "nodes_postgres", "nodes_mysql", "nodes_redis", "nodes_mongodb", "nodes_mail"]
 default = ["core", "app_ui", "metrics", "mimalloc", "js", "jsonata", "nodes_network", "nodes_storage", "nodes_parser", "nodes_file_encodings", "nodes_serialport", "nodes_cbor"]
 nodes_serialport = ["dep:pnex-flow-nodes-serialport"]
 nodes_cbor = ["dep:pnex-flow-nodes-cbor"]
 nodes_kafka = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/kafka", "nodes_network"]
 nodes_nats = ["dep:pnex-flow-nodes-streaming", "pnex-flow-nodes-streaming/nats", "nodes_network"]
+nodes_postgres = ["dep:pnex-flow-nodes-data", "pnex-flow-nodes-data/postgres", "nodes_network"]
+nodes_mysql = ["dep:pnex-flow-nodes-data", "pnex-flow-nodes-data/mysql", "nodes_network"]
+nodes_redis = ["dep:pnex-flow-nodes-data", "pnex-flow-nodes-data/redis", "nodes_network"]
+nodes_mongodb = ["dep:pnex-flow-nodes-data", "pnex-flow-nodes-data/mongodb", "nodes_network"]
+nodes_mail = ["dep:pnex-flow-nodes-data", "pnex-flow-nodes-data/mail", "nodes_network"]
 core = ["pnex-flow-core/core"]
 # The Dioxus App at `/app`, from `ui/dist` (`task ui`).
 app_ui = []

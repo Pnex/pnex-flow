@@ -47,7 +47,7 @@ These sizes are not exact.
 | Family | Size | PNeX Flow |
 |---|---|---|
 | Services with an HTTP API | about 230 services | Manifests and one Executor |
-| Databases, mail, files, message brokers | about 20 Connectors | Rust Nodes in Plug-ins. MQTT and Kafka exist |
+| Databases, mail, files, message brokers | about 20 Connectors | Rust Nodes in Plug-ins. MQTT, Kafka, databases and mail exist |
 | Local logic and data | about 50 functions | the Node-RED Nodes first, then new Nodes for what they do not do |
 | AI: models, agents, memory, vector stores, MCP | about 120 Nodes | a Plug-in |
 | Triggers | about 100 Nodes | webhook, polling and schedule in the Executor |
@@ -95,7 +95,7 @@ The Registry loads the linked Node types from `&'static MetaNode`. A Manifest is
 | Lot | Content | Exit test |
 |---|---|---|
 | C1 | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
-| C2 | PostgreSQL, MySQL, Redis, MongoDB, mail | tests against real servers in CI |
+| C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 | Triggers: webhook, polling, schedule | no lost or duplicate event after a restart |
 | C4 | Generator, then the other services | each Manifest passes its tests |
 | C5 | AI Plug-in | an agent Flow calls a tool |

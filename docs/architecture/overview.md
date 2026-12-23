@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `connectors.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
@@ -66,7 +66,7 @@ flowchart LR
 | `crates/macro/` | `#[flow_node]` and `#[global_node]`: Node self-registration |
 | `crates/pymod/` | `pnex_flow_pymod`: the Python extension that the Spec tests use |
 | `ui/` | the App: Dioxus 0.8 web, separate workspace (`ui.md`) |
-| `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`) |
+| `node-plugins/` | Plug-ins: serial port, CBOR, Kafka and NATS (`streaming.md`), databases and mail (`databases.md`) |
 | `tests/` | the Spec tests (pytest) |
 | `3rd-party/node-red` | Upstream, git submodule, v5.0.12 |
 
@@ -372,7 +372,11 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D38 No Node.js, also not through a bridge**: the Engine loads a Node-RED `flows.json` without a change when all its Node types are supported. We port the useful `node-red-contrib-*` Nodes to Rust, or we write our own.
 
-Next free number: **D39**.
+- **D41 Database and mail Nodes of our own, in one Plug-in**: Node-RED has no core Node for them, so `databases.md` is their contract. Each technology has its cargo feature, and none is in the default build (D1). The clients are in pure Rust on `rustls`: `tokio-postgres`, `mysql_async`, `redis`, `mongodb`, `lettre`, `async-imap` and `mail-parser`. We do not use `sqlx`: its pool and its macros have no use here.
+
+- **D42 One connection for each Operation Node, and no second attempt**: a slow query of one Node does not stop another Node, and the order of the Msgs stays (D4). A Node does not know if the server did an operation that failed, so only the Flow can decide to send it again (`databases.md`).
+
+Next free number: **D43**. D39 and D40 are reserved for the lot C1 of `connectors.md`.
 
 ## 6. Remaining work
 

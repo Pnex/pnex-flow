@@ -1,0 +1,178 @@
+<!-- PNeX Flow nodes: docs/architecture/databases.md -->
+<script type="text/html" data-template-name="redis-server">
+    <div class="form-row">
+        <label for="node-config-input-name">Name</label>
+        <input type="text" id="node-config-input-name" placeholder="">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-host">Host</label>
+        <input type="text" id="node-config-input-host" placeholder="localhost">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-port">Port</label>
+        <input type="text" id="node-config-input-port" placeholder="6379">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-database">Database</label>
+        <input type="text" id="node-config-input-database" placeholder="0">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-user">User name</label>
+        <input type="text" id="node-config-input-user" placeholder="empty: the default user">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-password">Password</label>
+        <input type="password" id="node-config-input-password" placeholder="">
+    </div>
+    <div class="form-row">
+        <input type="checkbox" id="node-config-input-usetls" style="width:auto; margin-left:105px; vertical-align:top">
+        <label for="node-config-input-usetls" style="width:auto">Use TLS</label>
+    </div>
+    <div class="form-row" id="node-config-row-tls">
+        <label for="node-config-input-tls">TLS</label>
+        <input type="text" id="node-config-input-tls">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="redis-server">
+    <p>The connection to a Redis server (version 6 or later) or to a Valkey server.</p>
+</script>
+
+<script type="text/html" data-template-name="redis">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-command">Command</label>
+        <input type="text" id="node-input-command" placeholder="GET">
+    </div>
+    <div class="form-row">
+        <label for="node-input-params">Parameters</label>
+        <input type="text" id="node-input-params" style="width:70%">
+        <input type="hidden" id="node-input-paramsType">
+    </div>
+    <div class="form-row">
+        <label for="node-input-datatype">Output</label>
+        <select id="node-input-datatype" style="width:70%"><option value="utf8">a string, or a buffer if it is not UTF-8</option><option value="json">a parsed JSON object</option><option value="buffer">a buffer</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout">Timeout (s)</label>
+        <input type="text" id="node-input-timeout" placeholder="30, 0: no limit">
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="redis">
+    <p>Sends one Redis command for each message.</p>
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt class="optional">params <span class="property-type">array</span></dt><dd>the arguments after the words of the command. An object is sent as JSON.</dd>
+    </dl>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">any</span></dt><dd>the reply.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>The command comes from the node only. Each parameter is one argument: Redis never reads it as a command.</p>
+    <p>The node keeps the whole reply in memory. For a large key, use <code>LRANGE</code> with limits, <code>SCAN</code> or <code>HSCAN</code>.</p>
+    <p>Commands that change the connection (<code>SELECT</code>, <code>MULTI</code>, <code>SUBSCRIBE</code>...) are not supported.</p>
+</script>
+
+<script type="text/html" data-template-name="redis in">
+    <div class="form-row">
+        <label for="node-input-server">Server</label>
+        <input type="text" id="node-input-server">
+    </div>
+    <div class="form-row">
+        <label for="node-input-mode">Source</label>
+        <select id="node-input-mode" style="width:70%"><option value="channel">channels</option><option value="pattern">patterns of channels</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-topic">Channels</label>
+        <input type="text" id="node-input-topic" placeholder="news, alerts">
+    </div>
+    <div class="form-row">
+        <label for="node-input-datatype">Output</label>
+        <select id="node-input-datatype" style="width:70%"><option value="utf8">a string, or a buffer if it is not UTF-8</option><option value="json">a parsed JSON object</option><option value="buffer">a buffer</option></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" placeholder="">
+    </div>
+</script>
+
+<script type="text/html" data-help-name="redis in">
+    <p>Receives the messages of Redis channels (Pub/Sub).</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | object | buffer</span></dt><dd>the data of the message.</dd>
+        <dt>topic <span class="property-type">string</span></dt><dd>the channel.</dd>
+    </dl>
+    <h3>Details</h3>
+    <p>Redis delivers a message one time or not at all. The messages that come while the node is not connected are lost.
+    When the flow is too slow, the node drops messages and the log says it.</p>
+</script>
+
+<script type="text/javascript">
+(function() {
+    RED.nodes.registerType('redis-server',{
+        category: 'config',
+        defaults: {
+            name: {value:""},
+            host: {value:"", required:true},
+            port: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            database: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }},
+            usetls: {value:false},
+            tls: {type:"tls-config", required:false}
+        },
+        credentials: {user: {type:"text"}, password: {type:"password"}},
+        label: function() { return this.name || this.host || "redis-server"; },
+        oneditprepare: function() {
+            $("#node-config-input-usetls").on("change", function() {
+                $("#node-config-row-tls").toggle($(this).is(":checked"));
+            }).trigger("change");
+        }
+    });
+    RED.nodes.registerType('redis',{
+        category: 'storage',
+        color: "#e2d96e",
+        defaults: {
+            name: {value:""},
+            server: {type:"redis-server", required:true},
+            command: {value:"", required:true},
+            params: {value:"params"},
+            paramsType: {value:"msg"},
+            datatype: {value:"utf8"},
+            timeout: {value:"", validate:function(v) { return v === undefined || v === "" || /^(\d+|\$\{.+\})$/.test(v); }}
+        },
+        inputs: 1,
+        outputs: 1,
+        icon: "redis.svg",
+        label: function() { return this.name || this.command || "redis"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; },
+        oneditprepare: function() {
+            $("#node-input-params").typedInput({default: "msg", types: ["msg", "flow", "global", "json", "jsonata"], typeField: $("#node-input-paramsType")});
+        }
+    });
+    RED.nodes.registerType('redis in',{
+        category: 'storage',
+        color: "#e2d96e",
+        defaults: {
+            name: {value:""},
+            server: {type:"redis-server", required:true},
+            mode: {value:"channel"},
+            topic: {value:"", required:true},
+            datatype: {value:"utf8"}
+        },
+        inputs: 0,
+        outputs: 1,
+        icon: "redis.svg",
+        label: function() { return this.name || this.topic || "redis in"; },
+        labelStyle: function() { return this.name ? "node_label_italic" : ""; }
+    });
+})();
+</script>
