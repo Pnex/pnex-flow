@@ -186,7 +186,13 @@ class Spec:
         for p in item.get("parameters", []) + operation.get("parameters", []):
             p = resolve(self.doc, p)
             schema = p.get("schema") or next(iter(p.get("content", {}).values()), {}).get("schema", {})
-            out[(p["in"], p["name"])] = (schema, bool(p.get("required")) or p["in"] == "path")
+            required = bool(p.get("required")) or p["in"] == "path"
+            known, needed, free = self.properties(schema)
+            # The default style: each property of the object is a parameter, and the object has no name.
+            if p["in"] == "query" and known and not free and p.get("style", "form") == "form" and p.get("explode", True):
+                out.update({("query", name): (value, required and name in needed) for name, value in known.items()})
+            else:
+                out[(p["in"], p["name"])] = (schema, required)
         return out
 
     def body(self, operation, kind=None):
@@ -227,6 +233,8 @@ class Spec:
             required |= set() if choice or not isinstance(part.get("required"), list) else set(part["required"])
         if known:
             free = any(part.get("additionalProperties") not in (None, False) for part, _ in self.parts(schema))
+            # Such a value is required in the response only.
+            required = {name for name in required if not (known.get(name) or {}).get("readOnly")}
         return known, required, free
 
     def kinds(self, schema):
@@ -492,7 +500,7 @@ def make_field(spec, found, method, path, key, text, body_type):
         # `required: false` is for a value that has an alternative. The `info` must say it.
         required = given.get("required", needed) or (needed and "required" not in given)
         # One value of a list is a text in a form and in a query.
-        is_form = "urlencoded" in (spec.body(found[2], body_type)[0] or "")
+        is_form = "form" in (spec.body(found[2], body_type)[0] or "")
         if schema:
             kinds = spec.kinds(schema)
             wanted = {
@@ -568,6 +576,11 @@ def form_pairs(name, value):
     return [[name, text]]
 
 
+def compact(value):
+    """The JSON text that the Executor writes in a part of a body."""
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
 def make_case(manifest, operation, shapes):
     """The request that the Executor must send for the example values, with a `limit` of 1."""
     case = {"operation": operation["id"], "fields": {}, "method": operation["method"]}
@@ -620,7 +633,7 @@ def make_case(manifest, operation, shapes):
             case["form"] = [pair for name, value in body.items() for pair in form_pairs(name, value)]
         elif kind == "multipart":
             case["parts"] = [
-                [name, (filename or "file") if name == has_file else None, v if isinstance(v, str) else json.dumps(v)]
+                [name, (filename or "file") if name == has_file else None, v if isinstance(v, str) else compact(v)]
                 for name, v in body.items()
             ]
         else:

@@ -145,6 +145,34 @@ input MakeInput { title: String! count: Int tags: [String!] }
 """
 
 
+@pytest.mark.parametrize("mime, works", [("multipart/form-data", True), ("application/json", False)])
+def test_one_value_of_a_list_is_a_text_in_a_form_only(mime, works):
+    schema = {"type": "object", "properties": {"to": {"type": "array", "items": {"type": "string"}}}}
+    operation = {"requestBody": {"content": {mime: {"schema": schema}}}}
+    spec = gen.Spec({"openapi": "3.0.0", "paths": {"/m": {"post": operation}}})
+    found = spec.find("POST", "/m")
+    if works:
+        assert gen.make_field(spec, found, "POST", "/m", "to", "To <string>", None)[0]["in"] == "body"
+    else:
+        with pytest.raises(gen.Problem, match="`string`, but"):
+            gen.make_field(spec, found, "POST", "/m", "to", "To <string>", None)
+
+
+def test_an_object_in_the_query_gives_its_properties():
+    schema = {"type": "object", "properties": {"q": {"type": "string"}, "id": {"type": "number"}}, "required": ["q"]}
+    parameter = {"name": "filter", "in": "query", "required": True, "schema": schema}
+    wanted = {("query", "q"): True, ("query", "id"): False}
+    for extra, names in [({}, wanted), ({"style": "deepObject"}, {("query", "filter"): True})]:
+        spec = gen.Spec({"openapi": "3.0.0", "paths": {"/m": {"get": {"parameters": [parameter | extra]}}}})
+        found = spec.parameters(*spec.find("GET", "/m")[1:])
+        assert {name: required for name, (_, required) in found.items()} == names
+
+
+def test_a_value_of_the_response_only_is_not_required():
+    schema = {"properties": {"id": {"type": "string", "readOnly": True}, "a": {}}, "required": ["id", "a"]}
+    assert gen.Spec({"openapi": "3.0.0", "paths": {}}).properties(schema)[1] == {"a"}
+
+
 def test_a_graphql_query_is_compared_with_the_schema():
     schema = gen.GraphQl(GRAPHQL)
     make_query = "mutation($input: MakeInput!) { make(input: $input) { item { id } errors } }"
