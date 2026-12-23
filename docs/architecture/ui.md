@@ -7,11 +7,11 @@
 
 ## 1. Summary
 
-PNeX Flow has two user interfaces. The Editor is the Node-RED web editor, served at `/`: the user designs and deploys Flows there (D9). The App is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). The App shows the deployed Flows and the Node types. Its flow editor changes and deploys a Flow. It also shows the history of the Executions. Section 7 gives what the App does not have.
+PNeX Flow has two user interfaces. The App is the default one (D35). It is a Dioxus application in `ui/`, with the style and the components of pnex-rust (D10). It shows the deployed Flows and the Node types, and its flow editor changes and deploys a Flow. It also shows the history of the Executions. The Editor is the Node-RED web editor, at `/?editor`. We keep it as it is, and we do not extend it. Section 7 gives what the App does not have.
 
 ## 2. Concepts
 
-- **Editor**: the Node-RED web editor, built from `3rd-party/node-red` into `target/ui_static` by `build.rs`, served at `/`.
+- **Editor**: the Node-RED web editor, built from `3rd-party/node-red` into `target/ui_static` by `build.rs`, served at `/?editor`.
 - **Admin API**: the HTTP routes that the Editor and the App call (`crates/web/src/api.rs`). They follow the Node-RED Admin API contract.
 - **App**: the Dioxus 0.8 web application in `ui/` (crate `pnex-flow-ui`), under the path `/app`.
 - **Shell**: the frame of the App: the rail with the logo and the navigation, and the page.
@@ -23,8 +23,8 @@ config:
   layout: elk
 ---
 flowchart LR
-    browser[Browser] -->|/| editor[Editor]
-    browser -->|/app| app[App]
+    browser[Browser] -->|/ and /app/| app[App]
+    browser -->|/?editor| editor[Editor]
     editor --> admin[Admin API]
     app --> admin
     admin --> engine[Engine]
@@ -39,7 +39,9 @@ flowchart LR
 
 ### 3.2 App
 
-`task ui` builds the App into `ui/dist`. Then `cargo build` copies it to `target/ui_static/app`, and the binary serves it at `/app/`. Without `ui/dist`, the build shows a warning and `/app/` answers 404. The `app_ui` feature is on by default. A minimal build can remove it.
+`task ui` builds the App into `ui/dist`. Then `cargo build` copies it to `target/ui_static/app`, and the binary serves it at `/app/`. Without `ui/dist`, the build shows a warning, `/app/` answers 404 and `/` opens the Editor. The `app_ui` feature is on by default. A minimal build can remove it.
+
+`/` redirects to `/app/`. A query opens the Editor: `/?editor`, or the `access_token` that a login returns. The Editor makes its addresses from the path `/`, so it does not have a path of its own.
 
 The binary serves only the pages of the App under `/app`, not all of `/app/*`. The other paths stay free for the `http in` Nodes. A new page of the App needs its route in `create_editor_routes` (`crates/web/src/api.rs`).
 
@@ -87,7 +89,7 @@ The theme button of the Shell changes between auto, light and dark. Auto follows
 | `/app/executions?flow=<id>&status=<status>` | Executions: the last 100, with a filter on the Flow and the status | `GET /executions`, `GET /flows` (v2) |
 | `/app/executions?id=<id>` | One Execution: its Nodes, its errors, its start Msg, and the button to run it again | `GET /executions/{id}`, `POST /executions/{id}/run` |
 | all | Login form and logout | `GET /auth/login`, `POST /auth/token`, `POST /auth/revoke` |
-| link | Flow editor: opens the Editor at `/`, or at `/#flow/<id>` | none |
+| link | Flow editor: opens the Editor at `/?editor`, or at `/?editor#flow/<id>` | none |
 
 The App copies the Primitives of pnex-rust (D13). A change to a Primitive goes into pnex-rust first, then into `ui/`. The texts are in `ui/locales/en-US.ftl` and `fr-FR.ftl`, with the same keys (test `locales_have_the_same_keys`).
 
@@ -109,10 +111,11 @@ To work on the App:
 
 ## 5. Decisions
 
-- **D9 Node-RED Editor for flow design**.
+- **D9 Node-RED Editor for flow design**: replaced by D35.
 - **D10 Dioxus App in the pnex-rust style**: Dioxus 0.8 web, same versions as pnex-rust (`dioxus =0.8.0-alpha.4`, `dioxus-i18n =0.7.0-alpha.1`).
 - **D13 The App copies the pnex-rust Primitives**: pnex-rust vendors PNeX Flow, so a dependency from PNeX Flow to pnex-rust is circular. We copy the files.
-- **D14 Two paths, one address**: the Editor at `/`, the App at `/app`, the Admin API at the root, so the Node-RED contract stays unchanged.
+- **D14 Two paths, one address**: the App at `/app`, the Editor and the Admin API at the root, so the Node-RED contract stays unchanged.
+- **D35 The App is the default flow editor**: `/` opens the App. The Editor stays at `/?editor`, as it comes with the Node-RED release. We do not extend it.
 
 ## 6. Interfaces
 
@@ -131,4 +134,3 @@ To work on the App:
 - Flow editor of the App: add, remove and select a Wire, and move a Node, with the keyboard.
 - Property form of the App: the Back button of the browser closes a form that has changes to apply, without a question.
 - Property form of the App: a table for the other lists, such as the message properties of `inject`. They are JSON text today.
-- Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

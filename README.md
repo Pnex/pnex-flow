@@ -55,7 +55,7 @@ PNeX Flow executes Node-RED `flows.json` files with a runtime in Rust. The edito
 
 ### Two editors, the same flows
 
-| The App, at `/app/` | The Node-RED editor, at `/` |
+| The App, the default | The Node-RED editor, at `/?editor` |
 |:---:|:---:|
 | <img src="assets/readme/form.png" alt="The form of a switch node in the App, with its rules as a table"> | <img src="assets/readme/editor.png" alt="The same flow in the Node-RED editor"> |
 | Written in Rust. Light and dark themes, in English and French | The editor that you know, from Node-RED 5.0.12 |
@@ -88,7 +88,7 @@ cargo build --release
 ./target/release/pnex-flow
 ```
 
-Open <http://127.0.0.1:1888/app/> for the App, or <http://127.0.0.1:1888> for the Node-RED editor. The flows and the settings are in `~/.pnex-flow`.
+Open <http://127.0.0.1:1888> for the App, or <http://127.0.0.1:1888/?editor> for the Node-RED editor. The flows and the settings are in `~/.pnex-flow`.
 
 Without a command, `pnex-flow` runs with the default options. To set the options, use the `run` command: `pnex-flow run [FLOWS_PATH] --bind <ADDR>`.
 

@@ -372,7 +372,7 @@ Each lot ends with a benchmark: memory at rest, peak memory, CPU cost, throughpu
 
 ## 5. Decisions
 
-- **D35 Connectors with code of our own** (`overview.md`).
+- **D51 Connectors with code of our own** (`overview.md`).
 - **D36 One Manifest for each service, one Executor for all**.
 - **D37 The Catalog is optional**.
 - **D38 No Node.js, also not through a bridge**.

@@ -200,6 +200,8 @@ pub(crate) fn escape_html(text: &str) -> String {
 
 /// `GET /` (upstream `ui.ensureSlash` and `ui.editor`): redirect to the root with a slash, then
 /// render the editor page (upstream `index.mst`) with the theme context.
+/// The App is the default editor (D35): `/` opens it when the build has it. A query, such as
+/// `/?editor` or the `access_token` of a login, opens the Node-RED editor. Its client needs the path `/`.
 pub async fn get_editor_index(Extension(state): Extension<Arc<WebState>>, OriginalUri(uri): OriginalUri) -> Response {
     // Upstream `ensureRuntimeStarted`.
     if state.engine.read().await.is_none() {
@@ -213,6 +215,12 @@ pub async fn get_editor_index(Extension(state): Extension<Arc<WebState>>, Origin
         };
         // Upstream `res.redirect(301, ...)`.
         return (StatusCode::MOVED_PERMANENTLY, [(header::LOCATION, location)]).into_response();
+    }
+    if uri.path().ends_with('/')
+        && uri.query().is_none()
+        && tokio::fs::try_exists(state.static_dir.join("app/index.html")).await.unwrap_or(false)
+    {
+        return (StatusCode::FOUND, [(header::LOCATION, "app/")]).into_response();
     }
     let page = match tokio::fs::read_to_string(state.static_dir.join("index.html")).await {
         Ok(page) => page,

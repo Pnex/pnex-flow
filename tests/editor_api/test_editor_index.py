@@ -38,7 +38,8 @@ class TestEditorIndex:
 
         @pytest.mark.it('serves the editor')
         def test_serves_the_editor(self, server):
-            res = server.get('/')
+            # `/` opens the App when the build has it (D35).
+            res = server.get('/?editor')
             assert res.status == 200
             assert '<title>PNeX Flow</title>' in res.text
             assert 'red/red.min.js' in res.text

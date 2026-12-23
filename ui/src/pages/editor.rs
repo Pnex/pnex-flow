@@ -441,9 +441,9 @@ pub fn Editor(flow: ReadSignal<String>) -> Element {
                         span { class: "tabular-nums text-slate", "{debug_count}" }
                     }
                 }
-                a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/#flow/{flow}",
+                a { class: ui::BTN_SECONDARY_SM, href: "{api::root()}/?editor#flow/{flow}",
                     icons::ExternalLink { class: "h-4 w-4" }
-                    {t!("flows-open")}
+                    {t!("nav-editor")}
                 }
                 button { class: ui::BTN_PRIMARY_SM, disabled: !dirty() || deploying(), onclick: deploy,
                     {t!("editor-deploy")}
