@@ -102,6 +102,9 @@ impl LinkOutNode {
                                 function.return_link_msg(source_link.id, msg.clone());
                                 return Ok(());
                             }
+                            if target_node.link_return(source_link.id, &msg) {
+                                return Ok(());
+                            }
                             return Err(PnexFlowError::InvalidOperation(format!(
                                 "The node(id='{}') is not a `link call` node!",
                                 source_link.link_call_node_id

@@ -26,8 +26,7 @@ use super::tls_client;
 use super::tls_config::{TlsConfigNode, TlsOptions};
 use crate::runtime::flow::Flow;
 use crate::runtime::nodes::*;
-#[cfg(feature = "nodes_connectors")]
-pub(crate) use client::Response;
+pub use client::Response;
 use client::{HttpError, Proxy};
 use pnex_flow_macro::*;
 
@@ -39,12 +38,26 @@ pub(crate) async fn exchange(
     body: Option<&[u8]>,
     timeout: Duration,
 ) -> Result<client::Response, String> {
+    exchange_limited(method, url, headers, body, timeout, None).await
+}
+
+/// [`exchange`] for a node plug-in: the response has at most `limit` bytes. A drop of the future closes
+/// the connection.
+pub async fn exchange_limited(
+    method: &str,
+    url: &url::Url,
+    headers: &[(String, String)],
+    body: Option<&[u8]>,
+    timeout: Duration,
+    limit: Option<usize>,
+) -> Result<client::Response, String> {
     let route = client::Route {
         tls: tls_client::default_client_config(),
         servername: None,
         proxy: None,
         insecure_parser: false,
         pool: None,
+        limit,
     };
     let req = client::Request { method, url, headers, body };
     tokio::time::timeout(timeout, client::send(&req, &route))
@@ -705,6 +718,7 @@ impl HttpRequestNode {
                 proxy: p.proxy.as_ref(),
                 insecure_parser: self.insecure_parser,
                 pool: self.pool.as_ref(),
+                limit: None,
             };
             let req = client::Request { method: &p.method, url: &url, headers: &headers, body: p.body.as_deref() };
             let response =

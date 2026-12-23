@@ -30,6 +30,10 @@ mod http_out;
 #[cfg(feature = "nodes_http")]
 pub(crate) mod http_request;
 
+/// The HTTP client of the runtime, for the node plug-ins.
+#[cfg(feature = "nodes_http")]
+pub use http_request::{Response as HttpResponse, exchange_limited as http_exchange};
+
 #[cfg(feature = "nodes_mqtt")]
 mod mqtt_out;
 

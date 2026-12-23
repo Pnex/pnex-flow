@@ -403,6 +403,12 @@ pub trait FlowNodeBehavior: Send + Sync + FlowsElement {
 
     async fn run(self: Arc<Self>, stop_token: CancellationToken);
 
+    /// A `link out` in the mode `return` gives back a message that this node sent with a
+    /// [`LinkCallStackEntry`] of its own. `false`: this node does not call links.
+    fn link_return(&self, _entry: ElementId, _msg: &MsgHandle) -> bool {
+        false
+    }
+
     fn group(&self) -> Option<Group> {
         self.get_base().group.clone().and_then(|x| x.upgrade())
     }

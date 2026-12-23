@@ -7,10 +7,12 @@
 //! error, as in Node.js. A proxy is always a `CONNECT` tunnel, as `hpagent` makes it.
 
 use std::collections::HashMap;
+use std::pin::Pin;
 use std::sync::Arc;
+use std::task::{Context, Poll, ready};
 
 use base64::Engine as _;
-use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::TcpStream;
 
 pub(super) trait Io: AsyncRead + AsyncWrite + Unpin + Send {}
@@ -96,6 +98,40 @@ pub(super) struct Route<'a> {
     pub insecure_parser: bool,
     /// The idle connections of the node, when `persist` is on.
     pub pool: Option<&'a Pool>,
+    /// The most bytes to read from the server, head and body.
+    pub limit: Option<usize>,
+}
+
+/// A connection that gives an error after `left` bytes.
+struct Limited {
+    io: Box<dyn Io>,
+    left: usize,
+}
+
+impl AsyncRead for Limited {
+    fn poll_read(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &mut ReadBuf<'_>) -> Poll<std::io::Result<()>> {
+        let before = buf.filled().len();
+        ready!(Pin::new(&mut self.io).poll_read(cx, buf))?;
+        match self.left.checked_sub(buf.filled().len() - before) {
+            Some(left) => self.left = left,
+            None => return Poll::Ready(Err(std::io::Error::other("the response is too large"))),
+        }
+        Poll::Ready(Ok(()))
+    }
+}
+
+impl AsyncWrite for Limited {
+    fn poll_write(mut self: Pin<&mut Self>, cx: &mut Context<'_>, buf: &[u8]) -> Poll<std::io::Result<usize>> {
+        Pin::new(&mut self.io).poll_write(cx, buf)
+    }
+
+    fn poll_flush(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.io).poll_flush(cx)
+    }
+
+    fn poll_shutdown(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<std::io::Result<()>> {
+        Pin::new(&mut self.io).poll_shutdown(cx)
+    }
 }
 
 pub(super) struct Request<'a> {
@@ -107,7 +143,7 @@ pub(super) struct Request<'a> {
 }
 
 #[derive(Debug)]
-pub(crate) struct Response {
+pub struct Response {
     pub status: u16,
     pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
@@ -230,6 +266,9 @@ async fn connect(url: &url::Url, route: &Route<'_>) -> Result<Conn, HttpError> {
     if url.scheme() == "https" {
         let name = route.servername.map(str::to_owned).unwrap_or(host);
         conn.io = tls_connect(conn.io, route.tls.clone(), &name).await?;
+    }
+    if let Some(left) = route.limit {
+        conn.io = Box::new(Limited { io: conn.io, left });
     }
     Ok(conn)
 }
