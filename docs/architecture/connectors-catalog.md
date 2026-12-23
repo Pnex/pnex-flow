@@ -215,44 +215,67 @@ These services do not fit the format now:
 
 | Service | Reason |
 |---|---|
-| Amazon S3 and the storages with the same API | each request has a signature (SigV4), and the responses are XML |
-| Zoom | the token request needs `account_credentials`, which the `client` login does not have |
-| Ghost | the Admin API needs a JWT that the client signs for each request |
-| Pushover | the token of the application is a value of the body, and a login has no place there |
+| Amazon S3, the storages with the same API, Amazon SNS, Azure Blob Storage | the responses are XML |
+| Temporary keys of AWS, the regions of AWS in China | a session token is a third value of the Account, and the hosts have another domain |
 | Mixpanel | the service has three hosts for each region, and the address of an Operation cannot contain a setting |
+| Bluesky, Pi-hole, Docker Hub | a login gives a session token for the next requests, and this is not OAuth2 |
+| OVHcloud | each request has a signature of its own, with SHA-1 |
+| Google Ads | each request needs the OAuth2 token and a second secret, the developer token |
+| Amplitude | the events have the key in the body, but the reports need Basic authentication with a second secret |
+| Facebook Pages | the token of a Page comes from an exchange of the token of the person |
+| LinkedIn | only approved partners get refresh tokens, so the Account stops after 60 days |
+| Hacker News, Open-Meteo, Wikipedia, Nominatim | they have no login, and a Manifest needs one. Use the `http request` node |
+| Uptime Kuma, Namecheap | no official HTTP API with JSON |
 
 For these services, we found no source that the author can use:
 
 | Service | Reason |
 |---|---|
 | Vultr, Portainer | the address of the specification gives an error (HTTP 403 or 404) |
-| Salesforce, ServiceNow | the documentation needs a browser with JavaScript |
+| Salesforce, ServiceNow, Magento, QuickBooks, Toggl, Vimeo | the documentation needs a browser with JavaScript |
+| Paperless-ngx, Pexels | the documentation refuses the request (HTTP 403) |
+| urlscan | we did not find the address of the specification |
+| Jellyfin | the documentation does not give the format of its `Authorization` header |
+| Jenkins | the official page explains only the start and the read of a job. Each server has the other pages |
 | Matomo | the documentation does not permit a copy |
 | Strava | the specification has parts in other files, which the generator does not read |
 | Xero | the official page of the scopes was not readable, so the scopes are not sure |
+
+Opsgenie stays out because Atlassian ends the service.
 
 These parts of the services in the table stay out:
 
 | Service | Part | Reason |
 |---|---|---|
+| Contentful | change of one field | the Executor sends a full JSON body only as `application/json`, and this request needs JSON Patch |
 | Directus | filters of a list | an object in the query with more than one level |
 | Excel | write of a range of cells | the specification does not have it: use the rows of a table |
+| GoCardless | key against a double payment | the specification does not have the header `Idempotency-Key` |
 | Google Cloud Storage | change of the properties of a file | it needs a scope with full control |
+| Help Scout | Trigger | the id of a new Webhook is only in a header of the response |
+| Metabase | a query that is not saved | the specification gives more than one form of the query, with internal names |
 | Nextcloud | list, make and move of folders | WebDAV has its own methods |
+| Shodan | new scan, new alert | the specification has a number for the list of addresses, and no properties for an alert |
+| Strapi | filters of a list | an object in the query with more than one level |
 | UptimeRobot | new monitor | the specification requires headers that it does not explain |
+| VirusTotal | new comment, vote | the specification says that the body is a text, but it is an object |
 | Webex | Trigger | the signature uses SHA-1 |
-| Linode, BigCommerce orders | all the pages in one Msg | the documentation does not say what comes after the last page, so a list gives one page |
+| Wise | statement of a balance | in many countries it needs a second proof of the person (SCA) |
+| Linode, BigCommerce orders, Quay | all the pages in one Msg | the documentation does not say what comes after the last page, so a list gives one page |
+| Crisp, SumUp | all the pages in one Msg | the page is a part of the path (Crisp), or the next page is a query string without an address (SumUp) |
+
+A Connector for a server of your own needs HTTPS (`connectors.md` §3.4, "A host that comes from the Account"). This applies to Immich, Sonarr, Radarr, AdGuard Home, Traccar and Strapi.
 
 The next wave can have these services. The author did not examine all their documentation.
 
 | Domain | Services |
 |---|---|
-| Sales and support | Copper, Crisp, Freshservice, Help Scout |
-| Mail and marketing | ActiveCampaign, Amplitude, Mailjet, Segment, SparkPost |
-| Messages and communities | Bird, Bluesky, Facebook Pages, Instagram, LinkedIn, Reddit |
-| Content | Contentful, Sanity, Storyblok, Strapi |
-| Payment and shops | GoCardless, Magento, QuickBooks, Wise |
-| Development and time | Jenkins, New Relic, Toggl, Travis CI |
-| Home | Philips Hue |
+| Messages and communities | Instagram, Reddit, Twitch, YouTube |
+| Development | Azure DevOps, Heroku, New Relic, SonarQube, Travis CI, YouTrack |
+| Data | Databricks, SeaTable, Snowflake |
+| Work and people | BambooHR, Greenhouse, Lever, Personio, Teamwork, Workable, Wrike |
+| Security and network | AbuseIPDB, Consul, Fastly, Have I Been Pwned, Terraform Cloud, Vault |
+| Marketing and events | Beehiiv, Eventbrite, Hunter, Jotform, Lemlist, SurveyMonkey |
+| Home | Netatmo, Philips Hue, Tado |
 
 Some services of the Catalog have a Webhook that we cannot use as a Trigger. Linear, Sentry, Asana, ClickUp, Calendly and Typeform make the secret or use another form of signature. The Typeform Trigger is a Poll.

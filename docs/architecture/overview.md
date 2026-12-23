@@ -404,7 +404,7 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 
 - **D52 A Manifest says when a service omits an empty list**: the property `omitsEmpty` of the pages (`connectors.md`).
 
-Next free number: **D53**.
+Next free number: **D58**.
 
 ## 6. Remaining work
 
