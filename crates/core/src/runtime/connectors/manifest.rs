@@ -118,6 +118,8 @@ pub enum Login {
     Body(Placed),
     /// `Authorization: Basic` (RFC 7617).
     Basic(Basic),
+    /// AWS Signature Version 4 of each request, for a service with JSON.
+    Aws(Aws),
     /// A JWT with a short life, which the runtime signs for each request.
     Jwt(Jwt),
     /// The authorization code grant (RFC 6749 §4.1).
@@ -153,6 +155,18 @@ fn default_user() -> String {
 
 fn default_password() -> String {
     "{token}".to_owned()
+}
+
+/// The user of the Account is the access key id, the token is the secret access key.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Aws {
+    pub label: String,
+    pub user_label: String,
+    /// The name of the service in the signature.
+    pub service: String,
+    /// `{name}` is a setting of the Account.
+    pub region: String,
 }
 
 /// `Authorization: <scheme> <JWT>`, signed with HS256. The token of the Account is `id:secret`, with
@@ -226,6 +240,7 @@ impl Login {
             Login::Query(_) => "query",
             Login::Body(_) => "body",
             Login::Basic(_) => "basic",
+            Login::Aws(_) => "aws",
             Login::Jwt(_) => "jwt",
             Login::Oauth2(_) => "oauth2",
             Login::Client(_) => "client",
@@ -237,6 +252,7 @@ impl Login {
         match self {
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => placed.user_label.as_deref(),
             Login::Basic(basic) => basic.user_label.as_deref(),
+            Login::Aws(aws) => Some(&aws.user_label),
             _ => None,
         }
     }
@@ -255,6 +271,7 @@ impl Login {
             Login::Bearer { label } | Login::Path { label } => label,
             Login::Header(placed) | Login::Query(placed) | Login::Body(placed) => &placed.label,
             Login::Basic(basic) => &basic.label,
+            Login::Aws(aws) => &aws.label,
             Login::Jwt(jwt) => &jwt.label,
             Login::Oauth2(oauth2) | Login::Client(oauth2) => &oauth2.label,
         }
@@ -740,6 +757,9 @@ impl Manifest {
             manifest.hosts.iter_mut().for_each(|text| fill(text, &host));
             fill(&mut manifest.base_url, &value);
             for login in &mut manifest.logins {
+                if let Login::Aws(aws) = login {
+                    fill(&mut aws.region, &value);
+                }
                 if let Login::Oauth2(oauth2) | Login::Client(oauth2) = login {
                     fill(&mut oauth2.authorize_url, &value);
                     fill(&mut oauth2.token_url, &value);
@@ -875,6 +895,7 @@ impl Manifest {
             let used = |place: &str| {
                 login.templates().iter().any(|t| t.contains(place))
                     || (matches!(login, Login::Basic(_)) && self.base_url.contains(place))
+                    || matches!(login, Login::Aws(_))
             };
             if used("{user}") != login.user_label().is_some() {
                 return Err(format!("login `{}`: `userLabel` and `{{user}}` do not agree", login.kind()));
@@ -887,6 +908,15 @@ impl Manifest {
                 Login::Header(placed) => {
                     let names = placed.values.iter().filter(|(name, _)| !name.eq_ignore_ascii_case("authorization"));
                     names.into_iter().try_for_each(|(name, value)| check_header(name, value))?;
+                }
+                Login::Aws(aws) => {
+                    let mut region = aws.region.clone();
+                    for setting in &self.settings {
+                        region = region.replace(&format!("{{{}}}", setting.name), "x");
+                    }
+                    if !is_name(&region, "-") || !is_name(&aws.service, "-") {
+                        return Err("login `aws`: bad `region` or `service`".to_owned());
+                    }
                 }
                 Login::Jwt(jwt) if !is_name(&jwt.scheme, "-") => return Err("login `jwt`: bad `scheme`".to_owned()),
                 Login::Client(oauth2) if !oauth2.authorize_url.is_empty() || oauth2.pkce => {
@@ -963,10 +993,11 @@ impl Operation {
     fn check(&self, body_type: BodyType) -> Result<(), String> {
         self.check_request()?;
         // The type of a file is a value of the user or of the service. A service can have its own JSON type.
+        let is_json = |value: &str| value.ends_with("+json") || value.starts_with("application/x-amz-json-");
         let has_file = self.fields.iter().any(|f| f.place == Place::Content && f.kind == Kind::File);
         let check_header = |name: &str, value: &str| {
             let is_type = name.eq_ignore_ascii_case("content-type") && !value.contains(['\r', '\n']);
-            if is_type && (has_file || value.ends_with("+json")) { Ok(()) } else { check_header(name, value) }
+            if is_type && (has_file || is_json(value)) { Ok(()) } else { check_header(name, value) }
         };
         self.headers.iter().try_for_each(|(name, value)| check_header(name, value))?;
         let multipart = self.body_type.unwrap_or(body_type) == BodyType::Multipart;

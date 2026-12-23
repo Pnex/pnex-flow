@@ -384,6 +384,45 @@ async fn a_client_login_can_have_another_grant_and_a_setting() {
 }
 
 #[tokio::test]
+async fn an_aws_login_signs_each_request() {
+    let mock = Mock::start().await;
+    let login = json!([{"type": "aws", "label": "Access key", "userLabel": "Access key id", "service": "lambda", "region": "{region}"}]);
+    let settings = json!([{"name": "region", "label": "Region", "options": ["eu-west-3", "us-east-1"]}]);
+    let more = json!({"logins": login, "settings": settings});
+    let fields = json!([
+        {"name": "arn", "label": "A", "in": "path", "required": true},
+        {"name": "tag", "label": "T", "in": "query"},
+    ]);
+    let operation = json!({
+        "method": "POST", "path": "/f/{arn}", "fields": fields, "query": {"Z": "1"}, "body": {"a": 1},
+        "headers": {"Content-Type": "application/x-amz-json-1.0", "X-Amz-Target": "Example.Do"}
+    });
+    let mut case = Case::new(operation.clone(), more.clone());
+    case.fields = json!({"arn": text("a:b c"), "tag": text("x y+z")});
+    case.settings = json!({"region": "eu-west-3"});
+    case.credentials = json!({"token": "SECRET-1", "user": "KEY-ID"});
+    // The signature is for one URL, so the second one has its own.
+    mock.reply(307, vec![("location", "/other".to_owned())], json!({})).reply(200, vec![], json!({}));
+    case.run(&mock).await.unwrap();
+    let calls = mock.calls();
+    assert_eq!((calls[0].target.as_str(), calls[1].target.as_str()), ("/v1/f/a%3Ab%20c?Z=1&tag=x%20y%2Bz", "/other"));
+    for (call, path, query) in [(&calls[0], "/v1/f/a%3Ab%20c", "Z=1&tag=x%20y%2Bz"), (&calls[1], "/other", "")] {
+        let header = |name: &str| (name.to_owned(), call.headers[name].to_str().unwrap().to_owned());
+        let scope = super::aws::Scope { key_id: "KEY-ID", secret: "SECRET-1", region: "eu-west-3", service: "lambda" };
+        let signed = ["host", "x-amz-date", "content-type", "x-amz-target"].map(header);
+        let wanted = super::aws::authorization(&scope, "POST", path, query, &signed, call.body.as_bytes());
+        assert_eq!(call.headers.get_all("authorization").iter().collect::<Vec<_>>(), [wanted.as_str()]);
+    }
+    drop(calls);
+    mock.reply(403, vec![], json!({"message": "KEY-ID SECRET-1"}));
+    assert_eq!(case.run(&mock).await.unwrap_err(), "Example: HTTP 403: {\"message\":\"*** ***\"}");
+
+    let mut wrong = more;
+    wrong["logins"][0]["region"] = json!("{other}");
+    assert!(refused(manifest(operation, wrong)).contains("bad `region`"));
+}
+
+#[tokio::test]
 async fn a_jwt_login_signs_a_token_for_each_request() {
     use base64::Engine as _;
     let mock = Mock::start().await;

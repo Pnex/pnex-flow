@@ -355,7 +355,8 @@ impl AccountNode {
             values.iter().map(|(name, template)| (name.clone(), fill(template))).collect()
         };
         let auth = match self.login() {
-            Login::Path { .. } => Auth::default(),
+            // `sign` makes the one of `aws`, from the full request.
+            Login::Path { .. } | Login::Aws(_) => Auth::default(),
             Login::Header(placed) => Auth { headers: fill_all(&placed.values), ..Default::default() },
             Login::Query(placed) => Auth { query: fill_all(&placed.values), ..Default::default() },
             Login::Body(placed) => Auth { body: fill_all(&placed.values), ..Default::default() },
@@ -386,6 +387,24 @@ impl AccountNode {
             return Err(error(format!("{}: the token has a character that is not permitted", self.manifest.name)));
         }
         Ok(auth)
+    }
+
+    /// Sign a request to `url` for an `aws` login. The query gets the text of the signature.
+    pub fn sign(&self, method: &str, url: &mut url::Url, headers: &mut Vec<(String, String)>, body: &[u8]) {
+        let Login::Aws(aws) = self.login() else { return };
+        let query = super::aws::canonical_query(url.query_pairs().into_owned());
+        url.set_query((!query.is_empty()).then_some(&query));
+        let host = url.host_str().unwrap_or_default();
+        let host = url.port().map_or_else(|| host.to_owned(), |port| format!("{host}:{port}"));
+        headers.push(("X-Amz-Date".to_owned(), chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string()));
+        let is_signed = |name: &str| name == "content-type" || name.starts_with("x-amz-");
+        let mut signed: Vec<_> =
+            headers.iter().filter(|(name, _)| is_signed(&name.to_ascii_lowercase())).cloned().collect();
+        signed.push(("Host".to_owned(), host));
+        let scope =
+            super::aws::Scope { key_id: &self.user, secret: &self.token, region: &aws.region, service: &aws.service };
+        let header = super::aws::authorization(&scope, method, url.path(), &query, &signed, body);
+        headers.push(("Authorization".to_owned(), header));
     }
 
     /// `baseUrl` with the credentials that it has a place for.

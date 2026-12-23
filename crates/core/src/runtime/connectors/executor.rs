@@ -515,6 +515,7 @@ impl Executor<'_> {
             }
             headers.push(("Content-Length".to_owned(), body.len().to_string()));
         }
+        let unsigned = headers.len();
         for _ in 0..=MAX_REDIRECTS {
             // shortcut: a new connection for each request, use a pool for idempotent requests when
             // a flow makes many calls. A pool repeats a request on a stale connection.
@@ -525,6 +526,8 @@ impl Executor<'_> {
                 }
             }
             let body = body.as_ref().map(|(body, _)| body.as_slice());
+            headers.truncate(unsigned);
+            self.account.sign(method, &mut url, &mut headers, body.unwrap_or_default());
             let response = http_request::exchange(method, &url, &headers, body, TIMEOUT)
                 .await
                 .map_err(|e| self.fail(self.account.redact(&e, token)))?;

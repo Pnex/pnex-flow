@@ -64,6 +64,13 @@ fn check_login(login: &Login, call: &Call, query: &mut Vec<(String, String)>, wh
             let pair = base64::engine::general_purpose::STANDARD.encode(pair);
             assert_eq!(header("authorization"), format!("Basic {pair}"), "{what}");
         }
+        // `aws.rs` tests the signature.
+        Login::Aws(aws) => {
+            let start = "AWS4-HMAC-SHA256 Credential=USER-1/";
+            let scope = format!("/{}/aws4_request, SignedHeaders=", aws.service);
+            let value = header("authorization");
+            assert!(value.starts_with(start) && value.contains(&scope) && !value.contains("SECRET"), "{what}: {value}");
+        }
         Login::Jwt(jwt) => {
             let token = header("authorization");
             let token = token.strip_prefix(&format!("{} ", jwt.scheme)).unwrap_or_else(|| panic!("{what}: {token}"));
