@@ -66,6 +66,7 @@ editor-reload = Reload
 editor-leave = Your changes are not deployed.
 editor-discard = Discard the changes
 editor-stay = Keep editing
+editor-unsaved = Apply or discard the changes of this form first.
 editor-fit = Fit to view
 editor-add = Add a node
 editor-search = Search a node type

@@ -1,6 +1,7 @@
 //! Flows page: the tabs and subflows deployed on the runtime, with the
 //! revision and the runtime state.
 
+use super::editor::{KEPT, discard};
 use super::{LoadState, PageHeader};
 use crate::api;
 use crate::app::Route;
@@ -30,6 +31,13 @@ pub fn Flows() -> Element {
             Link { class: ui::BTN_PRIMARY_SM, to: Route::Editor { flow: flow::NEW_FLOW.to_owned() },
                 icons::Plus { class: "h-4 w-4" }
                 {t!("editor-new-flow")}
+            }
+        }
+        if let Some(kept) = &*KEPT.read() {
+            div { class: "mb-4 flex flex-wrap items-center gap-3", role: "status",
+                ui::StateMark { state: ui::State::Warn, label: t!("editor-leave") }
+                Link { class: ui::BTN_SECONDARY_SM, to: Route::Editor { flow: kept.flow.clone() }, {t!("editor-stay")} }
+                button { class: ui::BTN_DANGER, onclick: move |_| discard(), {t!("editor-discard")} }
             }
         }
         match &*data.read() {

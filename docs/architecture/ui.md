@@ -51,6 +51,12 @@ The properties of a Node are a form or JSON text. The form comes from the proper
 
 The form also has the credentials of the Node, such as the password of a broker. The App sends only the changed ones, with the next deploy. A saved password shows as a mark, because the runtime never sends it back. An empty field deletes the value. The JSON text never shows a credential.
 
+A form with changes stays open until the user applies or discards them, as in the Editor. A field with a wrong JSON text blocks **Apply**. A click on the canvas, a deploy or an undo does not close such a form.
+
+The changes that are not deployed stay when the user goes to another page of the App. The Flows page then shows them, with a button to continue and one to discard. A reload of the page loses them, and the browser asks first.
+
+The Tab key goes to each Node and each group. Enter opens its properties.
+
 An environment variable of the type `cred` is a credential too. Its value is not in the Flow file, and the App never shows a saved one. The panel **Configuration** opens the global variables, which are in the `global-config` Node.
 
 The user creates or opens a configuration Node from the property that refers to it. The button **Configuration** lists all of them, with the number of Nodes that use each one. The App does not delete a configuration Node while a Node uses it.
@@ -118,5 +124,7 @@ To work on the App:
 
 ## 7. Remaining work
 
+- Flow editor of the App: add, remove and select a Wire, and move a Node, with the keyboard.
+- Property form of the App: the Back button of the browser closes a form that has changes to apply, without a question.
 - Property form of the App: a table for the other lists, such as the message properties of `inject`. They are JSON text today.
 - Decision of the user: the Dioxus flow editor replaces the Editor, or the Editor stays as a fallback.

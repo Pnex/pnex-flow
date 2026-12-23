@@ -389,6 +389,22 @@ pub fn set_env_secrets(flows: &mut [Value], id: &str, saved: &[String], typed: &
     }
 }
 
+/// Gives a new secret to the new name of its variable. A name that another variable has keeps its own secret.
+pub fn rename_secret(
+    typed: &mut Map<String, Value>,
+    pending: &Map<String, Value>,
+    old: &str,
+    new: &str,
+    others: &[&str],
+) {
+    if old == new || others.contains(&old) || others.contains(&new) {
+        return;
+    }
+    if let Some(secret) = typed.remove(old).or_else(|| pending.get(old).cloned()) {
+        typed.insert(new.to_owned(), secret);
+    }
+}
+
 /// The output of a `switch` follows its rule, with its wires.
 pub fn move_output(flows: &mut [Value], id: &str, row: RowMove) {
     match row {
@@ -1707,6 +1723,20 @@ mod tests {
             set_field(&mut draft, "debug", "targetType", json!(kind));
             assert_eq!((&draft["targetType"], &draft["complete"]), (&json!(kind), &json!(complete)));
         }
+    }
+
+    #[test]
+    fn a_new_secret_follows_the_name_of_its_variable() {
+        let map = |v: Value| v.as_object().cloned().unwrap();
+        let mut typed = map(json!({ "KEY": "new" }));
+        rename_secret(&mut typed, &Map::new(), "KEY", "API2", &["API"]);
+        assert_eq!(typed, map(json!({ "API2": "new" })));
+        // Another variable has this name.
+        rename_secret(&mut typed, &Map::new(), "API2", "API", &["API"]);
+        assert_eq!(typed, map(json!({ "API2": "new" })));
+        let mut typed = Map::new();
+        rename_secret(&mut typed, &map(json!({ "KEY": "applied" })), "KEY", "NEW", &[]);
+        assert_eq!(typed, map(json!({ "NEW": "applied" })));
     }
 
     #[test]
