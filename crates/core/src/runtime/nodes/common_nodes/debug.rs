@@ -414,140 +414,137 @@ impl FlowNodeBehavior for DebugNode {
         }
 
         while !stop_token.is_cancelled() {
-            if self.is_active.load(Ordering::Relaxed) {
-                match self.recv_msg(stop_token.clone()).await {
-                    Ok(handle) => {
-                        // `postReceive` needs the handle; the clone costs only when a hook is set.
-                        let hooked =
-                            crate::runtime::hooks::active(crate::runtime::hooks::POST_RECEIVE).then(|| handle.clone());
-                        let msg = handle.unwrap_async().await;
-                        // A value expression that fails to evaluate is reported through
-                        // `node.error()` and nothing is published, the way `prepareValue()` does.
-                        let value = match self.debug_value(&msg) {
-                            Ok(value) => value,
-                            Err(err) => {
-                                self.publish_node_log("ERROR", format!("{err:#}"));
-                                if let Some(handle) = &hooked {
-                                    self.post_receive(handle, stop_token.clone()).await;
-                                }
-                                continue;
+            match self.recv_msg(stop_token.clone()).await {
+                Ok(handle) => {
+                    // `postReceive` needs the handle; the clone costs only when a hook is set.
+                    let hooked =
+                        crate::runtime::hooks::active(crate::runtime::hooks::POST_RECEIVE).then(|| handle.clone());
+                    let msg = handle.unwrap_async().await;
+                    // A value expression that fails to evaluate is reported through
+                    // `node.error()` and nothing is published, the way `prepareValue()` does.
+                    let value = match self.debug_value(&msg) {
+                        Ok(value) => value,
+                        Err(err) => {
+                            self.publish_node_log("ERROR", format!("{err:#}"));
+                            if let Some(handle) = &hooked {
+                                self.post_receive(handle, stop_token.clone()).await;
                             }
-                        };
-
-                        // Console output: Node-RED calls `node.log()`, which the specs observe as a
-                        // `{level, id, type, msg, path}` event, so the same text is published here and
-                        // written to the runtime log.
-                        if self._config.console() {
-                            let text = match &self._config.complete {
-                                DebugComplete::Full if !self.uses_edit_expression() => {
-                                    debug_complete_console_text(msg.as_variant())
-                                }
-                                _ => debug_console_text(value.as_ref()),
-                            };
-                            self.publish_node_log("INFO", text.clone());
-                            log::info!("[debug:{}]{}", self.name(), text);
+                            continue;
                         }
+                    };
 
-                        // Status reporting (Node-RED old_status logic)
-                        if self._config.tostatus() {
-                            match &self.status_type {
-                                DebugStatusType::Counter => {
-                                    let now = Instant::now();
-                                    let mut last_time_guard = self.last_time.lock().await;
-                                    let diff = now.duration_since(*last_time_guard);
-                                    *last_time_guard = now;
-                                    let _ = self.counter.fetch_add(1, Ordering::Relaxed);
-                                    if diff > Duration::from_millis(100) {
-                                        // Report immediately
-                                        self.report_status_for_msg(&msg, &stop_token).await;
-                                    } else {
-                                        // Only allow one delayed task
-                                        if !self.has_delay_task.swap(true, Ordering::SeqCst) {
-                                            let this = self.clone();
-                                            let notify = this.notify.clone();
-                                            let stop_token2 = stop_token.clone();
-                                            tokio::spawn(async move {
-                                                loop {
-                                                    tokio::select! {
-                                                        _ = notify.notified() => {
-                                                            // New event, reset the wait
-                                                        }
-                                                        _ = tokio::time::sleep(Duration::from_millis(200)) => {
-                                                            // Timeout reached, refresh status
-                                                            let peeked_msg_handle = this.base.msg_rx.peek_msg().await.unwrap_or_default();
-                                                            let peeked_msg_guard = peeked_msg_handle.read().await;
-                                                            this.report_status_for_msg(&peeked_msg_guard, &stop_token2).await;
-                                                            this.has_delay_task.store(false, Ordering::SeqCst);
-                                                            break;
-                                                        }
+                    // Console output: Node-RED calls `node.log()`, which the specs observe as a
+                    // `{level, id, type, msg, path}` event, so the same text is published here and
+                    // written to the runtime log.
+                    if self._config.console() {
+                        let text = match &self._config.complete {
+                            DebugComplete::Full if !self.uses_edit_expression() => {
+                                debug_complete_console_text(msg.as_variant())
+                            }
+                            _ => debug_console_text(value.as_ref()),
+                        };
+                        self.publish_node_log("INFO", text.clone());
+                        log::info!("[debug:{}]{}", self.name(), text);
+                    }
+
+                    // Status reporting (Node-RED old_status logic)
+                    if self._config.tostatus() {
+                        match &self.status_type {
+                            DebugStatusType::Counter => {
+                                let now = Instant::now();
+                                let mut last_time_guard = self.last_time.lock().await;
+                                let diff = now.duration_since(*last_time_guard);
+                                *last_time_guard = now;
+                                let _ = self.counter.fetch_add(1, Ordering::Relaxed);
+                                if diff > Duration::from_millis(100) {
+                                    // Report immediately
+                                    self.report_status_for_msg(&msg, &stop_token).await;
+                                } else {
+                                    // Only allow one delayed task
+                                    if !self.has_delay_task.swap(true, Ordering::SeqCst) {
+                                        let this = self.clone();
+                                        let notify = this.notify.clone();
+                                        let stop_token2 = stop_token.clone();
+                                        tokio::spawn(async move {
+                                            loop {
+                                                tokio::select! {
+                                                    _ = notify.notified() => {
+                                                        // New event, reset the wait
+                                                    }
+                                                    _ = tokio::time::sleep(Duration::from_millis(200)) => {
+                                                        // Timeout reached, refresh status
+                                                        let peeked_msg_handle = this.base.msg_rx.peek_msg().await.unwrap_or_default();
+                                                        let peeked_msg_guard = peeked_msg_handle.read().await;
+                                                        this.report_status_for_msg(&peeked_msg_guard, &stop_token2).await;
+                                                        this.has_delay_task.store(false, Ordering::SeqCst);
+                                                        break;
                                                     }
                                                 }
-                                            });
-                                        } else {
-                                            // Notify the existing delayed task to reset the wait
-                                            self.notify.notify_one();
-                                        }
+                                            }
+                                        });
+                                    } else {
+                                        // Notify the existing delayed task to reset the wait
+                                        self.notify.notify_one();
                                     }
                                 }
-                                _ => {
-                                    self.report_status_for_msg(&msg, &stop_token).await;
-                                }
                             }
-                        }
-
-                        // Send to sidebar (WebSocket); `tosidebar` is absent in most flows and
-                        // Node-RED publishes unless it was explicitly turned off.
-                        if self._config.tosidebar() {
-                            if let Some(engine) = self.engine() {
-                                let debug_channel = engine.debug_channel();
-
-                                // A `targetType: "jsonata"` node publishes the expression's value and
-                                // no `property` field at all, which is what `prepareValue`'s jsonata
-                                // branch sends.
-                                let property = if self.uses_edit_expression() {
-                                    None
-                                } else {
-                                    match &self._config.complete {
-                                        DebugComplete::Full => None,
-                                        DebugComplete::Property(prop) => Some(prop.as_str()),
-                                    }
-                                };
-
-                                let path = self.flow().map(|f| f.get_path()).unwrap_or_else(|| "global".to_string());
-                                let topic = msg.get("topic").and_then(|t| t.as_str());
-                                let msgid = msg.get("_msgid").and_then(|id| id.as_str());
-
-                                let debug_msg = create_debug_message(
-                                    &self.base.red_id,
-                                    if self.name().is_empty() { None } else { Some(self.name()) },
-                                    value.as_ref(),
-                                    property,
-                                    &path,
-                                    topic,
-                                    msgid,
-                                );
-
-                                debug_channel.send(debug_msg);
-                            } else {
-                                log::warn!("[debug:{}] No engine available for debug message", self.name());
+                            _ => {
+                                self.report_status_for_msg(&msg, &stop_token).await;
                             }
-                        }
-                        if let Some(handle) = &hooked {
-                            self.post_receive(handle, stop_token.clone()).await;
                         }
                     }
-                    Err(ref err) => match err.downcast_ref::<crate::PnexFlowError>() {
-                        Some(crate::PnexFlowError::TaskCancelled) => {
-                            log::info!("[debug:{}] Task cancelled", self.name());
-                            break;
+
+                    // Send to sidebar (WebSocket); `tosidebar` is absent in most flows and
+                    // Node-RED publishes unless it was explicitly turned off. An inactive node still takes
+                    // its messages, as upstream: else its queue fills and stops the nodes before it.
+                    if self._config.tosidebar() && self.is_active.load(Ordering::Relaxed) {
+                        if let Some(engine) = self.engine() {
+                            let debug_channel = engine.debug_channel();
+
+                            // A `targetType: "jsonata"` node publishes the expression's value and
+                            // no `property` field at all, which is what `prepareValue`'s jsonata
+                            // branch sends.
+                            let property = if self.uses_edit_expression() {
+                                None
+                            } else {
+                                match &self._config.complete {
+                                    DebugComplete::Full => None,
+                                    DebugComplete::Property(prop) => Some(prop.as_str()),
+                                }
+                            };
+
+                            let path = self.flow().map(|f| f.get_path()).unwrap_or_else(|| "global".to_string());
+                            let topic = msg.get("topic").and_then(|t| t.as_str());
+                            let msgid = msg.get("_msgid").and_then(|id| id.as_str());
+
+                            let debug_msg = create_debug_message(
+                                &self.base.red_id,
+                                if self.name().is_empty() { None } else { Some(self.name()) },
+                                value.as_ref(),
+                                property,
+                                &path,
+                                topic,
+                                msgid,
+                            );
+
+                            debug_channel.send(debug_msg);
+                        } else {
+                            log::warn!("[debug:{}] No engine available for debug message", self.name());
                         }
-                        _ => {
-                            log::error!("[debug:{}] {:#?}", self.name(), err);
-                        }
-                    },
+                    }
+                    if let Some(handle) = &hooked {
+                        self.post_receive(handle, stop_token.clone()).await;
+                    }
                 }
-            } else {
-                stop_token.cancelled().await;
+                Err(ref err) => match err.downcast_ref::<crate::PnexFlowError>() {
+                    Some(crate::PnexFlowError::TaskCancelled) => {
+                        log::info!("[debug:{}] Task cancelled", self.name());
+                        break;
+                    }
+                    _ => {
+                        log::error!("[debug:{}] {:#?}", self.name(), err);
+                    }
+                },
             }
         }
     }
