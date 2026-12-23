@@ -37,7 +37,7 @@ flowchart LR
 | Compatibility | serial test on a device | `compatibility.md` §7 |
 | Streaming | NATS tests in CI, SASL and TLS tests | `streaming.md` §7 |
 | Databases and mail | benchmark, OAuth2 for mail | `databases.md` §7 |
-| Connectors | benchmarks of the lots C1 to C3, then lot C4 (more services) | `connectors.md` §3.8 |
+| Connectors | benchmarks of the lots C1 to C3, then the next waves of lot C4 | `connectors.md` §3.8 |
 | Performance | threads of a `function` Node that reads the Context | `performance.md` §6 |
 | UI | port the pnex-rust flow editor (`crates/pnex-frontend/src/components/flow_editor`) to the Admin API: `GET /flows`, `POST /flows` with `rev`, the `debug` messages of `/comms`, `POST /inject/{id}`, `POST /flows/state` | `ui.md` |
 | Licensing | legal check | `licensing.md` §6 |

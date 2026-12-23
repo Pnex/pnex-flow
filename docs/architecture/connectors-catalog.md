@@ -93,3 +93,21 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Zendesk | `zendesk` | user and password, token | `ticket.create`, `ticket.get`, `ticket.update`, `ticket.comment`, `ticket.list`, `ticket.comments`, `search.query`, `user.put`, `user.search` | - | specification, 2026-12-23 |
 <!-- end -->
 <!-- vale on -->
+
+## 3. Services that stay out
+
+These services do not fit the format now:
+
+| Service | Reason |
+|---|---|
+| Amazon S3 and the storages with the same API | each request has a signature (SigV4), and the responses are XML |
+| Zoom | the token request needs `account_credentials`, which the `client` login does not have |
+
+The next wave can have these services:
+
+| Service | State |
+|---|---|
+| LaunchDarkly, Nextcloud, Google Docs | we found the official specification |
+| Mailgun, Statuspage, WordPress, New Relic, Better Stack, Webflow, Readwise, OpenWeather | we found no specification at the usual address: the author must read the docs |
+
+Some services of the Catalog have a Webhook that we cannot use as a Trigger. Linear, Sentry, Asana, ClickUp, Calendly and Typeform make the secret or use another form of signature. The Typeform Trigger is a Poll.

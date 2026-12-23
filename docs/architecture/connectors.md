@@ -398,7 +398,7 @@ A Trigger has a `webhook` or a `poll`. A Webhook has a `secret` or a `register`.
 | C1 (in the code) | Manifest format, Executor, OAuth2, pagination, retry. Slack, GitHub, Telegram, Notion, Google Sheets | the five Connectors run from the Editor |
 | C2 | PostgreSQL, MySQL, Redis, MongoDB, mail (`databases.md`, in the code) | tests against real servers in CI |
 | C3 (in the code) | Triggers: Webhook and Poll (§3.6) | no lost or duplicate Event after a normal restart |
-| C4 (first part in the code) | Generator and Catalog (§3.9), then the other services in more parts | each Manifest passes its tests |
+| C4 (first part in the code) | Generator, Catalog (§3.9) and the first wave of services (`connectors-catalog.md`), then more waves | each Manifest passes its tests |
 | C5 | AI Plug-in (`ai.md`) | an agent Flow calls a tool |
 | C6 | History, retry and replay of an execution | a failed execution runs again from the App |
 
@@ -415,6 +415,19 @@ To install a Connector:
 3. Look for the Node in the category `connectors` of the palette.
 
 If a Flow uses a Connector that is not installed, its Nodes have an unknown type, as in Node-RED.
+
+#### Cost
+
+These are the medians of 7 starts of a release build with the feature `full`, on a desktop computer. PSS is the memory at rest without a Flow. The last row has copies of the Manifests with other ids.
+
+| Installed | PSS | Time to the first connection | HTML of `GET /nodes` |
+|---|---|---|---|
+| none | 19.3 MB | 6 ms | 0.78 MB |
+| 5 | 19.8 MB | 7 ms | 0.88 MB |
+| 68, the full Catalog | 23.3 MB | 14 ms | 2.12 MB |
+| 195 | 30.0 MB | 30 ms | 4.62 MB |
+
+The 68 Manifests are 0.43 MB of text, so the binary (40.4 MB) would grow by this value at most. The larger costs are the memory and the HTML that each Editor reads: about 20 KB for each Connector. Thus only the installed Connectors are loaded.
 
 #### Files
 
@@ -471,6 +484,8 @@ The tool stops with an error for these cases:
 - a result, a cursor or a page size that the response or the parameter does not permit
 - a GraphQL query, a variable or a result that is not in the schema.
 
+Some specifications do not show the next page. Then the author reads the docs and puts the paths in `documented`.
+
 Without a specification, the Selection has no `spec`. Then the author gives each type, and `source` names each page of the documentation.
 
 `connector_gen.py check` makes the files again and compares them. It needs the network, so it is not in CI. It also says when a specification changed. The tool never runs a part of a specification, and the specifications stay in `target/connector-specs/`.
@@ -505,7 +520,7 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 - **D44 A separate trigger Node for each Connector**: it has no input. If the API permits it, the runtime makes and removes the Webhook.
 
 - **D47 The Catalog is files outside the binary, and a tool makes them**: the user installs a Manifest with a copy. The tool compares each Selection with the official specification.
-- **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it, so the rule for the Credentials stays.
+- **D48 A host of the Account is one label, one option or one server**: the deploy makes a fixed list of hosts from it. The rule for the Credentials stays.
 
 ## 6. Interfaces
 
@@ -528,12 +543,13 @@ Without a specification, the Selection has no `spec`. Then the author gives each
 
 - List the `node-red-contrib-*` packages to port first. Check the license of each one before the port.
 - Legal check by a lawyer before the first release with Connectors.
-- Test the five Connectors and their Triggers with real accounts. The tests use a mock server only.
+- Test the Connectors and their Triggers with real accounts. The tests use a mock server only.
 - Use the proxy and the `tls-config` Node in the Executor. It connects directly, with the root certificates of Mozilla.
 - Keep connections open between requests. Each request opens a new connection.
 - Upload a photo or a file to Telegram: the format permits it now.
 - Decide if a server of the local network can use plain HTTP. Now the address must use HTTPS, also for Home Assistant.
 - Install a Connector from the App, without a copy of the file.
+- Make the next waves of services (`connectors-catalog.md` §3).
 - Run the benchmarks of the lots C1 and C3.
 - Decide if the Webhook address must be free of `httpNodeAuth`. Now the deploy refuses the two together.
 - Remove the Webhook of a Node that was deleted while the runtime was stopped.

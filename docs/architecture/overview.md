@@ -2,7 +2,7 @@
 
 | Topic | Doc |
 |---|---|
-| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `ai.md`, `licensing.md` |
+| Domains | `compatibility.md`, `performance.md`, `ui.md`, `palette.md`, `streaming.md`, `databases.md`, `connectors.md`, `connectors-catalog.md`, `ai.md`, `licensing.md` |
 | Next steps | `roadmap.md` |
 | Fork and rename | `docs/journal/2026-12-10-hard-fork.md` |
 | Audit | `docs/journal/2026-12-10-audit.md` |
