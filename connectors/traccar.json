@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "id": "traccar",
+  "name": "Traccar",
+  "info": "Reads the positions and the reports of a Traccar server, and works with its devices.\n\nMake the token in the account settings, or use the email and the password. A time has the form `2026-01-31T12:00:00Z`.",
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://gps.example.com", "server": true}],
+  "color": "#c8e6c0",
+  "icon": "feed.svg",
+  "logins": [{"type": "bearer", "label": "Token"}, {"type": "basic", "label": "Email and password", "userLabel": "Email"}],
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/traccar/traccar/fa9e6b2b173216882dda9a062cc4447c8bae5b30/openapi.yaml",
+      "license": "Apache-2.0"
+    }
+  ],
+  "operations": [
+    {
+      "id": "device.list",
+      "name": "List the devices",
+      "method": "GET",
+      "path": "/devices",
+      "fields": [
+        {"name": "unique_id", "label": "Identifier", "in": "query", "key": "uniqueId"},
+        {"name": "all", "label": "All the devices", "in": "query", "type": "boolean", "placeholder": "administrator"}
+      ]
+    },
+    {
+      "id": "device.get",
+      "name": "Get a device",
+      "method": "GET",
+      "path": "/devices/{id}",
+      "fields": [{"name": "id", "label": "Device id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "device.create",
+      "name": "Create a device",
+      "method": "POST",
+      "path": "/devices",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "uniqueId", "label": "Identifier", "in": "body", "required": true, "placeholder": "IMEI"},
+        {"name": "groupId", "label": "Group id", "in": "body", "type": "number"},
+        {"name": "phone", "label": "Phone", "in": "body"},
+        {"name": "model", "label": "Model", "in": "body"},
+        {"name": "category", "label": "Category", "in": "body", "placeholder": "car"},
+        {"name": "attributes", "label": "Attributes", "in": "body", "type": "json", "placeholder": "{\"speedLimit\":50}"}
+      ]
+    },
+    {
+      "id": "device.delete",
+      "name": "Delete a device",
+      "method": "DELETE",
+      "path": "/devices/{id}",
+      "fields": [{"name": "id", "label": "Device id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "position.list",
+      "name": "List the positions",
+      "method": "GET",
+      "path": "/positions",
+      "info": "Without a device and a period, the result has the last position of each device.",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "type": "number"},
+        {"name": "from", "label": "From", "in": "query"},
+        {"name": "to", "label": "To", "in": "query"}
+      ]
+    },
+    {
+      "id": "report.route",
+      "name": "Get the route of a period",
+      "method": "GET",
+      "path": "/reports/route",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "required": true},
+        {"name": "from", "label": "From", "in": "query", "required": true},
+        {"name": "to", "label": "To", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "report.trips",
+      "name": "Get the trips of a period",
+      "method": "GET",
+      "path": "/reports/trips",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "required": true},
+        {"name": "from", "label": "From", "in": "query", "required": true},
+        {"name": "to", "label": "To", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "report.stops",
+      "name": "Get the stops of a period",
+      "method": "GET",
+      "path": "/reports/stops",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "required": true},
+        {"name": "from", "label": "From", "in": "query", "required": true},
+        {"name": "to", "label": "To", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "report.summary",
+      "name": "Get the summary of a period",
+      "method": "GET",
+      "path": "/reports/summary",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "required": true},
+        {"name": "from", "label": "From", "in": "query", "required": true},
+        {"name": "to", "label": "To", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "report.events",
+      "name": "Get the events of a period",
+      "method": "GET",
+      "path": "/reports/events",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "query", "required": true},
+        {"name": "type", "label": "Type", "in": "query", "placeholder": "geofenceEnter"},
+        {"name": "from", "label": "From", "in": "query", "required": true},
+        {"name": "to", "label": "To", "in": "query", "required": true}
+      ]
+    },
+    {
+      "id": "command.send",
+      "name": "Send a command to a device",
+      "method": "POST",
+      "path": "/commands/send",
+      "fields": [
+        {"name": "deviceId", "label": "Device id", "in": "body", "type": "number", "required": true},
+        {"name": "type", "label": "Type", "in": "body", "required": true, "placeholder": "engineStop"},
+        {"name": "attributes", "label": "Values", "in": "body", "type": "json", "placeholder": "{\"frequency\":60}"},
+        {"name": "textChannel", "label": "Send it by SMS", "in": "body", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "command.types",
+      "name": "List the commands of a device",
+      "method": "GET",
+      "path": "/commands/types",
+      "fields": [{"name": "deviceId", "label": "Device id", "in": "query", "type": "number", "required": true}]
+    },
+    {
+      "id": "geofence.list",
+      "name": "List the geofences",
+      "method": "GET",
+      "path": "/geofences",
+      "fields": [{"name": "deviceId", "label": "Device id", "in": "query", "type": "number"}]
+    },
+    {
+      "id": "geofence.create",
+      "name": "Create a geofence",
+      "method": "POST",
+      "path": "/geofences",
+      "fields": [
+        {"name": "name", "label": "Name", "in": "body", "required": true},
+        {"name": "area", "label": "Area in WKT", "in": "body", "required": true, "placeholder": "CIRCLE (48.85 2.35, 500)"},
+        {"name": "description", "label": "Text", "in": "body"}
+      ]
+    }
+  ]
+}

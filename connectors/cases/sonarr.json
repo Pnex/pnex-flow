@@ -1,0 +1,80 @@
+[
+  {
+    "operation": "series.list",
+    "fields": {"tvdbId": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/series",
+    "query": [["tvdbId", "7"]]
+  },
+  {"operation": "series.get", "fields": {"id": {"type": "num", "value": "7"}}, "method": "GET", "path": "/api/v3/series/7", "query": []},
+  {
+    "operation": "series.lookup",
+    "fields": {"term": {"type": "str", "value": "term é&1"}},
+    "method": "GET",
+    "path": "/api/v3/series/lookup",
+    "query": [["term", "term é&1"]]
+  },
+  {
+    "operation": "series.create",
+    "fields": {"series": {"type": "json", "value": "{\"a\": [\"é\", 1]}"}},
+    "method": "POST",
+    "path": "/api/v3/series",
+    "query": [],
+    "content": {"a": ["é", 1]}
+  },
+  {
+    "operation": "series.delete",
+    "fields": {
+      "id": {"type": "num", "value": "7"},
+      "deleteFiles": {"type": "bool", "value": "true"},
+      "addImportListExclusion": {"type": "bool", "value": "true"}
+    },
+    "method": "DELETE",
+    "path": "/api/v3/series/7",
+    "query": [["deleteFiles", "true"], ["addImportListExclusion", "true"]]
+  },
+  {
+    "operation": "episode.list",
+    "fields": {"seriesId": {"type": "num", "value": "7"}, "seasonNumber": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/api/v3/episode",
+    "query": [["seriesId", "7"], ["seasonNumber", "7"]]
+  },
+  {
+    "operation": "calendar.list",
+    "fields": {
+      "start": {"type": "str", "value": "start é&1"},
+      "end": {"type": "str", "value": "end é&1"},
+      "includeSeries": {"type": "bool", "value": "true"},
+      "unmonitored": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/api/v3/calendar",
+    "query": [["start", "start é&1"], ["end", "end é&1"], ["includeSeries", "true"], ["unmonitored", "true"]]
+  },
+  {
+    "operation": "queue.list",
+    "fields": {"includeSeries": {"type": "bool", "value": "true"}, "includeEpisode": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/queue",
+    "query": [["includeSeries", "true"], ["includeEpisode", "true"], ["pageSize", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "missing.list",
+    "fields": {"includeSeries": {"type": "bool", "value": "true"}, "monitored": {"type": "bool", "value": "true"}},
+    "method": "GET",
+    "path": "/api/v3/wanted/missing",
+    "query": [["includeSeries", "true"], ["monitored", "true"], ["pageSize", "1"], ["page", "1"]]
+  },
+  {
+    "operation": "command.run",
+    "fields": {"name": {"type": "str", "value": "name é&1"}},
+    "method": "POST",
+    "path": "/api/v3/command",
+    "query": [],
+    "body": {"name": "name é&1"}
+  },
+  {"operation": "profile.list", "fields": {}, "method": "GET", "path": "/api/v3/qualityprofile", "query": []},
+  {"operation": "folder.list", "fields": {}, "method": "GET", "path": "/api/v3/rootfolder", "query": []},
+  {"operation": "system.health", "fields": {}, "method": "GET", "path": "/api/v3/health", "query": []}
+]

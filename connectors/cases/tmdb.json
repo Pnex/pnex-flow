@@ -1,0 +1,132 @@
+[
+  {
+    "operation": "movie.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "language": {"type": "str", "value": "language é&1"},
+      "year": {"type": "str", "value": "year é&1"},
+      "region": {"type": "str", "value": "region é&1"},
+      "include_adult": {"type": "bool", "value": "true"}
+    },
+    "method": "GET",
+    "path": "/3/search/movie",
+    "query": [
+      ["query", "query é&1"],
+      ["language", "language é&1"],
+      ["year", "year é&1"],
+      ["region", "region é&1"],
+      ["include_adult", "true"],
+      ["page", "1"]
+    ]
+  },
+  {
+    "operation": "movie.get",
+    "fields": {
+      "movie": {"type": "num", "value": "7"},
+      "language": {"type": "str", "value": "language é&1"},
+      "append_to_response": {"type": "str", "value": "append_to_response é&1"}
+    },
+    "method": "GET",
+    "path": "/3/movie/7",
+    "query": [["language", "language é&1"], ["append_to_response", "append_to_response é&1"]]
+  },
+  {
+    "operation": "movie.credits",
+    "fields": {"movie": {"type": "num", "value": "7"}, "language": {"type": "str", "value": "language é&1"}},
+    "method": "GET",
+    "path": "/3/movie/7/credits",
+    "query": [["language", "language é&1"]]
+  },
+  {
+    "operation": "movie.providers",
+    "fields": {"movie": {"type": "num", "value": "7"}},
+    "method": "GET",
+    "path": "/3/movie/7/watch/providers",
+    "query": []
+  },
+  {
+    "operation": "movie.discover",
+    "fields": {
+      "language": {"type": "str", "value": "language é&1"},
+      "sort_by": {"type": "str", "value": "original_title.asc"},
+      "released_after": {"type": "str", "value": "released_after é&1"},
+      "released_before": {"type": "str", "value": "released_before é&1"},
+      "with_genres": {"type": "str", "value": "with_genres é&1"},
+      "score": {"type": "num", "value": "7"},
+      "with_original_language": {"type": "str", "value": "with_original_language é&1"}
+    },
+    "method": "GET",
+    "path": "/3/discover/movie",
+    "query": [
+      ["language", "language é&1"],
+      ["sort_by", "original_title.asc"],
+      ["primary_release_date.gte", "released_after é&1"],
+      ["primary_release_date.lte", "released_before é&1"],
+      ["with_genres", "with_genres é&1"],
+      ["vote_average.gte", "7"],
+      ["with_original_language", "with_original_language é&1"],
+      ["page", "1"]
+    ]
+  },
+  {
+    "operation": "movie.upcoming",
+    "fields": {"language": {"type": "str", "value": "language é&1"}, "region": {"type": "str", "value": "region é&1"}},
+    "method": "GET",
+    "path": "/3/movie/upcoming",
+    "query": [["language", "language é&1"], ["region", "region é&1"], ["page", "1"]]
+  },
+  {
+    "operation": "genre.list",
+    "fields": {"language": {"type": "str", "value": "language é&1"}},
+    "method": "GET",
+    "path": "/3/genre/movie/list",
+    "query": [["language", "language é&1"]]
+  },
+  {
+    "operation": "tv.search",
+    "fields": {
+      "query": {"type": "str", "value": "query é&1"},
+      "language": {"type": "str", "value": "language é&1"},
+      "first_air_date_year": {"type": "num", "value": "7"}
+    },
+    "method": "GET",
+    "path": "/3/search/tv",
+    "query": [["query", "query é&1"], ["language", "language é&1"], ["first_air_date_year", "7"], ["page", "1"]]
+  },
+  {
+    "operation": "tv.get",
+    "fields": {
+      "series": {"type": "num", "value": "7"},
+      "language": {"type": "str", "value": "language é&1"},
+      "append_to_response": {"type": "str", "value": "append_to_response é&1"}
+    },
+    "method": "GET",
+    "path": "/3/tv/7",
+    "query": [["language", "language é&1"], ["append_to_response", "append_to_response é&1"]]
+  },
+  {
+    "operation": "person.search",
+    "fields": {"query": {"type": "str", "value": "query é&1"}, "language": {"type": "str", "value": "language é&1"}},
+    "method": "GET",
+    "path": "/3/search/person",
+    "query": [["query", "query é&1"], ["language", "language é&1"], ["page", "1"]]
+  },
+  {
+    "operation": "person.get",
+    "fields": {
+      "person": {"type": "num", "value": "7"},
+      "language": {"type": "str", "value": "language é&1"},
+      "append_to_response": {"type": "str", "value": "append_to_response é&1"}
+    },
+    "method": "GET",
+    "path": "/3/person/7",
+    "query": [["language", "language é&1"], ["append_to_response", "append_to_response é&1"]]
+  },
+  {
+    "operation": "trending.list",
+    "fields": {"time_window": {"type": "str", "value": "day"}, "language": {"type": "str", "value": "language é&1"}},
+    "method": "GET",
+    "path": "/3/trending/all/day",
+    "query": [["language", "language é&1"]]
+  }
+]

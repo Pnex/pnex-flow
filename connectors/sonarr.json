@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "id": "sonarr",
+  "name": "Sonarr",
+  "info": "Works with the series, the queue and the calendar of Sonarr.\n\nThe API key is in \"Settings > General\".",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/Sonarr/Sonarr/f8e9c8e6c363f4d8a225332f772afcff858f1109/src/Sonarr.Api.V3/openapi.json",
+      "license": "GPL-3.0, https://github.com/Sonarr/Sonarr"
+    },
+    {"url": "https://sonarr.tv/docs/api/", "license": "Sonarr wiki, https://wiki.servarr.com"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v3",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://sonarr.example.com", "server": true}],
+  "color": "#f7e39d",
+  "icon": "arrow-in.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-Api-Key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "series.list",
+      "name": "List the series",
+      "method": "GET",
+      "path": "/series",
+      "fields": [{"name": "tvdbId", "label": "TVDB id", "in": "query", "type": "number"}]
+    },
+    {
+      "id": "series.get",
+      "name": "Get a series",
+      "method": "GET",
+      "path": "/series/{id}",
+      "fields": [{"name": "id", "label": "Series id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "series.lookup",
+      "name": "Search a series to add",
+      "method": "GET",
+      "path": "/series/lookup",
+      "fields": [{"name": "term", "label": "Title, or tvdb:id", "in": "query", "required": true, "placeholder": "tvdb:121361"}]
+    },
+    {
+      "id": "series.create",
+      "name": "Add a series",
+      "method": "POST",
+      "path": "/series",
+      "info": "Take an element of \"Search a series to add\", then set `qualityProfileId`, `rootFolderPath`, `monitored` and `addOptions`.",
+      "fields": [
+        {
+          "name": "series",
+          "label": "Series",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"title\":\"...\",\"tvdbId\":121361,\"qualityProfileId\":1,\"rootFolderPath\":\"/tv\",\"monitored\":true,\"addOptions\":{\"searchForMissingEpisodes\":true}}"
+        }
+      ]
+    },
+    {
+      "id": "series.delete",
+      "name": "Delete a series",
+      "method": "DELETE",
+      "path": "/series/{id}",
+      "fields": [
+        {"name": "id", "label": "Series id", "in": "path", "type": "number", "required": true},
+        {"name": "deleteFiles", "label": "Also delete the files", "in": "query", "type": "boolean"},
+        {"name": "addImportListExclusion", "label": "Do not add it again from a list", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "episode.list",
+      "name": "List the episodes of a series",
+      "method": "GET",
+      "path": "/episode",
+      "fields": [
+        {"name": "seriesId", "label": "Series id", "in": "query", "type": "number", "required": true},
+        {"name": "seasonNumber", "label": "Season", "in": "query", "type": "number"}
+      ]
+    },
+    {
+      "id": "calendar.list",
+      "name": "List the next episodes",
+      "method": "GET",
+      "path": "/calendar",
+      "fields": [
+        {"name": "start", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "end", "label": "To", "in": "query"},
+        {"name": "includeSeries", "label": "Also give the series", "in": "query", "type": "boolean"},
+        {"name": "unmonitored", "label": "Also the ones that are not monitored", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "queue.list",
+      "name": "List the downloads",
+      "method": "GET",
+      "path": "/queue",
+      "fields": [
+        {"name": "includeSeries", "label": "Also give the series", "in": "query", "type": "boolean"},
+        {"name": "includeEpisode", "label": "Also give the episode", "in": "query", "type": "boolean"}
+      ],
+      "result": "records",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "missing.list",
+      "name": "List the missing episodes",
+      "method": "GET",
+      "path": "/wanted/missing",
+      "fields": [
+        {"name": "includeSeries", "label": "Also give the series", "in": "query", "type": "boolean"},
+        {"name": "monitored", "label": "Monitored", "in": "query", "type": "boolean"}
+      ],
+      "result": "records",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "command.run",
+      "name": "Start a task",
+      "method": "POST",
+      "path": "/command",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "RssSync"}]
+    },
+    {"id": "profile.list", "name": "List the quality profiles", "method": "GET", "path": "/qualityprofile", "fields": []},
+    {"id": "folder.list", "name": "List the root folders", "method": "GET", "path": "/rootfolder", "fields": []},
+    {"id": "system.health", "name": "List the problems of the server", "method": "GET", "path": "/health", "fields": []}
+  ]
+}

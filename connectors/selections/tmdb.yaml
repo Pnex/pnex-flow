@@ -1,0 +1,65 @@
+id: tmdb
+name: TMDB
+info: |-
+  Finds films, series and people in The Movie Database.
+
+  The "API Read Access Token" is in the account settings. TMDB asks each application to show its logo and this notice: "This product uses the TMDB API but is not endorsed or certified by TMDB."
+
+  A list has 20 elements for each page and 500 pages at most. Set a `limit`.
+spec: {url: "https://developer.themoviedb.org/openapi/tmdb-api.json", license: "TMDB API terms, https://www.themoviedb.org/api-terms-of-use"}
+source:
+  - {url: "https://developer.themoviedb.org/docs/authentication-application", license: "TMDB API terms, https://www.themoviedb.org/api-terms-of-use"}
+hosts: [api.themoviedb.org]
+baseUrl: https://api.themoviedb.org/3
+color: "#b7d7c4"
+icon: feed.svg
+logins:
+  - {type: bearer, label: API Read Access Token}
+errors: {message: status_message}
+pagination: {next: {page: {param: page, start: 1}}}
+operations:
+  - movie.search: GET /3/search/movie
+    name: Search films
+    fields: {query: Title, language: &l Language (fr-FR), year: Year, region: Country (FR), include_adult: Also adult films}
+    list: results
+  - movie.get: GET /3/movie/{movie_id}
+    name: Get a film
+    fields: {movie_id: &m {label: Film id, name: movie}, language: *l, append_to_response: "Also give (credits,videos)"}
+  - movie.credits: GET /3/movie/{movie_id}/credits
+    name: Get the actors and the team of a film
+    fields: {movie_id: *m, language: *l}
+  - movie.providers: GET /3/movie/{movie_id}/watch/providers
+    name: Get the services that show a film
+    info: The data comes from JustWatch. Name JustWatch when you show it.
+    fields: {movie_id: *m}
+    result: results
+  - movie.discover: GET /3/discover/movie
+    name: Find films with filters
+    fields: {language: *l, sort_by: Sort by, primary_release_date.gte: {label: Released after, name: released_after, placeholder: "2026-01-01"}, primary_release_date.lte: {label: Released before, name: released_before}, with_genres: "Genre ids (28,12)", vote_average.gte: {label: Smallest score, name: score}, with_original_language: Original language (fr)}
+    list: results
+  - movie.upcoming: GET /3/movie/upcoming
+    name: List the next films
+    fields: {language: *l, region: Country (FR)}
+    list: results
+  - genre.list: GET /3/genre/movie/list
+    name: List the genres of the films
+    fields: {language: *l}
+    result: genres
+  - tv.search: GET /3/search/tv
+    name: Search series
+    fields: {query: Title, language: *l, first_air_date_year: Year}
+    list: results
+  - tv.get: GET /3/tv/{series_id}
+    name: Get a series
+    fields: {series_id: {label: Series id, name: series}, language: *l, append_to_response: "Also give (credits,videos)"}
+  - person.search: GET /3/search/person
+    name: Search people
+    fields: {query: Name, language: *l}
+    list: results
+  - person.get: GET /3/person/{person_id}
+    name: Get a person
+    fields: {person_id: {label: Person id, name: person}, language: *l, append_to_response: Also give (movie_credits)}
+  - trending.list: GET /3/trending/all/{time_window}
+    name: List what is popular now
+    fields: {time_window: Period, language: *l}
+    result: results

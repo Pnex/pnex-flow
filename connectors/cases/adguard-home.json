@@ -1,0 +1,82 @@
+[
+  {"operation": "server.status", "fields": {}, "method": "GET", "path": "/control/status", "query": []},
+  {
+    "operation": "protection.set",
+    "fields": {"enabled": {"type": "bool", "value": "true"}, "duration": {"type": "num", "value": "7"}},
+    "method": "POST",
+    "path": "/control/protection",
+    "query": [],
+    "body": {"enabled": true, "duration": 7}
+  },
+  {"operation": "statistics.get", "fields": {}, "method": "GET", "path": "/control/stats", "query": []},
+  {
+    "operation": "log.list",
+    "fields": {
+      "limit": {"type": "num", "value": "7"},
+      "search": {"type": "str", "value": "search é&1"},
+      "older_than": {"type": "str", "value": "older_than é&1"},
+      "reason": {"type": "str", "value": "reason é&1"}
+    },
+    "method": "GET",
+    "path": "/control/querylog",
+    "query": [["limit", "7"], ["search", "search é&1"], ["older_than", "older_than é&1"], ["reason", "reason é&1"]]
+  },
+  {"operation": "filter.list", "fields": {}, "method": "GET", "path": "/control/filtering/status", "query": []},
+  {
+    "operation": "filter.add",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "url": {"type": "str", "value": "url é&1"},
+      "whitelist": {"type": "bool", "value": "true"}
+    },
+    "method": "POST",
+    "path": "/control/filtering/add_url",
+    "query": [],
+    "body": {"name": "name é&1", "url": "url é&1", "whitelist": true}
+  },
+  {
+    "operation": "filter.remove",
+    "fields": {"url": {"type": "str", "value": "url é&1"}, "whitelist": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/control/filtering/remove_url",
+    "query": [],
+    "body": {"url": "url é&1", "whitelist": true}
+  },
+  {
+    "operation": "filter.refresh",
+    "fields": {"whitelist": {"type": "bool", "value": "true"}},
+    "method": "POST",
+    "path": "/control/filtering/refresh",
+    "query": [],
+    "body": {"whitelist": true}
+  },
+  {
+    "operation": "filter.check",
+    "fields": {
+      "name": {"type": "str", "value": "name é&1"},
+      "client": {"type": "str", "value": "client é&1"},
+      "qtype": {"type": "str", "value": "qtype é&1"}
+    },
+    "method": "GET",
+    "path": "/control/filtering/check_host",
+    "query": [["name", "name é&1"], ["client", "client é&1"], ["qtype", "qtype é&1"]]
+  },
+  {"operation": "rewrite.list", "fields": {}, "method": "GET", "path": "/control/rewrite/list", "query": []},
+  {
+    "operation": "rewrite.add",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "answer": {"type": "str", "value": "answer é&1"}},
+    "method": "POST",
+    "path": "/control/rewrite/add",
+    "query": [],
+    "body": {"domain": "domain é&1", "answer": "answer é&1"}
+  },
+  {
+    "operation": "rewrite.delete",
+    "fields": {"domain": {"type": "str", "value": "domain é&1"}, "answer": {"type": "str", "value": "answer é&1"}},
+    "method": "POST",
+    "path": "/control/rewrite/delete",
+    "query": [],
+    "body": {"domain": "domain é&1", "answer": "answer é&1"}
+  },
+  {"operation": "client.list", "fields": {}, "method": "GET", "path": "/control/clients", "query": []}
+]

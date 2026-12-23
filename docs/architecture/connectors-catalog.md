@@ -19,10 +19,11 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 
 <!-- vale off -->
 <!-- generated: connector_gen.py table -->
-143 services, 1502 Operations.
+150 services, 1588 Operations.
 
 | Service | Id | Login | Operations | Triggers | Checked against |
 |---|---|---|---|---|---|
+| AdGuard Home | `adguard-home` | user and password | `server.status`, `protection.set`, `statistics.get`, `log.list`, `filter.list`, `filter.add`, `filter.remove`, `filter.refresh`, `filter.check`, `rewrite.list`, `rewrite.add`, `rewrite.delete`, `client.list` | - | specification, 2026-12-23 |
 | Adyen | `adyen` | key | `link.create`, `link.get`, `link.expire`, `payment.capture`, `payment.refund`, `payment.cancel`, `payment.reverse`, `method.list` | - | specification, 2026-12-23 |
 | Airtable | `airtable` | token | `record.list`, `record.get`, `record.create`, `record.update`, `record.upsert`, `record.delete`, `attachment.add`, `base.list`, `base.schema` | - | specification, 2026-12-23 |
 | Algolia | `algolia` | key | `record.search`, `record.browse`, `record.add`, `record.put`, `record.update`, `record.get`, `record.delete`, `index.list` | - | specification, 2026-12-23 |
@@ -82,6 +83,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Hetzner Cloud | `hetzner-cloud` | token | `server.list`, `server.get`, `server.create`, `server.update`, `server.delete`, `server.start`, `server.shutdown`, `server.reboot`, `server.image`, `action.get`, `image.list`, `zone.list`, `record.list`, `record.create`, `record.delete` | - | specification, 2026-12-23 |
 | Home Assistant | `home-assistant` | token | `action.call`, `action.ask`, `state.get`, `state.list`, `state.set`, `event.fire`, `template.render`, `history.get`, `calendar.events`, `camera.image`, `config.get` | - | documentation |
 | HubSpot | `hubspot` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `company.create`, `company.get`, `company.update`, `company.search`, `deal.create`, `deal.get`, `deal.update`, `deal.search`, `ticket.create`, `ticket.get`, `ticket.update`, `ticket.search`, `contact.delete`, `note.create`, `association.create` | - | specification, 2026-12-23 |
+| Immich | `immich` | key | `asset.upload`, `asset.get`, `asset.download`, `asset.thumbnail`, `asset.delete`, `asset.search`, `asset.search_text`, `album.list`, `album.get`, `album.create`, `album.add_assets`, `album.remove_assets`, `person.list`, `server.statistics` | - | specification, 2026-12-23 |
 | Intercom | `intercom` | token | `contact.create`, `contact.get`, `contact.update`, `contact.search`, `contact.note`, `contact.tag`, `conversation.get`, `conversation.search`, `conversation.reply`, `conversation.close`, `ticket.create`, `tag.list`, `admin.list` | - | specification, 2026-12-23 |
 | Iterable | `iterable` | key | `user.get`, `user.get_id`, `user.update`, `user.delete`, `user.subscriptions`, `event.track`, `event.list`, `email.send`, `sms.send`, `push.send`, `list.list`, `list.subscribe`, `list.unsubscribe`, `campaign.list`, `campaign.trigger` | - | specification, 2026-12-23 |
 | Jira | `jira` | user and password | `issue.create`, `issue.get`, `issue.update`, `issue.delete`, `issue.search`, `issue.assign`, `transition.list`, `issue.transition`, `comment.create`, `comment.list`, `attachment.add`, `project.list`, `user.search` | - | specification, 2026-12-23 |
@@ -128,6 +130,7 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | Pushbullet | `pushbullet` | key | `push.note`, `push.link`, `push.list`, `push.dismiss`, `push.delete`, `device.list`, `user.me` | - | documentation |
 | Qdrant | `qdrant` | key | `point.query`, `point.upsert`, `point.get`, `point.scroll`, `point.count`, `point.delete`, `collection.create`, `collection.get`, `collection.list` | - | specification, 2026-12-23 |
 | Quay | `quay` | token | `repository.list`, `repository.get`, `repository.create`, `repository.update`, `repository.delete`, `tag.list`, `tag.update`, `tag.delete`, `image.security`, `build.start`, `build.list`, `user.me` | - | specification, 2026-12-23 |
+| Radarr | `radarr` | key | `movie.list`, `movie.get`, `movie.lookup`, `movie.create`, `movie.delete`, `calendar.list`, `queue.list`, `missing.list`, `command.run`, `profile.list`, `folder.list`, `system.health` | - | specification, 2026-12-23 |
 | Raindrop.io | `raindrop` | token | `bookmark.create`, `bookmark.get`, `bookmark.update`, `bookmark.delete`, `bookmark.list`, `collection.list`, `collection.nested`, `collection.create`, `collection.delete`, `tag.list` | - | documentation |
 | Readwise | `readwise` | key | `highlight.create`, `highlight.get`, `highlight.update`, `highlight.delete`, `highlight.list`, `highlight.export`, `highlight.tag`, `book.list`, `review.get`, `document.save`, `document.list`, `document.update`, `document.delete` | - | documentation |
 | Render | `render` | token | `service.list`, `service.get`, `service.restart`, `service.suspend`, `service.resume`, `service.scale`, `deploy.create`, `deploy.list`, `deploy.get`, `deploy.cancel`, `variable.list`, `variable.put`, `variable.delete`, `job.create`, `log.list`, `workspace.list` | - | specification, 2026-12-23 |
@@ -136,10 +139,12 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | SendGrid | `sendgrid` | token | `mail.send`, `mail.template` | - | specification, 2026-12-23 |
 | Sentry | `sentry` | token | `issue.list`, `issue.get`, `issue.update`, `issue.events`, `event.list`, `project.list`, `release.create`, `release.list`, `deploy.create` | - | specification, 2026-12-23 |
 | Microsoft SharePoint | `sharepoint` | OAuth2 | `site.search`, `site.get`, `list.list`, `column.list`, `item.list`, `item.get`, `item.create`, `item.update`, `item.delete`, `drive.list` | - | specification, 2026-12-23 |
+| Shodan | `shodan` | key | `host.get`, `host.search`, `host.count`, `domain.get`, `dns.resolve`, `dns.reverse`, `alert.list`, `account.plan` | - | specification, 2026-12-23 |
 | Shopify | `shopify` | OAuth2 client, key | `product.list`, `product.get`, `product.create`, `product.update`, `order.list`, `order.get`, `order.update`, `customer.list`, `customer.create`, `customer.update`, `location.list` | - | specification, 2026-12-23 |
 | Shortcut | `shortcut` | key | `story.create`, `story.get`, `story.update`, `story.delete`, `story.search`, `comment.create`, `comment.list`, `epic.create`, `epic.list`, `iteration.create`, `iteration.list`, `workflow.list`, `member.list` | - | specification, 2026-12-23 |
 | Smartsheet | `smartsheet` | token | `sheet.list`, `sheet.get`, `sheet.create`, `sheet.delete`, `row.get`, `row.create`, `row.update`, `row.delete`, `column.list`, `comment.create`, `comment.list`, `content.search`, `report.get`, `user.me` | - | specification, 2026-12-23 |
 | Snyk | `snyk` | key | `org.list`, `issue.list`, `issue.get`, `project.list`, `project.get`, `target.list`, `member.list`, `log.search`, `user.me` | - | specification, 2026-12-23 |
+| Sonarr | `sonarr` | key | `series.list`, `series.get`, `series.lookup`, `series.create`, `series.delete`, `episode.list`, `calendar.list`, `queue.list`, `missing.list`, `command.run`, `profile.list`, `folder.list`, `system.health` | - | specification, 2026-12-23 |
 | Spotify | `spotify` | OAuth2 | `player.get`, `player.play`, `player.pause`, `player.next`, `player.queue`, `player.devices`, `catalog.search`, `playlist.list`, `playlist.items`, `playlist.add`, `playlist.create` | - | specification, 2026-12-23 |
 | Square | `square` | token | `customer.create`, `customer.get`, `customer.search`, `payment.list`, `payment.get`, `payment.refund`, `order.search`, `catalog.list`, `location.list` | - | specification, 2026-12-23 |
 | Statuspage | `statuspage` | key | `incident.create`, `incident.update`, `incident.get`, `incident.list`, `incident.unresolved`, `incident.delete`, `component.list`, `component.create`, `component.update`, `subscriber.create`, `subscriber.delete`, `page.list` | - | specification, 2026-12-23 |
@@ -147,7 +152,9 @@ An Operation is not the full API of a service. "Checked against" says how we kno
 | SumUp | `sumup` | token | `checkout.create`, `checkout.get`, `checkout.list`, `checkout.deactivate`, `customer.create`, `customer.get`, `customer.update`, `transaction.list`, `transaction.get`, `transaction.refund`, `payout.list`, `reader.list` | - | specification, 2026-12-23 |
 | Supabase | `supabase` | key | `row.list`, `row.create`, `row.upsert`, `row.update`, `row.delete`, `function.call`, `file.upload`, `file.download`, `file.list`, `file.delete` | - | documentation |
 | Telnyx | `telnyx` | token | `message.send`, `message.get`, `message.cancel`, `call.create`, `call.speak`, `call.transfer`, `call.hangup`, `fax.send`, `number.list`, `number.lookup`, `code.send`, `code.check`, `profile.list`, `balance.get` | - | specification, 2026-12-23 |
+| TMDB | `tmdb` | token | `movie.search`, `movie.get`, `movie.credits`, `movie.providers`, `movie.discover`, `movie.upcoming`, `genre.list`, `tv.search`, `tv.get`, `person.search`, `person.get`, `trending.list` | - | specification, 2026-12-23 |
 | Todoist | `todoist` | token | `task.create`, `task.quick_add`, `task.get`, `task.update`, `task.close`, `task.reopen`, `task.delete`, `task.list`, `task.filter`, `project.list`, `project.create`, `comment.create` | - | specification, 2026-12-23 |
+| Traccar | `traccar` | token, user and password | `device.list`, `device.get`, `device.create`, `device.delete`, `position.list`, `report.route`, `report.trips`, `report.stops`, `report.summary`, `report.events`, `command.send`, `command.types`, `geofence.list`, `geofence.create` | - | specification, 2026-12-23 |
 | Trello | `trello` | key | `card.create`, `card.get`, `card.update`, `card.delete`, `card.comment`, `card.attach`, `board.list`, `board.lists`, `board.cards`, `list.create`, `list.cards`, `search.query` | - | specification, 2026-12-23 |
 | Twilio | `twilio` | user and password | `message.send`, `message.get`, `message.list`, `call.create`, `call.get`, `call.end`, `call.list`, `number.list` | - | specification, 2026-12-23 |
 | Typeform | `typeform` | token | `form.list`, `form.get`, `response.list`, `response.delete`, `form.delete` | `response.new` | specification, 2026-12-23 |

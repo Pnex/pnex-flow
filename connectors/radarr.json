@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "id": "radarr",
+  "name": "Radarr",
+  "info": "Works with the films, the queue and the calendar of Radarr.\n\nThe API key is in \"Settings > General\".",
+  "source": [
+    {
+      "url": "https://raw.githubusercontent.com/Radarr/Radarr/98b302f63084d85de0adc80bb357d0a366bbe87c/src/Radarr.Api.V3/openapi.json",
+      "license": "GPL-3.0, https://github.com/Radarr/Radarr"
+    },
+    {"url": "https://radarr.video/docs/api/", "license": "Radarr wiki, https://wiki.servarr.com"}
+  ],
+  "hosts": ["{server}"],
+  "baseUrl": "{server}/api/v3",
+  "settings": [{"name": "server", "label": "Server", "placeholder": "https://radarr.example.com", "server": true}],
+  "color": "#f7e39d",
+  "icon": "arrow-in.svg",
+  "logins": [{"type": "header", "label": "API key", "values": {"X-Api-Key": "{token}"}}],
+  "errors": {"message": "message"},
+  "operations": [
+    {
+      "id": "movie.list",
+      "name": "List the films",
+      "method": "GET",
+      "path": "/movie",
+      "fields": [{"name": "tmdbId", "label": "TMDB id", "in": "query", "type": "number"}]
+    },
+    {
+      "id": "movie.get",
+      "name": "Get a film",
+      "method": "GET",
+      "path": "/movie/{id}",
+      "fields": [{"name": "id", "label": "Film id", "in": "path", "type": "number", "required": true}]
+    },
+    {
+      "id": "movie.lookup",
+      "name": "Search a film to add",
+      "method": "GET",
+      "path": "/movie/lookup",
+      "fields": [{"name": "term", "label": "Title, or tmdb:id", "in": "query", "required": true, "placeholder": "tmdb:603"}]
+    },
+    {
+      "id": "movie.create",
+      "name": "Add a film",
+      "method": "POST",
+      "path": "/movie",
+      "info": "Take an element of \"Search a film to add\", then set `qualityProfileId`, `rootFolderPath`, `monitored` and `addOptions`.",
+      "fields": [
+        {
+          "name": "movie",
+          "label": "Film",
+          "in": "content",
+          "type": "json",
+          "required": true,
+          "placeholder": "{\"title\":\"...\",\"tmdbId\":603,\"qualityProfileId\":1,\"rootFolderPath\":\"/movies\",\"monitored\":true,\"addOptions\":{\"searchForMovie\":true}}"
+        }
+      ]
+    },
+    {
+      "id": "movie.delete",
+      "name": "Delete a film",
+      "method": "DELETE",
+      "path": "/movie/{id}",
+      "fields": [
+        {"name": "id", "label": "Film id", "in": "path", "type": "number", "required": true},
+        {"name": "deleteFiles", "label": "Also delete the files", "in": "query", "type": "boolean"},
+        {"name": "addImportExclusion", "label": "Do not add it again from a list", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "calendar.list",
+      "name": "List the next films",
+      "method": "GET",
+      "path": "/calendar",
+      "fields": [
+        {"name": "start", "label": "From", "in": "query", "placeholder": "2026-01-31T00:00:00Z"},
+        {"name": "end", "label": "To", "in": "query"},
+        {"name": "unmonitored", "label": "Also the ones that are not monitored", "in": "query", "type": "boolean"}
+      ]
+    },
+    {
+      "id": "queue.list",
+      "name": "List the downloads",
+      "method": "GET",
+      "path": "/queue",
+      "fields": [{"name": "includeMovie", "label": "Also give the film", "in": "query", "type": "boolean"}],
+      "result": "records",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "missing.list",
+      "name": "List the missing films",
+      "method": "GET",
+      "path": "/wanted/missing",
+      "fields": [{"name": "monitored", "label": "Monitored", "in": "query", "type": "boolean"}],
+      "result": "records",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}, "sizeParam": "pageSize", "maxSize": 100}
+    },
+    {
+      "id": "command.run",
+      "name": "Start a task",
+      "method": "POST",
+      "path": "/command",
+      "fields": [{"name": "name", "label": "Name", "in": "body", "required": true, "placeholder": "RssSync"}]
+    },
+    {"id": "profile.list", "name": "List the quality profiles", "method": "GET", "path": "/qualityprofile", "fields": []},
+    {"id": "folder.list", "name": "List the root folders", "method": "GET", "path": "/rootfolder", "fields": []},
+    {"id": "system.health", "name": "List the problems of the server", "method": "GET", "path": "/health", "fields": []}
+  ]
+}

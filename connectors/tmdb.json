@@ -1,0 +1,184 @@
+{
+  "format": 1,
+  "id": "tmdb",
+  "name": "TMDB",
+  "info": "Finds films, series and people in The Movie Database.\n\nThe \"API Read Access Token\" is in the account settings. TMDB asks each application to show its logo and this notice: \"This product uses the TMDB API but is not endorsed or certified by TMDB.\"\n\nA list has 20 elements for each page and 500 pages at most. Set a `limit`.",
+  "source": [
+    {
+      "url": "https://developer.themoviedb.org/openapi/tmdb-api.json",
+      "license": "TMDB API terms, https://www.themoviedb.org/api-terms-of-use"
+    },
+    {
+      "url": "https://developer.themoviedb.org/docs/authentication-application",
+      "license": "TMDB API terms, https://www.themoviedb.org/api-terms-of-use"
+    }
+  ],
+  "hosts": ["api.themoviedb.org"],
+  "baseUrl": "https://api.themoviedb.org/3",
+  "color": "#b7d7c4",
+  "icon": "feed.svg",
+  "logins": [{"type": "bearer", "label": "API Read Access Token"}],
+  "errors": {"message": "status_message"},
+  "operations": [
+    {
+      "id": "movie.search",
+      "name": "Search films",
+      "method": "GET",
+      "path": "/search/movie",
+      "fields": [
+        {"name": "query", "label": "Title", "in": "query", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "year", "label": "Year", "in": "query"},
+        {"name": "region", "label": "Country", "in": "query", "placeholder": "FR"},
+        {"name": "include_adult", "label": "Also adult films", "in": "query", "type": "boolean"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}}
+    },
+    {
+      "id": "movie.get",
+      "name": "Get a film",
+      "method": "GET",
+      "path": "/movie/{movie}",
+      "fields": [
+        {"name": "movie", "label": "Film id", "in": "path", "type": "number", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "append_to_response", "label": "Also give", "in": "query", "placeholder": "credits,videos"}
+      ]
+    },
+    {
+      "id": "movie.credits",
+      "name": "Get the actors and the team of a film",
+      "method": "GET",
+      "path": "/movie/{movie}/credits",
+      "fields": [
+        {"name": "movie", "label": "Film id", "in": "path", "type": "number", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"}
+      ]
+    },
+    {
+      "id": "movie.providers",
+      "name": "Get the services that show a film",
+      "method": "GET",
+      "path": "/movie/{movie}/watch/providers",
+      "info": "The data comes from JustWatch. Name JustWatch when you show it.",
+      "fields": [{"name": "movie", "label": "Film id", "in": "path", "type": "number", "required": true}],
+      "result": "results"
+    },
+    {
+      "id": "movie.discover",
+      "name": "Find films with filters",
+      "method": "GET",
+      "path": "/discover/movie",
+      "fields": [
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {
+          "name": "sort_by",
+          "label": "Sort by",
+          "in": "query",
+          "options": [
+            "original_title.asc",
+            "original_title.desc",
+            "popularity.asc",
+            "popularity.desc",
+            "revenue.asc",
+            "revenue.desc",
+            "primary_release_date.asc",
+            "title.asc",
+            "title.desc",
+            "primary_release_date.desc",
+            "vote_average.asc",
+            "vote_average.desc",
+            "vote_count.asc",
+            "vote_count.desc"
+          ]
+        },
+        {"name": "released_after", "label": "Released after", "in": "query", "key": "primary_release_date.gte", "placeholder": "2026-01-01"},
+        {"name": "released_before", "label": "Released before", "in": "query", "key": "primary_release_date.lte"},
+        {"name": "with_genres", "label": "Genre ids", "in": "query", "placeholder": "28,12"},
+        {"name": "score", "label": "Smallest score", "in": "query", "key": "vote_average.gte", "type": "number"},
+        {"name": "with_original_language", "label": "Original language", "in": "query", "placeholder": "fr"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}}
+    },
+    {
+      "id": "movie.upcoming",
+      "name": "List the next films",
+      "method": "GET",
+      "path": "/movie/upcoming",
+      "fields": [
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "region", "label": "Country", "in": "query", "placeholder": "FR"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}}
+    },
+    {
+      "id": "genre.list",
+      "name": "List the genres of the films",
+      "method": "GET",
+      "path": "/genre/movie/list",
+      "fields": [{"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"}],
+      "result": "genres"
+    },
+    {
+      "id": "tv.search",
+      "name": "Search series",
+      "method": "GET",
+      "path": "/search/tv",
+      "fields": [
+        {"name": "query", "label": "Title", "in": "query", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "first_air_date_year", "label": "Year", "in": "query", "type": "number"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}}
+    },
+    {
+      "id": "tv.get",
+      "name": "Get a series",
+      "method": "GET",
+      "path": "/tv/{series}",
+      "fields": [
+        {"name": "series", "label": "Series id", "in": "path", "type": "number", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "append_to_response", "label": "Also give", "in": "query", "placeholder": "credits,videos"}
+      ]
+    },
+    {
+      "id": "person.search",
+      "name": "Search people",
+      "method": "GET",
+      "path": "/search/person",
+      "fields": [
+        {"name": "query", "label": "Name", "in": "query", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"}
+      ],
+      "result": "results",
+      "pagination": {"next": {"page": {"param": "page", "start": 1}}}
+    },
+    {
+      "id": "person.get",
+      "name": "Get a person",
+      "method": "GET",
+      "path": "/person/{person}",
+      "fields": [
+        {"name": "person", "label": "Person id", "in": "path", "type": "number", "required": true},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"},
+        {"name": "append_to_response", "label": "Also give", "in": "query", "placeholder": "movie_credits"}
+      ]
+    },
+    {
+      "id": "trending.list",
+      "name": "List what is popular now",
+      "method": "GET",
+      "path": "/trending/all/{time_window}",
+      "fields": [
+        {"name": "time_window", "label": "Period", "in": "path", "required": true, "options": ["day", "week"]},
+        {"name": "language", "label": "Language", "in": "query", "placeholder": "fr-FR"}
+      ],
+      "result": "results"
+    }
+  ]
+}

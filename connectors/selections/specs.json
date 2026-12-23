@@ -1,4 +1,12 @@
 {
+ "adguard-home": [
+  {
+   "date": "2026-12-23",
+   "sha256": "7291776102ccc7704ed830b84a94279bc1c96dc095c015db3226a0b50fe71929",
+   "url": "https://raw.githubusercontent.com/AdguardTeam/AdGuardHome/ad5429a3aae024a4003c6717d28abf239b4c23bb/openapi/openapi.yaml",
+   "version": "1.0.0"
+  }
+ ],
  "adyen": [
   {
    "date": "2026-12-23",
@@ -473,6 +481,14 @@
    "version": "2026-03"
   }
  ],
+ "immich": [
+  {
+   "date": "2026-12-23",
+   "sha256": "0ad178d842822139454cb090306adf03581d6fb9b7673744ec6aa78131a7eec2",
+   "url": "https://raw.githubusercontent.com/immich-app/immich/v4.0.1/open-api/immich-openapi-specs.json",
+   "version": "4.0.1"
+  }
+ ],
  "intercom": [
   {
    "date": "2026-12-23",
@@ -807,6 +823,14 @@
    "version": "v1"
   }
  ],
+ "radarr": [
+  {
+   "date": "2026-12-23",
+   "sha256": "d5f746089126a02f26d955e773bf187355cb1434597e2795cbbd516608573c45",
+   "url": "https://raw.githubusercontent.com/Radarr/Radarr/98b302f63084d85de0adc80bb357d0a366bbe87c/src/Radarr.Api.V3/openapi.json",
+   "version": "3.0.0"
+  }
+ ],
  "render": [
   {
    "date": "2026-12-23",
@@ -867,6 +891,14 @@
    "version": "v1.0"
   }
  ],
+ "shodan": [
+  {
+   "date": "2026-12-23",
+   "sha256": "a474fd51eae2e4fbe244bf4bed9d177a81a6296c723cc8a4b1f8a938b0d1518d",
+   "url": "https://developer.shodan.io/api/openapi.json",
+   "version": "1.0.0"
+  }
+ ],
  "shopify": [
   {
    "date": "2026-12-23",
@@ -897,6 +929,14 @@
    "sha256": "c02a50235cc7a3a2e989e370b4ac7fb4f0210f9850455d5482f654250e23b5a2",
    "url": "https://api.snyk.io/rest/openapi/2024-10-15",
    "version": "REST"
+  }
+ ],
+ "sonarr": [
+  {
+   "date": "2026-12-23",
+   "sha256": "261777767acd7e3031767f769fe22d22af679a89741b2d4aeefa604dfca895d4",
+   "url": "https://raw.githubusercontent.com/Sonarr/Sonarr/f8e9c8e6c363f4d8a225332f772afcff858f1109/src/Sonarr.Api.V3/openapi.json",
+   "version": "3.0.0"
   }
  ],
  "spotify": [
@@ -947,12 +987,28 @@
    "version": "2.0.0"
   }
  ],
+ "tmdb": [
+  {
+   "date": "2026-12-23",
+   "sha256": "1c709375fe994e58c5a35aba7c9abfa7f28aa7103ed6c2052ea5ab0b62af081b",
+   "url": "https://developer.themoviedb.org/openapi/tmdb-api.json",
+   "version": "3"
+  }
+ ],
  "todoist": [
   {
    "date": "2026-12-23",
    "sha256": "405108a4ff162ec2f516dce9c2c01ae5f6c88d8352a6e2ce3f5b75cda03c5399",
    "url": "https://developer.todoist.com/openapi.json",
    "version": "1"
+  }
+ ],
+ "traccar": [
+  {
+   "date": "2026-12-23",
+   "sha256": "dde9c6f7ab570af5a2cb2ab7b07282cb977f6fd07e30b8d1c4bf6b06acc84643",
+   "url": "https://raw.githubusercontent.com/traccar/traccar/fa9e6b2b173216882dda9a062cc4447c8bae5b30/openapi.yaml",
+   "version": "6.18.1"
   }
  ],
  "trello": [
