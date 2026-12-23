@@ -3,6 +3,8 @@
 // CI runs the ARM tests one by one in QEMU, which cannot start a second ARM binary.
 #![cfg(all(feature = "executions", not(all(target_os = "linux", any(target_arch = "arm", target_arch = "aarch64")))))]
 
+mod common;
+
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -57,7 +59,7 @@ impl Server {
             .unwrap();
         let mut server = Server(process, port);
         let deadline = Instant::now() + Duration::from_secs(60);
-        while TcpStream::connect(("127.0.0.1", port)).is_err() {
+        while !common::answers(port) {
             let log = || std::fs::read_to_string(home.join("out.log")).unwrap_or_default();
             assert!(server.0.try_wait().unwrap().is_none(), "exited: {}", log());
             assert!(Instant::now() < deadline, "no answer: {}", log());

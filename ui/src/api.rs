@@ -67,13 +67,22 @@ pub fn root() -> String {
 pub fn url(path: &str) -> String {
     #[cfg(target_arch = "wasm32")]
     {
-        let origin = web_sys::window().and_then(|w| w.location().origin().ok()).unwrap_or_default();
-        format!("{origin}{}{path}", root())
+        format!("{}{}{path}", origin(), root())
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        format!("http://127.0.0.1:1888{path}")
+        format!("{}{path}", origin())
     }
+}
+
+/// The scheme, the host and the port of the page.
+pub fn origin() -> String {
+    #[cfg(target_arch = "wasm32")]
+    {
+        web_sys::window().and_then(|w| w.location().origin().ok()).unwrap_or_default()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    "http://127.0.0.1:1888".to_owned()
 }
 
 /// Sends a request with the token of the session. HTTP 401 opens the login form.
@@ -207,6 +216,8 @@ const say = (key) => {
     if (typeof text === 'string') return text;
   }
 };
+// `RED._` gives the key of a text back, so it is translated here.
+const label = (text) => (typeof text !== 'string' ? '' : /^[\w-]+:\S+$/.test(text) ? say(text) ?? '' : text);
 const defs = [];
 const stub = new Proxy(function () {}, {
   get: (_, key) => (key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? undefined : stub),
@@ -226,7 +237,7 @@ const registerType = (type, def) => {
   if (type === 'debug') defaults.targetType ??= 'msg';
   const credentials = {};
   for (const [key, property] of Object.entries(def.credentials || {})) credentials[key] = property.type || 'text';
-  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials, labels: {}, choices: {}, words: {} });
+  defs.push({ type, category: def.category || '', inputs: def.inputs || 0, outputs: def.outputs || 0, defaults, config, credentials, label: label(def.paletteLabel), order: [], labels: {}, choices: {}, placeholders: {}, long: [], words: {}, connector: def.connector });
 };
 const nodes = new Proxy({ registerType }, { get: (own, key) => own[key] || stub });
 const RED = new Proxy({ nodes, _: (key) => key }, { get: (own, key) => own[key] || stub });
@@ -255,6 +266,12 @@ for (const template of page.querySelectorAll('script[data-template-name]')) {
     const label = [...form.querySelectorAll('label')].find((label) => label.htmlFor === input.id);
     const text = label && words(label);
     if (text) def.labels[key] = text;
+    def.order.push(key);
+    const example = input.dataset.i18n?.match(/\[placeholder\]([^;]+)/)?.[1];
+    const placeholder = example ? say(example) : input.placeholder;
+    if (placeholder) def.placeholders[key] = placeholder;
+    if (input.tagName === 'TEXTAREA') def.long.push(key);
+    if (key.endsWith('-editor')) def.long.push(key.slice(0, -7));
     // The Editor fills an empty list with a script, so the App does not know its values.
     if (input.tagName === 'SELECT' && input.options.length > 1) {
       def.choices[key] = [...input.options].map((option) => [option.value, words(option) || option.value]);
@@ -287,9 +304,27 @@ pub async fn flows_state() -> Result<FlowsState, String> {
     get("/flows/state").await
 }
 
+/// The settings that the runtime gives to its interfaces.
+pub async fn settings() -> Result<Value, String> {
+    get("/settings").await
+}
+
+/// Starts the OAuth2 login of a deployed Account, and returns the page of the service.
+pub async fn oauth2_login(account: &str, redirect: &str) -> Result<String, String> {
+    let body = serde_json::json!({ "account": account, "redirectUri": redirect });
+    let request = reqwest::Client::new().post(url("/connectors/oauth2/login")).json(&body);
+    let response = send(request).await.map_err(|e| e.to_string())?;
+    let status = response.status();
+    let answer: Value = serde_json::from_str(&response.text().await.unwrap_or_default()).unwrap_or_default();
+    match answer["url"].as_str().filter(|_| status.is_success()) {
+        Some(url) => Ok(url.to_owned()),
+        None => Err(answer["message"].as_str().map_or_else(|| format!("HTTP {status}"), str::to_owned)),
+    }
+}
+
 /// Whether the runtime permits to start and stop the flows from its interface (`runtimeState`).
 pub async fn can_set_flows_state() -> Result<bool, String> {
-    let settings: Value = get("/settings").await?;
+    let settings = settings().await?;
     Ok(settings["runtimeState"]["ui"] == true)
 }
 

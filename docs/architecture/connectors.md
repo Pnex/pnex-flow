@@ -106,6 +106,17 @@ Each Manifest gives one Node set of the module `pnex-flow-connectors`, with two 
 
 The Registry makes the Editor definition from the Manifest (`crates/core/src/runtime/connectors/editor.rs`), and `GET /nodes` serves it. The Editor files do not change. The icons are those of Node-RED.
 
+The App makes its form from the property `connector` of the `registerType` calls (`ui/src/connector.rs`). The Editor ignores this property. The two forms use the same data and must write the same properties:
+
+| Property of `connector` | Content |
+|---|---|
+| `name` | name of the service |
+| `select` | `operation` or `trigger`: the property that selects an item. An Account does not have it |
+| `items` | the Operations or the Triggers, each with its fields |
+| `logins`, `settings` | the logins and the settings of an Account |
+
+When the user selects another Operation, the form keeps the values that are entered. A field with the same name keeps its value. At the end, the Node keeps only the fields of the selected Operation that have a value. The `limit` stays only for a list, and the `interval` only for a Poll.
+
 The deploy fails for an unknown Operation, an unknown field, a bad constant, an empty required field or an Account of another service.
 
 ### 3.4 Manifest

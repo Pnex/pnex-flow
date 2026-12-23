@@ -49,7 +49,11 @@ With a `httpAdminRoot` such as `/red`, the App is at `/red/app/`. The build has 
 
 The flow editor of the App has the canvas style of pnex-rust. It keeps each Node as raw JSON, so a deploy does not lose a property. The Node types, their ports and their default values come from the `registerType` calls in the HTML of `GET /nodes`. A Flow that another user deployed first gives a conflict (HTTP 409), and the App does not overwrite it.
 
-The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels and the fixed lists of values come from the form of the Editor, in English or in French. A property without a label there shows its name in the Flow file. The rules of `switch` and `change` and the environment variables are tables. The user can add, remove and move up a row. The wires of a `switch` follow their rules. A property that gives the type of another one, such as `propertyType`, is a list.
+The properties of a Node are a form or JSON text. The form comes from the properties of the Node and from the `defaults` of its type, so each Node type has one. The JSON type of a value gives its field: text, number, checkbox, or JSON for a list or an object. A property that refers to a configuration Node is a list of the Nodes of that type. The labels and the fixed lists of values come from the form of the Editor, in English or in French. The examples in the empty fields, the fields of several lines and the order also come from this form. A property without a label there shows its name in the Flow file. The rules of `switch` and `change` and the environment variables are tables. The user can add, remove and move up a row. The wires of a `switch` follow their rules. A property that gives the type of another one, such as `propertyType`, is a list. The tools of an `ai agent` Node are check boxes.
+
+A Connector has its own form, for its Node, its trigger Node and its Account (`connectors.md` §3.3). It shows only the fields of the selected Operation, and only the credentials of the selected login. An Account with an OAuth2 login has the button **Log in**, which needs a deployed Account.
+
+The palette, the canvas and the form show the name of a Node type from the palette of the Editor, such as `Airtable`. The search also finds the type. A click or the Enter key adds a Node in the middle of the canvas. The user can also drag it to its place, with a mouse or a finger. On a touch screen, start with a horizontal move, because a vertical move scrolls the list. A drop out of the canvas adds nothing.
 
 The form also has the credentials of the Node, such as the password of a broker. The App sends only the changed ones, with the next deploy. A saved password shows as a mark, because the runtime never sends it back. An empty field deletes the value. The JSON text never shows a credential.
 
@@ -124,6 +128,7 @@ To work on the App:
 | `ui/Dioxus.toml` | name, `base_path = "app"`, proxies of `dx serve` |
 | `ui/src/api.rs` | Admin API client and `summarize` (Flow table) |
 | `ui/src/flow.rs` | Flow model of the flow editor |
+| `ui/src/connector.rs` | Form model of the Connectors |
 | `ui/src/auth.rs` | Session of `adminAuth`: token, login form, logout |
 | `ui/src/comms.rs` | Client of `/comms`: Node status and `debug` messages |
 | `ui/src/pages/` | Shell, Flows, Nodes, Executions, flow editor |
@@ -134,3 +139,7 @@ To work on the App:
 - Flow editor of the App: add, remove and select a Wire, and move a Node, with the keyboard.
 - Property form of the App: the Back button of the browser closes a form that has changes to apply, without a question.
 - Property form of the App: a table for the other lists, such as the message properties of `inject`. They are JSON text today.
+- Property form of the App: hide the fields that another field makes useless, as the scripts of the Editor do. Examples: `tls` without TLS, and the credentials of the other logins of `nats-server`.
+- Property form of the App: show a value and its type in one field for all Nodes, as for the Connectors.
+- A configuration Node without a name shows its id. The Editor shows its host or its model. Only an Account shows the name of its service.
+- Canvas of the App: a status such as `node-red:common.status.connected` is not translated.

@@ -65,6 +65,7 @@
 __TRIGGER__<script type="text/javascript">
 (function() {
     const M = __DATA__;
+    // The property `connector` of the definitions is for the App (`ui/src/connector.rs`). The editor ignores it.
     const operation = id => M.operations.find(o => o.id === id);
     const trigger = id => M.triggers.find(t => t.id === id);
     const CONSTANTS = { string: 'str', number: 'num', boolean: 'bool', json: 'json', file: 'str' };
@@ -149,6 +150,7 @@ __TRIGGER__<script type="text/javascript">
         outputs: 1,
         icon: M.icon,
         paletteLabel: M.name,
+        connector: { name: M.name, select: 'operation', items: M.operations },
         label: function() {
             const op = operation(this.operation);
             return this.name || M.name + (op ? ': ' + op.name : '');
@@ -182,6 +184,7 @@ __TRIGGER__<script type="text/javascript">
             outputs: 1,
             icon: M.icon,
             paletteLabel: M.name + ' trigger',
+            connector: { name: M.name, select: 'trigger', items: M.triggers },
             label: function() {
                 const t = trigger(this.trigger);
                 return this.name || M.name + (t ? ': ' + t.name : ' trigger');
@@ -222,6 +225,7 @@ __TRIGGER__<script type="text/javascript">
             clientSecret: { type: 'password' }
         },
         label: function() { return this.name || M.name; },
+        connector: { name: M.name, logins: M.logins, settings: M.settings },
         oneditprepare: function() {
             const id = this.id;
             const auth = $('#node-config-input-auth');
