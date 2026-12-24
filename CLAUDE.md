@@ -15,8 +15,9 @@ PNeX Flow is a flow runtime in Rust, compatible with Node-RED, with the Node-RED
 | `crates/pymod/` | `pnex_flow_pymod`, the Python extension the test suite drives |
 | `node-plugins/` | statically linked node plug-ins (`pnex-flow-nodes-*`) |
 | `tests/` | pytest port of Node-RED's mocha spec suite |
-| `ui/` | the Dioxus 0.8 App in the pnex-rust style: separate workspace, `stable` toolchain (`docs/architecture/ui.md`) |
+| `ui/` | the Dioxus 0.8 App in the pnex-rust style, for the web and as the Desktop application (`docs/architecture/packaging.md`): separate workspace, `stable` toolchain (`docs/architecture/ui.md`) |
 | `scripts/` | build and packaging helpers, spec coverage audit, Connector generator |
+| `Dockerfile` | the Docker image: runtime, App, Editor and Catalog |
 | `connectors/` | the Catalog of Connectors: selections (by hand), Manifests and test cases (generated) |
 | `3rd-party/node-red/` | pinned Node-RED checkout (submodule, v5.0.12), the behaviour reference |
 | `docs/architecture/` | one doc per domain |
@@ -59,12 +60,16 @@ All commands are also tasks: run `task` for the list (`Taskfile.yaml`). Python d
 | Build everything (including the Python extension) | `cargo build --all` |
 | Rust tests | `cargo test -p pnex-flow-core` while you iterate, `cargo test --workspace --features full` for the full set |
 | Node-RED spec tests (pytest) | `task pytest`, or `uv run pytest ./tests -v` after `cargo build --all` |
+| Desktop application for this system | `task desktop` (result in `ui/dist/desktop`) |
+| Docker image for this processor | `task docker` |
 | Format check (CI gate) | `cargo fmt --check` |
 | Lint (CI gate) | `cargo clippy --all-features --tests --all` |
 | Spec coverage report | `task specs` (registered nodes), `uv run python scripts/spec_inventory.py` (all upstream specs) |
 | Docs lint | `vale sync` one time, then `vale docs/ CLAUDE.md` |
 
 CI (`.github/workflows/CICD.yml`): `fmt-and-check` on each push. The Linux job also builds, runs the Rust tests and `uv run pytest ./tests -v`. Clippy runs for PRs to `main`. Windows and ARM jobs run on schedule or dispatch. Keep all of them green.
+
+`.github/workflows/packages.yml` builds and starts the Desktop application (Windows, macOS, Linux) and the Docker image. It runs on a push to `dev-*`, on a `v*` tag and on dispatch. Only a `v*` tag publishes. Ask the user before you push a tag.
 
 The spec coverage report is an **audit of what we support, not a target**. Read its `:x:` rows as "upstream tests for features we do not offer yet".
 
@@ -113,8 +118,8 @@ Change to an existing doc:
 
 ## Organisation of `docs/`
 
-- `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `performance`, `ui`, `palette`, `streaming`, `databases`, `connectors`, `ai`, `executions`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
-- Decisions Dn are global and never reused. Next free number: **D60**.
+- `docs/architecture/`: one doc per domain (`overview`, `compatibility`, `performance`, `ui`, `palette`, `streaming`, `databases`, `connectors`, `ai`, `executions`, `packaging`, `licensing`, `roadmap`). Put a new topic in the doc of its domain first.
+- Decisions Dn are global and never reused. Next free number: **D64**.
 - `docs/journal/`: dated records (`YYYY-MM-DD-topic.md`): audits, decisions, benchmarks, field tests. Do not rewrite them. Add new ones.
 - `roadmap.md` says only what comes next.
 - If a code change changes a behaviour in `docs/`, update the doc in the same commit.
