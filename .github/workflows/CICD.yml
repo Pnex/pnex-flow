@@ -400,7 +400,7 @@ jobs:
           PNEX_FLOW_NODE_RED_PREBUILT: '1'
 
       - name: Cross build tests without running
-        run: cross test --workspace --profile ci --target ${{ matrix.target }} --features full --exclude pnex-flow-pymod --no-run --message-format=json | tee ./target/${{ matrix.target }}/ci/cargo-build-test.json
+        run: cross test -j 2 --workspace --profile ci --target ${{ matrix.target }} --features full --exclude pnex-flow-pymod --no-run --message-format=json | tee ./target/${{ matrix.target }}/ci/cargo-build-test.json
         env:
           PNEX_FLOW_NODE_RED_PREBUILT: '1'
 
