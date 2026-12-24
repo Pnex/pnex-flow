@@ -365,6 +365,11 @@ mod tests {
     use std::time::Duration;
 
     /// The test runs itself again in a zone five hours away from UTC: `TZ` is read once per process.
+    /// Windows does not read `TZ`, and a program in QEMU cannot start itself.
+    #[cfg_attr(
+        not(all(unix, any(target_arch = "x86_64", target_vendor = "apple"))),
+        ignore = "needs TZ and a native process"
+    )]
     #[tokio::test]
     async fn a_crontab_is_in_local_time() {
         const TZ: &str = "XYZ-5";
