@@ -155,6 +155,8 @@ volumes:
 
 `.github/workflows/packages.yml` builds the Bundles and the Image on a runner of each system and processor. It starts each one, stops it, and checks that no Runtime process stays (`scripts/smoke-desktop.py`, `scripts/smoke-docker.sh`).
 
+The macOS arm64 Bundle is the exception. GitHub often has no free arm64 machine, so an Intel machine builds it. The workflow checks its architecture and its signature, but does not start it.
+
 | Event | Result |
 |---|---|
 | push to `dev-*`, or a manual run | the files are artifacts of the run. Nothing is published |
@@ -198,7 +200,7 @@ Without a secret, the Bundle has no signature of a publisher, and the run says i
 
 ## 7. Remaining work
 
-- Run the workflow one time: Windows, macOS and the arm64 Image have no test yet.
+- Start the macOS arm64 Bundle on an Apple Silicon computer before a stable release.
 - Choice of the user: certificates for the signatures of Windows and macOS.
 - Choice of the user: a Desktop application for Linux on arm64.
 - Two copies of the Desktop application: the second one shows an error. It does not show the window of the first one.

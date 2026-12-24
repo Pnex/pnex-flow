@@ -40,7 +40,7 @@ flowchart LR
 | Connectors | benchmark of a Flow that calls a Connector, the services of lot C4 that stay out for now | `connectors.md` §3.8 |
 | Performance | threads of a `function` Node that reads the Context | `performance.md` §6 |
 | UI | the canvas with the keyboard, tables for the other lists of the property form | `ui.md` §7 |
-| Packaging | first run on Windows, macOS and arm64, signatures | `packaging.md` §7 |
+| Packaging | first start on macOS arm64, signatures | `packaging.md` §7 |
 | Licensing | legal check | `licensing.md` §6 |
 
 ## 4. Open choices for the user

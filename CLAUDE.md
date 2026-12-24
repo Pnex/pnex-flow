@@ -69,7 +69,7 @@ All commands are also tasks: run `task` for the list (`Taskfile.yaml`). Python d
 
 CI (`.github/workflows/CICD.yml`): `fmt-and-check` on each push. The Linux job also builds, runs the Rust tests and `uv run pytest ./tests -v`. Clippy runs for PRs to `main`. Windows and ARM jobs run on schedule or dispatch. Keep all of them green.
 
-`.github/workflows/packages.yml` builds and starts the Desktop application (Windows, macOS, Linux) and the Docker image. It runs on a push to `dev-*`, on a `v*` tag and on dispatch. Only a `v*` tag publishes. Ask the user before you push a tag.
+`.github/workflows/packages.yml` builds and starts the Desktop application (Windows, macOS, Linux) and the Docker image. It does not start the macOS arm64 package. It runs on a push to `dev-*`, on a `v*` tag and on dispatch. Only a `v*` tag publishes. Ask the user before you push a tag.
 
 The spec coverage report is an **audit of what we support, not a target**. Read its `:x:` rows as "upstream tests for features we do not offer yet".
 

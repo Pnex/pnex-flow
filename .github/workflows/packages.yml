@@ -27,7 +27,8 @@ jobs:
       matrix:
         include:
           - { name: windows-x86_64, os: windows-latest, packages: nsis }
-          - { name: macos-arm64, os: macos-15, packages: dmg }
+          # GitHub often has no free arm64 machine: an Intel machine builds this package, but cannot start it.
+          - { name: macos-arm64, os: macos-15-intel, packages: dmg, target: aarch64-apple-darwin }
           - { name: macos-x86_64, os: macos-15-intel, packages: dmg }
           # `dx` needs glibc 2.39, so the packages do too.
           - { name: linux-x86_64, os: ubuntu-24.04, packages: deb appimage }
@@ -36,6 +37,7 @@ jobs:
         shell: bash
     env:
       CARGO_INCREMENTAL: '0'
+      BUILD_TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -63,6 +65,12 @@ jobs:
           # An old target directory gives a bundle without its assets.
           cache: false
 
+      - name: Add the target
+        if: matrix.target
+        run: |
+          rustup target add "$BUILD_TARGET"
+          cd ui && rustup target add "$BUILD_TARGET"
+
       - uses: cargo-bins/cargo-binstall@main
 
       - name: Install dx
@@ -83,8 +91,8 @@ jobs:
 
       - name: Build the runtime
         run: |
-          cargo build --release --locked --features full --bin pnex-flow
-          exe=target/release/pnex-flow
+          cargo build --release --locked --features full --bin pnex-flow ${BUILD_TARGET:+--target $BUILD_TARGET}
+          exe=target/${BUILD_TARGET:+$BUILD_TARGET/}release/pnex-flow
           [ "$RUNNER_OS" != Windows ] || exe=$exe.exe
           python scripts/stage-package.py "$exe" ui/engine
 
@@ -162,7 +170,7 @@ jobs:
         run: |
           types=()
           for type in ${{ matrix.packages }}; do types+=(--package-types "$type"); done
-          dx bundle --platform desktop --release --no-default-features --features desktop "${types[@]}" --out-dir ../bundles
+          dx bundle --platform desktop --release --no-default-features --features desktop ${BUILD_TARGET:+--target $BUILD_TARGET} "${types[@]}" --out-dir ../bundles
           [ "$RUNNER_OS" != Linux ] || ../scripts/slim-appimage.sh ../bundles/*.AppImage
           ls -l ../bundles
 
@@ -180,6 +188,15 @@ jobs:
           cp -R "$RUNNER_TEMP/dmg/PNeX Flow.app" /Applications/
           hdiutil detach "$RUNNER_TEMP/dmg"
           codesign --verify --strict "/Applications/PNeX Flow.app"
+          if [ -n "$BUILD_TARGET" ]; then
+            echo "::warning::This machine cannot start the $BUILD_TARGET package: only its architecture and signature are checked"
+            for program in MacOS/pnex-flow-ui Resources/engine/bin/pnex-flow; do
+              program="/Applications/PNeX Flow.app/Contents/$program"
+              [ "$(lipo -archs "$program")" = arm64 ]
+              codesign --verify --strict "$program"
+            done
+            exit 0
+          fi
           python scripts/smoke-desktop.py "/Applications/PNeX Flow.app/Contents/MacOS/pnex-flow-ui"
 
       - name: Smoke test (Windows)
