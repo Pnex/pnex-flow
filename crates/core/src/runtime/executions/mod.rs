@@ -754,7 +754,8 @@ struct Log {
 
 fn open_private(path: &Path) -> std::io::Result<File> {
     let mut options = std::fs::OpenOptions::new();
-    options.append(true).create(true);
+    // Windows cannot lock a file that is open only to append.
+    options.read(true).append(true).create(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
     options.open(path)
