@@ -599,8 +599,10 @@ impl Engine {
         timeout: std::time::Duration,
         msgs_to_inject: Vec<(ElementId, Msg)>,
     ) -> crate::Result<Vec<Msg>> {
+        // Before the start: a source node can send its first message before `start` returns.
+        self.clear_final_msgs().await;
         self.start().await?;
-        let result = self.inject_and_collect(expected_msgs, timeout, msgs_to_inject).await;
+        let result = self.inject_and_wait(expected_msgs, timeout, msgs_to_inject).await;
         self.stop().await?;
         result
     }
@@ -611,16 +613,27 @@ impl Engine {
         &self,
         expected_msgs: usize,
         timeout: std::time::Duration,
+        msgs_to_inject: Vec<(ElementId, Msg)>,
+    ) -> crate::Result<Vec<Msg>> {
+        self.clear_final_msgs().await;
+        self.inject_and_wait(expected_msgs, timeout, msgs_to_inject).await
+    }
+
+    #[cfg(any(test, feature = "pymod"))]
+    async fn clear_final_msgs(&self) {
+        let mut rx = self.inner.final_msgs_rx.rx.lock().await;
+        while rx.try_recv().is_ok() {}
+    }
+
+    #[cfg(any(test, feature = "pymod"))]
+    async fn inject_and_wait(
+        &self,
+        expected_msgs: usize,
+        timeout: std::time::Duration,
         mut msgs_to_inject: Vec<(ElementId, Msg)>,
     ) -> crate::Result<Vec<Msg>> {
         let mut count = 0;
         let mut received = Vec::new();
-
-        // Clear the final_msgs channel
-        {
-            let mut rx = self.inner.final_msgs_rx.rx.lock().await;
-            while rx.try_recv().is_ok() {}
-        }
 
         let cancel = CancellationToken::new();
         for msg in msgs_to_inject.drain(..) {
@@ -697,13 +710,8 @@ impl Engine {
         window: std::time::Duration,
         mut msgs_to_inject: Vec<(ElementId, Msg, f64)>,
     ) -> crate::Result<Vec<(Msg, f64, f64)>> {
+        self.clear_final_msgs().await;
         self.start().await?;
-
-        // Clear the final_msgs channel
-        {
-            let mut rx = self.inner.final_msgs_rx.rx.lock().await;
-            while rx.try_recv().is_ok() {}
-        }
 
         let run_start = std::time::Instant::now();
         let cancel = CancellationToken::new();
