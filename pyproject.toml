@@ -16,7 +16,7 @@ dependencies = [
     "amqtt==0.12.1",
     "websockets==15.0.1",
     "pyyaml==6.0.4",
-    "graphql-core==3.2.7",
+    "graphql-core==3.2.12",
 ]
 
 [tool.uv]
