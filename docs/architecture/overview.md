@@ -412,6 +412,7 @@ An embedder without `pnex-flow-web` can serve the Node routes. It must ask for i
 - **D62 One writer for a user directory with the Desktop application**: `run --stop-with-stdin` takes the user directory for itself (`packaging.md`).
 
 - **D63 The Docker image is Debian slim with a user that is not root** (`packaging.md`).
+- **D64 The Docker image is on Docker Hub, as `shanisma/pnex-flow`** (`packaging.md`).
 
 Next free number: **D65**.
 
