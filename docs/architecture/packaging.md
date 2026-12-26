@@ -119,7 +119,7 @@ The version of a Bundle has no `-beta.N`. The About text has the full version.
 
 ```bash
 docker run -d --name pnex-flow --restart unless-stopped \
-  -p 127.0.0.1:1888:1888 -v pnex-flow:/data ghcr.io/pnex/pnex-flow:<version>
+  -p 127.0.0.1:1888:1888 -v pnex-flow:/data shanisma/pnex-flow:<version>
 ```
 
 **Danger:** In the container, the runtime listens on all addresses. Without `adminAuth`, each person who can open the port can change the Flows and run programs in the container. Set `adminAuth` (`overview.md` §3.7) before you publish the port on another address than `127.0.0.1`.
@@ -129,7 +129,7 @@ docker run -d --name pnex-flow --restart unless-stopped \
 ```yaml
 services:
   pnex-flow:
-    image: ghcr.io/pnex/pnex-flow:<version>
+    image: shanisma/pnex-flow:<version>
     restart: unless-stopped
     ports: ["127.0.0.1:1888:1888"]
     volumes: ["pnex-flow:/data"]
@@ -160,7 +160,7 @@ The macOS arm64 Bundle is the exception. GitHub often has no free arm64 machine,
 | Event | Result |
 |---|---|
 | push to `dev-*`, or a manual run | the files are artifacts of the run. Nothing is published |
-| tag `v*` | the Bundles are in the GitHub release, and the Image is in `ghcr.io` |
+| tag `v*` | the Bundles are in the GitHub release, and the Image is on Docker Hub (`shanisma/pnex-flow`) |
 
 | Secret | Use |
 |---|---|
@@ -186,6 +186,7 @@ Without a secret, the Bundle has no signature of a publisher, and the run says i
 - **D61 The runtime of the Desktop application is a child process**: it is the same program as on the command line. Its dependencies stay out of `ui/`, and a crash does not close the window.
 - **D62 One writer for a user directory with the Desktop application**: `--stop-with-stdin` takes the user directory for itself (`.pnex-flow.lock`).
 - **D63 The Image is Debian slim with a user that is not root**: the `exec` Node needs a shell.
+- **D64 The Image is on Docker Hub, as `shanisma/pnex-flow`**: the Images of pnex-rust are there too. The secrets `DOCKER_USERNAME` and `DOCKER_TOKEN` of the repository give the access.
 
 ## 6. Interfaces
 

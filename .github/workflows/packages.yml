@@ -257,7 +257,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      packages: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -265,11 +264,12 @@ jobs:
 
       - name: Push the image that was tested
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
         run: |
-          image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pnex-flow
+          image=docker.io/shanisma/pnex-flow
           version=${GITHUB_REF_NAME#v}
-          docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          docker login -u "$DOCKER_USERNAME" --password-stdin <<< "$DOCKER_TOKEN"
           for arch in amd64 arm64; do
             docker load -i files/docker-$arch/*.tar.gz
             docker tag pnex-flow "$image:$version-$arch"

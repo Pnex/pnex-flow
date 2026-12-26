@@ -84,7 +84,7 @@ PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by 
 **Docker**, for `amd64` and `arm64`:
 
 ```bash
-docker run -d --name pnex-flow -p 127.0.0.1:1888:1888 -v pnex-flow:/data ghcr.io/pnex/pnex-flow:<version>
+docker run -d --name pnex-flow -p 127.0.0.1:1888:1888 -v pnex-flow:/data shanisma/pnex-flow:<version>
 ```
 
 **Danger:** set `adminAuth` before you open the port to a network. Without it, each person on the network can change the flows.
