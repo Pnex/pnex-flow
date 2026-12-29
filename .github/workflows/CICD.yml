@@ -286,7 +286,7 @@ jobs:
 
       - name: Upload Node-RED spec coverage report
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: node-red-spec-report
           path: specs-report.json
@@ -455,7 +455,7 @@ jobs:
         working-directory: ui
         run: dx bundle --platform web --release --out-dir dist
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: app-dist
           path: ui/dist
