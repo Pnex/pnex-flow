@@ -49,7 +49,6 @@ These bugs of PNeX Flow only came out of this work:
 
 | Number | Node or part | Bug | Next step |
 |---|---|---|---|
-| #2379, PR #2382 | `mqtt-broker` | With a `mqtts://` URL and TLS not enabled in the Node, the certificate of the broker is not verified | The user decides: the correction stops the flows that use a self-signed certificate |
 | #4678, PR #6200 | `debug` | An object with more than 1000 keys goes to the Editor without truncation | Wait for Upstream: the Editor of 5.0.12 cannot show a truncated object |
 
 ## 4. Not present
@@ -93,6 +92,7 @@ These bugs of PNeX Flow only came out of this work:
 | #1290 | `websocket out`: a Msg with `_session` goes to that client only |
 | #5011 | `complete` does not fire for a Node that starts a flow |
 | #2864 | `mqtt out` keeps no queue while the broker is disconnected |
+| #2379, PR #2382 | `mqtt-broker`: with a `mqtts://` URL and TLS not enabled in the Node, the certificate of the broker is not verified. The user decided on 2026-12-30 to keep this behaviour, as in Upstream |
 
 ## 6. To check
 
