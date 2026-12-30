@@ -208,7 +208,7 @@ jobs:
           python scripts/smoke-desktop.py "$Env:LOCALAPPDATA\Programs\PNeX Flow\pnex-flow-ui.exe"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.name }}
           path: |
@@ -245,7 +245,7 @@ jobs:
       - name: Save
         run: docker save pnex-flow | gzip > pnex-flow-docker-${{ matrix.arch }}.tar.gz
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: docker-${{ matrix.arch }}
           path: pnex-flow-docker-${{ matrix.arch }}.tar.gz
