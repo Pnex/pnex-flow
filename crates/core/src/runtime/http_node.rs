@@ -341,6 +341,19 @@ impl HttpNodeApp {
             || engine.is_some_and(|e| e.http_node_routes().find(method, &path).is_some())
     }
 
+    /// Whether this is the CORS preflight of a node route. `httpNodeCors` answers it, also when the
+    /// admin router has the same root and `httpAdminCors` (node-red#5356).
+    pub fn is_route_preflight(&self, engine: Option<&Engine>, request: &axum::http::request::Parts) -> bool {
+        let asked = request.headers.get(header::ACCESS_CONTROL_REQUEST_METHOD);
+        let asked = asked.and_then(|m| Method::from_bytes(m.as_bytes()).ok());
+        let (Some(asked), Some(path)) = (asked, self.relative_path(request.uri.path())) else {
+            return false;
+        };
+        self.cors.is_some()
+            && request.method == Method::OPTIONS
+            && engine.is_some_and(|e| e.http_node_routes().find(&asked, &path).is_some())
+    }
+
     /// Upstream `app.use(httpNodeRoot, basicAuth)` then `app.use(httpNodeRoot, httpNode)`. The
     /// request comes back as `Err` when the app passes it on (express `next()`).
     #[allow(clippy::result_large_err)] // `Err` gives the request back (express `next()`).

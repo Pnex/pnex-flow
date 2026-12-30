@@ -363,6 +363,10 @@ pub fn mount_all(
                 };
             }
             let (parts, body) = request.into_parts();
+            if let Some(node) = node.as_ref().filter(|n| n.is_route_preflight(engine, &parts)) {
+                let request = Request::from_parts(parts, body);
+                return node.handle(engine, request).await.unwrap_or_else(|_| StatusCode::NOT_FOUND.into_response());
+            }
             let get = matches!(parts.method, Method::GET | Method::HEAD);
             let node_answers = node.as_ref().is_some_and(|n| n.answers(engine, &parts.method, parts.uri.path()));
             let (admin_body, node_body) = if !get && node_answers {
