@@ -69,6 +69,8 @@ fn useparts() -> RedBool {
 #[derive(Debug)]
 struct JoinGroup {
     messages: Vec<MsgHandle>,
+    /// The message that gave each key of an object.
+    by_key: HashMap<String, MsgHandle>,
     header: Msg,
     kind: String,
     property: String,
@@ -299,12 +301,15 @@ impl JoinNode {
         let mut group = state.groups.remove(id).expect("existing join group");
         let output = self.render_group(&group);
         group.deadline = None;
+        group.by_key.clear();
         let mut completed = std::mem::take(&mut group.messages);
         state.pending_count -= completed.len();
         let retain = output.is_ok()
             && self.config.mode == "custom"
             && *self.config.accumulate
             && !force_remove
+            // Without a count only the timeout ends a group: the next message starts a new one (node-red#3933).
+            && group.count > 0
             && group.header.get("complete").is_none();
         if retain {
             // The next message starts from an empty message: only the value accumulates.
@@ -372,6 +377,7 @@ impl JoinNode {
         let id = parts.get("id").map(js_string).unwrap_or_else(|| "undefined".into());
         let group = state.groups.entry(id.clone()).or_insert_with(|| JoinGroup {
             messages: vec![],
+            by_key: HashMap::new(),
             header: msg.clone(),
             kind: "reduce".into(),
             property: payload(),
@@ -519,6 +525,7 @@ impl JoinNode {
         }
         let group = state.groups.entry(id.clone()).or_insert_with(|| JoinGroup {
             messages: vec![],
+            by_key: HashMap::new(),
             header: msg.clone(),
             kind: kind.to_owned(),
             property: property.to_owned(),
@@ -538,9 +545,14 @@ impl JoinNode {
             },
             deadline: if self.timer.is_zero() { None } else { Some(Instant::now() + self.timer) },
         });
+        let mut replaced = None;
         match kind {
             "object" => {
-                group.object.insert(js_string(key.as_ref().unwrap()), value.unwrap_or(Variant::Null));
+                let key = js_string(key.as_ref().unwrap());
+                // A new value for a key: the message it replaces is done. Upstream keeps each one until
+                // the group is complete (node-red#5101).
+                replaced = group.by_key.insert(key.clone(), handle.clone());
+                group.object.insert(key, value.unwrap_or(Variant::Null));
                 group.current_count = group.object.len();
             }
             "merged" => {
@@ -579,6 +591,10 @@ impl JoinNode {
                 }
             }
         }
+        if let Some(old) = &replaced {
+            group.messages.retain(|message| message.handle_id() != old.handle_id());
+            state.pending_count -= 1;
+        }
         group.messages.push(handle);
         state.pending_count += 1;
         if group.count == 0 {
@@ -588,9 +604,11 @@ impl JoinNode {
         group.header.link_call_stack = msg.link_call_stack.take();
         group.header.as_variant_object_mut().extend(std::mem::take(msg.as_variant_object_mut()));
         if (group.count > 0 && group.current_count >= group.count) || complete {
-            return Ok(self.complete_group(state, &id, false));
+            let mut work = self.complete_group(state, &id, false);
+            work.completed.extend(replaced);
+            return Ok(work);
         }
-        Ok(JoinWork::default())
+        Ok(JoinWork { completed: replaced.into_iter().collect(), ..JoinWork::default() })
     }
 
     async fn deliver(&self, work: JoinWork, cancel: CancellationToken) {

@@ -46,7 +46,10 @@ struct SplitNodeState {
     counter: u64,
     buffer: Vec<u8>,
     remainder: String,
+    /// The inputs whose end is still in `buffer`.
     pending: Vec<MsgHandle>,
+    /// The inputs whose end is still in `remainder`.
+    text_pending: Vec<MsgHandle>,
 }
 type SplitResult = (Vec<Msg>, Vec<MsgHandle>, bool);
 #[derive(Debug)]
@@ -225,7 +228,7 @@ impl SplitNode {
                             defer = true;
                         }
                         if count > 1 || !defer {
-                            released.append(&mut state.pending);
+                            released.append(&mut state.text_pending);
                         }
                     }
                     other => {
@@ -243,6 +246,11 @@ impl SplitNode {
                             Self::metadata(msg, "count", Variant::from(values.len() as u64))?;
                         } else {
                             state.remainder = values.pop().unwrap_or_default();
+                            // As for a buffer: the input is done when all its text is sent (node-red#3983).
+                            defer = !state.remainder.is_empty();
+                        }
+                        if !values.is_empty() {
+                            released.append(&mut state.text_pending);
                         }
                     }
                 }
@@ -301,7 +309,8 @@ impl SplitNode {
                         if !values.is_empty() {
                             released.append(&mut state.pending);
                         }
-                        if !self.config.stream && start < full.len() {
+                        if !self.config.stream {
+                            // `parts.count` includes the part after a final delimiter (node-red#6007).
                             values.push(full[start..].to_vec());
                         } else {
                             state.buffer = full[start..].to_vec();
@@ -335,9 +344,11 @@ impl FlowNodeBehavior for SplitNode {
             let result = {
                 let mut state = self.state.lock().await;
                 let mut guard = msg.write().await;
+                let is_text = matches!(guard.get_nav(&self.config.property), Some(Variant::String(_)));
                 let result = self.split(&mut guard, &mut state);
                 if let Ok((_, _, true)) = &result {
-                    state.pending.push(msg.clone());
+                    let pending = if is_text { &mut state.text_pending } else { &mut state.pending };
+                    pending.push(msg.clone());
                 }
                 result
             };

@@ -418,26 +418,39 @@ impl BatchNode {
                 }
             }
 
-            for topic_config in &self.config.topics {
-                if let Some(topic_groups) = pending.get_mut(&topic_config.topic)
-                    && let Some(first_group_id) = topic_groups.group_ids.first().cloned()
+            // A repeated topic repeats the output, but uses one group. Upstream drops the next one
+            // (node-red#6239).
+            let mut used = Vec::new();
+            for (i, topic_config) in self.config.topics.iter().enumerate() {
+                if !self.config.topics[..i].iter().any(|earlier| earlier.topic == topic_config.topic)
+                    && let Some(topic_groups) = pending.get_mut(&topic_config.topic)
+                    && !topic_groups.group_ids.is_empty()
+                    && let Some(group) = topic_groups.groups.remove(&topic_groups.group_ids.remove(0))
                 {
-                    if let Some(group) = topic_groups.groups.remove(&first_group_id) {
-                        *pending_count = pending_count.saturating_sub(group.messages.len());
-                    }
-                    topic_groups.group_ids.remove(0);
+                    *pending_count = pending_count.saturating_sub(group.messages.len());
+                    used.extend(group.messages);
                 }
             }
 
             drop(pending);
             drop(pending_count);
-            // Upstream always clones the messages a concat emits.
-            return self.send_batch(all_messages, true).await;
+            // Upstream always clones the messages a concat emits, and completes the inputs after them.
+            for output in self.send_batch(all_messages, true).await? {
+                if let Err(err) =
+                    self.fan_out_one(Envelope { port: 0, msg: output.clone() }, CancellationToken::new()).await
+                {
+                    self.report_error(err.to_string(), output, CancellationToken::new()).await;
+                }
+            }
+            for input in used {
+                self.notify_uow_completed(input, CancellationToken::new()).await;
+            }
+            return Ok(vec![]);
         }
 
         // Check for overflow
         if self.max_kept_msgs > 0 && *pending_count > self.max_kept_msgs {
-            let mut dropped: Vec<MsgHandle> = pending
+            let dropped: Vec<MsgHandle> = pending
                 .values()
                 .flat_map(|topic_groups| topic_groups.groups.values().flat_map(|group| group.messages.iter().cloned()))
                 .collect();
@@ -445,12 +458,11 @@ impl BatchNode {
             *pending_count = 0;
             drop(pending_count);
             drop(pending);
-            if let Some(last) = dropped.pop() {
-                for buffered in dropped {
-                    self.notify_uow_completed(buffered, CancellationToken::new()).await;
-                }
-                self.report_error("batch.too-many".to_owned(), last, CancellationToken::new()).await;
+            // The error is for the message that caused the overflow (node-red#6054).
+            for buffered in dropped.into_iter().filter(|msg| msg.handle_id() != msg_handle.handle_id()) {
+                self.notify_uow_completed(buffered, CancellationToken::new()).await;
             }
+            self.report_error("batch.too-many".to_owned(), msg_handle, CancellationToken::new()).await;
         }
 
         Ok(vec![])
