@@ -761,3 +761,27 @@ async def test_a_message_larger_than_10_kb_arrives():
 @pytest.mark.asyncio
 async def test_a_v5_message_larger_than_10_kb_arrives():
     await _v5_roundtrip("x" * 200_000, "utf8", "text/plain", "x" * 200_000)
+
+
+# Not an upstream spec (node-red PR 6056): the Editor saves the v5 properties as texts.
+@pytest.mark.asyncio
+async def test_the_v5_properties_of_the_editor_go_with_the_birth_message():
+    async with mqtt5_broker() as (host, port, _broker):
+        tab, listener, sender = red_id("v5-birth.tab"), red_id("v5-birth.listener"), red_id("v5-birth.sender")
+        incoming, outgoing, collector = (red_id(f"v5-birth.{name}") for name in ("in", "out", "collector"))
+        flows = [
+            {"id": listener, "type": "mqtt-broker", "broker": host, "port": port, "protocolVersion": "5"},
+            {"id": sender, "type": "mqtt-broker", "broker": host, "port": port, "protocolVersion": "5",
+             "autoConnect": False, "birthTopic": "t/birth", "birthPayload": "up", "birthQos": "0",
+             "birthRetain": "false", "birthMsg": {"userProps": '{"a":"b"}', "expiry": "30"}},
+            {"id": tab, "type": "tab"},
+            {"id": incoming, "z": tab, "type": "mqtt in", "broker": listener, "topic": "t/birth",
+             "datatype": "utf8", "wires": [[collector]]},
+            {"id": outgoing, "z": tab, "type": "mqtt out", "broker": sender, "wires": [[]]},
+            {"id": collector, "z": tab, "type": "test-once"},
+        ]
+        messages = await run_flow_for_seconds_scheduled(
+            flows, [{"nid": outgoing, "msg": {"action": "connect"}, "delay_ms": 500}], 2)
+        assert len(messages) == 1
+        assert messages[0]["userProperties"] == {"a": "b"}
+        assert messages[0]["messageExpiryInterval"] == 30

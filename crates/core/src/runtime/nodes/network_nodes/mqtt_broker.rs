@@ -122,7 +122,7 @@ struct MqttBrokerConfig {
     will_retain: Option<bool>,
 
     #[serde(rename = "willMsg", default)]
-    will_message: Option<MqttWillMessage>,
+    will_message: MqttV5Message,
 
     #[serde(rename = "birthTopic", default)]
     birth_topic: Option<String>,
@@ -132,6 +132,8 @@ struct MqttBrokerConfig {
     birth_qos: Option<u8>,
     #[serde(rename = "birthRetain", default)]
     birth_retain: Option<bool>,
+    #[serde(rename = "birthMsg", default)]
+    birth_message: MqttV5Message,
     #[serde(rename = "closeTopic", default)]
     close_topic: Option<String>,
     #[serde(rename = "closePayload", default)]
@@ -140,6 +142,8 @@ struct MqttBrokerConfig {
     close_qos: Option<u8>,
     #[serde(rename = "closeRetain", default)]
     close_retain: Option<bool>,
+    #[serde(rename = "closeMsg", default)]
+    close_message: MqttV5Message,
 }
 
 /// JavaScript truthiness of a JSON value.
@@ -190,12 +194,8 @@ impl MqttBrokerConfig {
                 "birth" | "close" | "will" => {
                     let empty = serde_json::Map::new();
                     let message = value.as_object().unwrap_or(&empty);
-                    if message.get("properties").is_some_and(|p| p.as_object().is_none_or(|p| !p.is_empty())) {
-                        return Err(crate::PnexFlowError::NotSupported(format!(
-                            "MQTT v5 properties of the '{key}' message of a connect action"
-                        ))
-                        .into());
-                    }
+                    let properties = message.get("properties").and_then(Value::as_object).cloned();
+                    let properties = MqttV5Message::try_from(properties.unwrap_or_default())?;
                     let topic = message.get("topic").map(text).filter(|topic| !topic.is_empty());
                     let payload = topic.as_ref().map(|_| message.get("payload").map(text).unwrap_or_default());
                     let qos = topic.as_ref().map(|_| message.get("qos").and_then(number).unwrap_or(0.0) as u8);
@@ -206,15 +206,18 @@ impl MqttBrokerConfig {
                     match key.as_str() {
                         "birth" => {
                             (self.birth_topic, self.birth_payload, self.birth_qos, self.birth_retain) =
-                                (topic, payload, qos, retain)
+                                (topic, payload, qos, retain);
+                            self.birth_message = properties;
                         }
                         "close" => {
                             (self.close_topic, self.close_payload, self.close_qos, self.close_retain) =
-                                (topic, payload, qos, retain)
+                                (topic, payload, qos, retain);
+                            self.close_message = properties;
                         }
                         _ => {
                             (self.will_topic, self.will_payload, self.will_qos, self.will_retain) =
-                                (topic, payload, qos, retain)
+                                (topic, payload, qos, retain);
+                            self.will_message = properties;
                         }
                     }
                 }
@@ -251,20 +254,72 @@ impl MqttBrokerConfig {
     }
 }
 
+/// The MQTT v5 properties of a birth, close or will message, as the Editor saves them: a number is a
+/// text, and the user properties are a JSON text.
 #[derive(Debug, Clone, Deserialize, Default)]
-struct MqttWillMessage {
-    #[serde(rename = "contentType", default)]
-    content_type: Option<String>,
-    #[serde(rename = "respTopic", default)]
-    response_topic: Option<String>,
-    #[serde(rename = "correl", default)]
-    correlation_data: Option<serde_json::Value>,
-    #[serde(rename = "expiry", default)]
-    message_expiry_interval: Option<u32>,
-    #[serde(rename = "payloadFormatIndicator", default)]
-    payload_format_indicator: Option<bool>,
-    #[serde(rename = "userProps", default)]
-    user_properties: Option<serde_json::Value>,
+#[serde(try_from = "serde_json::Map<String, serde_json::Value>")]
+struct MqttV5Message {
+    properties: MqttBrokerPublishProperties,
+    /// For a will message only.
+    delay: Option<u32>,
+}
+
+impl TryFrom<serde_json::Map<String, serde_json::Value>> for MqttV5Message {
+    type Error = crate::PnexFlowError;
+
+    /// Upstream `createLWT`: the short name of the Editor wins over the name of MQTT.js.
+    fn try_from(message: serde_json::Map<String, serde_json::Value>) -> Result<Self, Self::Error> {
+        use serde_json::Value;
+        let get = |short: &str, long: &str| message.get(short).or_else(|| message.get(long));
+        let text = |value: Option<&Value>| value.and_then(Value::as_str).filter(|s| !s.is_empty()).map(str::to_owned);
+        let int = |value: Option<&Value>| match value {
+            Some(Value::Number(n)) => n.as_u64().and_then(|n| u32::try_from(n).ok()),
+            Some(Value::String(s)) => s.trim().parse().ok(),
+            _ => None,
+        };
+        let user_properties = match get("userProps", "userProperties") {
+            Some(Value::String(s)) if s.trim_start().starts_with('{') => serde_json::from_str(s).map_err(|e| {
+                crate::PnexFlowError::InvalidOperation(format!("Invalid user properties of an MQTT message: {e}"))
+            })?,
+            Some(Value::Object(values)) => values.clone(),
+            _ => Default::default(),
+        };
+        Ok(Self {
+            delay: int(get("delay", "willDelayInterval")),
+            properties: MqttBrokerPublishProperties {
+                payload_format_indicator: message.get("payloadFormatIndicator").and_then(Value::as_bool).map(u8::from),
+                message_expiry_interval: int(get("expiry", "messageExpiryInterval")),
+                response_topic: text(get("respTopic", "responseTopic")),
+                correlation_data: match get("correl", "correlationData") {
+                    Some(Value::String(s)) if !s.is_empty() => Some(s.clone().into_bytes()),
+                    Some(Value::Array(bytes)) => {
+                        Some(bytes.iter().filter_map(|byte| byte.as_u64().map(|byte| byte as u8)).collect())
+                    }
+                    _ => None,
+                },
+                user_properties: user_properties
+                    .into_iter()
+                    .filter_map(|(key, value)| Some((key, value.as_str()?.to_owned())))
+                    .collect(),
+                content_type: text(message.get("contentType")),
+            },
+        })
+    }
+}
+
+impl From<MqttBrokerPublishProperties> for rumqttc::v5::mqttbytes::v5::PublishProperties {
+    fn from(properties: MqttBrokerPublishProperties) -> Self {
+        Self {
+            payload_format_indicator: properties.payload_format_indicator,
+            message_expiry_interval: properties.message_expiry_interval,
+            topic_alias: None,
+            response_topic: properties.response_topic,
+            correlation_data: properties.correlation_data.map(Into::into),
+            user_properties: properties.user_properties,
+            subscription_identifiers: Vec::new(),
+            content_type: properties.content_type,
+        }
+    }
 }
 
 fn default_keepalive() -> u16 {
@@ -313,47 +368,16 @@ fn build_v5_options(
         options.set_credentials(username, config.password.as_deref().unwrap_or_default());
     }
     if let Some(topic) = &config.will_topic {
-        let will_properties = config.will_message.as_ref().and_then(|will| {
-            if will.content_type.is_none()
-                && will.response_topic.is_none()
-                && will.correlation_data.is_none()
-                && will.message_expiry_interval.is_none()
-                && will.payload_format_indicator.is_none()
-                && will.user_properties.is_none()
-            {
-                None
-            } else {
-                Some(rumqttc::v5::mqttbytes::v5::LastWillProperties {
-                    delay_interval: None,
-                    payload_format_indicator: will.payload_format_indicator.map(u8::from),
-                    message_expiry_interval: will.message_expiry_interval,
-                    content_type: will.content_type.clone(),
-                    response_topic: will.response_topic.clone(),
-                    correlation_data: will.correlation_data.as_ref().and_then(|value| match value {
-                        serde_json::Value::String(value) => Some(value.as_bytes().to_vec().into()),
-                        serde_json::Value::Array(values) => Some(
-                            values
-                                .iter()
-                                .filter_map(|value| value.as_u64().map(|value| value as u8))
-                                .collect::<Vec<_>>()
-                                .into(),
-                        ),
-                        _ => None,
-                    }),
-                    user_properties: will
-                        .user_properties
-                        .as_ref()
-                        .and_then(|value| value.as_object())
-                        .map(|values| {
-                            values
-                                .iter()
-                                .filter_map(|(key, value)| value.as_str().map(|value| (key.clone(), value.to_owned())))
-                                .collect()
-                        })
-                        .unwrap_or_default(),
-                })
-            }
-        });
+        let MqttV5Message { properties, delay } = config.will_message.clone();
+        let will_properties = rumqttc::v5::mqttbytes::v5::LastWillProperties {
+            delay_interval: delay,
+            payload_format_indicator: properties.payload_format_indicator,
+            message_expiry_interval: properties.message_expiry_interval,
+            content_type: properties.content_type,
+            response_topic: properties.response_topic,
+            correlation_data: properties.correlation_data.map(Into::into),
+            user_properties: properties.user_properties,
+        };
         options.set_last_will(rumqttc::v5::mqttbytes::v5::LastWill::new(
             topic.clone(),
             config.will_payload.clone().unwrap_or_default().into_bytes(),
@@ -363,7 +387,7 @@ fn build_v5_options(
                 _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
             },
             config.will_retain.unwrap_or(false),
-            will_properties,
+            Some(will_properties),
         ));
     }
     options
@@ -758,6 +782,7 @@ impl MqttBrokerNode {
                 self.config().birth_payload.clone().unwrap_or_default(),
                 self.config().birth_qos.unwrap_or_default(),
                 self.config().birth_retain.unwrap_or(false),
+                self.config().birth_message.properties.clone(),
             )
         });
         let reconnect_period = self.config().reconnect_period;
@@ -807,13 +832,14 @@ impl MqttBrokerNode {
                                 event_loop.pending.push_back(Request::Subscribe(subscribe));
                             }
                         }
-                        if let Some((topic, payload, qos, retain)) = birth.clone() {
+                        if let Some((topic, payload, qos, retain, properties)) = birth.clone() {
                             let qos = match qos {
                                 1 => rumqttc::v5::mqttbytes::QoS::AtLeastOnce,
                                 2 => rumqttc::v5::mqttbytes::QoS::ExactlyOnce,
                                 _ => rumqttc::v5::mqttbytes::QoS::AtMostOnce,
                             };
-                            let mut publish = rumqttc::v5::mqttbytes::v5::Publish::new(topic, qos, payload, None);
+                            let mut publish =
+                                rumqttc::v5::mqttbytes::v5::Publish::new(topic, qos, payload, Some(properties.into()));
                             publish.retain = retain;
                             resend.push_back(Request::Publish(publish));
                         }
@@ -910,7 +936,7 @@ impl MqttBrokerNode {
         let v5_clients = self.v5_clients.lock().await.values().cloned().collect::<Vec<_>>();
         for client in v5_clients {
             if let Some(topic) = &self.config().close_topic {
-                let properties = rumqttc::v5::mqttbytes::v5::PublishProperties::default();
+                let properties = self.config().close_message.properties.clone().into();
                 let _ = client
                     .publish_with_properties(
                         topic,
@@ -1049,24 +1075,7 @@ impl GlobalNodeBehavior for MqttBrokerNode {
     }
 
     fn mqtt_settings(&self) -> Option<MqttBrokerSettings> {
-        let will_message = self.config().will_message.clone().unwrap_or_default();
-        let correlation_data = will_message.correlation_data.and_then(|value| match value {
-            serde_json::Value::String(value) => Some(value.into_bytes()),
-            serde_json::Value::Array(values) => {
-                Some(values.into_iter().filter_map(|value| value.as_u64().map(|v| v as u8)).collect())
-            }
-            _ => None,
-        });
-        let user_properties = will_message
-            .user_properties
-            .and_then(|value| value.as_object().cloned())
-            .map(|values| {
-                values
-                    .into_iter()
-                    .filter_map(|(key, value)| value.as_str().map(|value| (key, value.to_owned())))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let will = self.config().will_message.properties.clone();
         Some(MqttBrokerSettings {
             host: self.parse_host(),
             port: self.parse_port(),
@@ -1082,12 +1091,12 @@ impl GlobalNodeBehavior for MqttBrokerNode {
             will_payload: self.config().will_payload.clone(),
             will_qos: self.config().will_qos.unwrap_or(0),
             will_retain: self.config().will_retain.unwrap_or(false),
-            will_content_type: will_message.content_type,
-            will_response_topic: will_message.response_topic,
-            will_correlation_data: correlation_data,
-            will_message_expiry_interval: will_message.message_expiry_interval,
-            will_payload_format_indicator: will_message.payload_format_indicator.map(|value| value as u8),
-            will_user_properties: user_properties,
+            will_content_type: will.content_type,
+            will_response_topic: will.response_topic,
+            will_correlation_data: will.correlation_data,
+            will_message_expiry_interval: will.message_expiry_interval,
+            will_payload_format_indicator: will.payload_format_indicator,
+            will_user_properties: will.user_properties,
             birth_topic: self.config().birth_topic.clone(),
             birth_payload: self.config().birth_payload.clone(),
             birth_qos: self.config().birth_qos.unwrap_or(0),
@@ -1212,18 +1221,7 @@ impl GlobalNodeBehavior for MqttBrokerNode {
                 .next()
                 .cloned()
                 .ok_or_else(|| crate::PnexFlowError::invalid_operation("MQTT broker is not connected"))?;
-            let properties = properties
-                .map(|properties| rumqttc::v5::mqttbytes::v5::PublishProperties {
-                    payload_format_indicator: properties.payload_format_indicator,
-                    message_expiry_interval: properties.message_expiry_interval,
-                    topic_alias: None,
-                    response_topic: properties.response_topic,
-                    correlation_data: properties.correlation_data.map(Into::into),
-                    user_properties: properties.user_properties,
-                    subscription_identifiers: Vec::new(),
-                    content_type: properties.content_type,
-                })
-                .unwrap_or_default();
+            let properties = properties.unwrap_or_default().into();
             client
                 .publish_with_properties(
                     topic,
@@ -1303,6 +1301,26 @@ mod tests {
         config.set_options(&options(serde_json::json!({"birth": {"topic": "t", "payload": "up"}}))).unwrap();
         assert_eq!(config.birth_topic.as_deref(), Some("t"));
         assert!(config.set_options(&options(serde_json::json!({"sessionExpiry": 10}))).is_err());
+    }
+
+    /// As the Editor saves them, and as an action gives them (node-red PR 6056).
+    #[test]
+    fn the_v5_properties_of_the_lifecycle_messages() {
+        let saved = serde_json::json!({"contentType": "text/plain", "userProps": " {\"a\":\"b\"}", "respTopic": "r",
+            "correl": "c", "expiry": "30", "delay": "5"});
+        let mut config: MqttBrokerConfig =
+            serde_json::from_value(serde_json::json!({"willMsg": saved, "birthMsg": saved, "closeMsg": {}})).unwrap();
+        assert_eq!(config.will_message.delay, Some(5));
+        for message in [&config.will_message, &config.birth_message] {
+            assert_eq!(message.properties.user_properties, [("a".to_owned(), "b".to_owned())]);
+            assert_eq!(message.properties.message_expiry_interval, Some(30));
+            assert_eq!(message.properties.response_topic.as_deref(), Some("r"));
+        }
+        let close = serde_json::json!({"close": {"topic": "t", "properties": {"userProperties": {"x": "y"}}}});
+        config.set_options(&options(close)).unwrap();
+        assert_eq!(config.close_message.properties.user_properties, [("x".to_owned(), "y".to_owned())]);
+        let bad = serde_json::json!({"willMsg": {"userProps": "{bad"}});
+        assert!(serde_json::from_value::<MqttBrokerConfig>(bad).is_err());
     }
 
     /// A packet of less than 128 bytes: its first byte and its body.
