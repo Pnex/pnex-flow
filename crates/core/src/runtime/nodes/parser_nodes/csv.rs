@@ -543,19 +543,10 @@ impl CsvNode {
         // Walk past the skipped lines and, when configured, the header line - on the raw text, so
         // that the parser below still sees the original `\r\n` sequences of the data lines.
         let mut rest = msg.get("payload").and_then(|v| v.as_str()).unwrap_or_default();
-        let advance_past_line = |text: &str| -> usize {
-            match text.find(['\n', '\r']) {
-                Some(index) => index + 1,
-                None => text.len(),
-            }
-        };
         if part_index.is_none() {
+            // Upstream counts the skipped lines with LF only.
             for _ in 0..skip {
-                let consumed = advance_past_line(rest);
-                if consumed == 0 {
-                    break;
-                }
-                rest = &rest[consumed..];
+                rest = rest.split_once('\n').map_or("", |(_, next)| next);
             }
         }
 
@@ -565,11 +556,16 @@ impl CsvNode {
             let header_end = rest.find(['\n', '\r']).unwrap_or(rest.len());
             template = Self::parse_template_static(&rest[..header_end], &self.config.sep);
             state.template = Some(template.clone());
-            rest = &rest[advance_past_line(rest).min(rest.len())..];
+            rest = &rest[header_end..];
+            rest = rest.strip_prefix("\r\n").or_else(|| rest.strip_prefix(['\r', '\n'])).unwrap_or(rest);
         }
 
         // Parse the data with Node-RED's character state machine.
-        let (rows, unterminated) = self.parse_csv_rows(rest);
+        let (rows, unterminated) = if rest.is_empty() && !csv_string.is_empty() {
+            Default::default() // The header and the skipped lines are all the text.
+        } else {
+            self.parse_csv_rows(rest)
+        };
         if unterminated {
             log::warn!("[csv:{}] CSV data has an unterminated quoted field", self.name());
         }
@@ -651,6 +647,9 @@ impl CsvNode {
     /// field is one literal quote, the separator only splits outside quotes, and line breaks inside
     /// quotes are part of the value - which is why a multi-line field keeps its `\r\n`.
     ///
+    /// CRLF is one line break, and a final line break starts no row. Upstream reads an empty row in
+    /// both cases, which `include_empty_strings` shows (node-red#4573).
+    ///
     /// Returns the rows and whether a quoted field was left open (upstream warns about that and
     /// still emits what it parsed).
     fn parse_csv_rows(&self, text: &str) -> (Vec<Vec<Variant>>, bool) {
@@ -663,7 +662,9 @@ impl CsvNode {
         let mut prev: Option<char> = None;
 
         for c in text.chars() {
-            if c == quo {
+            if !in_quotes && c == '\n' && prev == Some('\r') {
+                // The second half of a CRLF.
+            } else if c == quo {
                 in_quotes = !in_quotes;
                 // `""` inside a quoted field is one literal quote: the second quote closes and
                 // reopens, and upstream appends the quote when it lands back inside.
@@ -686,9 +687,11 @@ impl CsvNode {
             prev = Some(c);
         }
 
-        // The last field/row is not terminated by a separator or a line break.
-        fields.push(if prev == Some(sep) { Variant::Null } else { self.parse_field_value(&current) });
-        rows.push(fields);
+        // The last row, when no line break ends it.
+        if in_quotes || !matches!(prev, Some('\n' | '\r')) {
+            fields.push(if prev == Some(sep) { Variant::Null } else { self.parse_field_value(&current) });
+            rows.push(fields);
+        }
         (rows, in_quotes)
     }
 
