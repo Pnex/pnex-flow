@@ -12,7 +12,7 @@ Each bug of the runtime or of a core Node has one of these states:
 - **by design**: the Node-RED team says that the behaviour is correct, and PNeX Flow does the same.
 - **to check**: nobody examined it in PNeX Flow.
 
-The tests are `tests/nodes/test_upstream_issues.py` and `tests/editor_api/test_upstream_issues.py`. The name of each test has the number of the issue.
+The tests are `tests/nodes/test_upstream_issues.py` and `tests/editor_api/test_upstream_issues.py`. The tests of `websocket-client`, `mqtt-broker`, `inject`, the Projects and the Context are with the other tests of these parts.
 
 ## 2. Fixed
 
@@ -22,27 +22,33 @@ PNeX Flow is different from Node-RED 5.0.12 on these points, until Upstream corr
 |---|---|---|---|
 | #3933, PR #6020 | `join` | With a timeout, no count and `accumulate`, the Node sends one Msg and then stops | Without a count, the next Msg starts a new group |
 | #3983, PR #6236 | `split` | A `complete` Node fires before the end of a text stream is sent. Text and Buffer inputs release each other | The input is done when its last part is sent. Text and Buffer inputs have separate lists |
+| #4106 | Global Context | A property that a Flow deletes from a value of `functionGlobalContext` comes back | After a write of the value, the initial value is not read again |
 | #4532 | JSONata | The word `msg` in a text changes the root of the expression, and `payload` gives nothing | The legacy root applies only when the expression reads the name `msg` |
 | #4573, PR #6016 | `csv` | With `include_empty_strings`, CRLF and the final line break give empty rows | CRLF is one line break. A final line break starts no row |
 | #5101, PR #5876 | `join` | Each new value for the same key keeps its Msg in memory until the group is complete | The Msg that a new value replaces is done at once |
 | #5324 | `delay` | A `flush` Msg that has `_event` (from a link Node) also goes out as data | `_msgid` and `_event` do not make a Msg data |
 | #5356, #3693, PR #5780 | `http in` | `httpAdminCors` answers the preflight of a Node route in place of `httpNodeCors` | `httpNodeCors` answers when a Node route takes the requested method |
 | #6007, PR #6133 | `split` | A Buffer that ends with the delimiter gives one part less than `parts.count`, and `join` waits forever | The empty last part goes out, as for a text |
+| #5250, PR #5872 | `websocket-client` | The Node does not use the proxy of the environment | The Node connects through the `CONNECT` tunnel of `http request` |
+| #6014 | Projects | With `merge.conflictStyle = diff3` in git, the resolved file keeps the base section of the conflict | The pull of a Project always uses the `merge` style. A merge from the command line can still give a base section |
 | #6142, PR #6148 | Credentials | A Node with blank Credentials gets an empty entry in `flows_cred.json` | No entry |
+| #6241, PR #6245 | Projects | A commit text that starts with `-` is refused | The text goes to git in one `--message=` argument |
 | PR #6052 | `exec` | In spawn mode, a program that does not exist gives no error to the `catch` Node | The error goes to the `catch` Node. The third output still gives the return code |
 | PR #6054 | `batch` | In concat mode, the "too many" error goes to the wrong Msg. In PNeX Flow, the Msg was random | The error goes to the Msg that caused it |
 | PR #6239 | `batch` | A topic that is in the list two times drops the next group | A repeated topic repeats the output and uses one group |
 
-Two bugs of PNeX Flow only came out of these tests:
+These bugs of PNeX Flow only came out of this work:
 
 - `delay`: a `flush` Msg with a `_msgid` also went out as data. Upstream does not do that.
+- `inject` (from #188): the schedule kept the UTC offset of the deploy. After a change to or from summer time, it was one hour wrong until the next deploy.
+- `inject`: a crontab with a day of the month and a day of the week needed the two to match. Upstream needs one of them.
+- `mqtt-broker` (from PR #6056): the MQTT v5 properties that the Editor saves as text were refused or lost for the will message. The birth and close messages never had their properties.
 - `csv`: with CRLF, the "skip lines" option counted each line two times. Upstream counts LF only.
 
 ## 3. Open
 
 | Number | Node or part | Bug | Next step |
 |---|---|---|---|
-| #5250, PR #5872 | `websocket-client` | The Node does not use the proxy of the environment, and does not say so | Connect through the `CONNECT` tunnel of `http request` |
 | #2379, PR #2382 | `mqtt-broker` | With a `mqtts://` URL and TLS not enabled in the Node, the certificate of the broker is not verified | The user decides: the correction stops the flows that use a self-signed certificate |
 | #4678, PR #6200 | `debug` | An object with more than 1000 keys goes to the Editor without truncation | Wait for Upstream: the Editor of 5.0.12 cannot show a truncated object |
 
@@ -58,6 +64,12 @@ Two bugs of PNeX Flow only came out of these tests:
 | #4255 | `html`, accents | Test `test_4255_html_accents`. Upstream corrected it in 5.0.12 |
 | #2528 | `trigger`, repeat time from an environment variable | Test `test_2528_trigger_env_loop`. The bug is in the edit dialog |
 | PR #6049, PR #6233 | `delay`, `flush` with a number by topic | Test `test_flush_count_from_js` |
+| #4018, PR #6202, PR #5869 | `tcp request`, payload that is a number or `null` | Test `test_4018_tcp_request_null_and_number` |
+| #2700 | JSONata, `payload[..][]` | Test `test_2700_jsonata_keeps_the_array` |
+| PR #6051 | `change`, invalid "from" value | Test `test_6051_change_invalid_from` |
+| #5453, PR #5460 | `file`, error of a write in append mode | Rust test `the_errors_reach_the_catch_node` |
+| PR #6053 | `websocket in`, `null` in whole-message mode | Code: a value that is not an object becomes the payload |
+| #3250, PR #6232 | File Context, a value that is too large | Not applicable: the limit is the length of a JavaScript string |
 | PR #6055 | `trigger`, date of the second output | Test `test_6055_trigger_date` |
 | PR #6060 | `change`, boolean in the Context | Test `test_6060_change_ctx_bool` |
 | PR #6242 | `file in`, multibyte character between two reads | Test `test_6242_file_lines_multibyte` |
@@ -86,26 +98,19 @@ Two bugs of PNeX Flow only came out of these tests:
 
 | Number | Node or part |
 |---|---|
-| #4018, PR #6202, PR #5869 | `tcp request`: a payload that is a number or `null` |
-| #5453, PR #5460 | `file`: error of a write in append mode |
-| PR #6051 | `change`: an invalid regular expression gives two errors |
-| PR #6053 | `websocket in`: `null` in whole-message mode |
-| PR #6056 | `mqtt-broker`: `userProperties` of the last will |
-| PR #6243 | Node modules that are disabled and then removed |
-| PR #6245, #6014, #6036, #5938, #2347 | Projects: commit text that starts with `-`, conflict markers, history, remote branches, Credentials file |
+| PR #6243, #4303 | Node modules that are disabled and then removed |
+| #6036, #5938 | Projects: the history and the remote branches are not always up to date. Examine the App |
+| #2347 | Projects: the settings dialog replaces the name of the Credentials file. Examine the App |
+| #6139 | A Config node property of a Subflow does not take its default value. Examine the App |
 | #4509 | `mqtt-broker`: time to see that the network is off |
-| #4106 | Global Context: a deleted property of an initial value |
-| #3490 | `function`: unknown Context store, the warning does not name the Node |
-| #3250, PR #6232 | File Context: a value that is too large |
-| #2912 | `join`: reduce mode counts repeated parts |
-| #2700 | JSONata: `payload[..][]` changes the array for the next Node |
-| #3102, #4968 | `http request`: redirect after a `POST`, request refused since 4.0 |
-| #4150, #3957 | `http request`: errors to the `catch` Node, payload with `msg.method` |
+| #3490 | `function`: the warning for an unknown Context store does not name the Node |
+| #2912 | `join`: reduce mode counts repeated parts. The Node-RED team did not decide the correct behaviour |
+| #3102, #4968 | `http request`: requests that fail since 2.0 and 4.0. The servers of the reports are necessary |
+| #4150 | `http request`: errors to the `catch` Node |
+| #3957 | `http request`: payload option with `msg.method`. The bug is in the edit dialog. Examine the App |
 | #676 | `http in`: invalid JSON body |
-| #188 | `inject`: change to and from summer time |
 | #5217 | `udp in` with text output and `mqtt out` |
 | #3062 | `udp in`: multicast stops after four minutes |
-| #6139 | Subflow: a Config node property does not take its default value. Examine the App |
 
 ## 7. Not examined
 

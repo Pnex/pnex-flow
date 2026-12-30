@@ -162,3 +162,29 @@ async def test_2528_trigger_env_loop():
     t = {"id": "1", "type": "trigger", "op1": "1", "op1type": "str", "op2": "", "op2type": "nul", "duration": "${T_EVERY}", "extend": False, "units": "ms", "reset": "", "bytopic": "all", "outputs": 1, "wires": [["2"]]}
     f = flow(t); f[0]["env"] = [{"name": "T_EVERY", "value": "-100", "type": "num"}]
     assert len(await sample(f, [{"nid": "1", "msg": {"payload": 1}}], 0.6)) >= 3
+
+@A
+async def test_6051_change_invalid_from():
+    n = {"id": "1", "type": "change", "rules": [{"t": "change", "p": "payload", "pt": "msg", "from": "missing", "fromt": "msg", "to": "X", "tot": "str"}], "wires": [["2"]]}
+    c = {"id": "3", "type": "catch", "scope": None, "wires": [["2"]]}
+    r = await sample(flow(n, c), [{"nid": "1", "msg": {"payload": "is undefined here"}}], 0.6)
+    assert len(r) == 1 and r[0]["error"] and P(r) == ["is undefined here"]
+
+@A
+async def test_2700_jsonata_keeps_the_array():
+    n = {"id": "1", "type": "change", "rules": [{"t": "set", "p": "payload", "pt": "msg", "to": "payload[true][]", "tot": "jsonata"}], "wires": [["3"]]}
+    m = {"id": "3", "type": "change", "rules": [{"t": "set", "p": "output", "pt": "msg", "to": "(payload)[]", "tot": "jsonata"}], "wires": [["2"]]}
+    r = await sample(flow(n, m), [{"nid": "1", "msg": {"payload": ["one"]}}], 0.6)
+    assert (r[0]["payload"], r[0]["output"]) == (["one"], ["one"])
+
+@A
+async def test_4018_tcp_request_null_and_number():
+    async def echo(reader, writer):
+        while data := await reader.read(100):
+            writer.write(data)
+    server = await asyncio.start_server(echo, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    n = {"id": "1", "type": "tcp request", "server": "127.0.0.1", "port": str(port), "out": "time", "splitc": "100", "ret": "string", "wires": [["2"]]}
+    r = await secs([n], [{"payload": None}, {"payload": 12}, {"payload": "end"}], 1)
+    server.close()
+    assert "".join(P(r)).endswith("12end")
