@@ -468,6 +468,8 @@ impl ExecNode {
                 // Node-RED still reports the failed spawn on the return-code output: uv's
                 // ENOENT is what `child.pid === undefined` turns into there.
                 log::error!("Failed to spawn '{program}': {err}");
+                // Upstream loses this error: its handler checks an entry that it just removed (node-red#6052).
+                self.report_error(format!("Error: spawn {program}: {err}"), msg.clone(), cancel.clone()).await;
                 let rc = self.rc_payload(Some(-2), None);
                 self.send_output(&node, &msg, 2, rc, None, &cancel).await;
                 return Ok(());
