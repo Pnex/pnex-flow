@@ -29,6 +29,8 @@ use crate::*;
 #[derive(Debug)]
 struct Parsed {
     ast: AstNode,
+    /// The expression reads the legacy `msg.` root.
+    legacy_msg: bool,
     /// The only properties of the root that the expression can read. `None`: it can read all of them.
     root_names: Option<HashSet<String>>,
 }
@@ -67,17 +69,22 @@ fn parse_expression(source: &str) -> crate::Result<Arc<Parsed>> {
     result
 }
 
-fn uses_legacy_msg(source: &str) -> bool {
+/// The Upstream test, and the parsed expression must read the name `msg`: the word can also be in a
+/// text or be a variable (node-red#4532).
+fn uses_legacy_msg(ast: &AstNode, source: &str) -> bool {
     LEGACY_MSG_RE
         .get_or_init(|| Regex::new(r#"(^|[^a-zA-Z0-9_'".])msg([^a-zA-Z0-9_'"]|$)"#).expect("valid regex"))
         .is_match(source)
+        // The debug form escapes the quotes of a text, so only a `Name` node gives this.
+        && format!("{ast:?}").contains(r#"Name("msg")"#)
 }
 
 impl Parsed {
     fn new(ast: AstNode, source: &str) -> Self {
         let mut names = HashSet::new();
-        let known = !uses_legacy_msg(source) && collect_names(&ast, &mut names);
-        Self { ast, root_names: known.then_some(names) }
+        let legacy_msg = uses_legacy_msg(&ast, source);
+        let known = !legacy_msg && collect_names(&ast, &mut names);
+        Self { ast, legacy_msg, root_names: known.then_some(names) }
     }
 }
 
@@ -172,11 +179,8 @@ impl JsonataExpression {
             (Some(value), _) => variant_to_jvalue(value)?,
             (None, _) => JValue::object(Default::default()),
         };
-        let data = if uses_legacy_msg(&self.source) {
-            JValue::object([("msg".to_owned(), root)].into_iter().collect())
-        } else {
-            root
-        };
+        let data =
+            if parsed.legacy_msg { JValue::object([("msg".to_owned(), root)].into_iter().collect()) } else { root };
         let mut evaluator = host.build_evaluator()?;
         let result = evaluator.evaluate(&parsed.ast, &data).map_err(jsonata_error)?;
         jvalue_to_variant(&result)
@@ -408,6 +412,17 @@ mod tests {
         let msg = msg_with_payload(json!("hi"));
         let host = JsonataHost::default();
         assert_eq!(expr.evaluate(Some(&msg), &host).unwrap(), Some(Variant::from("hi")));
+    }
+
+    /// node-red#4532: the word `msg` in a text or as a variable is not the legacy root.
+    #[test]
+    fn msg_in_a_text_is_not_the_legacy_root() {
+        let msg = msg_with_payload(json!("hi"));
+        for source in ["payload & ' msg '", "payload & \" Name(\\\"msg\\\")\"", "($msg := payload; $msg & ' msg ')"] {
+            let expr = JsonataExpression::compile(source).unwrap();
+            let result = expr.evaluate(Some(&msg), &JsonataHost::default()).unwrap().unwrap();
+            assert!(result.as_str().is_some_and(|text| text.starts_with("hi")), "{source}: {result:?}");
+        }
     }
 
     /// An expression that reads some names only gets the same result from the reduced root.
