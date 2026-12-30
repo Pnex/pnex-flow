@@ -29,7 +29,7 @@ tokio-util.workspace = true
 thiserror.workspace = true
 nom.workspace = true
 regex.workspace = true
-tokio-cron-scheduler.workspace = true
+croner.workspace = true
 chrono.workspace = true
 semver.workspace = true
 rquickjs = { optional = true, workspace = true }

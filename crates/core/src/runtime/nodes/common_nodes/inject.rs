@@ -3,7 +3,6 @@ use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::Value;
-use tokio_cron_scheduler::{Job, JobScheduler};
 
 use crate::PnexFlowError;
 use crate::runtime::eval;
@@ -49,6 +48,11 @@ struct InjectNode {
     config: InjectNodeConfig,
 }
 
+/// A crontab with seconds. As in upstream, a day matches the day of the month or the day of the week.
+fn parse_crontab(crontab: &str) -> Result<croner::Cron, croner::errors::CronError> {
+    croner::parser::CronParser::builder().seconds(croner::parser::Seconds::Required).build().parse(crontab)
+}
+
 impl InjectNode {
     fn build(
         _flow: &Flow,
@@ -81,62 +85,22 @@ impl InjectNode {
         Ok(())
     }
 
-    async fn cron_task(self: Arc<Self>, stop_token: CancellationToken) -> crate::Result<()> {
-        let mut sched = JobScheduler::new().await.unwrap_or_else(|e| {
-            log::error!("Failed to create JobScheduler: {e}");
-            panic!("Failed to create JobScheduler")
-        });
-
-        if self.config.crontab.is_empty() {
-            log::error!("Cron expression is missing");
-            return Err(PnexFlowError::BadFlowsJson("Cron expression is missing".to_owned()).into());
-        }
-
-        log::debug!("cron_expr='{}'", self.config.crontab);
-
-        let cron_job_stop_token = stop_token.clone();
-        let self1 = Arc::clone(&self);
-
-        // Upstream runs the schedule in the time zone of the host.
-        // shortcut: the scheduler reads the UTC offset once, so a change to or from summer time moves the
-        // schedule by one hour until the next deploy. Schedule here when a flow must follow it.
-        let cron_job_result = Job::new_async_tz(self.config.crontab.as_str(), chrono::Local, move |_, _| {
-            let self2 = Arc::clone(&self1);
-            let job_stop_token = cron_job_stop_token.clone();
-            Box::pin(async move {
-                if let Err(e) = self2.trigger(job_stop_token).await {
-                    log::error!("Failed to inject: {e}");
-                }
-            })
-        });
-
-        match cron_job_result {
-            Ok(checked_job) => {
-                sched.add(checked_job).await.unwrap_or_else(|e| {
-                    log::error!("Failed to add job: {e}");
-                    panic!("Failed to add job")
-                });
-
-                sched.start().await.unwrap_or_else(|e| {
-                    log::error!("Failed to start scheduler: {e}");
-                    panic!("Failed to start scheduler")
-                });
-
-                stop_token.cancelled().await;
-
-                sched.shutdown().await.unwrap_or_else(|e| {
-                    log::error!("Failed to shutdown scheduler: {e}");
-                    panic!("Failed to shutdown scheduler")
-                });
+    /// Upstream runs the schedule in the time zone of the host.
+    async fn cron_task(&self, stop_token: CancellationToken) -> crate::Result<()> {
+        let cron = parse_crontab(&self.config.crontab)
+            .map_err(|e| PnexFlowError::invalid_operation(&format!("Invalid cron '{}': {e}", self.config.crontab)))?;
+        loop {
+            let next = cron.find_next_occurrence(&chrono::Local::now(), false)?;
+            // In steps: the clock of the host can change during the wait.
+            while let Ok(left) = (next - chrono::Local::now()).to_std()
+                && !left.is_zero()
+            {
+                crate::utils::async_util::delay(left.min(Duration::from_secs(30)), stop_token.clone()).await?;
             }
-            Err(e) => {
-                log::error!("Failed to parse cron: '{}' [node.name='{}']: {}", self.config.crontab, self.name(), e);
-                return Err(e.into());
+            if let Err(e) = self.trigger(stop_token.clone()).await {
+                log::error!("Failed to inject: {e}");
             }
         }
-
-        log::info!("The CRON task has been stopped.");
-        Ok(())
     }
 
     async fn repeat_task(&self, repeat_interval: f64, stop_token: CancellationToken) -> crate::Result<()> {
@@ -364,23 +328,59 @@ mod tests {
     use serde_json::json;
     use std::time::Duration;
 
-    /// The test runs itself again in a zone five hours away from UTC: `TZ` is read once per process.
-    /// Windows does not read `TZ`, and a program in QEMU cannot start itself.
+    /// Whether this process is in the zone `tz`. If not, run the test again in a process that is:
+    /// `TZ` is read once per process.
+    fn in_zone(tz: &str, test: &str) -> bool {
+        if std::env::var("TZ").as_deref() == Ok(tz) {
+            return true;
+        }
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg(format!("inject::tests::{test}"))
+            .env("TZ", tz)
+            .output()
+            .unwrap();
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(output.status.success() && stdout.contains("1 passed"), "{stdout}");
+        false
+    }
+
+    /// node-red#188. Windows does not read `TZ`, and a program in QEMU cannot start itself.
+    #[cfg_attr(
+        not(all(unix, any(target_arch = "x86_64", target_vendor = "apple"))),
+        ignore = "needs TZ and a native process"
+    )]
+    #[test]
+    fn a_crontab_follows_summer_time() {
+        use chrono::TimeZone;
+        if !in_zone("CET-1CEST,M3.5.0,M10.5.0/3", "a_crontab_follows_summer_time") {
+            return;
+        }
+        let cron = parse_crontab("0 0 8 * * *").unwrap();
+        for (month, day, utc_hour) in [(3, 27, 7), (3, 28, 6), (10, 23, 6), (10, 24, 7)] {
+            let now = chrono::Local.with_ymd_and_hms(2026, month, day, 12, 0, 0).unwrap();
+            let next = cron.find_next_occurrence(&now, false).unwrap();
+            assert_eq!((next.hour(), next.to_utc().hour()), (8, utc_hour), "after {now}");
+        }
+    }
+
+    /// Friday the 13th needs two fields that match: a crontab takes each Friday and each 13th.
+    #[test]
+    fn a_crontab_takes_the_day_of_the_month_or_of_the_week() {
+        use chrono::{Datelike, TimeZone};
+        let cron = parse_crontab("0 0 0 13 * 5").unwrap();
+        let start = chrono::Utc.with_ymd_and_hms(2026, 10, 10, 0, 0, 0).unwrap();
+        let days: Vec<_> = cron.iter_after(start).take(3).map(|d| d.day()).collect();
+        assert_eq!(days, [13, 16, 23]);
+    }
+
+    /// Five hours away from UTC.
     #[cfg_attr(
         not(all(unix, any(target_arch = "x86_64", target_vendor = "apple"))),
         ignore = "needs TZ and a native process"
     )]
     #[tokio::test]
     async fn a_crontab_is_in_local_time() {
-        const TZ: &str = "XYZ-5";
-        if std::env::var("TZ").as_deref() != Ok(TZ) {
-            let output = std::process::Command::new(std::env::current_exe().unwrap())
-                .arg("inject::tests::a_crontab_is_in_local_time")
-                .env("TZ", TZ)
-                .output()
-                .unwrap();
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            assert!(output.status.success() && stdout.contains("1 passed"), "{stdout}");
+        if !in_zone("XYZ-5", "a_crontab_is_in_local_time") {
             return;
         }
         let hour = chrono::Local::now().hour();
