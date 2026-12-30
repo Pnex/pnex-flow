@@ -188,3 +188,25 @@ async def test_4018_tcp_request_null_and_number():
     r = await secs([n], [{"payload": None}, {"payload": 12}, {"payload": "end"}], 1)
     server.close()
     assert "".join(P(r)).endswith("12end")
+
+@A
+async def test_5217_udp_text_to_mqtt():
+    import random, socket
+    from tests.resources.mqtt_broker import mqtt_broker
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("127.0.0.1", 0)); udp = s.getsockname()[1]
+    async with mqtt_broker(port=0) as (host, port):
+        f = flow({"id": "1", "type": "udp in", "iface": "", "port": str(udp), "ipv": "udp4", "multicast": "false", "group": "", "datatype": "utf8", "wires": [["3"]]},
+                 {"id": "3", "type": "mqtt out", "topic": "t/udp", "qos": "0", "broker": "9", "wires": []},
+                 {"id": "4", "type": "mqtt in", "topic": "t/udp", "qos": "0", "datatype": "buffer", "broker": "9", "wires": [["2"]]})
+        f.append({"id": "9", "type": "mqtt-broker", "broker": host, "port": str(port)})
+        async def send():
+            await asyncio.sleep(0.8)
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                for _ in range(300):
+                    s.sendto(random.randbytes(random.randint(1, 1400)), ("127.0.0.1", udp)); await asyncio.sleep(0.001)
+                s.sendto(b"end", ("127.0.0.1", udp))
+        task = asyncio.create_task(send())
+        r = await sample(f, [], 2.5)
+        await task
+    assert len(r) == 301 and P(r)[-1]["data"] == list(b"end")

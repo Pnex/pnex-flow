@@ -10,7 +10,7 @@ Each bug of the runtime or of a core Node has one of these states:
 - **open**: the bug occurs in PNeX Flow. It is not corrected.
 - **not present**: a test or the code shows that PNeX Flow does not have the bug.
 - **by design**: the Node-RED team says that the behaviour is correct, and PNeX Flow does the same.
-- **to check**: nobody examined it in PNeX Flow.
+- **not possible to check**: the test needs a server or a device that we do not have.
 
 The tests are `tests/nodes/test_upstream_issues.py` and `tests/editor_api/test_upstream_issues.py`. The tests of `websocket-client`, `mqtt-broker`, `inject`, the Projects and the Context are with the other tests of these parts.
 
@@ -21,6 +21,7 @@ PNeX Flow is different from Node-RED 5.0.12 on these points, until Upstream corr
 | Number | Node or part | Bug | Correction |
 |---|---|---|---|
 | #3933, PR #6020 | `join` | With a timeout, no count and `accumulate`, the Node sends one Msg and then stops | Without a count, the next Msg starts a new group |
+| #3490 | Context | The warning for an unknown Context store does not tell where it comes from | The warning has the scope: the id of the Node and of the Flow |
 | #3983, PR #6236 | `split` | A `complete` Node fires before the end of a text stream is sent. Text and Buffer inputs release each other | The input is done when its last part is sent. Text and Buffer inputs have separate lists |
 | #4106 | Global Context | A property that a Flow deletes from a value of `functionGlobalContext` comes back | After a write of the value, the initial value is not read again |
 | #4532 | JSONata | The word `msg` in a text changes the root of the expression, and `payload` gives nothing | The legacy root applies only when the expression reads the name `msg` |
@@ -43,12 +44,14 @@ These bugs of PNeX Flow only came out of this work:
 - `inject` (from #188): the schedule kept the UTC offset of the deploy. After a change to or from summer time, it was one hour wrong until the next deploy.
 - `inject`: a crontab with a day of the month and a day of the week needed the two to match. Upstream needs one of them.
 - `mqtt-broker` (from PR #6056): the MQTT v5 properties that the Editor saves as text were refused or lost for the will message. The birth and close messages never had their properties.
+- `mqtt-broker` (from #4509): with MQTT v5, a keepalive of 0 to 4 seconds stopped the runtime task of the connection. Now 0 is a keepalive of 18 hours, and 1 to 4 is an error.
 - `csv`: with CRLF, the "skip lines" option counted each line two times. Upstream counts LF only.
 
 ## 3. Open
 
 | Number | Node or part | Bug | Next step |
 |---|---|---|---|
+| #4150 | `http request` | "Only send non-2xx responses to Catch node" sends an answer such as HTTP 404 to the output, not to the `catch` Node | The Node-RED team agrees, but keeps the change for a major version. The correction stops the flows that read `msg.statusCode`. The user decides |
 | #4678, PR #6200 | `debug` | An object with more than 1000 keys goes to the Editor without truncation | Wait for Upstream: the Editor of 5.0.12 cannot show a truncated object |
 
 ## 4. Not present
@@ -69,6 +72,12 @@ These bugs of PNeX Flow only came out of this work:
 | #5453, PR #5460 | `file`, error of a write in append mode | Rust test `the_errors_reach_the_catch_node` |
 | PR #6053 | `websocket in`, `null` in whole-message mode | Code: a value that is not an object becomes the payload |
 | #3250, PR #6232 | File Context, a value that is too large | Not applicable: the limit is the length of a JavaScript string |
+| #4509 | `mqtt-broker`, network that is off | Rust test `a_silent_broker_is_disconnected_after_the_keepalive`: two times the keepalive |
+| #5217 | `udp in` with text output and `mqtt out` | Test `test_5217_udp_text_to_mqtt`: 300 packets of random bytes. The report says two hours or more |
+| #4303, PR #6243 | Disabled module that is removed | A live server does not list it |
+| #6036, #5938, #2347 | Projects, lists and settings dialog | The bug is in the Node-RED Editor (D35). The App has no Projects |
+| #6139 | Subflow, default value of a Config node property | The bug is in the Node-RED Editor (D35). The App does not offer this type |
+| #3957 | `http request`, payload option with `msg.method` | The bug is in the Node-RED Editor (D35). The App does not hide options for `msg.method` |
 | PR #6055 | `trigger`, date of the second output | Test `test_6055_trigger_date` |
 | PR #6060 | `change`, boolean in the Context | Test `test_6060_change_ctx_bool` |
 | PR #6242 | `file in`, multibyte character between two reads | Test `test_6242_file_lines_multibyte` |
@@ -91,26 +100,17 @@ These bugs of PNeX Flow only came out of this work:
 | #3554 | The file Context keeps JSON values only |
 | #1290 | `websocket out`: a Msg with `_session` goes to that client only |
 | #5011 | `complete` does not fire for a Node that starts a flow |
+| #676 | `http in`: an invalid JSON body gives a warning and HTTP 500, not an error for the `catch` Node |
+| #2912 | `join`: reduce mode counts repeated parts. The Node-RED team did not decide the correct behaviour |
 | #2864 | `mqtt out` keeps no queue while the broker is disconnected |
 | #2379, PR #2382 | `mqtt-broker`: with a `mqtts://` URL and TLS not enabled in the Node, the certificate of the broker is not verified. The user decided on 2026-12-30 to keep this behaviour, as in Upstream |
 
-## 6. To check
+## 6. Not possible to check
 
-| Number | Node or part |
-|---|---|
-| PR #6243, #4303 | Node modules that are disabled and then removed |
-| #6036, #5938 | Projects: the history and the remote branches are not always up to date. Examine the App |
-| #2347 | Projects: the settings dialog replaces the name of the Credentials file. Examine the App |
-| #6139 | A Config node property of a Subflow does not take its default value. Examine the App |
-| #4509 | `mqtt-broker`: time to see that the network is off |
-| #3490 | `function`: the warning for an unknown Context store does not name the Node |
-| #2912 | `join`: reduce mode counts repeated parts. The Node-RED team did not decide the correct behaviour |
-| #3102, #4968 | `http request`: requests that fail since 2.0 and 4.0. The servers of the reports are necessary |
-| #4150 | `http request`: errors to the `catch` Node |
-| #3957 | `http request`: payload option with `msg.method`. The bug is in the edit dialog. Examine the App |
-| #676 | `http in`: invalid JSON body |
-| #5217 | `udp in` with text output and `mqtt out` |
-| #3062 | `udp in`: multicast stops after four minutes |
+| Number | Node or part | Necessary |
+|---|---|---|
+| #3102, #4968 | `http request`: requests that fail since 2.0 and 4.0 | The servers of the reports |
+| #3062 | `udp in`: multicast stops after four minutes | A network switch with IGMP snooping |
 
 ## 7. Not examined
 
