@@ -92,7 +92,7 @@ stateDiagram-v2
 | System | Bundle | It needs |
 |---|---|---|
 | Windows 10 and 11, x86_64 | `PNeX Flow_<version>_x64-setup.exe`, for one user | WebView2. The installer gets it when it is missing |
-| macOS 11 or later, arm64 and x86_64 | `PNeX Flow_<version>_<arch>.dmg` | nothing |
+| macOS 11 or later, arm64 and x86_64 | `PNeX Flow_<version>_<arch>.dmg`, not in the releases: build it on a Mac (§3.3) | nothing |
 | Ubuntu 24.04, Debian 13 or later, x86_64 | `pnex-flow-ui_<version>_amd64.deb` | the packages that `apt` installs |
 | Linux with glibc 2.39 or later, x86_64 | `pnex-flow-ui_<version>_x86_64.AppImage` | `webkit2gtk-4.1`, GTK 3 and `fusermount3` of the system |
 
@@ -155,7 +155,7 @@ volumes:
 
 `.github/workflows/packages.yml` builds the Bundles and the Image on a runner of each system and processor. It starts each one, stops it, and checks that no Runtime process stays (`scripts/smoke-desktop.py`, `scripts/smoke-docker.sh`).
 
-The macOS arm64 Bundle is the exception. GitHub often has no free arm64 machine, so an Intel machine builds it. The workflow checks its architecture and its signature, but does not start it.
+The workflow does not build the macOS Bundles. GitHub often gives no macOS machine, and the publication waits for all the Bundles. The steps for macOS stay in the workflow: to use them again, add the two macOS lines to its matrix.
 
 | Event | Result |
 |---|---|
@@ -201,7 +201,7 @@ Without a secret, the Bundle has no signature of a publisher, and the run says i
 
 ## 7. Remaining work
 
-- Start the macOS arm64 Bundle on an Apple Silicon computer before a stable release.
+- Build the macOS Bundles in CI again when GitHub gives macOS machines. Then start the arm64 Bundle on an Apple Silicon computer.
 - Choice of the user: certificates for the signatures of Windows and macOS.
 - Choice of the user: a Desktop application for Linux on arm64.
 - Two copies of the Desktop application: the second one shows an error. It does not show the window of the first one.

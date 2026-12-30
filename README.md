@@ -79,7 +79,7 @@ PNeX Flow is a hard fork of [EdgeLinkd](https://github.com/oldrev/edgelinkd) by 
 
 ## Quick start
 
-**Desktop application**, for Windows, macOS and Linux: install the package from the [releases](https://github.com/Pnex/pnex-flow/releases), then open PNeX Flow. It has its own window and starts the flows. [`packaging.md`](docs/architecture/packaging.md) gives the requirements of each system.
+**Desktop application**, for Windows and Linux: install the package from the [releases](https://github.com/Pnex/pnex-flow/releases), then open PNeX Flow. It has its own window and starts the flows. [`packaging.md`](docs/architecture/packaging.md) gives the requirements of each system.
 
 **Docker**, for `amd64` and `arm64`:
 

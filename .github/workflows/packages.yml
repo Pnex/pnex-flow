@@ -27,9 +27,9 @@ jobs:
       matrix:
         include:
           - { name: windows-x86_64, os: windows-latest, packages: nsis }
-          # GitHub often has no free arm64 machine: an Intel machine builds this package, but cannot start it.
-          - { name: macos-arm64, os: macos-15-intel, packages: dmg, target: aarch64-apple-darwin }
-          - { name: macos-x86_64, os: macos-15-intel, packages: dmg }
+          # No macOS: GitHub often gives no machine, and `publish` waits for all the packages. To build it again, add:
+          # - { name: macos-arm64, os: macos-15-intel, packages: dmg, target: aarch64-apple-darwin }
+          # - { name: macos-x86_64, os: macos-15-intel, packages: dmg }
           # `dx` needs glibc 2.39, so the packages do too.
           - { name: linux-x86_64, os: ubuntu-24.04, packages: deb appimage }
     defaults:
