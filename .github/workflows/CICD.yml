@@ -532,7 +532,7 @@ jobs:
             ${{ runner.os }}-cargo-
 
       - name: Download the App
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: app-dist
           path: ui/dist
@@ -607,7 +607,7 @@ jobs:
           npm run build
 
       - name: Download the App
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: app-dist
           path: ui/dist
@@ -630,7 +630,7 @@ jobs:
         run: uv run python ./scripts/dist-pack.py --branch tag --version "${{ github.ref_name }}" --mode release --target x86_64-pc-windows-msvc
 
       - name: Download Node-RED spec coverage JSON
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: node-red-spec-report
           path: spec-report
@@ -698,7 +698,7 @@ jobs:
         run: cargo install cross --git https://github.com/cross-rs/cross --locked
 
       - name: Download the App
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: app-dist
           path: ui/dist
