@@ -1,20 +1,21 @@
 use futures_util::{SinkExt, StreamExt};
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 use tokio::sync::broadcast::error::RecvError;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
-use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, client_async_tls, tungstenite::Message};
 use tokio_util::sync::CancellationToken;
 
 use serde::Deserialize;
 
+use super::http_request::client::{Io, Proxy, open};
+use super::proxy_helper::{ProxyOptions, ProxyUrlInput, get_proxy_for_url};
 use crate::runtime::engine::Engine;
 use crate::runtime::nodes::*;
 use pnex_flow_macro::*;
 
-type ClientWebSocketStream = WebSocketStream<MaybeTlsStream<TcpStream>>;
+type ClientWebSocketStream = WebSocketStream<MaybeTlsStream<Box<dyn Io>>>;
 
 #[derive(Debug)]
 #[global_node("websocket-client", red_name = "websocket")]
@@ -22,6 +23,7 @@ struct WebSocketClientNode {
     base: BaseGlobalNodeState,
     task: Mutex<Option<(CancellationToken, tokio::task::JoinHandle<()>)>>,
     config: WebSocketClientConfig,
+    proxy_options: ProxyOptions,
     endpoint: Arc<super::websocket_session::WebSocketEndpoint>,
 }
 
@@ -76,7 +78,7 @@ impl WebSocketClientNode {
     fn build(
         engine: &Engine,
         config: &RedGlobalNodeConfig,
-        _options: Option<&config::Config>,
+        options: Option<&config::Config>,
     ) -> crate::Result<Box<dyn GlobalNodeBehavior>> {
         super::websocket_session::validate_options(&config.rest, false)?;
         let ws_config = WebSocketClientConfig::deserialize(&config.rest)?;
@@ -90,7 +92,13 @@ impl WebSocketClientNode {
             disabled: config.disabled,
             context: engine.get_context_manager().new_context(None, config.id.to_string()),
         };
-        Ok(Box::new(Self { base: state, config: ws_config, endpoint, task: Mutex::new(None) }))
+        Ok(Box::new(Self {
+            base: state,
+            config: ws_config,
+            proxy_options: super::http_request::read_proxy_options(options),
+            endpoint,
+            task: Mutex::new(None),
+        }))
     }
 
     fn get_full_url(&self) -> String {
@@ -114,8 +122,20 @@ impl WebSocketClientNode {
                 request.headers_mut().insert("Sec-WebSocket-Protocol", protocols.parse()?);
             }
         }
-        let (stream, _) =
-            tokio::time::timeout(Duration::from_secs(self.config.timeout), connect_async(request)).await??;
+        // Upstream asks for the proxy of an empty URL, so it never uses one (node-red#5250).
+        let proxy_url = get_proxy_for_url(&ProxyUrlInput::Str(url.clone()), &self.proxy_options);
+        let proxy = match proxy_url.as_str() {
+            "" => None,
+            _ => Some(Proxy::parse(&proxy_url, None).ok_or_else(|| {
+                crate::PnexFlowError::invalid_operation("The URL of the proxy in the environment is not valid")
+            })?),
+        };
+        let target = url::Url::parse(&url)?;
+        let connect = async {
+            let io = open(&target, proxy.as_ref()).await.map_err(|e| anyhow::anyhow!("{e}"))?;
+            Ok::<_, anyhow::Error>(client_async_tls(request, io).await?)
+        };
+        let (stream, _) = tokio::time::timeout(Duration::from_secs(self.config.timeout), connect).await??;
         log::info!("WebSocket client: Connection established to {url}");
         Ok(stream)
     }

@@ -7,7 +7,7 @@
 //! (`redirectList`), the digest retry and the errors (`RequestError`, `TimeoutError`). The
 //! transport is `client`, a HTTP/1.1 client of our own (D16).
 
-mod client;
+pub(super) mod client;
 pub(crate) mod cookies;
 mod digest;
 mod form_data;
@@ -201,7 +201,7 @@ fn js_parse_int(text: &str) -> Option<u64> {
     digits.parse().ok()
 }
 
-fn read_proxy_options(settings: Option<&config::Config>) -> ProxyOptions {
+pub(super) fn read_proxy_options(settings: Option<&config::Config>) -> ProxyOptions {
     let Some(settings) = settings else { return ProxyOptions::default() };
     let flag = |key: &str| settings.get_bool(&format!("proxyOptions.{key}")).unwrap_or(false);
     ProxyOptions {
@@ -552,21 +552,10 @@ impl HttpRequestNode {
 
         let mut proxy = None;
         if !proxy_url.is_empty() {
-            let shape = regex::Regex::new(r"(?i)^(https?://)?(.+)?:([0-9]+)?").expect("regex");
-            match (shape.is_match(&proxy_url), url::Url::parse(&proxy_url)) {
-                (true, Ok(proxy_parsed)) => {
-                    let decode = |s: &str| cookies::decode_uri_component(s).unwrap_or_else(|| s.to_owned());
-                    let auth = match &self.proxy_node {
-                        Some(Some(ProxyNode { credentials: Some((user, pass)), .. })) => {
-                            (!user.is_empty() || !pass.is_empty()).then(|| (user.clone(), pass.clone()))
-                        }
-                        _ => (!proxy_parsed.username().is_empty() || proxy_parsed.password().is_some()).then(|| {
-                            (decode(proxy_parsed.username()), decode(proxy_parsed.password().unwrap_or_default()))
-                        }),
-                    };
-                    proxy = Some(Proxy { url: proxy_parsed, auth });
-                }
-                _ => self.warn(&format!("Bad proxy url: {proxy_url}")),
+            let credentials = self.proxy_node.as_ref().and_then(Option::as_ref).and_then(|p| p.credentials.as_ref());
+            proxy = Proxy::parse(&proxy_url, credentials);
+            if proxy.is_none() {
+                self.warn(&format!("Bad proxy url: {proxy_url}"));
             }
         }
 

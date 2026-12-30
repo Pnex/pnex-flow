@@ -16,12 +16,12 @@ use futures_util::FutureExt;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::net::TcpStream;
 
-pub(super) trait Io: AsyncRead + AsyncWrite + Unpin + Send {}
+pub(in super::super) trait Io: AsyncRead + AsyncWrite + Unpin + Send {}
 impl<T: AsyncRead + AsyncWrite + Unpin + Send> Io for T {}
 
 /// A got error: `toString()` is `"{name}: {message}"`, and `code` is the Node.js error code.
 #[derive(Debug, Clone)]
-pub(super) struct HttpError {
+pub(in super::super) struct HttpError {
     pub name: &'static str,
     pub message: String,
     pub code: Option<String>,
@@ -84,10 +84,25 @@ fn tls_error(err: &std::io::Error) -> Option<HttpError> {
 
 /// The proxy of one request: a `CONNECT` tunnel through `url`.
 #[derive(Debug, Clone)]
-pub(super) struct Proxy {
+pub(in super::super) struct Proxy {
     pub url: url::Url,
     /// The user and password, already decoded (`hpagent` calls `decodeURIComponent`).
     pub auth: Option<(String, String)>,
+}
+
+impl Proxy {
+    /// `credentials` replace the ones of the URL. `None` for a URL that upstream refuses.
+    pub fn parse(url: &str, credentials: Option<&(String, String)>) -> Option<Self> {
+        let shape = regex::Regex::new(r"(?i)^(https?://)?(.+)?:([0-9]+)?").expect("regex");
+        let url = url::Url::parse(url).ok().filter(|_| shape.is_match(url))?;
+        let decode = |s: &str| super::cookies::decode_uri_component(s).unwrap_or_else(|| s.to_owned());
+        let (user, password) = match credentials {
+            Some(credentials) => credentials.clone(),
+            None => (decode(url.username()), decode(url.password().unwrap_or_default())),
+        };
+        let auth = (!user.is_empty() || !password.is_empty()).then_some((user, password));
+        Some(Self { url, auth })
+    }
 }
 
 /// How to reach the server of one request.
@@ -246,10 +261,11 @@ async fn tls_connect(io: Box<dyn Io>, config: Arc<rustls::ClientConfig>, name: &
 }
 
 /// A new connection to the server of `url`, through the proxy when there is one.
-async fn connect(url: &url::Url, route: &Route<'_>) -> Result<Conn, HttpError> {
+/// A connection to the server of `url`, without its TLS: direct, or through the tunnel of `proxy`.
+pub(in super::super) async fn open(url: &url::Url, proxy: Option<&Proxy>) -> Result<Box<dyn Io>, HttpError> {
     let (host, port) = (host_of(url)?, port_of(url));
-    let mut conn = match route.proxy {
-        None => Conn { io: Box::new(tcp_connect(&host, port).await?), buf: Vec::new() },
+    match proxy {
+        None => Ok(Box::new(tcp_connect(&host, port).await?)),
         Some(proxy) => {
             let proxy_host = host_of(&proxy.url)?;
             let mut io: Box<dyn Io> = Box::new(tcp_connect(&proxy_host, port_of(&proxy.url)).await?);
@@ -273,11 +289,15 @@ async fn connect(url: &url::Url, route: &Route<'_>) -> Result<Conn, HttpError> {
             if status != 200 {
                 return Err(HttpError::request(format!("Bad response: {status}"), None));
             }
-            conn
+            Ok(conn.io)
         }
-    };
+    }
+}
+
+async fn connect(url: &url::Url, route: &Route<'_>) -> Result<Conn, HttpError> {
+    let mut conn = Conn { io: open(url, route.proxy).await?, buf: Vec::new() };
     if url.scheme() == "https" {
-        let name = route.servername.map(str::to_owned).unwrap_or(host);
+        let name = route.servername.map(str::to_owned).map_or_else(|| host_of(url), Ok)?;
         conn.io = tls_connect(conn.io, route.tls.clone(), &name).await?;
     }
     if let Some(left) = route.limit {

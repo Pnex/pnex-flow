@@ -423,3 +423,41 @@ async def test_reply_reaches_only_originating_websocket_connection():
                 assert await asyncio.wait_for(first.recv(), 2) == "private"
                 with pytest.raises(asyncio.TimeoutError):
                     await asyncio.wait_for(second.recv(), .3)
+
+
+# Not an upstream spec: Node-RED 5.0.12 never uses the proxy (node-red#5250).
+@pytest.mark.asyncio
+async def test_5250_the_client_uses_the_proxy_of_the_environment(monkeypatch):
+    asked, received = [], asyncio.Queue()
+
+    async def pipe(reader, writer):
+        while data := await reader.read(4096):
+            writer.write(data)
+        writer.close()
+
+    async def proxy(reader, writer):
+        asked.append((await reader.readuntil(b"\r\n\r\n")).decode())
+        up_reader, up_writer = await asyncio.open_connection("127.0.0.1", target)
+        writer.write(b"HTTP/1.1 200 OK\r\n\r\n")
+        await asyncio.gather(pipe(reader, up_writer), pipe(up_reader, writer))
+
+    async def server(socket):
+        await socket.send("hello")
+        await received.put(await socket.recv())
+
+    async with websockets.serve(server, "127.0.0.1", 0) as listener:
+        target = listener.sockets[0].getsockname()[1]
+        async with await asyncio.start_server(proxy, "127.0.0.1", 0) as tunnel:
+            for key in ("no_proxy", "NO_PROXY", "all_proxy", "ALL_PROXY"):
+                monkeypatch.delenv(key, raising=False)
+            monkeypatch.setenv("ws_proxy", f"http://u:p%40@127.0.0.1:{tunnel.sockets[0].getsockname()[1]}")
+            flow = [
+                {"id": "a", "type": "tab"},
+                {"id": "1", "type": "websocket-client", "path": f"ws://ws.invalid:{target}/ws"},
+                {"id": "2", "z": "a", "type": "websocket in", "client": "1", "wires": [["3"]]},
+                {"id": "3", "z": "a", "type": "websocket out", "client": "1"},
+            ]
+            async with websocket_runtime(flow):
+                assert await asyncio.wait_for(received.get(), 5) == "hello"
+    assert asked[0].startswith(f"CONNECT ws.invalid:{target} HTTP/1.1")
+    assert "proxy-authorization: Basic dTpwQA==" in asked[0]
