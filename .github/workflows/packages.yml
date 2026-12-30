@@ -59,7 +59,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
 
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           rustflags: ''
           # An old target directory gives a bundle without its assets.
