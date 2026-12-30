@@ -89,7 +89,6 @@ const ALLOWED_GIT_FLAGS: &[&str] = &[
     "-b",
     "-d",
     "-D",
-    "-m",
     "-n",
     "-r",
     "-v",
@@ -119,6 +118,10 @@ const LOG_FORMAT: &str = "--format=sha: %H%nparents: %p%nrefs: %D%nauthor: %an%n
 fn guard_args(args: &[String]) -> SResult<()> {
     static COUNT_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^-n ?\d+$").unwrap());
     for (i, arg) in args.iter().enumerate() {
+        // The text of a commit can start with `-` (node-red#6241).
+        if i > 0 && i + 1 == args.len() && args[i - 1] == "commit" && arg.starts_with("--message=") {
+            continue;
+        }
         if arg.starts_with('-') && arg != "--" && !ALLOWED_GIT_FLAGS.contains(&arg.as_str()) && !COUNT_RE.is_match(arg)
         {
             return Err(bad_arg(format!(
@@ -309,7 +312,13 @@ impl Git {
         auth: Option<&Auth>,
         user: Option<&GitUser>,
     ) -> SResult<String> {
-        let mut args: Vec<String> = vec!["pull".into(), "--no-rebase".into()];
+        let mut args: Vec<String> = vec![
+            // `resolve_merge` and the Editor do not know the base section of `diff3` (node-red#6014).
+            "-c".into(),
+            "merge.conflictStyle=merge".into(),
+            "pull".into(),
+            "--no-rebase".into(),
+        ];
         if allow_unrelated_histories {
             args.push("--allow-unrelated-histories".into());
         }
@@ -494,7 +503,7 @@ impl Git {
     }
 
     pub fn commit(&self, cwd: &Path, message: &str, user: Option<&GitUser>) -> SResult<String> {
-        let mut args: Vec<String> = vec!["commit".into(), "-m".into(), message.into()];
+        let mut args: Vec<String> = vec!["commit".into(), format!("--message={message}")];
         if let Some(user) = user {
             user.prepend(&mut args)?;
         }
@@ -719,6 +728,8 @@ mod tests {
         assert!(assert_valid_remote_url("file:///tmp/x", "url").is_ok());
         assert!(assert_valid_remote_url("ext::sh -c x", "url").is_err());
         assert!(guard_args(&["--upload-pack=x".into()]).is_err());
+        assert!(guard_args(&["commit".into(), "--message=- a".into()]).is_ok());
+        assert!(guard_args(&["pull".into(), "--message=- a".into()]).is_err());
         assert!(guard_args(&["-n".into(), "20".into(), LOG_FORMAT.into()]).is_ok());
     }
 

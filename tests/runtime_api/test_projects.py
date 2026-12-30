@@ -608,3 +608,21 @@ class TestRuntimeApiProjects:
         @pytest.mark.it('rejects with internal error')
         def test_rejects(self, project):
             _rejected(project.post('/projects/p1/push/missing/main'))
+
+
+# Not upstream specs: bugs that Node-RED 5.0.12 still has (`docs/journal/2026-12-30-upstream-issues.md`).
+def test_6241_a_commit_text_can_start_with_a_hyphen(server, tmp_path):
+    _create(server)
+    (_project_dir(server) / 'README.md').write_text('New\n')
+    assert server.post('/projects/p1/stage/README.md').status == 200
+    res = server.post('/projects/p1/commit', {"message": "- one\n- two"})
+    assert res.status == 200, res.body
+    assert _git(tmp_path, 'log', '-1', '--format=%B', cwd=_project_dir(server)).strip() == '- one\n- two'
+
+
+def test_6014_a_conflict_has_no_base_section(server, tmp_path):
+    with (tmp_path / 'home' / '.gitconfig').open('a') as config:
+        config.write('[merge]\n\tconflictStyle = diff3\n')
+    _conflict(server, tmp_path)
+    text = (_project_dir(server) / 'README.md').read_text()
+    assert '<<<<<<<' in text and '|||||||' not in text
