@@ -284,7 +284,7 @@ impl Context {
 
     async fn lookup(&self, key: &str, store: Option<&str>, eval_env: &[PropexEnv<'_>]) -> Result<Option<Variant>> {
         let manager = self.manager_or_err()?;
-        let handle = manager.store_or_default(store);
+        let handle = manager.store_for(store, &self.inner.scope);
         let mut path = propex::parse(key)?;
         expand_propex_segments(&mut path, eval_env)?;
         let value = match handle.get_one(&self.inner.scope, &path).await {
@@ -344,7 +344,7 @@ impl Context {
         eval_env: &[PropexEnv<'_>],
     ) -> Result<()> {
         let manager = self.manager_or_err()?;
-        let handle = manager.store_or_default(store);
+        let handle = manager.store_for(store, &self.inner.scope);
         let mut path = propex::parse(key)?;
         expand_propex_segments(&mut path, eval_env)?;
         match value {
@@ -360,14 +360,14 @@ impl Context {
     pub fn async_only(&self, key: Option<&str>, store: Option<&str>) -> bool {
         let key_store = key.and_then(|key| evaluate_key(key).ok()).and_then(|parsed| parsed.store);
         let store = store.filter(|s| !s.is_empty()).or(key_store);
-        self.manager_or_err().is_ok_and(|manager| manager.store_or_default(store).async_only())
+        self.manager_or_err().is_ok_and(|manager| manager.store_for(store, &self.inner.scope).async_only())
     }
 
     /// The keys of this context, as Node-RED `context.keys(store)`. The global context lists the
     /// `functionGlobalContext` keys first, unless `exportGlobalContextKeys` is `false`.
     pub async fn keys_of(&self, store: Option<&str>) -> Result<Vec<String>> {
         let manager = self.manager_or_err()?;
-        let keys = manager.store_or_default(store).get_keys(&self.inner.scope).await?;
+        let keys = manager.store_for(store, &self.inner.scope).get_keys(&self.inner.scope).await?;
         match (&manager.seed, self.is_global() && manager.export_global_context_keys) {
             (Some(seed), true) => {
                 let mut all: Vec<String> = seed.as_object().map(|m| m.keys().cloned().collect()).unwrap_or_default();
@@ -588,6 +588,11 @@ impl ContextManager {
     /// Node-RED `getContextStorage`: an unknown store name is the default store, with a warning
     /// the first time.
     pub fn store_or_default(&self, name: Option<&str>) -> &ContextStoreHandle {
+        self.store_for(name, GLOBAL_CONTEXT_NAME)
+    }
+
+    /// `scope` has the id of the node or of the flow that reads the store (node-red#3490).
+    fn store_for(&self, name: Option<&str>, scope: &str) -> &ContextStoreHandle {
         match name {
             None | Some("") | Some(DEFAULT_STORE_NAME_ALIAS) => &self.default_store,
             Some(name) => self.stores.get(name).unwrap_or_else(|| {
@@ -595,7 +600,9 @@ impl ContextManager {
                     && name != DEFAULT_STORE_NAME
                     && self.unknown_stores.lock().expect("unknown stores lock").insert(name.to_owned())
                 {
-                    log::warn!("Unknown context store '{name}' specified. Using default store.");
+                    log::warn!(
+                        "Unknown context store '{name}' specified in the context '{scope}'. Using default store."
+                    );
                 }
                 &self.default_store
             }),
