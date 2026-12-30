@@ -361,7 +361,9 @@ fn build_v5_options(
     if let Some(transport) = transport {
         options.set_transport(transport.clone());
     }
-    options.set_keep_alive(Duration::from_secs(config.keepalive as u64));
+    // shortcut: rumqttc cannot turn off the keepalive of MQTT v5, so 0 is the longest one (18 hours).
+    let keepalive = if config.keepalive == 0 { u16::MAX } else { config.keepalive };
+    options.set_keep_alive(Duration::from_secs(keepalive as u64));
     options.set_clean_start(config.clean);
     options.set_max_packet_size(Some(MAX_PACKET as u32));
     if let Some(username) = &config.username {
@@ -609,6 +611,13 @@ impl MqttBrokerNode {
             && !is_valid_publish_topic(topic)
         {
             return Err(crate::PnexFlowError::invalid_operation("Invalid MQTT birth topic"));
+        }
+        // rumqttc panics.
+        if self.config().protocol_version == 5 && (1..5).contains(&self.config().keepalive) {
+            return Err(crate::PnexFlowError::NotSupported(
+                "a keepalive of less than 5 seconds with MQTT v5 (0 turns it off)".to_owned(),
+            )
+            .into());
         }
         if self.is_connected().await || *self.connecting.lock().await {
             return Ok(());
@@ -1372,6 +1381,29 @@ mod tests {
             received.await.expect("a SUBSCRIBE for each topic");
             node.mqtt_disconnect().await.unwrap();
         }
+    }
+
+    /// node-red#4509: a network that is off closes no connection. Without a keepalive, nothing sees it.
+    #[tokio::test]
+    async fn a_silent_broker_is_disconnected_after_the_keepalive() {
+        // MQTT v5: two times 5 seconds, less than the timeout.
+        let cases = [(4, 1), (4, 0), (5, 5), (5, 0)].map(|(version, keepalive)| async move {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let engine = crate::runtime::engine::build_test_engine(serde_json::json!([
+                {"id": "100", "type": "tab"},
+                {"id": "1", "type": "mqtt-broker", "broker": "127.0.0.1", "autoConnect": false,
+                 "port": listener.local_addr().unwrap().port(), "protocolVersion": version,
+                 "keepalive": keepalive, "reconnectPeriod": 10},
+            ]))
+            .unwrap();
+            let node = engine.find_global_node_by_id(&"1".parse().unwrap()).unwrap();
+            node.mqtt_connect().await.unwrap();
+            let _silent = accept(&listener, version).await;
+            let again = tokio::time::timeout(Duration::from_secs(12), accept(&listener, version)).await;
+            assert_eq!(again.is_ok(), keepalive != 0, "version {version}, keepalive {keepalive}");
+            node.mqtt_disconnect().await.unwrap();
+        });
+        futures_util::future::join_all(cases).await;
     }
 
     #[tokio::test]
