@@ -98,6 +98,7 @@ The Editor files of the serial and CBOR Plug-ins come from `3rd-party/node-red-n
 - **D27 Inbound MQTT queue without a limit, as Upstream** (`overview.md`).
 - **D28 The process environment stays out of the flows (SEC-3)** (`overview.md`).
 - **D29 A slow Editor connection loses its oldest messages** (`overview.md`).
+- **D65 A reproduced bug of Upstream is corrected before Upstream corrects it**: each one has a test and a line in `docs/journal/2026-12-30-upstream-issues.md`. At each upgrade (§3.2), compare them with the correction of Upstream.
 
 ## 6. Interfaces
 
