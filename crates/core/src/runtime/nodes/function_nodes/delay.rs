@@ -367,10 +367,9 @@ impl DelayNode {
 
     /// Read the control flags Node-RED looks at on every message.
     ///
-    /// `is_data` mirrors upstream's `Object.keys(cloneMessage(msg) - flush).length > 1`: a
-    /// message that carries nothing but `flush` is a control message, not payload. Node-RED
-    /// always has `_msgid` on the message, so "payload or anything else besides `flush`" is
-    /// the equivalent test here.
+    /// A message that carries nothing but `flush` is a control message, not payload. `_msgid` and
+    /// the `_event` of a link node are runtime metadata: Upstream counts `_event` and sends the
+    /// control message on (node-red#5324).
     async fn control_flags(msg: &MsgHandle) -> (bool, bool, Option<usize>, bool) {
         let msg_guard = msg.read().await;
         let obj = msg_guard.as_variant_object();
@@ -381,7 +380,7 @@ impl DelayNode {
         } else {
             None
         };
-        let is_data = obj.keys().any(|k| k.as_str() != "flush");
+        let is_data = obj.keys().any(|k| !matches!(k.as_str(), "flush" | "_msgid" | "_event"));
         (is_reset, is_flush, flush_count, is_data)
     }
 
