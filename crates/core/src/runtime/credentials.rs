@@ -472,7 +472,12 @@ impl Credentials {
                 }
             }
         }
-        self.cache.insert(id, Value::Object(saved));
+        // Upstream keeps an empty entry for a node without credentials (node-red#6142).
+        if saved.is_empty() {
+            self.dirty |= self.cache.shift_remove(&id).is_some();
+        } else {
+            self.cache.insert(id, Value::Object(saved));
+        }
     }
 
     /// The credentials must go to the storage again (a write failed).
