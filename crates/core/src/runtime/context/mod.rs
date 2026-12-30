@@ -296,6 +296,9 @@ impl Context {
         if value.is_none()
             && self.is_global()
             && let Some(seed) = &manager.seed
+            // A flow that wrote `foo` replaced it: `foo.old` must not come back (node-red#4106).
+            && (path.len() < 2
+                || handle.get_one(&self.inner.scope, &path[..1]).await.as_ref().is_err_and(is_missing))
         {
             return Ok(seed.get_segs(&path).cloned());
         }

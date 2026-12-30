@@ -876,3 +876,15 @@ class TestContext:
                 calls = store_calls('clean')
                 assert ['test', 'clean', [[]]] in calls
                 assert ['default', 'clean', [[]]] in calls
+
+
+# Not an upstream spec: Node-RED 5.0.12 gives the old value (node-red#4106).
+@pytest.mark.asyncio
+async def test_4106_a_property_deleted_from_a_seeded_value_stays_deleted():
+    cm = await manager({'functionGlobalContext': {'foo': {'bar': 123, 'old': 1}}})
+    cm.get_flow_context('flowA')
+    context = cm.get('1', 'flowA').global_
+    assert await context.get('foo.old') == 1
+    await context.set('foo', {'bar': 124})
+    assert await context.get('foo.bar') == 124
+    assert await context.get('foo.old') is None
